@@ -88,6 +88,8 @@ jobs:
         spikes/binding-generators/clangsharp/src/Janset.SDL2.Ttf/Janset.SDL2.Ttf.csproj
         spikes/binding-generators/clangsharp/src/Janset.SDL2.Mixer/Janset.SDL2.Mixer.csproj
         spikes/binding-generators/clangsharp/tests/api-snapshot/ApiSnapshot.csproj
+        spikes/binding-generators/clangsharp/tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Asset/Janset.SDL2.FrameworkCallbacks.Asset.csproj
+        spikes/binding-generators/clangsharp/tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Tests/Janset.SDL2.FrameworkCallbacks.Tests.csproj
         build/analyzers/Janset.CodeStyle.Analyzers/Janset.CodeStyle.Analyzers.csproj
         build/analyzers/Janset.CodeStyle.Analyzers.Tests/Janset.CodeStyle.Analyzers.Tests.csproj
       FORMAT_EXCLUDE: external

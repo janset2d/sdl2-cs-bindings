@@ -34,7 +34,7 @@ internal static class PackageValidationLogData
         "Unable to copy file \"obj\\a.dll\" to \"bin\\a.dll\". Access to the path is denied.";
 
     private const string PackOptions = "--output \"C:/repo/artifacts/binding-package-validation/packages\" --configuration Release " +
-        "/property:EnablePackageValidation=true /property:EnableStrictModeForCompatibleFrameworksInPackage=true /fileLogger /fileloggerparameters:ErrorsOnly;LogFile=";
+        "/property:EnablePackageValidation=true /property:EnableStrictModeForCompatibleFrameworksInPackage=true /noconsolelogger /fileLogger /fileloggerparameters:ErrorsOnly;LogFile=";
 
     public static readonly string[] PackInvocations =
     [

@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-11-16
+Date: 2026-11-30
 
 Operational summary. Remove completed work; rules belong in architecture, engineering and ADRs.
 Read native versions and runtime coverage from [the manifest](../build/manifest.json), and framework
@@ -96,7 +96,13 @@ the existing family version set rather than waiting for a topology redesign.
 - **Policy versus output:** spike output still uses an internal raw container and public forwarders.
   The new binding/friendly policy, ABI-exact boolean struct and uniform typed callbacks are not yet
   implemented throughout. The oracle's public-import checks still reflect the old container policy.
-- **API enforcement:** the snapshot covers Core on one TFM; package validation is not enabled.
+- **API enforcement:** per-framework API snapshots cover the five generated families. Strict package
+  validation is measured, not gating: 186 diagnostics from Compat-only delegates, fixed-buffer and
+  callback-field struct shapes, and `ISpanFormattable` on enums from the netstandard2.0 asset. Gating
+  starts with the parity work, with one named and tested exception for that framework-inherited interface.
+  The .NET Framework shape is decided and fixture-proven, not generated yet: one public shape on every
+  framework, Compat forwarding to `void*` for imports that reference structs with function-pointer fields,
+  and no managed calls through a field pointer whose signature takes such a struct pointer.
 - **Audio layout:** `SDL_AudioCVT` is packed in the native headers on Linux and macOS but not in the
   generated struct; a fix needs a per-platform layout in the generator
   ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).

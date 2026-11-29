@@ -85,7 +85,8 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
     private static int Pack(BuildContext context, BindingGenerationConfig family, DirectoryPath packages, FilePath logFile)
     {
         var exitCode = 0;
-        var msbuild = new DotNetMSBuildSettings();
+        // The diagnostics go to the file log only; on the console they would read as build errors.
+        var msbuild = new DotNetMSBuildSettings { DisableConsoleLogger = true };
 
         foreach (var (name, value) in ValidationProperties)
         {
