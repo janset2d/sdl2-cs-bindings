@@ -61,6 +61,8 @@ public sealed class PathService : IPathService
 
     public FilePath GetOracleEvidenceFile() => BindingGenerationOutput.CombineWithFilePath("oracle-evidence.md");
 
+    public DirectoryPath BindingPackageValidationOutput => ArtifactsDir.Combine("binding-package-validation");
+
     public DirectoryPath Sdl2CsSourceDir => RepoRoot.Combine("external").Combine("sdl2-cs").Combine("src");
 
     public DirectoryPath HarvestOutput => ArtifactsDir.Combine("harvest_output");
