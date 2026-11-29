@@ -101,8 +101,9 @@ the existing family version set rather than waiting for a topology redesign.
   callback-field struct shapes, and `ISpanFormattable` on enums from the netstandard2.0 asset. Gating
   starts with the parity work, with one named and tested exception for that framework-inherited interface.
   The .NET Framework shape is decided and fixture-proven, not generated yet: one public shape on every
-  framework, Compat forwarding to `void*` for imports that reference structs with function-pointer fields,
-  and no managed calls through a field pointer whose signature takes such a struct pointer.
+  framework, and Compat forwarding to `void*` for imports that reference structs with function-pointer
+  fields. A managed call through a field pointer whose signature takes such a struct pointer is a documented
+  .NET Framework limit with no test.
 - **Audio layout:** `SDL_AudioCVT` is packed in the native headers on Linux and macOS but not in the
   generated struct; a fix needs a per-platform layout in the generator
   ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).

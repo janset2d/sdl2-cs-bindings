@@ -5,22 +5,35 @@ using System.Security.Cryptography;
 
 namespace Janset.SDL2.FrameworkCallbacks.Tests;
 
-/// <summary>Loads the operator's SDL2 file first, so <c>DllImport("SDL2")</c> binds to that module and no other.</summary>
-internal sealed class NativeLibraryScope : IDisposable
+/// <summary>
+/// Loads the operator's SDL2 file once per process, so every <c>DllImport("SDL2")</c> binds to that module. The module
+/// is never freed: the runtime keeps the entry points it bound, and unloading would leave them dangling.
+/// </summary>
+internal sealed class ProcessNativeLibrary
 {
     private const int MaxPathLength = 32768;
-    private readonly IntPtr _module;
+    private static readonly Lazy<string> LoadedModulePath = new(LoadOnce);
 
-    private NativeLibraryScope(IntPtr module)
+    private ProcessNativeLibrary(string modulePath, string sha256)
     {
-        _module = module;
+        ModulePath = modulePath;
+        Sha256 = sha256;
     }
 
-    public string ModulePath { get; private set; } = string.Empty;
+    public string ModulePath { get; }
 
-    public string Sha256 { get; private set; } = string.Empty;
+    public string Sha256 { get; }
 
-    public static async Task<NativeLibraryScope> LoadAsync()
+    public static async Task<ProcessNativeLibrary> LoadAsync()
+    {
+        var modulePath = LoadedModulePath.Value;
+        var library = new ProcessNativeLibrary(modulePath, ComputeSha256(await File.ReadAllBytesAsync(modulePath)));
+        await TestContext.Current!.Output.StandardOutput.WriteLineAsync(
+            $"module={library.ModulePath} sha256={library.Sha256} architecture={RuntimeInformation.ProcessArchitecture}");
+        return library;
+    }
+
+    private static string LoadOnce()
     {
         var path = FrameworkCallbackParameters.NativePath;
         var module = LoadLibraryW(path);
@@ -30,24 +43,8 @@ internal sealed class NativeLibraryScope : IDisposable
             throw new Win32Exception(Marshal.GetLastWin32Error(), $"Could not load '{path}'.");
         }
 
-        var scope = new NativeLibraryScope(module);
-
-        try
-        {
-            scope.ModulePath = GetModulePath(module);
-            scope.Sha256 = ComputeSha256(await File.ReadAllBytesAsync(scope.ModulePath));
-            await TestContext.Current!.Output.StandardOutput.WriteLineAsync(
-                $"module={scope.ModulePath} sha256={scope.Sha256} architecture={RuntimeInformation.ProcessArchitecture}");
-            return scope;
-        }
-        catch
-        {
-            scope.Dispose();
-            throw;
-        }
+        return GetModulePath(module);
     }
-
-    public void Dispose() => FreeLibrary(_module);
 
     private static unsafe string GetModulePath(IntPtr module)
     {
@@ -79,9 +76,4 @@ internal sealed class NativeLibraryScope : IDisposable
     [DllImport("kernel32", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern unsafe uint GetModuleFileNameW(IntPtr module, char* fileName, uint size);
-
-    [DllImport("kernel32", ExactSpelling = true, SetLastError = true)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool FreeLibrary(IntPtr module);
 }

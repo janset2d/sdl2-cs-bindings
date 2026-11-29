@@ -24,7 +24,8 @@ internal static class PackageValidationLogData
     private const string FixtureNetStandard = "lib/netstandard2.0/PackageValidationFixture.dll";
     private const string AbsentOnNet10 = "Member 'int PackageValidationFixture.PackageValidationShapes.AbsentOnNet10(int)'";
     private const string ImageMessage =
-        "Type 'SDL2.Image.IMG_InitFlags' does not implement interface 'System.ISpanFormattable' on lib/netstandard2.0/Janset.SDL2.Image.dll but it does on lib/net10.0/Janset.SDL2.Image.dll";
+        "Type 'SDL2.Image.IMG_InitFlags' does not implement interface 'System.ISpanFormattable' on lib/netstandard2.0/Janset.SDL2.Image.dll " +
+        "but it does on lib/net10.0/Janset.SDL2.Image.dll";
 
     public const string CompilerError = @"E:\repo\src\Janset.SDL2.Image\Generated\IMG.g.cs(3,7): error CS0246: The type or namespace name 'Missing' could not be found " +
         "(are you missing a using directive or an assembly reference?)";
@@ -34,7 +35,8 @@ internal static class PackageValidationLogData
         "Unable to copy file \"obj\\a.dll\" to \"bin\\a.dll\". Access to the path is denied.";
 
     private const string PackOptions = "--output \"C:/repo/artifacts/binding-package-validation/packages\" --configuration Release " +
-        "/property:EnablePackageValidation=true /property:EnableStrictModeForCompatibleFrameworksInPackage=true /noconsolelogger /fileLogger /fileloggerparameters:ErrorsOnly;LogFile=";
+        "/property:EnablePackageValidation=true /property:EnableStrictModeForCompatibleFrameworksInPackage=true " +
+        "/noconsolelogger /fileLogger /fileloggerparameters:ErrorsOnly;LogFile=";
 
     public static readonly string[] PackInvocations =
     [

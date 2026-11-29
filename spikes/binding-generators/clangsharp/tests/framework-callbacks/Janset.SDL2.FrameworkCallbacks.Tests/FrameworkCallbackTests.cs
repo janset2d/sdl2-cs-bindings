@@ -33,7 +33,7 @@ public sealed class FrameworkCallbackTests
     [Test]
     public async Task NativeLibrary_Should_Load_The_Requested_File_With_Its_Hash()
     {
-        using var native = await NativeLibraryScope.LoadAsync();
+        var native = await ProcessNativeLibrary.LoadAsync();
 
         await Assert.That(native.ModulePath).IsEqualTo(FrameworkCallbackParameters.NativePath);
         await Assert.That(native.Sha256).IsEqualTo(FrameworkCallbackParameters.NativeSha256);
@@ -42,7 +42,7 @@ public sealed class FrameworkCallbackTests
     [Test]
     public async Task SdlQsort_Should_Sort_Through_A_Typed_Cdecl_Comparer()
     {
-        using var native = await NativeLibraryScope.LoadAsync();
+        _ = await ProcessNativeLibrary.LoadAsync();
         int[] values = [5, 3, 9, 1, 7];
 
         Sort(values);
@@ -54,7 +54,7 @@ public sealed class FrameworkCallbackTests
     [NotInParallel(LogOutputKey)]
     public async Task SdlLogGetOutputFunction_Should_Return_The_Registered_Callback_Through_Its_Slot()
     {
-        using var native = await NativeLibraryScope.LoadAsync();
+        _ = await ProcessNativeLibrary.LoadAsync();
         string? observed = null;
         LogOutputCallback log = (userdata, category, priority, message) =>
             observed = FormattableString.Invariant($"{(long)userdata}:{category}:{priority}:{Marshal.PtrToStringAnsi(message)}");
@@ -83,7 +83,7 @@ public sealed class FrameworkCallbackTests
     [NotInParallel(LogOutputKey)]
     public async Task SdlLogSetOutputFunction_Should_Release_The_Callback_When_The_Original_Is_Restored()
     {
-        using var native = await NativeLibraryScope.LoadAsync();
+        _ = await ProcessNativeLibrary.LoadAsync();
         LogOutputCallback log = static (_, _, _, _) => { };
         var (originalCallback, originalUserdata) = GetLogOutput();
 
@@ -99,7 +99,7 @@ public sealed class FrameworkCallbackTests
     [Test]
     public async Task SdlRWFromMem_Should_Read_Through_Forwarded_Typed_Imports()
     {
-        using var native = await NativeLibraryScope.LoadAsync();
+        _ = await ProcessNativeLibrary.LoadAsync();
 
         var (size, seek, read, text, close) = ReadThroughForwardedImports();
 
@@ -113,7 +113,7 @@ public sealed class FrameworkCallbackTests
     [Test]
     public async Task SdlRWsize_Should_Call_A_Managed_Callback_Stored_In_A_Typed_Field()
     {
-        using var native = await NativeLibraryScope.LoadAsync();
+        _ = await ProcessNativeLibrary.LoadAsync();
 
         await Assert.That(CallManagedSizeField()).IsEqualTo(4242L);
     }
@@ -121,7 +121,7 @@ public sealed class FrameworkCallbackTests
     [Test]
     public async Task DirectStructPointerImport_Should_Be_Rejected_By_The_Framework_Marshaller()
     {
-        using var native = await NativeLibraryScope.LoadAsync();
+        _ = await ProcessNativeLibrary.LoadAsync();
 
         await Assert.That(CallDirectStructPointerImport)
             .ThrowsExactly<MarshalDirectiveException>()
