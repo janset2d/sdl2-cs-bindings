@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-11-14
+Date: 2026-11-30
 
 ## Package and version contract
 
@@ -90,6 +90,17 @@ Its schema is owned by [NativePackageMetadataDocument](../../build/_build/Data/N
 `AllowEmptyNativePayload=true` is the explicit, loudly reported opt-in for deliberate empty native
 shape checks. It is not a production pack path. Normal packs pass `NativePayloadSource` from harvest.
 Do not add another bypass to make an invalid payload pass.
+
+### Generated-project package validation
+
+[ValidateBindingPackages](../../build/_build/Targets/ValidateBindingPackages/ValidateBindingPackagesTask.cs) packs every
+enabled generated family with `EnablePackageValidation` and `EnableStrictModeForCompatibleFrameworksInPackage`
+into `artifacts/binding-package-validation/`, never the local release feed, and writes `report.md` there.
+Each `lib/` asset is compared in both directions with its nearest compatible asset: netstandard2.0 with
+net472 and net10.0, net10.0 with net11.0. A fixture package proves both directions on netstandard2.0 and
+net472. The report does not gate yet and suppresses nothing; any other pack error, a failed pack without
+validation diagnostics or a missing package fails the target. The CP0008 `System.ISpanFormattable`
+diagnostics on public enums come from `System.Enum` on .NET 6 and later.
 
 ## Operational principles
 

@@ -1,0 +1,15 @@
+﻿[assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2", FrameworkDisplayName=".NET Framework 4.7.2")]
+namespace SDL2.Gfx
+{
+    public struct FPSmanager
+    {
+        public uint baseticks;
+        public uint framecount;
+        public uint lastticks;
+        public uint rate;
+        public float rateticks;
+    }
+}
+
+// Function-pointer signatures: none

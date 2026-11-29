@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The library asset a .NET Framework consumer compiles against: Compat imports only. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFrameworks></TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Janset.SDL2.FrameworkCallbacks</RootNamespace>
+  </PropertyGroup>
+</Project>

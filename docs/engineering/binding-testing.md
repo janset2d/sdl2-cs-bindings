@@ -1,6 +1,6 @@
 # Binding Testing
 
-Date: 2026-11-06
+Date: 2026-11-30
 
 Keep generator correctness, compilation, native features, package layout, runtime ABI and friendly
 behavior separate. Each needs evidence at its own boundary. Curate tests for binding/package risks;
@@ -13,8 +13,10 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 |---|---|---|
 | Build-host units | Header/config/stamp contracts, output safeguards, validator integrity, LF and dynapi policies without native runtime | [Build.Tests](../../build/_build.Tests/) |
 | Generated compilation | Syntax, files, duplicates, conditional backend shape and library TFMs | [Generated family projects](../../spikes/binding-generators/clangsharp/src/) |
-| API review | Actual consumer surface and reviewed baseline | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
+| API review | One reviewed baseline per generated family and library framework, rendered from each built asset as metadata (netstandard2.0 is never executed); each appends the function-pointer signatures read from metadata, which the renderer prints as `method` | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
+| Package validation | Strict compatible-framework validation of each generated family's packed assets, recorded as a report | [ValidateBindingPackages](../../build/_build/Targets/ValidateBindingPackages/) |
 | ABI runtime | Widths, layouts, pointers, ownership, strings and callbacks against real natives | [AbiTests](../../spikes/binding-generators/clangsharp/tests/abi-tests/) |
+| .NET Framework callbacks | Typed Cdecl parameter callbacks, the pointer-to-callback slot and its release, typed public struct-pointer imports that forward to private `void*` imports, a native call into a managed callback stored in a typed field, and the marshaller's rejection of a direct struct-pointer import, in real net472 x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
 | Native smoke | Native dependency closure, codecs and native initialization without C# interop | [Native harness](../../tests/smoke-tests/native-smoke/) |
 | Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
@@ -31,7 +33,9 @@ unit/refactor feedback stays native-free: no mandatory Docker, libclang or vcpkg
 contracts have direct tests; their dormant state is not proof that production consumes them.
 
 Commit reviewed .verified baselines, never .received output. Normalize generated snapshots to LF.
-Keep API snapshots independent of runtime ABI runs. A topology refactor needs a red safety gate
+Keep API snapshots independent of runtime ABI runs. The snapshot runner targets the tooling framework
+and reads each family asset from the path its build reports. A fidelity fixture proves that a changed
+callback convention or signature changes the function-pointer list while the rendered API stays equal. A topology refactor needs a red safety gate
 for the deterministic file set (relative path, ordinal order, content) and orchestration effects
 (logs, emitted names and ordering), using substitute expensive boundaries where possible.
 Small header fixtures drive parser/model policy: C long signed/unsigned inputs and returns,
@@ -42,7 +46,8 @@ unit run require native setup. Add an opt-in lane only through an explicitly des
 
 ## ABI-suite boundary
 
-Keep one runtime test project during the spike. It references the in-tree generated managed Core
+Keep one ABI runtime test project during the spike. The .NET Framework callback fixture is a separate
+mechanism fixture with its own net472 runner and explicit natives, not a second ABI suite. The ABI suite references the in-tree generated managed Core
 project and restores the matching native package from the local feed. This is generator evidence,
 not an alternative to the package-first consumer contract. Do not split by subsystem or move the
 suite into production test topology before promotion. Upstream clones are reference-only and never

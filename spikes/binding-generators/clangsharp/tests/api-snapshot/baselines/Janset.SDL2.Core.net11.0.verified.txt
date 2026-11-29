@@ -3,7 +3,7 @@
 [assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
 [assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Janset.SDL2.AbiTests")]
-[assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0", FrameworkDisplayName=".NET 10.0")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v11.0", FrameworkDisplayName=".NET 11.0")]
 namespace SDL2
 {
     public static class SDL
@@ -3476,3 +3476,23 @@ namespace SDL2
         ShapeModeColorKey = 3,
     }
 }
+
+// Function-pointer signatures
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e0: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e1: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e2: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e3: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e4: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e5: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e6: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e7: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e8: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e9: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+field SDL2.SDL_AudioSpec.callback: delegate* unmanaged[Cdecl]<nint, byte*, int, void>
+field SDL2.SDL_VirtualJoystickDesc.Rumble: delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
+field SDL2.SDL_VirtualJoystickDesc.RumbleTriggers: delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
+field SDL2.SDL_VirtualJoystickDesc.SendEffect: delegate* unmanaged[Cdecl]<nint, nint, int, int>
+field SDL2.SDL_VirtualJoystickDesc.SetLED: delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>
+field SDL2.SDL_VirtualJoystickDesc.SetPlayerIndex: delegate* unmanaged[Cdecl]<nint, int, void>
+field SDL2.SDL_VirtualJoystickDesc.Update: delegate* unmanaged[Cdecl]<nint, void>
+method SDL2.SDL_AudioCVT._filters_e__FixedBuffer.get_Item(int index): ref delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
