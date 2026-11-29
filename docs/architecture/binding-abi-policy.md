@@ -100,9 +100,12 @@ TTF_FontFaces and Core thread identifiers also exercise returns. Test both from 
 ### SDL_bool
 
 [ADR-0007](../adr/0007-sdl-bool-abi-struct.md) requires an ABI-exact struct with implicit conversions
-to and from bool. SDL2 storage is int-sized; false is zero and nonzero converts to true.
-Use the ABI-exact struct rather than an enum. Apply this meaning only to native SDL_bool, never to an
-arbitrary integer return. SDL3's native bool is one byte and needs a separate exact representation.
+to and from bool. SDL2 storage is int-sized; false is zero and every nonzero native value converts to
+true. `SDL_FALSE` and `SDL_TRUE` remain static members. Equality and hashing compare the boolean
+meaning, not the stored integer. A public constructor takes the raw native int; a bool converts to 0
+or 1. Functions that take or return SDL_bool get no extra bool overloads. Use the ABI-exact struct
+rather than an enum. Apply this meaning only to native SDL_bool, never to an arbitrary integer return.
+SDL3's native bool is one byte and needs a separate exact representation.
 
 ### wchar_t
 

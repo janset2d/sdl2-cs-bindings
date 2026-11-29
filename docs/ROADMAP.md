@@ -27,7 +27,7 @@ are committed and release/pack validate freshness without regenerating. Source p
 ## Next
 
 1. **Binding surface collapse:** implement the decided one-class binding/friendly tiers, per-member
-   ABI demotion, boolean wrapper, typed callbacks and naming policy. Complete macro helpers,
+   ABI demotion, typed callbacks and naming policy. Complete macro helpers,
    runtime endian aliases and Mixer callback lifetimes. Core public support precedes satellites.
 2. **Linux-canonical generation and generator image:** canonical headers come from the unchanged builder;
    separate the generator runtime from consumer natives and prove drift on every development OS.
@@ -94,10 +94,11 @@ the existing family version set rather than waiting for a topology redesign.
 - **Public path:** PublishPublic is a stub; staging publishes to GitHub Packages only. The setup
   remote-nuget source also returns not implemented. Use local or remote-github setup meanwhile.
 - **Policy versus output:** spike output still uses an internal raw container and public forwarders.
-  The new binding/friendly policy, ABI-exact boolean struct and uniform typed callbacks are not yet
-  implemented throughout. The oracle's public-import checks still reflect the old container policy.
+  The new binding/friendly policy and uniform typed callbacks are not yet implemented throughout;
+  generated output already uses the ABI-exact boolean struct. The oracle's public-import checks
+  still reflect the old container policy.
 - **API enforcement:** per-framework API snapshots cover the five generated families. Strict package
-  validation is measured, not gating: 186 diagnostics from Compat-only delegates, fixed-buffer and
+  validation is measured, not gating: 185 diagnostics from Compat-only delegates, fixed-buffer and
   callback-field struct shapes, and `ISpanFormattable` on enums from the netstandard2.0 asset. Gating
   starts with the parity work, with one named and tested exception for that framework-inherited interface.
   The .NET Framework shape is decided and fixture-proven, not generated yet: one public shape on every
