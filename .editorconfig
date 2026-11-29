@@ -561,6 +561,17 @@ dotnet_diagnostic.S1104.severity = none
 dotnet_diagnostic.CA5392.severity = none
 dotnet_diagnostic.CA1815.severity = none
 
+# The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show.
+# Winner: native memory visibility; S6640 remains enabled for every other file.
+# Winner: native struct layout; CA1051 remains enabled for every other file.
+# Winner: native struct layout; S1104 remains enabled for every other file.
+# Winner: native struct layout; CA1815 remains enabled for every other file.
+[spikes/binding-generators/clangsharp/tests/api-snapshot/CallbackShape*.cs]
+dotnet_diagnostic.S6640.severity = none
+dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.S1104.severity = none
+dotnet_diagnostic.CA1815.severity = none
+
 # Generated interop search-path policy is owned by the GenerateBindings target; generated sources are never edited manually.
 # Winner: the generator freeze; CA5392 remains enabled for every other file.
 [spikes/binding-generators/clangsharp/src/*/Generated/**.cs]

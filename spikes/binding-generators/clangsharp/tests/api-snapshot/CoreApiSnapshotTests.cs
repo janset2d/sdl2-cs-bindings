@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using PublicApiGenerator;
 
 namespace Janset.SDL2.ApiSnapshot;
 
@@ -17,19 +16,16 @@ public sealed partial class CoreApiSnapshotTests
     ];
 
     [Test]
-    public async Task SDL2_Core_public_api_is_unchanged()
+    [Arguments("netstandard2.0")]
+    [Arguments("net472")]
+    [Arguments("net10.0")]
+    [Arguments("net11.0")]
+    public async Task CorePublicApi_Should_Not_Leak_Raw_Abi(string targetFramework)
     {
-        var publicApi = GenerateCorePublicApi();
+        var publicApi = ApiSnapshotAssets.RenderPublicApi(ApiSnapshotAssets.PathOf("Core", targetFramework));
 
         await AssertPublicApiDoesNotLeakRawAbi(publicApi);
         await AssertDeferredEndianAliasesAreNotPublicConstants(publicApi);
-
-        await Verify(publicApi);
-    }
-
-    private static string GenerateCorePublicApi()
-    {
-        return typeof(global::SDL2.SDL).Assembly.GeneratePublicApi();
     }
 
     private static async Task AssertPublicApiDoesNotLeakRawAbi(string publicApi)
