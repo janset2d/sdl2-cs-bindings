@@ -30,6 +30,15 @@ internal sealed class ProcessNativeLibrary
         var library = new ProcessNativeLibrary(modulePath, ComputeSha256(await File.ReadAllBytesAsync(modulePath)));
         await TestContext.Current!.Output.StandardOutput.WriteLineAsync(
             $"module={library.ModulePath} sha256={library.Sha256} architecture={RuntimeInformation.ProcessArchitecture}");
+
+        if (!string.Equals(library.ModulePath, FrameworkCallbackParameters.NativePath, StringComparison.Ordinal) ||
+            !string.Equals(library.Sha256, FrameworkCallbackParameters.NativeSha256, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"The loaded SDL2 is '{library.ModulePath}' ({library.Sha256}), not the requested " +
+                $"'{FrameworkCallbackParameters.NativePath}' ({FrameworkCallbackParameters.NativeSha256}).");
+        }
+
         return library;
     }
 
