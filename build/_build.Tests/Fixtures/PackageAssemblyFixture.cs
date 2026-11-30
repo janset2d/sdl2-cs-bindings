@@ -11,7 +11,10 @@ internal static class PackageAssemblyFixture
     public static Task<byte[]> WithPublicEnums(string assemblyName = "Fixture", params string[] enumNames) =>
         WithPublicEnums(SupportedFrameworks, assemblyName, enumNames);
 
-    public static async Task<byte[]> WithPublicEnums(IEnumerable<string> frameworks, string assemblyName, params string[] enumNames)
+    public static Task<byte[]> WithPublicEnums(IEnumerable<string> frameworks, string assemblyName, params string[] enumNames) =>
+        WithPublicEnums(assemblyName, frameworks.Select(framework => $"lib/{framework}/{assemblyName}.dll"), enumNames);
+
+    public static async Task<byte[]> WithPublicEnums(string assemblyName, IEnumerable<string> assets, params string[] enumNames)
     {
         var assembly = new PersistedAssemblyBuilder(new AssemblyName(assemblyName), typeof(object).Assembly);
         var module = assembly.DefineDynamicModule(assemblyName);
@@ -30,9 +33,9 @@ internal static class PackageAssemblyFixture
             using var image = new MemoryStream();
             assembly.Save(image);
 
-            foreach (var framework in frameworks)
+            foreach (var asset in assets)
             {
-                await using var entry = await archive.CreateEntry($"lib/{framework}/{assemblyName}.dll").OpenAsync();
+                await using var entry = await archive.CreateEntry(asset).OpenAsync();
                 image.Position = 0;
                 await image.CopyToAsync(entry);
             }

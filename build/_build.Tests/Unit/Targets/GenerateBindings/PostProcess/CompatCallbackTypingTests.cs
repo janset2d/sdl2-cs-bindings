@@ -54,6 +54,21 @@ public sealed class CompatCallbackTypingTests
     }
 
     [Test]
+    public async Task ApplyAsync_Should_Accept_Equivalent_Modern_Signatures_For_A_Slot()
+    {
+        var compat = LoadFixture("overloads-compat");
+        var modern = LoadFixture("overloads-modern").Replace("long, void> cb", "int,  void> cb", StringComparison.Ordinal);
+        var expected = compat
+            .Replace("public static partial class", "public static unsafe partial class", StringComparison.Ordinal)
+            .Replace("IntPtr cb", "delegate* unmanaged[Cdecl]<int,  void> cb", StringComparison.Ordinal);
+        var world = SeedBackends(compat, modern);
+
+        await Assert.That(() => ApplyAsync(world)).ThrowsNothing();
+
+        await Assert.That(world.ReadAllText("Generated/Compat/SDL.g.cs")).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task ApplyAsync_Should_Refuse_Conflicting_Modern_Signatures_For_A_Slot()
     {
         var world = SeedBackends(LoadFixture("overloads-compat"), LoadFixture("overloads-modern"));
@@ -73,6 +88,17 @@ public sealed class CompatCallbackTypingTests
 
         await Assert.That(error?.Message).IsEqualTo(
             "callback-typing: Compat callback slot 'SDL.g.cs|SDL_AudioCVT._filters_e__FixedBuffer.e2' has no typed Modern counterpart.");
+    }
+
+    [Test]
+    public async Task ApplyAsync_Should_Accept_Equivalent_Modern_Signatures_In_A_Buffer()
+    {
+        var modern = LoadFixture("buffer-typed").Replace("ushort, void> e1;", "ushort,  void> e1;", StringComparison.Ordinal);
+        var world = SeedBackends(LoadFixture("buffer-compat"), modern);
+
+        await Assert.That(() => ApplyAsync(world)).ThrowsNothing();
+
+        await Assert.That(world.ReadAllText("Generated/Compat/SDL.g.cs")).IsEqualTo(modern);
     }
 
     [Test]

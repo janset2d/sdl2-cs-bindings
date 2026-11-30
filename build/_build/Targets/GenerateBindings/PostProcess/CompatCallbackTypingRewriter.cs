@@ -19,7 +19,7 @@ internal sealed class CompatCallbackTypingRewriter(string file, IReadOnlyDiction
                 ? modern
                 : throw new InvalidOperationException($"callback-typing: Compat callback slot '{slot}' has no typed Modern counterpart.");
 
-            if (type.Parent is VariableDeclarationSyntax && _bufferElement is { } element && !typed.IsEquivalentTo(element))
+            if (type.Parent is VariableDeclarationSyntax && _bufferElement is { } element && !typed.IsEquivalentTo(element, topLevel: false))
             {
                 var fieldType = typed.ToString();
                 var elementType = element.ToString();

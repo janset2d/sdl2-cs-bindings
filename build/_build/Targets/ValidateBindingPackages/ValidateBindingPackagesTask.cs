@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.IO.Compression;
 using Build.Data.BindingGeneration;
-using Build.Data.ProjectMetadata;
 using Build.Host;
 using Build.Host.Cake;
 using Build.Host.Paths;
@@ -19,7 +18,7 @@ namespace Build.Targets.ValidateBindingPackages;
 
 [TaskName("ValidateBindingPackages")]
 [TaskDescription("Packs every enabled generated binding family and enforces strict package validation")]
-public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigRepository configurations, IProjectMetadataReader projectMetadata) : AsyncFrostingTask<BuildContext>
+public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigRepository configurations) : AsyncFrostingTask<BuildContext>
 {
     public static IReadOnlyDictionary<string, string> ValidationProperties { get; } = ImmutableSortedDictionary.CreateRange(
         StringComparer.Ordinal,
@@ -40,6 +39,7 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
         context.EnsureDirectoryExists(logs);
         var report = new PackageValidationReport();
         var failures = new List<string>();
+        string[]? expectedFrameworks = null;
 
         foreach (var familyId in configurations.EnumerateEnabledFamilies())
         {
@@ -75,8 +75,9 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
                 throw new CakeException($"{family.FamilyId}: pack produced {created.Length} packages in {context.Paths.GetRepoRelativePath(packages)}; expected one.");
             }
 
-            var expectedFrameworks = ReadSupportedFrameworks(project, family.FamilyId);
-            var (frameworks, leftAsset, publicEnums) = await ReadAssetsAsync(context, created[0], family.FamilyId, expectedFrameworks);
+            expectedFrameworks ??= ReadSupportedFrameworks(context);
+            var assemblyName = project.GetFilenameWithoutExtension().FullPath + ".dll";
+            var (frameworks, leftAsset, publicEnums) = await ReadAssetsAsync(context, created[0], family.FamilyId, assemblyName, expectedFrameworks);
             var (permitted, unexpected, uncovered) = PackageValidationGate.Classify(log.Diagnostics, publicEnums, leftAsset);
             report.Add(family.FamilyId, exitCode, frameworks, log, permitted.Count, uncovered);
             failures.AddRange(unexpected.Select(diagnostic => $"{family.FamilyId}: unexpected package validation diagnostic {diagnostic.Id}: {diagnostic.Message}"));
@@ -127,16 +128,21 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
         .Select(file => file.Path.FullPath)
         .Where(path => path.EndsWith(".nupkg", StringComparison.OrdinalIgnoreCase))];
 
-    private IReadOnlyList<string> ReadSupportedFrameworks(FilePath project, string family)
+    private static string[] ReadSupportedFrameworks(BuildContext context)
     {
-        var metadata = projectMetadata.Read(project);
-        return metadata.TryGetError(out var error)
-            ? throw new CakeException($"{family}: {error.Message}")
-            : metadata.Value.TargetFrameworks;
+        var props = context.Paths.RepoRoot.CombineWithFilePath("Directory.Build.props");
+        var settings = new DotNetMSBuildSettings { NoLogo = true };
+        settings.GetProperties.Add("AllTargetFrameworks");
+        var lines = new List<string>();
+        context.DotNetMSBuild(props.FullPath, settings, lines.AddRange);
+        var frameworks = string.Concat(lines).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return frameworks.Length > 0
+            ? frameworks
+            : throw new CakeException("Directory.Build.props: AllTargetFrameworks evaluated to an empty framework set.");
     }
 
     private static async Task<(string[] Frameworks, string LeftAsset, IReadOnlySet<string> PublicEnums)> ReadAssetsAsync(
-        BuildContext context, string package, string family, IReadOnlyList<string> expectedFrameworks)
+        BuildContext context, string package, string family, string assemblyName, IReadOnlyList<string> expectedFrameworks)
     {
         await using var stream = context.FileSystem.GetFile(package).OpenRead();
         await using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
@@ -146,7 +152,7 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
             .Where(asset => asset.Segments is ["lib", _, _])
             .ToLookup(asset => asset.Segments[1], asset => asset.Entry, StringComparer.Ordinal);
         string[] frameworks = [.. libraryAssemblies.Select(group => group.Key).Order(StringComparer.Ordinal)];
-        ValidateFrameworks(family, expectedFrameworks, frameworks);
+        ValidateFrameworks(family, expectedFrameworks, libraryAssemblies, frameworks, assemblyName);
         var leftFramework = PackageValidationGate.FrameworkInheritedEnumInterface.Left;
         var assets = libraryAssemblies[leftFramework].ToArray();
 
@@ -162,7 +168,7 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
         return (frameworks, assets[0].FullName, PackageValidationGate.ReadPublicEnums(assembly));
     }
 
-    private static void ValidateFrameworks(string family, IReadOnlyList<string> expected, string[] actual)
+    private static void ValidateFrameworks(string family, IReadOnlyList<string> expected, ILookup<string, ZipArchiveEntry> assemblies, string[] actual, string assemblyName)
     {
         var missing = expected
             .Except(actual, StringComparer.Ordinal)
@@ -171,7 +177,12 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
         var extra = actual
             .Except(expected, StringComparer.Ordinal)
             .Select(framework => $"{family}: unexpected library asset for framework '{framework}'.");
-        var errors = missing.Concat(extra).ToArray();
+        var wrongAssemblies = expected
+            .Intersect(actual, StringComparer.Ordinal)
+            .Where(framework => assemblies[framework].Count(entry => entry.Name == assemblyName) != 1)
+            .Order(StringComparer.Ordinal)
+            .Select(framework => $"{family}: expected one library assembly '{assemblyName}' for framework '{framework}'.");
+        var errors = missing.Concat(extra).Concat(wrongAssemblies).ToArray();
 
         if (errors.Length > 0)
         {

@@ -20,7 +20,7 @@ internal static class CompatCallbackTyping
             {
                 var slot = $"{relative}|{key}";
 
-                if (types.TryGetValue(slot, out var previous) && !previous.IsEquivalentTo(type))
+                if (types.TryGetValue(slot, out var previous) && !previous.IsEquivalentTo(type, topLevel: false))
                 {
                     var first = previous.ToString();
                     var second = type.ToString();

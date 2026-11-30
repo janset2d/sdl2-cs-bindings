@@ -18,12 +18,20 @@ public sealed class PackageValidationGateTests
     }
 
     [Test]
-    public async Task Classify_Should_Report_A_Diagnostic_On_Another_Pair()
+    [Arguments(true, true)]
+    [Arguments(true, false)]
+    [Arguments(false, true)]
+    public async Task Classify_Should_Report_A_Diagnostic_On_Another_Pair(bool wrongHeader, bool wrongMessage)
     {
-        var diagnostic = new PackageValidationLog.Diagnostic("CP0008",
+        const string wrongPairMessage =
             "Type 'SDL2.Image.IMG_InitFlags' does not implement interface 'System.ISpanFormattable' on lib/net10.0/Janset.SDL2.Image.dll " +
-            "but it does on lib/net11.0/Janset.SDL2.Image.dll",
-            "lib/net10.0/Janset.SDL2.Image.dll", "lib/net11.0/Janset.SDL2.Image.dll");
+            "but it does on lib/net11.0/Janset.SDL2.Image.dll";
+        var diagnostic = ImageDiagnostic with
+        {
+            LeftAsset = wrongHeader ? "lib/net10.0/Janset.SDL2.Image.dll" : ImageDiagnostic.LeftAsset,
+            RightAsset = wrongHeader ? "lib/net11.0/Janset.SDL2.Image.dll" : ImageDiagnostic.RightAsset,
+            Message = wrongMessage ? wrongPairMessage : ImageDiagnostic.Message,
+        };
 
         var result = PackageValidationGate.Classify([diagnostic], Enums(ImageEnum), ImageDiagnostic.LeftAsset);
 

@@ -1,12 +1,7 @@
 using Build.Data;
-using Build.Data.ProjectMetadata;
-using Build.Results;
 using Build.Targets.ValidateBindingPackages;
 using Build.Tests.Fixtures;
 using Cake.Core;
-using Cake.Core.IO;
-using Microsoft.Extensions.DependencyInjection;
-using NSubstitute;
 using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Scenarios.ValidateBindingPackages;
@@ -16,14 +11,18 @@ public sealed class ValidateBindingPackagesTaskTests
     [Test]
     public async Task RunAsync_Should_Pack_Every_Enabled_Family_Into_The_Isolated_Output()
     {
-        var package = await PackageAssemblyFixture.WithPublicEnums();
-        var world = PackageValidationLogData.PackWorld(ManifestFixture.RealManifest, exitCode: 0, world => PackageValidationLogData.SeedPackage(world, package));
+        string[] assemblies = ["Janset.SDL2.Core", "Janset.SDL2.Image", "Janset.SDL2.Gfx", "Janset.SDL2.Ttf", "Janset.SDL2.Mixer"];
+        var packages = new Queue<byte[]>(await Task.WhenAll(assemblies.Select(assembly => PackageAssemblyFixture.WithPublicEnums(assembly))));
+        var world = PackageValidationLogData.PackWorld(ManifestFixture.RealManifest, exitCode: 0,
+            world => PackageValidationLogData.SeedPackage(world, packages.Dequeue()));
 
         var result = await CreateHost(world).RunAsync();
 
         await Assert.That(result.Exception).IsNull();
-        await Assert.That(world.ProcessInvocations.Select(invocation => invocation.Arguments))
-            .IsEquivalentTo(PackageValidationLogData.PackInvocations, CollectionOrdering.Matching);
+        var invocations = world.ProcessInvocations.Select(invocation => invocation.Arguments).ToList();
+        await Assert.That(invocations[1]).IsEqualTo(PackageValidationLogData.FrameworkPolicyInvocation);
+        invocations.RemoveAt(1);
+        await Assert.That(invocations).IsEquivalentTo(PackageValidationLogData.PackInvocations, CollectionOrdering.Matching);
         await Assert.That(world.ProcessInvocations.Where(invocation => invocation.Arguments.Contains("artifacts/packages", StringComparison.Ordinal))).IsEmpty();
     }
 
@@ -72,10 +71,50 @@ public sealed class ValidateBindingPackagesTaskTests
     }
 
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RunAsync_Should_Reject_An_Invalid_Family_Assembly_In_A_Supported_Framework(bool duplicate)
+    {
+        const string net472FamilyAsset = "lib/net472/Janset.SDL2.Image.dll";
+        string[] net472Assets = duplicate ? [net472FamilyAsset, net472FamilyAsset] : ["lib/net472/Other.dll"];
+        var assets = PackageAssemblyFixture.SupportedFrameworks
+            .Where(framework => framework != "net472")
+            .Select(framework => $"lib/{framework}/Janset.SDL2.Image.dll")
+            .Concat(net472Assets);
+        var package = await PackageAssemblyFixture.WithPublicEnums("Janset.SDL2.Image", assets, PackageValidationLogData.ImageEnum);
+        var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-image"), exitCode: 1,
+            world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath, PackageValidationLogData.ImageLog), package));
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message).IsEqualTo("sdl2-image: expected one library assembly 'Janset.SDL2.Image.dll' for framework 'net472'.");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Reject_A_Package_When_The_Project_Omits_A_Supported_Framework()
+    {
+        string[] projectFrameworks = ["netstandard2.0", "net10.0", "net11.0"];
+        var package = await PackageAssemblyFixture.WithPublicEnums(projectFrameworks, "Janset.SDL2.Gfx");
+        const string project = "spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Janset.SDL2.Gfx.csproj";
+        var targetFrameworks = string.Join(';', projectFrameworks);
+        var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-gfx"), exitCode: 0,
+                world => PackageValidationLogData.SeedPackage(world, package))
+            .WithTextFile(project, $"<Project><PropertyGroup><TargetFrameworks>{targetFrameworks}</TargetFrameworks></PropertyGroup></Project>")
+            .WithProcessResult("dotnet.exe", $"msbuild /getProperty:TargetFrameworks /nologo \"C:/repo/{project}\"",
+                exitCode: 0, stdOut: targetFrameworks);
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message).IsEqualTo("sdl2-gfx: missing library asset for framework 'net472'.");
+    }
+
+    [Test]
     public async Task RunAsync_Should_Fail_When_Validation_Reports_An_Unexpected_Diagnostic()
     {
         var diagnostic = PackageValidationLogData.AbsentOnNet10Diagnostics[1];
-        var package = await PackageAssemblyFixture.WithPublicEnums("PackageValidationFixture");
+        var package = await PackageAssemblyFixture.WithPublicEnums("Janset.SDL2.Image");
         var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-image"), exitCode: 1,
             world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath,
                 PackageValidationLogData.ImagePackLog(diagnostic)), package));
@@ -143,14 +182,6 @@ public sealed class ValidateBindingPackagesTaskTests
         await Assert.That(world.FileExists(PackageValidationLogData.ReportPath)).IsFalse();
     }
 
-    private static TargetTestHost<ValidateBindingPackagesTask> CreateHost(FakeCakeWorld world)
-    {
-        var metadataReader = Substitute.For<IProjectMetadataReader>();
-        metadataReader.Read(Arg.Any<FilePath>()).Returns(Result<EvaluatedProjectMetadata, ProjectMetadataError>.Success(
-            new EvaluatedProjectMetadata(PackageAssemblyFixture.SupportedFrameworks, "Authors", "LICENSE", "icon.png")));
-
-        return new TargetTestHost<ValidateBindingPackagesTask>(world).WithServices(services => services
-            .AddData()
-            .AddSingleton(metadataReader));
-    }
+    private static TargetTestHost<ValidateBindingPackagesTask> CreateHost(FakeCakeWorld world) =>
+        new TargetTestHost<ValidateBindingPackagesTask>(world).WithServices(services => services.AddData());
 }

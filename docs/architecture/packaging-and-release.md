@@ -102,9 +102,10 @@ net472. The target fails on any diagnostic outside one permitted difference on t
 and net10.0 pair. It requires exactly one `CP0008` for `System.ISpanFormattable` per public enum
 because `System.Enum` implements that interface on .NET 6 and later. The
 [suppression ledger](../../build/_build.Tests/Integration/QualityGates/suppression-ledger.baseline)
-records the exception. The permitted diagnostic must name the family's own assembly. A package whose `lib/`
-frameworks differ from the project's target frameworks, other pack errors, a failed pack without validation
-diagnostics and a missing package also fail the target.
+records the exception. The permitted diagnostic must name the family's own assembly. Each framework in the
+evaluated `AllTargetFrameworks` policy from [build properties](../../Directory.Build.props) must contain exactly one
+family DLL under `lib/`. Extra frameworks, other pack errors, a failed pack without validation diagnostics and a
+missing package also fail the target.
 
 ## Operational principles
 

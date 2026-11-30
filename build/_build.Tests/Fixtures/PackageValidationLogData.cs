@@ -10,6 +10,7 @@ internal static class PackageValidationLogData
     public const string Packages = "artifacts/binding-package-validation/packages";
     public const string ImageLogPath = "artifacts/binding-package-validation/logs/sdl2-image.log";
     public const string ReportPath = "artifacts/binding-package-validation/report.md";
+    public const string FrameworkPolicyInvocation = "msbuild /getProperty:AllTargetFrameworks /nologo \"C:/repo/Directory.Build.props\"";
     public const string BreakingChangesSummary =
         "error : API breaking changes found. If those are intentional, the APICompat suppression file can be updated by rebuilding with '/p:ApiCompatGenerateSuppressionFile=true'";
 
@@ -226,7 +227,14 @@ internal static class PackageValidationLogData
         .WithManifestObject(manifest)
         .WithToolPath(new FilePath("C:/tools/dotnet.exe"))
         .WithProcessResult("dotnet.exe", exitCode, stdOut: string.Empty)
-        .WithProcessSideEffect("dotnet.exe", world => pack(world));
+        .WithProcessResult("dotnet.exe", FrameworkPolicyInvocation, exitCode: 0, stdOut: string.Join(';', PackageAssemblyFixture.SupportedFrameworks))
+        .WithProcessSideEffect("dotnet.exe", world =>
+        {
+            if (world.ProcessInvocations[^1].Arguments.StartsWith("pack ", StringComparison.Ordinal))
+            {
+                pack(world);
+            }
+        });
 
     private static string Log(string project, IEnumerable<string> lines) => string.Concat(lines.Select(line => $"  1:23>{Origin}: {line}{project}\r\n"));
 
