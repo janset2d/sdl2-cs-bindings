@@ -22,7 +22,7 @@
 // and neither needs nor supports the attribute.
 //
 // Safety: the assembly does not rely on auto-marshalling. Strings are passed
-// as `byte*` (UTF-8 caller-allocated buffers), bools are `SDL_bool` enums,
+// as `byte*` (UTF-8 caller-allocated buffers), bools are int-sized `SDL_bool` structs,
 // and all aggregate parameters are either pointers (`SDL_Surface*`) or
 // blittable structs ([StructLayout(LayoutKind.Sequential)] with primitive
 // fields). Disabling runtime marshalling therefore has no semantic effect

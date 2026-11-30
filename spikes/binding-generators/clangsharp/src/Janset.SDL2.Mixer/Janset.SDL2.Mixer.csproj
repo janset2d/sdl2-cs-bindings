@@ -27,4 +27,8 @@
     <PackageReference Include="System.Memory" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Janset.SDL2.AbiTests" />
+  </ItemGroup>
+
 </Project>

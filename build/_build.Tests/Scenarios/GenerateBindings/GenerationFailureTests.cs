@@ -44,6 +44,7 @@ public sealed class GenerationFailureTests
                 "Postprocess: libraryimport sdl2-image Modern",
                 "Postprocess: flags-detect sdl2-image Compat", "Postprocess: flags-detect sdl2-image Modern",
                 "Postprocess: guid-substitute sdl2-image Compat", "Postprocess: guid-substitute sdl2-image Modern",
+                "Postprocess: bool-struct sdl2-image Compat", "Postprocess: bool-struct sdl2-image Modern",
                 "Postprocess: clong-dispatch sdl2-image Compat", "Postprocess: clong-dispatch sdl2-image Modern",
                 "Postprocess: uniform-opaque sdl2-image Compat", "Postprocess: uniform-opaque sdl2-image Modern",
                 "Postprocess: struct-layout sdl2-image Compat", "Postprocess: struct-layout sdl2-image Modern",

@@ -3,10 +3,20 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
-    public enum SDL_bool
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly partial struct SDL_bool : System.IEquatable<SDL_bool>
     {
-        SDL_FALSE = 0,
-        SDL_TRUE = 1,
+        private readonly int _value;
+        public SDL_bool(int value) { _value = value; }
+        public static SDL_bool SDL_FALSE => default;
+        public static SDL_bool SDL_TRUE => new(1);
+        public bool Equals(SDL_bool other) => (_value != 0) == (other._value != 0);
+        public override bool Equals(object obj) => obj is SDL_bool other && Equals(other);
+        public override int GetHashCode() => _value != 0 ? 1 : 0;
+        public static bool operator ==(SDL_bool left, SDL_bool right) => left.Equals(right);
+        public static bool operator !=(SDL_bool left, SDL_bool right) => !left.Equals(right);
+        public static implicit operator bool(SDL_bool value) => value._value != 0;
+        public static implicit operator SDL_bool(bool value) => value ? SDL_TRUE : SDL_FALSE;
     }
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
