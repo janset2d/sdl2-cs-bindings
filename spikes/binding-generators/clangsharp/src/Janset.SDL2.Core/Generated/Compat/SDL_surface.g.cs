@@ -35,9 +35,6 @@ namespace SDL2
         public int refcount;
     }
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public unsafe delegate int SDL_blit([NativeTypeName("struct SDL_Surface *")] SDL_Surface* src, SDL_Rect* srcrect, [NativeTypeName("struct SDL_Surface *")] SDL_Surface* dst, SDL_Rect* dstrect);
-
     public enum SDL_YUV_CONVERSION_MODE
     {
         SDL_YUV_CONVERSION_JPEG,

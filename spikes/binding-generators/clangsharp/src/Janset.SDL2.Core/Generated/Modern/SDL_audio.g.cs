@@ -4,6 +4,34 @@ using System.Runtime.CompilerServices;
 namespace SDL2
 {
     [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_AudioCallback
+    {
+        private readonly void* _value;
+
+        public SDL_AudioCallback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value) => _value = value;
+
+        public delegate* unmanaged[Cdecl]<nint, byte*, int, void> Value => (delegate* unmanaged[Cdecl]<nint, byte*, int, void>)_value;
+
+        public static implicit operator SDL_AudioCallback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value) => new SDL_AudioCallback(value);
+
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, byte*, int, void>(SDL_AudioCallback value) => value.Value;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_AudioFilter
+    {
+        private readonly void* _value;
+
+        public SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> value) => _value = value;
+
+        public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> Value => (delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void>)_value;
+
+        public static implicit operator SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> value) => new SDL_AudioFilter(value);
+
+        public static implicit operator delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void>(SDL_AudioFilter value) => value.Value;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_AudioSpec
     {
         public int freq;
@@ -27,7 +55,7 @@ namespace SDL2
         public uint size;
 
         [NativeTypeName("SDL_AudioCallback")]
-        public delegate* unmanaged[Cdecl]<nint, byte*, int, void> callback;
+        public SDL_AudioCallback callback;
 
         [NativeTypeName("void*")]
         public nint userdata;
@@ -65,22 +93,22 @@ namespace SDL2
         [StructLayout(LayoutKind.Sequential)]
         public unsafe partial struct _filters_e__FixedBuffer
         {
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e0;
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e1;
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e2;
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e3;
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e4;
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e5;
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e6;
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e7;
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e8;
-            public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e9;
+            public SDL_AudioFilter e0;
+            public SDL_AudioFilter e1;
+            public SDL_AudioFilter e2;
+            public SDL_AudioFilter e3;
+            public SDL_AudioFilter e4;
+            public SDL_AudioFilter e5;
+            public SDL_AudioFilter e6;
+            public SDL_AudioFilter e7;
+            public SDL_AudioFilter e8;
+            public SDL_AudioFilter e9;
 
-            public ref delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> this[int index]
+            public ref SDL_AudioFilter this[int index]
             {
                 get
                 {
-                    fixed (delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void>* pThis = &e0)
+                    fixed (SDL_AudioFilter* pThis = &e0)
                     {
                         return ref pThis[index];
                     }

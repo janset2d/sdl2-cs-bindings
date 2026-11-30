@@ -54,24 +54,6 @@ namespace SDL2.Mixer
         MUS_GME,
     }
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public unsafe delegate void Mix_MixCallback([NativeTypeName("void*")] nint udata, [NativeTypeName("Uint8 *")] byte* stream, int len);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void Mix_MusicFinishedCallback();
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void Mix_ChannelFinishedCallback(int channel);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void Mix_EffectFunc_t(int chan, [NativeTypeName("void*")] nint stream, int len, [NativeTypeName("void*")] nint udata);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void Mix_EffectDone_t(int chan, [NativeTypeName("void*")] nint udata);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public unsafe delegate int Mix_EachSoundFontCallback([NativeTypeName("const char *")] byte* param0, [NativeTypeName("void*")] nint param1);
-
     public static unsafe partial class SDL_mixer
     {
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -170,26 +152,26 @@ namespace SDL2.Mixer
         public static extern byte* Mix_GetMusicCopyrightTag([NativeTypeName("const Mix_Music *")] Mix_Music music);
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void Mix_SetPostMix([NativeTypeName("Mix_MixCallback")] IntPtr mix_func, [NativeTypeName("void*")] nint arg);
+        public static extern void Mix_SetPostMix([NativeTypeName("Mix_MixCallback")] delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, [NativeTypeName("void*")] nint arg);
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void Mix_HookMusic([NativeTypeName("Mix_MixCallback")] IntPtr mix_func, [NativeTypeName("void*")] nint arg);
+        public static extern void Mix_HookMusic([NativeTypeName("Mix_MixCallback")] delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, [NativeTypeName("void*")] nint arg);
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void Mix_HookMusicFinished([NativeTypeName("Mix_MusicFinishedCallback")] IntPtr music_finished);
+        public static extern void Mix_HookMusicFinished([NativeTypeName("Mix_MusicFinishedCallback")] delegate* unmanaged[Cdecl]<void> music_finished);
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
         public static extern nint Mix_GetMusicHookData();
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void Mix_ChannelFinished([NativeTypeName("Mix_ChannelFinishedCallback")] IntPtr channel_finished);
+        public static extern void Mix_ChannelFinished([NativeTypeName("Mix_ChannelFinishedCallback")] delegate* unmanaged[Cdecl]<int, void> channel_finished);
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int Mix_RegisterEffect(int chan, [NativeTypeName("Mix_EffectFunc_t")] IntPtr f, [NativeTypeName("Mix_EffectDone_t")] IntPtr d, [NativeTypeName("void*")] nint arg);
+        public static extern int Mix_RegisterEffect(int chan, [NativeTypeName("Mix_EffectFunc_t")] delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f, [NativeTypeName("Mix_EffectDone_t")] delegate* unmanaged[Cdecl]<int, nint, void> d, [NativeTypeName("void*")] nint arg);
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int Mix_UnregisterEffect(int channel, [NativeTypeName("Mix_EffectFunc_t")] IntPtr f);
+        public static extern int Mix_UnregisterEffect(int channel, [NativeTypeName("Mix_EffectFunc_t")] delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f);
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_UnregisterAllEffects(int channel);
@@ -361,7 +343,7 @@ namespace SDL2.Mixer
         public static extern byte* Mix_GetSoundFonts();
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int Mix_EachSoundFont([NativeTypeName("Mix_EachSoundFontCallback")] IntPtr function, [NativeTypeName("void*")] nint data);
+        public static extern int Mix_EachSoundFont([NativeTypeName("Mix_EachSoundFontCallback")] delegate* unmanaged[Cdecl]<byte*, nint, int> function, [NativeTypeName("void*")] nint data);
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_SetTimidityCfg([NativeTypeName("const char *")] byte* path);

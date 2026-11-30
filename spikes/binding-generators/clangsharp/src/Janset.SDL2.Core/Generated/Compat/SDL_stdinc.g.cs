@@ -19,24 +19,6 @@ namespace SDL2
         public static implicit operator SDL_bool(bool value) => value ? SDL_TRUE : SDL_FALSE;
     }
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    [return: NativeTypeName("void*")]
-    public delegate nint SDL_malloc_func([NativeTypeName("size_t")] UIntPtr size);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    [return: NativeTypeName("void*")]
-    public delegate nint SDL_calloc_func([NativeTypeName("size_t")] UIntPtr nmemb, [NativeTypeName("size_t")] UIntPtr size);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    [return: NativeTypeName("void*")]
-    public delegate nint SDL_realloc_func([NativeTypeName("void*")] nint mem, [NativeTypeName("size_t")] UIntPtr size);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void SDL_free_func([NativeTypeName("void*")] nint mem);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate int SDL_CompareCallback([NativeTypeName("const void *")] nint param0, [NativeTypeName("const void *")] nint param1);
-
     [StructLayout(LayoutKind.Sequential)]
     public partial struct SDL_iconv_t
     {
@@ -60,13 +42,13 @@ namespace SDL2
         public static extern void SDL_free([NativeTypeName("void*")] nint mem);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_GetOriginalMemoryFunctions([NativeTypeName("SDL_malloc_func *")] IntPtr* malloc_func, [NativeTypeName("SDL_calloc_func *")] IntPtr* calloc_func, [NativeTypeName("SDL_realloc_func *")] IntPtr* realloc_func, [NativeTypeName("SDL_free_func *")] IntPtr* free_func);
+        public static extern void SDL_GetOriginalMemoryFunctions([NativeTypeName("SDL_malloc_func *")] delegate* unmanaged[Cdecl]<nuint, nint>* malloc_func, [NativeTypeName("SDL_calloc_func *")] delegate* unmanaged[Cdecl]<nuint, nuint, nint>* calloc_func, [NativeTypeName("SDL_realloc_func *")] delegate* unmanaged[Cdecl]<nint, nuint, nint>* realloc_func, [NativeTypeName("SDL_free_func *")] delegate* unmanaged[Cdecl]<nint, void>* free_func);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_GetMemoryFunctions([NativeTypeName("SDL_malloc_func *")] IntPtr* malloc_func, [NativeTypeName("SDL_calloc_func *")] IntPtr* calloc_func, [NativeTypeName("SDL_realloc_func *")] IntPtr* realloc_func, [NativeTypeName("SDL_free_func *")] IntPtr* free_func);
+        public static extern void SDL_GetMemoryFunctions([NativeTypeName("SDL_malloc_func *")] delegate* unmanaged[Cdecl]<nuint, nint>* malloc_func, [NativeTypeName("SDL_calloc_func *")] delegate* unmanaged[Cdecl]<nuint, nuint, nint>* calloc_func, [NativeTypeName("SDL_realloc_func *")] delegate* unmanaged[Cdecl]<nint, nuint, nint>* realloc_func, [NativeTypeName("SDL_free_func *")] delegate* unmanaged[Cdecl]<nint, void>* free_func);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetMemoryFunctions([NativeTypeName("SDL_malloc_func")] IntPtr malloc_func, [NativeTypeName("SDL_calloc_func")] IntPtr calloc_func, [NativeTypeName("SDL_realloc_func")] IntPtr realloc_func, [NativeTypeName("SDL_free_func")] IntPtr free_func);
+        public static extern int SDL_SetMemoryFunctions([NativeTypeName("SDL_malloc_func")] delegate* unmanaged[Cdecl]<nuint, nint> malloc_func, [NativeTypeName("SDL_calloc_func")] delegate* unmanaged[Cdecl]<nuint, nuint, nint> calloc_func, [NativeTypeName("SDL_realloc_func")] delegate* unmanaged[Cdecl]<nint, nuint, nint> realloc_func, [NativeTypeName("SDL_free_func")] delegate* unmanaged[Cdecl]<nint, void> free_func);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetNumAllocations();
@@ -79,11 +61,11 @@ namespace SDL2
         public static extern int SDL_setenv([NativeTypeName("const char *")] byte* name, [NativeTypeName("const char *")] byte* value, int overwrite);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_qsort([NativeTypeName("void*")] nint @base, [NativeTypeName("size_t")] UIntPtr nmemb, [NativeTypeName("size_t")] UIntPtr size, [NativeTypeName("SDL_CompareCallback")] IntPtr compare);
+        public static extern void SDL_qsort([NativeTypeName("void*")] nint @base, [NativeTypeName("size_t")] UIntPtr nmemb, [NativeTypeName("size_t")] UIntPtr size, [NativeTypeName("SDL_CompareCallback")] delegate* unmanaged[Cdecl]<nint, nint, int> compare);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
-        public static extern nint SDL_bsearch([NativeTypeName("const void *")] nint key, [NativeTypeName("const void *")] nint @base, [NativeTypeName("size_t")] UIntPtr nmemb, [NativeTypeName("size_t")] UIntPtr size, [NativeTypeName("SDL_CompareCallback")] IntPtr compare);
+        public static extern nint SDL_bsearch([NativeTypeName("const void *")] nint key, [NativeTypeName("const void *")] nint @base, [NativeTypeName("size_t")] UIntPtr nmemb, [NativeTypeName("size_t")] UIntPtr size, [NativeTypeName("SDL_CompareCallback")] delegate* unmanaged[Cdecl]<nint, nint, int> compare);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_abs(int x);

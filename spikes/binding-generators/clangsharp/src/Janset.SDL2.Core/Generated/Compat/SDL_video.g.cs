@@ -170,9 +170,6 @@ namespace SDL2
         SDL_HITTEST_RESIZE_LEFT,
     }
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public unsafe delegate SDL_HitTestResult SDL_HitTest(SDL_Window win, [NativeTypeName("const SDL_Point *")] SDL_Point* area, [NativeTypeName("void*")] nint data);
-
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -412,7 +409,7 @@ namespace SDL2
         public static extern int SDL_GetWindowGammaRamp(SDL_Window window, [NativeTypeName("Uint16 *")] ushort* red, [NativeTypeName("Uint16 *")] ushort* green, [NativeTypeName("Uint16 *")] ushort* blue);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetWindowHitTest(SDL_Window window, [NativeTypeName("SDL_HitTest")] IntPtr callback, [NativeTypeName("void*")] nint callback_data);
+        public static extern int SDL_SetWindowHitTest(SDL_Window window, [NativeTypeName("SDL_HitTest")] delegate* unmanaged[Cdecl]<SDL_Window, SDL_Point*, nint, SDL_HitTestResult> callback, [NativeTypeName("void*")] nint callback_data);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_FlashWindow(SDL_Window window, SDL_FlashOperation operation);

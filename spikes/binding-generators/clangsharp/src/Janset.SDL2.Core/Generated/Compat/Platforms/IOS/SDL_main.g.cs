@@ -12,6 +12,6 @@ namespace SDL2
         [SupportedOSPlatform("ios")]
         #endif
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_UIKitRunApp(int argc, [NativeTypeName("char *[]")] byte** argv, [NativeTypeName("SDL_main_func")] IntPtr mainFunction);
+        public static extern int SDL_UIKitRunApp(int argc, [NativeTypeName("char *[]")] byte** argv, [NativeTypeName("SDL_main_func")] delegate* unmanaged[Cdecl]<int, byte**, int> mainFunction);
     }
 }

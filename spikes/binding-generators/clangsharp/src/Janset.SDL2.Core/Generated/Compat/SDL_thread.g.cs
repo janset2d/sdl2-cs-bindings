@@ -12,19 +12,6 @@ namespace SDL2
         SDL_THREAD_PRIORITY_TIME_CRITICAL,
     }
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate int SDL_ThreadFunction([NativeTypeName("void*")] nint data);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    [return: NativeTypeName("uintptr_t")]
-    public unsafe delegate UIntPtr pfnSDL_CurrentBeginThread([NativeTypeName("void*")] nint param0, [NativeTypeName("unsigned int")] uint param1, [NativeTypeName("unsigned int (*)(void *) __attribute__((stdcall))")] IntPtr func, [NativeTypeName("void*")] nint param3, [NativeTypeName("unsigned int")] uint param4, [NativeTypeName("unsigned int *")] uint* param5);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void pfnSDL_CurrentEndThread([NativeTypeName("unsigned int")] uint code);
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void SDL_TLSDestructorCallback([NativeTypeName("void*")] nint param0);
-
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -81,7 +68,7 @@ namespace SDL2
         public static extern nint SDL_TLSGet([NativeTypeName("SDL_TLSID")] uint id);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_TLSSet([NativeTypeName("SDL_TLSID")] uint id, [NativeTypeName("const void *")] nint value, [NativeTypeName("SDL_TLSDestructorCallback")] IntPtr destructor);
+        public static extern int SDL_TLSSet([NativeTypeName("SDL_TLSID")] uint id, [NativeTypeName("const void *")] nint value, [NativeTypeName("SDL_TLSDestructorCallback")] delegate* unmanaged[Cdecl]<nint, void> destructor);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_TLSCleanup();
