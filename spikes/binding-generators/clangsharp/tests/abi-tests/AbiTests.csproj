@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Per-TFM ABI checks exercise generated internals directly, not the published managed package. -->
+  <!-- Per-TFM ABI checks exercise the public SDL, SDL_mixer and SDL_ttf bindings. -->
   <PropertyGroup>
     <TargetFrameworks>$(ExecutableTargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>
@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Janset.SDL2.Core\Janset.SDL2.Core.csproj" />
     <ProjectReference Include="..\..\src\Janset.SDL2.Mixer\Janset.SDL2.Mixer.csproj" />
+    <ProjectReference Include="..\..\src\Janset.SDL2.Ttf\Janset.SDL2.Ttf.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,6 +23,8 @@
     <PackageReference Include="Janset.SDL2.Core.Native" VersionOverride="[$(JansetSdl2CorePackageVersion)]" PrivateAssets="all" />
     <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
     <PackageReference Include="Janset.SDL2.Mixer.Native" VersionOverride="[$(JansetSdl2MixerPackageVersion)]" PrivateAssets="all" />
+    <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
+    <PackageReference Include="Janset.SDL2.Ttf.Native" VersionOverride="[$(JansetSdl2TtfPackageVersion)]" PrivateAssets="all" />
     <PackageReference Include="TUnit" />
   </ItemGroup>
 
@@ -33,6 +36,7 @@
 
   <ItemGroup>
     <Content Include="TestAssets\sdl2-upstream\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="TestAssets\fonts\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

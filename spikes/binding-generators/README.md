@@ -152,28 +152,31 @@ C headers for platform SDK includes unavailable on Windows (`endian.h`, `Availab
 
 ## Per-TFM ABI runtime smoke
 
-**AbiTests (per-TFM ABI runtime smoke):** The [ABI test project](clangsharp/tests/abi-tests/AbiTests.csproj) exercises Layer 1 `SDLNative.SDL_ThreadID()` and `SDLNative.SDL_GetThreadID(SDL_Thread.Null)` runtime evidence per executable TFM. Its project file selects targets from the [shared build properties](../../Directory.Build.props). It consumes Core.Native through the existing smoke feed/version contract in `build/msbuild/Janset.Local.props`; provision that package with assets for the tested RID first.
+**AbiTests (per-TFM ABI runtime smoke):** The [ABI test project](clangsharp/tests/abi-tests/AbiTests.csproj) exercises the public SDL, SDL_mixer and SDL_ttf bindings, including `SDL.SDL_ThreadID()` and `SDL.SDL_GetThreadID(SDL_Thread.Null)`. It selects targets from the [shared build properties](../../Directory.Build.props) and consumes the Core.Native, Mixer.Native and Ttf.Native packages at the local-feed versions in `build/msbuild/Janset.Local.props`. Provision all three packages with assets for the tested RID first.
 
 Host-side Windows runs cover Win32 32-bit `uint` (Compat / .NET Framework) and 32-bit CULong+LibraryImport (Modern / .NET) paths.
 
-Linux x64 CULong + LibraryImport ABI evidence uses the image built below. Rebuild after source changes. First provision the Core.Native package in the feed/version named by `build/msbuild/Janset.Local.props` through the existing local setup workflow. Copy that package folder into the disposable test container; source and vcpkg state stay baked in the image. No checkout bind mount, generation target or default entrypoint is used.
+Linux x64 CULong + LibraryImport ABI evidence uses the image built below. Rebuild after source changes. Use the local setup workflow to provision the native packages, then copy the feed into the disposable test container. The image contains the source and vcpkg state. The recipe runs the ABI tests through a shell entrypoint.
 
 ```pwsh
 dotnet run --file tools.cs -- build-binding-generator-image
 if ($LASTEXITCODE -ne 0) { throw 'Image build failed.' }
 if (-not (Test-Path build/msbuild/Janset.Local.props -PathType Leaf)) {
-    throw 'Local package properties file is missing. Provision Core.Native through local setup first.'
+    throw 'Local package properties file is missing. Provision Core.Native, Mixer.Native and Ttf.Native through local setup first.'
 }
 [xml]$local = Get-Content build/msbuild/Janset.Local.props -Raw
 $feed = [string]$local.Project.PropertyGroup.LocalPackageFeed
-$version = [string]$local.Project.PropertyGroup.JansetSdl2CorePackageVersion
-if ([string]::IsNullOrWhiteSpace($feed) -or [string]::IsNullOrWhiteSpace($version)) {
-    throw 'LocalPackageFeed and JansetSdl2CorePackageVersion must both be non-empty.'
+$coreVersion = [string]$local.Project.PropertyGroup.JansetSdl2CorePackageVersion
+$mixerVersion = [string]$local.Project.PropertyGroup.JansetSdl2MixerPackageVersion
+$ttfVersion = [string]$local.Project.PropertyGroup.JansetSdl2TtfPackageVersion
+if ([string]::IsNullOrWhiteSpace($feed) -or [string]::IsNullOrWhiteSpace($coreVersion) -or
+    [string]::IsNullOrWhiteSpace($mixerVersion) -or [string]::IsNullOrWhiteSpace($ttfVersion)) {
+    throw 'LocalPackageFeed and the Core, Mixer and Ttf package versions must be non-empty.'
 }
 if (-not (Test-Path -LiteralPath $feed -PathType Container)) {
-    throw 'LocalPackageFeed folder does not exist. Provision Core.Native through local setup first.'
+    throw 'LocalPackageFeed folder does not exist. Provision Core.Native, Mixer.Native and Ttf.Native through local setup first.'
 }
-$container = docker create --entrypoint sh janset-binding-generator:focal-latest -c "cd /workspace/spikes/binding-generators/clangsharp/tests/abi-tests && dotnet test --project AbiTests.csproj -c Release --framework net10.0 -p:LocalPackageFeed=/feed -p:JansetSdl2CorePackageVersion=$version"
+$container = docker create --entrypoint sh janset-binding-generator:focal-latest -c "cd /workspace/spikes/binding-generators/clangsharp/tests/abi-tests && dotnet test --project AbiTests.csproj -c Release --framework net10.0 -p:LocalPackageFeed=/feed -p:JansetSdl2CorePackageVersion=$coreVersion -p:JansetSdl2MixerPackageVersion=$mixerVersion -p:JansetSdl2TtfPackageVersion=$ttfVersion"
 if ($LASTEXITCODE -ne 0) { throw 'Could not create ABI test container.' }
 try {
     docker cp "$feed/." "${container}:/feed"

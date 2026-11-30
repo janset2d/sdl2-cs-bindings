@@ -273,7 +273,7 @@ namespace SDL2
         KMOD_RESERVED = KMOD_SCROLL,
     }
 
-    internal static partial class SDLNative
+    public static partial class SDL
     {
         [NativeTypeName("#define SDLK_SCANCODE_MASK (1<<30)")]
         public const int SDLK_SCANCODE_MASK = (1 << 30);

@@ -12,7 +12,7 @@ namespace SDL2
         public int version;
     }
 
-    public static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport(LibName)]
         public static extern void SDL_UnresolvedImport();

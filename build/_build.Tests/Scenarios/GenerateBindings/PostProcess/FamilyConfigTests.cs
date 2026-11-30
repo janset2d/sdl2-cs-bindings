@@ -28,9 +28,16 @@ public sealed class FamilyConfigTests
         world.Environment.WorkingDirectory = world.RepoRoot.Combine("unrelated");
         var config = await PostProcessFixture.ConfigAsync(world);
         await Assert.That(config.PublicClass("core")).IsEqualTo("SDL");
-        await Assert.That(config.RawClass("core")).IsEqualTo("SDLNative");
         await Assert.That(config.PublicClass("gfx")).IsEqualTo("SDL2_gfx");
         await Assert.That(string.Join(',', config.Families())).IsEqualTo("core,image,gfx,ttf,mixer");
+    }
+
+    [Test]
+    public async Task PreformattedFunctions_Should_Return_The_Core_Roster_In_Manifest_Order()
+    {
+        var config = await PostProcessFixture.ConfigAsync(PostProcessFixture.World());
+        await Assert.That(string.Join(',', config.PreformattedFunctions("core"))).IsEqualTo(
+            "SDL_SetError,SDL_Log,SDL_LogVerbose,SDL_LogDebug,SDL_LogInfo,SDL_LogWarn,SDL_LogError,SDL_LogCritical,SDL_LogMessage");
     }
 
     [Test]

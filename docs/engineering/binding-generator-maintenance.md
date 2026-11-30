@@ -1,6 +1,6 @@
 # Binding Generator Maintenance
 
-Date: 2026-11-16
+Date: 2026-11-30
 
 [Generation](../architecture/binding-generation.md) owns inputs, determinism, config boundaries and
 postprocess order. [ABI policy](../architecture/binding-abi-policy.md) owns translation.
@@ -127,7 +127,7 @@ its shape checks do not require installed headers, but the other checks require 
   owns the complete cross-contamination undefine set. Read its length from config rather than
   assuming one macro per platform.
 - **Identity:** existing managed namespace, primary class and library metadata; generation project,
-  include directory, family RSP and owner mode. Raw class and generated root are derived, not new knobs.
+  include directory, family RSP and owner mode. The generated root is derived, not a new knob.
   Owner families may also consume Core handles. Update versions only in their existing library entries.
 - **Headers:** dependency-ordered entries and platform-sensitive header selection. Required surface
   covers intentionally unreachable umbrella declarations; it is not the ordinary header inventory.
@@ -137,6 +137,8 @@ its shape checks do not require installed headers, but the other checks require 
 - **Flags:** allow-list entries need bitmask rationale when the case-sensitive Flags suffix is absent.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return
   declarations semantically; avoid grep patterns that confuse long long, double or identifier names.
+- **Variadics:** `preformatted_functions` lists the variadics that get the preformatted contract;
+  exclude every other variadic in RSP with its reason, or generation fails.
 
 On every changed family's upstream release, recheck header inventory, opaque roster, flags and
 C-long functions; update only that family's library version and audit dates. Untouched satellites
@@ -159,7 +161,8 @@ uses before adding a qualifier-specific remap; a second entry may be redundant.
 
 Add only a proven type remap, justified exclusion, needed macro definition or parser typed-enum
 override. Keep SDL_PixelFormatEnum distinct from SDL_PixelFormat. Exclusions distinguish inline
-helpers, variadic deferrals, BCL replacements and compiler magic. Preserve foreign type provenance
+helpers, variadic deferrals, BCL replacements and compiler magic. Build-revision macros are excluded
+there too: SDL_GetRevision reports the loaded library's revision at runtime. Preserve foreign type provenance
 and exclude duplicate tags. A missing SDLCALL annotation does not automatically need an override:
 regenerate and inspect Compat Cdecl and Modern UnmanagedCallConv first.
 

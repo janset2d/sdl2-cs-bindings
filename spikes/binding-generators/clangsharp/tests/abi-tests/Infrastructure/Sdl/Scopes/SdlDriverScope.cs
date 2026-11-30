@@ -13,7 +13,7 @@ internal sealed class SdlDriverScope : IDisposable
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
         using PinnedUtf8 pinnedValue = SdlUtf8.Pin(value);
 
-        SDL_bool result = SDLNative.SDL_SetHintWithPriority(pinnedName.Pointer, pinnedValue.Pointer, SDL_HintPriority.SDL_HINT_OVERRIDE);
+        SDL_bool result = SDL.SDL_SetHintWithPriority(pinnedName.Pointer, pinnedValue.Pointer, SDL_HintPriority.SDL_HINT_OVERRIDE);
 
         if (result != SDL_bool.SDL_TRUE)
         {
@@ -24,6 +24,6 @@ internal sealed class SdlDriverScope : IDisposable
     public unsafe void Dispose()
     {
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(_name);
-        SDLNative.SDL_ResetHint(pinnedName.Pointer);
+        SDL.SDL_ResetHint(pinnedName.Pointer);
     }
 }

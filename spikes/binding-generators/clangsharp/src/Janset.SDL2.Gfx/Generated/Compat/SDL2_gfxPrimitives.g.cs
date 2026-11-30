@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace SDL2.Gfx
 {
-    internal static unsafe partial class SDL2_gfxNative
+    public static unsafe partial class SDL2_gfx
     {
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int pixelColor(SDL_Renderer renderer, [NativeTypeName("Sint16")] short x, [NativeTypeName("Sint16")] short y, [NativeTypeName("Uint32")] uint color);

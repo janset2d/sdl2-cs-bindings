@@ -22,7 +22,7 @@ namespace SDL2
         SDL_SYSWM_RISCOS,
     }
 
-    internal static partial class SDLNative
+    public static partial class SDL
     {
         [NativeTypeName("#define SDL_METALVIEW_TAG 255")]
         public const int SDL_METALVIEW_TAG = 255;

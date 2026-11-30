@@ -11,7 +11,7 @@ internal static class OwnershipAudit
         ArgumentNullException.ThrowIfNull(config);
         var imports = evidence.Functions.Where(function => function.IsNativeImportDeclaration).Select(function => function.NativeEntryPoint);
         var types = evidence.Types
-            .Where(type => type.ContainingTypeAccessibilities.Count == 0 && type.Name != config.RawClassName && type.Name != config.PrimaryClassName)
+            .Where(type => type.ContainingTypeAccessibilities.Count == 0 && type.Name != config.PrimaryClassName)
             .Select(type => type.Name);
         return new ValidationReport(imports
             .Concat(types)

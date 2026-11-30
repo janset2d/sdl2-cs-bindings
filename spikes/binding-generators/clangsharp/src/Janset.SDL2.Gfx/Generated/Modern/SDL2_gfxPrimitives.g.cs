@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace SDL2.Gfx
 {
-    internal static unsafe partial class SDL2_gfxNative
+    public static unsafe partial class SDL2_gfx
     {
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

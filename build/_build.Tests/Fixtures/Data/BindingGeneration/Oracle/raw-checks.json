@@ -1,19 +1,27 @@
 {
   "mixed": [
     {
-      "CheckId": "raw-abi-public-class",
+      "CheckId": "binding-import-outside-class",
       "Severity": "error",
       "Classification": "Hard Bug",
-      "Symbol": "SDLNative",
-      "Message": "Raw ABI class is public; generated raw extern containers must be internal.",
+      "Symbol": "IMG_Init",
+      "Message": "Native import is declared in SDL_image; imports belong to SDL.",
       "SourcePath": "fixture.cs"
     },
     {
-      "CheckId": "raw-abi-public-import",
+      "CheckId": "binding-import-outside-class",
       "Severity": "error",
       "Classification": "Hard Bug",
-      "Symbol": "SDL_Init",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
+      "Symbol": "SDL_Quit",
+      "Message": "Native import is declared in NestedNamespaceNative; imports belong to SDL.",
+      "SourcePath": "fixture.cs"
+    },
+    {
+      "CheckId": "binding-import-outside-class",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "IMG_Quit",
+      "Message": "Native import is declared in NestedImageNative; imports belong to SDL.",
       "SourcePath": "fixture.cs"
     },
     {
@@ -33,23 +41,65 @@
       "SourcePath": "fixture.cs"
     }
   ],
-  "internal": [],
-  "nested": [],
-  "required": [
+  "internal": [
     {
-      "CheckId": "raw-abi-public-class",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDLNative",
-      "Message": "Raw ABI class is public; generated raw extern containers must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
+      "CheckId": "binding-import-outside-class",
       "Severity": "error",
       "Classification": "Hard Bug",
       "Symbol": "SDL_Init",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
+      "Message": "Native import is declared in SDLNative; imports belong to SDL.",
+      "SourcePath": "fixture.cs"
+    },
+    {
+      "CheckId": "binding-demotion-without-public-member",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "SDL_Init",
+      "Message": "Private import of SDL_Init has no public member with the C name.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "nested": [
+    {
+      "CheckId": "binding-import-outside-class",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "SDL_Init",
+      "Message": "Native import is declared in Outer.SDLNative; imports belong to SDL.",
+      "SourcePath": "fixture.cs"
+    },
+    {
+      "CheckId": "binding-demotion-without-public-member",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "SDL_Init",
+      "Message": "Private import of SDL_Init has no public member with the C name.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "required": [
+    {
+      "CheckId": "binding-import-outside-class",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "IMG_Init",
+      "Message": "Native import is declared in SDL_image; imports belong to SDL.",
+      "SourcePath": "fixture.cs"
+    },
+    {
+      "CheckId": "binding-import-outside-class",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "SDL_Quit",
+      "Message": "Native import is declared in NestedNamespaceNative; imports belong to SDL.",
+      "SourcePath": "fixture.cs"
+    },
+    {
+      "CheckId": "binding-import-outside-class",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "IMG_Quit",
+      "Message": "Native import is declared in NestedImageNative; imports belong to SDL.",
       "SourcePath": "fixture.cs"
     },
     {
@@ -87,38 +137,6 @@
   ],
   "edge": [
     {
-      "CheckId": "raw-abi-public-class",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDLNative",
-      "Message": "Raw ABI class is public; generated raw extern containers must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_UnresolvedImport",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_LongReturn",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_WcharParameter",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
       "CheckId": "deferred-layout-sdl-syswminfo",
       "Severity": "error",
       "Classification": "Hard Bug",
@@ -153,38 +171,6 @@
   ],
   "duplicate": [
     {
-      "CheckId": "raw-abi-public-class",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDLNative",
-      "Message": "Raw ABI class is public; generated raw extern containers must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_hid_open",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_hid_close",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_hid_enumerate",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
       "CheckId": "duplicate-tag-typedef",
       "Severity": "warning",
       "Classification": "Compatibility Risk",
@@ -193,63 +179,100 @@
       "SourcePath": "fixture.cs"
     }
   ],
-  "canonical": [
-    {
-      "CheckId": "raw-abi-public-class",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDLNative",
-      "Message": "Raw ABI class is public; generated raw extern containers must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_hid_open",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_hid_close",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_hid_enumerate",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    }
-  ],
+  "canonical": [],
   "image": [
-    {
-      "CheckId": "raw-abi-public-class",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "SDL_imageNative",
-      "Message": "Raw ABI class is public; generated raw extern containers must be internal.",
-      "SourcePath": "fixture.cs"
-    },
-    {
-      "CheckId": "raw-abi-public-import",
-      "Severity": "error",
-      "Classification": "Hard Bug",
-      "Symbol": "IMG_Init",
-      "Message": "Raw native import method is public; generated raw externs must be internal.",
-      "SourcePath": "fixture.cs"
-    },
     {
       "CheckId": "family-namespace-drift",
       "Severity": "error",
       "Classification": "Hard Bug",
       "Symbol": "SDL2",
       "Message": "Generated namespace should be SDL2.Image for sdl2-image.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "binding": [
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_LongReturn",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "bindingInternal": [
+    {
+      "CheckId": "binding-class-not-public",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "SDL",
+      "Message": "The family class holds the binding tier and must be public.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "bindingOutside": [
+    {
+      "CheckId": "binding-import-outside-class",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "SDL_Init",
+      "Message": "Native import is declared in SDLNative; imports belong to SDL.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "bindingOrphan": [
+    {
+      "CheckId": "binding-demotion-without-public-member",
+      "Severity": "error",
+      "Classification": "Hard Bug",
+      "Symbol": "SDL_Foo_Win32",
+      "Message": "Private import of SDL_Foo has no public member with the C name.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "bindingNarrow": [
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_LongReturn",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    },
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_ThreadID_Win32",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "bindingUnrelated": [
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_SetIndex_Win32",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "bindingNarrowSibling": [
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_OpenIndex_Win32",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    },
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_OpenIndex_Unix64",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
       "SourcePath": "fixture.cs"
     }
   ]

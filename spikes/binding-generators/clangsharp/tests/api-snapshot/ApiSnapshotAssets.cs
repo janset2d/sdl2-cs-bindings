@@ -8,6 +8,11 @@ internal static class ApiSnapshotAssets
 {
     private const string KeyPrefix = "ApiSnapshotAsset|";
 
+    private static readonly ApiGeneratorOptions BaselineOptions = new()
+    {
+        ExcludeAttributes = ["System.Runtime.InteropServices.LibraryImportAttribute", "System.Runtime.InteropServices.UnmanagedCallConvAttribute"],
+    };
+
     public static IReadOnlyList<string> Keys()
     {
         return [.. EmbeddedAssets().Select(asset => asset.Key).Order(StringComparer.Ordinal)];
@@ -24,7 +29,7 @@ internal static class ApiSnapshotAssets
     {
         var assetPath = PathOf(family, targetFramework);
 
-        return ComposeBaseline(RenderPublicApi(assetPath), FunctionPointerSignatures.List(assetPath));
+        return ComposeBaseline(RenderPublicApi(assetPath, BaselineOptions), FunctionPointerSignatures.List(assetPath));
     }
 
     /// <summary>Opens the asset as metadata only, so an asset of any framework renders without being loaded for execution.</summary>

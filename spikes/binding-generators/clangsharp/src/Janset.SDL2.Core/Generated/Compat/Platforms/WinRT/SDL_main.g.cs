@@ -6,7 +6,7 @@ using System.Runtime.Versioning;
 
 namespace SDL2
 {
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
 
         #if NET5_0_OR_GREATER

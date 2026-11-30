@@ -37,7 +37,7 @@ namespace SDL2
         SDL_BLENDFACTOR_ONE_MINUS_DST_ALPHA = 0xA,
     }
 
-    internal static partial class SDLNative
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

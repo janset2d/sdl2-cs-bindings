@@ -13,7 +13,7 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 |---|---|---|
 | Build-host units | Header/config/stamp contracts, output safeguards, validator integrity, LF and dynapi policies without native runtime | [Build.Tests](../../build/_build.Tests/) |
 | Generated compilation | Syntax, files, duplicates, conditional backend shape and library TFMs | [Generated family projects](../../spikes/binding-generators/clangsharp/src/) |
-| API review | One reviewed baseline per generated family and library framework, rendered from each built asset as metadata (netstandard2.0 is never executed); each appends the function-pointer signatures read from metadata, which the renderer prints as `method` | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
+| API review | One reviewed baseline per generated family and library framework, rendered from each built asset as metadata (netstandard2.0 is never executed); each appends the function-pointer signatures read from metadata, which the renderer prints as `method`; import attributes are not rendered. A type-based policy gate checks each asset: no public C long type, imports only in the family class, no frozen alias constant | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
 | Package validation | Strict compatible-framework validation of each generated family's packed assets, recorded as a report | [ValidateBindingPackages](../../build/_build/Targets/ValidateBindingPackages/) |
 | ABI runtime | Widths, layouts, pointers, ownership, strings and callbacks against real natives | [AbiTests](../../spikes/binding-generators/clangsharp/tests/abi-tests/) |
 | .NET Framework callbacks | Typed Cdecl parameter callbacks, the pointer-to-callback slot and its release, typed public struct-pointer imports that forward to private `void*` imports, a native call into a managed callback stored in a typed field, and the marshaller's rejection of a direct struct-pointer import, in real net472 x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
@@ -47,8 +47,8 @@ unit run require native setup. Add an opt-in lane only through an explicitly des
 ## ABI-suite boundary
 
 Keep one ABI runtime test project during the spike. The .NET Framework callback fixture is a separate
-mechanism fixture with its own net472 runner and explicit natives, not a second ABI suite. The ABI suite references the in-tree generated managed Core
-and Mixer projects and restores their matching native packages from the local feed. This is generator evidence,
+mechanism fixture with its own net472 runner and explicit natives, not a second ABI suite. The ABI suite references the in-tree generated managed Core,
+Mixer and Ttf projects and restores their matching native packages from the local feed. This is generator evidence,
 not an alternative to the package-first consumer contract. Do not split by subsystem or move the
 suite into production test topology before promotion. Upstream clones are reference-only and never
 runtime test dependencies. Copy selected assets with provenance and license.
@@ -63,7 +63,8 @@ does not count as passing evidence.
 Use native create/free and open/close pairs; verify out/ref data, UTF-8 paths, event unions, scalar
 widths, flags and Modern/Compat calls. Callback tests prove calling convention, parameter shape,
 rooting/registration lifetime and cleanup. Use deterministic state assertions rather than timing
-as the oracle. A randomized race does not replace a controlled case.
+as the oracle. A randomized race does not replace a controlled case. Record the exported prologues
+of the preformatted functions when natives change; on SysV x86-64 `al` may only be compared with zero.
 
 ### Infrastructure, categories and parallelism
 
@@ -99,9 +100,11 @@ The tracked runtime suite layout is:
 ```text
 abi-tests/
   AbiTests.csproj
-  PublicLayerAbiTests.cs
+  AssertionHandlerAbiTests.cs
+  PreformattedTextAbiTests.cs
   SdlBoolAbiTests.cs
   ThreadIdAbiTests.cs
+  TtfAbiTests.cs
   Infrastructure/
     Assets/
     Classification/
@@ -111,6 +114,7 @@ abi-tests/
       Callbacks/
       Requirements/
       Scopes/
+      OperatingSystemThreadId.cs
       SdlBoolStorage.cs
       SdlError.cs
       SdlFirstUseInitialization.cs
@@ -122,7 +126,9 @@ abi-tests/
     DummyDrivers/
     GlobalState/
     Pure/
-  TestAssets/sdl2-upstream/
+  TestAssets/
+    fonts/
+    sdl2-upstream/
 ```
 
 Folders are navigation, not separate assemblies. Read actual TFMs and references from

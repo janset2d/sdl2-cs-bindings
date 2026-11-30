@@ -55,7 +55,7 @@ public sealed class GeneratedSyntaxFilesTests
         }
 
         world.WithTextFile("Generated/Compat/SDL.g.cs", PostProcessFixture.Source("varargsSource"));
-        var strip = new StripVarargsRewriter();
+        var strip = new StripVarargsRewriter(["SDL_Log"]);
         await files.RewriteAsync(compat, compat, strip, () => strip.AnyChanges, strip.Reset);
         await Assert.That(world.ReadAllText("Generated/Compat/SDL.g.cs")).IsEqualTo(PostProcessFixture.Source("varargsExpected"));
     }

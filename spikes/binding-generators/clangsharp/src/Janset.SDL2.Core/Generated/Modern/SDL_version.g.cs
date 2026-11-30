@@ -17,7 +17,7 @@ namespace SDL2
         public byte patch;
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

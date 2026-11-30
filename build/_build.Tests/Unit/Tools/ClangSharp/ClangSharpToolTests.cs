@@ -23,7 +23,7 @@ public sealed class ClangSharpToolTests
         await Assert.That(actual).IsEquivalentTo([
             "tool", "run", "ClangSharpPInvokeGenerator", "--config", "codegen=compatible", "types=windows",
             "--generate", "macro-bindings", "@{REPO}/build/binding-generation/rsp/base.rsp", "@{REPO}/build/binding-generation/rsp/sdl2-core.rsp",
-            "--method-class-name", "SDLNative", "--library-path", "SDL2", "--namespace", "SDL2", "--with-access-specifier", "SDLNative=Internal",
+            "--method-class-name", "SDL", "--library-path", "SDL2", "--namespace", "SDL2", "--with-access-specifier", "SDL=Public",
             "--include-directory", "{REPO}/vcpkg_installed/x64-windows-hybrid/include/SDL2",
             "--file", "{REPO}/vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_assert.h",
             "--output", "{REPO}/spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Compat/SDL_assert.g.cs",

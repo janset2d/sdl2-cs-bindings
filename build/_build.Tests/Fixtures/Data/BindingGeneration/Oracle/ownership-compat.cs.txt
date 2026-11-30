@@ -1,5 +1,5 @@
 namespace SDL2;
-public static partial class SDLNative
+public static partial class SDL
 {
     [DllImport("SDL2", EntryPoint = "SDL_Covered")]
     public static extern int ManagedCovered();

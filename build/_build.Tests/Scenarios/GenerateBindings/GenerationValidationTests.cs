@@ -25,6 +25,7 @@ public sealed class GenerationValidationTests
                         Headers = [.. library.BindingGeneration.HeaderSet.Headers.Where(header => header.Name == "SDL_main.h")],
                     },
                     PlatformSensitiveHeaders = [],
+                    PreformattedFunctions = [],
                 },
             } : library)],
         };
@@ -64,7 +65,7 @@ public sealed class GenerationValidationTests
             await Assert.That(world.ReadAllText(root + "/Compat/SDL_required.g.cs"))
                 .Contains("public static extern int SDL_Init([NativeTypeName(\"Uint32\")] uint flags);");
             await Assert.That(world.ReadAllText(root + "/Modern/SDL_required.g.cs")).Contains("[LibraryImport(\"SDL2\"");
-            await Assert.That(world.ReadAllText(root + "/Public/SDL.g.cs")).Contains("SDL_Init");
+            await Assert.That(world.FileExists(root + "/Public/SDL.g.cs")).IsFalse();
         }
 
         await Assert.That(world.ReadAllText("artifacts/binding-generation/generation-run.md"))

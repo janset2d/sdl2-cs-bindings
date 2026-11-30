@@ -62,15 +62,27 @@ SDL_main, SDL_DYNAPI_entry and dynapi internals are not ordinary public function
 Exclude a BCL-replaceable helper only when all conditions hold: a direct BCL equivalent is at least
 as ergonomic; SDL2-CS does not expose it; and no SDL symbol transitively depends on it in pinned
 headers. Record the three proofs and BCL equivalent in per-header configuration. Standing examples
-are SDL_lround/lroundf/ltoa/ultoa/strtol/strtoul and SDL_iconv_open/close/iconv/iconv_string.
+are SDL_lround/lroundf/ltoa/ultoa/strtol/strtoul, SDL_iconv_open/close/iconv/iconv_string and
+`SDL_snprintf` and `SDL_asprintf`. `SDL_sscanf` stays excluded pending
+[#209](https://github.com/janset2d/sdl2-cs-bindings/issues/209).
 An excluded function does not automatically exclude its typedef; classify any harmless residue.
 
 C ellipsis is not a portable C# P/Invoke contract. A deliberately mapped variadic exposes only its
 fixed prefix and an explicit preformatted UTF-8 contract. It is not reported as exact varargs ABI.
 Do not use `__arglist`. Keep `FILE`, `_IO_FILE`, `va_list` and `__va_list_tag` APIs deferred unless
 portable mapping is deliberately designed. This includes SDL_RWFromFP, SDL_LogMessageV,
-SDL_vsnprintf, SDL_vsscanf and SDL_vasprintf. SDL_snprintf/sscanf need explicit wrapper policy;
-dropping ellipsis is not by itself a safe public API.
+SDL_vsnprintf, SDL_vsscanf and SDL_vasprintf.
+
+A mapped variadic keeps the C name and takes its fixed prefix without the format, then `string message`.
+The message is encoded as UTF-8, every `%` is doubled and a NUL terminator is appended; the result is
+the native format, with no variable arguments. SDL's formatter recovers the text exactly and
+reads no variable argument. A null message or one with an embedded NUL is refused before SDL is
+called.
+
+As with every SDL log message, the logger removes one trailing LF and the CR immediately before it,
+if present.
+
+`SDL_SetError` stores the error text, including trailing newlines.
 
 ## Scalars
 
@@ -89,10 +101,12 @@ dropping ellipsis is not by itself a safe public API.
 Windows LLP64 uses 32-bit C long on every supported Windows architecture. Unix LP64 targets use
 64 bits. nint/nuint are therefore wrong for shared C-long signatures on Windows x64/ARM64.
 CLong/CULong model the native width on modern TFMs, but are not available on every compatibility TFM.
+Modern TFMs use them only in private imports; no public member exposes them.
 
 Normalize the public member to managed long/ulong where required, behind private exact-width
-imports. Range-check Windows input parameters before narrowing. Compatibility dispatch selects
-the correct Windows or Unix width at runtime; do not invent a same-named portable CLong polyfill.
+imports. Range-check Windows input parameters before narrowing: a value outside 32 bits throws
+ArgumentOutOfRangeException naming the parameter, before any native call. Compatibility dispatch
+selects the correct Windows or Unix width at runtime; do not invent a same-named portable CLong polyfill.
 Typedefs such as SDL_threadID inherit this policy. Preserve thread identifiers: ManagedThreadId is
 a different identifier space, not a substitute. TTF_OpenFontIndex variants require the **input** path;
 TTF_FontFaces and Core thread identifiers also exercise returns. Test both from the foundation.
@@ -198,7 +212,8 @@ SDL2 VERSIONNUM uses `X * 1000 + Y * 100 + Z`, not an SDL3 formula.
 Skip compiler/build toggles, include guards, assertions, printf annotations, revisions, cast helpers
 and platform-control macros with reasons. Endian aliases such as SDL_BYTEORDER, AUDIO_*SYS and
 MIX_DEFAULT_FORMAT need runtime-aware aliases, not frozen public constants. Explicit LSB/MSB
-constants remain constants. PIXELFORMAT_*32 enum members use the supported little-endian value;
+constants remain constants. SDL_LIL_ENDIAN and SDL_BIG_ENDIAN identify byte orders and remain
+constants, as does the endian mask bit. PIXELFORMAT_*32 enum members use the supported little-endian value;
 TTF Unicode BOM constants are codepoints, not runtime byte-order aliases.
 
 ## Cross-family invariants and platform views

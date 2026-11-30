@@ -572,6 +572,22 @@ dotnet_diagnostic.CA1051.severity = none
 dotnet_diagnostic.S1104.severity = none
 dotnet_diagnostic.CA1815.severity = none
 
+# The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the
+# policy gate must accept or refuse.
+# Winner: generated binding-tier shape; CA1401 remains enabled for every other file.
+# Winner: generated binding-tier shape; S4200 remains enabled for every other file.
+# Winner: native memory visibility; S6640 remains enabled for every other file.
+# Winner: native struct layout; CA1051 remains enabled for every other file.
+# Winner: native struct layout; S1104 remains enabled for every other file.
+# Winner: native struct layout; CA1815 remains enabled for every other file.
+[spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs]
+dotnet_diagnostic.CA1401.severity = none
+dotnet_diagnostic.S4200.severity = none
+dotnet_diagnostic.S6640.severity = none
+dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.S1104.severity = none
+dotnet_diagnostic.CA1815.severity = none
+
 # Generated interop search-path policy is owned by the GenerateBindings target; generated sources are never edited manually.
 # Winner: the generator freeze; CA5392 remains enabled for every other file.
 [spikes/binding-generators/clangsharp/src/*/Generated/**.cs]

@@ -55,7 +55,7 @@ namespace SDL2.Mixer
         MUS_GME,
     }
 
-    internal static unsafe partial class SDL_mixerNative
+    public static unsafe partial class SDL_mixer
     {
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -482,9 +482,6 @@ namespace SDL2.Mixer
 
         [NativeTypeName("#define MIX_DEFAULT_FREQUENCY 44100")]
         public const int MIX_DEFAULT_FREQUENCY = 44100;
-
-        [NativeTypeName("#define MIX_DEFAULT_FORMAT AUDIO_S16SYS")]
-        public const int MIX_DEFAULT_FORMAT = 0x8010;
 
         [NativeTypeName("#define MIX_DEFAULT_CHANNELS 2")]
         public const int MIX_DEFAULT_CHANNELS = 2;

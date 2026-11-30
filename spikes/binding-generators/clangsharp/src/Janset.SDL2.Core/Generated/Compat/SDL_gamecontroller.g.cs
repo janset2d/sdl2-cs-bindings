@@ -101,7 +101,7 @@ namespace SDL2
         SDL_CONTROLLER_BUTTON_MAX,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GameControllerAddMappingsFromRW(SDL_RWops rw, int freerw);

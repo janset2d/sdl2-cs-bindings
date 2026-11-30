@@ -1,0 +1,10 @@
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    public static partial class SDLNative
+    {
+        [DllImport("SDL2")]
+        public static extern int SDL_Init(uint flags);
+    }
+}

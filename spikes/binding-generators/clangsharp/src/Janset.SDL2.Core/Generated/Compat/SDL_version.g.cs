@@ -16,7 +16,7 @@ namespace SDL2
         public byte patch;
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetVersion(SDL_version* ver);

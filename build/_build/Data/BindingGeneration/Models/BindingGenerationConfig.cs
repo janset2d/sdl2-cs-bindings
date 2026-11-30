@@ -14,11 +14,9 @@ public sealed record BindingGenerationConfig
     [JsonIgnore] public string LibraryName { get; init; } = string.Empty;
     [JsonIgnore] public string LibraryVersion { get; init; } = string.Empty;
     [JsonIgnore] public bool IsCoreLib { get; init; }
-    [JsonIgnore] public string RawClassName => PrimaryClassName + "Native";
     [JsonIgnore] public string GeneratedRoot => new FilePath(GenerationProject).GetDirectory().Combine("Generated").FullPath;
 
     [JsonPropertyName("enabled")] public required bool Enabled { get; init; }
-    [JsonPropertyName("public_typed_projection")] public required bool PublicTypedProjection { get; init; }
     [JsonPropertyName("required_surface_header")] public string? RequiredSurfaceHeader { get; init; }
     [JsonPropertyName("peer_evidence")] public required PeerEvidenceConfig PeerEvidence { get; init; }
     [JsonPropertyName("managed_namespace")] public required string ManagedNamespace { get; init; }
@@ -30,6 +28,7 @@ public sealed record BindingGenerationConfig
     [JsonPropertyName("platform_sensitive_headers")] public ImmutableList<string> PlatformSensitiveHeaders { get; init; } = [];
     [JsonPropertyName("opaque_handles")] public OpaqueHandlesConfig OpaqueHandles { get; init; } = new();
     [JsonPropertyName("flags_enums")] public FlagsEnumsConfig FlagsEnums { get; init; } = new();
+    [JsonPropertyName("preformatted_functions")] public ImmutableList<string> PreformattedFunctions { get; init; } = [];
     [JsonPropertyName("clong_methods")] public ImmutableList<string> ClongMethods { get; init; } = [];
     [JsonPropertyName("excluded_functions")] public ImmutableHashSet<string> ExcludedFunctions { get; init; } = DefaultExcludedFunctions;
     [JsonPropertyName("required_functions")] public ImmutableList<RequiredFunctionConfig> RequiredFunctions { get; init; } = [];

@@ -38,7 +38,7 @@ namespace SDL2
         SDL_NUM_LOG_PRIORITIES,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -56,37 +56,141 @@ namespace SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_LogResetPriorities();
 
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_Log([NativeTypeName("const char *")] byte* fmt);
+        public static void SDL_Log(string message)
+        {
+            if (message is null)
+                throw new System.ArgumentNullException(nameof(message));
+            if (message.IndexOf('\0') >= 0)
+                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
+            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
+            fixed (byte* fmt = text)
+            {
+                SDL_Log_FixedPrefix(fmt);
+            }
+        }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_Log")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogVerbose(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_Log_FixedPrefix([NativeTypeName("const char *")] byte* fmt);
 
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogDebug(int category, [NativeTypeName("const char *")] byte* fmt);
+        public static void SDL_LogVerbose(int category, string message)
+        {
+            if (message is null)
+                throw new System.ArgumentNullException(nameof(message));
+            if (message.IndexOf('\0') >= 0)
+                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
+            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
+            fixed (byte* fmt = text)
+            {
+                SDL_LogVerbose_FixedPrefix(category, fmt);
+            }
+        }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_LogVerbose")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogInfo(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogVerbose_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
 
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogWarn(int category, [NativeTypeName("const char *")] byte* fmt);
+        public static void SDL_LogDebug(int category, string message)
+        {
+            if (message is null)
+                throw new System.ArgumentNullException(nameof(message));
+            if (message.IndexOf('\0') >= 0)
+                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
+            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
+            fixed (byte* fmt = text)
+            {
+                SDL_LogDebug_FixedPrefix(category, fmt);
+            }
+        }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_LogDebug")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogError(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogDebug_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
 
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogCritical(int category, [NativeTypeName("const char *")] byte* fmt);
+        public static void SDL_LogInfo(int category, string message)
+        {
+            if (message is null)
+                throw new System.ArgumentNullException(nameof(message));
+            if (message.IndexOf('\0') >= 0)
+                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
+            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
+            fixed (byte* fmt = text)
+            {
+                SDL_LogInfo_FixedPrefix(category, fmt);
+            }
+        }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_LogInfo")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogMessage(int category, SDL_LogPriority priority, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogInfo_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+
+        public static void SDL_LogWarn(int category, string message)
+        {
+            if (message is null)
+                throw new System.ArgumentNullException(nameof(message));
+            if (message.IndexOf('\0') >= 0)
+                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
+            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
+            fixed (byte* fmt = text)
+            {
+                SDL_LogWarn_FixedPrefix(category, fmt);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_LogWarn")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static partial void SDL_LogWarn_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+
+        public static void SDL_LogError(int category, string message)
+        {
+            if (message is null)
+                throw new System.ArgumentNullException(nameof(message));
+            if (message.IndexOf('\0') >= 0)
+                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
+            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
+            fixed (byte* fmt = text)
+            {
+                SDL_LogError_FixedPrefix(category, fmt);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_LogError")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static partial void SDL_LogError_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+
+        public static void SDL_LogCritical(int category, string message)
+        {
+            if (message is null)
+                throw new System.ArgumentNullException(nameof(message));
+            if (message.IndexOf('\0') >= 0)
+                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
+            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
+            fixed (byte* fmt = text)
+            {
+                SDL_LogCritical_FixedPrefix(category, fmt);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_LogCritical")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static partial void SDL_LogCritical_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+
+        public static void SDL_LogMessage(int category, SDL_LogPriority priority, string message)
+        {
+            if (message is null)
+                throw new System.ArgumentNullException(nameof(message));
+            if (message.IndexOf('\0') >= 0)
+                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
+            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
+            fixed (byte* fmt = text)
+            {
+                SDL_LogMessage_FixedPrefix(category, priority, fmt);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_LogMessage")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        private static partial void SDL_LogMessage_FixedPrefix(int category, SDL_LogPriority priority, [NativeTypeName("const char *")] byte* fmt);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

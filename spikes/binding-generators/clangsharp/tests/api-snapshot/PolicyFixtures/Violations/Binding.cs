@@ -1,0 +1,17 @@
+using System.Runtime.InteropServices;
+
+namespace Janset.SDL2.ApiSnapshot.PolicyFixtures.Violations;
+
+/// <summary>A family class with public C long members and host-frozen constants.</summary>
+public static unsafe class Binding
+{
+    public const ushort AUDIO_S16SYS = 0x8010;
+
+    public const int SDL_BYTEORDER = 1234;
+
+    public static ushort MIX_DEFAULT_FORMAT => AUDIO_S16SYS;
+
+    public static CLong ReturnLong() => default;
+
+    public static void TakeUnsignedLongPointer(CULong* value) => *value = default;
+}

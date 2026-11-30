@@ -14,7 +14,7 @@ public sealed class RawAbiChecksTests
         config = config with { Profile = config.Profile with { FamilyId = "renamed-core" } };
         var required = new RequiredSurface(SourceStatus.Present,
             new HashSet<string>(["SDL_MissingFunction"], StringComparer.Ordinal), new HashSet<string>(["SDL_MISSING_CONSTANT"], StringComparer.Ordinal));
-        var checks = RawAbiChecks.Run(config, new CSharpEvidence([], [], []), required);
+        var checks = RawAbiChecks.Run(config, required, new CSharpEvidence([], [], []));
         await Assert.That(checks).IsEquivalentTo(new RawAbiCheck[]
         {
             new("required-function-missing", "error", "Hard Bug", "SDL_MissingFunction",
@@ -75,13 +75,68 @@ public sealed class RawAbiChecksTests
         await AssertChecksAsync("image-namespace-drift.cs.txt", "image", OracleFamilyFixture.Sdl2Image);
     }
 
-    private static async Task AssertChecksAsync(string fixture, string expectedCase, FamilyConfig? config = null, RequiredSurface? required = null)
+    [Test]
+    public async Task Run_Should_Accept_Public_Imports_And_Demotions_In_The_Family_Class()
     {
-        var evidence = CSharpEvidenceExtractor.Extract("fixture.cs", FixtureLoader.Load("BindingGeneration/Oracle/" + fixture), ["NET5_0_OR_GREATER"]);
-        var checks = RawAbiChecks.Run(config ?? OracleFamilyFixture.Sdl2Core, evidence, required ?? RequiredSurface.Empty);
+        await AssertChecksAsync("binding-tier.cs.txt", "binding");
+    }
+
+    [Test]
+    public async Task Run_Should_Warn_On_A_Demotion_Without_A_Width_Correct_Sibling_Import()
+    {
+        await AssertChecksAsync("binding-narrow-demotion.cs.txt", "bindingNarrow");
+    }
+
+    [Test]
+    [Arguments("binding-narrow-demotion.cs.txt", "bindingNarrow")]
+    [Arguments("binding-orphan-demotion.cs.txt", "bindingOrphan")]
+    public async Task Run_Should_Keep_Compat_Demotion_Findings_Beside_Modern_Evidence(string compatFixture, string expectedCase)
+    {
+        await AssertChecksAsync(compatFixture, expectedCase, modernFixture: "binding-modern-demotions.cs.txt");
+    }
+
+    [Test]
+    public async Task Run_Should_Warn_On_A_Narrow_Import_Beside_An_Unrelated_Public_Member()
+    {
+        await AssertChecksAsync("binding-unrelated-public-name.cs.txt", "bindingUnrelated");
+    }
+
+    [Test]
+    public async Task Run_Should_Warn_When_The_Sibling_Import_Is_Narrow_At_A_C_Long_Position()
+    {
+        await AssertChecksAsync("binding-narrow-sibling.cs.txt", "bindingNarrowSibling");
+    }
+
+    [Test]
+    public async Task Run_Should_Report_A_Family_Class_That_Is_Not_Public()
+    {
+        await AssertChecksAsync("binding-internal-class.cs.txt", "bindingInternal");
+    }
+
+    [Test]
+    public async Task Run_Should_Report_An_Import_Outside_The_Family_Class()
+    {
+        await AssertChecksAsync("binding-outside-import.cs.txt", "bindingOutside");
+    }
+
+    [Test]
+    public async Task Run_Should_Report_A_Private_Import_Without_A_Public_C_Name()
+    {
+        await AssertChecksAsync("binding-orphan-demotion.cs.txt", "bindingOrphan");
+    }
+
+    private static async Task AssertChecksAsync(string fixture, string expectedCase, FamilyConfig? config = null, RequiredSurface? required = null,
+        string? modernFixture = null)
+    {
+        var compat = ExtractEvidence("fixture.cs", fixture);
+        CSharpEvidence[] backends = modernFixture is null ? [compat] : [compat, ExtractEvidence("modern.cs", modernFixture)];
+        var checks = RawAbiChecks.Run(config ?? OracleFamilyFixture.Sdl2Core, required ?? RequiredSurface.Empty, backends);
         using var expected = JsonDocument.Parse(FixtureLoader.Load("BindingGeneration/Oracle/raw-checks.json"));
         var expectedChecks = expected.RootElement.GetProperty(expectedCase).Deserialize<RawAbiCheck[]>()!;
 
         await Assert.That(checks).IsEquivalentTo(expectedChecks, CollectionOrdering.Matching);
     }
+
+    private static CSharpEvidence ExtractEvidence(string sourcePath, string fixture)
+        => CSharpEvidenceExtractor.Extract(sourcePath, FixtureLoader.Load("BindingGeneration/Oracle/" + fixture), ["NET5_0_OR_GREATER"]);
 }

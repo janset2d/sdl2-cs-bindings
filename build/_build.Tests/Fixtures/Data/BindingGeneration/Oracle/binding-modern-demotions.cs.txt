@@ -1,0 +1,15 @@
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    public static partial class SDL
+    {
+        public static ulong SDL_ThreadID() => SDL_ThreadID_CLong().Value;
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_ThreadID")]
+        [return: NativeTypeName("unsigned long")]
+        private static partial CULong SDL_ThreadID_CLong();
+
+        public static int SDL_Foo() => 0;
+    }
+}
