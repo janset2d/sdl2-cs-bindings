@@ -2,6 +2,9 @@
 using System.Runtime.CompilerServices;
 #endif
 using System.Runtime.InteropServices;
+#if NETFRAMEWORK
+using Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
+#endif
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 using SDL2;
@@ -168,7 +171,7 @@ public sealed class EventsAbiTests
     private static unsafe void AddUserdataEventWatch(nint userdata)
     {
 #if NETFRAMEWORK
-        SDL_AddEventWatch(UserdataEventWatchCallbackPointer, userdata);
+        SDL_AddEventWatch((delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>)UserdataEventWatchCallbackPointer, userdata);
 #else
         SDL_AddEventWatch(&UserdataEventWatchCallback, userdata);
 #endif
@@ -177,7 +180,7 @@ public sealed class EventsAbiTests
     private static unsafe void DeleteUserdataEventWatch(nint userdata)
     {
 #if NETFRAMEWORK
-        SDL_DelEventWatch(UserdataEventWatchCallbackPointer, userdata);
+        SDL_DelEventWatch((delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>)UserdataEventWatchCallbackPointer, userdata);
         GC.KeepAlive(UserdataEventWatchCallbackDelegate);
 #else
         SDL_DelEventWatch(&UserdataEventWatchCallback, userdata);
@@ -187,7 +190,7 @@ public sealed class EventsAbiTests
     private static unsafe void AddNullUserdataEventWatch()
     {
 #if NETFRAMEWORK
-        SDL_AddEventWatch(NullUserdataEventWatchCallbackPointer, 0);
+        SDL_AddEventWatch((delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>)NullUserdataEventWatchCallbackPointer, 0);
 #else
         SDL_AddEventWatch(&NullUserdataEventWatchCallback, 0);
 #endif
@@ -196,7 +199,7 @@ public sealed class EventsAbiTests
     private static unsafe void DeleteNullUserdataEventWatch()
     {
 #if NETFRAMEWORK
-        SDL_DelEventWatch(NullUserdataEventWatchCallbackPointer, 0);
+        SDL_DelEventWatch((delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>)NullUserdataEventWatchCallbackPointer, 0);
         GC.KeepAlive(NullUserdataEventWatchCallbackDelegate);
 #else
         SDL_DelEventWatch(&NullUserdataEventWatchCallback, 0);
@@ -207,7 +210,7 @@ public sealed class EventsAbiTests
     private static readonly Delegate NullUserdataEventWatchCallbackDelegate = CreateNullUserdataEventWatchCallbackDelegate();
     private static readonly IntPtr NullUserdataEventWatchCallbackPointer = Marshal.GetFunctionPointerForDelegate(NullUserdataEventWatchCallbackDelegate);
 
-    private static unsafe Delegate CreateNullUserdataEventWatchCallbackDelegate() => (SDL_EventFilter)NullUserdataEventWatchCallback;
+    private static unsafe Delegate CreateNullUserdataEventWatchCallbackDelegate() => (EventFilterCallback)NullUserdataEventWatchCallback;
 #else
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 #endif
@@ -225,7 +228,7 @@ public sealed class EventsAbiTests
     private static readonly Delegate UserdataEventWatchCallbackDelegate = CreateUserdataEventWatchCallbackDelegate();
     private static readonly IntPtr UserdataEventWatchCallbackPointer = Marshal.GetFunctionPointerForDelegate(UserdataEventWatchCallbackDelegate);
 
-    private static unsafe Delegate CreateUserdataEventWatchCallbackDelegate() => (SDL_EventFilter)UserdataEventWatchCallback;
+    private static unsafe Delegate CreateUserdataEventWatchCallbackDelegate() => (EventFilterCallback)UserdataEventWatchCallback;
 #else
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 #endif
