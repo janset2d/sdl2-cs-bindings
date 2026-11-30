@@ -8,8 +8,6 @@ namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
 /// <summary>The output function is process-wide, so only lines logged on the capturing thread are kept.</summary>
 internal sealed unsafe partial class SdlLogCapture : IDisposable
 {
-    private readonly List<(int Category, SDL_LogPriority Priority, string Text)> _entries = [];
-    private readonly int _threadId = Environment.CurrentManagedThreadId;
     private readonly GCHandle _selfHandle;
     private readonly delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> _previousCallback;
     private readonly nint _previousUserdata;
@@ -24,7 +22,8 @@ internal sealed unsafe partial class SdlLogCapture : IDisposable
         _previousUserdata = previousUserdata;
         _selfHandle = GCHandle.Alloc(this);
         _previousPriorities = RaiseEveryCategoryToVerbose();
-        SDL.SDL_LogSetOutputFunction(&LogCallback, GCHandle.ToIntPtr(_selfHandle));
+        ActiveUserdata.Value = GCHandle.ToIntPtr(_selfHandle);
+        SDL.SDL_LogSetOutputFunction(&LogCallback, ActiveUserdata.Value);
     }
 
     public static SdlLogCapture AtEveryPriority() => new();
@@ -40,19 +39,13 @@ internal sealed unsafe partial class SdlLogCapture : IDisposable
 
         SDL.SDL_LogSetOutputFunction(_previousCallback, _previousUserdata);
         RestorePriorities();
+        ActiveUserdata.Value = 0;
         _selfHandle.Free();
         _disposed = true;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void LogCallback(nint userdata, int category, SDL_LogPriority priority, byte* message)
-    {
-        var capture = (SdlLogCapture)GCHandle.FromIntPtr(userdata).Target!;
-
-        if (Environment.CurrentManagedThreadId == capture._threadId)
-        {
-            capture._entries.Add((category, priority, SdlUtf8.FromNullTerminated(message)));
-        }
-    }
+        => CaptureEntry(userdata, category, priority, message);
 }
 #endif

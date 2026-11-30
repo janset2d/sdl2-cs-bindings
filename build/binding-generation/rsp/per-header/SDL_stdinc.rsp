@@ -43,11 +43,20 @@ SDL_ICONV_E2BIG
 SDL_ICONV_EILSEQ
 SDL_ICONV_EINVAL
 
-# SDL_snprintf / SDL_sscanf / SDL_asprintf — exclude on every TFM. (1) BCL
-# equivalents are at least as ergonomic: string formatting and interpolation
-# with Encoding.UTF8 for SDL_snprintf and SDL_asprintf, and the numeric Parse
-# and TryParse methods for SDL_sscanf. (2) SDL2-CS does not expose them.
-# (3) No other SDL2 symbol depends on them in the pinned headers.
+# SDL_snprintf and SDL_asprintf — exclude on every TFM. (1) Use string.Format
+# or interpolation for managed formatting. The managed replacement for SDL_asprintf
+# avoids the native allocation and SDL_free. For SDL_snprintf buffer semantics,
+# encode with Encoding.UTF8.GetBytes into a span sized by GetByteCount, or use
+# GetBytes(string) for a byte array.
+# Keep the full byte count, copy at most capacity minus one bytes into the
+# destination span, and append NUL when capacity is positive. The full count
+# excludes the terminator.
+# (2) SDL2-CS does not expose either function. (3) No other SDL2 symbol depends on
+# either function in the pinned headers.
+#
+# SDL_sscanf remains excluded pending #209. The BCL has no formatted scanner, and
+# C# cannot express its variadic output signature. No fixed-prefix import can
+# preserve its outputs.
 SDL_snprintf
 SDL_sscanf
 SDL_asprintf

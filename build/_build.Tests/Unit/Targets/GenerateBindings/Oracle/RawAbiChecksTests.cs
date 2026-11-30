@@ -14,7 +14,7 @@ public sealed class RawAbiChecksTests
         config = config with { Profile = config.Profile with { FamilyId = "renamed-core" } };
         var required = new RequiredSurface(SourceStatus.Present,
             new HashSet<string>(["SDL_MissingFunction"], StringComparer.Ordinal), new HashSet<string>(["SDL_MISSING_CONSTANT"], StringComparer.Ordinal));
-        var checks = RawAbiChecks.Run(config, new CSharpEvidence([], [], []), required);
+        var checks = RawAbiChecks.Run(config, required, new CSharpEvidence([], [], []));
         await Assert.That(checks).IsEquivalentTo(new RawAbiCheck[]
         {
             new("required-function-missing", "error", "Hard Bug", "SDL_MissingFunction",
@@ -88,6 +88,14 @@ public sealed class RawAbiChecksTests
     }
 
     [Test]
+    [Arguments("binding-narrow-demotion.cs.txt", "bindingNarrow")]
+    [Arguments("binding-orphan-demotion.cs.txt", "bindingOrphan")]
+    public async Task Run_Should_Keep_Compat_Demotion_Findings_Beside_Modern_Evidence(string compatFixture, string expectedCase)
+    {
+        await AssertChecksAsync(compatFixture, expectedCase, modernFixture: "binding-modern-demotions.cs.txt");
+    }
+
+    [Test]
     public async Task Run_Should_Warn_On_A_Narrow_Import_Beside_An_Unrelated_Public_Member()
     {
         await AssertChecksAsync("binding-unrelated-public-name.cs.txt", "bindingUnrelated");
@@ -117,13 +125,18 @@ public sealed class RawAbiChecksTests
         await AssertChecksAsync("binding-orphan-demotion.cs.txt", "bindingOrphan");
     }
 
-    private static async Task AssertChecksAsync(string fixture, string expectedCase, FamilyConfig? config = null, RequiredSurface? required = null)
+    private static async Task AssertChecksAsync(string fixture, string expectedCase, FamilyConfig? config = null, RequiredSurface? required = null,
+        string? modernFixture = null)
     {
-        var evidence = CSharpEvidenceExtractor.Extract("fixture.cs", FixtureLoader.Load("BindingGeneration/Oracle/" + fixture), ["NET5_0_OR_GREATER"]);
-        var checks = RawAbiChecks.Run(config ?? OracleFamilyFixture.Sdl2Core, evidence, required ?? RequiredSurface.Empty);
+        var compat = ExtractEvidence("fixture.cs", fixture);
+        CSharpEvidence[] backends = modernFixture is null ? [compat] : [compat, ExtractEvidence("modern.cs", modernFixture)];
+        var checks = RawAbiChecks.Run(config ?? OracleFamilyFixture.Sdl2Core, required ?? RequiredSurface.Empty, backends);
         using var expected = JsonDocument.Parse(FixtureLoader.Load("BindingGeneration/Oracle/raw-checks.json"));
         var expectedChecks = expected.RootElement.GetProperty(expectedCase).Deserialize<RawAbiCheck[]>()!;
 
         await Assert.That(checks).IsEquivalentTo(expectedChecks, CollectionOrdering.Matching);
     }
+
+    private static CSharpEvidence ExtractEvidence(string sourcePath, string fixture)
+        => CSharpEvidenceExtractor.Extract(sourcePath, FixtureLoader.Load("BindingGeneration/Oracle/" + fixture), ["NET5_0_OR_GREATER"]);
 }

@@ -7,8 +7,8 @@ using static SDL2.SDL;
 namespace Janset.SDL2.AbiTests;
 
 /// <summary>
-/// The variadic SDL functions take preformatted text: every '%' is doubled, so SDL's formatter
-/// prints the text verbatim and never reads a variable argument.
+/// The variadic SDL functions take preformatted text. Doubling every '%' lets SDL's formatter
+/// recover the literal text without reading variable arguments.
 /// </summary>
 public sealed class PreformattedTextAbiTests
 {
@@ -70,7 +70,7 @@ public sealed class PreformattedTextAbiTests
     }
 
     [Test]
-    [NotInParallel(AbiParallelKeys.SdlGlobalState)]
+    [NotInParallel]
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.GlobalState)]
     [Arguments("SDL_Log", 0, SDL_LogPriority.SDL_LOG_PRIORITY_INFO)]
@@ -81,9 +81,11 @@ public sealed class PreformattedTextAbiTests
     [Arguments("SDL_LogError", 5, SDL_LogPriority.SDL_LOG_PRIORITY_ERROR)]
     [Arguments("SDL_LogCritical", 6, SDL_LogPriority.SDL_LOG_PRIORITY_CRITICAL)]
     [Arguments("SDL_LogMessage", 19, SDL_LogPriority.SDL_LOG_PRIORITY_WARN)]
-    public async Task SDLLogFunctions_Should_Deliver_The_Message_Text_Verbatim(string function, int category, SDL_LogPriority priority)
+    [Arguments("SDL_LogMessage", 19, SDL_LogPriority.SDL_LOG_PRIORITY_WARN, true)]
+    public async Task SDLLogFunctions_Should_Deliver_Literal_Text_After_Newline_Handling(string function, int category, SDL_LogPriority priority,
+        bool trailingCrLf = false)
     {
-        IReadOnlyList<(int Category, SDL_LogPriority Priority, string Text)> entries = CaptureLog(function);
+        IReadOnlyList<(int Category, SDL_LogPriority Priority, string Text)> entries = CaptureLog(function, trailingCrLf ? Text + "\r\n" : Text);
 
         await Assert.That(entries).IsEquivalentTo([(category, priority, "100% done: %d %x %s %% é✓😀")]);
     }
@@ -111,10 +113,10 @@ public sealed class PreformattedTextAbiTests
         }
     }
 
-    private static IReadOnlyList<(int Category, SDL_LogPriority Priority, string Text)> CaptureLog(string function)
+    private static IReadOnlyList<(int Category, SDL_LogPriority Priority, string Text)> CaptureLog(string function, string message)
     {
         using SdlLogCapture capture = SdlLogCapture.AtEveryPriority();
-        LogFunctions[function](Text);
+        LogFunctions[function](message);
 
         return [.. capture.Entries];
     }

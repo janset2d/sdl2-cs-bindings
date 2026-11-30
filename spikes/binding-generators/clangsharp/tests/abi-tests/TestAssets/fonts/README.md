@@ -9,7 +9,7 @@
 - Upstream content: a TrueType collection with two faces, "Test TTF Regular", version 1.000. Both
   faces share every table, so nothing observable tells them apart.
 - Derivation: fontTools 4.60.1 rewrote face 1's `name` table and saved the collection with shared
-  tables. Name records 1 (family), 4 (full name) and 16 (typographic family) became
+  tables. Name records 1 (family) and 4 (full name) became
   `Test TTF Face1`, and record 6 (PostScript name) became `TestTTFFace1-Regular`. Every other table
   stays shared between the two faces. Face 0 reads family `Test TTF`, face 1 reads family
   `Test TTF Face1`; both read style `Regular`.

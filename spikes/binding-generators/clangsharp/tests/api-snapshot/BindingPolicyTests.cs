@@ -65,4 +65,13 @@ public sealed class BindingPolicyTests
         await Assert.That(baseline).DoesNotContain("UnmanagedCallConv");
         await Assert.That(BindingPolicy.PublicImportCount(ApiSnapshotAssets.PathOf("Core", "net10.0"), "SDL2", "SDL")).IsEqualTo(840);
     }
+
+    [Test]
+    public async Task RenderPublicApi_Should_Include_The_Modern_Import_Attributes()
+    {
+        var unfiltered = ApiSnapshotAssets.RenderPublicApi(ApiSnapshotAssets.PathOf("Core", "net10.0"));
+
+        await Assert.That(unfiltered).Contains("LibraryImport");
+        await Assert.That(unfiltered).Contains("UnmanagedCallConv");
+    }
 }

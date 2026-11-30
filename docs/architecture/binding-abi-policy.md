@@ -63,7 +63,8 @@ Exclude a BCL-replaceable helper only when all conditions hold: a direct BCL equ
 as ergonomic; SDL2-CS does not expose it; and no SDL symbol transitively depends on it in pinned
 headers. Record the three proofs and BCL equivalent in per-header configuration. Standing examples
 are SDL_lround/lroundf/ltoa/ultoa/strtol/strtoul, SDL_iconv_open/close/iconv/iconv_string and
-SDL_snprintf/sscanf/asprintf.
+`SDL_snprintf` and `SDL_asprintf`. `SDL_sscanf` stays excluded pending
+[#209](https://github.com/janset2d/sdl2-cs-bindings/issues/209).
 An excluded function does not automatically exclude its typedef; classify any harmless residue.
 
 C ellipsis is not a portable C# P/Invoke contract. A deliberately mapped variadic exposes only its
@@ -74,8 +75,14 @@ SDL_vsnprintf, SDL_vsscanf and SDL_vasprintf.
 
 A mapped variadic keeps the C name and takes its fixed prefix without the format, then `string message`.
 The message is encoded as UTF-8, every `%` is doubled and a NUL terminator is appended; the result is
-the native format, with no variable arguments, so SDL prints the text exactly and never reads a
-variable argument. A null message or one with an embedded NUL is refused before SDL is called.
+the native format, with no variable arguments. SDL's formatter recovers the text exactly and
+reads no variable argument. A null message or one with an embedded NUL is refused before SDL is
+called.
+
+As with every SDL log message, the logger removes one trailing LF and the CR immediately before it,
+if present.
+
+`SDL_SetError` stores the error text, including trailing newlines.
 
 ## Scalars
 

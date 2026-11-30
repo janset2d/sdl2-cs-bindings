@@ -2,14 +2,17 @@ namespace Build.Targets.GenerateBindings.Oracle;
 
 internal static class RawAbiChecks
 {
-    public static IReadOnlyList<RawAbiCheck> Run(FamilyConfig config, CSharpEvidence evidence, RequiredSurface required)
+    public static IReadOnlyList<RawAbiCheck> Run(FamilyConfig config, RequiredSurface required, params CSharpEvidence[] backends)
     {
         var checks = new List<RawAbiCheck>();
-        var publicMembers = evidence.Functions
-            .Where(function => function.ContainingTypePath == config.ExpectedClassName && IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities))
-            .ToArray();
+        var evidence = backends.Aggregate(CSharpEvidenceLoader.Combine);
 
-        AddBindingClassChecks(checks, config, evidence, publicMembers);
+        AddBindingClassChecks(checks, config, evidence);
+
+        foreach (var backend in backends)
+        {
+            AddOrphanDemotionChecks(checks, config, backend);
+        }
 
         AddRequiredSurfaceChecks(checks, config, evidence, required);
 
@@ -19,10 +22,34 @@ internal static class RawAbiChecks
 
         AddDuplicateTagTypedefChecks(checks, evidence);
 
-        var imports = evidence.Functions.Where(IsNativeImport).ToArray();
+        foreach (var backend in backends)
+        {
+            AddImportWidthChecks(checks, config, backend);
+        }
+
+        foreach (var drift in evidence.Types
+            .Select(type => (type.NamespaceName, type.SourcePath))
+            .Concat(evidence.Functions.Select(function => (function.NamespaceName, function.SourcePath)))
+            .Concat(evidence.Constants.Select(constant => (constant.NamespaceName, constant.SourcePath)))
+            .Where(item => item.NamespaceName.Length > 0 && item.NamespaceName != config.ExpectedNamespace)
+            .Distinct()
+            .OrderBy(item => item.NamespaceName, StringComparer.Ordinal))
+        {
+            checks.Add(HardBug("family-namespace-drift", drift.NamespaceName,
+                $"Generated namespace should be {config.ExpectedNamespace} for {config.FamilyId}.", drift.SourcePath));
+        }
+
+        return checks;
+    }
+
+    private static void AddImportWidthChecks(List<RawAbiCheck> checks, FamilyConfig config, CSharpEvidence backend)
+    {
+        var publicMembers = PublicFamilyMembers(config, backend);
+        var imports = backend.Functions.Where(IsNativeImport).ToArray();
 
         foreach (var function in imports)
         {
+            // The waiver checks declarations in one backend and leaves wrapper dispatch unverified.
             if (HasPlatformSensitiveLong(function) && !IsWidthCorrectDemotion(function, imports, publicMembers, config))
             {
                 checks.Add(new RawAbiCheck(
@@ -46,23 +73,9 @@ internal static class RawAbiChecks
                     function.SourcePath));
             }
         }
-
-        foreach (var drift in evidence.Types
-            .Select(type => (type.NamespaceName, type.SourcePath))
-            .Concat(evidence.Functions.Select(function => (function.NamespaceName, function.SourcePath)))
-            .Concat(evidence.Constants.Select(constant => (constant.NamespaceName, constant.SourcePath)))
-            .Where(item => item.NamespaceName.Length > 0 && item.NamespaceName != config.ExpectedNamespace)
-            .Distinct()
-            .OrderBy(item => item.NamespaceName, StringComparer.Ordinal))
-        {
-            checks.Add(HardBug("family-namespace-drift", drift.NamespaceName,
-                $"Generated namespace should be {config.ExpectedNamespace} for {config.FamilyId}.", drift.SourcePath));
-        }
-
-        return checks;
     }
 
-    private static void AddBindingClassChecks(List<RawAbiCheck> checks, FamilyConfig config, CSharpEvidence evidence, FunctionEvidence[] publicMembers)
+    private static void AddBindingClassChecks(List<RawAbiCheck> checks, FamilyConfig config, CSharpEvidence evidence)
     {
         foreach (var type in evidence.Types.Where(type =>
             type.Kind == "Class" && type.ContainingTypePath == config.ExpectedClassName && !IsEffectivelyPublic(type.Accessibility, type.ContainingTypeAccessibilities)))
@@ -75,8 +88,13 @@ internal static class RawAbiChecks
             checks.Add(HardBug("binding-import-outside-class", function.ManagedName,
                 $"Native import is declared in {function.ContainingTypePath}; imports belong to {config.ExpectedClassName}.", function.SourcePath));
         }
+    }
 
-        foreach (var function in evidence.Functions.Where(function =>
+    private static void AddOrphanDemotionChecks(List<RawAbiCheck> checks, FamilyConfig config, CSharpEvidence backend)
+    {
+        var publicMembers = PublicFamilyMembers(config, backend);
+
+        foreach (var function in backend.Functions.Where(function =>
             IsNativeImport(function) && !IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities)
             && !publicMembers.Any(member => member.ManagedName == function.NativeEntryPoint)))
         {
@@ -84,6 +102,11 @@ internal static class RawAbiChecks
                 $"Private import of {function.NativeEntryPoint} has no public member with the C name.", function.SourcePath));
         }
     }
+
+    private static FunctionEvidence[] PublicFamilyMembers(FamilyConfig config, CSharpEvidence backend)
+        => [.. backend.Functions.Where(function =>
+            function.ContainingTypePath == config.ExpectedClassName
+            && IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities))];
 
     private static void AddRequiredSurfaceChecks(List<RawAbiCheck> checks, FamilyConfig config, CSharpEvidence evidence, RequiredSurface required)
     {
