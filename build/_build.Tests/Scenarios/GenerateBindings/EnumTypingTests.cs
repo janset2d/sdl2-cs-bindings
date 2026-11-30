@@ -28,7 +28,8 @@ public sealed class EnumTypingTests
         var expected = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}-expected.cs.txt");
         var enumText = FixtureLoader.Load(PixelFixture);
         var root = $"Janset.SDL2.Core/Generated/{codegen}";
-        var world = await ApplyTypedAsync(root, input, enumText);
+        var world = TypedWorld(root, input, enumText);
+        await ApplyTypedAsync(world, root);
 
         await Assert.That(world.ReadAllText($"{root}/SDL_render.g.cs")).IsEqualTo(expected.ReplaceLineEndings("\n"));
         await Assert.That(world.ReadAllText($"{root}/SDL_pixels.g.cs")).IsEqualTo(enumText);
@@ -37,13 +38,19 @@ public sealed class EnumTypingTests
     [Test]
     [Arguments("Compat", "compat")]
     [Arguments("Modern", "modern")]
-    public async Task ApplyAsync_Should_Accept_Its_Own_Output(string codegen, string fixture)
+    public async Task ApplyAsync_Should_Refuse_Its_Own_Output_Without_Writing(string codegen, string fixture)
     {
         var input = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}-expected.cs.txt");
         var enumText = FixtureLoader.Load(PixelFixture);
         var root = $"Janset.SDL2.Core/Generated/{codegen}";
-        var world = await ApplyTypedAsync(root, input, enumText);
+        var world = TypedWorld(root, input, enumText);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => ApplyTypedAsync(world, root));
 
+        await Assert.That(error?.Message).IsEqualTo("""
+            enum-typing: sdl2-core SDL_TestEnum.$return: slot already has type 'SDL_PixelFormatEnum'.
+            enum-typing: sdl2-core SDL_TestEnum.flags: slot already has type 'SDL_RendererFlags'.
+            enum-typing: sdl2-core SDL_RendererInfo.flags: slot already has type 'SDL_RendererFlags'.
+            """);
         await AssertBytesAsync(world, $"{root}/SDL_render.g.cs", input);
         await AssertBytesAsync(world, $"{root}/SDL_pixels.g.cs", enumText);
     }
@@ -113,6 +120,50 @@ public sealed class EnumTypingTests
     }
 
     [Test]
+    [MatrixDataSource]
+    public async Task ApplyAsync_Should_Refuse_C_Long_And_Distinguish_Long_Long(
+        [Matrix("Compat", "Modern")] string codegen,
+        [Matrix("long", "long int", "signed long", "signed long int", "unsigned long", "unsigned long int",
+            "long unsigned int", "const unsigned long", "volatile long", "const volatile long int", "long long")] string annotation)
+    {
+        var fixture = codegen == "Compat" ? "compat" : "modern";
+        var managedType = annotation switch
+        {
+            "long long" => "long",
+            _ when annotation.Contains("unsigned", StringComparison.Ordinal) => "uint",
+            _ => "int",
+        };
+        var input = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}.cs.txt")
+            .Replace("[NativeTypeName(\"Uint32\")] uint flags,", $"[NativeTypeName(\"{annotation}\")] {managedType} flags,", StringComparison.Ordinal);
+        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
+        {
+            FamilyId = "sdl2-core",
+            EnumTyping = [Entry(Method, new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader })],
+        };
+        var message = annotation == "long long"
+            ? "'long' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width."
+            : $"native type '{annotation}' has a platform-dependent width.";
+
+        await AssertRefusedAsync(profile, input, $"enum-typing: sdl2-core SDL_TestEnum.flags: {message}", codegen);
+    }
+
+    [Test]
+    [Arguments("Compat", "compat")]
+    [Arguments("Modern", "modern")]
+    public async Task ApplyAsync_Should_Type_Const_Int(string codegen, string fixture)
+    {
+        var input = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}.cs.txt")
+            .Replace("[NativeTypeName(\"Uint32\")] uint flags,", "[NativeTypeName(\"const int\")] int flags,", StringComparison.Ordinal);
+        var expected = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}-expected.cs.txt")
+            .Replace("[NativeTypeName(\"Uint32\")] SDL_RendererFlags flags,", "[NativeTypeName(\"const int\")] SDL_RendererFlags flags,", StringComparison.Ordinal);
+        var root = $"Janset.SDL2.Core/Generated/{codegen}";
+        var world = TypedWorld(root, input, FixtureLoader.Load(PixelFixture));
+        await ApplyTypedAsync(world, root);
+
+        await Assert.That(world.ReadAllText($"{root}/SDL_render.g.cs")).IsEqualTo(expected.ReplaceLineEndings("\n"));
+    }
+
+    [Test]
     [Arguments(
         "byte", "SDL_RendererFlags", "SDL_render.h",
         "enum-typing: sdl2-core SDL_TestEnum.flags: 'byte' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
@@ -154,11 +205,13 @@ public sealed class EnumTypingTests
         await AssertRefusedAsync(profile with { FamilyId = "sdl2-core" }, FixtureLoader.Load(CompatFixture), message);
     }
 
-    private static async Task<FakeCakeWorld> ApplyTypedAsync(string root, string input, string enumText)
-    {
-        var world = PostProcessFixture.World()
+    private static FakeCakeWorld TypedWorld(string root, string input, string enumText) =>
+        PostProcessFixture.World()
             .WithTextFile($"{root}/SDL_render.g.cs", input)
             .WithTextFile($"{root}/SDL_pixels.g.cs", enumText);
+
+    private static async Task ApplyTypedAsync(FakeCakeWorld world, string root)
+    {
         var config = await PostProcessFixture.ConfigAsync(world);
         var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
         {
@@ -172,8 +225,6 @@ public sealed class EnumTypingTests
         };
 
         await BindingPostProcess.ApplyAsync(world.CakeContext, config, profile, world.RepoRoot.Combine(root), "enum-typing");
-
-        return world;
     }
 
     private static async Task AssertBytesAsync(FakeCakeWorld world, string path, string expected)

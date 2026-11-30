@@ -147,18 +147,23 @@ internal static class EnumTyping
                 continue;
             }
 
-            var nativeType = GetNativeTypeName(type);
-
-            if (nativeType is "long" or "long int" or "signed long" or "signed long int" or "unsigned long" or "unsigned long int")
-            {
-                errors.Add($"{slotLabel}: native type '{nativeType}' has a platform-dependent width.");
-                continue;
-            }
-
             var targetEnum = enums[0];
 
             if (type is IdentifierNameSyntax name && name.Identifier.ValueText == targetEnum.Identifier.ValueText)
             {
+                errors.Add($"{slotLabel}: slot already has type '{slot.Enum}'.");
+                continue;
+            }
+
+            var nativeType = GetNativeTypeName(type);
+
+            if (nativeType is not null && nativeType.IndexOfAny(['*', '&', '[', '(']) < 0 &&
+                nativeType
+                    .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                    .Where(token => token is not ("const" or "volatile" or "signed" or "unsigned" or "int"))
+                    .ToArray() is ["long"])
+            {
+                errors.Add($"{slotLabel}: native type '{nativeType}' has a platform-dependent width.");
                 continue;
             }
 

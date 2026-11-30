@@ -155,8 +155,10 @@ basenames. Omission means an empty roster. The pass matches names with ordinal c
 staged files of one family and backend. It requires one public import on the family class or one
 public struct in the cited source header, and one existing public enum in the family namespace and
 cited enum header. Only fixed-width scalar integer parameters, returns and individually declared
-public instance fields are eligible. The enum backing type must have the same width. The pass
-refuses native annotations for platform-dependent C integer widths such as `long` and `unsigned long`.
+public instance fields are eligible. The enum backing type must have the same width.
+The pass refuses a native annotation naming C `long` with any signedness and any `const` or `volatile` qualifier.
+The pass runs on generator output only. It refuses a slot that already has the roster's enum, which
+also reports a roster entry made redundant when a header adopts the enum. Its repeat-application test pins that refusal.
 Invalid or duplicate selections report diagnostics in roster order before any type edits are written.
 
 Scalar widths, boolean wire shape, pointer/array/callback classification, UTF-8 behavior, variadics
@@ -228,7 +230,7 @@ The normalization sequence is:
 | callback-field | Replace function-pointer fields with pointer-backed callback structs. Refuse a callback struct name with two signatures |
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
-| enum-typing | Substitute existing enums for the scalar types named in the family roster. Refuse platform-dependent native widths |
+| enum-typing | Substitute existing enums for the scalar types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
 
 Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
 import promotion. C-long rewrite precedes handle substitution, then callback typing and callback
