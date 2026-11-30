@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Janset.SDL2.Core\Janset.SDL2.Core.csproj" />
+    <ProjectReference Include="..\..\src\Janset.SDL2.Image\Janset.SDL2.Image.csproj" />
     <ProjectReference Include="..\..\src\Janset.SDL2.Mixer\Janset.SDL2.Mixer.csproj" />
     <ProjectReference Include="..\..\src\Janset.SDL2.Ttf\Janset.SDL2.Ttf.csproj" />
   </ItemGroup>
@@ -21,6 +22,8 @@
   <ItemGroup>
     <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
     <PackageReference Include="Janset.SDL2.Core.Native" VersionOverride="[$(JansetSdl2CorePackageVersion)]" PrivateAssets="all" />
+    <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
+    <PackageReference Include="Janset.SDL2.Image.Native" VersionOverride="[$(JansetSdl2ImagePackageVersion)]" PrivateAssets="all" />
     <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
     <PackageReference Include="Janset.SDL2.Mixer.Native" VersionOverride="[$(JansetSdl2MixerPackageVersion)]" PrivateAssets="all" />
     <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
