@@ -1,20 +1,18 @@
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
+using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using SDL2;
 
 namespace Janset.SDL2.AbiTests;
 
 /// <summary>
-/// Layer 1 raw ABI smoke for the SDL_ThreadID family. Exercises the
-/// ClongDualDispatchRewriter's per-mode C `unsigned long` output:
-///   - Modern .NET: CULong return via [LibraryImport].
-///   - Compat TFM (.NET Framework): managed ulong wrapper + RuntimeInformation
-///     dispatch + dual private [DllImport] (Win32 uint / Unix64 nint).
+/// Layer 1 raw ABI smoke for the SDL_ThreadID family. Both backends expose the
+/// C `unsigned long` as `ulong` over private exact-width imports:
+///   - Modern .NET: a private CULong [LibraryImport].
+///   - Compat TFM (.NET Framework): RuntimeInformation dispatch to a private
+///     Win32 uint or Unix64 nuint [DllImport].
 ///
-/// On Windows host, both modes dispatch through the 32-bit Win32 branch.
-/// The Unix64 nint path is exercised by the CI per-RID matrix. The build
-/// itself (per-TFM compile of this project against Janset.SDL2.Core) is
-/// also evidence — if the rewriter's output were invalid on .NET Framework where
-/// CULong does not exist, the build would fail.
+/// The operating-system comparison proves the full return width: on Unix SDL
+/// returns pthread_self, a pointer above 2^32 on glibc x86-64 and macOS.
 /// </summary>
 public sealed class ThreadIdAbiTests
 {
@@ -41,21 +39,23 @@ public sealed class ThreadIdAbiTests
         await Assert.That(queriedThreadId).IsEqualTo(currentThreadId);
     }
 
+    [Test]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.SdlThread)]
+    public async Task SDLThreadID_Should_Equal_The_Operating_System_Thread_Id()
+    {
+        (ulong sdlThreadId, ulong operatingSystemThreadId) = (GetCurrentThreadId(), OperatingSystemThreadId.Current);
+
+        await Assert.That(sdlThreadId).IsEqualTo(operatingSystemThreadId);
+    }
+
     private static ulong GetCurrentThreadId()
     {
-#if NET6_0_OR_GREATER
-        return SDLNative.SDL_ThreadID().Value;
-#else
-        return SDLNative.SDL_ThreadID();
-#endif
+        return SDL.SDL_ThreadID();
     }
 
     private static ulong GetThreadId(SDL_Thread thread)
     {
-#if NET6_0_OR_GREATER
-        return SDLNative.SDL_GetThreadID(thread).Value;
-#else
-        return SDLNative.SDL_GetThreadID(thread);
-#endif
+        return SDL.SDL_GetThreadID(thread);
     }
 }

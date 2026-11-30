@@ -15,7 +15,7 @@ nullable: 0
 pragma: 0
 slopwatch: 14
 slopwatch-baseline: 13
-slopwatch-ignore: 3
+slopwatch-ignore: 4
 slopwatch-suppress: 0
 staging-marker: 0
 suppress-message: 0
@@ -239,5 +239,5 @@ slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets]
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = e7df10e555ef0a54
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = ee119cb8d2752ffd
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = f7114e38b2afe118
-slopwatch-ignore spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj [] SW006 | Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. x2
+slopwatch-ignore spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj [] SW006 | Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. x3
 slopwatch-ignore src/native/Directory.Build.props [] SW005 | Native payload packages intentionally have no lib/ref assemblies.

@@ -10,12 +10,12 @@ internal static unsafe class SdlRuntimeProbe
     private delegate byte* DriverNameProvider(int index);
 
     private static readonly Lazy<string[]> VideoDriversLazy = new(() => EnumerateDrivers(
-        SDLNative.SDL_GetNumVideoDrivers,
-        SDLNative.SDL_GetVideoDriver));
+        SDL.SDL_GetNumVideoDrivers,
+        SDL.SDL_GetVideoDriver));
 
     private static readonly Lazy<string[]> AudioDriversLazy = new(() => EnumerateDrivers(
-        SDLNative.SDL_GetNumAudioDrivers,
-        SDLNative.SDL_GetAudioDriver));
+        SDL.SDL_GetNumAudioDrivers,
+        SDL.SDL_GetAudioDriver));
 
     public static string FrameworkDescription => RuntimeInformation.FrameworkDescription;
 
@@ -35,7 +35,7 @@ internal static unsafe class SdlRuntimeProbe
         }
     }
 
-    public static string SdlPlatform => SdlUtf8.FromNullTerminated(SDLNative.SDL_GetPlatform());
+    public static string SdlPlatform => SdlUtf8.FromNullTerminated(SDL.SDL_GetPlatform());
 
     public static IReadOnlyList<string> VideoDrivers => VideoDriversLazy.Value;
 

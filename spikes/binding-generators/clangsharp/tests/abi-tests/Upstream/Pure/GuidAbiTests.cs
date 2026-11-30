@@ -1,6 +1,6 @@
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
-using static SDL2.SDLNative;
+using static SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests.Upstream.Pure;
 

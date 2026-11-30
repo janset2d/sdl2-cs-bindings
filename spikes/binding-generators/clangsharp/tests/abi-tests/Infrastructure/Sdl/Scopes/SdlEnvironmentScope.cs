@@ -29,7 +29,7 @@ internal sealed class SdlEnvironmentScope : IDisposable
         }
 
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
-        byte* value = SDLNative.SDL_getenv(pinnedName.Pointer);
+        byte* value = SDL.SDL_getenv(pinnedName.Pointer);
         return value is null ? null : SdlUtf8.FromNullTerminated(value);
     }
 

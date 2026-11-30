@@ -4,7 +4,7 @@ using Janset.SDL2.AbiTests.Infrastructure.Sdl.Requirements;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 using SDL2;
 using SDL2.Mixer;
-using static SDL2.SDLNative;
+using static SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests;
 
@@ -85,7 +85,7 @@ public sealed class SdlBoolAbiTests
         using SdlDriverScope audioDriver = new("SDL_AUDIODRIVER", "dummy");
         using SdlSubsystemScope audio = new(SDL_INIT_AUDIO);
 
-        if (SDL_mixerNative.Mix_OpenAudio(22050, AUDIO_S16LSB, 2, 1024) != 0)
+        if (SDL_mixer.Mix_OpenAudio(22050, AUDIO_S16LSB, 2, 1024) != 0)
         {
             throw new InvalidOperationException($"Mix_OpenAudio failed: {SdlError.Current}");
         }
@@ -94,11 +94,11 @@ public sealed class SdlBoolAbiTests
         {
             using PinnedUtf8 wave = SdlUtf8.Pin("WAVE");
             using PinnedUtf8 missing = SdlUtf8.Pin("JANSET_NO_SUCH_DECODER");
-            return (SDL_mixerNative.Mix_HasChunkDecoder(wave.Pointer), SDL_mixerNative.Mix_HasChunkDecoder(missing.Pointer));
+            return (SDL_mixer.Mix_HasChunkDecoder(wave.Pointer), SDL_mixer.Mix_HasChunkDecoder(missing.Pointer));
         }
         finally
         {
-            SDL_mixerNative.Mix_CloseAudio();
+            SDL_mixer.Mix_CloseAudio();
         }
     }
 }

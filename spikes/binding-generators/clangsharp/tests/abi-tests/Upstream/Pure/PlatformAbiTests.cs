@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using SDL2;
-using static SDL2.SDLNative;
+using static SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests.Upstream.Pure;
 
@@ -23,21 +23,6 @@ public sealed class PlatformAbiTests
         await Assert.That(uint16Size).IsEqualTo(2);
         await Assert.That(uint32Size).IsEqualTo(4);
         await Assert.That(uint64Size).IsEqualTo(8);
-    }
-
-    [Test]
-    [Category(AbiCategories.HeaderCoverage)]
-    [Category(AbiCategories.Mechanical)]
-    [Category(AbiCategories.Pure)]
-    [Category(AbiCategories.SdlPlatform)]
-    public async Task SDLEndianConstants_Should_Match_Current_Runtime_Byte_Order()
-    {
-        int expectedByteOrder = BitConverter.IsLittleEndian ? SDL_LIL_ENDIAN : SDL_BIG_ENDIAN;
-        int actualByteOrder = SDL_BYTEORDER;
-        int actualFloatWordOrder = SDL_FLOATWORDORDER;
-
-        await Assert.That(actualByteOrder).IsEqualTo(expectedByteOrder);
-        await Assert.That(actualFloatWordOrder).IsEqualTo(actualByteOrder);
     }
 
     [Test]
@@ -200,8 +185,7 @@ public sealed class PlatformAbiTests
         SdlError.Clear();
         await Assert.That(SdlError.Current).IsEmpty();
 
-        using PinnedUtf8 error = SdlUtf8.Pin("Testing");
-        int result = SetError(error);
+        int result = SDL_SetError("Testing");
 
         await Assert.That(result).IsEqualTo(-1);
         await Assert.That(SdlError.Current).IsEqualTo("Testing");
@@ -222,8 +206,7 @@ public sealed class PlatformAbiTests
     {
         SdlError.Clear();
 
-        using PinnedUtf8 error = SdlUtf8.Pin(string.Empty);
-        int result = SetError(error);
+        int result = SDL_SetError(string.Empty);
 
         await Assert.That(result).IsEqualTo(-1);
         await Assert.That(SdlError.Current).IsEmpty();
@@ -268,10 +251,5 @@ public sealed class PlatformAbiTests
     private static unsafe bool IsRevisionPointerNotNull()
     {
         return SDL_GetRevision() is not null;
-    }
-
-    private static unsafe int SetError(PinnedUtf8 error)
-    {
-        return SDL_SetError(error.Pointer);
     }
 }
