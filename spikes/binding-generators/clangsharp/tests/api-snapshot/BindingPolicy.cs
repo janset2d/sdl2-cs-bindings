@@ -34,6 +34,7 @@ internal static class BindingPolicy
             var isFamily = string.Equals(typeName, familyName, StringComparison.Ordinal);
 
             violations.AddRange(ImportsOutsideFamilyClass(reader, type, typeName, isFamily));
+            violations.AddRange(FunctionPointerFields(reader, provider, type, typeName));
 
             if (FunctionPointerSignatures.IsVisible(reader, type))
             {
@@ -110,6 +111,17 @@ internal static class BindingPolicy
             .Select(property => reader.GetString(property.Name));
 
         return fields.Concat(properties).Where(IsFrozenConstantName).Select(name => $"frozen-constant {name}");
+    }
+
+    private static IEnumerable<string> FunctionPointerFields(MetadataReader reader, FunctionPointerSignatures.SignatureTextProvider provider, TypeDefinition type, string typeName)
+    {
+        return type
+            .GetFields()
+            .Select(reader.GetFieldDefinition)
+            .Where(field => (field.Attributes & FieldAttributes.Static) != FieldAttributes.Static)
+            .Select(field => (field.Name, Signature: field.DecodeSignature(provider, genericContext: null)))
+            .Where(field => field.Signature.Contains("delegate*", StringComparison.Ordinal))
+            .Select(field => $"function-pointer-field {typeName}.{reader.GetString(field.Name)}: {field.Signature}");
     }
 
     private static bool IsImport(MethodDefinition method) => (method.Attributes & MethodAttributes.PinvokeImpl) == MethodAttributes.PinvokeImpl;
