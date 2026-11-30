@@ -34,7 +34,7 @@ namespace SDL2.Image
         public static extern SDL_version* IMG_Linked_Version();
 
         [DllImport("SDL2_image", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int IMG_Init(int flags);
+        public static extern IMG_InitFlags IMG_Init(IMG_InitFlags flags);
 
         [DllImport("SDL2_image", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void IMG_Quit();

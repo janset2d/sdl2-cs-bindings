@@ -264,7 +264,7 @@ public sealed class PixelsAbiTests
 
     private static unsafe PixelFormatSnapshot AllocateFormat(uint format)
     {
-        SDL_PixelFormat* allocated = SDL_AllocFormat(format);
+        SDL_PixelFormat* allocated = SDL_AllocFormat((SDL_PixelFormatEnum)format);
 
         if (allocated is null)
         {
@@ -289,7 +289,7 @@ public sealed class PixelsAbiTests
     {
         SdlError.Clear();
 
-        SDL_PixelFormat* allocated = SDL_AllocFormat(format);
+        SDL_PixelFormat* allocated = SDL_AllocFormat((SDL_PixelFormatEnum)format);
 
         if (allocated is not null)
         {
@@ -301,7 +301,7 @@ public sealed class PixelsAbiTests
 
     private static unsafe string GetPixelFormatName(uint format)
     {
-        return SdlUtf8.FromNullTerminated(SDL_GetPixelFormatName(format));
+        return SdlUtf8.FromNullTerminated(SDL_GetPixelFormatName((SDL_PixelFormatEnum)format));
     }
 
     private static unsafe PaletteSnapshot AllocatePalette(int colorCount)

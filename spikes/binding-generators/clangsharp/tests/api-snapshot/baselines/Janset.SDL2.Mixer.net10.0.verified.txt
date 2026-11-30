@@ -126,7 +126,7 @@ namespace SDL2.Mixer
         public static unsafe SDL2.SDL_bool Mix_HasMusicDecoder(byte* name) { }
         public static void Mix_HookMusic(method mix_func, nint arg) { }
         public static void Mix_HookMusicFinished(method music_finished) { }
-        public static int Mix_Init(int flags) { }
+        public static SDL2.Mixer.MIX_InitFlags Mix_Init(SDL2.Mixer.MIX_InitFlags flags) { }
         public static unsafe SDL2.SDL_version* Mix_Linked_Version() { }
         public static unsafe SDL2.Mixer.Mix_Music Mix_LoadMUS(byte* file) { }
         public static SDL2.Mixer.Mix_Music Mix_LoadMUSType_RW(SDL2.SDL_RWops src, SDL2.Mixer.Mix_MusicType type, int freesrc) { }

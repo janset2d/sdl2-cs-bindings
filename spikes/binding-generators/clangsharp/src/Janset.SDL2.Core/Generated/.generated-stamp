@@ -24,9 +24,11 @@
     "struct-layout:Compat",
     "struct-layout:Modern",
     "constant-filter:Compat",
-    "constant-filter:Modern"
+    "constant-filter:Modern",
+    "enum-typing:Compat",
+    "enum-typing:Modern"
   ],
-  "config_fingerprint": "sha256:9df060dbcadb213f9bb3f7f5b613f391fffa04284dcda147b444c239450df10a",
+  "config_fingerprint": "sha256:f1683ec93aa5bc1af67fee894b53bf247efd72de298ecd8fdd4469bf25170869",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -360,6 +362,342 @@
       ],
       "dynapi": {},
       "enabled": true,
+      "enum_typing": [
+        {
+          "slots": [
+            {
+              "enum": "SDL_WindowFlags",
+              "enum_header": "SDL_video.h",
+              "slot": "flags"
+            }
+          ],
+          "source_header": "SDL_video.h",
+          "symbol": "SDL_CreateWindow"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_WindowFlags",
+              "enum_header": "SDL_video.h",
+              "slot": "window_flags"
+            }
+          ],
+          "source_header": "SDL_render.h",
+          "symbol": "SDL_CreateWindowAndRenderer"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_WindowFlags",
+              "enum_header": "SDL_video.h",
+              "slot": "flags"
+            }
+          ],
+          "source_header": "SDL_shape.h",
+          "symbol": "SDL_CreateShapedWindow"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_WindowFlags",
+              "enum_header": "SDL_video.h",
+              "slot": "flags"
+            }
+          ],
+          "source_header": "SDL_video.h",
+          "symbol": "SDL_SetWindowFullscreen"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_WindowFlags",
+              "enum_header": "SDL_video.h",
+              "slot": "$return"
+            }
+          ],
+          "source_header": "SDL_video.h",
+          "symbol": "SDL_GetWindowFlags"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "$return"
+            }
+          ],
+          "source_header": "SDL_video.h",
+          "symbol": "SDL_GetWindowPixelFormat"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "format"
+            }
+          ],
+          "source_header": "SDL_pixels.h",
+          "symbol": "SDL_GetPixelFormatName"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "format"
+            }
+          ],
+          "source_header": "SDL_pixels.h",
+          "symbol": "SDL_PixelFormatEnumToMasks"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "$return"
+            }
+          ],
+          "source_header": "SDL_pixels.h",
+          "symbol": "SDL_MasksToPixelFormatEnum"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "pixel_format"
+            }
+          ],
+          "source_header": "SDL_pixels.h",
+          "symbol": "SDL_AllocFormat"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "format"
+            },
+            {
+              "enum": "SDL_TextureAccess",
+              "enum_header": "SDL_render.h",
+              "slot": "access"
+            }
+          ],
+          "source_header": "SDL_render.h",
+          "symbol": "SDL_CreateTexture"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "format"
+            }
+          ],
+          "source_header": "SDL_render.h",
+          "symbol": "SDL_RenderReadPixels"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "format"
+            }
+          ],
+          "source_header": "SDL_surface.h",
+          "symbol": "SDL_CreateRGBSurfaceWithFormat"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "format"
+            }
+          ],
+          "source_header": "SDL_surface.h",
+          "symbol": "SDL_CreateRGBSurfaceWithFormatFrom"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "pixel_format"
+            }
+          ],
+          "source_header": "SDL_surface.h",
+          "symbol": "SDL_ConvertSurfaceFormat"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "src_format"
+            },
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "dst_format"
+            }
+          ],
+          "source_header": "SDL_surface.h",
+          "symbol": "SDL_ConvertPixels"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "src_format"
+            },
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "dst_format"
+            }
+          ],
+          "source_header": "SDL_surface.h",
+          "symbol": "SDL_PremultiplyAlpha"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_KeyCode",
+              "enum_header": "SDL_keycode.h",
+              "slot": "$return"
+            }
+          ],
+          "source_header": "SDL_keyboard.h",
+          "symbol": "SDL_GetKeyFromScancode"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_KeyCode",
+              "enum_header": "SDL_keycode.h",
+              "slot": "$return"
+            }
+          ],
+          "source_header": "SDL_keyboard.h",
+          "symbol": "SDL_GetKeyFromName"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_KeyCode",
+              "enum_header": "SDL_keycode.h",
+              "slot": "key"
+            }
+          ],
+          "source_header": "SDL_keyboard.h",
+          "symbol": "SDL_GetKeyName"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_KeyCode",
+              "enum_header": "SDL_keycode.h",
+              "slot": "key"
+            }
+          ],
+          "source_header": "SDL_keyboard.h",
+          "symbol": "SDL_GetScancodeFromKey"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_KeyCode",
+              "enum_header": "SDL_keycode.h",
+              "slot": "sym"
+            }
+          ],
+          "source_header": "SDL_keyboard.h",
+          "symbol": "SDL_Keysym"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_RendererFlags",
+              "enum_header": "SDL_render.h",
+              "slot": "flags"
+            }
+          ],
+          "source_header": "SDL_render.h",
+          "symbol": "SDL_CreateRenderer"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_RendererFlags",
+              "enum_header": "SDL_render.h",
+              "slot": "flags"
+            }
+          ],
+          "source_header": "SDL_render.h",
+          "symbol": "SDL_RendererInfo"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_MessageBoxFlags",
+              "enum_header": "SDL_messagebox.h",
+              "slot": "flags"
+            }
+          ],
+          "source_header": "SDL_messagebox.h",
+          "symbol": "SDL_ShowSimpleMessageBox"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_MessageBoxFlags",
+              "enum_header": "SDL_messagebox.h",
+              "slot": "flags"
+            }
+          ],
+          "source_header": "SDL_messagebox.h",
+          "symbol": "SDL_MessageBoxData"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_MessageBoxButtonFlags",
+              "enum_header": "SDL_messagebox.h",
+              "slot": "flags"
+            }
+          ],
+          "source_header": "SDL_messagebox.h",
+          "symbol": "SDL_MessageBoxButtonData"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_MouseWheelDirection",
+              "enum_header": "SDL_mouse.h",
+              "slot": "direction"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_MouseWheelEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_SensorType",
+              "enum_header": "SDL_sensor.h",
+              "slot": "sensor"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_ControllerSensorEvent"
+        }
+      ],
       "excluded_functions": [
         "SDL_main",
         "SDL_DYNAPI_entry"
@@ -997,7 +1335,7 @@
     "Compat/SDL_cpuinfo.g.cs": "git-sha1:52d88e730ec2d3ce4ff9ba5d8d7640da7c5fb72e",
     "Compat/SDL_endian.g.cs": "git-sha1:b5982b20befc35b7362f13a78dcbcc62cbe1cf55",
     "Compat/SDL_error.g.cs": "git-sha1:51fc6a898b60b362665782afc11dd88b04188423",
-    "Compat/SDL_events.g.cs": "git-sha1:6efb530765995bbc157c549d0fb67414b5dd3714",
+    "Compat/SDL_events.g.cs": "git-sha1:6ee0829ca5b524b399f74e9f488cacaba83ef320",
     "Compat/SDL_filesystem.g.cs": "git-sha1:ba58acebe9a91c286463ecaec0f0277e17743b53",
     "Compat/SDL_gamecontroller.g.cs": "git-sha1:33b468cc11f29c0461d698ebfcf4f81082e11152",
     "Compat/SDL_gesture.g.cs": "git-sha1:7c5e90f266ee38a29470dd52e443f86cc270580d",
@@ -1006,31 +1344,31 @@
     "Compat/SDL_hidapi.g.cs": "git-sha1:dcf02b1bf80bab603d6a697469262e012003a778",
     "Compat/SDL_hints.g.cs": "git-sha1:f3c5ae03ee154f869f8a5c27d9c11477293438b6",
     "Compat/SDL_joystick.g.cs": "git-sha1:d0ff61e280229ae7f62bb0e46a3ab9384e79b72c",
-    "Compat/SDL_keyboard.g.cs": "git-sha1:72a37670c25c3dc5f166a6457c0720a100aab46b",
+    "Compat/SDL_keyboard.g.cs": "git-sha1:6267d13aaa047739d3894d763cc6687c6b5c8ba7",
     "Compat/SDL_keycode.g.cs": "git-sha1:ea8b3c42ba0c022dc94089a26ddf3b13e70295ac",
     "Compat/SDL_loadso.g.cs": "git-sha1:fe5f5d8bf4af7752d26268e868d04790446dac3f",
     "Compat/SDL_locale.g.cs": "git-sha1:bcc8b4ef55217696f1b394f714db05dfa336cf8a",
     "Compat/SDL_log.g.cs": "git-sha1:deca48ace0e9537d18fb44d61a762be35d437ade",
     "Compat/SDL_main.g.cs": "git-sha1:dded109054ffa2171f8eeecf15f09585fc7ea8ea",
-    "Compat/SDL_messagebox.g.cs": "git-sha1:c291df35367bef88065e335fc13c4424a9485afb",
+    "Compat/SDL_messagebox.g.cs": "git-sha1:2684f3f0485d6aa4af2f73b607cb2a843243d189",
     "Compat/SDL_metal.g.cs": "git-sha1:26dcb4b222fd12007596fdb8263b25a8c3b4d0bd",
     "Compat/SDL_misc.g.cs": "git-sha1:357400a3e7b21a3353f9cf1b241367996b5eb029",
     "Compat/SDL_mouse.g.cs": "git-sha1:8443e7c60187d4a1323c8001f480cb88e70041cc",
     "Compat/SDL_mutex.g.cs": "git-sha1:487d4b0a5d672e9ae988a882b70a57bd6d563947",
-    "Compat/SDL_pixels.g.cs": "git-sha1:04af8e1fcc44d122eedc20df475f230a41abb14f",
+    "Compat/SDL_pixels.g.cs": "git-sha1:bbc95e8e54ad99a80907cc81677aab8f8f06a923",
     "Compat/SDL_platform.g.cs": "git-sha1:5867b2efd9e1d727dc744c54b6fc13d0008f0e86",
     "Compat/SDL_power.g.cs": "git-sha1:cae3ceedea8a6ad269bb2a0553aa85867c1d412c",
     "Compat/SDL_quit.g.cs": "git-sha1:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
     "Compat/SDL_rect.g.cs": "git-sha1:ef7f50bf2e970c45d2f7a10a8572f2f125d3b1df",
-    "Compat/SDL_render.g.cs": "git-sha1:963f2070b670ad401f9c537752b665ccee62fd81",
+    "Compat/SDL_render.g.cs": "git-sha1:9a8ec808a69b28e6c004b93cbc0c0c8408d53d4f",
     "Compat/SDL_required.g.cs": "git-sha1:b930974705d99d84316ceb93a37a25751880a482",
     "Compat/SDL_revision.g.cs": "git-sha1:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
     "Compat/SDL_rwops.g.cs": "git-sha1:d56896707abe22a8cba3decbbab0d29546657f96",
     "Compat/SDL_scancode.g.cs": "git-sha1:aa9ae5d6456a99eac7903d7b6b1d3a2040b2847b",
     "Compat/SDL_sensor.g.cs": "git-sha1:7f49ff5b9322a02cb96d49acdcb8901898f383c3",
-    "Compat/SDL_shape.g.cs": "git-sha1:6994865f995cb53286b5ef67f14d7c8866fb4fe4",
+    "Compat/SDL_shape.g.cs": "git-sha1:e38fdb65ff88c4d3067e40f1ef4f2dbb431372f8",
     "Compat/SDL_stdinc.g.cs": "git-sha1:8d8eea1d5978a7ccbff2efb4f1de79e2da38b8ed",
-    "Compat/SDL_surface.g.cs": "git-sha1:35f66cc377f901ab39ec21c31ffa9c7bb2d7e89c",
+    "Compat/SDL_surface.g.cs": "git-sha1:39c5612fbaf74bf0f6e190ce4d4600b8ada99c91",
     "Compat/SDL_system.g.cs": "git-sha1:20dff2abc0d65254df6aace62f60411df9d11408",
     "Compat/SDL_syswm.g.cs": "git-sha1:26ca44dc59b8bc6d86a5fab7e8f20d7ef20ae43e",
     "Compat/SDL_thread.g.cs": "git-sha1:f9cce95ea641d553bef1d095f44bfff944b20c54",
@@ -1038,7 +1376,7 @@
     "Compat/SDL_touch.g.cs": "git-sha1:c8e41ea02feee6574c688dc60c83b8a5a84577a3",
     "Compat/SDL_types.g.cs": "git-sha1:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
     "Compat/SDL_version.g.cs": "git-sha1:32824a65ec856e5e46e48ba1768d0fd6c481d79c",
-    "Compat/SDL_video.g.cs": "git-sha1:0f871f9613778a06829f9cf59e1f58e931d1c4cb",
+    "Compat/SDL_video.g.cs": "git-sha1:6129f13e6f2b89adf0521c7555420e79f8f560c5",
     "Compat/SDL_vulkan.g.cs": "git-sha1:936a6e8ae1d6ffca9649febf278d0f4776e0b72f",
     "Modern/Handles.g.cs": "git-sha1:bc2fd805c6092ae10ac42e66b6e04ff27746bd8e",
     "Modern/Platforms/Android/SDL_main.g.cs": "git-sha1:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
@@ -1064,7 +1402,7 @@
     "Modern/SDL_cpuinfo.g.cs": "git-sha1:3e0ada47012f320467769a4b9d48d5216d77dd53",
     "Modern/SDL_endian.g.cs": "git-sha1:b5982b20befc35b7362f13a78dcbcc62cbe1cf55",
     "Modern/SDL_error.g.cs": "git-sha1:9d7b0bb3921dbf0d787d9a8132e68d61417558bd",
-    "Modern/SDL_events.g.cs": "git-sha1:b957ab5b5508817b3392d93bfd287cd250427d53",
+    "Modern/SDL_events.g.cs": "git-sha1:cfa99fa73de95be29c2cf353f1914a868bb68cef",
     "Modern/SDL_filesystem.g.cs": "git-sha1:e6860f38504bc929fd4bdaf39e82e2fdc1942c82",
     "Modern/SDL_gamecontroller.g.cs": "git-sha1:31c59e8d398bf4735e26297c4b0bab3a0657b372",
     "Modern/SDL_gesture.g.cs": "git-sha1:6b4e367bb5dfe552d1c03f129d92d2905476c3b9",
@@ -1073,31 +1411,31 @@
     "Modern/SDL_hidapi.g.cs": "git-sha1:1f9d208ce8bf821959a96b782fb4f0db18c32c15",
     "Modern/SDL_hints.g.cs": "git-sha1:18bbaae4c226da956524a6e5c8235a5326c920a8",
     "Modern/SDL_joystick.g.cs": "git-sha1:bebef1c6b645457fc4ca0ec35e4dd2fdb6515f10",
-    "Modern/SDL_keyboard.g.cs": "git-sha1:b4ef25b17314cc1030e15080b3f390d031f87b2c",
+    "Modern/SDL_keyboard.g.cs": "git-sha1:190768b620bd14c37d8b756be45ec9ada18d8413",
     "Modern/SDL_keycode.g.cs": "git-sha1:ea8b3c42ba0c022dc94089a26ddf3b13e70295ac",
     "Modern/SDL_loadso.g.cs": "git-sha1:e76111d8ce1c0312cfd845e7def5589ed424b25b",
     "Modern/SDL_locale.g.cs": "git-sha1:ed5a7aebac337b70bcad9564ad52b2f931da0cd1",
     "Modern/SDL_log.g.cs": "git-sha1:3e841ab0c5a1bd4f3bfa17c8a49726b7f3d8b6eb",
     "Modern/SDL_main.g.cs": "git-sha1:dc7c71772584cf1e19076252ae3053b2c27e2e9e",
-    "Modern/SDL_messagebox.g.cs": "git-sha1:801ffd4f59e540005e1102b49ea143db38eeecd5",
+    "Modern/SDL_messagebox.g.cs": "git-sha1:a4ac650d95a9e3fa65654cef8a3e2118c0d77dc1",
     "Modern/SDL_metal.g.cs": "git-sha1:55a6e314f290e7e17db71cb51daa5f25927d0513",
     "Modern/SDL_misc.g.cs": "git-sha1:494806749673e5040d2f306f9ecdc5a536223285",
     "Modern/SDL_mouse.g.cs": "git-sha1:d092a0aa05d7d18611c929082baa8b4d7cc9fbe8",
     "Modern/SDL_mutex.g.cs": "git-sha1:3466180cc0935e183d617c32dd0e1efea2296834",
-    "Modern/SDL_pixels.g.cs": "git-sha1:eb809349d015e779df6fd97b049d447a3fba4355",
+    "Modern/SDL_pixels.g.cs": "git-sha1:66266fbe9f507ab4986eedd97c4dd28fb0d353bd",
     "Modern/SDL_platform.g.cs": "git-sha1:4a46863f1b82c2133f79e3a247f4139c880526a2",
     "Modern/SDL_power.g.cs": "git-sha1:3467397b75d779dc2ed6ac9128fd77ec1c50d96e",
     "Modern/SDL_quit.g.cs": "git-sha1:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
     "Modern/SDL_rect.g.cs": "git-sha1:04711d3bf36af8d0336a4ba658b10796f9da2044",
-    "Modern/SDL_render.g.cs": "git-sha1:a1836f05b169482fd82b3562d21caa1a6245611e",
+    "Modern/SDL_render.g.cs": "git-sha1:93012171e58ef0e4c85fb24876e28f28569c0543",
     "Modern/SDL_required.g.cs": "git-sha1:cee70109e0dc65adb9e2fb748017e451ccaaae0d",
     "Modern/SDL_revision.g.cs": "git-sha1:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
     "Modern/SDL_rwops.g.cs": "git-sha1:ceb2b9c29b4f87922d5664ac271608d06b897c8c",
     "Modern/SDL_scancode.g.cs": "git-sha1:aa9ae5d6456a99eac7903d7b6b1d3a2040b2847b",
     "Modern/SDL_sensor.g.cs": "git-sha1:4185f247229bee08cb66f6a0601ec19f5a6a61f0",
-    "Modern/SDL_shape.g.cs": "git-sha1:120f367d8d8b7475390c83268fb3e7e984316710",
+    "Modern/SDL_shape.g.cs": "git-sha1:d3ad6883200c5eefb63266ad15748c0c9a27030c",
     "Modern/SDL_stdinc.g.cs": "git-sha1:f25d9b4bd9e6a181232e51d9fddc0bc1fc2890ef",
-    "Modern/SDL_surface.g.cs": "git-sha1:0d5af683d033580d7a4f85aa653408e8c4dd29b9",
+    "Modern/SDL_surface.g.cs": "git-sha1:f49f9130c811cd3fba0fd83c4e49866b57fa7b04",
     "Modern/SDL_system.g.cs": "git-sha1:d41afd77743d9190b733efff860e4f7bcce1f144",
     "Modern/SDL_syswm.g.cs": "git-sha1:3060887f7700961fc3cc364f92213e3b3a4ac331",
     "Modern/SDL_thread.g.cs": "git-sha1:f0d41f9108fb4414dd3492f63f0f78ee08975581",
@@ -1105,7 +1443,7 @@
     "Modern/SDL_touch.g.cs": "git-sha1:74b4409a19e42332add3e69f153505f444b95085",
     "Modern/SDL_types.g.cs": "git-sha1:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
     "Modern/SDL_version.g.cs": "git-sha1:29c511adb3f0fa81fe0515390306b7e21f799193",
-    "Modern/SDL_video.g.cs": "git-sha1:cb8fb99089cf12de577e6aa908bf96ab8df7f8c6",
+    "Modern/SDL_video.g.cs": "git-sha1:b3a9aca7cbb719c26ce093c0c0d97c3849fed985",
     "Modern/SDL_vulkan.g.cs": "git-sha1:7293cdc3c03827012ad550a15b01454815c237d2"
   },
   "generator_inputs": {
@@ -1119,7 +1457,7 @@
     "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
     "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
     "build/_build/Data/BindingGeneration/IGeneratedStampRepository.cs": "sha256:27813a39f7c74f38971d17b93dd9b889b209860d2badf5df5ead7c0544c5a2a5",
-    "build/_build/Data/BindingGeneration/Models/BindingGenerationConfig.cs": "sha256:e7f86fa638a9a065793086e3de24969ad90740da466fa9749b80c8bf6594fa34",
+    "build/_build/Data/BindingGeneration/Models/BindingGenerationConfig.cs": "sha256:75cc729dce0f44709d0ef1b3d6820074cf92b59cbeb2ae75df8c03ac6681e8d7",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationConfigError.cs": "sha256:1279776f766d60800ca65d03539f13f4e884109f2f432b2161fbaeecdb9c224d",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationConfigErrorKind.cs": "sha256:a180b5ea557bf77cd3388dc1af464114efc91b684786c2d8b6ca52fac8c8c469",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationSettings.cs": "sha256:0809ca36f45902553beda72b0e93b8ab5bfe6cee4e9283be032beb5f37d809d5",
@@ -1127,6 +1465,8 @@
     "build/_build/Data/BindingGeneration/Models/DynapiConfig.cs": "sha256:1a36f80861a05a61108519c414d785f261b38737d44e136abdba7fad138b6f22",
     "build/_build/Data/BindingGeneration/Models/DynapiManifest.cs": "sha256:dc4ef85d919b41f18f2981dcb793fbe1bdde76da7e036b13e69a12212abdd321",
     "build/_build/Data/BindingGeneration/Models/DynapiManifestOrigin.cs": "sha256:acdf21c61d4e4d1844a4d46a19567cd9688e17c7d7b6b79c473f06b11ad94151",
+    "build/_build/Data/BindingGeneration/Models/EnumTypingEntry.cs": "sha256:9e0288bc53a73da466b37c1b722c8cff73bd241f92160c86d72876be5b8bd483",
+    "build/_build/Data/BindingGeneration/Models/EnumTypingSlot.cs": "sha256:9f66c7fa449968dbf3de8513e82c04dbb9242a5f33b748e632875a8f61786ea4",
     "build/_build/Data/BindingGeneration/Models/FlagsEnumEntry.cs": "sha256:e8c8c703404dc35c74677cfbee710a0f240475881da44016b0f396cb1e0a30ec",
     "build/_build/Data/BindingGeneration/Models/FlagsEnumsConfig.cs": "sha256:8c8dfacd7164d259d02ec6d67a6ffab10ad5dfb057690fb3408425ccab1d8999",
     "build/_build/Data/BindingGeneration/Models/GeneratedFamilySnapshot.cs": "sha256:2a5d842f051a5ffcad379a97ab9d7b4a05535b9ef34c400d3e4d366d3fe14fd4",
@@ -1190,7 +1530,7 @@
     "build/_build/Host/ServiceCollectionExtensions.cs": "sha256:5e94f5493426403f34fddca07cfba06cbd82b3f88f8839511b1643b3efd8ecca",
     "build/_build/Host/Text/LfStringBuilderExtensions.cs": "sha256:615e7e1fd988852ae38360fd3bf72b65dba5d7681da841e7049a6c956e66185f",
     "build/_build/ParsedArguments.cs": "sha256:1aeb8432096e67b66e1f465a955b4bde27153c4187ce82228cd031c944ac1d44",
-    "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:47241271c9b8b74984dea467daf88608164f1cbe5ac76d14ce788586fa4da3db",
+    "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:6869756cd5a5501628a975928e7b6d59ef5a4bf8b981bfaa1744f9e0e69258f6",
     "build/_build/Targets/GenerateBindings/ClangSharpHeaderGeneration.cs": "sha256:613c139ca05862c81e316928339ff348be2205a09fd10441a04404d84d03f92d",
     "build/_build/Targets/GenerateBindings/ClangSharpInvocationCapture.cs": "sha256:050670000fecd89e2c35075409352c115d434da44cf79c1a90cd1d6a26ca978e",
     "build/_build/Targets/GenerateBindings/ClangSharpOutput.cs": "sha256:f9ab60b223f1611426696f75b267da5a2111a31c67c58bda73c071d03d75459c",
@@ -1237,6 +1577,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/DeclarationCollector.cs": "sha256:fdf78f16de183ece145f5923e34afc3379790504a4d3bacd4a51ab091790aaa9",
     "build/_build/Targets/GenerateBindings/PostProcess/DeclarationKey.cs": "sha256:ba2b788bc5a3156ff5b0e5f47c68d0c840de373c5432d659ce506cdb897e223e",
     "build/_build/Targets/GenerateBindings/PostProcess/DllImportToLibraryImportRewriter.cs": "sha256:8db1084482b2aa9694bde60d30f85e73911214cc1a5fd471723a03592ce995de",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:0d67b3c0f47eaea83d7ba9fb74f19f18f6557291515352a4a1baf3fe1c378dab",
     "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:2498a5a001c496bcf377b922aea8ba89cf6e6612f2505cfd3fdd807d5c621287",
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:081551133bb0795878f8d51c5bbc1920d2a31ebde5c23c6ab6aaf8eb541607b5",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:122d481a48db7adf2ac7f1210af121af24f9d8f40d76f78d40324c42612d4719",
@@ -1257,7 +1598,7 @@
     "build/_build/Tools/ClangSharp/ClangSharpTool.cs": "sha256:176ddf677bf476c997939fc58514419374ad07d34758d7c425c87de62bcf3c73",
     "build/_build/packages.lock.json": "sha256:c9eb5761a0d0db405676fda021b72020e4bce68d9a08e70934bb4a3c66dd1a98"
   },
-  "generator_source_fingerprint": "sha256:df3680a689f5e03310c76b0fc2e8fd9de6c9456cd336f50aa3f628c0fa1d6f58",
+  "generator_source_fingerprint": "sha256:a68accdeb492a35c7b49558a3b434fb28de64a282917fa7775da3f96f2927109",
   "header_count": 51,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

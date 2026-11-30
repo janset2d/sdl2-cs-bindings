@@ -37,7 +37,7 @@ namespace SDL2.Image
 
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int IMG_Init(int flags);
+        public static partial IMG_InitFlags IMG_Init(IMG_InitFlags flags);
 
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

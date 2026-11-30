@@ -52,7 +52,7 @@ namespace SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* SDL_CreateRGBSurfaceWithFormat([NativeTypeName("Uint32")] uint flags, int width, int height, int depth, [NativeTypeName("Uint32")] uint format);
+        public static partial SDL_Surface* SDL_CreateRGBSurfaceWithFormat([NativeTypeName("Uint32")] uint flags, int width, int height, int depth, [NativeTypeName("Uint32")] SDL_PixelFormatEnum format);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -60,7 +60,7 @@ namespace SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* SDL_CreateRGBSurfaceWithFormatFrom([NativeTypeName("void*")] nint pixels, int width, int height, int depth, int pitch, [NativeTypeName("Uint32")] uint format);
+        public static partial SDL_Surface* SDL_CreateRGBSurfaceWithFormatFrom([NativeTypeName("void*")] nint pixels, int width, int height, int depth, int pitch, [NativeTypeName("Uint32")] SDL_PixelFormatEnum format);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -148,15 +148,15 @@ namespace SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* SDL_ConvertSurfaceFormat(SDL_Surface* src, [NativeTypeName("Uint32")] uint pixel_format, [NativeTypeName("Uint32")] uint flags);
+        public static partial SDL_Surface* SDL_ConvertSurfaceFormat(SDL_Surface* src, [NativeTypeName("Uint32")] SDL_PixelFormatEnum pixel_format, [NativeTypeName("Uint32")] uint flags);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_ConvertPixels(int width, int height, [NativeTypeName("Uint32")] uint src_format, [NativeTypeName("const void *")] nint src, int src_pitch, [NativeTypeName("Uint32")] uint dst_format, [NativeTypeName("void*")] nint dst, int dst_pitch);
+        public static partial int SDL_ConvertPixels(int width, int height, [NativeTypeName("Uint32")] SDL_PixelFormatEnum src_format, [NativeTypeName("const void *")] nint src, int src_pitch, [NativeTypeName("Uint32")] SDL_PixelFormatEnum dst_format, [NativeTypeName("void*")] nint dst, int dst_pitch);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_PremultiplyAlpha(int width, int height, [NativeTypeName("Uint32")] uint src_format, [NativeTypeName("const void *")] nint src, int src_pitch, [NativeTypeName("Uint32")] uint dst_format, [NativeTypeName("void*")] nint dst, int dst_pitch);
+        public static partial int SDL_PremultiplyAlpha(int width, int height, [NativeTypeName("Uint32")] SDL_PixelFormatEnum src_format, [NativeTypeName("const void *")] nint src, int src_pitch, [NativeTypeName("Uint32")] SDL_PixelFormatEnum dst_format, [NativeTypeName("void*")] nint dst, int dst_pitch);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

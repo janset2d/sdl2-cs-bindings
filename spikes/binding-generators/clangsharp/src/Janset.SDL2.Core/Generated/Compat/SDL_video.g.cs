@@ -244,10 +244,10 @@ namespace SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
-        public static extern uint SDL_GetWindowPixelFormat(SDL_Window window);
+        public static extern SDL_PixelFormatEnum SDL_GetWindowPixelFormat(SDL_Window window);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Window SDL_CreateWindow([NativeTypeName("const char *")] byte* title, int x, int y, int w, int h, [NativeTypeName("Uint32")] uint flags);
+        public static extern SDL_Window SDL_CreateWindow([NativeTypeName("const char *")] byte* title, int x, int y, int w, int h, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Window SDL_CreateWindowFrom([NativeTypeName("const void *")] nint data);
@@ -261,7 +261,7 @@ namespace SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
-        public static extern uint SDL_GetWindowFlags(SDL_Window window);
+        public static extern SDL_WindowFlags SDL_GetWindowFlags(SDL_Window window);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetWindowTitle(SDL_Window window, [NativeTypeName("const char *")] byte* title);
@@ -339,7 +339,7 @@ namespace SDL2
         public static extern void SDL_RestoreWindow(SDL_Window window);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetWindowFullscreen(SDL_Window window, [NativeTypeName("Uint32")] uint flags);
+        public static extern int SDL_SetWindowFullscreen(SDL_Window window, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_HasWindowSurface(SDL_Window window);
