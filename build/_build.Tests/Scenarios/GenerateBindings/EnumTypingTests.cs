@@ -159,8 +159,10 @@ public sealed class EnumTypingTests
         var root = $"Janset.SDL2.Core/Generated/{codegen}";
         var world = TypedWorld(root, input, FixtureLoader.Load(PixelFixture));
         await ApplyTypedAsync(world, root);
+        var actual = world.ReadAllText($"{root}/SDL_render.g.cs");
 
-        await Assert.That(world.ReadAllText($"{root}/SDL_render.g.cs")).IsEqualTo(expected.ReplaceLineEndings("\n"));
+        await Assert.That(actual).Contains("[NativeTypeName(\"const int\")] SDL_RendererFlags flags,");
+        await Assert.That(actual).IsEqualTo(expected.ReplaceLineEndings("\n"));
     }
 
     [Test]
