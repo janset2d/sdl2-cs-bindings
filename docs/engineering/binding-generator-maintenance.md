@@ -14,7 +14,7 @@ Use a provisioned checkout for native/header work under [workflow](workflow.md#i
 | Native dependency baseline, features and overlays | [Native maintenance](native-dependency-maintenance.md) |
 | ClangSharp tool and its transitive native runtime | [Tool manifest](../../dotnet-tools.json), then the tool's resolved dependencies |
 | Postprocess and oracle Roslyn package | [Build host reference](../../build/_build/Build.csproj), versioned in [central packages](../../Directory.Packages.props) |
-| Family identities, header order, handles, flags and C-long function lists | [Manifest](../../build/manifest.json) generation settings and library profiles |
+| Family identities, header order, handles, flags, enum typing and C-long function lists | [Manifest](../../build/manifest.json) generation settings and library profiles |
 | Parser directives | [RSP files](../../build/binding-generation/rsp/) |
 | Single ClangSharp invocation | [Cake wrapper](../../build/_build/Tools/ClangSharp/) |
 | SDK and build settings | [global.json](../../global.json), [shared properties](../../Directory.Build.props), [central packages](../../Directory.Packages.props) |
@@ -135,13 +135,17 @@ its shape checks do not require installed headers, but the other checks require 
   typedef/tag evidence, header, wiki evidence, rationale and audit date. Triangulate release headers,
   wiki and generated empty-struct output. Wiki absence is explicit, not invented evidence.
 - **Flags:** allow-list entries need bitmask rationale when the case-sensitive Flags suffix is absent.
+- **Enum typing:** check the pinned C declaration and its documented domain for each selected symbol
+  and scalar slot. Cite the symbol's native header and the target enum's native header in the
+  [family roster](../architecture/binding-generation.md#configuration-owns-scope-code-owns-mechanism).
+  Regeneration refuses a selection when a cited declaration is removed or moves to another header.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return
   declarations semantically; avoid grep patterns that confuse long long, double or identifier names.
 - **Variadics:** `preformatted_functions` lists the variadics that get the preformatted contract;
   exclude every other variadic in RSP with its reason, or generation fails.
 
-On every changed family's upstream release, recheck header inventory, opaque roster, flags and
-C-long functions; update only that family's library version and audit dates. Untouched satellites
+On every changed family's upstream release, recheck header inventory, opaque roster, flags, enum typing
+and C-long functions; update only that family's library version and audit dates. Untouched satellites
 retain their independent versions and dates. Use `rg --no-ignore` for installed headers so ignore
 rules do not silently hide input evidence. Review stale/unused config findings from postprocess and
 oracle; classify them, never declare an unavailable input to be a clean result.
