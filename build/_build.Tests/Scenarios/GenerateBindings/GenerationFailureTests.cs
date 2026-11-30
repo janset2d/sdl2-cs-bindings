@@ -48,6 +48,7 @@ public sealed class GenerationFailureTests
                 "Postprocess: bool-struct sdl2-image Compat", "Postprocess: bool-struct sdl2-image Modern",
                 "Postprocess: clong-dispatch sdl2-image Compat", "Postprocess: clong-dispatch sdl2-image Modern",
                 "Postprocess: uniform-opaque sdl2-image Compat", "Postprocess: uniform-opaque sdl2-image Modern",
+                "Postprocess: callback-typing sdl2-image Compat",
                 "Postprocess: struct-layout sdl2-image Compat", "Postprocess: struct-layout sdl2-image Modern",
                 "Postprocess: constant-filter sdl2-image Compat", "Postprocess: constant-filter sdl2-image Modern",
             ], CollectionOrdering.Matching);

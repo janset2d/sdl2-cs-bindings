@@ -13,14 +13,14 @@ internal static class BindingPostProcess
         string[] modes =
             [
                 "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
-                "uniform-opaque", "struct-layout", "constant-filter",
+                "uniform-opaque", "callback-typing", "struct-layout", "constant-filter",
             ];
 
         foreach (var mode in modes)
         {
             foreach (var codegen in GenerationPlan.Codegens)
             {
-                if (mode is "libraryimport" or "fixed-buffer" && codegen != "Modern")
+                if ((mode is "libraryimport" or "fixed-buffer" && codegen != "Modern") || (mode == "callback-typing" && codegen != "Compat"))
                 {
                     continue;
                 }
@@ -85,6 +85,9 @@ internal static class BindingPostProcess
                 break;
             case "uniform-opaque":
                 await UniformOpaqueHandles.ApplyAsync(context, directory, directory, config, profile.OwnerMode, profile.ManagedNamespace);
+                break;
+            case "callback-typing":
+                await CompatCallbackTyping.ApplyAsync(files, directory);
                 break;
             case "struct-layout":
                 var layout = new StructLayoutSequentialRewriter();
