@@ -104,8 +104,8 @@ because `System.Enum` implements that interface on .NET 6 and later. The
 [suppression ledger](../../build/_build.Tests/Integration/QualityGates/suppression-ledger.baseline)
 records the exception. The permitted diagnostic must name the family's own assembly. Each framework in the
 evaluated `AllTargetFrameworks` policy from [build properties](../../Directory.Build.props) must contain exactly one
-family DLL under `lib/`. Extra frameworks, other pack errors, a failed pack without validation diagnostics and a
-missing package also fail the target.
+family DLL under `lib/`. A DLL under any other `lib/` framework, other pack errors, a failed pack without validation
+diagnostics and a missing package also fail the target.
 
 ## Operational principles
 
