@@ -213,7 +213,7 @@ The normalization sequence is:
 | bool-struct | Replace the native SDL_bool enum with the ABI-exact boolean struct; refuse any other shape of that enum |
 | clong-dispatch | Emit a public long/ulong method over private exact-width imports: Compat dispatches Windows and Unix imports, Modern uses CLong/CULong; refuse a Windows input outside 32 bits |
 | uniform-opaque | Emit handle structs and rewrite single-pointer parameters, returns and fields |
-| callback-typing | Compat only. Type each callback slot from the Modern declaration and remove the Compat delegates. Refuse a slot without a typed counterpart |
+| callback-typing | Compat only. Type each callback slot from the Modern declaration and remove the Compat delegates. Refuse a slot without a typed counterpart, a slot with two different Modern signatures and a buffer field whose Modern counterpart is missing or differs |
 | callback-field | Replace function-pointer fields with pointer-backed callback structs. Refuse a callback struct name with two signatures |
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
