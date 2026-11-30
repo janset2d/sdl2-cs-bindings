@@ -5,21 +5,12 @@ internal static class RawAbiChecks
     public static IReadOnlyList<RawAbiCheck> Run(FamilyConfig config, CSharpEvidence evidence, RequiredSurface required)
     {
         var checks = new List<RawAbiCheck>();
-        var publicRawContainers = evidence.Types
-            .Where(type => IsExpectedRawClass(config, type) && IsEffectivelyPublic(type.Accessibility, type.ContainingTypeAccessibilities))
-            .Select(type => (type.NamespaceName, type.ContainingTypePath))
-            .ToHashSet();
+        var publicMembers = evidence.Functions
+            .Where(function => function.ContainingTypePath == config.ExpectedClassName && IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities))
+            .Select(function => function.ManagedName)
+            .ToHashSet(StringComparer.Ordinal);
 
-        foreach (var type in evidence.Types.Where(type => IsExpectedRawClass(config, type) && IsEffectivelyPublic(type.Accessibility, type.ContainingTypeAccessibilities)))
-        {
-            checks.Add(HardBug("raw-abi-public-class", type.Name, "Raw ABI class is public; generated raw extern containers must be internal.", type.SourcePath));
-        }
-
-        foreach (var function in evidence.Functions.Where(function =>
-            IsRawImport(config, function, publicRawContainers) && IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities)))
-        {
-            checks.Add(HardBug("raw-abi-public-import", function.ManagedName, "Raw native import method is public; generated raw externs must be internal.", function.SourcePath));
-        }
+        AddBindingClassChecks(checks, config, evidence, publicMembers);
 
         AddRequiredSurfaceChecks(checks, config, evidence, required);
 
@@ -31,7 +22,7 @@ internal static class RawAbiChecks
 
         foreach (var function in evidence.Functions.Where(IsNativeImport))
         {
-            if (!IsClongDualDispatchHelper(function)
+            if (!IsDemotion(function, publicMembers)
                 && (IsPlatformSensitiveLong(function.ReturnNativeTypeName, function.ReturnType)
                 || function.Parameters.Any(parameter => IsPlatformSensitiveLong(parameter.NativeTypeName, parameter.Type)))
                )
@@ -73,6 +64,28 @@ internal static class RawAbiChecks
         return checks;
     }
 
+    private static void AddBindingClassChecks(List<RawAbiCheck> checks, FamilyConfig config, CSharpEvidence evidence, HashSet<string> publicMembers)
+    {
+        foreach (var type in evidence.Types.Where(type =>
+            type.Kind == "Class" && type.ContainingTypePath == config.ExpectedClassName && !IsEffectivelyPublic(type.Accessibility, type.ContainingTypeAccessibilities)))
+        {
+            checks.Add(HardBug("binding-class-not-public", type.Name, "The family class holds the binding tier and must be public.", type.SourcePath));
+        }
+
+        foreach (var function in evidence.Functions.Where(function => IsNativeImport(function) && function.ContainingTypePath != config.ExpectedClassName))
+        {
+            checks.Add(HardBug("binding-import-outside-class", function.ManagedName,
+                $"Native import is declared in {function.ContainingTypePath}; imports belong to {config.ExpectedClassName}.", function.SourcePath));
+        }
+
+        foreach (var function in evidence.Functions.Where(function =>
+            IsNativeImport(function) && !IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities) && !publicMembers.Contains(function.NativeEntryPoint)))
+        {
+            checks.Add(HardBug("binding-demotion-without-public-member", function.ManagedName,
+                $"Private import of {function.NativeEntryPoint} has no public member with the C name.", function.SourcePath));
+        }
+    }
+
     private static void AddRequiredSurfaceChecks(List<RawAbiCheck> checks, FamilyConfig config, CSharpEvidence evidence, RequiredSurface required)
     {
         if (config.Profile.RequiredSurfaceHeader is null || required.Status != SourceStatus.Present)
@@ -82,7 +95,7 @@ internal static class RawAbiChecks
 
         var generatedFunctions = evidence.Functions
             .Where(IsNativeImport)
-            .Select(function => function.ManagedName)
+            .Select(function => function.NativeEntryPoint)
             .ToHashSet(StringComparer.Ordinal);
 
         foreach (var requiredFunction in required.RequiredFunctions.Where(requiredFunction => !generatedFunctions.Contains(requiredFunction)).Order(StringComparer.Ordinal))
@@ -191,15 +204,6 @@ internal static class RawAbiChecks
     private static string StripPointerAndWhitespace(string text)
         => text.Replace("*", "", StringComparison.Ordinal).Trim();
 
-    private static bool IsExpectedRawClass(FamilyConfig config, TypeEvidence type)
-        => type.Kind == "Class"
-            && type.Name == config.ExpectedRawClassName;
-
-    private static bool IsRawImport(FamilyConfig config, FunctionEvidence function, HashSet<(string NamespaceName, string ContainingTypePath)> publicRawContainers)
-        => IsNativeImport(function)
-            && function.ContainingType == config.ExpectedRawClassName
-            && publicRawContainers.Contains((function.NamespaceName, function.ContainingTypePath));
-
     private static bool IsEffectivelyPublic(string accessibility, IReadOnlyList<string> containingTypeAccessibilities)
         => accessibility == "public"
             && containingTypeAccessibilities.All(accessibility => accessibility == "public");
@@ -207,10 +211,8 @@ internal static class RawAbiChecks
     private static bool IsNativeImport(FunctionEvidence function)
         => function.ImportKind.Length > 0;
 
-    private static bool IsClongDualDispatchHelper(FunctionEvidence function)
-        => function.Accessibility == "private"
-            && (function.ManagedName.EndsWith("_Win32", StringComparison.Ordinal)
-                || function.ManagedName.EndsWith("_Unix64", StringComparison.Ordinal));
+    private static bool IsDemotion(FunctionEvidence function, HashSet<string> publicMembers)
+        => !IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities) && publicMembers.Contains(function.NativeEntryPoint);
 
     private static bool IsPlatformSensitiveLong(string nativeTypeName, string managedType)
         => (nativeTypeName == "long" && managedType == "int")

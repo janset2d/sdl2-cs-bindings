@@ -51,7 +51,7 @@ public sealed class GenerationExecutionTests
         await Assert.That(world.ReadAllText(root + "/Compat/umbrella_required.g.cs"))
             .IsEqualTo(FixtureLoader.Load("BindingGeneration/Generation/required-rendered.txt")
                 .Replace("namespace SDL2", "namespace SDL2.Image", StringComparison.Ordinal)
-                .Replace("SDLNative", "SDL_imageNative", StringComparison.Ordinal)
+                .Replace("partial class SDL", "partial class SDL_image", StringComparison.Ordinal)
                 .Replace("\"SDL2\"", "\"SDL2_image\"", StringComparison.Ordinal));
         await Assert.That(world.ReadAllText(root + "/Modern/umbrella_required.g.cs")).Contains("[LibraryImport(\"SDL2_image\")]");
         await Assert.That(world.FileExists(root + "/Compat/SDL_required.g.cs")).IsFalse();

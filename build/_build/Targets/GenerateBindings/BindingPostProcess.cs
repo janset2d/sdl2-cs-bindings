@@ -13,24 +13,21 @@ internal static class BindingPostProcess
         string[] modes =
             [
                 "platform-delta", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
-                "uniform-opaque", "struct-layout", "public-typed",
+                "uniform-opaque", "struct-layout", "constant-filter",
             ];
 
         foreach (var mode in modes)
         {
             foreach (var codegen in GenerationPlan.Codegens)
             {
-                if ((mode is "libraryimport" or "public-typed") && codegen != "Modern")
+                if (mode is "libraryimport" && codegen != "Modern")
                 {
                     continue;
                 }
 
                 foreach (var family in families)
                 {
-                    if (mode != "public-typed" || family.PublicTypedProjection)
-                    {
-                        yield return (mode, codegen, family);
-                    }
+                    yield return (mode, codegen, family);
                 }
             }
         }
@@ -83,8 +80,9 @@ internal static class BindingPostProcess
                 var layout = new StructLayoutSequentialRewriter();
                 await files.RewriteAsync(directory, directory, layout, () => layout.AnyChanges, layout.Reset);
                 break;
-            case "public-typed":
-                await PublicTypedMethodProjection.WriteAsync(files, directory, family, config);
+            case "constant-filter":
+                var constants = new ConstantFilterRewriter();
+                await files.RewriteAsync(directory, directory, constants, () => constants.AnyChanges, constants.Reset);
                 break;
             default:
                 throw new InvalidOperationException($"Unknown postprocess mode '{mode}'.");

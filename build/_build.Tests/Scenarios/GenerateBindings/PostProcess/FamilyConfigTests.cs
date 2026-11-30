@@ -28,7 +28,6 @@ public sealed class FamilyConfigTests
         world.Environment.WorkingDirectory = world.RepoRoot.Combine("unrelated");
         var config = await PostProcessFixture.ConfigAsync(world);
         await Assert.That(config.PublicClass("core")).IsEqualTo("SDL");
-        await Assert.That(config.RawClass("core")).IsEqualTo("SDLNative");
         await Assert.That(config.PublicClass("gfx")).IsEqualTo("SDL2_gfx");
         await Assert.That(string.Join(',', config.Families())).IsEqualTo("core,image,gfx,ttf,mixer");
     }

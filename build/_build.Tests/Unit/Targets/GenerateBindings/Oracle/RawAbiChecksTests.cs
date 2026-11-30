@@ -75,6 +75,30 @@ public sealed class RawAbiChecksTests
         await AssertChecksAsync("image-namespace-drift.cs.txt", "image", OracleFamilyFixture.Sdl2Image);
     }
 
+    [Test]
+    public async Task Run_Should_Accept_Public_Imports_And_Demotions_In_The_Family_Class()
+    {
+        await AssertChecksAsync("binding-tier.cs.txt", "binding");
+    }
+
+    [Test]
+    public async Task Run_Should_Report_A_Family_Class_That_Is_Not_Public()
+    {
+        await AssertChecksAsync("binding-internal-class.cs.txt", "bindingInternal");
+    }
+
+    [Test]
+    public async Task Run_Should_Report_An_Import_Outside_The_Family_Class()
+    {
+        await AssertChecksAsync("binding-outside-import.cs.txt", "bindingOutside");
+    }
+
+    [Test]
+    public async Task Run_Should_Report_A_Private_Import_Without_A_Public_C_Name()
+    {
+        await AssertChecksAsync("binding-orphan-demotion.cs.txt", "bindingOrphan");
+    }
+
     private static async Task AssertChecksAsync(string fixture, string expectedCase, FamilyConfig? config = null, RequiredSurface? required = null)
     {
         var evidence = CSharpEvidenceExtractor.Extract("fixture.cs", FixtureLoader.Load("BindingGeneration/Oracle/" + fixture), ["NET5_0_OR_GREATER"]);

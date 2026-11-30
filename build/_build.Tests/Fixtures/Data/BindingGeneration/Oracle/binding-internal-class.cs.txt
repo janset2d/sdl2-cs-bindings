@@ -1,0 +1,7 @@
+namespace SDL2
+{
+    internal static partial class SDL
+    {
+        public static int ManagedHelper() => 42;
+    }
+}

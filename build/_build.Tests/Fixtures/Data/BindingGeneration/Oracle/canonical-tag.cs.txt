@@ -12,7 +12,7 @@ namespace SDL2
         public int interface_number;
     }
 
-    public static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport("SDL2")]
         public static extern SDL_hid_device* SDL_hid_open([NativeTypeName("unsigned short")] ushort vendor_id);

@@ -43,7 +43,7 @@ internal static class MarkdownReportRenderer
         builder.AppendLine();
         builder.AppendLine(CultureInfo.CurrentCulture, $"- Display name: {family.Config.DisplayName}");
         builder.AppendLine(CultureInfo.CurrentCulture, $"- Expected namespace: `{family.Config.ExpectedNamespace}`");
-        builder.AppendLine(CultureInfo.CurrentCulture, $"- Expected raw class: `{family.Config.ExpectedRawClassName}`");
+        builder.AppendLine(CultureInfo.CurrentCulture, $"- Expected class: `{family.Config.ExpectedClassName}`");
         builder.AppendLine();
         AppendSourceStatus(builder, repoRoot, family);
         AppendSurfaceCounts(builder, family);
@@ -326,7 +326,7 @@ internal static class MarkdownReportRenderer
     private static string RawAbiCheckTitle(string checkId, string? surfaceHeader)
         => checkId switch
         {
-            "raw-abi-public-class" or "raw-abi-public-import" => "Public raw ABI leak",
+            "binding-class-not-public" or "binding-import-outside-class" or "binding-demotion-without-public-member" => "Binding tier shape",
             "required-function-missing" => $"Missing {surfaceHeader} required functions",
             "required-constant-missing" => $"Missing {surfaceHeader} required constants",
             "deferred-layout-sdl-rwops" or "deferred-layout-sdl-syswminfo" or "deferred-layout-sdl-syswmmsg" => "Deferred layout violations",

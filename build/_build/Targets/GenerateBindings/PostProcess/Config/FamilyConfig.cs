@@ -30,7 +30,6 @@ internal sealed class FamilyConfig
 
     public string Namespace(string family) => Family(family).ManagedNamespace;
     public string PublicClass(string family) => Family(family).PrimaryClassName;
-    public string RawClass(string family) => Family(family).RawClassName;
     public string ProjectDir(string family) => new Cake.Core.IO.FilePath(Family(family).GenerationProject).GetDirectory().GetDirectoryName();
     public bool OwnerMode(string family) => Family(family).OwnerMode;
     public string PackageFamilyId(string family) => Family(family).FamilyId;

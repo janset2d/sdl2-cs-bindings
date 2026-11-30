@@ -84,5 +84,14 @@
   "struct-layout Modern sdl2-gfx",
   "struct-layout Modern sdl2-ttf",
   "struct-layout Modern sdl2-mixer",
-  "public-typed Modern sdl2-core"
+  "constant-filter Compat sdl2-core",
+  "constant-filter Compat sdl2-image",
+  "constant-filter Compat sdl2-gfx",
+  "constant-filter Compat sdl2-ttf",
+  "constant-filter Compat sdl2-mixer",
+  "constant-filter Modern sdl2-core",
+  "constant-filter Modern sdl2-image",
+  "constant-filter Modern sdl2-gfx",
+  "constant-filter Modern sdl2-ttf",
+  "constant-filter Modern sdl2-mixer"
 ]
