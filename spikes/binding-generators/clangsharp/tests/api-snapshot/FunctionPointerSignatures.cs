@@ -37,13 +37,13 @@ internal static class FunctionPointerSignatures
                 .GetMethods()
                 .Select(reader.GetMethodDefinition)
                 .Where(method => IsVisible(method.Attributes & MethodAttributes.MemberAccessMask))
-                .Select(method => DescribeMethod(reader, provider, typeName, method)));
+                .Select(method => $"method {DescribeMethod(reader, provider, typeName, method)}"));
         }
 
         return [.. lines.Where(line => line.Contains(FunctionPointerToken, StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
     }
 
-    private static string DescribeMethod(MetadataReader reader, SignatureTextProvider provider, string typeName, MethodDefinition method)
+    internal static string DescribeMethod(MetadataReader reader, SignatureTextProvider provider, string typeName, MethodDefinition method)
     {
         var signature = method.DecodeSignature(provider, genericContext: null);
         var names = method
@@ -55,20 +55,20 @@ internal static class FunctionPointerSignatures
             .ToArray();
         var parameters = signature.ParameterTypes.Select((parameterType, index) => index < names.Length ? $"{parameterType} {names[index]}" : parameterType);
 
-        return $"method {typeName}.{reader.GetString(method.Name)}({string.Join(", ", parameters)}): {signature.ReturnType}";
+        return $"{typeName}.{reader.GetString(method.Name)}({string.Join(", ", parameters)}): {signature.ReturnType}";
     }
 
-    private static bool IsVisible(FieldAttributes access)
+    internal static bool IsVisible(FieldAttributes access)
     {
         return access is FieldAttributes.Public or FieldAttributes.Family or FieldAttributes.FamORAssem;
     }
 
-    private static bool IsVisible(MethodAttributes access)
+    internal static bool IsVisible(MethodAttributes access)
     {
         return access is MethodAttributes.Public or MethodAttributes.Family or MethodAttributes.FamORAssem;
     }
 
-    private static bool IsVisible(MetadataReader reader, TypeDefinition type)
+    internal static bool IsVisible(MetadataReader reader, TypeDefinition type)
     {
         var visibility = type.Attributes & TypeAttributes.VisibilityMask;
 
@@ -77,7 +77,7 @@ internal static class FunctionPointerSignatures
                 && IsVisible(reader, reader.GetTypeDefinition(type.GetDeclaringType())));
     }
 
-    private sealed class SignatureTextProvider(MetadataReader metadata) : ISignatureTypeProvider<string, object?>
+    internal sealed class SignatureTextProvider(MetadataReader metadata) : ISignatureTypeProvider<string, object?>
     {
         public string NameOf(TypeDefinitionHandle handle)
         {
