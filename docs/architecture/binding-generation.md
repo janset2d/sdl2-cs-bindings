@@ -80,7 +80,7 @@ Schema 2 records these groups:
 | `use_platform_header_shims`, `codegen_passes`, `parse_views` | Recorded shim mode, backend/postprocess order and neutral/platform view definitions; not native-platform evidence |
 | `selected_headers`, `header_count` | Ordered direct parse inventory; excludes supplemental SDL.h and shims |
 | `header_inputs`, `header_fingerprint`, `header_input_count` | Conservative recursive inventory of every file in the family's installed include directory, including SDL.h/transitive files, plus enabled shims; the count includes supplemental inputs |
-| `generated_files`, `generated_file_count` | Complete relative `*.g.cs` inventory, including empty files, both backends and any public projection; Git blob hashes computed in-process |
+| `generated_files`, `generated_file_count` | Complete relative `*.g.cs` inventory, including empty files and both backends; Git blob hashes computed in-process |
 
 Content fingerprints are labelled `sha256:`; output hashes are labelled `git-sha1:` and use the Git
 blob prefix and LF-normalized UTF-8 content. JSON object keys and path inventories sort ordinally;
@@ -121,19 +121,18 @@ Each library's `binding_generation` object also declares:
 
 | Field | Contract |
 |---|---|
-| `public_typed_projection` | Required boolean; enables the Modern public-typed pass for this family. Satellites can opt in independently of Core identity. |
 | `required_surface_header` | Optional header name, absent when no supplemental surface is rendered. When present, it must match a `source_header` in the family's `required_functions` or `required_constants`. Header evidence requires the file; the host renders declarations from it using the library's import name into `<header basename>_required.g.cs` for both backends. |
 | `peer_evidence` | Required object with non-empty `display_name` and `sdl2_cs_file` strings. The oracle uses the display name and resolves the peer file under the path service's SDL2-CS source directory. |
 
 The resolved profile's Core identity comes from `library_manifests[].core_lib`, not its package-family
-name. Shared opaque-handle pulls use that identity; supplemental header rendering and public-typed
-projection use their own profile fields instead. The path service owns the binding-generation artifact
+name. Shared opaque-handle pulls use that identity; supplemental header rendering uses its own
+profile fields instead. The path service owns the binding-generation artifact
 directory, its generation and oracle report files, and the SDL2-CS source directory.
 
 Existing library versions, managed namespaces, public class names and required declarations are reused,
-not copied into parallel generator fields. Raw class names derive from the primary class plus `Native`;
-the generated root derives from the generation project's parent plus `Generated`. Generation projects
-remain distinct from package projects. Response-file contents remain owned by the RSP files.
+not copied into parallel generator fields. The family class is the primary class name, emitted public
+by the generator; the generated root derives from the generation project's parent plus `Generated`.
+Generation projects remain distinct from package projects. Response-file contents remain owned by the RSP files.
 Manifest loading refuses unsupported schemas and unknown keys in generation objects. PreFlight's
 [shape validator](../../build/_build/Validation/BindingGeneration/BindingGenerationManifestValidator.cs)
 checks identities, ordered inventories, view/macro uniqueness, bounded input paths and enabled validator
@@ -141,7 +140,7 @@ IDs against production registrations. It never resolves installed headers or run
 
 | Concern | Config facts | Code mechanism |
 |---|---|---|
-| Identity | Families, namespace, public class, import library, project path and owner mode | Identity resolution, raw-class derivation and validated convention derivation |
+| Identity | Families, namespace, public class, import library, project path and owner mode | Identity resolution and validated convention derivation |
 | Headers | Ordered inventory, family/header RSP selection, required/excluded declarations | Parse, ownership and required-surface validation |
 | Handles | Audited names, force-opaque exceptions, excluded candidates | Structural discovery, handle template, pointer rewrite and cross-family pull |
 | Flags | Family allow-list and audit provenance | Suffix match plus allow-list lookup |
@@ -206,19 +205,20 @@ The normalization sequence is:
 | Mode | Effect |
 |---|---|
 | platform-delta | Subtract neutral/earlier declarations and add guarded platform attribution |
-| strip-varargs | Remove unsupported ellipsis shapes under explicit fmt-only policy |
+| strip-varargs | Map each variadic in the family's preformatted roster to a public preformatted UTF-8 method over a private fixed-prefix import; refuse any other variadic |
 | libraryimport | Modern-only DllImport to LibraryImport plus Cdecl call-convention attributes |
 | flags-detect | Apply the ABI policy's name/allow-list rule, not value heuristics |
 | guid-substitute | Replace SDL_GUID declarations/references with the proven Guid representation |
 | bool-struct | Replace the native SDL_bool enum with the ABI-exact boolean struct; refuse any other shape of that enum |
-| clong-dispatch | Emit backend-specific C-long handling from native annotations and config function names |
+| clong-dispatch | Emit a public long/ulong method over private exact-width imports: Compat dispatches Windows and Unix imports, Modern uses CLong/CULong; refuse a Windows input outside 32 bits |
 | uniform-opaque | Emit handle structs and rewrite single-pointer parameters, returns and fields |
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
-| public-typed | Discover the final Core Modern surface and emit its TFM-shared public projection |
+| constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
 
 Platform subtraction precedes all rewrites; varargs normalization precedes Modern import promotion.
 C-long rewrite precedes handle substitution. The boolean struct precedes struct-layout, which adds its
-sequential layout. Keep syntax changes at Roslyn-node level so attributes,
+sequential layout. Constant filtering runs last, on both backends and every family.
+Keep syntax changes at Roslyn-node level so attributes,
 trivia and parameter shapes compose. Each transform owns one concept and has host tests for empty
 input, matching and nonmatching shapes, trivia, idempotence and config wiring. New transforms
 document placement and dependency; do not bolt unrelated rules onto another rewriter.

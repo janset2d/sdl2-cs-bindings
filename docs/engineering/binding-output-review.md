@@ -1,8 +1,8 @@
 # Binding Output Review
 
-Date: 2026-11-14
+Date: 2026-11-30
 
-Use this workflow after regeneration, a header/tool pin change, a public projection change or an
+Use this workflow after regeneration, a header/tool pin change, a binding-surface rewrite change or an
 unexpected oracle/dynapi delta. It answers whether the generated .NET surface is correct, not merely
 compilable. It complements [testing](binding-testing.md), never replaces compile, fixture or runtime
 evidence. [ABI policy](../architecture/binding-abi-policy.md) owns the target shape.
