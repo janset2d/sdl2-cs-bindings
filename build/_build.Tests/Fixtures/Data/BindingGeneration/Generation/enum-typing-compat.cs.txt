@@ -1,0 +1,25 @@
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    public enum SDL_RendererFlags
+    {
+        SDL_RENDERER_SOFTWARE = 1,
+    }
+
+    public struct SDL_RendererInfo
+    {
+        [NativeTypeName("Uint32")]
+        public uint flags;
+        public int index;
+    }
+
+    public static partial class SDL
+    {
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern uint SDL_TestEnum([NativeTypeName("Uint32")] uint flags, uint keep);
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern uint SDL_KeepInteger(uint flags);
+    }
+}
