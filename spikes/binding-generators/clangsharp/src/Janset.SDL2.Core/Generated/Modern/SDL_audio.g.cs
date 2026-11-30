@@ -96,7 +96,7 @@ namespace SDL2
         SDL_AUDIO_PAUSED,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -309,18 +309,6 @@ namespace SDL2
 
         [NativeTypeName("#define AUDIO_F32 AUDIO_F32LSB")]
         public const int AUDIO_F32 = 0x8120;
-
-        [NativeTypeName("#define AUDIO_U16SYS AUDIO_U16LSB")]
-        public const int AUDIO_U16SYS = 0x0010;
-
-        [NativeTypeName("#define AUDIO_S16SYS AUDIO_S16LSB")]
-        public const int AUDIO_S16SYS = 0x8010;
-
-        [NativeTypeName("#define AUDIO_S32SYS AUDIO_S32LSB")]
-        public const int AUDIO_S32SYS = 0x8020;
-
-        [NativeTypeName("#define AUDIO_F32SYS AUDIO_F32LSB")]
-        public const int AUDIO_F32SYS = 0x8120;
 
         [NativeTypeName("#define SDL_AUDIO_ALLOW_FREQUENCY_CHANGE 0x00000001")]
         public const int SDL_AUDIO_ALLOW_FREQUENCY_CHANGE = 0x00000001;

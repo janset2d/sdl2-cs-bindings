@@ -259,7 +259,7 @@ namespace SDL2
         public SDL_HapticCustom custom;
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_NumHaptics();

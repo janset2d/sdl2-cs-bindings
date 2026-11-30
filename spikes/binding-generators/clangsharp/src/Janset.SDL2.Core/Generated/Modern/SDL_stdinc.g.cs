@@ -25,7 +25,7 @@ namespace SDL2
     {
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -345,18 +345,6 @@ namespace SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_sscanf([NativeTypeName("const char *")] byte* text, [NativeTypeName("const char *")] byte* fmt);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_snprintf([NativeTypeName("char *")] byte* text, [NativeTypeName("size_t")] nuint maxlen, [NativeTypeName("const char *")] byte* fmt);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_asprintf([NativeTypeName("char **")] byte** strp, [NativeTypeName("const char *")] byte* fmt);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial double SDL_acos(double x);
 
         [LibraryImport("SDL2")]
@@ -577,17 +565,5 @@ namespace SDL2
 
         [NativeTypeName("#define SDL_PRIX32 \"X\"")]
         public static ReadOnlySpan<byte> SDL_PRIX32 => "X"u8;
-
-        [NativeTypeName("#define SDL_ICONV_ERROR (size_t)-1")]
-        public static readonly nuint SDL_ICONV_ERROR = unchecked((nuint)(-1));
-
-        [NativeTypeName("#define SDL_ICONV_E2BIG (size_t)-2")]
-        public static readonly nuint SDL_ICONV_E2BIG = unchecked((nuint)(-2));
-
-        [NativeTypeName("#define SDL_ICONV_EILSEQ (size_t)-3")]
-        public static readonly nuint SDL_ICONV_EILSEQ = unchecked((nuint)(-3));
-
-        [NativeTypeName("#define SDL_ICONV_EINVAL (size_t)-4")]
-        public static readonly nuint SDL_ICONV_EINVAL = unchecked((nuint)(-4));
     }
 }

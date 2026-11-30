@@ -11,7 +11,7 @@ namespace SDL2.Ttf
         TTF_DIRECTION_BTT,
     }
 
-    internal static unsafe partial class SDL_ttfNative
+    public static unsafe partial class SDL_ttf
     {
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const SDL_version *")]
@@ -32,8 +32,10 @@ namespace SDL2.Ttf
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern TTF_Font TTF_OpenFont([NativeTypeName("const char *")] byte* file, int ptsize);
 
-        public static TTF_Font TTF_OpenFontIndex([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] int index)
+        public static TTF_Font TTF_OpenFontIndex([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] long index)
         {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && (index < int.MinValue || index > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(index), index, "C long is 32 bits on Windows.");
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 return TTF_OpenFontIndex_Win32(file, ptsize, (int)index);
             return TTF_OpenFontIndex_Unix64(file, ptsize, (nint)index);
@@ -48,8 +50,10 @@ namespace SDL2.Ttf
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern TTF_Font TTF_OpenFontRW(SDL_RWops src, int freesrc, int ptsize);
 
-        public static TTF_Font TTF_OpenFontIndexRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] int index)
+        public static TTF_Font TTF_OpenFontIndexRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] long index)
         {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && (index < int.MinValue || index > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(index), index, "C long is 32 bits on Windows.");
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 return TTF_OpenFontIndexRW_Win32(src, freesrc, ptsize, (int)index);
             return TTF_OpenFontIndexRW_Unix64(src, freesrc, ptsize, (nint)index);
@@ -64,8 +68,10 @@ namespace SDL2.Ttf
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern TTF_Font TTF_OpenFontDPI([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi);
 
-        public static TTF_Font TTF_OpenFontIndexDPI([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] int index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi)
+        public static TTF_Font TTF_OpenFontIndexDPI([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] long index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi)
         {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && (index < int.MinValue || index > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(index), index, "C long is 32 bits on Windows.");
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 return TTF_OpenFontIndexDPI_Win32(file, ptsize, (int)index, hdpi, vdpi);
             return TTF_OpenFontIndexDPI_Unix64(file, ptsize, (nint)index, hdpi, vdpi);
@@ -80,8 +86,10 @@ namespace SDL2.Ttf
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern TTF_Font TTF_OpenFontDPIRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi);
 
-        public static TTF_Font TTF_OpenFontIndexDPIRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] int index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi)
+        public static TTF_Font TTF_OpenFontIndexDPIRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] long index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi)
         {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && (index < int.MinValue || index > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(index), index, "C long is 32 bits on Windows.");
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 return TTF_OpenFontIndexDPIRW_Win32(src, freesrc, ptsize, (int)index, hdpi, vdpi);
             return TTF_OpenFontIndexDPIRW_Unix64(src, freesrc, ptsize, (nint)index, hdpi, vdpi);
@@ -153,9 +161,11 @@ namespace SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", EntryPoint = "TTF_FontFaces", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("long")]
         private static extern int TTF_FontFaces_Win32([NativeTypeName("const TTF_Font *")] TTF_Font font);
 
         [DllImport("SDL2_ttf", EntryPoint = "TTF_FontFaces", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("long")]
         private static extern nint TTF_FontFaces_Unix64([NativeTypeName("const TTF_Font *")] TTF_Font font);
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

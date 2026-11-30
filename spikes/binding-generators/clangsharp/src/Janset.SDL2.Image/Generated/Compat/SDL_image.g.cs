@@ -27,7 +27,7 @@ namespace SDL2.Image
         public int* delays;
     }
 
-    internal static unsafe partial class SDL_imageNative
+    public static unsafe partial class SDL_image
     {
         [DllImport("SDL2_image", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const SDL_version *")]

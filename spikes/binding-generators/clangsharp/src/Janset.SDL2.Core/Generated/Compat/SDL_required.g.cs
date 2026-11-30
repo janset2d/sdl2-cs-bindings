@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [NativeTypeName("#define SDL_INIT_TIMER 0x00000001U")]
         public const uint SDL_INIT_TIMER = 0x00000001U;

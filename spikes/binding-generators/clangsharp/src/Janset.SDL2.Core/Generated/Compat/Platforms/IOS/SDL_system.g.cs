@@ -9,7 +9,7 @@ namespace SDL2
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void SDL_iOSAnimationCallback([NativeTypeName("void*")] nint param0);
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("ios")]

@@ -72,7 +72,7 @@ namespace SDL2.Mixer
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public unsafe delegate int Mix_EachSoundFontCallback([NativeTypeName("const char *")] byte* param0, [NativeTypeName("void*")] nint param1);
 
-    internal static unsafe partial class SDL_mixerNative
+    public static unsafe partial class SDL_mixer
     {
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const SDL_version *")]
@@ -402,9 +402,6 @@ namespace SDL2.Mixer
 
         [NativeTypeName("#define MIX_DEFAULT_FREQUENCY 44100")]
         public const int MIX_DEFAULT_FREQUENCY = 44100;
-
-        [NativeTypeName("#define MIX_DEFAULT_FORMAT AUDIO_S16SYS")]
-        public const int MIX_DEFAULT_FORMAT = 0x8010;
 
         [NativeTypeName("#define MIX_DEFAULT_CHANNELS 2")]
         public const int MIX_DEFAULT_CHANNELS = 2;

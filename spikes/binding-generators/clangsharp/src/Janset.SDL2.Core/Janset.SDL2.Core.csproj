@@ -17,23 +17,9 @@
     <Compile Include="Support/**/*.cs" />
   </ItemGroup>
 
-  <!-- Layer 2 public surface is TFM-shared; backend divergences are guarded inside generated files. -->
-  <ItemGroup>
-    <Compile Include="Generated/Public/**/*.cs" />
-  </ItemGroup>
-
   <!-- System.Memory polyfill for ReadOnlySpan<T> on legacy TFMs (Constitution L46). -->
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
     <PackageReference Include="System.Memory" />
-  </ItemGroup>
-
-  <!-- Layer 1 raw ABI escape valve for the AbiTests smoke project. Exposes the
-       internal SDLNative class so per-TFM runtime evidence can call SDL_ThreadID()
-       directly without promoting SDLNative to public. Constitution Layer Contract
-       (Layer 1 = internal raw ABI) preserved — only this specific test assembly
-       receives access. -->
-  <ItemGroup>
-    <InternalsVisibleTo Include="Janset.SDL2.AbiTests" />
   </ItemGroup>
 
 </Project>

@@ -42,7 +42,7 @@ namespace SDL2
     {
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
@@ -291,15 +291,6 @@ namespace SDL2
         public static extern int SDL_strncasecmp([NativeTypeName("const char *")] byte* str1, [NativeTypeName("const char *")] byte* str2, [NativeTypeName("size_t")] UIntPtr len);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_sscanf([NativeTypeName("const char *")] byte* text, [NativeTypeName("const char *")] byte* fmt);
-
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_snprintf([NativeTypeName("char *")] byte* text, [NativeTypeName("size_t")] UIntPtr maxlen, [NativeTypeName("const char *")] byte* fmt);
-
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_asprintf([NativeTypeName("char **")] byte** strp, [NativeTypeName("const char *")] byte* fmt);
-
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern double SDL_acos(double x);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -481,17 +472,5 @@ namespace SDL2
 
         [NativeTypeName("#define SDL_PRIX32 \"X\"")]
         public static ReadOnlySpan<byte> SDL_PRIX32 => new byte[] { 0x58, 0x00 };
-
-        [NativeTypeName("#define SDL_ICONV_ERROR (size_t)-1")]
-        public static readonly UIntPtr SDL_ICONV_ERROR = unchecked((nuint)(-1));
-
-        [NativeTypeName("#define SDL_ICONV_E2BIG (size_t)-2")]
-        public static readonly UIntPtr SDL_ICONV_E2BIG = unchecked((nuint)(-2));
-
-        [NativeTypeName("#define SDL_ICONV_EILSEQ (size_t)-3")]
-        public static readonly UIntPtr SDL_ICONV_EILSEQ = unchecked((nuint)(-3));
-
-        [NativeTypeName("#define SDL_ICONV_EINVAL (size_t)-4")]
-        public static readonly UIntPtr SDL_ICONV_EINVAL = unchecked((nuint)(-4));
     }
 }

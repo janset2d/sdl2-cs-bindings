@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace SDL2.Gfx
 {
-    internal static unsafe partial class SDL2_gfxNative
+    public static unsafe partial class SDL2_gfx
     {
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Surface* rotozoomSurface(SDL_Surface* src, double angle, double zoom, int smooth);
