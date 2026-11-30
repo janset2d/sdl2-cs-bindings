@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Per-TFM ABI checks exercise the public SDL, SDL_mixer and SDL_ttf bindings. -->
+  <!-- Per-TFM ABI checks exercise the public bindings. -->
   <PropertyGroup>
     <TargetFrameworks>$(ExecutableTargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>

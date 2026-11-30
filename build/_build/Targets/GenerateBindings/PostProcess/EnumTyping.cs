@@ -147,7 +147,22 @@ internal static class EnumTyping
                 continue;
             }
 
-            var basis = enums[0].BaseList?.Types[0].Type.ToString() ?? "int";
+            var nativeType = GetNativeTypeName(type);
+
+            if (nativeType is "long" or "long int" or "signed long" or "signed long int" or "unsigned long" or "unsigned long int")
+            {
+                errors.Add($"{slotLabel}: native type '{nativeType}' has a platform-dependent width.");
+                continue;
+            }
+
+            var targetEnum = enums[0];
+
+            if (type is IdentifierNameSyntax name && name.Identifier.ValueText == targetEnum.Identifier.ValueText)
+            {
+                continue;
+            }
+
+            var basis = targetEnum.BaseList?.Types[0].Type.ToString() ?? "int";
 
             var oldType = type.ToString();
 
@@ -157,7 +172,7 @@ internal static class EnumTyping
                 continue;
             }
 
-            edits.Add(type, enums[0].Identifier.WithoutTrivia());
+            edits.Add(type, targetEnum.Identifier.WithoutTrivia());
         }
     }
 
@@ -205,6 +220,23 @@ internal static class EnumTyping
             .ToList() is [var type] ? type : null,
         _ => null,
     };
+
+    private static string? GetNativeTypeName(TypeSyntax type)
+    {
+        var lists = type.Parent switch
+        {
+            ParameterSyntax parameter => parameter.AttributeLists,
+            MethodDeclarationSyntax method => method.AttributeLists.Where(list => list.Target?.Identifier.ValueText == "return"),
+            VariableDeclarationSyntax { Parent: FieldDeclarationSyntax field } => field.AttributeLists,
+            _ => [],
+        };
+
+        var native = lists
+            .SelectMany(list => list.Attributes)
+            .FirstOrDefault(attribute => attribute.Name.ToString() == "NativeTypeName");
+
+        return native?.ArgumentList?.Arguments.FirstOrDefault()?.Expression is LiteralExpressionSyntax literal ? literal.Token.ValueText : null;
+    }
 
     private static int? Width(string type) => type switch
     {

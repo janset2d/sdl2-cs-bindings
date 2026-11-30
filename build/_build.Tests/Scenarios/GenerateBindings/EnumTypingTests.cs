@@ -1,8 +1,10 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Build.Data.BindingGeneration.Models;
 using Build.Targets.GenerateBindings;
 using Build.Tests.Fixtures;
+using Cake.Core.IO;
 
 namespace Build.Tests.Scenarios.GenerateBindings;
 
@@ -15,6 +17,7 @@ public sealed class EnumTypingTests
     private const string PixelEnum = "SDL_PixelFormatEnum";
     private const string PixelsHeader = "SDL_pixels.h";
     private const string CompatFixture = "BindingGeneration/Generation/enum-typing-compat.cs.txt";
+    private const string PixelFixture = "BindingGeneration/Generation/enum-typing-pixels.cs.txt";
 
     [Test]
     [Arguments("Compat", "compat")]
@@ -23,27 +26,26 @@ public sealed class EnumTypingTests
     {
         var input = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}.cs.txt");
         var expected = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}-expected.cs.txt");
+        var enumText = FixtureLoader.Load(PixelFixture);
         var root = $"Janset.SDL2.Core/Generated/{codegen}";
-        var source = $"{root}/SDL_render.g.cs";
-        var enumSource = $"{root}/SDL_pixels.g.cs";
-        var enumText = FixtureLoader.Load("BindingGeneration/Generation/enum-typing-pixels.cs.txt");
-        var world = PostProcessFixture.World().WithTextFile(source, input).WithTextFile(enumSource, enumText);
-        var config = await PostProcessFixture.ConfigAsync(world);
-        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
-        {
-            FamilyId = "sdl2-core",
-            EnumTyping =
-            [
-                Entry(Method, new() { Slot = "$return", Enum = PixelEnum, EnumHeader = PixelsHeader },
-                    new() { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
-                Entry(FieldOwner, new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
-            ],
-        };
+        var world = await ApplyTypedAsync(root, input, enumText);
 
-        await BindingPostProcess.ApplyAsync(world.CakeContext, config, profile, world.RepoRoot.Combine(root), "enum-typing");
+        await Assert.That(world.ReadAllText($"{root}/SDL_render.g.cs")).IsEqualTo(expected.ReplaceLineEndings("\n"));
+        await Assert.That(world.ReadAllText($"{root}/SDL_pixels.g.cs")).IsEqualTo(enumText);
+    }
 
-        await Assert.That(world.ReadAllText(source)).IsEqualTo(expected.ReplaceLineEndings("\n"));
-        await Assert.That(world.ReadAllText(enumSource)).IsEqualTo(enumText);
+    [Test]
+    [Arguments("Compat", "compat")]
+    [Arguments("Modern", "modern")]
+    public async Task ApplyAsync_Should_Accept_Its_Own_Output(string codegen, string fixture)
+    {
+        var input = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}-expected.cs.txt");
+        var enumText = FixtureLoader.Load(PixelFixture);
+        var root = $"Janset.SDL2.Core/Generated/{codegen}";
+        var world = await ApplyTypedAsync(root, input, enumText);
+
+        await AssertBytesAsync(world, $"{root}/SDL_render.g.cs", input);
+        await AssertBytesAsync(world, $"{root}/SDL_pixels.g.cs", enumText);
     }
 
     [Test]
@@ -73,6 +75,41 @@ public sealed class EnumTypingTests
             "enum-typing: sdl2-core SDL_TestEnum.keep: slot is listed twice.\n" +
             "enum-typing: sdl2-core SDL_TestEnum.missing: generated slot was not found.\n" +
             "enum-typing: sdl2-core SDL_TestEnum: symbol is listed twice.");
+    }
+
+    [Test]
+    [Arguments("Compat")]
+    [Arguments("Modern")]
+    public async Task ApplyAsync_Should_Refuse_Platform_Dependent_Native_Widths_Without_Writing(string codegen)
+    {
+        var input = FixtureLoader.Load("BindingGeneration/Generation/enum-typing-native-width.cs.txt");
+
+        if (codegen == "Modern")
+        {
+            input = input
+                .Replace("DllImport", "LibraryImport", StringComparison.Ordinal)
+                .Replace("static extern", "static partial", StringComparison.Ordinal);
+        }
+
+        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
+        {
+            FamilyId = "sdl2-core",
+            EnumTyping =
+            [
+                Entry(Method,
+                    new() { Slot = "index", Enum = RendererEnum, EnumHeader = RendererHeader },
+                    new() { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader },
+                    new() { Slot = "$return", Enum = RendererEnum, EnumHeader = RendererHeader }),
+                Entry(FieldOwner, new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
+            ],
+        };
+
+        await AssertRefusedAsync(profile, input,
+            """
+            enum-typing: sdl2-core SDL_TestEnum.flags: native type 'unsigned long' has a platform-dependent width.
+            enum-typing: sdl2-core SDL_TestEnum.$return: native type 'long' has a platform-dependent width.
+            enum-typing: sdl2-core SDL_RendererInfo.flags: native type 'unsigned long' has a platform-dependent width.
+            """, codegen);
     }
 
     [Test]
@@ -117,10 +154,41 @@ public sealed class EnumTypingTests
         await AssertRefusedAsync(profile with { FamilyId = "sdl2-core" }, FixtureLoader.Load(CompatFixture), message);
     }
 
-    private static async Task AssertRefusedAsync(BindingGenerationConfig profile, string input, string message)
+    private static async Task<FakeCakeWorld> ApplyTypedAsync(string root, string input, string enumText)
     {
-        const string root = "Janset.SDL2.Core/Generated/Compat";
-        const string source = root + "/SDL_render.g.cs";
+        var world = PostProcessFixture.World()
+            .WithTextFile($"{root}/SDL_render.g.cs", input)
+            .WithTextFile($"{root}/SDL_pixels.g.cs", enumText);
+        var config = await PostProcessFixture.ConfigAsync(world);
+        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
+        {
+            FamilyId = "sdl2-core",
+            EnumTyping =
+            [
+                Entry(Method, new() { Slot = "$return", Enum = PixelEnum, EnumHeader = PixelsHeader },
+                    new() { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
+                Entry(FieldOwner, new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
+            ],
+        };
+
+        await BindingPostProcess.ApplyAsync(world.CakeContext, config, profile, world.RepoRoot.Combine(root), "enum-typing");
+
+        return world;
+    }
+
+    private static async Task AssertBytesAsync(FakeCakeWorld world, string path, string expected)
+    {
+        var file = world.RepoRoot.CombineWithFilePath(path);
+        using var stream = world.FileSystem.GetFile(file).OpenRead();
+        using var bytes = new MemoryStream();
+        await stream.CopyToAsync(bytes);
+        await Assert.That(Convert.ToHexString(bytes.ToArray())).IsEqualTo(Convert.ToHexString(Encoding.UTF8.GetBytes(expected)));
+    }
+
+    private static async Task AssertRefusedAsync(BindingGenerationConfig profile, string input, string message, string codegen = "Compat")
+    {
+        var root = $"Janset.SDL2.Core/Generated/{codegen}";
+        var source = $"{root}/SDL_render.g.cs";
         var world = PostProcessFixture.World().WithTextFile(source, input);
         var config = await PostProcessFixture.ConfigAsync(world);
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
