@@ -13,7 +13,7 @@ internal static class BindingPostProcess
         string[] modes =
             [
                 "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
-                "uniform-opaque", "callback-typing", "struct-layout", "constant-filter",
+                "uniform-opaque", "callback-typing", "callback-field", "struct-layout", "constant-filter",
             ];
 
         foreach (var mode in modes)
@@ -88,6 +88,9 @@ internal static class BindingPostProcess
                 break;
             case "callback-typing":
                 await CompatCallbackTyping.ApplyAsync(files, directory);
+                break;
+            case "callback-field":
+                await CallbackFieldRewriter.ApplyAsync(files, directory);
                 break;
             case "struct-layout":
                 var layout = new StructLayoutSequentialRewriter();
