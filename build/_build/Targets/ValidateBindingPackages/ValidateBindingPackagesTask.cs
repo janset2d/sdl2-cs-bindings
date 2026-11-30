@@ -18,7 +18,7 @@ using Cake.Frosting;
 namespace Build.Targets.ValidateBindingPackages;
 
 [TaskName("ValidateBindingPackages")]
-[TaskDescription("Packs every enabled generated binding family with strict package validation and reports the diagnostics")]
+[TaskDescription("Packs every enabled generated binding family and enforces strict package validation")]
 public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigRepository configurations) : AsyncFrostingTask<BuildContext>
 {
     public static IReadOnlyDictionary<string, string> ValidationProperties { get; } = ImmutableSortedDictionary.CreateRange(
@@ -39,6 +39,7 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
         context.EnsureDirectoryExists(packages);
         context.EnsureDirectoryExists(logs);
         var report = new PackageValidationReport();
+        var failures = new List<string>();
 
         foreach (var familyId in configurations.EnumerateEnabledFamilies())
         {
@@ -73,13 +74,23 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
                 throw new CakeException($"{family.FamilyId}: pack produced {created.Length} packages in {context.Paths.GetRepoRelativePath(packages)}; expected one.");
             }
 
-            report.Add(family.FamilyId, exitCode, await ReadFrameworksAsync(context, created[0]), log);
-            context.Information("{0}: exit code {1}, {2} package validation diagnostics", family.FamilyId, exitCode, log.Diagnostics.Count);
+            var (frameworks, publicEnums) = await ReadAssetsAsync(context, created[0]);
+            var (permitted, unexpected, uncovered) = PackageValidationGate.Classify(log.Diagnostics, publicEnums);
+            report.Add(family.FamilyId, exitCode, frameworks, log, permitted.Count, uncovered);
+            failures.AddRange(unexpected.Select(diagnostic => $"{family.FamilyId}: unexpected package validation diagnostic {diagnostic.Id}: {diagnostic.Message}"));
+            failures.AddRange(uncovered.Select(name => $"{family.FamilyId}: missing permitted package validation diagnostic for enum '{name}'."));
+            context.Information("{0}: exit code {1}, permitted {2}, unexpected {3}, uncovered {4}",
+                family.FamilyId, exitCode, permitted.Count, unexpected.Count, uncovered.Count);
         }
 
         var reportFile = output.CombineWithFilePath("report.md");
         await context.WriteAllTextAsync(reportFile, report.Compose());
         context.Information("Report: {0}", context.Paths.GetRepoRelativePath(reportFile));
+
+        if (failures.Count > 0)
+        {
+            throw new CakeException(string.Join('\n', failures));
+        }
     }
 
     private static int Pack(BuildContext context, BindingGenerationConfig family, DirectoryPath packages, FilePath logFile)
@@ -114,15 +125,31 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
         .Select(file => file.Path.FullPath)
         .Where(path => path.EndsWith(".nupkg", StringComparison.OrdinalIgnoreCase))];
 
-    private static async Task<string[]> ReadFrameworksAsync(BuildContext context, string package)
+    private static async Task<(string[] Frameworks, IReadOnlySet<string> PublicEnums)> ReadAssetsAsync(BuildContext context, string package)
     {
         await using var stream = context.FileSystem.GetFile(package).OpenRead();
         await using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
-        return [.. archive.Entries
+        string[] frameworks = [.. archive.Entries
             .Select(entry => entry.FullName.Split('/'))
             .Where(segments => segments.Length > 2 && string.Equals(segments[0], "lib", StringComparison.Ordinal))
             .Select(segments => segments[1])
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)];
+        var prefix = $"lib/{PackageValidationGate.FrameworkInheritedEnumInterface.Left}/";
+        var assets = archive.Entries
+            .Where(entry => entry.FullName.StartsWith(prefix, StringComparison.Ordinal)
+                && entry.FullName.Length == prefix.Length + entry.Name.Length && entry.Name.EndsWith(".dll", StringComparison.Ordinal))
+            .ToArray();
+
+        if (assets.Length != 1)
+        {
+            throw new CakeException($"{context.Paths.GetRepoRelativePath(new FilePath(package))}: expected one assembly in {prefix}.");
+        }
+
+        await using var asset = await assets[0].OpenAsync(context.CancellationToken);
+        using var assembly = new MemoryStream();
+        await asset.CopyToAsync(assembly, context.CancellationToken);
+        assembly.Position = 0;
+        return (frameworks, PackageValidationGate.ReadPublicEnums(assembly));
     }
 }

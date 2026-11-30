@@ -11,7 +11,8 @@ public sealed class ValidateBindingPackagesTaskTests
     [Test]
     public async Task RunAsync_Should_Pack_Every_Enabled_Family_Into_The_Isolated_Output()
     {
-        var world = PackageValidationLogData.PackWorld(ManifestFixture.RealManifest, exitCode: 0, PackageValidationLogData.SeedPackage);
+        var package = await PackageAssemblyFixture.WithPublicEnums();
+        var world = PackageValidationLogData.PackWorld(ManifestFixture.RealManifest, exitCode: 0, world => PackageValidationLogData.SeedPackage(world, package));
 
         var result = await CreateHost(world).RunAsync();
 
@@ -22,10 +23,11 @@ public sealed class ValidateBindingPackagesTaskTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Succeed_And_Write_The_Report_When_Validation_Reports_Diagnostics()
+    public async Task RunAsync_Should_Succeed_When_Only_The_Permitted_Difference_Remains()
     {
+        var package = await PackageAssemblyFixture.WithPublicEnums("Janset.SDL2.Image", PackageValidationLogData.ImageEnum);
         var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-image"), exitCode: 1,
-            world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath, PackageValidationLogData.ImageLog)));
+            world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath, PackageValidationLogData.ImageLog), package));
 
         var result = await CreateHost(world).RunAsync();
 
@@ -34,11 +36,43 @@ public sealed class ValidateBindingPackagesTaskTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Fail_When_Pack_Reports_A_Non_Validation_Error()
+    public async Task RunAsync_Should_Fail_When_Validation_Reports_An_Unexpected_Diagnostic()
     {
+        var diagnostic = PackageValidationLogData.AbsentOnNet10Diagnostics[1];
+        var package = await PackageAssemblyFixture.WithPublicEnums("PackageValidationFixture");
         var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-image"), exitCode: 1,
             world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath,
-                $"  1:24>{PackageValidationLogData.CompilerError} [E:\\repo\\src\\Janset.SDL2.Image\\Janset.SDL2.Image.csproj]\r\n")));
+                PackageValidationLogData.ImagePackLog(diagnostic)), package));
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message).IsEqualTo($"sdl2-image: unexpected package validation diagnostic CP0002: {diagnostic.Message}");
+        await Assert.That(world.ReadAllText(PackageValidationLogData.ReportPath)).Contains($"- `CP0002` {diagnostic.Message}");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Fail_When_A_Public_Enum_Lacks_The_Permitted_Diagnostic()
+    {
+        var log = PackageValidationLogData.ImagePackLog(PackageValidationLogData.ImageEnumDiagnostic("SDL2.Image.B"));
+        var package = await PackageAssemblyFixture.WithPublicEnums("Janset.SDL2.Image", "SDL2.Image.B", "SDL2.Image.A");
+        var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-image"), exitCode: 1,
+            world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath, log), package));
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message).IsEqualTo("sdl2-image: missing permitted package validation diagnostic for enum 'SDL2.Image.A'.");
+        await Assert.That(world.ReadAllText(PackageValidationLogData.ReportPath)).Contains("- Missing permitted diagnostic for enum `SDL2.Image.A`");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Fail_When_Pack_Reports_A_Non_Validation_Error()
+    {
+        var package = await PackageAssemblyFixture.WithPublicEnums();
+        var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-image"), exitCode: 1,
+            world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath,
+                $"  1:24>{PackageValidationLogData.CompilerError} [E:\\repo\\src\\Janset.SDL2.Image\\Janset.SDL2.Image.csproj]\r\n"), package));
 
         var result = await CreateHost(world).RunAsync();
 
@@ -50,8 +84,9 @@ public sealed class ValidateBindingPackagesTaskTests
     [Test]
     public async Task RunAsync_Should_Fail_When_Pack_Fails_Without_Diagnostics()
     {
+        var package = await PackageAssemblyFixture.WithPublicEnums();
         var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-image"), exitCode: 1,
-            world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath, string.Empty)));
+            world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath, string.Empty), package));
 
         var result = await CreateHost(world).RunAsync();
 
