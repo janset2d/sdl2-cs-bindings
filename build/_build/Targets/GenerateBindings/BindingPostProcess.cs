@@ -12,7 +12,7 @@ internal static class BindingPostProcess
     {
         string[] modes =
             [
-                "platform-delta", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
+                "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
                 "uniform-opaque", "struct-layout", "constant-filter",
             ];
 
@@ -20,7 +20,7 @@ internal static class BindingPostProcess
         {
             foreach (var codegen in GenerationPlan.Codegens)
             {
-                if (mode is "libraryimport" && codegen != "Modern")
+                if (mode is "libraryimport" or "fixed-buffer" && codegen != "Modern")
                 {
                     continue;
                 }
@@ -48,6 +48,10 @@ internal static class BindingPostProcess
         {
             case "platform-delta":
                 await new PlatformDeltaPostProcessor(config.PlatformViews()).ProcessAsync(files, directory, directory);
+                break;
+            case "fixed-buffer":
+                var buffers = new FixedBufferRewriter();
+                await files.RewriteAsync(directory, directory, buffers, () => buffers.AnyChanges, buffers.Reset);
                 break;
             case "strip-varargs":
                 var strip = new StripVarargsRewriter(config.PreformattedFunctions(family));
