@@ -1,7 +1,12 @@
 using Build.Data;
+using Build.Data.ProjectMetadata;
+using Build.Results;
 using Build.Targets.ValidateBindingPackages;
 using Build.Tests.Fixtures;
 using Cake.Core;
+using Cake.Core.IO;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Scenarios.ValidateBindingPackages;
@@ -33,6 +38,37 @@ public sealed class ValidateBindingPackagesTaskTests
 
         await Assert.That(result.Exception).IsNull();
         await Assert.That(world.ReadAllText(PackageValidationLogData.ReportPath)).IsEqualTo(PackageValidationLogData.ImageReport);
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Reject_An_Enum_Diagnostic_For_Another_Assembly()
+    {
+        var log = PackageValidationLogData.ImageLog.Replace("Janset.SDL2.Image.dll", "Other.dll", StringComparison.Ordinal);
+        var package = await PackageAssemblyFixture.WithPublicEnums("Janset.SDL2.Image", PackageValidationLogData.ImageEnum);
+        var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-image"), exitCode: 1,
+            world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath, log), package));
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message).IsEqualTo(PackageValidationLogData.WrongAssemblyFailure);
+    }
+
+    [Test]
+    [Arguments("net472", false, "sdl2-image: missing library asset for framework 'net472'.")]
+    [Arguments("net9.0", true, "sdl2-image: unexpected library asset for framework 'net9.0'.")]
+    public async Task RunAsync_Should_Reject_A_Different_Framework_Set(string framework, bool extra, string expected)
+    {
+        var supported = PackageAssemblyFixture.SupportedFrameworks;
+        var frameworks = extra ? supported.Append(framework) : supported.Except([framework], StringComparer.Ordinal);
+        var package = await PackageAssemblyFixture.WithPublicEnums(frameworks, "Janset.SDL2.Image", PackageValidationLogData.ImageEnum);
+        var world = PackageValidationLogData.PackWorld(PackageValidationLogData.ManifestWithOnly("sdl2-image"), exitCode: 1,
+            world => PackageValidationLogData.SeedPackage(world.WithTextFile(PackageValidationLogData.ImageLogPath, PackageValidationLogData.ImageLog), package));
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message).IsEqualTo(expected);
     }
 
     [Test]
@@ -108,5 +144,13 @@ public sealed class ValidateBindingPackagesTaskTests
     }
 
     private static TargetTestHost<ValidateBindingPackagesTask> CreateHost(FakeCakeWorld world)
-        => new TargetTestHost<ValidateBindingPackagesTask>(world).WithServices(services => services.AddData());
+    {
+        var metadataReader = Substitute.For<IProjectMetadataReader>();
+        metadataReader.Read(Arg.Any<FilePath>()).Returns(Result<EvaluatedProjectMetadata, ProjectMetadataError>.Success(
+            new EvaluatedProjectMetadata(PackageAssemblyFixture.SupportedFrameworks, "Authors", "LICENSE", "icon.png")));
+
+        return new TargetTestHost<ValidateBindingPackagesTask>(world).WithServices(services => services
+            .AddData()
+            .AddSingleton(metadataReader));
+    }
 }

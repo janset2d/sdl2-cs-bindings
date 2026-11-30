@@ -5,13 +5,13 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 
 internal static class CallbackSlots
 {
-    public static IEnumerable<(string Key, string Type)> Collect(CompilationUnitSyntax root)
+    public static IEnumerable<(string Key, TypeSyntax Type)> Collect(CompilationUnitSyntax root)
     {
         foreach (var type in root.DescendantNodes().OfType<TypeSyntax>())
         {
             if (type.DescendantNodesAndSelf().Any(node => node is FunctionPointerTypeSyntax) && Key(type) is { } key)
             {
-                yield return (key, type.ToString());
+                yield return (key, type);
             }
         }
     }

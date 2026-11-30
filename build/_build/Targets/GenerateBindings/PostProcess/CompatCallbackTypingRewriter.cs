@@ -4,25 +4,35 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Build.Targets.GenerateBindings.PostProcess;
 
-internal sealed class CompatCallbackTypingRewriter(string file, IReadOnlyDictionary<string, string> types) : CSharpSyntaxRewriter
+internal sealed class CompatCallbackTypingRewriter(string file, IReadOnlyDictionary<string, TypeSyntax> types) : CSharpSyntaxRewriter
 {
-    private string? _bufferElement;
+    private TypeSyntax? _bufferElement;
 
     public override SyntaxNode? VisitDelegateDeclaration(DelegateDeclarationSyntax node) => null;
 
     public override SyntaxNode? Visit(SyntaxNode? node)
     {
-        if (_bufferElement is { } element && node is NameSyntax name && name.GetLastToken().ValueText == "IntPtr")
-        {
-            return SyntaxFactory.ParseTypeName(element).WithTriviaFrom(name);
-        }
-
         if (node is TypeSyntax type && CallbackSlots.FindIntPtr(type) is not null && CallbackSlots.Key(type) is { } key)
         {
-            var typed = types.TryGetValue($"{file}|{key}", out var modern)
+            var slot = $"{file}|{key}";
+            var typed = types.TryGetValue(slot, out var modern)
                 ? modern
-                : throw new InvalidOperationException($"callback-typing: Compat callback slot '{file}|{key}' has no typed Modern counterpart.");
-            return SyntaxFactory.ParseTypeName(typed).WithTriviaFrom(type);
+                : throw new InvalidOperationException($"callback-typing: Compat callback slot '{slot}' has no typed Modern counterpart.");
+
+            if (type.Parent is VariableDeclarationSyntax && _bufferElement is { } element && !typed.IsEquivalentTo(element))
+            {
+                var fieldType = typed.ToString();
+                var elementType = element.ToString();
+                throw new InvalidOperationException($"callback-typing: Modern callback buffer slot '{slot}' has type '{fieldType}', expected element type '{elementType}'.");
+            }
+
+            return typed.WithTriviaFrom(type);
+        }
+
+        if (_bufferElement is { } bufferElement && node is NameSyntax name && name.GetLastToken().ValueText == "IntPtr"
+            && name.FirstAncestorOrSelf<IndexerDeclarationSyntax>() is not null)
+        {
+            return bufferElement.WithTriviaFrom(name);
         }
 
         return base.Visit(node);

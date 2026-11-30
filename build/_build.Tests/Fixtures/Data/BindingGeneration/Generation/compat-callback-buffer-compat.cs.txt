@@ -1,0 +1,19 @@
+public unsafe partial struct SDL_AudioCVT
+{
+    public partial struct _filters_e__FixedBuffer
+    {
+        public IntPtr e0;
+        public IntPtr e1;
+        public IntPtr e2;
+        public unsafe ref IntPtr this[int index]
+        {
+            get
+            {
+                fixed (IntPtr* pThis = &e0)
+                {
+                    return ref pThis[index];
+                }
+            }
+        }
+    }
+}

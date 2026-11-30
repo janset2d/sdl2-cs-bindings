@@ -1,0 +1,5 @@
+public static unsafe partial class SDL
+{
+    public static partial void Set(int value, delegate* unmanaged[Cdecl]<int, void> cb);
+    public static partial void Set(long value, delegate* unmanaged[Cdecl]<long, void> cb);
+}

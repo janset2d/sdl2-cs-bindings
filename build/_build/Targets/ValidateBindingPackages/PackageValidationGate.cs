@@ -13,17 +13,19 @@ internal static partial class PackageValidationGate
         "System.Enum implements System.ISpanFormattable on .NET 6 and later; no netstandard2.0 consumer can reach the interface");
 
     public static (IReadOnlyList<PackageValidationLog.Diagnostic> Permitted, IReadOnlyList<PackageValidationLog.Diagnostic> Unexpected, IReadOnlyList<string> Uncovered)
-        Classify(IReadOnlyList<PackageValidationLog.Diagnostic> diagnostics, IReadOnlySet<string> publicEnums)
+        Classify(IReadOnlyList<PackageValidationLog.Diagnostic> diagnostics, IReadOnlySet<string> publicEnums, string leftAsset)
     {
         ArgumentNullException.ThrowIfNull(diagnostics);
         ArgumentNullException.ThrowIfNull(publicEnums);
+        ArgumentException.ThrowIfNullOrWhiteSpace(leftAsset);
+        var rightAsset = $"lib/{FrameworkInheritedEnumInterface.Right}/{Path.GetFileName(leftAsset)}";
         var permitted = new List<PackageValidationLog.Diagnostic>();
         var unexpected = new List<PackageValidationLog.Diagnostic>();
         var covered = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var diagnostic in diagnostics)
         {
-            var name = MatchEnum(diagnostic);
+            var name = MatchEnum(diagnostic, leftAsset, rightAsset);
 
             if (name is not null && publicEnums.Contains(name) && covered.Add(name))
             {
@@ -78,13 +80,10 @@ internal static partial class PackageValidationGate
             ? $"{parent}.{name}" : null;
     }
 
-    private static string? MatchEnum(PackageValidationLog.Diagnostic diagnostic)
+    private static string? MatchEnum(PackageValidationLog.Diagnostic diagnostic, string left, string right)
     {
         var rule = FrameworkInheritedEnumInterface;
         var match = InterfaceDifference().Match(diagnostic.Message);
-        var assembly = match.Groups["assembly"].Value;
-        var left = $"lib/{rule.Left}/{assembly}";
-        var right = $"lib/{rule.Right}/{assembly}";
         return match.Success && diagnostic.Id == rule.Id && match.Groups["interface"].Value == rule.Interface
             && match.Groups["left"].Value == left && match.Groups["right"].Value == right
             && diagnostic.LeftAsset == left && diagnostic.RightAsset == right

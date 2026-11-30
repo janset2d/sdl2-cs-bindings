@@ -6,6 +6,8 @@ namespace Janset.SDL2.FrameworkCallbacks.Tests;
 
 public sealed class GeneratedCompatSurfaceTests
 {
+    private const string SdlGlobalState = nameof(SdlGlobalState);
+
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private unsafe delegate void AudioCallback(nint userdata, byte* stream, int length);
 
@@ -54,6 +56,7 @@ public sealed class GeneratedCompatSurfaceTests
     }
 
     [Test]
+    [NotInParallel(SdlGlobalState)]
     public async Task SdlOpenAudioDevice_Should_Call_The_Managed_Callback_Stored_In_The_Spec()
     {
         var (device, frequency, channels, signaled) = OpenAudioDevice();
@@ -64,6 +67,7 @@ public sealed class GeneratedCompatSurfaceTests
     }
 
     [Test]
+    [NotInParallel(SdlGlobalState)]
     public async Task SdlJoystickAttachVirtualEx_Should_Call_The_Managed_Descriptor_Callbacks()
     {
         var (index, result, updates, low, high) = UpdateAndRumble();

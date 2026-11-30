@@ -1,5 +1,6 @@
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Build.Targets.GenerateBindings.PostProcess;
 
@@ -8,7 +9,7 @@ internal static class CompatCallbackTyping
     public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath compat)
     {
         var modern = compat.GetParent().Combine("Modern");
-        var types = new Dictionary<string, string>(StringComparer.Ordinal);
+        var types = new Dictionary<string, TypeSyntax>(StringComparer.Ordinal);
 
         foreach (var file in files.Enumerate(modern).Select(file => file.Path))
         {
@@ -17,7 +18,16 @@ internal static class CompatCallbackTyping
 
             foreach (var (key, type) in CallbackSlots.Collect(root))
             {
-                types[$"{relative}|{key}"] = type;
+                var slot = $"{relative}|{key}";
+
+                if (types.TryGetValue(slot, out var previous) && !previous.IsEquivalentTo(type))
+                {
+                    var first = previous.ToString();
+                    var second = type.ToString();
+                    throw new InvalidOperationException($"callback-typing: Modern callback slot '{slot}' has conflicting types '{first}' and '{second}'.");
+                }
+
+                types[slot] = type;
             }
         }
 

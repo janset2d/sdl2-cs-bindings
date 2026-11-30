@@ -29,6 +29,10 @@ internal static class PackageValidationLogData
     private const string ImageMessage =
         "Type 'SDL2.Image.IMG_InitFlags' does not implement interface 'System.ISpanFormattable' on lib/netstandard2.0/Janset.SDL2.Image.dll " +
         "but it does on lib/net10.0/Janset.SDL2.Image.dll";
+    public const string WrongAssemblyFailure =
+        "sdl2-image: unexpected package validation diagnostic CP0008: Type 'SDL2.Image.IMG_InitFlags' does not implement interface " +
+        "'System.ISpanFormattable' on lib/netstandard2.0/Other.dll but it does on lib/net10.0/Other.dll\n" +
+        "sdl2-image: missing permitted package validation diagnostic for enum 'SDL2.Image.IMG_InitFlags'.";
 
     public const string CompilerError = @"E:\repo\src\Janset.SDL2.Image\Generated\IMG.g.cs(3,7): error CS0246: The type or namespace name 'Missing' could not be found " +
         "(are you missing a using directive or an assembly reference?)";
@@ -75,10 +79,6 @@ internal static class PackageValidationLogData
     ];
 
     public static readonly PackageValidationLog.Diagnostic ImageDiagnostic = new("CP0008", ImageMessage, ImageLeft, ImageRight);
-
-    public static readonly PackageValidationLog.Diagnostic TtfDiagnostic = new("CP0008",
-        "Type 'SDL2.Ttf.TTF_Direction' does not implement interface 'System.ISpanFormattable' on lib/netstandard2.0/Janset.SDL2.Ttf.dll " +
-        "but it does on lib/net10.0/Janset.SDL2.Ttf.dll", "lib/netstandard2.0/Janset.SDL2.Ttf.dll", "lib/net10.0/Janset.SDL2.Ttf.dll");
 
     public static readonly PackageValidationLog.Diagnostic FixtureEnumDiagnostic = new("CP0008",
         $"Type '{FixtureEnum}' does not implement interface 'System.ISpanFormattable' on {FixtureNetStandard} but it does on {FixtureNet10}",

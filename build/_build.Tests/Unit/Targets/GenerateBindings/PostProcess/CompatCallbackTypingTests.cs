@@ -8,61 +8,9 @@ public sealed class CompatCallbackTypingTests
     [Test]
     public async Task ApplyAsync_Should_Type_Parameters_Slots_Returns_And_Fields_From_Modern()
     {
-        const string compat = """
-            public static partial class SDL
-            {
-                public static extern void SDL_SetEventFilter([NativeTypeName("SDL_EventFilter")] IntPtr filter, nint userdata);
-                public static extern int SDL_GetEventFilter(IntPtr* filter, nint* userdata);
-                public static extern IntPtr SDL_GetDefaultAssertionHandler();
-            }
-            public partial struct SDL_AudioSpec
-            {
-                [NativeTypeName("SDL_AudioCallback")]
-                public IntPtr callback;
-                public nint userdata;
-            }
-            public partial struct SDL_VirtualJoystickDesc
-            {
-                [NativeTypeName("int (*)(void *, Uint16, Uint16) __attribute__((cdecl))")]
-                public IntPtr Rumble;
-            }
-            """;
-        const string modern = """
-            public static unsafe partial class SDL
-            {
-                public static partial void SDL_SetEventFilter(delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, nint userdata);
-                public static partial int SDL_GetEventFilter(delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>* filter, nint* userdata);
-                public static partial delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> SDL_GetDefaultAssertionHandler();
-            }
-            public unsafe partial struct SDL_AudioSpec
-            {
-                public delegate* unmanaged[Cdecl]<nint, byte*, int, void> callback;
-                public nint userdata;
-            }
-            public unsafe partial struct SDL_VirtualJoystickDesc
-            {
-                public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Rumble;
-            }
-            """;
-        const string expected = """
-            public static unsafe partial class SDL
-            {
-                public static extern void SDL_SetEventFilter([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, nint userdata);
-                public static extern int SDL_GetEventFilter(delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>* filter, nint* userdata);
-                public static extern delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> SDL_GetDefaultAssertionHandler();
-            }
-            public unsafe partial struct SDL_AudioSpec
-            {
-                [NativeTypeName("SDL_AudioCallback")]
-                public delegate* unmanaged[Cdecl]<nint, byte*, int, void> callback;
-                public nint userdata;
-            }
-            public unsafe partial struct SDL_VirtualJoystickDesc
-            {
-                [NativeTypeName("int (*)(void *, Uint16, Uint16) __attribute__((cdecl))")]
-                public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Rumble;
-            }
-            """;
+        var compat = LoadFixture("slots-compat");
+        var modern = LoadFixture("slots-modern");
+        var expected = LoadFixture("slots-expected");
         var world = SeedBackends(compat, modern);
 
         await ApplyAsync(world);
@@ -74,48 +22,8 @@ public sealed class CompatCallbackTypingTests
     [Test]
     public async Task ApplyAsync_Should_Type_A_Function_Pointer_Buffer_And_Its_Indexer()
     {
-        const string compat = """
-            public unsafe partial struct SDL_AudioCVT
-            {
-                public partial struct _filters_e__FixedBuffer
-                {
-                    public IntPtr e0;
-                    public IntPtr e1;
-                    public IntPtr e2;
-                    public unsafe ref IntPtr this[int index]
-                    {
-                        get
-                        {
-                            fixed (IntPtr* pThis = &e0)
-                            {
-                                return ref pThis[index];
-                            }
-                        }
-                    }
-                }
-            }
-            """;
-        const string typed = """
-            public unsafe partial struct SDL_AudioCVT
-            {
-                public unsafe partial struct _filters_e__FixedBuffer
-                {
-                    public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e0;
-                    public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e1;
-                    public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e2;
-                    public unsafe ref delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> this[int index]
-                    {
-                        get
-                        {
-                            fixed (delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void>* pThis = &e0)
-                            {
-                                return ref pThis[index];
-                            }
-                        }
-                    }
-                }
-            }
-            """;
+        var compat = LoadFixture("buffer-compat");
+        var typed = LoadFixture("buffer-typed");
         var world = SeedBackends(compat, typed);
 
         await Assert.That(() => ApplyAsync(world)).ThrowsNothing();
@@ -125,11 +33,7 @@ public sealed class CompatCallbackTypingTests
     [Test]
     public async Task ApplyAsync_Should_Remove_Every_Compat_Delegate()
     {
-        const string delegates = """
-            public delegate int SDL_EventFilter(nint userdata, nint value);
-            public delegate int SDL_blit(nint source, nint target);
-            public delegate int SDL_ThreadFunction(nint data);
-            """;
+        var delegates = LoadFixture("delegates");
         const string retained = """public struct Watch { [NativeTypeName("SDL_EventFilter")] public nint Filter; }""";
         var world = SeedBackends(delegates + "\n" + retained, retained);
 
@@ -148,6 +52,42 @@ public sealed class CompatCallbackTypingTests
 
         await Assert.That(error?.Message).IsEqualTo("callback-typing: Compat callback slot 'SDL.g.cs|Spec.Callback' has no typed Modern counterpart.");
     }
+
+    [Test]
+    public async Task ApplyAsync_Should_Refuse_Conflicting_Modern_Signatures_For_A_Slot()
+    {
+        var world = SeedBackends(LoadFixture("overloads-compat"), LoadFixture("overloads-modern"));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => ApplyAsync(world));
+
+        await Assert.That(error?.Message).IsEqualTo(
+            "callback-typing: Modern callback slot 'SDL.g.cs|SDL.Set(cb)' has conflicting types 'delegate* unmanaged[Cdecl]<int, void>' and 'delegate* unmanaged[Cdecl]<long, void>'.");
+    }
+
+    [Test]
+    public async Task ApplyAsync_Should_Refuse_A_Buffer_Field_Without_A_Modern_Counterpart()
+    {
+        var world = SeedBackends(LoadFixture("buffer-compat"), LoadFixture("buffer-shorter-modern"));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => ApplyAsync(world));
+
+        await Assert.That(error?.Message).IsEqualTo(
+            "callback-typing: Compat callback slot 'SDL.g.cs|SDL_AudioCVT._filters_e__FixedBuffer.e2' has no typed Modern counterpart.");
+    }
+
+    [Test]
+    public async Task ApplyAsync_Should_Refuse_A_Modern_Buffer_Field_With_A_Different_Element_Type()
+    {
+        var modern = LoadFixture("buffer-typed").Replace("ushort, void> e1;", "uint, void> e1;", StringComparison.Ordinal);
+        var world = SeedBackends(LoadFixture("buffer-compat"), modern);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => ApplyAsync(world));
+
+        await Assert.That(error?.Message).IsEqualTo(
+            "callback-typing: Modern callback buffer slot 'SDL.g.cs|SDL_AudioCVT._filters_e__FixedBuffer.e1' has type 'delegate* unmanaged[Cdecl]<SDL_AudioCVT*, uint, void>', expected element type 'delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void>'.");
+    }
+
+    private static string LoadFixture(string name) => FixtureLoader.Load($"BindingGeneration/Generation/compat-callback-{name}.cs.txt");
 
     private static FakeCakeWorld SeedBackends(string compat, string modern) =>
         FakeCakeWorld.CreateLinux()
