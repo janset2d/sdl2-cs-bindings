@@ -55,6 +55,9 @@ internal sealed class FamilyConfig
     public IReadOnlyList<string> ClongMethods(string family)
         => Family(family).ClongMethods;
 
+    public IReadOnlyList<string> PreformattedFunctions(string family)
+        => Family(family).PreformattedFunctions;
+
     /// <summary>Opaque handle name sets for a family; optionally union Core's handles (satellite pull).</summary>
     public (HashSet<string> AutoDetect, HashSet<string> ForceOpaque) OpaqueHandles(string family, bool includeCoreHandles)
     {

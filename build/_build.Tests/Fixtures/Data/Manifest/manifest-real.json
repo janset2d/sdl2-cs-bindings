@@ -744,6 +744,17 @@
             }
           ]
         },
+        "preformatted_functions": [
+          "SDL_SetError",
+          "SDL_Log",
+          "SDL_LogVerbose",
+          "SDL_LogDebug",
+          "SDL_LogInfo",
+          "SDL_LogWarn",
+          "SDL_LogError",
+          "SDL_LogCritical",
+          "SDL_LogMessage"
+        ],
         "clong_methods": [
           "SDL_ThreadID",
           "SDL_GetThreadID"

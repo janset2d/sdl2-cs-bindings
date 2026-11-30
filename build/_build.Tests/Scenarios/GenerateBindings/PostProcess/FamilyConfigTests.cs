@@ -33,6 +33,14 @@ public sealed class FamilyConfigTests
     }
 
     [Test]
+    public async Task PreformattedFunctions_Should_Return_The_Core_Roster_In_Manifest_Order()
+    {
+        var config = await PostProcessFixture.ConfigAsync(PostProcessFixture.World());
+        await Assert.That(string.Join(',', config.PreformattedFunctions("core"))).IsEqualTo(
+            "SDL_SetError,SDL_Log,SDL_LogVerbose,SDL_LogDebug,SDL_LogInfo,SDL_LogWarn,SDL_LogError,SDL_LogCritical,SDL_LogMessage");
+    }
+
+    [Test]
     public async Task LoadAsync_Should_Refuse_An_Unsupported_Schema()
     {
         var world = PostProcessFixture.World().WithManifestFile(

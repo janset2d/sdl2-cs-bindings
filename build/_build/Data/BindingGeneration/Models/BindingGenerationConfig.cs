@@ -28,6 +28,7 @@ public sealed record BindingGenerationConfig
     [JsonPropertyName("platform_sensitive_headers")] public ImmutableList<string> PlatformSensitiveHeaders { get; init; } = [];
     [JsonPropertyName("opaque_handles")] public OpaqueHandlesConfig OpaqueHandles { get; init; } = new();
     [JsonPropertyName("flags_enums")] public FlagsEnumsConfig FlagsEnums { get; init; } = new();
+    [JsonPropertyName("preformatted_functions")] public ImmutableList<string> PreformattedFunctions { get; init; } = [];
     [JsonPropertyName("clong_methods")] public ImmutableList<string> ClongMethods { get; init; } = [];
     [JsonPropertyName("excluded_functions")] public ImmutableHashSet<string> ExcludedFunctions { get; init; } = DefaultExcludedFunctions;
     [JsonPropertyName("required_functions")] public ImmutableList<RequiredFunctionConfig> RequiredFunctions { get; init; } = [];

@@ -38,3 +38,16 @@ SDL_iconv_open
 SDL_iconv_close
 SDL_iconv
 SDL_iconv_string
+SDL_ICONV_ERROR
+SDL_ICONV_E2BIG
+SDL_ICONV_EILSEQ
+SDL_ICONV_EINVAL
+
+# SDL_snprintf / SDL_sscanf / SDL_asprintf — exclude on every TFM. (1) BCL
+# equivalents are at least as ergonomic: string formatting and interpolation
+# with Encoding.UTF8 for SDL_snprintf and SDL_asprintf, and the numeric Parse
+# and TryParse methods for SDL_sscanf. (2) SDL2-CS does not expose them.
+# (3) No other SDL2 symbol depends on them in the pinned headers.
+SDL_snprintf
+SDL_sscanf
+SDL_asprintf

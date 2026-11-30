@@ -22,7 +22,7 @@ public sealed class PlatformGenerationTests
                     {
                         Headers = [.. library.BindingGeneration.HeaderSet.Headers.Where(header => header.Name is "SDL_main.h" or "SDL_system.h")],
                     },
-                    RequiredFunctions = [], RequiredConstants = [], Dynapi = null,
+                    RequiredFunctions = [], RequiredConstants = [], Dynapi = null, PreformattedFunctions = [],
                 },
             } : library)],
         };

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Build.Host.Paths;
+using Build.Targets.GenerateBindings.PostProcess;
 using Build.Targets.GenerateBindings.PostProcess.Config;
 using Microsoft.CodeAnalysis.CSharp;
 using NSubstitute;
@@ -21,6 +22,9 @@ internal static class PostProcessFixture
         var root = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default).GetCompilationUnitRoot();
         return rewriter.Visit(root).ToFullString();
     }
+
+    public static string RewriteToLf(string source, CSharpSyntaxRewriter rewriter)
+        => GeneratedSyntaxFiles.NormalizeLineEndings(Rewrite(source, rewriter));
 
     public static FakeCakeWorld World()
     {

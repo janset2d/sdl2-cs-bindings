@@ -25,6 +25,7 @@ public sealed class GenerationValidationTests
                         Headers = [.. library.BindingGeneration.HeaderSet.Headers.Where(header => header.Name == "SDL_main.h")],
                     },
                     PlatformSensitiveHeaders = [],
+                    PreformattedFunctions = [],
                 },
             } : library)],
         };

@@ -50,8 +50,14 @@ internal static class BindingPostProcess
                 await new PlatformDeltaPostProcessor(config.PlatformViews()).ProcessAsync(files, directory, directory);
                 break;
             case "strip-varargs":
-                var strip = new StripVarargsRewriter();
+                var strip = new StripVarargsRewriter(config.PreformattedFunctions(family));
                 await files.RewriteAsync(directory, directory, strip, () => strip.AnyChanges, strip.Reset);
+
+                if (config.PreformattedFunctions(family).Except(strip.Mapped, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } missing)
+                {
+                    throw new InvalidOperationException($"strip-varargs: preformatted_functions not found as variadics: {string.Join(", ", missing)}.");
+                }
+
                 break;
             case "libraryimport":
                 var imports = new DllImportToLibraryImportRewriter();
