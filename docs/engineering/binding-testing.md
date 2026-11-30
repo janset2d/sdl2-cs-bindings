@@ -13,10 +13,10 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 |---|---|---|
 | Build-host units | Header/config/stamp contracts, output safeguards, validator integrity, LF and dynapi policies without native runtime | [Build.Tests](../../build/_build.Tests/) |
 | Generated compilation | Syntax, files, duplicates, conditional backend shape and library TFMs | [Generated family projects](../../spikes/binding-generators/clangsharp/src/) |
-| API review | One reviewed baseline per generated family and library framework, rendered from each built asset as metadata (netstandard2.0 is never executed); each appends the function-pointer signatures read from metadata, which the renderer prints as `method`; import attributes are not rendered. A type-based policy gate checks each asset: no public C long type, imports only in the family class, no frozen alias constant | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
-| Package validation | Strict compatible-framework validation of each generated family's packed assets, recorded as a report | [ValidateBindingPackages](../../build/_build/Targets/ValidateBindingPackages/) |
+| API review | One reviewed baseline per generated family and library framework, rendered from each built asset as metadata (netstandard2.0 is never executed); each appends the function-pointer signatures read from metadata, which the renderer prints as `method`; import attributes are not rendered. A type-based policy gate checks each asset: no public C long type, imports only in the family class, no frozen alias constant, no function-pointer instance field | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
+| Package validation | Strict compatible-framework validation of each generated family's packed assets. The gate fails on any diagnostic outside the permitted framework-inherited difference and records the findings in a report | [ValidateBindingPackages](../../build/_build/Targets/ValidateBindingPackages/) |
 | ABI runtime | Widths, layouts, pointers, ownership, strings and callbacks against real natives | [AbiTests](../../spikes/binding-generators/clangsharp/tests/abi-tests/) |
-| .NET Framework callbacks | Typed Cdecl parameter callbacks, the pointer-to-callback slot and its release, typed public struct-pointer imports that forward to private `void*` imports, a native call into a managed callback stored in a typed field, and the marshaller's rejection of a direct struct-pointer import, in real net472 x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
+| .NET Framework callbacks | Mechanism fixture for typed Cdecl callbacks, pointer-to-callback slots and release, and marshalling of structs with raw function-pointer fields. Generated Compat tests prove native struct layout, struct-pointer imports and native-to-managed and managed-to-native calls through callback fields. Both run in net472 x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
 | Native smoke | Native dependency closure, codecs and native initialization without C# interop | [Native harness](../../tests/smoke-tests/native-smoke/) |
 | Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
@@ -112,6 +112,9 @@ abi-tests/
     SdlHelpers.cs
     Sdl/
       Callbacks/
+        EventFilterCallback.cs
+        HintChangedCallback.cs
+        LogOutputCallback.cs
       Requirements/
       Scopes/
       OperatingSystemThreadId.cs

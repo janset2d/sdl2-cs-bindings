@@ -16,7 +16,7 @@ dotnet run --file tools.cs -- ci-sim
 dotnet run --file tools.cs -- generate-bindings --check
 dotnet run --file tools.cs -- build-binding-generator-image
 
-# Strict package validation report of the generated families:
+# Strict package validation of the generated families (fails on any difference outside the permitted one):
 dotnet run --file tools.cs -- build --target ValidateBindingPackages
 
 # CI debugging and target discovery only:
@@ -80,7 +80,8 @@ Review the baseline diff: it must not conceal a new finding.
 [ci.yml](../../.github/workflows/ci.yml) runs light managed checks on pushes to `master` and every pull request, including
 Markdown-only changes. It calls the reusable [build-host workflow](../../.github/workflows/build-cake-host.yml)
 and [spike checks](../../.github/workflows/spike-checks.yml); workflow lint runs alongside them.
-The spike checks start the build project directly to publish the package validation report to the job summary and as an artifact, without gating on its diagnostics.
+The spike checks gate on strict package validation and publish its report to the job summary and as an
+artifact even when validation fails.
 The Lint job format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.

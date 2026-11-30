@@ -177,14 +177,16 @@ use deterministic wrapper structs, not InlineArray, across the compatibility mat
 Prove platform-conditioned size and offsets. Never undersize storage to make compilation pass.
 Full RWops and SysWM layouts require platform proof before replacing quarantine.
 
-Callback parameters, pointer-to-callback slots, returns and fields use typed
-`delegate* unmanaged[Cdecl]<…>` signatures on **every TFM**. One public signature per function is
-the contract; only import implementation differs. On .NET Framework, an import whose signature references
-a struct with function-pointer fields, directly or nested, is a typed public method over a private import
-that takes that struct pointer as `void*`, because the .NET Framework marshaller rejects such structs.
-There, managed code calling a native function pointer stored in such a field is unsupported when that
-pointer's signature takes such a struct pointer. Callback identity does not prove rooting or
-registration lifetime. Managed callback helpers need explicit registration/unregistration, lifetime,
+Callback parameters, pointer-to-callback slots and returns use typed `delegate* unmanaged[Cdecl]<…>`
+signatures on every TFM. Callback fields use the same pointer-sized callback struct on every TFM.
+Its name comes from the C typedef or takes the form `<Struct>_<field>` for an inline callback type.
+It stores the pointer as `void*` to preserve sequential layout on .NET Framework and converts
+implicitly to and from the typed function pointer. Assign a method address with the constructor,
+as in `spec.callback = new SDL_AudioCallback(&MyCallback)`, because C# requires a function-pointer
+target type for `&MyCallback`. Call through the field with `spec.callback.Value(userdata, stream, len)`.
+
+Callback identity does not prove rooting or registration lifetime.
+Managed callback helpers need explicit registration/unregistration, lifetime,
 thread and null-to-disable policy. Mixer persistent background callbacks and synchronous
 call-scoped callbacks are separate lifetime classes; do not silently unify them.
 
