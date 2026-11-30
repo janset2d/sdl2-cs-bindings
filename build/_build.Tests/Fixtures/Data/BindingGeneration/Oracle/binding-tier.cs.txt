@@ -11,10 +11,22 @@ namespace SDL2
         [return: NativeTypeName("long")]
         public static extern int SDL_LongReturn();
 
-        public static ulong SDL_ThreadID() => SDL_ThreadID_Win32();
+        public static ulong SDL_ThreadID() => RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? SDL_ThreadID_Win32() : SDL_ThreadID_Unix64();
 
         [DllImport("SDL2", EntryPoint = "SDL_ThreadID")]
         [return: NativeTypeName("unsigned long")]
         private static extern uint SDL_ThreadID_Win32();
+
+        [DllImport("SDL2", EntryPoint = "SDL_ThreadID")]
+        [return: NativeTypeName("unsigned long")]
+        private static extern nuint SDL_ThreadID_Unix64();
+
+        public static int SDL_OpenIndex(long index) => RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? SDL_OpenIndex_Win32((int)index) : SDL_OpenIndex_Unix64((nint)index);
+
+        [DllImport("SDL2", EntryPoint = "SDL_OpenIndex")]
+        private static extern int SDL_OpenIndex_Win32([NativeTypeName("long")] int index);
+
+        [DllImport("SDL2", EntryPoint = "SDL_OpenIndex")]
+        private static extern int SDL_OpenIndex_Unix64([NativeTypeName("long")] nint index);
     }
 }

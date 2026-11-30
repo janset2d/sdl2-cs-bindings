@@ -6,7 +6,7 @@ using SDL2;
 namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
 
 /// <summary>The output function is process-wide, so only lines logged on the capturing thread are kept.</summary>
-internal sealed unsafe class SdlLogCapture : IDisposable
+internal sealed unsafe partial class SdlLogCapture : IDisposable
 {
     private readonly List<(int Category, SDL_LogPriority Priority, string Text)> _entries = [];
     private readonly int _threadId = Environment.CurrentManagedThreadId;
@@ -23,7 +23,7 @@ internal sealed unsafe class SdlLogCapture : IDisposable
         _previousCallback = previousCallback;
         _previousUserdata = previousUserdata;
         _selfHandle = GCHandle.Alloc(this);
-        SDL.SDL_LogSetAllPriority(SDL_LogPriority.SDL_LOG_PRIORITY_VERBOSE);
+        _previousPriorities = RaiseEveryCategoryToVerbose();
         SDL.SDL_LogSetOutputFunction(&LogCallback, GCHandle.ToIntPtr(_selfHandle));
     }
 
@@ -39,7 +39,7 @@ internal sealed unsafe class SdlLogCapture : IDisposable
         }
 
         SDL.SDL_LogSetOutputFunction(_previousCallback, _previousUserdata);
-        SDL.SDL_LogResetPriorities();
+        RestorePriorities();
         _selfHandle.Free();
         _disposed = true;
     }

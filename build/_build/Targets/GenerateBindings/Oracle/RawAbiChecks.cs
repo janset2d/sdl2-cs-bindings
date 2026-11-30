@@ -7,8 +7,7 @@ internal static class RawAbiChecks
         var checks = new List<RawAbiCheck>();
         var publicMembers = evidence.Functions
             .Where(function => function.ContainingTypePath == config.ExpectedClassName && IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities))
-            .Select(function => function.ManagedName)
-            .ToHashSet(StringComparer.Ordinal);
+            .ToArray();
 
         AddBindingClassChecks(checks, config, evidence, publicMembers);
 
@@ -20,12 +19,11 @@ internal static class RawAbiChecks
 
         AddDuplicateTagTypedefChecks(checks, evidence);
 
-        foreach (var function in evidence.Functions.Where(IsNativeImport))
+        var imports = evidence.Functions.Where(IsNativeImport).ToArray();
+
+        foreach (var function in imports)
         {
-            if (!IsDemotion(function, publicMembers)
-                && (IsPlatformSensitiveLong(function.ReturnNativeTypeName, function.ReturnType)
-                || function.Parameters.Any(parameter => IsPlatformSensitiveLong(parameter.NativeTypeName, parameter.Type)))
-               )
+            if (HasPlatformSensitiveLong(function) && !IsWidthCorrectDemotion(function, imports, publicMembers, config))
             {
                 checks.Add(new RawAbiCheck(
                     "platform-sensitive-long",
@@ -64,7 +62,7 @@ internal static class RawAbiChecks
         return checks;
     }
 
-    private static void AddBindingClassChecks(List<RawAbiCheck> checks, FamilyConfig config, CSharpEvidence evidence, HashSet<string> publicMembers)
+    private static void AddBindingClassChecks(List<RawAbiCheck> checks, FamilyConfig config, CSharpEvidence evidence, FunctionEvidence[] publicMembers)
     {
         foreach (var type in evidence.Types.Where(type =>
             type.Kind == "Class" && type.ContainingTypePath == config.ExpectedClassName && !IsEffectivelyPublic(type.Accessibility, type.ContainingTypeAccessibilities)))
@@ -79,7 +77,8 @@ internal static class RawAbiChecks
         }
 
         foreach (var function in evidence.Functions.Where(function =>
-            IsNativeImport(function) && !IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities) && !publicMembers.Contains(function.NativeEntryPoint)))
+            IsNativeImport(function) && !IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities)
+            && !publicMembers.Any(member => member.ManagedName == function.NativeEntryPoint)))
         {
             checks.Add(HardBug("binding-demotion-without-public-member", function.ManagedName,
                 $"Private import of {function.NativeEntryPoint} has no public member with the C name.", function.SourcePath));
@@ -211,8 +210,31 @@ internal static class RawAbiChecks
     private static bool IsNativeImport(FunctionEvidence function)
         => function.ImportKind.Length > 0;
 
-    private static bool IsDemotion(FunctionEvidence function, HashSet<string> publicMembers)
-        => !IsEffectivelyPublic(function.Accessibility, function.ContainingTypeAccessibilities) && publicMembers.Contains(function.NativeEntryPoint);
+    private static bool IsWidthCorrectDemotion(FunctionEvidence narrow, FunctionEvidence[] imports, FunctionEvidence[] publicMembers, FamilyConfig config)
+        => narrow.NamespaceName == config.ExpectedNamespace
+            && narrow.ContainingTypePath == config.ExpectedClassName
+            && !IsEffectivelyPublic(narrow.Accessibility, narrow.ContainingTypeAccessibilities)
+            && publicMembers.Any(member => member.NamespaceName == narrow.NamespaceName && member.ManagedName == narrow.NativeEntryPoint)
+            && imports.Any(sibling => sibling.IsNativeImportDeclaration
+                && sibling.NamespaceName == narrow.NamespaceName
+                && sibling.ContainingTypePath == narrow.ContainingTypePath
+                && sibling.NativeEntryPoint == narrow.NativeEntryPoint
+                && sibling.NativeLibrary == narrow.NativeLibrary
+                && !IsEffectivelyPublic(sibling.Accessibility, sibling.ContainingTypeAccessibilities)
+                && HasCorrectLongWidths(narrow, sibling));
+
+    private static bool HasCorrectLongWidths(FunctionEvidence narrow, FunctionEvidence sibling)
+        => IsWidthCorrectLong(narrow.ReturnNativeTypeName, sibling.ReturnType)
+            && narrow.Parameters.Count == sibling.Parameters.Count
+            && narrow.Parameters.Zip(sibling.Parameters).All(pair => IsWidthCorrectLong(pair.First.NativeTypeName, pair.Second.Type));
+
+    private static bool IsWidthCorrectLong(string nativeTypeName, string managedType)
+        => (nativeTypeName != "long" || managedType is "nint" or "long" or "CLong")
+            && (nativeTypeName != "unsigned long" || managedType is "nuint" or "ulong" or "CULong");
+
+    private static bool HasPlatformSensitiveLong(FunctionEvidence function)
+        => IsPlatformSensitiveLong(function.ReturnNativeTypeName, function.ReturnType)
+            || function.Parameters.Any(parameter => IsPlatformSensitiveLong(parameter.NativeTypeName, parameter.Type));
 
     private static bool IsPlatformSensitiveLong(string nativeTypeName, string managedType)
         => (nativeTypeName == "long" && managedType == "int")

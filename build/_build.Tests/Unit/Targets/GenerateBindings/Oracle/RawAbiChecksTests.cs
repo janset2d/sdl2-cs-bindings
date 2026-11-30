@@ -82,6 +82,24 @@ public sealed class RawAbiChecksTests
     }
 
     [Test]
+    public async Task Run_Should_Warn_On_A_Demotion_Without_A_Width_Correct_Sibling_Import()
+    {
+        await AssertChecksAsync("binding-narrow-demotion.cs.txt", "bindingNarrow");
+    }
+
+    [Test]
+    public async Task Run_Should_Warn_On_A_Narrow_Import_Beside_An_Unrelated_Public_Member()
+    {
+        await AssertChecksAsync("binding-unrelated-public-name.cs.txt", "bindingUnrelated");
+    }
+
+    [Test]
+    public async Task Run_Should_Warn_When_The_Sibling_Import_Is_Narrow_At_A_C_Long_Position()
+    {
+        await AssertChecksAsync("binding-narrow-sibling.cs.txt", "bindingNarrowSibling");
+    }
+
+    [Test]
     public async Task Run_Should_Report_A_Family_Class_That_Is_Not_Public()
     {
         await AssertChecksAsync("binding-internal-class.cs.txt", "bindingInternal");

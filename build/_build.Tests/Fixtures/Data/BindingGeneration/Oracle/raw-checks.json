@@ -229,5 +229,51 @@
       "Message": "Private import of SDL_Foo has no public member with the C name.",
       "SourcePath": "fixture.cs"
     }
+  ],
+  "bindingNarrow": [
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_LongReturn",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    },
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_ThreadID_Win32",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "bindingUnrelated": [
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_SetIndex_Win32",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    }
+  ],
+  "bindingNarrowSibling": [
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_OpenIndex_Win32",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    },
+    {
+      "CheckId": "platform-sensitive-long",
+      "Severity": "warning",
+      "Classification": "Compatibility Risk",
+      "Symbol": "SDL_OpenIndex_Unix64",
+      "Message": "C long/unsigned long is mapped to int/uint, which is width-sensitive across supported platforms.",
+      "SourcePath": "fixture.cs"
+    }
   ]
 }

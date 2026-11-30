@@ -9,14 +9,15 @@ using static SDL2.Ttf.SDL_ttf;
 namespace Janset.SDL2.AbiTests;
 
 /// <summary>
-/// SDL_ttf's C long face index and face count. FreeType keeps the low 31 bits of a positive
-/// index, so on Unix an index above 32 bits reaches native and opens the masked face; Windows
-/// refuses it before the native call because C long is 32 bits there.
+/// SDL_ttf's C long face index and face count. FreeType masks positive face indices to
+/// 31 bits. The Windows binding checks the signed 32-bit C long range before calling SDL_ttf.
 /// </summary>
 public sealed class TtfAbiTests
 {
     private const int PointSize = 12;
     private const string ErrorBeforeRefusal = "error set before the refused call";
+    private const string FirstFaceFamily = "Test TTF";
+    private const string SecondFaceFamily = "Test TTF Face1";
 
     [Test]
     [NotInParallel(AbiParallelKeys.SdlGlobalState)]
@@ -33,20 +34,21 @@ public sealed class TtfAbiTests
     [NotInParallel(AbiParallelKeys.SdlGlobalState)]
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.Assets)]
-    [Arguments("TTF_OpenFontIndex", 0L)]
-    [Arguments("TTF_OpenFontIndex", 1L)]
-    [Arguments("TTF_OpenFontIndexDPI", 0L)]
-    [Arguments("TTF_OpenFontIndexDPI", 1L)]
-    [Arguments("TTF_OpenFontIndexRW", 0L)]
-    [Arguments("TTF_OpenFontIndexRW", 1L)]
-    [Arguments("TTF_OpenFontIndexDPIRW", 0L)]
-    [Arguments("TTF_OpenFontIndexDPIRW", 1L)]
-    public async Task TTFOpenFontIndex_Should_Open_Each_Face(string variant, long index)
+    [Arguments("TTF_OpenFontIndex", 0L, FirstFaceFamily)]
+    [Arguments("TTF_OpenFontIndex", 1L, SecondFaceFamily)]
+    [Arguments("TTF_OpenFontIndexDPI", 0L, FirstFaceFamily)]
+    [Arguments("TTF_OpenFontIndexDPI", 1L, SecondFaceFamily)]
+    [Arguments("TTF_OpenFontIndexRW", 0L, FirstFaceFamily)]
+    [Arguments("TTF_OpenFontIndexRW", 1L, SecondFaceFamily)]
+    [Arguments("TTF_OpenFontIndexDPIRW", 0L, FirstFaceFamily)]
+    [Arguments("TTF_OpenFontIndexDPIRW", 1L, SecondFaceFamily)]
+    public async Task TTFOpenFontIndex_Should_Open_Each_Face(string variant, long index, string family)
     {
-        (bool opened, long faces, _) = WithTtf(() => OpenFace(variant, index));
+        (bool opened, long faces, string openedFamily, _) = WithTtf(() => OpenFace(variant, index));
 
         await Assert.That(opened).IsTrue();
         await Assert.That(faces).IsEqualTo(2L);
+        await Assert.That(openedFamily).IsEqualTo(family);
     }
 
     [Test]
@@ -59,7 +61,7 @@ public sealed class TtfAbiTests
     [Arguments("TTF_OpenFontIndexDPIRW")]
     public async Task TTFOpenFontIndex_Should_Pass_The_Int32_Maximum_To_Native(string variant)
     {
-        (bool opened, _, string error) = WithTtf(() => OpenFace(variant, int.MaxValue));
+        (bool opened, _, _, string error) = WithTtf(() => OpenFace(variant, int.MaxValue));
 
         await Assert.That(opened).IsFalse();
         await Assert.That(error).IsEqualTo("Couldn't load font file");
@@ -73,7 +75,7 @@ public sealed class TtfAbiTests
     [Arguments("TTF_OpenFontIndexDPI")]
     [Arguments("TTF_OpenFontIndexRW")]
     [Arguments("TTF_OpenFontIndexDPIRW")]
-    public async Task TTFOpenFontIndex_Should_Narrow_Only_On_Windows(string variant)
+    public async Task TTFOpenFontIndex_Should_Reject_Windows_Overflow_And_Open_The_Masked_Unix_Face(string variant)
     {
         if (OperatingSystem.IsWindows())
         {
@@ -90,11 +92,13 @@ public sealed class TtfAbiTests
         }
         else
         {
-            // Never a negative index on Unix: SDL_ttf 2.24.0 crashes the process on one.
-            (bool opened, long faces, _) = WithTtf(() => OpenFace(variant, (1L << 32) + 1));
+            // On Unix the binding accepts this index and FreeType's 31-bit mask selects face 1.
+            // SDL_ttf 2.24.0 crashes on a negative index, so this branch only exercises positive overflow.
+            (bool opened, long faces, string family, _) = WithTtf(() => OpenFace(variant, (1L << 32) + 1));
 
             await Assert.That(opened).IsTrue();
             await Assert.That(faces).IsEqualTo(2L);
+            await Assert.That(family).IsEqualTo(SecondFaceFamily);
         }
     }
 
@@ -151,19 +155,19 @@ public sealed class TtfAbiTests
         }
     }
 
-    private static (bool Opened, long Faces, string Error) OpenFace(string variant, long index)
+    private static unsafe (bool Opened, long Faces, string Family, string Error) OpenFace(string variant, long index)
     {
         SdlError.Clear();
         TTF_Font font = Open(variant, index);
 
         if (font.IsNull)
         {
-            return (false, 0, SdlError.Current);
+            return (false, 0, string.Empty, SdlError.Current);
         }
 
         try
         {
-            return (true, TTF_FontFaces(font), SdlError.Current);
+            return (true, TTF_FontFaces(font), SdlUtf8.FromNullTerminated(TTF_FontFaceFamilyName(font)), SdlError.Current);
         }
         finally
         {
