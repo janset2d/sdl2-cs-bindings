@@ -26,9 +26,9 @@ are committed and release/pack validate freshness without regenerating. Source p
 
 ## Next
 
-1. **Binding surface collapse:** implement the decided one-class binding/friendly tiers, typed
-   callbacks and naming policy. Complete macro helpers,
-   runtime endian aliases and Mixer callback lifetimes. Core public support precedes satellites.
+1. **Binding surface:** each family is one public binding class. Remaining: typed callbacks on the
+   Compat backend, the naming policy, the in-place enum roster, macro helpers, runtime endian aliases
+   and Mixer callback lifetimes.
 2. **Linux-canonical generation and generator image:** canonical headers come from the unchanged builder;
    separate the generator runtime from consumer natives and prove drift on every development OS.
 3. **Native pins and glibc research:** exercise the regenerate/classify maintenance loop on native
@@ -112,8 +112,6 @@ the existing family version set rather than waiting for a topology redesign.
   resolution, output safeguards, dynapi validation and committed stamps with release/pack checks.
   Linux-canonical generation and the generator image remain open. The integrated pack symbol check
   still needs a consumer; stamp freshness is not native symbol validation.
-- **Compiler:** the earlier projection hit CS9363 and retained one output delta. Revalidate that
-  hazard under the SDK selected by [global.json](../global.json) before further projection work.
 - **Scope:** G58 requires Core in the same version invocation; feed-probe relaxation must query the
   actual destination feed. A CI prerelease does not satisfy a stable lower bound. Partial-scope
   consumer smoke remains an open relaxation; evaluate file count, manifest drift, scope isolation

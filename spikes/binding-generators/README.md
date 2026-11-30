@@ -152,7 +152,7 @@ C headers for platform SDK includes unavailable on Windows (`endian.h`, `Availab
 
 ## Per-TFM ABI runtime smoke
 
-**AbiTests (per-TFM ABI runtime smoke):** The [ABI test project](clangsharp/tests/abi-tests/AbiTests.csproj) exercises Layer 1 `SDLNative.SDL_ThreadID()` and `SDLNative.SDL_GetThreadID(SDL_Thread.Null)` runtime evidence per executable TFM. Its project file selects targets from the [shared build properties](../../Directory.Build.props). It consumes Core.Native through the existing smoke feed/version contract in `build/msbuild/Janset.Local.props`; provision that package with assets for the tested RID first.
+**AbiTests (per-TFM ABI runtime smoke):** The [ABI test project](clangsharp/tests/abi-tests/AbiTests.csproj) exercises `SDL.SDL_ThreadID()` and `SDL.SDL_GetThreadID(SDL_Thread.Null)` on the public binding class as runtime evidence per executable TFM. Its project file selects targets from the [shared build properties](../../Directory.Build.props). It consumes Core.Native through the existing smoke feed/version contract in `build/msbuild/Janset.Local.props`; provision that package with assets for the tested RID first.
 
 Host-side Windows runs cover Win32 32-bit `uint` (Compat / .NET Framework) and 32-bit CULong+LibraryImport (Modern / .NET) paths.
 
