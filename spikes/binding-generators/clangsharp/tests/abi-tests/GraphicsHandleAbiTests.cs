@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using SDL2;
@@ -20,17 +21,52 @@ public sealed class GraphicsHandleAbiTests
     {
         var result = await RunAsync(nameof(GlContext_Should_Make_Current_And_Detach), static values => (
             context: new SDL_GLContext(checked((nint)values.GetProperty("Context").GetInt64())),
+            initialDetach: values.GetProperty("InitialDetach").GetInt32(),
+            beforeBind: new SDL_GLContext(checked((nint)values.GetProperty("BeforeBind").GetInt64())),
             madeCurrent: values.GetProperty("MadeCurrent").GetInt32(),
             current: new SDL_GLContext(checked((nint)values.GetProperty("Current").GetInt64())),
             detached: values.GetProperty("Detached").GetInt32(),
             AfterDetach: new SDL_GLContext(checked((nint)values.GetProperty("AfterDetach").GetInt64()))));
 
         await Assert.That(result.context.IsNotNull).IsTrue();
+        await Assert.That(result.initialDetach).IsEqualTo(0);
+        await Assert.That(result.beforeBind).IsEqualTo(SDL_GLContext.Null);
         await Assert.That(result.madeCurrent).IsEqualTo(0);
         await Assert.That(result.current).IsEqualTo(result.context);
         await Assert.That((SDL_GLContext)(nint)result.context).IsEqualTo(result.context);
         await Assert.That(result.detached).IsEqualTo(0);
         await Assert.That(result.AfterDetach).IsEqualTo(SDL_GLContext.Null);
+    }
+
+    [Test]
+    [Arguments("Out of memory", "SDL setup for SDL_WINDOW_OPENGL failed: Out of memory")]
+    [Arguments("Conflicting window flags specified", "SDL setup for SDL_WINDOW_OPENGL failed: Conflicting window flags specified")]
+    [Arguments("Failed loading libGL.so.1: Cannot allocate memory", "SDL setup for SDL_WINDOW_OPENGL failed: Failed loading libGL.so.1: Cannot allocate memory")]
+    public async Task GraphicsSetup_Should_Fail_Unexpected_Sdl_Errors(string error, string diagnostic)
+    {
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Task.FromResult(GraphicsLifecycle.CheckGraphicsCapability(SDL_WindowFlags.SDL_WINDOW_OPENGL, error, "dummy")));
+        await Assert.That(failure?.Message).IsEqualTo(diagnostic);
+    }
+
+    [Test]
+    [Arguments("No available video device", null, "No available video device")]
+    [Arguments("Failed to load Vulkan Portability library", null, "Failed to load Vulkan Portability library")]
+    [Arguments("Vulkan support is either not configured in SDL or not available in current SDL video driver (dummy) or platform", "dummy",
+        "SDL_VIDEODRIVER=dummy: Vulkan support is either not configured in SDL or not available in current SDL video driver (dummy) or platform")]
+    public async Task GraphicsSetup_Should_Explain_Known_Capability_Absences(string error, string? driver, string reason)
+    {
+        var result = GraphicsLifecycle.CheckGraphicsCapability(SDL_WindowFlags.SDL_WINDOW_VULKAN, error, driver);
+        await Assert.That(result).IsEqualTo(reason);
+    }
+
+    [Test]
+    public async Task WindowsEntryThread_Should_Refuse_A_Tied_Earliest_Start_Time()
+    {
+        var start = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Task.FromResult(GraphicsLifecycle.FirstWindowsThreadId([(10, start.AddSeconds(1)), (42, start), (24, start)])));
+        await Assert.That(failure?.Message).IsEqualTo("Windows threads 42 and 24 share the earliest start time 2025-01-01T00:00:00.0000000Z.");
     }
 
     [Test]
@@ -67,35 +103,22 @@ public sealed class GraphicsHandleAbiTests
         using var parent = Process.GetCurrentProcess();
         var executable = parent.MainModule?.FileName ?? throw new InvalidOperationException("Cannot determine the test executable.");
         var arguments = string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase)
-            ? $"\"{assemblyPath}\""
+            ? $"\"{assemblyPath}\" "
             : string.Empty;
-        var startInfo = new ProcessStartInfo(executable, arguments)
+        var startInfo = new ProcessStartInfo(executable, arguments + GraphicsCaseStartup.CasePrefix + name)
         {
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        startInfo.EnvironmentVariables[GraphicsCaseStartup.CaseVariable] = name;
-        using var child = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start {name}.");
-        var output = child.StandardOutput.ReadToEndAsync();
-        var error = child.StandardError.ReadToEndAsync();
-
-        var exited = await Task.Run(() => child.WaitForExit(30_000));
-
-        if (!exited && !child.HasExited)
-        {
-            child.Kill();
-        }
-
-        var stderr = await error;
-        var stdout = await output;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var (stdout, stderr, exitCode) = await ReadChildAsync(startInfo, name, deadline.Token);
         var testOutput = TestContext.Current!.Output;
         testOutput.WriteError(stderr);
 
-        if (!exited || child.ExitCode != 0)
+        if (exitCode != 0)
         {
-            var failure = exited ? $"exited with code {child.ExitCode.ToString(CultureInfo.InvariantCulture)}" : "timed out";
-            throw new InvalidOperationException($"{name} {failure}. Standard error: {stderr}");
+            throw new InvalidOperationException($"{name} exited with code {exitCode.ToString(CultureInfo.InvariantCulture)}. Standard error: {stderr}");
         }
 
         try
@@ -126,6 +149,52 @@ public sealed class GraphicsHandleAbiTests
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or FormatException or OverflowException or InvalidOperationException)
         {
             throw new InvalidOperationException($"{name} returned an invalid report: {stdout}. Standard error: {stderr}", ex);
+        }
+    }
+
+    private static async Task<(string Output, string Error, int ExitCode)> ReadChildAsync(
+        ProcessStartInfo startInfo, string name, CancellationToken deadline)
+    {
+        using var child = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start {name}.");
+        using var output = child.StandardOutput;
+        using var error = child.StandardError;
+        var stdout = new StringBuilder();
+        var stderr = new StringBuilder();
+
+        try
+        {
+            await Task.WhenAll(child.WaitForExitAsync(deadline), ReadAsync(output, stdout, deadline), ReadAsync(error, stderr, deadline));
+        }
+        catch (OperationCanceledException ex) when (deadline.IsCancellationRequested)
+        {
+            Exception failure = ex;
+
+            try
+            {
+                if (!child.HasExited)
+                {
+                    child.Kill();
+                }
+            }
+            catch (Exception killError) when (killError is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                failure = new AggregateException(ex, killError);
+            }
+
+            throw new InvalidOperationException($"{name} timed out. Standard error: {stderr}", failure);
+        }
+
+        return (stdout.ToString(), stderr.ToString(), child.ExitCode);
+
+        static async Task ReadAsync(TextReader reader, StringBuilder buffer, CancellationToken cancellationToken)
+        {
+            var chunk = new char[1024];
+            int count;
+
+            while ((count = await reader.ReadAsync(chunk.AsMemory(), cancellationToken)) != 0)
+            {
+                buffer.Append(chunk, 0, count);
+            }
         }
     }
 }

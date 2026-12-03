@@ -6,7 +6,7 @@ namespace Build.Targets.GenerateBindings.Oracle;
 
 internal static class CSharpEvidenceExtractor
 {
-    public static CSharpEvidence Extract(string path, string source, string[] preprocessorSymbols)
+    public static CSharpEvidence Extract(string path, string source, string[] preprocessorSymbols, Action<string, string, string>? unreadableEntryPoint = null)
     {
         var syntaxTree = CSharpSyntaxTree.ParseText(
             source,
@@ -17,7 +17,7 @@ internal static class CSharpEvidenceExtractor
         var functions = root
             .DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
-            .Select(CreateFunctionEvidence)
+            .Select(method => CreateFunctionEvidence(method, unreadableEntryPoint))
             .ToArray();
 
         var fields = root
@@ -41,12 +41,19 @@ internal static class CSharpEvidenceExtractor
         return new CSharpEvidence(functions, constants, types);
     }
 
-    private static FunctionEvidence CreateFunctionEvidence(MethodDeclarationSyntax method)
+    private static FunctionEvidence CreateFunctionEvidence(MethodDeclarationSyntax method, Action<string, string, string>? unreadableEntryPoint)
     {
         var import = FindImportAttribute(method);
+        var isNativeImport = IsNativeImportDeclaration(method, import.Kind);
+
+        if (isNativeImport && import.UnreadableEntryPoint is { } expression)
+        {
+            unreadableEntryPoint?.Invoke(method.SyntaxTree.FilePath, method.Identifier.ValueText, expression);
+        }
+
         return new FunctionEvidence(
             method.Identifier.ValueText,
-            import.NativeEntryPoint.Length == 0 ? method.Identifier.ValueText : import.NativeEntryPoint,
+            import.Kind.Length == 0 ? method.Identifier.ValueText : import.NativeEntryPoint,
             import.NativeLibrary,
             import.Kind,
             GetAccessibility(method.Modifiers),
@@ -59,10 +66,16 @@ internal static class CSharpEvidenceExtractor
             GetReturnNativeTypeName(method),
             [.. method.ParameterList.Parameters.Select(CreateParameterEvidence)])
         {
-            IsNativeImportDeclaration = (import.Kind == "DllImport" && method.Modifiers.Any(SyntaxKind.ExternKeyword))
-                || (import.Kind == "LibraryImport" && method.Modifiers.Any(SyntaxKind.StaticKeyword) && method.Modifiers.Any(SyntaxKind.PartialKeyword))
+            IsNativeImportDeclaration = isNativeImport
         };
     }
+
+    internal static bool IsNativeImportDeclaration(MethodDeclarationSyntax method)
+        => IsNativeImportDeclaration(method, FindImportAttribute(method).Kind);
+
+    private static bool IsNativeImportDeclaration(MethodDeclarationSyntax method, string kind)
+        => (kind == "DllImport" && method.Modifiers.Any(SyntaxKind.ExternKeyword))
+            || (kind == "LibraryImport" && method.Modifiers.Any(SyntaxKind.StaticKeyword) && method.Modifiers.Any(SyntaxKind.PartialKeyword));
 
     private static ParameterEvidence CreateParameterEvidence(ParameterSyntax parameter)
         => new(
@@ -158,10 +171,14 @@ internal static class CSharpEvidenceExtractor
                 continue;
             }
 
-            return new ImportEvidence(
-                importKind,
-                GetImportLibraryArgument(attribute, method),
-                GetImportEntryPoint(attribute, method.Identifier.ValueText));
+            var expression = attribute.ArgumentList?.Arguments.FirstOrDefault(argument => argument.NameEquals?.Name.Identifier.ValueText == "EntryPoint")?.Expression;
+            var library = GetImportLibraryArgument(attribute, method);
+            return expression switch
+            {
+                null => new(importKind, library, method.Identifier.ValueText),
+                LiteralExpressionSyntax literal when literal.IsKind(SyntaxKind.StringLiteralExpression) => new(importKind, library, literal.Token.ValueText),
+                _ => new(importKind, library, "", expression.ToString()),
+            };
         }
 
         return new ImportEvidence("", "", "");
@@ -218,21 +235,6 @@ internal static class CSharpEvidenceExtractor
             IdentifierNameSyntax identifier => ResolveStringConstant(method, identifier.Identifier.ValueText),
             _ => ""
         };
-    }
-
-    private static string GetImportEntryPoint(AttributeSyntax attribute, string managedName)
-    {
-        foreach (var argument in attribute.ArgumentList?.Arguments ?? [])
-        {
-            if (argument.NameEquals?.Name.Identifier.ValueText == "EntryPoint"
-                && argument.Expression is LiteralExpressionSyntax literal
-                && literal.IsKind(SyntaxKind.StringLiteralExpression))
-            {
-                return literal.Token.ValueText;
-            }
-        }
-
-        return managedName;
     }
 
     private static string ResolveStringConstant(MethodDeclarationSyntax method, string identifierName)
@@ -314,8 +316,8 @@ internal static class CSharpEvidenceExtractor
     private static string[] GetContainingTypeAccessibilities(SyntaxNode node)
         => [.. node.Ancestors().OfType<TypeDeclarationSyntax>().Reverse().Select(type => GetAccessibility(type.Modifiers))];
 
-    private static string GetNamespaceName(SyntaxNode node)
+    internal static string GetNamespaceName(SyntaxNode node)
         => string.Join('.', node.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().Reverse().Select(ns => ns.Name.ToString()));
 
-    private readonly record struct ImportEvidence(string Kind, string NativeLibrary, string NativeEntryPoint);
+    private readonly record struct ImportEvidence(string Kind, string NativeLibrary, string NativeEntryPoint, string? UnreadableEntryPoint = null);
 }

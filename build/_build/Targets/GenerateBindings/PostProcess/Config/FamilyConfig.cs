@@ -80,20 +80,24 @@ internal sealed class FamilyConfig
         forceOpaque.UnionWith(family.OpaqueHandles.ForceOpaqueExceptions.Select(entry => entry.Name));
     }
 
-    public (IEnumerable<OpaqueHandleEntry> Owned, IEnumerable<string> KnownNames) TypedefHandles(string family)
+    public (IEnumerable<OpaqueHandleEntry> Owned, IEnumerable<string> KnownNames) TypedefHandles(string family, bool ownerMode)
     {
         var profile = Family(family);
-        var owned = OwnedTypedefHandles(profile);
-        var known = profile.IsCoreLib
+        var core = profile.IsCoreLib ? null : _families.Values.Single(candidate => candidate.IsCoreLib);
+        var owned = OwnedTypedefHandles(profile, ownerMode, core);
+        var known = core is null
             ? owned
-            : owned.Concat(OwnedTypedefHandles(_families.Values.Single(candidate => candidate.IsCoreLib)));
+            : owned.Concat(OwnedTypedefHandles(core, core.OwnerMode));
         return (owned, known.Select(entry => entry.Name));
     }
 
-    private static IEnumerable<OpaqueHandleEntry> OwnedTypedefHandles(BindingGenerationConfig profile)
+    private static IEnumerable<OpaqueHandleEntry> OwnedTypedefHandles(BindingGenerationConfig profile, bool ownerMode, BindingGenerationConfig? core = null)
     {
         var config = profile.OpaqueHandles;
+        var candidates = config.AutoDetectWellKnown.Concat(config.ForceOpaqueExceptions);
+        var coreHandles = core?.OpaqueHandles.AutoDetectWellKnown.Concat(core.OpaqueHandles.ForceOpaqueExceptions);
         var errors = config.ExcludedCandidates
+            .Concat(candidates.Where(entry => !ownerMode || coreHandles?.Any(owned => owned.Name == entry.Name) == true))
             .SelectMany(entry => (entry.TypedefPositions ?? [])
                 .Select(slot => $"Handle typedef position is not owned by family '{profile.FamilyId}': {entry.Name} {slot}"))
             .ToList();
@@ -103,7 +107,7 @@ internal sealed class FamilyConfig
             throw new InvalidOperationException(string.Join('\n', errors));
         }
 
-        return config.AutoDetectWellKnown.Concat(config.ForceOpaqueExceptions).Where(entry => entry.TypedefPositions is not null);
+        return candidates.Where(entry => entry.TypedefPositions is not null);
     }
 
     public IReadOnlyList<PlatformView> PlatformViews()

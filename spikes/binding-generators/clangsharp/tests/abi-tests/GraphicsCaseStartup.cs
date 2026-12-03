@@ -5,18 +5,17 @@ namespace Janset.SDL2.AbiTests;
 
 internal static class GraphicsCaseStartup
 {
-    internal const string CaseVariable = "JANSET_SDL2_ABI_GRAPHICS_CASE";
+    internal const string CasePrefix = "graphics-case:";
 
     [ModuleInitializer]
     internal static void Initialize()
     {
-        var name = Environment.GetEnvironmentVariable(CaseVariable);
-
-        if (name is null)
+        if (Environment.GetCommandLineArgs() is not [_, var argument] || !argument.StartsWith(CasePrefix, StringComparison.Ordinal))
         {
             return;
         }
 
+        var name = argument[CasePrefix.Length..];
         var testPlatformLoaded = AppDomain.CurrentDomain
             .GetAssemblies()
             .Any(assembly => string.Equals(assembly.GetName().Name, "Microsoft.Testing.Platform", StringComparison.Ordinal));

@@ -62,6 +62,23 @@ public sealed class GenerationValidationTests
     }
 
     [Test]
+    [Arguments(GenerationScenarioData.FrameworkImport, "Excluded function: sdl2-core Compat Platforms/GDK/SDL_main.g.cs; native: SDL_main; managed: FrameworkAlias")]
+    [Arguments(GenerationScenarioData.ConstantEntryPoint, "Unreadable entry point: sdl2-core Compat Platforms/GDK/SDL_main.g.cs; managed: ConstantAlias; expression: Startup")]
+    public async Task ExcludedFunctions_Should_Refuse_Unchecked_Imports_In_A_Platform_View(string source, string diagnostic)
+    {
+        var world = StartupWorld((output, _) => output.Contains("/Compat/Platforms/GDK/", StringComparison.Ordinal) ? source : "");
+        var before = StampCheckTests.Snapshot(world).Where(file => file.StartsWith("/repo/" + CoreGenerated + "/", StringComparison.Ordinal)).ToArray();
+        var result = await GenerationExecutionTests.CreateHost(world).RunAsync();
+        var report = world.ReadAllText("artifacts/binding-generation/generation-run.md").Split('\n');
+        var errors = report.Where(line => line.StartsWith("Excluded function:", StringComparison.Ordinal)
+            || line.StartsWith("Unreadable entry point:", StringComparison.Ordinal));
+        await Assert.That(errors).IsEquivalentTo([diagnostic], CollectionOrdering.Matching);
+        await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0).IsEqualTo(1);
+        var after = StampCheckTests.Snapshot(world).Where(file => file.StartsWith("/repo/" + CoreGenerated + "/", StringComparison.Ordinal));
+        await Assert.That(after).IsEquivalentTo(before, CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task GenerateBindings_Should_Emit_Only_Approved_Startup_Imports()
     {
         var world = StartupWorld((output, arguments) =>

@@ -15,4 +15,40 @@ internal static class GenerationScenarioData
     public const string UnresolvedMacroWarning = "Warning (Line 692, Column 12 in <header>): Macro definition 'SDL_Colour' " +
         "could not be resolved to a supported expression. Generated bindings may be incomplete.";
     public const string DeprecatedOptionWarning = "Warning: Option '--methodClassName' is deprecated and will be removed in a future release. Use '--method-class-name' instead.";
+    public const string FrameworkImport = """
+        #if NETFRAMEWORK
+        using System.Runtime.InteropServices;
+        namespace SDL2;
+        public static partial class SDL
+        {
+            [DllImport("SDL2", EntryPoint = "SDL_main")]
+            private static extern int FrameworkAlias();
+        }
+        #endif
+        """;
+    public const string ConstantEntryPoint = """
+        using System.Runtime.InteropServices;
+        namespace SDL2;
+        public static partial class SDL
+        {
+            private const string Startup = "SDL_main";
+            [DllImport("SDL2", EntryPoint = Startup)]
+            private static extern int ConstantAlias();
+        }
+        """;
+
+    public static void SeedFrameworkSymbols(FakeCakeWorld world)
+    {
+        foreach (var library in ManifestFixture.RealManifest.LibraryManifests)
+        {
+            var project = world.RepoRoot.CombineWithFilePath(library.BindingGeneration.GenerationProject).FullPath;
+            var command = $"msbuild {project} -nologo -p:Configuration=Release";
+            world.WithProcessResult("dotnet", $"{command} -getProperty:TargetFrameworks", 0, "netstandard2.0;net472;net10.0;net11.0");
+            const string target = "-t:AddImplicitDefineConstants -getProperty:DefineConstants -p:TargetFramework=";
+            world.WithProcessResult("dotnet", $"{command} {target}netstandard2.0", 0, "NETSTANDARD;NETSTANDARD2_0");
+            world.WithProcessResult("dotnet", $"{command} {target}net472", 0, "NETFRAMEWORK;NET472");
+            world.WithProcessResult("dotnet", $"{command} {target}net10.0", 0, "NET;NET10_0;NET5_0_OR_GREATER");
+            world.WithProcessResult("dotnet", $"{command} {target}net11.0", 0, "NET;NET11_0;NET5_0_OR_GREATER");
+        }
+    }
 }

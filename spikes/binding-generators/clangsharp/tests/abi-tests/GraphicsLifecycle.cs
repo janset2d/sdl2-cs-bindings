@@ -16,6 +16,19 @@ internal static class GraphicsLifecycle
 
     public static object? Run(string name, bool testPlatformLoaded)
     {
+        var (flags, run) = name switch
+        {
+            nameof(GraphicsHandleAbiTests.GlContext_Should_Make_Current_And_Detach) => (SDL_WINDOW_OPENGL, (Func<SDL_Window, (object? Values, string? SkipReason)>)CreateGlContext),
+            nameof(GraphicsHandleAbiTests.MetalView_Should_Return_A_Separate_Layer) => (SDL_WINDOW_METAL, CreateMetalView),
+            nameof(GraphicsHandleAbiTests.VulkanSurface_Should_Write_Within_The_Guarded_Output) => (SDL_WINDOW_VULKAN, CreateVulkanSurface),
+            _ => default,
+        };
+
+        if (run is null)
+        {
+            return null;
+        }
+
         var threadId = Environment.CurrentManagedThreadId;
         var (osThreadId, firstThreadId) = ReadEntryThread();
         var isEntryThread = osThreadId == firstThreadId;
@@ -25,26 +38,17 @@ internal static class GraphicsLifecycle
             throw new InvalidOperationException("Graphics cases must run on the process's first thread.");
         }
 
-        var (values, skipReason) = name switch
+        var (values, skipReason) = WithGraphicsWindow(flags, run);
+        return new
         {
-            nameof(GraphicsHandleAbiTests.GlContext_Should_Make_Current_And_Detach) => WithGraphicsWindow(SDL_WINDOW_OPENGL, CreateGlContext),
-            nameof(GraphicsHandleAbiTests.MetalView_Should_Return_A_Separate_Layer) => WithGraphicsWindow(SDL_WINDOW_METAL, CreateMetalView),
-            nameof(GraphicsHandleAbiTests.VulkanSurface_Should_Write_Within_The_Guarded_Output) => WithGraphicsWindow(SDL_WINDOW_VULKAN, CreateVulkanSurface),
-            _ => default,
+            ThreadId = threadId,
+            OsThreadId = osThreadId,
+            FirstThreadId = firstThreadId,
+            IsEntryThread = isEntryThread,
+            TestPlatformLoaded = testPlatformLoaded,
+            Values = values,
+            SkipReason = skipReason,
         };
-
-        return values is null && skipReason is null
-            ? null
-            : new
-            {
-                ThreadId = threadId,
-                OsThreadId = osThreadId,
-                FirstThreadId = firstThreadId,
-                IsEntryThread = isEntryThread,
-                TestPlatformLoaded = testPlatformLoaded,
-                Values = values,
-                SkipReason = skipReason,
-            };
     }
 
     private static (ulong Current, ulong? First) ReadEntryThread()
@@ -69,7 +73,21 @@ internal static class GraphicsLifecycle
     private static ulong FirstWindowsThreadId()
     {
         using var process = Process.GetCurrentProcess();
-        return (ulong)process.Threads.Cast<ProcessThread>().OrderBy(thread => thread.StartTime).First().Id;
+        return FirstWindowsThreadId(process.Threads.Cast<ProcessThread>().Select(thread => (thread.Id, thread.StartTime)));
+    }
+
+    internal static ulong FirstWindowsThreadId(IEnumerable<(int Id, DateTime StartTime)> threads)
+    {
+        var earliest = threads.OrderBy(thread => thread.StartTime).Take(2).ToArray();
+
+        if (earliest is [var first, var second] && first.StartTime == second.StartTime)
+        {
+            var time = first.StartTime.ToString("O", CultureInfo.InvariantCulture);
+            throw new InvalidOperationException($"Windows threads {first.Id.ToString(CultureInfo.InvariantCulture)} and " +
+                $"{second.Id.ToString(CultureInfo.InvariantCulture)} share the earliest start time {time}.");
+        }
+
+        return (ulong)earliest[0].Id;
     }
 
     [DllImport("libc", EntryPoint = "pthread_main_np", ExactSpelling = true, CallingConvention = CallingConvention.Cdecl)]
@@ -86,12 +104,16 @@ internal static class GraphicsLifecycle
 
         try
         {
+            int initialDetach = SDL_GL_MakeCurrent(window, SDL_GLContext.Null);
+            var beforeBind = SDL_GL_GetCurrentContext();
             int madeCurrent = SDL_GL_MakeCurrent(window, context);
             var current = SDL_GL_GetCurrentContext();
             int detached = SDL_GL_MakeCurrent(window, SDL_GLContext.Null);
             return (new
             {
                 Context = (long)context.Value,
+                InitialDetach = initialDetach,
+                BeforeBind = (long)beforeBind.Value,
                 MadeCurrent = madeCurrent,
                 Current = (long)current.Value,
                 Detached = detached,
@@ -121,14 +143,16 @@ internal static class GraphicsLifecycle
     private static unsafe (object? Values, string? SkipReason) WithGraphicsWindow(
         SDL_WindowFlags flags, Func<SDL_Window, (object? Values, string? SkipReason)> run)
     {
-        if (flags == SDL_WINDOW_METAL && !OperatingSystem.IsMacOS())
+        var driver = Environment.GetEnvironmentVariable("SDL_VIDEODRIVER");
+
+        if (CheckGraphicsCapability(flags, null, driver) is { } unsupported)
         {
-            return (null, "Metal requires macOS.");
+            return (null, unsupported);
         }
 
         if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0)
         {
-            return (null, $"SDL video is unavailable: {SdlError.Current}");
+            return (null, CheckGraphicsCapability(flags, SdlError.Current, driver));
         }
 
         try
@@ -137,7 +161,7 @@ internal static class GraphicsLifecycle
 
             if (window.IsNull)
             {
-                return (null, $"SDL video cannot create a {flags} window: {SdlError.Current}");
+                return (null, CheckGraphicsCapability(flags, SdlError.Current, driver));
             }
 
             try
@@ -153,6 +177,31 @@ internal static class GraphicsLifecycle
         {
             SDL_QuitSubSystem(SDL_INIT_VIDEO);
         }
+    }
+
+    internal static string? CheckGraphicsCapability(SDL_WindowFlags flags, string? error, string? driver)
+    {
+        if (error is null)
+        {
+            return flags == SDL_WINDOW_METAL && !OperatingSystem.IsMacOS() ? "Metal requires macOS." : null;
+        }
+
+        const int moduleNotFound = 126;
+        var missingLoader = error.StartsWith("Failed loading ", StringComparison.Ordinal)
+            && error.TrimEnd('.').EndsWith(OperatingSystem.IsWindows() ? new System.ComponentModel.Win32Exception(moduleNotFound).Message.TrimEnd('.')
+                : "No such file or directory", StringComparison.Ordinal);
+
+        if (error is "No available video device" or "Failed to load Vulkan Portability library" or "GLX is not supported"
+            or "No matching GL pixel format available" or "Could not load EGL library" or "Could not find a valid EGL device to initialize"
+            || missingLoader
+            || error.Contains("support is either not configured in SDL or not available in current SDL video driver (", StringComparison.Ordinal)
+            || (error.StartsWith("No dynamic ", StringComparison.Ordinal) && error.Contains(" support in current SDL video driver (", StringComparison.Ordinal))
+            || (driver is { Length: > 0 } && string.Equals(error, $"{driver} not available", StringComparison.Ordinal)))
+        {
+            return string.IsNullOrEmpty(driver) ? error : $"SDL_VIDEODRIVER={driver}: {error}";
+        }
+
+        throw new InvalidOperationException($"SDL setup for {flags} failed: {error}");
     }
 
     private static unsafe (object? Values, string? SkipReason) CreateVulkanSurface(SDL_Window window)

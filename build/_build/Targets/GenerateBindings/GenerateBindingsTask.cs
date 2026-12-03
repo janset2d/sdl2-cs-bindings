@@ -4,6 +4,7 @@ using Build.Data.BindingGeneration.Models;
 using Build.Host;
 using Build.Host.Cake;
 using Build.Host.Paths;
+using Build.Host.Processes;
 using Build.Targets.GenerateBindings.HeaderSet;
 using Build.Targets.GenerateBindings.Oracle;
 using Build.Validation.BindingGeneration;
@@ -12,6 +13,7 @@ using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.IO;
 using Cake.Frosting;
+using NuGet.Frameworks;
 
 namespace Build.Targets.GenerateBindings;
 
@@ -20,7 +22,8 @@ namespace Build.Targets.GenerateBindings;
 public sealed class GenerateBindingsTask(
     IBindingGenerationConfigRepository configurations,
     IDynapiManifestRepository dynapiRepository,
-    IEnumerable<IBindingFamilyValidator> validators) : AsyncFrostingTask<BuildContext>
+    IEnumerable<IBindingFamilyValidator> validators,
+    IHostProcessRunner processRunner) : AsyncFrostingTask<BuildContext>
 {
     public override async Task RunAsync(BuildContext context)
     {
@@ -274,11 +277,17 @@ public sealed class GenerateBindingsTask(
         {
             var root = GenerationPlan.StagedRoot(staging, family);
             var evidence = new CSharpEvidence([], [], []);
+            var symbols = await ReadFrameworkSymbolsAsync(context, family);
 
             foreach (var backend in GenerationPlan.Codegens)
             {
                 var backendRoot = root.Combine(backend);
-                var source = await CSharpEvidenceLoader.LoadPathAsync(context, root, backend, modern: backend == "Modern");
+                var unreadableImports = new SortedSet<string>(StringComparer.Ordinal);
+                var source = await CSharpEvidenceLoader.LoadPathAsync(context, root, backend, symbols[backend == "Modern"],
+                    (path, method, expression) => unreadableImports.Add($"Unreadable entry point: {family.FamilyId} {backend} " +
+                        $"{backendRoot.GetRelativePath(new FilePath(path)).FullPath}; managed: {method}; expression: {expression}"));
+                diagnostics.AddRange(unreadableImports);
+                failed |= unreadableImports.Count > 0;
                 evidence = CSharpEvidenceLoader.Combine(evidence, source.Evidence);
                 var exclusions = family.ExcludedFunctions;
                 var offenders = source.Evidence.Functions
@@ -299,7 +308,7 @@ public sealed class GenerateBindingsTask(
                 }
             }
 
-            foreach (var macro in evidence.Constants.Where(constant => constant.NativeTypeName.StartsWith("#define ", StringComparison.Ordinal)))
+            foreach (var macro in evidence.Constants.Distinct().Where(constant => constant.NativeTypeName.StartsWith("#define ", StringComparison.Ordinal)))
             {
                 diagnostics.Add($"Emitted macro: {family.FamilyId} {macro.Name} = {macro.Initializer}; {macro.SourcePath}");
             }
@@ -309,7 +318,7 @@ public sealed class GenerateBindingsTask(
                 try
                 {
                     var entryPoints = evidence.Functions
-                        .Where(function => function.IsNativeImportDeclaration)
+                        .Where(function => function.IsNativeImportDeclaration && function.NativeEntryPoint.Length > 0)
                         .Select(function => function.NativeEntryPoint)
                         .ToHashSet(StringComparer.Ordinal);
                     var report = await validator.ValidateAsync(entryPoints, family, context.CancellationToken);
@@ -334,4 +343,32 @@ public sealed class GenerateBindingsTask(
         return failed;
     }
 
+    private async Task<ILookup<bool, string[]>> ReadFrameworkSymbolsAsync(BuildContext context, BindingGenerationConfig family)
+    {
+        var project = context.Paths.RepoRoot.CombineWithFilePath(family.GenerationProject);
+        var frameworks = await QueryAsync("-getProperty:TargetFrameworks");
+        var symbols = new List<(bool Modern, string[] Symbols)>();
+
+        foreach (var framework in frameworks)
+        {
+            var constants = await QueryAsync("-t:AddImplicitDefineConstants", "-getProperty:DefineConstants", $"-p:TargetFramework={framework}");
+            symbols.Add((NuGetFramework.ParseFolder(framework).Framework == FrameworkConstants.FrameworkIdentifiers.NetCoreApp, constants));
+        }
+
+        if (symbols.All(item => item.Modern) || symbols.All(item => !item.Modern))
+        {
+            throw new CakeException($"Both staged backends require target frameworks in {family.GenerationProject}.");
+        }
+
+        return symbols.ToLookup(item => item.Modern, item => item.Symbols);
+
+        async Task<string[]> QueryAsync(params string[] arguments)
+        {
+            var result = await processRunner.RunAsync(new HostProcessRequest("dotnet",
+                ["msbuild", project.FullPath, "-nologo", "-p:Configuration=Release", .. arguments], context.Paths.RepoRoot.FullPath), context.CancellationToken);
+            return result.ExitCode == 0 && !string.IsNullOrWhiteSpace(result.StandardOutput)
+                ? result.StandardOutput.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                : throw new CakeException($"Could not read framework symbols for {family.GenerationProject}: {result.StandardOutput}{result.StandardError}");
+        }
+    }
 }

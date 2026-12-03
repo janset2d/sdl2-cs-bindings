@@ -63,8 +63,13 @@ does not count as passing evidence.
 
 The real-native OpenGL context, Metal view and Vulkan surface cases each run on the main thread
 of a child process started from the ABI test executable. macOS AppKit requires that thread for
-video initialization. The test runner checks the reported values and records capability skips
-with their reasons. A crash, timeout or invalid report fails the test.
+video initialization. A module initializer selects the child case from its sole
+`graphics-case:<name>` argument before SDL initialization. Ordinary invocations discover and run
+tests regardless of the inherited environment. The test runner checks the reported values and
+records specific capability absences, including an unsupported OS, a missing loader, driver or
+device, and a video driver that lacks the requested graphics backend. A capability skip names the
+driver when `SDL_VIDEODRIVER` selected it. Unexpected setup errors fail with SDL's diagnostic.
+A crash, timeout or invalid report fails the test.
 
 Use native create/free and open/close pairs; verify out/ref data, UTF-8 paths, event unions, scalar
 widths, flags and Modern/Compat calls. Callback tests prove calling convention, parameter shape,

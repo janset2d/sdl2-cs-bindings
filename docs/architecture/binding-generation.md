@@ -198,9 +198,11 @@ non-zero exit. Fix the input or translate/exclude the macro with a rationale; ne
 classifier to make an unknown diagnostic pass.
 
 Generation and all postprocess passes run in a temporary staging tree retaining each generation
-project's directory name and `Generated/Compat` and `Generated/Modern` segments. Staged validation uses
-the preprocessor symbols of each backend. It refuses an import with an excluded managed name or
-native entry point, including private imports, and public forwarders with excluded names. Stage1
+project's directory name and `Generated/Compat` and `Generated/Modern` segments. Staged validation
+uses the generation project's Release preprocessor symbols for every target framework of each
+backend. It refuses an import with an excluded managed name or native entry point, including private
+imports, and public forwarders with excluded names. An explicit `EntryPoint` must be a string literal.
+The refusal names the staged file, managed method and unreadable expression. Stage1
 dynapi coherence is fatal on errors and reports warnings. Only after every selected family succeeds
 does publication replace the complete snapshots, including empty files. Paths are checked before
 cleanup; publication keeps byte-preserving backups and rolls every replaced root back on failure or cancellation. Output is
@@ -262,11 +264,12 @@ owns at least one handle. The config loader merges satellite-owned names with Co
 force-opaque names for pointer rewriting. Successful publication removes a stale handle file when
 the staged family produces none. Double pointers/out positions survive unchanged.
 
-Core also owns the pointer typedefs `SDL_GLContext` and `SDL_MetalView`. The family configuration
-lists their OpenGL context and Metal view positions under each handle's source header. The handle
-emitter rewrites those positions from `nint` to their Core handle types and preserves the parameter
-and return `NativeTypeName` annotations. Generation refuses a missing or extra position.
-`SDL_Metal_GetLayer` returns the foreign layer as `nint`.
+Each owned pointer typedef can list `typedef_positions` under its source header in the family
+configuration. The emitter matches annotated parameter and return slots on imports in the family's
+binding class and checks the `<header basename>.g.cs` filename. It rewrites `nint` at those slots
+and preserves their `NativeTypeName` annotations. Generation refuses unowned, duplicate, missing, extra and
+misplaced positions. The [ABI policy](binding-abi-policy.md#foreign-types) owns graphics
+handle ownership and the Metal layer return type.
 
 Audits triangulate pinned release headers, wiki opacity evidence and Modern empty-struct output.
 Record library version, source and last-audited date; wiki evidence may be absent when headers and
