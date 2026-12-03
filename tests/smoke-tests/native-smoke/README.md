@@ -17,8 +17,8 @@ Cross-platform C/CMake project that validates SDL2 hybrid-static native librarie
 
 | Mode | Source | Preset name | Tests | What it does | Use case |
 | --- | --- | --- | --- | --- | --- |
-| **Headless** | `CMakePresets.json` (VCS-tracked) | `<rid>` (Release), `<rid>-debug` (Debug) | 13 | Dummy audio/video drivers, no display needed | CI, automated validation |
-| **Interactive** | `CMakeUserPresets.json` (developer-local; opt-in via `CMakeUserPresets.json.example` template) | `<rid>-interactive` | 16 | Real display + audio, opens a window, renders SDL2_gfx circle | Local debugging, F5 in IDE |
+| **Headless** | `CMakePresets.json` (VCS-tracked) | `<rid>` (Release), `<rid>-debug` (Debug) | Core, codecs, rendering, optional Net | Dummy audio/video drivers, no display needed | CI, automated validation |
+| **Interactive** | `CMakeUserPresets.json` (developer-local; opt-in via `CMakeUserPresets.json.example` template) | `<rid>-interactive` | Library checks and window lifecycle | Real display + audio, opens a window, renders SDL2_gfx circle | Local debugging, F5 in IDE |
 
 The interactive variant moved out of `CMakePresets.json` (P8 closure, 2026-04-25) into a developer-local opt-in pattern aligned with the official [`cmake-presets(7)` recommendation](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html#user-presets) — VCS-tracked presets carry only the canonical Release/Debug axis; per-developer feature toggles like `SMOKE_INTERACTIVE` ride `CMakeUserPresets.json` (gitignored). See **[Interactive Mode](#interactive-mode)** below for opt-in steps.
 
@@ -126,7 +126,7 @@ cmake --build build/win-x64-debug
 .\build\win-x64-debug\native-smoke.exe
 ```
 
-Interactive mode runs all headless tests first (13 tests), then additionally:
+Interactive mode runs the library checks first, then opens and renders a window.
 
 - Creates an 800x600 SDL window
 - Renders a circle using SDL2_gfx primitives
@@ -193,14 +193,14 @@ IntelliJ IDEA does **not** include C/C++ support. CLion is a separate JetBrains 
 
 ## Expected Output
 
-### Headless mode (13 tests)
+### Headless mode with Net enabled (selected output)
 
 ```
 Janset.SDL2 Native Smoke Test
 Mode: HEADLESS (dummy drivers, CI-safe)
 
 === SDL2 Core ===
-  [PASS] SDL_Init(AUDIO|TIMER)
+  [PASS] SDL_Init(AUDIO|TIMER|VIDEO)
   SDL version: 2.32.10
 
 === SDL2_image ===
@@ -223,31 +223,31 @@ Mode: HEADLESS (dummy drivers, CI-safe)
   SDL_ttf version: 2.24.0
 
 === SDL2_gfx ===
-  [PASS] SDL2_gfx linked (primitives available)
+  [PASS] SDL_CreateWindow (gfx headless)
+  [PASS] SDL_CreateRenderer (gfx headless)
+  [PASS] SDL2_gfx filledCircleRGBA
 
 === SDL2_net ===
   [PASS] SDLNet_Init
   SDL_net version: 2.2.0
 
 === Summary ===
-  Passed: 13
+  Passed: 29
   Failed: 0
   Result: ALL PASS
 ```
 
-### Interactive mode (16 tests)
+### Interactive mode with Net enabled (selected output)
 
 Same as above, plus:
 
 ```
 === Interactive Mode ===
-  [PASS] SDL_CreateWindow
-  [PASS] SDL_CreateRenderer
   Window open — press any key or wait 3 seconds...
   [PASS] Interactive window lifecycle
 
 === Summary ===
-  Passed: 16
+  Passed: 30
   Failed: 0
   Result: ALL PASS
 ```
@@ -256,10 +256,16 @@ Exit code = number of failed tests. `0` = all pass.
 
 ## Native layout receipt
 
-After the smoke checks pass, the Cake `NativeSmoke` target publishes
-`artifacts/binding-layout/<rid>/native.json`. It clears the previous receipt before building.
-The receipt records the commit, RID, triplet, compiler command and target, installed header and
-configuration hashes, and the filenames and hashes of the harvested native binaries.
+The Cake `NativeSmoke` target runs the preset executable it built with the resolved vcpkg
+installation. A full run clears the previous `artifacts/binding-layout/<rid>/native.json` and
+publishes schema 2 after the smoke checks and verification of the complete family set and closure.
+A scoped run leaves the full receipt in place.
+
+The receipt records whether the measured sources match the commit and hashes them. It also records
+the RID, triplet, measurement-unit compile command and target, installed header and configuration
+hashes, and the harvested binary hashes. The configuration hash covers the toolchain and both
+triplet files. Each family carries its installed package version, vcpkg ABI identity and SPDX
+verification status.
 
 `binding_layout.inc` lists complete records and enums from the selected public C headers.
 The compiler measures record size, alignment and member paths, including union arms.
@@ -273,7 +279,9 @@ compiler and runtime evidence prove.
 
 ## How It Works
 
-This project does **not** rebuild SDL2 libraries. It consumes the already-built vcpkg packages via `VCPKG_MANIFEST_MODE=OFF` + `VCPKG_INSTALLED_DIR` pointing to the repo's `vcpkg_installed/` directory. The `CMakePresets.json` handles all the path wiring — no manual `-D` flags needed in any IDE.
+The project uses existing vcpkg packages with `VCPKG_MANIFEST_MODE=OFF`. Direct CMake preset runs
+default to the checkout's `vcpkg_installed/` tree. Cake passes the install root and toolchain it
+resolved for the invocation.
 
 The hybrid overlay triplets ensure that each satellite `.dll`/`.so`/`.dylib` has its transitive deps (zlib, libpng, freetype, etc.) statically baked in. This test validates that baking works correctly at runtime — not just at link time.
 

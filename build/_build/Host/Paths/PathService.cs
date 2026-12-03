@@ -31,9 +31,7 @@ public sealed class PathService : IPathService
             log.Warning($"Warning: Vcpkg directory not specified via --vcpkg-dir. Assuming relative path: {_vcpkgRoot.FullPath}");
         }
 
-        var vcpkgInstalledDirInfo = parsedArguments.VcpkgInstalledDir != null ? new DirectoryInfo(parsedArguments.VcpkgInstalledDir.FullName) : null;
-
-        if (vcpkgInstalledDirInfo?.Exists == true)
+        if (parsedArguments.VcpkgInstalledDir is { } vcpkgInstalledDirInfo)
         {
             _vcpkgInstalledDir = new DirectoryPath(vcpkgInstalledDirInfo.FullName);
             log.Information($"Using Vcpkg installed directory from settings/argument: {_vcpkgInstalledDir.FullPath}");

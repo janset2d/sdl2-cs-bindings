@@ -39,6 +39,8 @@
 #endif
 
 #define FIELD(T, M) (((T *)0)->M)
+/* A type operand gives natural alignment even when its containing record is packed. */
+#define MEMBER_ALIGN(E, A) (ALIGN(__typeof__(E)) + 0 * sizeof(char[ALIGN(__typeof__(E)) == ALIGN(A) ? 1 : -1]))
 #define ARRAY_COUNT(T, M) (sizeof(FIELD(T, M)) / sizeof(FIELD(T, M)[0]))
 #define IS_SIGNED(T) ((T)-1 < (T)0)
 #define BIT_MASK(T) (UINT64_MAX >> ((sizeof(uint64_t) - sizeof(T)) * CHAR_BIT))
@@ -65,8 +67,8 @@ static const struct {
     int is_signed;
 } layout[] = {
 #define RECORD(F, H, T, K) { "record", #F, #T, #H, #K, sizeof(T), ALIGN(T), 0, 0, 0, 0, 0, sizeof(T) },
-#define MEMBER(F, T, M, A) { "member", #F, #T, #M, "", sizeof(FIELD(T, M)), ALIGN(A), offsetof(T, M), ALIGN(T) },
-#define ARRAY(F, T, M, N, A) { "array", #F, #T, #M, "", sizeof(FIELD(T, M)), ALIGN(A), offsetof(T, M), ALIGN(T), \
+#define MEMBER(F, T, M, A) { "member", #F, #T, #M, "", sizeof(FIELD(T, M)), MEMBER_ALIGN(FIELD(T, M), A), offsetof(T, M), ALIGN(T) },
+#define ARRAY(F, T, M, N, A) { "array", #F, #T, #M, "", sizeof(FIELD(T, M)), MEMBER_ALIGN(FIELD(T, M)[0], A), offsetof(T, M), ALIGN(T), \
     ARRAY_COUNT(T, M) + 0 * sizeof(char[ARRAY_COUNT(T, M) == (N) ? 1 : -1]), \
     sizeof(FIELD(T, M)[0]), offsetof(T, M[0]), offsetof(T, M[1]) },
 #define ENUM(F, H, T) { "enum", #F, #T, #H, "", sizeof(T), ALIGN(T), 0, 0, 0, 0, 0, 0, 0, IS_SIGNED(T) },

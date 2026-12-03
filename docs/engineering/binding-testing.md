@@ -107,18 +107,21 @@ policy and verify command; the coordinator integrates and runs the full affected
 
 ### Upstream traceability and actual layout
 
-The native layout receipt is the C-side evidence for a specific commit, RID, compiler profile
-and harvested binary set. The pinned ClangSharp reader checks the inventory against complete
-declarations in the selected headers. It checks member and enumerator names in both directions,
-including union arms that share an offset. Native compiler evidence establishes the C layout.
+The native layout receipt ties the compiler measurements to the RID, producer source digest and
+installed packages. It verifies that the measured installation contains the harvested library
+bytes and, where vcpkg supplies SPDX records, that the measured headers and hashed binaries
+match the installed package records. The byte comparison cannot identify the harvest run that
+copied those files. The compiler command describes the measurement unit. Each package's vcpkg
+ABI identity describes its library build. The pinned ClangSharp reader compares row kinds,
+member and enumerator names in both directions, including union arms that share an offset.
 
 `LayoutProof` runs without native packages. It uses CLR storage addresses for fields, fixed-array
 elements, adjacent records and each arm of an explicit union. The test compares keyed measurements
 in both directions, including enum widths and enumerator bit patterns. The raw
 `SDL_JoystickGUID` alignment difference is classified as the `System.Guid` substitution.
 `characterize` checks the exact known discrepancies for the selected RID and asset.
-`audio-repaired` expects the audio layout to agree. `qualify` requires agreement apart from the
-GUID substitution.
+`audio-repaired` expects the audio layout to agree. `qualify` requires producer inputs that match
+the receipt commit and agreement apart from the GUID substitution.
 
 Run with an absolute native receipt path and the process architecture. Select the asset with
 `LayoutAssetFramework`. The runner targets the selected executable framework and hosts

@@ -14,6 +14,31 @@ namespace Janset.SDL2.LayoutProof;
 public sealed class LayoutProofTests
 {
     [Test]
+    [Arguments(1, true, "characterize", "Unsupported native layout receipt schema 1. Expected 2.")]
+    [Arguments(2, false, "qualify", "Native layout qualification requires producer sources that match the receipt commit.")]
+    [Arguments(2, false, "characterize", null)]
+    [Arguments(2, true, "qualify", null)]
+    public async Task Receipt_Should_Require_The_Current_Schema_And_A_Matching_Producer_For_Qualification(
+        int schema, bool matches, string stage, string? error)
+    {
+        using var receipt = JsonDocument.Parse(JsonSerializer.Serialize(new
+        {
+            schemaVersion = schema,
+            producerMatchesCommit = matches,
+            rows = new JsonArray("SDL_Event"),
+        }));
+
+        if (error is null)
+        {
+            await Assert.That(ReceiptRows(receipt.RootElement, stage)[0].GetString()).IsEqualTo("SDL_Event");
+            return;
+        }
+
+        var exception = Assert.Throws<InvalidDataException>(() => ReceiptRows(receipt.RootElement, stage));
+        await Assert.That(exception.Message).IsEqualTo(error);
+    }
+
+    [Test]
     public async Task Prove_Should_Match_The_Qualified_Native_Inventory()
     {
         var path = Parameter("native-receipt");
@@ -37,7 +62,7 @@ public sealed class LayoutProofTests
         using var receipt = JsonDocument.Parse(content);
         var rid = receipt.RootElement.GetProperty("rid").GetString()!;
 
-        await Assert.That(receipt.RootElement.GetProperty("schemaVersion").GetInt32()).IsEqualTo(1);
+        var rows = ReceiptRows(receipt.RootElement, stage);
         await Assert.That(architecture).IsEqualTo(requested).IgnoringCase();
         await Assert.That(rid).IsEqualTo($"{OperatingSystemName()}-{architecture.ToLowerInvariant()}");
 
@@ -55,7 +80,6 @@ public sealed class LayoutProofTests
             await Assert.That(assembly.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkName).IsEqualTo(assetIdentity);
         }
 
-        var rows = receipt.RootElement.GetProperty("rows");
         var expected = LayoutExpectations.For(stage, rid, framework);
         var measurements = new LayoutMeasurements(LayoutMappings.MeasureTypes());
         await measurements.MeasureAssetsAsync();
@@ -77,6 +101,23 @@ public sealed class LayoutProofTests
         await TestContext.Current!.Output.StandardOutput.WriteLineAsync(string.Join(Environment.NewLine, observed));
         await Assert.That(observed).IsEquivalentTo(expected, CollectionOrdering.Matching);
         await Assert.That(cases.SelectMany(pair => pair.Value)).IsEmpty();
+    }
+
+    private static JsonElement ReceiptRows(JsonElement receipt, string stage)
+    {
+        var schema = receipt.GetProperty("schemaVersion").GetInt32();
+
+        if (schema != 2)
+        {
+            throw new InvalidDataException($"Unsupported native layout receipt schema {schema.ToString(CultureInfo.InvariantCulture)}. Expected 2.");
+        }
+
+        if (stage == "qualify" && !receipt.GetProperty("producerMatchesCommit").GetBoolean())
+        {
+            throw new InvalidDataException("Native layout qualification requires producer sources that match the receipt commit.");
+        }
+
+        return receipt.GetProperty("rows");
     }
 
     private static string[] Union<[DynamicallyAccessedMembers(PhysicalLayout.InstanceFields)] T>(JsonElement rows, string key) where T : unmanaged

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.Json;
 using Build.Data.BindingGeneration;
 using Build.Data.Manifest;
 using Build.Host;
@@ -221,14 +222,35 @@ internal sealed class ClangSharpFrontendTests
         var declared = new HashSet<string>(StringComparer.Ordinal);
         var registered = new List<string>();
         var viewErrors = new List<string>();
-        var exclusions = rows.Where(row => row[0] == "EXCLUDED").Select(row => row[3]).ToHashSet(StringComparer.Ordinal);
-        var conditional = rows.Where(row => row[0] == "CONDITIONAL_ENUM").ToLookup(row => row[3], StringComparer.Ordinal);
+        var exclusions = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["SDL2:SDL_rwops.h:SDL_RWops"] = "Quarantined subclass-dependent native state.",
+            ["SDL2:SDL_stdinc.h:SDL_DUMMY_ENUM"] = "Internal enum-width sentinel for the SDL headers.",
+            ["SDL2:SDL_syswm.h:SDL_SysWMmsg"] = "Quarantined platform-dependent native state.",
+            ["SDL2:SDL_syswm.h:SDL_SysWMinfo"] = "Quarantined platform-dependent native state.",
+        };
+        declared.UnionWith(
+        [
+            "POINTER SDL2:SDL_audio.h:SDL_AudioStream", "POINTER SDL2:SDL_gamecontroller.h:SDL_GameController",
+            "POINTER SDL2:SDL_haptic.h:SDL_Haptic", "POINTER SDL2:SDL_hidapi.h:SDL_hid_device",
+            "POINTER SDL2:SDL_joystick.h:SDL_Joystick", "POINTER SDL2:SDL_mouse.h:SDL_Cursor",
+            "POINTER SDL2:SDL_mutex.h:SDL_cond", "POINTER SDL2:SDL_mutex.h:SDL_mutex", "POINTER SDL2:SDL_mutex.h:SDL_sem",
+            "POINTER SDL2:SDL_render.h:SDL_Renderer", "POINTER SDL2:SDL_render.h:SDL_Texture",
+            "POINTER SDL2:SDL_sensor.h:SDL_Sensor", "POINTER SDL2:SDL_stdinc.h:SDL_iconv_t", "POINTER SDL2:SDL_surface.h:SDL_BlitMap",
+            "POINTER SDL2:SDL_thread.h:SDL_Thread", "POINTER SDL2:SDL_video.h:SDL_Window", "POINTER SDL2:SDL_video.h:SDL_GLContext",
+            "POINTER SDL2:SDL_metal.h:SDL_MetalView", "POINTER SDL2_mixer:SDL_mixer.h:Mix_Music", "POINTER SDL2_ttf:SDL_ttf.h:TTF_Font",
+            "HANDLE SDL2:SDL_vulkan.h:VkInstance", "HANDLE SDL2:SDL_vulkan.h:VkSurfaceKHR",
+        ]);
+        var conditional = rows
+            .Where(row => row[0] == "CONDITIONAL_ENUM")
+            .ToLookup(row => $"{row[1]}:{row[2]}:{row[3]}", StringComparer.Ordinal);
 
         foreach (var row in rows)
         {
             var key = row[0] switch
             {
-                "RECORD" or "ENUM" or "CONDITIONAL_ENUM" or "EXCLUDED" => $"{row[1]}:{row[2]}:{row[3]}",
+                "RECORD" or "ENUM" or "CONDITIONAL_ENUM" or "POINTER" or "HANDLE" => $"{row[1]}:{row[2]}:{row[3]}",
+                "EXCLUDED" => $"{row[1]}:{row[2]}:{row[3]}: {row[4].Trim('"')}",
                 "MEMBER" or "VALUE" or "CONDITIONAL_VALUE" => $"{row[1]}:{row[2]}.{row[3]}",
                 "ARRAY" => $"{row[1]}:{row[2]}.{row[3]}[{row[4]}]",
                 _ => null,
@@ -236,41 +258,11 @@ internal sealed class ClangSharpFrontendTests
 
             if (key is not null)
             {
-                registered.Add(key);
+                registered.Add($"{row[0]} {key}");
             }
         }
 
-        foreach (var family in plan.Families)
-        {
-            foreach (var header in GenerationPlan.Headers(family))
-            {
-                var desktop = plan.Invocation(family, "Modern", header, root) with { Undefines = [] };
-                var views = family.PlatformSensitiveHeaders.Contains(header, StringComparer.Ordinal)
-                    ? plan.Settings.PlatformViews.Select(view => (view.Name, plan.Invocation(family, "Modern", header, root, view))).Prepend(("desktop", desktop))
-                    : [("desktop", desktop)];
-
-                foreach (var (view, invocation) in views)
-                {
-                    var layout = await reader.ReadLayoutAsync(invocation, cursors => Layout(cursors, exclusions).ToArray(), ct).ConfigureAwait(false);
-
-                    foreach (var (type, member, count) in layout)
-                    {
-                        var owner = $"{family.LibraryName}:{header}:{type}";
-                        declared.Add(owner);
-
-                        if (member is not null)
-                        {
-                            var key = $"{family.LibraryName}:{type}.{member}";
-                            declared.Add(count is null ? key : string.Create(CultureInfo.InvariantCulture, $"{key}[{count}]"));
-                        }
-                        else if (conditional[type].Any(row => row[5] != view || !invocation.Defines.Any(define => define.Split('=', 2)[0] == row[4])))
-                        {
-                            viewErrors.Add($"Unexpected view: {owner} in {view}");
-                        }
-                    }
-                }
-            }
-        }
+        await RegisterDeclaredLayoutsAsync(plan, reader, root, exclusions, conditional, declared, viewErrors, ct).ConfigureAwait(false);
 
         var errors = registered
             .GroupBy(key => key, StringComparer.Ordinal)
@@ -281,9 +273,94 @@ internal sealed class ClangSharpFrontendTests
             .Concat(viewErrors)
             .Order(StringComparer.Ordinal);
         await Assert.That(errors).IsEmpty();
+        await AssertDesktopValuesAsync(declared, ct).ConfigureAwait(false);
     }
 
-    private static IEnumerable<(string Type, string? Member, long? Count)> Layout(CXCursor[] declared, HashSet<string> excluded)
+    private static async Task AssertDesktopValuesAsync(HashSet<string> declared, CancellationToken ct)
+    {
+        const string path = "artifacts/binding-layout/win-x64/native.json";
+
+        if (!File.Exists(path))
+        {
+            return;
+        }
+
+        var content = await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false);
+        using var document = JsonDocument.Parse(content);
+        var measured = document.RootElement
+            .GetProperty("rows")
+            .EnumerateArray()
+            .Where(row => row.GetProperty("kind").GetString() == "enumerator")
+            .Select(row => $"VALUE {row.GetProperty("family").GetString()}:{row.GetProperty("type").GetString()}.{row.GetProperty("name").GetString()}")
+            .Order(StringComparer.Ordinal);
+        var expected = declared.Where(key => key.StartsWith("VALUE ", StringComparison.Ordinal)).Order(StringComparer.Ordinal);
+        await Assert.That(measured).IsEquivalentTo(expected, CollectionOrdering.Matching);
+    }
+
+    private static async Task RegisterDeclaredLayoutsAsync(GenerationPlan plan, ClangSharpNativeReader reader, DirectoryPath root,
+        Dictionary<string, string> exclusions, ILookup<string, string[]> conditional,
+        HashSet<string> declared, List<string> viewErrors, CancellationToken ct)
+    {
+        foreach (var family in plan.Families)
+        {
+            foreach (var header in GenerationPlan.Headers(family))
+            {
+                var desktop = plan.Invocation(family, "Modern", header, root) with { Undefines = [] };
+                var views = family.PlatformSensitiveHeaders.Contains(header, StringComparer.Ordinal)
+                    ? plan.Settings.PlatformViews.Select(view => (view.Name, plan.Invocation(family, "Modern", header, root, view))).Prepend(("desktop", desktop))
+                    : [("desktop", desktop)];
+                var prefix = $"{family.LibraryName}:{header}:";
+                var excluded = exclusions.Keys
+                    .Where(key => key.StartsWith(prefix, StringComparison.Ordinal))
+                    .Select(key => key[prefix.Length..])
+                    .ToHashSet(StringComparer.Ordinal);
+                var desktopEnums = new HashSet<string>(StringComparer.Ordinal);
+
+                foreach (var (view, invocation) in views)
+                {
+                    var layout = await reader.ReadLayoutAsync(invocation, cursors => Layout(cursors, excluded).ToArray(), ct).ConfigureAwait(false);
+
+                    foreach (var (type, member, count, isEnum) in layout)
+                    {
+                        var owner = prefix + type;
+
+                        if (exclusions.TryGetValue(owner, out var reason))
+                        {
+                            declared.Add($"EXCLUDED {owner}: {reason}");
+                            continue;
+                        }
+
+                        if (isEnum && view == "desktop")
+                        {
+                            desktopEnums.Add(type);
+                        }
+
+                        var viewOnly = isEnum && !desktopEnums.Contains(type);
+
+                        if (member is not null)
+                        {
+                            var key = $"{family.LibraryName}:{type}.{member}";
+                            var valueKind = viewOnly ? "CONDITIONAL_VALUE" : "VALUE";
+                            var memberKey = count is null ? $"MEMBER {key}" : string.Create(CultureInfo.InvariantCulture, $"ARRAY {key}[{count}]");
+                            declared.Add(isEnum ? $"{valueKind} {key}" : memberKey);
+                            continue;
+                        }
+
+                        var enumKind = viewOnly ? "CONDITIONAL_ENUM" : "ENUM";
+                        var kind = isEnum ? enumKind : "RECORD";
+                        declared.Add($"{kind} {owner}");
+
+                        if (viewOnly && conditional[owner].Any(row => row[5] != view || !invocation.Defines.Any(define => define.Split('=', 2)[0] == row[4])))
+                        {
+                            viewErrors.Add($"Unexpected view: {owner} in {view}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static IEnumerable<(string Type, string? Member, long? Count, bool IsEnum)> Layout(CXCursor[] declared, HashSet<string> excluded)
     {
         var aliases = declared.Where(cursor => cursor.Kind == CXCursor_TypedefDecl).ToLookup(cursor => cursor.Type.CanonicalType.Declaration);
 
@@ -298,11 +375,12 @@ internal sealed class ClangSharpFrontendTests
                 name = alias.ToString();
             }
 
-            yield return (name, null, null);
+            var isEnum = cursor.Kind == CXCursor_EnumDecl;
+            yield return (name, null, null, isEnum);
 
             foreach (var member in excluded.Contains(name) ? [] : Members(cursor, ""))
             {
-                yield return (name, member.Path, member.Count);
+                yield return (name, member.Path, member.Count, isEnum);
             }
         }
     }
