@@ -94,9 +94,10 @@ StyleCopReport.xml
 *.rsp
 # but not Directory.Build.rsp, as it configures directory-level build defaults
 !Directory.Build.rsp
-# Spike ClangSharp response files are source inputs, not compiler response artifacts.
+# Track ClangSharp response files used as generator inputs and test fixtures.
 !build/binding-generation/rsp/*.rsp
 !build/binding-generation/rsp/per-header/*.rsp
+!build/_build.ClangSharp.Tests/Fixtures/*.rsp
 *.sbr
 *.tlb
 *.tli

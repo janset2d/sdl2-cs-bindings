@@ -53,6 +53,7 @@ public sealed class StampCheckTests
 
     [Test]
     [Arguments("Directory.Packages.props", "5.9.0", "5.9.1")]
+    [Arguments("Directory.Packages.props", "17.0.1", "17.0.2")]
     [Arguments("dotnet-tools.json", "17.0.1", "17.0.2")]
     [Arguments("global.json", "11.0.100", "11.0.101")]
     public async Task RunAsync_Should_Check_Declared_Toolchain_Identities_Without_Launching_Tools(string path, string oldValue, string newValue)
@@ -67,6 +68,21 @@ public sealed class StampCheckTests
             "sdl2-image: stale toolchain; " + Remedy,
         ], CollectionOrdering.Matching);
         await AssertReadOnlyAsync(world, before);
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Accept_The_Same_Stamp_In_Another_Checkout()
+    {
+        var first = GeneratedStampWorld.Create();
+        await GeneratedStampWorld.SealAsync(first);
+        var second = GeneratedStampWorld
+            .Create("/relocated/checkout")
+            .WithStampCheck(requireHeaders: true)
+            .WithTextFile(Generated + ".generated-stamp", first.ReadAllText(Generated + ".generated-stamp"));
+        var before = Snapshot(second);
+        var result = await CreateHost(second).RunAsync();
+        await Assert.That(result.Exception).IsNull();
+        await AssertReadOnlyAsync(second, before);
     }
 
     [Test]

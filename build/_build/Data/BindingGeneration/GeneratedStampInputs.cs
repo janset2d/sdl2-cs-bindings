@@ -6,6 +6,7 @@ using Build.Host.Cake;
 using Build.Host.Paths;
 using Build.Targets.GenerateBindings;
 using Build.Targets.GenerateBindings.HeaderSet;
+using Build.Tools.ClangSharp;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.IO;
@@ -195,12 +196,15 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         var sdk = await ReadJsonAsync("global.json");
         var packages = XDocument.Parse(await ReadTextAsync("Directory.Packages.props"));
         var roslyn = packages.Descendants("PackageVersion").Single(row => (string?)row.Attribute("Include") == "Microsoft.CodeAnalysis.CSharp");
+        var interop = packages.Descendants("PackageVersion").Single(row => (string?)row.Attribute("Include") == "ClangSharp.Interop");
         return Element(new
         {
             dotnet_sdk = sdk.GetProperty("sdk"),
             clangsharp_tool = tools.GetProperty("tools").GetProperty("clangsharppinvokegenerator"),
+            clangsharp_interop = (string?)interop.Attribute("Version"),
+            clangsharp_frontend = ClangSharpFrontend.Profile,
             roslyn = (string?)roslyn.Attribute("Version"),
-            native_runtime = "Not measured; the declared ClangSharp package supplies native dependencies. System SDK headers are not fingerprinted.",
+            native_runtime = "Generation verifies native files from the declared ClangSharp package. System SDK headers are not fingerprinted.",
         });
     }
 

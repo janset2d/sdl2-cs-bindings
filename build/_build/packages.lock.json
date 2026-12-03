@@ -44,6 +44,16 @@
           "LibGit2Sharp": "0.30.0"
         }
       },
+      "ClangSharp.Interop": {
+        "type": "Direct",
+        "requested": "[23.1.5, )",
+        "resolved": "23.1.5",
+        "contentHash": "W2MuFgS/Kedz7du3SICEGwa51QQ3UW8mnwvSZCJpP5F9o7basn/ao9mVkiv3hZMy6mKRvA8GZWKJSWaf5XMQTg==",
+        "dependencies": {
+          "libClang": "23.1.5",
+          "libClangSharp": "23.1.5"
+        }
+      },
       "Meziantou.Analyzer": {
         "type": "Direct",
         "requested": "[3.0.339, )",
@@ -220,6 +230,16 @@
           "NuGet.Versioning": "7.9.0",
           "System.Security.Cryptography.Pkcs": "11.0.0"
         }
+      },
+      "libclang": {
+        "type": "Transitive",
+        "resolved": "23.1.5",
+        "contentHash": "uLcWWqMI6zXrjLvIwHwnNpdTJF5DFj5NfIuiPX3WuBhKi547qCPUYg64hTYqIoI/EOUzR97JLbpfnyzut/JZ4A=="
+      },
+      "libClangSharp": {
+        "type": "Transitive",
+        "resolved": "23.1.5",
+        "contentHash": "qMroaiM3O3JNseIEpwSEi7HCjcfoYdgu7qFG+j99uWVFAEUIs1IoXKMUCDXDqN/TV/xCT5q5IjiLDdGol9FrNg=="
       },
       "LibGit2Sharp": {
         "type": "Transitive",

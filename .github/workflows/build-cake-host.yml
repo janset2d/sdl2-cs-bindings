@@ -2,7 +2,7 @@
 # The runner input selects the OS; publish-artifact controls publishing and uploading
 # the framework-dependent cake-host artifact for downstream jobs. CI disables it.
 # run-analyzers controls compiler analysis; CI runs it in the lint job instead.
-# Submodules are skipped because managed host tests do not build native code.
+# The Windows native reader lane provisions the pinned vcpkg headers.
 # TUnit HTML reports upload through the shared runtime-environment setup.
 
 name: Build Cake Host (reusable)
@@ -30,17 +30,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: false
+          submodules: ${{ runner.os == 'Windows' && runner.arch == 'X64' && 'recursive' || 'false' }}
       - uses: ./.github/actions/dotnet-setup
         with:
           extra-versions: 10.0.x
       - name: Enable TUnit HTML report auto-upload
         uses: ./.github/actions/tunit-report
       - name: Restore Build.Tests (transitive covers Build.csproj)
-        # Targeted to the test project — NOT a solution-wide restore. `build/build.sln`
-        # currently carries only Build + Build.Tests but future additions (extra test
-        # projects, samples) would pull in work we don't want here. Build.Tests
-        # ProjectReference'es Build.csproj so its restore graph covers the Cake host.
+        # The ordinary test project's restore graph covers the Cake host.
         run: dotnet restore build/_build.Tests/Build.Tests.csproj -p:RunAnalyzers=${{ inputs.run-analyzers }}
       - name: Test Cake host
         run: >
@@ -48,6 +45,25 @@ jobs:
           --configuration Release
           --no-restore
           -p:RunAnalyzers=${{ inputs.run-analyzers }}
+      - uses: ./.github/actions/platform-build-prereqs
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+      - uses: ./.github/actions/vcpkg-setup
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        with:
+          platform-identity: ${{ inputs.runner }}
+          triplet: x64-windows-hybrid
+          vcpkg-cache-path: .vcpkg-cache
+          vcpkg-feature-flags: binarycaching
+      - name: Test the pinned ClangSharp native reader
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        shell: pwsh
+        run: |
+          dotnet tool restore
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $pin = (Get-Content -Raw dotnet-tools.json | ConvertFrom-Json).tools.clangsharppinvokegenerator.version
+          $packages = (dotnet nuget locals global-packages --list) -split ': ', 2
+          $toolRoot = Join-Path $packages[1] "clangsharppinvokegenerator.win-x64/$pin/tools/any/win-x64"
+          dotnet test --project build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj -c Release --test-parameter "binding-tool-root=$toolRoot"
       - name: Publish Cake host (FDD, cross-OS)
         if: inputs.publish-artifact
         run: >

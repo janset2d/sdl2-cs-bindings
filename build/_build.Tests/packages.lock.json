@@ -191,6 +191,16 @@
           "System.Diagnostics.EventLog": "6.0.0"
         }
       },
+      "libclang": {
+        "type": "Transitive",
+        "resolved": "23.1.5",
+        "contentHash": "uLcWWqMI6zXrjLvIwHwnNpdTJF5DFj5NfIuiPX3WuBhKi547qCPUYg64hTYqIoI/EOUzR97JLbpfnyzut/JZ4A=="
+      },
+      "libClangSharp": {
+        "type": "Transitive",
+        "resolved": "23.1.5",
+        "contentHash": "qMroaiM3O3JNseIEpwSEi7HCjcfoYdgu7qFG+j99uWVFAEUIs1IoXKMUCDXDqN/TV/xCT5q5IjiLDdGol9FrNg=="
+      },
       "LibGit2Sharp": {
         "type": "Transitive",
         "resolved": "0.30.0",
@@ -420,6 +430,7 @@
           "Cake.CMake": "[1.4.0, )",
           "Cake.Frosting": "[7.0.0, )",
           "Cake.Frosting.Git": "[5.0.1, )",
+          "ClangSharp.Interop": "[23.1.5, )",
           "Microsoft.CodeAnalysis.CSharp": "[5.9.0, )",
           "NuGet.Frameworks": "[8.0.0, )",
           "NuGet.Protocol": "[8.0.0, )",
@@ -469,6 +480,16 @@
         "dependencies": {
           "Cake.Core": "5.0.0",
           "LibGit2Sharp": "0.30.0"
+        }
+      },
+      "ClangSharp.Interop": {
+        "type": "CentralTransitive",
+        "requested": "[23.1.5, )",
+        "resolved": "23.1.5",
+        "contentHash": "W2MuFgS/Kedz7du3SICEGwa51QQ3UW8mnwvSZCJpP5F9o7basn/ao9mVkiv3hZMy6mKRvA8GZWKJSWaf5XMQTg==",
+        "dependencies": {
+          "libClang": "23.1.5",
+          "libClangSharp": "23.1.5"
         }
       },
       "NuGet.Credentials": {

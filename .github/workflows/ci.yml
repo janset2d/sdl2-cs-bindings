@@ -80,6 +80,7 @@ jobs:
       # Every project that restores without the local package feed and is not frozen generator tooling.
       LINT_PROJECTS: >-
         build/_build/Build.csproj build/_build.Tests/Build.Tests.csproj
+        build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj
         src/SDL2.Core/SDL2.Core.csproj src/SDL2.Image/SDL2.Image.csproj src/SDL2.Gfx/SDL2.Gfx.csproj
         src/SDL2.Mixer/SDL2.Mixer.csproj src/SDL2.Ttf/SDL2.Ttf.csproj
         spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Janset.SDL2.Core.csproj

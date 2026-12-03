@@ -73,7 +73,7 @@ Schema 2 records these groups:
 |---|---|
 | `schema_version`, `family`, `library_name`, `library_version`, `library_port_version` | Format and resolved manifest family/library identity |
 | `generator_inputs`, `generator_source_fingerprint` | LF-normalized source inventory for generation, ClangSharp, generation/manifest data, Host and build inputs. Includes the family generation project and shared build props that supply Release framework and symbol settings. The combined fingerprint also covers effective config, RSPs, enabled shims and declared toolchain. |
-| `toolchain` | Declared SDK policy, ClangSharp tool entry and central Roslyn version; native runtime and system-header coverage are explicitly unmeasured |
+| `toolchain` | Declared SDK policy, ClangSharp tool and interop pins, native frontend profile, and central Roslyn version. Run receipts hold measured library identities and paths. System SDK headers are outside the fingerprint. |
 | `config_inputs`, `config_fingerprint` | Canonical global and family generation facts, library identity and Core's opaque-handle roster, including when only a satellite is selected |
 | `rsp_inputs`, `shim_inputs` | Base/family/applicable per-header RSP content and membership; recursive shim inventory when opted in |
 | `vcpkg_manifest_hash`, `vcpkg_baseline`, `vcpkg_inputs`, `vcpkg_triplet` | Root manifest content, baseline, family overlay recipe/patch files and recorded triplet file; no installed ABI metadata or Git subprocess |
@@ -183,6 +183,13 @@ declarations retained in the raw neutral output, in declaration order with dupli
 Core's required SDL.h declarations are parsed separately in manifest order. Generation refuses a
 selected manifest profile that lists a function as both required and excluded before parsing.
 Both backends belong to the same family run.
+
+On Windows x64, generation reads native declarations from the ordered neutral and platform inputs
+before either duplicate-removal step. The reader uses the restored tool's verified native libraries
+and the same C++ frontend inputs as the generator. It compares declarations across headers within
+each family by native entry point and managed collision name. Differences report both origins and
+the first differing signature component. A read or reconciliation failure prevents publication.
+An empty successful view records zero declarations and imports in the run report.
 
 ClangSharp mode families and generation features are separate settings. The host renders modes
 under `--config`, then features under `--generate`, then response files and invocation-specific

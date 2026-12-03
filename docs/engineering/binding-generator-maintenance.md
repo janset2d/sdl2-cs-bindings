@@ -156,6 +156,19 @@ conditionals with the config undefine catalog. Add a parse view only when public
 attribution change, not merely because a driver-internal macro exists. SDL3's SDL_PLATFORM_* catalog
 is separate and must be audited from its own pinned headers.
 
+Run the separate native-reader suite on Windows x64 with the pinned headers installed. Restore the
+tool first and pass the absolute directory containing `DotnetToolSettings.xml`, `libclang.dll` and
+`libClangSharp.dll` in the manifest-selected package. The generation run report records library hashes,
+architecture, compiler version, effective arguments, target triple and resource mode.
+
+```pwsh
+dotnet tool restore
+$pin = (Get-Content -Raw dotnet-tools.json | ConvertFrom-Json).tools.clangsharppinvokegenerator.version
+$packages = (dotnet nuget locals global-packages --list) -split ': ', 2
+$toolRoot = Join-Path $packages[1] "clangsharppinvokegenerator.win-x64/$pin/tools/any/win-x64"
+dotnet test --project build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj -c Release --test-parameter "binding-tool-root=$toolRoot"
+```
+
 ## RSP maintenance
 
 Use base for cross-family directives, family for family scope, and per-header for the narrow case.

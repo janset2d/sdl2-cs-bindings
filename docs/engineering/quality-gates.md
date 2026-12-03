@@ -48,6 +48,8 @@ Replace the namespace, class or method segments to focus further. Run the full s
 After the last edit, run the checks for the changed behaviour and inspect their actual output.
 Record commands, exit codes and test totals. A successful build is not runtime evidence.
 Documentation-only changes run the repository gates. Build-host changes run the full build-host suite.
+Changes to the native declaration reader also run its separate Windows x64 suite with the restored
+tool root. See the [native-reader command](binding-generator-maintenance.md#configuration-audit).
 Native, packaging and interop changes also require the affected RID/TFM runtime checks, across Windows,
 Linux and macOS where their contracts apply. Read the supported matrices from the [manifest](../../build/manifest.json)
 and [build properties](../../Directory.Build.props), not a copied list.

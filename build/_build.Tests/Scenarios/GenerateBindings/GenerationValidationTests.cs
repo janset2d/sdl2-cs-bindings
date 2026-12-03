@@ -1,5 +1,6 @@
 using Build.Targets.GenerateBindings.Oracle;
 using Build.Tests.Fixtures;
+using Build.Tools.ClangSharp;
 using Cake.Core;
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
@@ -48,6 +49,174 @@ public sealed class GenerationValidationTests
     ];
 
     [Test]
+    public async Task GenerateBindings_Should_Refuse_Incompatible_Family_View_Signatures()
+    {
+        var world = FamilyWorld(shadow: true);
+        var before = StampCheckTests.Snapshot(world).Where(file => file.StartsWith("/repo/" + CoreGenerated + "/", StringComparison.Ordinal)).ToArray();
+        var result = await GenerationExecutionTests.CreateHost(world, invocation => FamilyDeclarations(invocation, conflict: true)).RunAsync();
+        var errors = world
+            .ReadAllText("artifacts/binding-generation/generation-run.md")
+            .Split('\n')
+            .Where(line => line.StartsWith("Incompatible native signature:", StringComparison.Ordinal));
+        var published = world.FileExists(CoreGenerated + "/Compat/SDL_main.g.cs");
+        await Assert
+            .That(errors)
+            .IsEquivalentTo(FamilyConflicts, CollectionOrdering.Matching)
+            .Because($"generation success: {result.Success}; new neutral source published: {published}");
+        await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0).IsEqualTo(1);
+        await Assert.That(StampCheckTests.Snapshot(world).Where(file => file.StartsWith("/repo/" + CoreGenerated + "/", StringComparison.Ordinal)))
+            .IsEquivalentTo(before, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task GenerateBindings_Should_Fold_Identical_Family_View_Signatures()
+    {
+        var world = FamilyWorld(shadow: false);
+        var result = await GenerationExecutionTests.CreateHost(world, invocation => FamilyDeclarations(invocation, conflict: false)).RunAsync();
+        await Assert.That(result.Exception).IsNull();
+        var source = await CSharpEvidenceLoader.LoadPathAsync(world.CakeContext, world.RepoRoot, CoreGenerated + "/Compat");
+        var imports = source.Evidence.Functions
+            .Where(function => function.IsNativeImportDeclaration)
+            .Select(function => new FilePath(function.SourcePath).GetFilename().FullPath + "|" + function.NativeEntryPoint);
+        await Assert.That(imports).IsEquivalentTo(["SDL_main.g.cs|by_value", "SDL_main.g.cs|conv", "SDL_main.g.cs|depth", "SDL_main.g.cs|dtype",
+            "SDL_main.g.cs|ptype"], CollectionOrdering.Matching);
+        await Assert.That(world.ReadAllText(CoreGenerated + "/Compat/SDL_main.g.cs"))
+            .IsEqualTo(Imports(["by_value", "conv", "depth", "dtype", "ptype"]));
+    }
+
+    [Test]
+    [Arguments("Clang parse failed: invalid syntax")]
+    [Arguments("Clang declaration visit interrupted.")]
+    [Arguments("")]
+    public async Task GenerateBindings_Should_Refuse_When_View_Evidence_Is_Incomplete(string failure)
+    {
+        ArgumentNullException.ThrowIfNull(failure);
+        var world = StartupWorld((output, _) => output.Contains("/Platforms/", StringComparison.Ordinal) ? null : "");
+        var host = GenerationExecutionTests.CreateHost(world, invocation =>
+            failure.Length != 0 && IsDesktop(invocation) ? throw new InvalidDataException(failure) : []);
+        var result = await host.RunAsync();
+        var report = world.ReadAllText("artifacts/binding-generation/generation-run.md");
+        var refusals = report.Split('\n').Where(line => line.StartsWith("Native declaration read failed:", StringComparison.Ordinal));
+        const string header = "/repo/vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h";
+        string[] expected = failure.Length == 0 ? [] : [$"Native declaration read failed: sdl2-core Compat WindowsDesktop {header}: {failure}",
+            $"Native declaration read failed: sdl2-core Modern WindowsDesktop {header}: {failure}"];
+        await Assert.That(refusals).IsEquivalentTo(expected, CollectionOrdering.Matching);
+        await Assert.That(result.Success).IsEqualTo(failure.Length == 0);
+
+        if (failure.Length == 0)
+        {
+            await Assert.That(report).Contains("Native declarations: sdl2-core Compat WindowsDesktop SDL_main.h; read 0; emitted 0");
+        }
+    }
+
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task GenerateBindings_Should_Refuse_When_Reader_And_Raw_View_Disagree(bool droppedLinkage)
+    {
+        const string symbol = "SDL_ViewOnly";
+        var world = StartupWorld((output, _) =>
+        {
+            var emitted = droppedLinkage && output.Contains("/WindowsDesktop/", StringComparison.Ordinal) ? Imports([symbol]) : null;
+            return output.Contains("/Platforms/", StringComparison.Ordinal) ? emitted : "";
+        });
+        var host = GenerationExecutionTests.CreateHost(world, invocation =>
+            !droppedLinkage && IsDesktop(invocation) ? [new NativeDeclaration(symbol, symbol, "SDL_main.h", 1, [])] : []);
+        var result = await host.RunAsync();
+        var report = world.ReadAllText("artifacts/binding-generation/generation-run.md");
+        var refusals = report.Split('\n').Where(line => line.StartsWith("Unreconciled native declaration:", StringComparison.Ordinal));
+        await Assert.That(refusals).IsEquivalentTo([
+            "Unreconciled native declaration: sdl2-core Compat WindowsDesktop SDL_main.h: SDL_ViewOnly / SDL_ViewOnly",
+            "Unreconciled native declaration: sdl2-core Modern WindowsDesktop SDL_main.h: SDL_ViewOnly / SDL_ViewOnly",
+        ], CollectionOrdering.Matching);
+        await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0).IsEqualTo(droppedLinkage ? 1 : 4);
+        await Assert.That(world.ReadAllText(CoreGenerated + "/.generated-stamp")).IsEqualTo("previous stamp");
+    }
+
+    [Test]
+    public async Task GenerateBindings_Should_Compare_Earlier_And_Later_Platform_Views()
+    {
+        var world = StartupWorld((output, _) => output.Contains("/WindowsDesktop/", StringComparison.Ordinal)
+            || output.Contains("/WinRT/", StringComparison.Ordinal) ? Imports(["SDL_ViewOnly"]) : "");
+        var host = GenerationExecutionTests.CreateHost(world, invocation =>
+        {
+            var winrt = invocation.Defines.Contains("__WINRT__=1", StringComparer.Ordinal);
+            var type = winrt ? "Long" : "Int";
+            return winrt || IsDesktop(invocation)
+                ? [new NativeDeclaration("SDL_ViewOnly", "SDL_ViewOnly", "SDL_main.h", 1, [("return type", type)])]
+                : [];
+        });
+        var result = await host.RunAsync();
+        var report = world.ReadAllText("artifacts/binding-generation/generation-run.md");
+        var errors = report.Split('\n').Where(line => line.StartsWith("Incompatible native signature:", StringComparison.Ordinal));
+        await Assert.That(errors).IsEquivalentTo([
+            "Incompatible native signature: sdl2-core SDL_ViewOnly Compat: SDL_main.h:1 (WindowsDesktop) vs SDL_main.h:1 (WinRT); return type: Int vs Long",
+            "Incompatible native signature: sdl2-core SDL_ViewOnly Modern: SDL_main.h:1 (WindowsDesktop) vs SDL_main.h:1 (WinRT); return type: Int vs Long",
+        ], CollectionOrdering.Matching);
+        await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0).IsEqualTo(1);
+        await Assert.That(world.ReadAllText(CoreGenerated + "/.generated-stamp")).IsEqualTo("previous stamp");
+    }
+
+    private static FakeCakeWorld FamilyWorld(bool shadow) => StartupWorld((output, _) => Imports(output.Split('/')[^2] switch
+    {
+        "Compat" or "Modern" when output.EndsWith("SDL_main.g.cs", StringComparison.Ordinal) => ["by_value", "conv", "depth", "dtype", "ptype"],
+        "Compat" or "Modern" when shadow => ["SDL_ByValue"],
+        "WindowsDesktop" when output.EndsWith("SDL_system.g.cs", StringComparison.Ordinal) && shadow => ["conv", "depth", "dtype", "ptype"],
+        "WindowsDesktop" when output.EndsWith("SDL_system.g.cs", StringComparison.Ordinal) => ["by_value", "conv", "depth", "dtype", "ptype"],
+        _ => [],
+    }), familyViews: true);
+
+    private static string Imports(string[] names) =>
+        "using System.Runtime.InteropServices;\nnamespace SDL2;\npublic static partial class SDL\n{\n" +
+        string.Concat(names.Select(name => name == "SDL_ByValue"
+            ? "    [DllImport(\"SDL2\", EntryPoint = \"by_value\")] public static extern int SDL_ByValue();\n"
+            : $"    [DllImport(\"SDL2\")] public static extern int {name}();\n")) + "}\n";
+
+    private static bool IsDesktop(ClangSharpSettings invocation) => invocation.Defines.Contains("__WINDOWS__=1", StringComparer.Ordinal)
+        && invocation.Defines.Contains("SDL_VIDEO_DRIVER_WINDOWS=1", StringComparer.Ordinal)
+        && !invocation.Defines.Contains("__GDK__=1", StringComparer.Ordinal);
+
+    private static IReadOnlyList<NativeDeclaration> FamilyDeclarations(ClangSharpSettings invocation, bool conflict)
+    {
+        var header = invocation.File.GetFilename().FullPath;
+        var other = header == "SDL_system.h";
+
+        if (invocation.Defines.Count > 0 && (!other || !IsDesktop(invocation)))
+        {
+            return [];
+        }
+
+        var different = conflict && invocation.Defines.Count > 0;
+        NativeDeclaration Row(string name, uint line, string component, string first, string second) =>
+            new(name == "SDL_ByValue" ? "by_value" : name, name, header, line, [(component, different ? second : first)]);
+
+        var payload = Row(other && conflict ? "SDL_ByValue" : "by_value", 1, "parameter 1 field 1 type", "Int", "Float");
+
+        if (other && invocation.Defines.Count == 0)
+        {
+            return conflict ? [payload] : [];
+        }
+
+        return [payload,
+            Row("conv", 2, "parameter 1 callback convention", "C", "X86StdCall"), Row("depth", 3, "parameter 1 pointer depth", "1", "2"),
+            Row("dtype", 4, "return type", "Int", "Long"), Row("ptype", 5, "parameter 1 type", "Int", "Long")];
+    }
+
+    private static readonly string[] FamilyConflicts =
+    [
+        "Incompatible native signature: sdl2-core by_value Compat: SDL_main.h:1 (neutral) vs SDL_system.h:1 (WindowsDesktop); parameter 1 field 1 type: Int vs Float",
+        "Incompatible native signature: sdl2-core by_value Modern: SDL_main.h:1 (neutral) vs SDL_system.h:1 (WindowsDesktop); parameter 1 field 1 type: Int vs Float",
+        "Incompatible native signature: sdl2-core conv Compat: SDL_main.h:2 (neutral) vs SDL_system.h:2 (WindowsDesktop); parameter 1 callback convention: C vs X86StdCall",
+        "Incompatible native signature: sdl2-core conv Modern: SDL_main.h:2 (neutral) vs SDL_system.h:2 (WindowsDesktop); parameter 1 callback convention: C vs X86StdCall",
+        "Incompatible native signature: sdl2-core depth Compat: SDL_main.h:3 (neutral) vs SDL_system.h:3 (WindowsDesktop); parameter 1 pointer depth: 1 vs 2",
+        "Incompatible native signature: sdl2-core depth Modern: SDL_main.h:3 (neutral) vs SDL_system.h:3 (WindowsDesktop); parameter 1 pointer depth: 1 vs 2",
+        "Incompatible native signature: sdl2-core dtype Compat: SDL_main.h:4 (neutral) vs SDL_system.h:4 (WindowsDesktop); return type: Int vs Long",
+        "Incompatible native signature: sdl2-core dtype Modern: SDL_main.h:4 (neutral) vs SDL_system.h:4 (WindowsDesktop); return type: Int vs Long",
+        "Incompatible native signature: sdl2-core ptype Compat: SDL_main.h:5 (neutral) vs SDL_system.h:5 (WindowsDesktop); parameter 1 type: Int vs Long",
+        "Incompatible native signature: sdl2-core ptype Modern: SDL_main.h:5 (neutral) vs SDL_system.h:5 (WindowsDesktop); parameter 1 type: Int vs Long",
+    ];
+
+    [Test]
     public async Task ExcludedFunctions_Should_Refuse_Emitted_Native_Symbols()
     {
         var world = StartupWorld((output, _) => output.Contains("/Platforms/", StringComparison.Ordinal) ? "" : IgnoredExclusions);
@@ -90,21 +259,16 @@ public sealed class GenerationValidationTests
     {
         var world = StartupWorld((output, arguments) =>
         {
-            string[] names = output.Split('/')[^2] switch
-            {
-                "Compat" or "Modern" => ["SDL_main", "SDL_SetMainReady", "SDL_DYNAPI_entry"],
-                "WindowsDesktop" => ["SDL_RegisterApp", "SDL_UnregisterApp"],
-                "GDK" => ["SDL_RegisterApp", "SDL_UnregisterApp", "SDL_GDKRunApp", "SDL_GDKSuspendComplete"],
-                "IOS" => ["SDL_UIKitRunApp"],
-                "WinRT" => ["SDL_WinRTRunApp"],
-                _ => [],
-            };
+            var names = StartupNames(output.Split('/')[^2]);
             var declarations = names
                 .Except(arguments.Skip(Array.IndexOf(arguments, "--exclude") + 1), StringComparer.Ordinal)
                 .Select(name => $"[DllImport(\"SDL2\")] public static extern int {name}();");
             return "using System.Runtime.InteropServices;\nnamespace SDL2; public static partial class SDL { " + string.Join(' ', declarations) + " }";
         });
-        var result = await GenerationExecutionTests.CreateHost(world).RunAsync();
+        var host = GenerationExecutionTests.CreateHost(world, invocation => [.. StartupNames(invocation.Output.GetDirectory().GetDirectoryName())
+            .Except(invocation.Exclusions, StringComparer.Ordinal)
+            .Select(name => new NativeDeclaration(name, name, "SDL_main.h", 1, []))]);
+        var result = await host.RunAsync();
         await Assert.That(result.Exception).IsNull().Because(world.ReadAllText("artifacts/binding-generation/generation-run.md"));
 
         var source = await CSharpEvidenceLoader.LoadPathAsync(world.CakeContext, world.RepoRoot, CoreGenerated);
@@ -125,13 +289,26 @@ public sealed class GenerationValidationTests
         await Assert.That(world.ProcessInvocations).IsEmpty();
     }
 
-    private static FakeCakeWorld StartupWorld(Func<string, string[], string> emit, bool overlappingRequiredFunctions = false)
+    private static string[] StartupNames(string view) => view switch
+    {
+        "Compat" or "Modern" => ["SDL_main", "SDL_SetMainReady", "SDL_DYNAPI_entry"],
+        "WindowsDesktop" => ["SDL_RegisterApp", "SDL_UnregisterApp"],
+        "GDK" => ["SDL_RegisterApp", "SDL_UnregisterApp", "SDL_GDKRunApp", "SDL_GDKSuspendComplete"],
+        "IOS" => ["SDL_UIKitRunApp"],
+        "WinRT" => ["SDL_WinRTRunApp"],
+        _ => [],
+    };
+
+    private static FakeCakeWorld StartupWorld(Func<string, string[], string?> emit, bool overlappingRequiredFunctions = false, bool familyViews = false)
     {
         var manifest = ManifestFixture.RealManifest;
         var profile = manifest.CoreLibrary.BindingGeneration;
         var startup = profile with
         {
-            HeaderSet = profile.HeaderSet! with { Headers = [.. profile.HeaderSet.Headers.Where(header => header.Name == "SDL_main.h")] },
+            HeaderSet = profile.HeaderSet! with
+            {
+                Headers = [.. profile.HeaderSet.Headers.Where(header => header.Name == "SDL_main.h" || (familyViews && header.Name == "SDL_system.h"))],
+            },
             ExcludedFunctions = GenerationScenarioData.StartupExclusions,
             RequiredSurfaceHeader = null,
             RequiredFunctions = overlappingRequiredFunctions
@@ -148,11 +325,21 @@ public sealed class GenerationValidationTests
             .WithTextFile(CoreGenerated + "/.generated-stamp", "previous stamp")
             .WithToolPath("/usr/bin/dotnet")
             .WithProcessResult("dotnet", 0, "");
+
+        if (familyViews)
+        {
+            world.WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_system.h", "");
+        }
+
         world.CakeContext.ProcessRunner.When(runner => runner.Start(Arg.Any<FilePath>(), Arg.Any<ProcessSettings>())).Do(call =>
         {
             var args = call.Arg<ProcessSettings>().Arguments.Select(argument => CommandLineParser.SplitCommandLineIntoArguments(argument.Render(), false).Single()).ToArray();
             var output = args[Array.IndexOf(args, "--output") + 1];
-            world.WithTextFile(output, emit(output, args));
+
+            if (emit(output, args) is { } source)
+            {
+                world.WithTextFile(output, source);
+            }
         });
         GeneratedStampWorld.SeedInputs(world);
         return world;

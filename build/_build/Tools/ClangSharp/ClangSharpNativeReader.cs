@@ -1,0 +1,129 @@
+using System.Globalization;
+using Build.Host.Processes;
+using Cake.Core;
+using ClangSharp.Interop;
+using static ClangSharp.Interop.CXCursorKind;
+
+namespace Build.Tools.ClangSharp;
+
+internal sealed class ClangSharpNativeReader(ICakeContext context, IHostProcessRunner processes, string? requiredToolRoot = null) : IClangSharpNativeReader
+{
+    private readonly ClangSharpNativeTool _tool = new(context, processes, requiredToolRoot);
+    private bool _verified;
+
+    public async Task<IReadOnlyList<NativeDeclaration>> ReadAsync(ClangSharpSettings invocation, ICollection<string> receipt, CancellationToken cancellationToken)
+    {
+        if (!_verified)
+        {
+            await _tool.VerifyAsync(invocation.WorkingDirectory.FullPath, receipt, cancellationToken);
+            _verified = true;
+        }
+
+        var frontend = await ClangSharpFrontend.CreateAsync(context, invocation);
+        using var index = CXIndex.Create();
+        var result = CXTranslationUnit.TryParse(index, invocation.File.FullPath, frontend.Arguments, [], frontend.Flags, out var unit);
+
+        if (result != CXErrorCode.CXError_Success)
+        {
+            throw new InvalidDataException($"Clang parse failed: {result}");
+        }
+
+        using var translation = unit;
+
+        for (uint i = 0; i < translation.NumDiagnostics; i++)
+        {
+            using var diagnostic = translation.GetDiagnostic(i);
+
+            if (diagnostic.Severity >= CXDiagnosticSeverity.CXDiagnostic_Error)
+            {
+                diagnostic.Location.GetExpansionLocation(out var file, out var line, out var column, out _);
+                using var path = file.Name;
+                throw new InvalidDataException($"Clang parse failed: {path}:{line}:{column}: {diagnostic}");
+            }
+        }
+
+        using var target = translation.TargetInfo;
+        using var triple = target.Triple;
+        receipt.Add($"Native frontend: {invocation.File}; cwd: {invocation.WorkingDirectory}; target: {triple}; flags: {(uint)frontend.Flags}; " +
+            $"resources: {frontend.Resources}; argv: {string.Join(" | ", frontend.Arguments)}");
+        var declarations = new List<NativeDeclaration>();
+
+        foreach (var cursor in Functions(translation.Cursor))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            cursor.Location.GetExpansionLocation(out var file, out var line, out _, out _);
+            using var path = file.Name;
+            using var spelling = cursor.Spelling;
+            var name = spelling.ToString();
+            var managed = frontend.Remaps.GetValueOrDefault(name, name);
+            var header = Path.GetFileName(path.ToString());
+
+            if (frontend.Admits(cursor.Location.IsFromMainFile, path.ToString(), name, managed) && !IsBuiltin(cursor))
+            {
+                try
+                {
+                    var parts = ClangSharpNativeSignature.Describe(cursor.Type).ToArray();
+                    declarations.Add(new NativeDeclaration(name, managed, header, line, parts));
+                }
+                catch (InvalidDataException error)
+                {
+                    var origin = $"{header}:{line.ToString(CultureInfo.InvariantCulture)}: {name}";
+                    throw new InvalidDataException($"{origin}: {error.Message}", error);
+                }
+            }
+        }
+
+        return declarations;
+    }
+
+    private static IEnumerable<CXCursor> Functions(CXCursor parent)
+    {
+        foreach (var cursor in Children(parent))
+        {
+            if (cursor.Kind is CXCursor_LinkageSpec or CXCursor_UnexposedDecl)
+            {
+                foreach (var function in Functions(cursor))
+                {
+                    yield return function;
+                }
+            }
+            else if (cursor.Kind == CXCursor_FunctionDecl && cursor.IsUserProvided && cursor.Linkage == CXLinkageKind.CXLinkage_External && !cursor.IsDefinition)
+            {
+                yield return cursor;
+            }
+        }
+    }
+
+    private static bool IsBuiltin(CXCursor cursor)
+    {
+        var count = cursor.NumAttrs;
+
+        for (uint i = 0; i < count; i++)
+        {
+            if (cursor.GetAttr(i).AttrKind == CX_AttrKind.CX_AttrKind_Builtin)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal static IEnumerable<CXCursor> Children(CXCursor parent)
+    {
+        var count = parent.NumDecls;
+        var cursor = count > 0 ? parent.GetDecl(0) : default;
+
+        for (var i = 0; i < count; i++)
+        {
+            if (cursor.IsNull)
+            {
+                throw new InvalidDataException("Clang declaration visit interrupted.");
+            }
+
+            yield return cursor;
+            cursor = cursor.NextDeclInContext;
+        }
+    }
+}

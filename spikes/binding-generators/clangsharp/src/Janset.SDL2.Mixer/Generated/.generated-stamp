@@ -451,11 +451,11 @@
   },
   "generator_inputs": {
     "Directory.Build.props": "sha256:8f616cbfa8685f574ca84a2b7a70dd7b6ea6c8d5dcbe94ae983d0fff5255c555",
-    "build/_build/Build.csproj": "sha256:405a1d3c3e9ccae6a7b0c98f761d9436c14ffdf211d9f81199aa3d74493fbbb2",
+    "build/_build/Build.csproj": "sha256:96a659444ac8039b28bfbd4a6380ac9637ebd6cc26c9667c57da5803b28bfe5f",
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
     "build/_build/Data/BindingGeneration/GeneratedOutputWriter.cs": "sha256:c0f8403f820f82401698684711ebf093e0f5ba2478ae3ea5cec34f0cf2574c11",
-    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:9a4809364f4405056deba2e98419f16b03127abe2b16384a210e9b9c121c99ba",
+    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:4b5effc3c5c69a5b8e86f1ed935d7d43ececa79de6b80a18b63782531c9ad4eb",
     "build/_build/Data/BindingGeneration/GeneratedStampRepository.cs": "sha256:65bf73f0d8dec641799d68090786dd62211cabc550ac5d4a8ae3f0dc31e1f7fa",
     "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
     "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
@@ -534,11 +534,11 @@
     "build/_build/Host/Text/LfStringBuilderExtensions.cs": "sha256:615e7e1fd988852ae38360fd3bf72b65dba5d7681da841e7049a6c956e66185f",
     "build/_build/ParsedArguments.cs": "sha256:1aeb8432096e67b66e1f465a955b4bde27153c4187ce82228cd031c944ac1d44",
     "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:d8d18b0e49549e2981a1820fa38899cdd7fefb4e9aa3237f48b0c7961427bdd0",
-    "build/_build/Targets/GenerateBindings/ClangSharpHeaderGeneration.cs": "sha256:613c139ca05862c81e316928339ff348be2205a09fd10441a04404d84d03f92d",
+    "build/_build/Targets/GenerateBindings/ClangSharpHeaderGeneration.cs": "sha256:f5d053ba5a5b28b2fab826452a3eaec254eef2bc3b397185802793b7f1b9f220",
     "build/_build/Targets/GenerateBindings/ClangSharpInvocationCapture.cs": "sha256:050670000fecd89e2c35075409352c115d434da44cf79c1a90cd1d6a26ca978e",
     "build/_build/Targets/GenerateBindings/ClangSharpOutput.cs": "sha256:f9ab60b223f1611426696f75b267da5a2111a31c67c58bda73c071d03d75459c",
     "build/_build/Targets/GenerateBindings/ClangSharpOutputClassifier.cs": "sha256:7afd5348d23fd7507e7c23a01887f9ba23b5f92f24852b9312d960a82261f6a1",
-    "build/_build/Targets/GenerateBindings/GenerateBindingsTask.cs": "sha256:560457306dac414bfde14797856cf36cbb3290ebfacd709889a9c779e0e74c46",
+    "build/_build/Targets/GenerateBindings/GenerateBindingsTask.cs": "sha256:5a2337fcc184b20c10efdc385e8d9dd6d9d8c324992ee7e5abafb6425b0a4c8f",
     "build/_build/Targets/GenerateBindings/GeneratedFamilyPublisher.cs": "sha256:2e34e5984c024e14852a5116bbd515b11cebd5fa1518d3b9bf70da838a660c01",
     "build/_build/Targets/GenerateBindings/GenerationPlan.cs": "sha256:c5210979f0667472cb0a439f384dac22c352c1c4607dc2bf1c777985ef66da78",
     "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetFingerprint.cs": "sha256:3b0440724def9356e249e24729cef85ae8b72bfe536da687965677032cbdfaac",
@@ -597,13 +597,19 @@
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:20f04c4aa1d48cd1812f509e4b6deb8567bbd3736a972ed3002659d9cbb38cf9",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueOwnerMode.cs": "sha256:611b9c4fa035f8d731a2678b0180dd3dbf8732f718b4b3c490858590035a3c5c",
     "build/_build/Targets/GenerateBindings/RequiredSdlHeader.cs": "sha256:20995a78479cf855313157005449e1f536f2977bb93bd262ce1e90b686320172",
+    "build/_build/Tools/ClangSharp/ClangSharpFrontend.cs": "sha256:a8479be5f9369edb35212f6fcc9388d240b3e3007a4be6057d44239cdfde0fdf",
+    "build/_build/Tools/ClangSharp/ClangSharpNativeReader.cs": "sha256:efc5b05da8eccd4cd58abbd7a3121a7a5fdf931fbc7254d37f06f853885cc462",
+    "build/_build/Tools/ClangSharp/ClangSharpNativeSignature.cs": "sha256:9f58653a0db0ba03d1d3e77fc7f9089624326c948a80b9185e98b6dfc8ae65c0",
+    "build/_build/Tools/ClangSharp/ClangSharpNativeTool.cs": "sha256:4f8ad25ea65eb5700bd1ce06bd56a812a63fd9f0c42f03230bfa8975a40107f4",
     "build/_build/Tools/ClangSharp/ClangSharpResult.cs": "sha256:27bee2a6f8794d9815d70f30bc19d759ee5aef1cf162ffdfe53c0e4e7462ec9c",
     "build/_build/Tools/ClangSharp/ClangSharpSettings.cs": "sha256:5177ea0ac443e0383d6be2596e3e5c5366adbd7ebed9101687e391357e4fdfad",
     "build/_build/Tools/ClangSharp/ClangSharpTool.cs": "sha256:176ddf677bf476c997939fc58514419374ad07d34758d7c425c87de62bcf3c73",
-    "build/_build/packages.lock.json": "sha256:c9eb5761a0d0db405676fda021b72020e4bce68d9a08e70934bb4a3c66dd1a98",
+    "build/_build/Tools/ClangSharp/IClangSharpNativeReader.cs": "sha256:9dfd8941c02c68c8a016d9125c906066f64d510f80bde341a683fc16b991307e",
+    "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:9dca3f5256d82ff907ad0be4e02f043bab8e59ca6505c00ef468a2f530808a44",
+    "build/_build/packages.lock.json": "sha256:9167b73936de2a4645febd5f12243ae12e56da3aebc7beab194d827531f553fb",
     "spikes/binding-generators/clangsharp/src/Janset.SDL2.Mixer/Janset.SDL2.Mixer.csproj": "sha256:d4fa5f434f9b2a61cc2af479f301540fb95eb8772e479f86cab087f579a1b0f7"
   },
-  "generator_source_fingerprint": "sha256:77d3dc517d83e11dd192dc68bcb085a1a159de97b15046874051df2307fe4321",
+  "generator_source_fingerprint": "sha256:fab9db289b939180bfd77d60de7cb2f59423678650cfd8bd6ae0db93174333bb",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,
@@ -823,6 +829,8 @@
     "build/binding-generation/shims/platform-headers/endian.h": "sha256:76fb8e0478a5a9f61914987b08ffe97e37e2f590ad8df4603c62c377b1e74df5"
   },
   "toolchain": {
+    "clangsharp_frontend": "win-x64 C\u002B\u002B with Windows SDK fallback; attributed and implicit attributes; detailed macro preprocessing",
+    "clangsharp_interop": "23.1.5",
     "clangsharp_tool": {
       "commands": [
         "ClangSharpPInvokeGenerator"
@@ -835,7 +843,7 @@
       "rollForward": "latestFeature",
       "version": "11.0.100"
     },
-    "native_runtime": "Not measured; the declared ClangSharp package supplies native dependencies. System SDK headers are not fingerprinted.",
+    "native_runtime": "Generation verifies native files from the declared ClangSharp package. System SDK headers are not fingerprinted.",
     "roslyn": "5.9.0"
   },
   "use_platform_header_shims": true,
