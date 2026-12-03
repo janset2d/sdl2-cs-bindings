@@ -539,11 +539,11 @@ namespace SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_GLContext")]
-        public static partial nint SDL_GL_CreateContext(SDL_Window window);
+        public static partial SDL_GLContext SDL_GL_CreateContext(SDL_Window window);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GL_MakeCurrent(SDL_Window window, [NativeTypeName("SDL_GLContext")] nint context);
+        public static partial int SDL_GL_MakeCurrent(SDL_Window window, [NativeTypeName("SDL_GLContext")] SDL_GLContext context);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -552,7 +552,7 @@ namespace SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_GLContext")]
-        public static partial nint SDL_GL_GetCurrentContext();
+        public static partial SDL_GLContext SDL_GL_GetCurrentContext();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -572,7 +572,7 @@ namespace SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_GL_DeleteContext([NativeTypeName("SDL_GLContext")] nint context);
+        public static partial void SDL_GL_DeleteContext([NativeTypeName("SDL_GLContext")] SDL_GLContext context);
 
         [NativeTypeName("#define SDL_WINDOWPOS_UNDEFINED_MASK 0x1FFF0000u")]
         public const uint SDL_WINDOWPOS_UNDEFINED_MASK = 0x1FFF0000U;

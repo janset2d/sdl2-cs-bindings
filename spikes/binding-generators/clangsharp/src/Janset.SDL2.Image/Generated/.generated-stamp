@@ -28,7 +28,7 @@
     "enum-typing:Compat",
     "enum-typing:Modern"
   ],
-  "config_fingerprint": "sha256:03232ce2872f49ace7784de7f467d25bf6a054e6d2a7e172f6dd6b80693b5e5e",
+  "config_fingerprint": "sha256:4ceef5be8a218099b8eec1a8ab6ff5680d94ebfa8fd14c7859923fb346d128e2",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -145,18 +145,6 @@
           "reason": "BCL-Replaceable Helper Exclusion Policy (Constitution \u00A7\u0022BCL-Replaceable Helper Exclusion Policy\u0022): SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
         },
         {
-          "header": "SDL_video.h",
-          "header_decl": "typedef void *SDL_GLContext;",
-          "name": "SDL_GLContext",
-          "reason": "Pointer typedef (typedef void* SDL_GLContext). ClangSharp emits this as void*/nint, not as a struct type. Pattern B does not apply \u2014 it is already a by-value pointer at the C# level."
-        },
-        {
-          "header": "SDL_metal.h",
-          "header_decl": "typedef void *SDL_MetalView;",
-          "name": "SDL_MetalView",
-          "reason": "Pointer typedef (typedef void* SDL_MetalView). ClangSharp emits this as void*/nint, not as a struct type. Pattern B does not apply."
-        },
-        {
           "header": "SDL_timer.h",
           "header_decl": "typedef int SDL_TimerID;",
           "name": "SDL_TimerID",
@@ -212,6 +200,18 @@
         }
       ],
       "force_opaque_exceptions": [
+        {
+          "header": "SDL_video.h",
+          "header_decl": "typedef void *SDL_GLContext;",
+          "name": "SDL_GLContext",
+          "reason": "SDL creates and deletes the OpenGL context."
+        },
+        {
+          "header": "SDL_metal.h",
+          "header_decl": "typedef void *SDL_MetalView;",
+          "name": "SDL_MetalView",
+          "reason": "SDL creates and destroys the view. Explicit pointer conversion preserves native view interoperability."
+        },
         {
           "header": "SDL_rwops.h",
           "name": "SDL_RWops",
@@ -561,7 +561,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:081551133bb0795878f8d51c5bbc1920d2a31ebde5c23c6ab6aaf8eb541607b5",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:122d481a48db7adf2ac7f1210af121af24f9d8f40d76f78d40324c42612d4719",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:e117830ff7f35a19daa22aeedcc6a26090670104803aa9d2753c6bc7467724db",
-    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:b21554b6ea53410f032032d1bc7d69265edaaf088bdc0c6192342f16f610c39c",
+    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:41cb313296dc7c67c5516abefa29555d92693ab1807d3aa979a8b71adfa63dfb",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaFileRewriter.cs": "sha256:9a3cb916e57f56c96f2887c0fb898beca9e328d21234ef87488133e0102c21b9",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaPostProcessor.cs": "sha256:994e509c28005282631d2388e951093b1bb14f75204e7ffca80f46257c96197e",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaResult.cs": "sha256:23f02e03a8940e3c9532c7b5bd50290dc5c79bba7ffee3d635a9982204d269be",
@@ -569,7 +569,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/StripVarargsRewriter.cs": "sha256:1fa008de64876ff3b1006d40e64e9384121fa4d456b1ffce95ac63aea9d9c87f",
     "build/_build/Targets/GenerateBindings/PostProcess/StructLayoutSequentialRewriter.cs": "sha256:20650b84238bff5cce51cd8afdca62c7326124eea163476a408c0a33d81dbf25",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueFamilyIdentity.cs": "sha256:9fc4fb12389222fc5472fa848e4f91d686fe3c9b66f14636150dd4be21318f82",
-    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:ebaf2bc5815727f64409579f2b08c336d908667f9c255575651a5de6b0a69e4e",
+    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:ee0253c5d5786eaef36cf69e2a768d847e2e089b3de3728560fdb7606c0c8322",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueOwnerMode.cs": "sha256:5cab5673411be6f36c8e00ea2cbd597d6cde5ba94a99f8499b3359e0c562267f",
     "build/_build/Targets/GenerateBindings/RequiredSdlHeader.cs": "sha256:20995a78479cf855313157005449e1f536f2977bb93bd262ce1e90b686320172",
     "build/_build/Tools/ClangSharp/ClangSharpResult.cs": "sha256:27bee2a6f8794d9815d70f30bc19d759ee5aef1cf162ffdfe53c0e4e7462ec9c",
@@ -577,7 +577,7 @@
     "build/_build/Tools/ClangSharp/ClangSharpTool.cs": "sha256:176ddf677bf476c997939fc58514419374ad07d34758d7c425c87de62bcf3c73",
     "build/_build/packages.lock.json": "sha256:c9eb5761a0d0db405676fda021b72020e4bce68d9a08e70934bb4a3c66dd1a98"
   },
-  "generator_source_fingerprint": "sha256:50340bee282fb1d40326d17ce493d7c4df72e7bacb5a86672b95e67d593f4b99",
+  "generator_source_fingerprint": "sha256:8f7bf8aa5dec0a69c79a8765dd868c6e1ab422cc73f1d6d6a5db1c0caea7747b",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

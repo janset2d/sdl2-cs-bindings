@@ -20,7 +20,19 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// </summary>
 internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
 {
+    private static readonly (string Handle, string Slot)[] TypedefSlots =
+    [
+        ("SDL_GLContext", "SDL_GL_CreateContext.$return"),
+        ("SDL_GLContext", "SDL_GL_DeleteContext.context"),
+        ("SDL_GLContext", "SDL_GL_GetCurrentContext.$return"),
+        ("SDL_GLContext", "SDL_GL_MakeCurrent.context"),
+        ("SDL_MetalView", "SDL_Metal_CreateView.$return"),
+        ("SDL_MetalView", "SDL_Metal_DestroyView.view"),
+        ("SDL_MetalView", "SDL_Metal_GetLayer.view"),
+    ];
+
     private readonly HashSet<string> _handleNames;
+    private readonly List<string> _typedefPositions = [];
 
     public OpaqueHandleEmitRewriter(HashSet<string> handleNames)
     {
@@ -61,6 +73,11 @@ internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
             return node.WithType(id.WithTriviaFrom(ptr));
         }
 
+        if (node.Parent?.Parent is MethodDeclarationSyntax method && node.Type is { } type)
+        {
+            node = node.WithType(RewriteTypedef(type, node.AttributeLists, $"{method.Identifier.ValueText}.{node.Identifier.ValueText}"));
+        }
+
         return base.VisitParameter(node);
     }
 
@@ -77,8 +94,50 @@ internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
             AnyChanges = true;
             node = node.WithReturnType(id.WithTriviaFrom(ptr));
         }
+        else
+        {
+            var attributes = node.AttributeLists.Where(list => list.Target?.Identifier.ValueText == "return");
+            node = node.WithReturnType(RewriteTypedef(node.ReturnType, attributes, $"{node.Identifier.ValueText}.$return"));
+        }
 
         return base.VisitMethodDeclaration(node);
+    }
+
+    public void ValidateTypedefPositions(HashSet<string> ownedHandles)
+    {
+        var expected = TypedefSlots.Where(entry => ownedHandles.Contains(entry.Handle)).Select(entry => $"{entry.Handle} {entry.Slot}").ToList();
+        var extra = _typedefPositions.Where(position => !expected.Remove(position)).Order(StringComparer.Ordinal).ToList();
+
+        if (expected.Count > 0 || extra.Count > 0)
+        {
+            var errors = expected
+                .Select(position => $"Missing handle typedef position: {position}")
+                .Concat(extra.Select(position => $"Unexpected handle typedef position: {position}"));
+            throw new InvalidOperationException(string.Join('\n', errors));
+        }
+    }
+
+    private TypeSyntax RewriteTypedef(TypeSyntax type, IEnumerable<AttributeListSyntax> attributes, string slot)
+    {
+        var native = attributes.SelectMany(list => list.Attributes).FirstOrDefault(attribute => attribute.Name.ToString() == "NativeTypeName");
+
+        if (native?.ArgumentList?.Arguments.FirstOrDefault()?.Expression is not LiteralExpressionSyntax literal ||
+            literal.Token.ValueText is not ("SDL_GLContext" or "SDL_MetalView") || !_handleNames.Contains(literal.Token.ValueText))
+        {
+            return type;
+        }
+
+        var handle = literal.Token.ValueText;
+        var managed = type.ToString();
+        _typedefPositions.Add(managed is "nint" || string.Equals(managed, handle, StringComparison.Ordinal) ? $"{handle} {slot}" : $"{handle} {slot} ({managed})");
+
+        if (managed != "nint")
+        {
+            return type;
+        }
+
+        AnyChanges = true;
+        return SyntaxFactory.IdentifierName(handle).WithTriviaFrom(type);
     }
 
     /// <summary>

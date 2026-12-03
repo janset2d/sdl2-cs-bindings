@@ -46,6 +46,24 @@ namespace SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    public readonly partial struct SDL_GLContext : IEquatable<SDL_GLContext>
+    {
+        public SDL_GLContext(nint value) { Value = value; }
+        public nint Value { get; }
+        public bool IsNull => Value == 0;
+        public bool IsNotNull => Value != 0;
+        public static SDL_GLContext Null => default;
+        public nint DangerousGetHandle() => Value;
+        public bool Equals(SDL_GLContext other) => Value == other.Value;
+        public override bool Equals(object obj) => obj is SDL_GLContext other && Equals(other);
+        public override int GetHashCode() => Value.GetHashCode();
+        public static bool operator ==(SDL_GLContext left, SDL_GLContext right) => left.Equals(right);
+        public static bool operator !=(SDL_GLContext left, SDL_GLContext right) => !left.Equals(right);
+        public static explicit operator nint(SDL_GLContext value) => value.Value;
+        public static explicit operator SDL_GLContext(nint value) => new(value);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_GameController : IEquatable<SDL_GameController>
     {
         public SDL_GameController(nint value) { Value = value; }
@@ -97,6 +115,24 @@ namespace SDL2
         public static bool operator !=(SDL_Joystick left, SDL_Joystick right) => !left.Equals(right);
         public static explicit operator nint(SDL_Joystick value) => value.Value;
         public static explicit operator SDL_Joystick(nint value) => new(value);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly partial struct SDL_MetalView : IEquatable<SDL_MetalView>
+    {
+        public SDL_MetalView(nint value) { Value = value; }
+        public nint Value { get; }
+        public bool IsNull => Value == 0;
+        public bool IsNotNull => Value != 0;
+        public static SDL_MetalView Null => default;
+        public nint DangerousGetHandle() => Value;
+        public bool Equals(SDL_MetalView other) => Value == other.Value;
+        public override bool Equals(object obj) => obj is SDL_MetalView other && Equals(other);
+        public override int GetHashCode() => Value.GetHashCode();
+        public static bool operator ==(SDL_MetalView left, SDL_MetalView right) => left.Equals(right);
+        public static bool operator !=(SDL_MetalView left, SDL_MetalView right) => !left.Equals(right);
+        public static explicit operator nint(SDL_MetalView value) => value.Value;
+        public static explicit operator SDL_MetalView(nint value) => new(value);
     }
 
     [StructLayout(LayoutKind.Sequential)]

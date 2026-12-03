@@ -450,17 +450,17 @@ namespace SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("SDL_GLContext")]
-        public static extern nint SDL_GL_CreateContext(SDL_Window window);
+        public static extern SDL_GLContext SDL_GL_CreateContext(SDL_Window window);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_GL_MakeCurrent(SDL_Window window, [NativeTypeName("SDL_GLContext")] nint context);
+        public static extern int SDL_GL_MakeCurrent(SDL_Window window, [NativeTypeName("SDL_GLContext")] SDL_GLContext context);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Window SDL_GL_GetCurrentWindow();
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("SDL_GLContext")]
-        public static extern nint SDL_GL_GetCurrentContext();
+        public static extern SDL_GLContext SDL_GL_GetCurrentContext();
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GL_GetDrawableSize(SDL_Window window, int* w, int* h);
@@ -475,7 +475,7 @@ namespace SDL2
         public static extern void SDL_GL_SwapWindow(SDL_Window window);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_GL_DeleteContext([NativeTypeName("SDL_GLContext")] nint context);
+        public static extern void SDL_GL_DeleteContext([NativeTypeName("SDL_GLContext")] SDL_GLContext context);
 
         [NativeTypeName("#define SDL_WINDOWPOS_UNDEFINED_MASK 0x1FFF0000u")]
         public const uint SDL_WINDOWPOS_UNDEFINED_MASK = 0x1FFF0000U;

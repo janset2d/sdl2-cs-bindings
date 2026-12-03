@@ -1,5 +1,6 @@
 using Build.Targets.GenerateBindings.PostProcess;
 using Build.Tests.Fixtures;
+using Microsoft.CodeAnalysis.CSharp;
 
 namespace Build.Tests.Scenarios.GenerateBindings.PostProcess;
 
@@ -56,4 +57,48 @@ public sealed class UniformOpaqueHandlesTests
         await Assert.That(world.ReadAllText("Janset.SDL2.Ttf/Generated/Modern/SDL_ttf.g.cs")).IsEqualTo(output);
         await Assert.That(world.ReadAllText("Janset.SDL2.Ttf/Generated/Modern/Handles.g.cs")).IsEqualTo(handles);
     }
+
+    [Test]
+    public async Task Visit_Should_Rewrite_Callback_Handles_Alongside_Typedef_Positions()
+    {
+        const string callback = "public static extern void SetCallback(delegate* unmanaged[Cdecl]<SDL_Window*, void> callback);";
+        const string metal = """[return: NativeTypeName("SDL_MetalView")] public static extern nint SDL_Metal_CreateView(SDL_Window window);""";
+        var syntax = SyntaxFactory.ParseCompilationUnit($"public static class SDL {{\n{GlContextDeclarations}\n{metal}\n{callback}\n}}");
+        var rewriter = new OpaqueHandleEmitRewriter(new HashSet<string>(["SDL_GLContext", "SDL_MetalView", "SDL_Window"], StringComparer.Ordinal));
+        var output = rewriter.Visit(syntax).ToFullString();
+        await Assert.That(output).Contains("SetCallback(delegate* unmanaged[Cdecl]<SDL_Window, void> callback);");
+        await Assert.That(output).Contains("[return: NativeTypeName(\"SDL_GLContext\")] public static extern SDL_GLContext SDL_GL_CreateContext");
+        await Assert.That(output).Contains("[NativeTypeName(\"SDL_GLContext\")] SDL_GLContext context");
+        await Assert.That(output).Contains("[return: NativeTypeName(\"SDL_MetalView\")] public static extern SDL_MetalView SDL_Metal_CreateView");
+    }
+
+    [Test]
+    [Arguments("SDL_GL_GetCurrentContext", "SDL_GLContext SDL_GL_GetCurrentContext.$return")]
+    [Arguments("SDL_Unexpected", "SDL_GLContext SDL_Unexpected.$return")]
+    public async Task ApplyAsync_Should_Refuse_Missing_Or_Extra_Handle_Typedef_Positions(string method, string slot)
+    {
+        var manifest = FixtureLoader.Load("Manifest/manifest-real.json")
+            .Replace("\"name\": \"SDL_RWops\"", "\"name\": \"SDL_GLContext\"", StringComparison.Ordinal);
+        var world = PostProcessFixture.World().WithManifestFile(manifest);
+        var source = GlContextDeclarations;
+        source = string.Equals(method, "SDL_Unexpected", StringComparison.Ordinal)
+            ? source + "\n" + UnexpectedTypedef
+            : source.Replace("[return: NativeTypeName(\"SDL_GLContext\")] public static extern nint SDL_GL_GetCurrentContext();", "", StringComparison.Ordinal);
+        const string folder = "Janset.SDL2.Core/Generated/Modern";
+        world.WithTextFile($"{folder}/SDL_video.g.cs", "namespace SDL2; public static partial class SDL {\n" + source + "\n}");
+        var config = await PostProcessFixture.ConfigAsync(world);
+        var directory = world.RepoRoot.Combine(folder);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => UniformOpaqueHandles.ApplyAsync(world.CakeContext, directory, directory, config, true, "SDL2"));
+        var disposition = string.Equals(method, "SDL_Unexpected", StringComparison.Ordinal) ? "Unexpected" : "Missing";
+        await Assert.That(error?.Message).IsEqualTo($"{disposition} handle typedef position: {slot}");
+    }
+
+    private const string GlContextDeclarations = """
+        [return: NativeTypeName("SDL_GLContext")] public static extern nint SDL_GL_CreateContext(SDL_Window window);
+        [return: NativeTypeName("SDL_GLContext")] public static extern nint SDL_GL_GetCurrentContext();
+        public static extern int SDL_GL_MakeCurrent(SDL_Window window, [NativeTypeName("SDL_GLContext")] nint context);
+        public static extern void SDL_GL_DeleteContext([NativeTypeName("SDL_GLContext")] nint context);
+        """;
+
+    private const string UnexpectedTypedef = "[return: NativeTypeName(\"SDL_GLContext\")] public static extern nint SDL_Unexpected();";
 }

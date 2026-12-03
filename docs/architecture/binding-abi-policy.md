@@ -150,6 +150,7 @@ SDL_RWops, SDL_SysWMinfo and SDL_SysWMmsg remain quarantined rather than exposin
 Satellite generation resolves Core handles from configuration, not another family's generated files.
 Owner families emit their own handles; consumers reuse them. SDL_Surface and SDL_version are
 transparent structs and remain pointers where the C signature is a pointer, not by-value handles.
+The public `SDL_Surface.map` field occupies a native private pointer slot and is reserved for SDL.
 
 [ADR-0008](../adr/0008-no-safehandle-in-v1.md) excludes SafeHandle types from the v1 binding.
 Ownership and resource lifetime belong to Janset2D; struct handles are the only binding handle form.
@@ -163,12 +164,16 @@ owns the support-file mechanism and diagnostic context.
 
 ## Foreign types
 
-Foreign Vulkan, Direct3D/GDK/Win32, X11/Wayland/KMSDRM, Cocoa/UIKit/Metal and Khronos types are
-not SDL-owned handles. Preserve their opaque pointer-sized boundary rather than wrapping them in
-competing Janset handle types. Keep NativeTypeName provenance, with explicit per-header mappings
-and suppression of duplicate parser tags. Grow the allow-list deliberately from pinned headers;
-no automatic sweep silently activates a foreign category. SDL_GLContext is SDL-owned, unlike the
-foreign graphics APIs. C FILE/varargs deferrals are independent of this ownership classification.
+Foreign Vulkan, Direct3D/GDK/Win32, X11/Wayland/KMSDRM, Cocoa/UIKit/Metal and Khronos types have
+external owners. Do not define competing Janset handle types or activate foreign categories through
+automatic discovery. SDL owns `SDL_GLContext` and `SDL_MetalView`. The layer returned by
+`SDL_Metal_GetLayer` is a foreign object. C FILE/varargs deferrals are independent of ownership.
+
+Represent foreign types with the storage their native declarations require at the use site. Preserve pointer
+indirection. Foreign pointers and dispatchable handles are pointer-sized. Non-dispatchable Vulkan handles use their
+verified 64-bit storage on every shipped target. A by-value use requires its own calling-convention proof. Keep
+NativeTypeName provenance, explicit per-header mappings, duplicate parser-tag exclusions and a closed allow-list drawn
+from the pinned headers.
 
 SDL_GUID may substitute System.Guid only with 16-byte layout/byte-sequence proof. Test raw bytes
 and string conversion separately; equal size alone does not prove semantic formatting equivalence.

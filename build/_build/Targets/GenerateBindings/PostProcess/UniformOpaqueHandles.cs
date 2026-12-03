@@ -25,6 +25,7 @@ internal static class UniformOpaqueHandles
         var rewriter = new OpaqueHandleEmitRewriter(handleNames);
         await files.RewriteAsync(inputDirectory, outputDirectory, rewriter, () => rewriter.AnyChanges, rewriter.Reset);
         ownedAutoDetect.UnionWith(ownedForceOpaque);
+        rewriter.ValidateTypedefPositions(ownedAutoDetect);
         await UniformOpaqueOwnerMode.EmitConsolidatedHandlesFileIfOwnerAsync(
             files, outputDirectory, ownedAutoDetect, ownerMode ?? config.OwnerMode(family), handlesNamespace);
     }
