@@ -15,9 +15,5 @@ public sealed class AssertionHandlerAbiTests
         await Assert.That(handler).IsNotEqualTo(0);
     }
 
-#if NETFRAMEWORK
-    private static nint DefaultAssertionHandler() => SDL.SDL_GetDefaultAssertionHandler();
-#else
     private static unsafe nint DefaultAssertionHandler() => (nint)SDL.SDL_GetDefaultAssertionHandler();
-#endif
 }

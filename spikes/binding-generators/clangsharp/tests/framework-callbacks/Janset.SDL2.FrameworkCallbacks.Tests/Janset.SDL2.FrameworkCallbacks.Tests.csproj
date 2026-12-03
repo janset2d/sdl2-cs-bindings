@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Janset.SDL2.FrameworkCallbacks.Asset\Janset.SDL2.FrameworkCallbacks.Asset.csproj" />
+    <ProjectReference Include="..\..\..\src\Janset.SDL2.Core\Janset.SDL2.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

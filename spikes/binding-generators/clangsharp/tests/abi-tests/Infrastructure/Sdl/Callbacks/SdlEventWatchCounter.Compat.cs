@@ -8,8 +8,8 @@ namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
 internal sealed unsafe class SdlEventWatchCounter : IDisposable
 {
     private readonly nint _countAddress;
-    private readonly SDL_EventFilter _filter;
-    private readonly IntPtr _filterPointer;
+    private readonly EventFilterCallback _filter;
+    private readonly delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> _filterPointer;
     private bool _disposed;
 
     private SdlEventWatchCounter()
@@ -17,7 +17,7 @@ internal sealed unsafe class SdlEventWatchCounter : IDisposable
         _countAddress = Marshal.AllocHGlobal(sizeof(int));
         Marshal.WriteInt32(_countAddress, 0);
         _filter = EventWatchCallback;
-        _filterPointer = Marshal.GetFunctionPointerForDelegate(_filter);
+        _filterPointer = (delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>)Marshal.GetFunctionPointerForDelegate(_filter);
         SDL_AddEventWatch(_filterPointer, _countAddress);
     }
 

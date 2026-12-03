@@ -1,0 +1,17 @@
+public static partial class SDL
+{
+    public static extern void SDL_SetEventFilter([NativeTypeName("SDL_EventFilter")] IntPtr filter, nint userdata);
+    public static extern int SDL_GetEventFilter(IntPtr* filter, nint* userdata);
+    public static extern IntPtr SDL_GetDefaultAssertionHandler();
+}
+public partial struct SDL_AudioSpec
+{
+    [NativeTypeName("SDL_AudioCallback")]
+    public IntPtr callback;
+    public nint userdata;
+}
+public partial struct SDL_VirtualJoystickDesc
+{
+    [NativeTypeName("int (*)(void *, Uint16, Uint16) __attribute__((cdecl))")]
+    public IntPtr Rumble;
+}

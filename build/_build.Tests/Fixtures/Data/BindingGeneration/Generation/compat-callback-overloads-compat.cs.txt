@@ -1,0 +1,5 @@
+public static partial class SDL
+{
+    public static extern void Set(int value, IntPtr cb);
+    public static extern void Set(long value, IntPtr cb);
+}

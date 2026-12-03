@@ -98,9 +98,14 @@ enabled generated family with `EnablePackageValidation` and `EnableStrictModeFor
 into `artifacts/binding-package-validation/`, never the local release feed, and writes `report.md` there.
 Each `lib/` asset is compared in both directions with its nearest compatible asset: netstandard2.0 with
 net472 and net10.0, net10.0 with net11.0. A fixture package proves both directions on netstandard2.0 and
-net472. The report does not gate yet and suppresses nothing; any other pack error, a failed pack without
-validation diagnostics or a missing package fails the target. The CP0008 `System.ISpanFormattable`
-diagnostics on public enums come from `System.Enum` on .NET 6 and later.
+net472. The target fails on any diagnostic outside one permitted difference on the netstandard2.0
+and net10.0 pair. It requires exactly one `CP0008` for `System.ISpanFormattable` per public enum
+because `System.Enum` implements that interface on .NET 6 and later. The
+[suppression ledger](../../build/_build.Tests/Integration/QualityGates/suppression-ledger.baseline)
+records the exception. The permitted diagnostic must name the family's own assembly. Each framework in the
+evaluated `AllTargetFrameworks` policy from [build properties](../../Directory.Build.props) must contain exactly one
+family DLL under `lib/`. A DLL under any other `lib/` framework, other pack errors, a failed pack without validation
+diagnostics and a missing package also fail the target.
 
 ## Operational principles
 

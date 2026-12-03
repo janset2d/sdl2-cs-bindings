@@ -73,4 +73,32 @@ public sealed class PackageValidationNegativeControlTests
             CollectionOrdering.Matching);
         await Assert.That(log.OtherErrors).IsEmpty();
     }
+
+    [Test]
+    public async Task Pack_Should_Report_Only_The_Permitted_Difference_For_A_Public_Enum()
+    {
+        var (exitCode, log) = await PackageValidationFixture.PackAsync("WITH_PUBLIC_ENUM");
+        var result = PackageValidationGate.Classify(log.Diagnostics, new HashSet<string>(StringComparer.Ordinal) { PackageValidationLogData.FixtureEnum }, NetStandard);
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(log.OtherErrors).IsEmpty();
+        await Assert.That(result.Permitted).IsEquivalentTo([PackageValidationLogData.FixtureEnumDiagnostic], CollectionOrdering.Matching);
+        await Assert.That(result.Unexpected).IsEmpty();
+        await Assert.That(result.Uncovered).IsEmpty();
+    }
+
+    [Test]
+    public async Task Pack_Should_Report_A_Member_Difference_Beside_The_Permitted_One()
+    {
+        var (exitCode, log) = await PackageValidationFixture.PackAsync("WITH_PUBLIC_ENUM%3BONLY_ON_NET472");
+        var result = PackageValidationGate.Classify(log.Diagnostics, new HashSet<string>(StringComparer.Ordinal) { PackageValidationLogData.FixtureEnum }, NetStandard);
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(log.OtherErrors).IsEmpty();
+        await Assert.That(result.Permitted).IsEquivalentTo([PackageValidationLogData.FixtureEnumDiagnostic], CollectionOrdering.Matching);
+        await Assert.That(result.Unexpected).IsEquivalentTo(
+            [new PackageValidationLog.Diagnostic("CP0002", $"{Shapes}.PresentOnNet472(int)' exists on {Net472} but not on {NetStandard}", NetStandard, Net472)],
+            CollectionOrdering.Matching);
+        await Assert.That(result.Uncovered).IsEmpty();
+    }
 }
