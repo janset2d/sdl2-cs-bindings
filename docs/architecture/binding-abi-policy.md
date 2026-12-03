@@ -56,7 +56,8 @@ ownership of returned native storage unless the SDL contract explicitly requires
 Trace functions to pinned public headers, or an explicitly required declaration from an excluded
 umbrella header. Core dynapi/export evidence validates function **names**, not signatures or layouts.
 Satellites use their public declaration/export evidence: Image/Mixer/Ttf use DECLSPEC; gfx uses
-per-header scope macros. Attribute platform-only functions to their exposing view.
+per-header scope macros. Attribute platform-only functions to their exposing view. Startup glue,
+application entry points and dynapi internals are not ordinary public functions.
 
 Core excludes the application's `SDL_main` entry point, the `SDL_WinRTRunApp`, `SDL_UIKitRunApp`
 and `SDL_GDKRunApp` launchers, and the internal `SDL_DYNAPI_entry` loader hook. Keep

@@ -202,8 +202,8 @@ project's directory name and `Generated/Compat` and `Generated/Modern` segments.
 the preprocessor symbols of each backend. It refuses an import with an excluded managed name or
 native entry point, including private imports, and public forwarders with excluded names. Stage1
 dynapi coherence is fatal on errors and reports warnings. Only after every selected family succeeds
-does publication replace the complete snapshots, including empty files. Paths are checked before cleanup; publication
-keeps byte-preserving backups and rolls every replaced root back on failure or cancellation. Output is
+does publication replace the complete snapshots, including empty files. Paths are checked before
+cleanup; publication keeps byte-preserving backups and rolls every replaced root back on failure or cancellation. Output is
 UTF-8 without BOM with LF. Execute diagnostics, actual process argv JSON lines, accepted warnings,
 emitted/skipped macros, output states and validator results go to `artifacts/binding-generation/generation-run.md`.
 `--evidence` retains its nonfatal audits and can run after successful publication with `--execute --evidence`.
