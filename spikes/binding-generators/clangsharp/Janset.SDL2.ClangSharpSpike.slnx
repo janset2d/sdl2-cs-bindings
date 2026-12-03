@@ -9,6 +9,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/abi-tests/AbiTests.csproj" />
     <Project Path="tests/api-snapshot/ApiSnapshot.csproj" />
+    <Project Path="tests/layout-proof/LayoutProof.csproj" />
     <Project Path="tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Asset/Janset.SDL2.FrameworkCallbacks.Asset.csproj" />
     <Project Path="tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Tests/Janset.SDL2.FrameworkCallbacks.Tests.csproj" />
   </Folder>

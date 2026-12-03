@@ -1,11 +1,26 @@
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
+using TUnit.Assertions.Enums;
 using static SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests.Upstream.Pure;
 
 public sealed class GuidAbiTests
 {
+    [Test]
+    [Category(AbiCategories.BehaviorCoverage)]
+    [Category(AbiCategories.Pure)]
+    [Category(AbiCategories.SdlGuid)]
+    public async Task JoystickGuid_Should_Roundtrip_Native_Bytes()
+    {
+        const string text = "00112233445566778899aabbccddeeff";
+        byte[] bytes = [0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff];
+        GuidConversionSnapshot result = ConvertJoystickGuid(text, bytes);
+
+        await Assert.That(result.RawBytes).IsEquivalentTo(bytes, CollectionOrdering.Matching);
+        await Assert.That(result.RoundTrippedString).IsEqualTo(text + "\0");
+    }
+
     [Test]
     [Arguments("0000000000000000ffffffffffffffff")]
     [Arguments("00112233445566778091a2b3c4d5e6f0")]
@@ -88,6 +103,16 @@ public sealed class GuidAbiTests
         SDL_GUIDToString(guid, buffer, 33);
 
         return new GuidConversionSnapshot(SdlUtf8.FromNullTerminated(buffer), ReadRawGuidBytes(guid));
+    }
+
+    private static unsafe GuidConversionSnapshot ConvertJoystickGuid(string text, byte[] bytes)
+    {
+        using PinnedUtf8 input = SdlUtf8.Pin(text);
+        Guid fromText = SDL_JoystickGetGUIDFromString(input.Pointer);
+        byte* output = stackalloc byte[33];
+        new Span<byte>(output, 33).Fill(0xff);
+        SDL_JoystickGetGUIDString(CreateGuidFromSdlBytes(bytes), output, 33);
+        return new GuidConversionSnapshot(System.Text.Encoding.ASCII.GetString(output, 33), ReadRawGuidBytes(fromText));
     }
 
     private static unsafe string ConvertRawGuidToString(string guidString)

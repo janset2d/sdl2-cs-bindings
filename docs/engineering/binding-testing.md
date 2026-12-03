@@ -13,13 +13,14 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 |---|---|---|
 | Build-host units | Header/config/stamp contracts, output safeguards, validator integrity, LF and dynapi policies without native runtime | [Build.Tests](../../build/_build.Tests/) |
 | Generated compilation | Syntax, files, duplicates, conditional backend shape and library TFMs | [Generated family projects](../../spikes/binding-generators/clangsharp/src/) |
-| API review | One reviewed baseline per generated family and library framework, rendered from each built asset as metadata (netstandard2.0 is never executed); each appends the function-pointer signatures read from metadata, which the renderer prints as `method`; import attributes are not rendered. A type-based policy gate checks each asset: no public C long type, imports only in the family class, no frozen alias constant, no function-pointer instance field | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
+| API review | One reviewed baseline per generated family and library framework, rendered from each built asset as metadata. Each appends the function-pointer signatures read from metadata, which the renderer prints as `method`. Import attributes are not rendered. A type-based policy gate checks each asset: no public C long type, imports only in the family class, no frozen alias constant, no function-pointer instance field | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
 | Package validation | Strict compatible-framework validation of each generated family's packed assets. The gate fails on any diagnostic outside the permitted framework-inherited difference and records the findings in a report | [ValidateBindingPackages](../../build/_build/Targets/ValidateBindingPackages/) |
 | ABI runtime | Widths, layouts, pointers, ownership, strings and callbacks against real natives | [AbiTests](../../spikes/binding-generators/clangsharp/tests/abi-tests/) |
 | .NET Framework callbacks | Mechanism fixture for typed Cdecl callbacks, pointer-to-callback slots and release, and marshalling of structs with raw function-pointer fields. Generated Compat tests prove native struct layout, struct-pointer imports and native-to-managed and managed-to-native calls through callback fields. Both run in net472 x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
 | Native smoke | Native dependency closure, codecs and native initialization without C# interop | [Native harness](../../tests/smoke-tests/native-smoke/) |
 | Native layout | Compiler sizes, alignments, offsets and enum values from the installed C headers | [Native layout receipt](../../tests/smoke-tests/native-smoke/README.md#native-layout-receipt) |
+| Managed layout | Physical storage and union byte images from the five compiled binding assets compared with a native compiler receipt | [LayoutProof](../../spikes/binding-generators/clangsharp/tests/layout-proof/) |
 | Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
 | Manual diagnostics | Visible display/audio/input/backend behavior | Explicit non-CI apps with documented observations |
 
@@ -110,8 +111,34 @@ The native layout receipt is the C-side evidence for a specific commit, RID, com
 and harvested binary set. The pinned ClangSharp reader checks the inventory against complete
 declarations in the selected headers. It checks member and enumerator names in both directions,
 including union arms that share an offset. Native compiler evidence establishes the C layout.
-Proof of managed storage and of calls through a loaded native library requires separate runtime
-measurements.
+
+`LayoutProof` runs without native packages. It uses CLR storage addresses for fields, fixed-array
+elements, adjacent records and each arm of an explicit union. The test compares keyed measurements
+in both directions, including enum widths and enumerator bit patterns. The raw
+`SDL_JoystickGUID` alignment difference is classified as the `System.Guid` substitution.
+`characterize` checks the exact known discrepancies for the selected RID and asset.
+`audio-repaired` expects the audio layout to agree. `qualify` requires agreement apart from the
+GUID substitution.
+
+Run with an absolute native receipt path and the process architecture. Select the asset with
+`LayoutAssetFramework`. The runner targets the selected executable framework and hosts
+`netstandard2.0` on `net11.0`.
+
+```pwsh
+$receipt = (Resolve-Path artifacts/binding-layout/win-x64/native.json).Path
+dotnet test --project spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj -c Release -p:LayoutAssetFramework=net11.0 --test-parameter "native-receipt=$receipt" --test-parameter stage=characterize --test-parameter expected-architecture=x64
+```
+
+The runner writes `<asset-framework>.json` beside the receipt with the receipt and loaded-asset
+SHA-256 digests, runtime identity, observed differences and named case outcomes. Save the result
+before running another stage for the same asset and receipt. Restore the selected asset before
+cleaning and rebuilding when switching asset or process architecture. For .NET Framework x86 build
+with `-p:Platform=x86`. For .NET x86 invoke the
+built test DLL with the matching x86 dotnet host.
+
+The ABI suite exercises both directions of the GUID substitution through the joystick API using
+independent fixed inputs. The animation case loads, visits and frees a two-frame Image GIF and
+checks both native frame pointers, pixels and delays in order.
 
 Every upstream-derived test records its source file and case using UpstreamSdlTest metadata;
 the C# name describes behavior idiomatically. Port headless-safe behavior only when it maps to a
@@ -161,6 +188,7 @@ abi-tests/
     GlobalState/
     Pure/
   TestAssets/
+    animation/
     fonts/
     sdl2-upstream/
 ```
@@ -205,6 +233,8 @@ but commit outputs so CI does not need media tools. Imported fixtures retain sou
 and provenance. Root branding assets are not smoke fixtures. Use per-test temp directories with
 cleanup for writes. Lossless formats can use exact pixels; lossy formats need dimensions/metadata
 or justified tolerance. Codec/MIDI-specific hard gates require a settled native runtime contract.
+`red-green.gif` is a locally constructed 66-byte GIF89a with a two-color global palette and two
+single-pixel image blocks with delays of 10 and 20 centiseconds.
 
 Manual apps are small, direct and nonblocking for CI. Document expected observations for window,
 renderer, image/font viewing, audio/mixer playback, sprite/FPS stress, input/haptic inspection and
