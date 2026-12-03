@@ -3,12 +3,8 @@ using System.Runtime.CompilerServices;
 
 namespace SDL2
 {
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_main(int argc, [NativeTypeName("char *[]")] byte** argv);
-
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_SetMainReady();

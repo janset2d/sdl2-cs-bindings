@@ -66,7 +66,7 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
             Output = output.CombineWithFilePath(new FilePath(header).GetFilenameWithoutExtension().FullPath + ".g.cs"),
             Defines = view?.Defines ?? [],
             Undefines = undefines,
-            Exclusions = neutralSymbols ?? [],
+            Exclusions = [.. family.ExcludedFunctions.Order(StringComparer.Ordinal).Concat(neutralSymbols ?? []).Distinct(StringComparer.Ordinal)],
         };
     }
 

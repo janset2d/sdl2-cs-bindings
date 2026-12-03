@@ -459,6 +459,9 @@
         },
         "excluded_functions": [
           "SDL_main",
+          "SDL_WinRTRunApp",
+          "SDL_UIKitRunApp",
+          "SDL_GDKRunApp",
           "SDL_DYNAPI_entry"
         ],
         "required_functions": [

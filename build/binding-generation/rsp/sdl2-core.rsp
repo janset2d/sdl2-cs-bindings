@@ -90,7 +90,6 @@ SDL_endthread
 SDL_BlitSurface
 SDL_BlitScaled
 
-# SDL_main.h — `#define main SDL_main` alias that ClangSharp expands into
-# `public static readonly IntPtr main = &SDL_main;` and which causes the
-# same CS8812 on legacy TFMs. SDL_main itself stays generated.
+# SDL_main.h — `#define main SDL_main` aliases the application's entry
+# point. Skip the alias so ClangSharp cannot emit an address of SDL_main.
 main

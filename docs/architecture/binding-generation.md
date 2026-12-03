@@ -177,9 +177,12 @@ Compat and Modern projections. Empty scope selects enabled families in manifest 
 repeated `--scope` values select exact package-family IDs, deduplicated in that order. Unknown or disabled
 families and unknown enabled validator IDs are refused before tools or writes.
 The [ClangSharp wrapper](../../build/_build/Tools/ClangSharp/) runs each invocation from the repository
-root, using the root tool manifest. Neutral passes precede platform passes; platform exclusions come
-from the raw neutral output, before any postprocess rewrite. Core's required SDL.h declarations are
-parsed separately in manifest order. Both backends belong to the same family run.
+root, using the root tool manifest. Each invocation starts its exclusion list with the family's
+manifest exclusions in ordinal order. Platform passes follow neutral passes and append the
+declarations retained in the raw neutral output, in declaration order with duplicates removed.
+Core's required SDL.h declarations are parsed separately in manifest order. Generation refuses a
+selected manifest profile that lists a function as both required and excluded before parsing.
+Both backends belong to the same family run.
 
 ClangSharp mode families and generation features are separate settings. The host renders modes
 under `--config`, then features under `--generate`, then response files and invocation-specific
@@ -195,9 +198,11 @@ non-zero exit. Fix the input or translate/exclude the macro with a rationale; ne
 classifier to make an unknown diagnostic pass.
 
 Generation and all postprocess passes run in a temporary staging tree retaining each generation
-project's directory name and `Generated/Compat` and `Generated/Modern` segments. Stage1 dynapi coherence
-is fatal on errors and reports warnings. Only after every selected family succeeds does publication
-replace the complete snapshots, including empty files. Paths are checked before cleanup; publication
+project's directory name and `Generated/Compat` and `Generated/Modern` segments. Staged validation uses
+the preprocessor symbols of each backend. It refuses an import with an excluded managed name or
+native entry point, including private imports, and public forwarders with excluded names. Stage1
+dynapi coherence is fatal on errors and reports warnings. Only after every selected family succeeds
+does publication replace the complete snapshots, including empty files. Paths are checked before cleanup; publication
 keeps byte-preserving backups and rolls every replaced root back on failure or cancellation. Output is
 UTF-8 without BOM with LF. Execute diagnostics, actual process argv JSON lines, accepted warnings,
 emitted/skipped macros, output states and validator results go to `artifacts/binding-generation/generation-run.md`.

@@ -22,6 +22,7 @@ public sealed class PlatformGenerationTests
                     {
                         Headers = [.. library.BindingGeneration.HeaderSet.Headers.Where(header => header.Name is "SDL_main.h" or "SDL_system.h")],
                     },
+                    ExcludedFunctions = GenerationScenarioData.StartupExclusions,
                     RequiredFunctions = [], RequiredConstants = [], Dynapi = null, PreformattedFunctions = [],
                 },
             } : library)],
@@ -64,11 +65,13 @@ public sealed class PlatformGenerationTests
         await Assert.That(result.Exception).IsNull();
         await Assert.That(platformArguments.Count).IsEqualTo(28);
 
+        string[] manifestExclusions = ["SDL_DYNAPI_entry", "SDL_GDKRunApp", "SDL_UIKitRunApp", "SDL_WinRTRunApp", "SDL_main"];
+
         foreach (var args in platformArguments)
         {
             var output = args[Array.IndexOf(args, "--output") + 1];
             string[] expected = output.Contains("/Compat/", StringComparison.Ordinal)
-                ? ["SDL_main_func", "SDL_main", "SDL_SetMainReady"] : ["SDL_main", "SDL_SetMainReady"];
+                ? ["SDL_main_func", "SDL_SetMainReady"] : ["SDL_SetMainReady"];
 
             if (output.EndsWith("SDL_system.g.cs", StringComparison.Ordinal))
             {
@@ -76,7 +79,7 @@ public sealed class PlatformGenerationTests
                     "SDL_OnApplicationDidEnterBackground", "SDL_OnApplicationWillEnterForeground", "SDL_OnApplicationDidBecomeActive"];
             }
 
-            await Assert.That(args.Skip(Array.IndexOf(args, "--exclude") + 1)).IsEquivalentTo(expected, CollectionOrdering.Matching);
+            await Assert.That(args.Skip(Array.IndexOf(args, "--exclude") + 1)).IsEquivalentTo([.. manifestExclusions, .. expected], CollectionOrdering.Matching);
         }
 
         await Assert.That(world.ProcessInvocations.Count).IsEqualTo(32);

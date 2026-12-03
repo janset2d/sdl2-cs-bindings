@@ -50,6 +50,7 @@ public sealed class GenerateBindingsTask(
         }
 
         var selected = enabled.Where(profiles.ContainsKey).Select(family => profiles[family]).ToArray();
+        ValidateRequiredFunctionExclusions(selected);
 
         foreach (var family in selected)
         {
@@ -102,6 +103,22 @@ public sealed class GenerateBindingsTask(
         }
 
         context.Information("Report: {0}", context.Paths.GetRepoRelativePath(context.Paths.GetOracleEvidenceFile()));
+    }
+
+    private static void ValidateRequiredFunctionExclusions(IEnumerable<BindingGenerationConfig> families)
+    {
+        var conflicts = families
+            .SelectMany(family => family.RequiredFunctions
+                .Select(function => function.Name)
+                .Intersect(family.ExcludedFunctions, StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal)
+                .Select(name => $"library_manifests[{family.LibraryName}].binding_generation lists '{name}' as both required and excluded."))
+            .ToArray();
+
+        if (conflicts.Length > 0)
+        {
+            throw new CakeException(string.Join('\n', conflicts));
+        }
     }
 
     private async Task GenerateAsync(BuildContext context, GenerationPlan plan, List<string> diagnostics)
@@ -256,9 +273,33 @@ public sealed class GenerateBindingsTask(
         foreach (var family in plan.Families)
         {
             var root = GenerationPlan.StagedRoot(staging, family);
-            var source = await CSharpEvidenceLoader.LoadPathAsync(context, staging, staging.GetRelativePath(root).FullPath);
+            var evidence = new CSharpEvidence([], [], []);
 
-            foreach (var macro in source.Evidence.Constants.Where(constant => constant.NativeTypeName.StartsWith("#define ", StringComparison.Ordinal)))
+            foreach (var backend in GenerationPlan.Codegens)
+            {
+                var backendRoot = root.Combine(backend);
+                var source = await CSharpEvidenceLoader.LoadPathAsync(context, root, backend, modern: backend == "Modern");
+                evidence = CSharpEvidenceLoader.Combine(evidence, source.Evidence);
+                var exclusions = family.ExcludedFunctions;
+                var offenders = source.Evidence.Functions
+                    .Where(function => function.IsNativeImportDeclaration
+                        ? exclusions.Contains(function.NativeEntryPoint) || exclusions.Contains(function.ManagedName)
+                        : function.Accessibility == "public" && exclusions.Contains(function.ManagedName))
+                    .Select(function => (function.SourcePath, function.NativeEntryPoint, function.ManagedName))
+                    .Distinct()
+                    .OrderBy(function => function.SourcePath, StringComparer.Ordinal)
+                    .ThenBy(function => function.NativeEntryPoint, StringComparer.Ordinal)
+                    .ThenBy(function => function.ManagedName, StringComparer.Ordinal);
+
+                foreach (var (path, entryPoint, managedName) in offenders)
+                {
+                    failed = true;
+                    var relative = backendRoot.GetRelativePath(new FilePath(path)).FullPath;
+                    diagnostics.Add($"Excluded function: {family.FamilyId} {backend} {relative}; native: {entryPoint}; managed: {managedName}");
+                }
+            }
+
+            foreach (var macro in evidence.Constants.Where(constant => constant.NativeTypeName.StartsWith("#define ", StringComparison.Ordinal)))
             {
                 diagnostics.Add($"Emitted macro: {family.FamilyId} {macro.Name} = {macro.Initializer}; {macro.SourcePath}");
             }
@@ -267,7 +308,7 @@ public sealed class GenerateBindingsTask(
             {
                 try
                 {
-                    var entryPoints = source.Evidence.Functions
+                    var entryPoints = evidence.Functions
                         .Where(function => function.IsNativeImportDeclaration)
                         .Select(function => function.NativeEntryPoint)
                         .ToHashSet(StringComparer.Ordinal);

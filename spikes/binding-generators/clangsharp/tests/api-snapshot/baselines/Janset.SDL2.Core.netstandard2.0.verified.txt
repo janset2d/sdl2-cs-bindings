@@ -457,7 +457,6 @@ namespace SDL2
         public static unsafe void SDL_FreeWAV(byte* audio_buf) { }
         public static unsafe int SDL_GDKGetDefaultUser(System.IntPtr* outUserHandle) { }
         public static unsafe int SDL_GDKGetTaskQueue(System.IntPtr* outTaskQueue) { }
-        public static int SDL_GDKRunApp(method mainFunction, nint reserved) { }
         public static void SDL_GDKSuspendComplete() { }
         public static unsafe int SDL_GL_BindTexture(SDL2.SDL_Texture texture, float* texw, float* texh) { }
         public static nint SDL_GL_CreateContext(SDL2.SDL_Window window) { }
@@ -1037,7 +1036,6 @@ namespace SDL2
         public static int SDL_TLSSet(uint id, nint value, method destructor) { }
         public static ulong SDL_ThreadID() { }
         public static int SDL_TryLockMutex(SDL2.SDL_mutex mutex) { }
-        public static unsafe int SDL_UIKitRunApp(int argc, byte** argv, method mainFunction) { }
         public static unsafe void SDL_UnionFRect(SDL2.SDL_FRect* A, SDL2.SDL_FRect* B, SDL2.SDL_FRect* result) { }
         public static unsafe void SDL_UnionRect(SDL2.SDL_Rect* A, SDL2.SDL_Rect* B, SDL2.SDL_Rect* result) { }
         public static void SDL_UnloadObject(nint handle) { }
@@ -1073,7 +1071,6 @@ namespace SDL2
         public static SDL2.SDL_WinRT_DeviceFamily SDL_WinRTGetDeviceFamily() { }
         public static nint SDL_WinRTGetFSPathUNICODE(SDL2.SDL_WinRT_Path pathType) { }
         public static unsafe byte* SDL_WinRTGetFSPathUTF8(SDL2.SDL_WinRT_Path pathType) { }
-        public static int SDL_WinRTRunApp(method mainFunction, nint reserved) { }
         public static nuint SDL_WriteBE16(SDL2.SDL_RWops dst, ushort value) { }
         public static nuint SDL_WriteBE32(SDL2.SDL_RWops dst, uint value) { }
         public static nuint SDL_WriteBE64(SDL2.SDL_RWops dst, ulong value) { }
@@ -1151,7 +1148,6 @@ namespace SDL2
         public static double SDL_log10(double x) { }
         public static float SDL_log10f(float x) { }
         public static float SDL_logf(float x) { }
-        public static unsafe int SDL_main(int argc, byte** argv) { }
         public static nint SDL_malloc(nuint size) { }
         public static int SDL_memcmp(nint s1, nint s2, nuint len) { }
         public static nint SDL_memcpy(nint dst, nint src, nuint len) { }
@@ -3456,7 +3452,6 @@ method SDL2.SDL.SDL_AddTimer(uint interval, delegate* unmanaged[Cdecl]<uint, nin
 method SDL2.SDL.SDL_DelEventWatch(delegate* unmanaged[Cdecl]<nint, SDL2.SDL_Event*, int> filter, nint userdata): void
 method SDL2.SDL.SDL_DelHintCallback(byte* name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata): void
 method SDL2.SDL.SDL_FilterEvents(delegate* unmanaged[Cdecl]<nint, SDL2.SDL_Event*, int> filter, nint userdata): void
-method SDL2.SDL.SDL_GDKRunApp(delegate* unmanaged[Cdecl]<int, byte**, int> mainFunction, nint reserved): int
 method SDL2.SDL.SDL_GetAssertionHandler(nint* puserdata): delegate* unmanaged[Cdecl]<SDL2.SDL_AssertData*, nint, SDL2.SDL_AssertState>
 method SDL2.SDL.SDL_GetDefaultAssertionHandler(): delegate* unmanaged[Cdecl]<SDL2.SDL_AssertData*, nint, SDL2.SDL_AssertState>
 method SDL2.SDL.SDL_GetEventFilter(delegate* unmanaged[Cdecl]<nint, SDL2.SDL_Event*, int>* filter, nint* userdata): SDL2.SDL_bool
@@ -3470,8 +3465,6 @@ method SDL2.SDL.SDL_SetMemoryFunctions(delegate* unmanaged[Cdecl]<nuint, nint> m
 method SDL2.SDL.SDL_SetWindowHitTest(SDL2.SDL_Window window, delegate* unmanaged[Cdecl]<SDL2.SDL_Window, SDL2.SDL_Point*, nint, SDL2.SDL_HitTestResult> callback, nint callback_data): int
 method SDL2.SDL.SDL_SetWindowsMessageHook(delegate* unmanaged[Cdecl]<nint, nint, uint, ulong, long, void> callback, nint userdata): void
 method SDL2.SDL.SDL_TLSSet(uint id, nint value, delegate* unmanaged[Cdecl]<nint, void> destructor): int
-method SDL2.SDL.SDL_UIKitRunApp(int argc, byte** argv, delegate* unmanaged[Cdecl]<int, byte**, int> mainFunction): int
-method SDL2.SDL.SDL_WinRTRunApp(delegate* unmanaged[Cdecl]<int, byte**, int> mainFunction, nint reserved): int
 method SDL2.SDL.SDL_bsearch(nint key, nint base, nuint nmemb, nuint size, delegate* unmanaged[Cdecl]<nint, nint, int> compare): nint
 method SDL2.SDL.SDL_iPhoneSetAnimationCallback(SDL2.SDL_Window window, int interval, delegate* unmanaged[Cdecl]<nint, void> callback, nint callbackParam): int
 method SDL2.SDL.SDL_qsort(nint base, nuint nmemb, nuint size, delegate* unmanaged[Cdecl]<nint, nint, int> compare): void
