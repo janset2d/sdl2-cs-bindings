@@ -192,10 +192,16 @@ internal static class GraphicsLifecycle
         const string incompatibleDriver = "Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_INCOMPATIBLE_DRIVER(-9)";
         var incompatibleVulkanDriver = flags == SDL_WINDOW_VULKAN
             && error is incompatibleDriver or "You probably don't have a working Vulkan driver installed. " + incompatibleDriver;
+        // SDL omits the space before "extension" for the window-system surface extension.
+        var missingVulkanSurface = flags == SDL_WINDOW_VULKAN
+            && error.StartsWith("Installed Vulkan ", StringComparison.Ordinal)
+            && error.Contains(" doesn't implement the VK_", StringComparison.Ordinal)
+            && (error.EndsWith("extension", StringComparison.Ordinal) || error.EndsWith("extensions", StringComparison.Ordinal));
 
         if (error is "No available video device" or "Failed to load Vulkan Portability library" or "GLX is not supported"
-            or "No matching GL pixel format available" or "Could not load EGL library" or "Could not find a valid EGL device to initialize"
-            || missingLoader || incompatibleVulkanDriver
+            or "No matching GL pixel format available" or "Couldn't find matching GLX visual" or "Could not load EGL library"
+            or "Could not find a valid EGL device to initialize"
+            || missingLoader || incompatibleVulkanDriver || missingVulkanSurface
             || error.Contains("support is either not configured in SDL or not available in current SDL video driver (", StringComparison.Ordinal)
             || (error.StartsWith("No dynamic ", StringComparison.Ordinal) && error.Contains(" support in current SDL video driver (", StringComparison.Ordinal))
             || (driver is { Length: > 0 } && string.Equals(error, $"{driver} not available", StringComparison.Ordinal)))

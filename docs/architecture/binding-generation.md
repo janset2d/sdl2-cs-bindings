@@ -202,11 +202,13 @@ project's directory name and `Generated/Compat` and `Generated/Modern` segments.
 uses the generation project's Release preprocessor symbols for every target framework of each
 backend. It refuses an import with an excluded managed name or native entry point, including private
 imports, and public forwarders with excluded names. An explicit `EntryPoint` must be a string literal.
-The refusal names the staged file, managed method and unreadable expression. Stage1
+The refusal names the staged file, managed method and unreadable expression. A method without a
+body that is `extern`, or a `partial` declaration, must be recognized as a native import; one that is
+not is refused with its file and method, because no check could see its entry point. Stage1
 dynapi coherence is fatal on errors and reports warnings. Only after every selected family succeeds
 does publication replace the complete snapshots, including empty files. Paths are checked before
-cleanup; publication keeps byte-preserving backups and rolls every replaced root back on failure or cancellation. Output is
-UTF-8 without BOM with LF. Execute diagnostics, actual process argv JSON lines, accepted warnings,
+cleanup; publication keeps byte-preserving backups and rolls every replaced root back on failure or
+cancellation. Output is UTF-8 without BOM with LF. Execute diagnostics, actual process argv JSON lines, accepted warnings,
 emitted/skipped macros, output states and validator results go to `artifacts/binding-generation/generation-run.md`.
 `--evidence` retains its nonfatal audits and can run after successful publication with `--execute --evidence`.
 

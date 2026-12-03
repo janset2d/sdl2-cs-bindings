@@ -47,6 +47,8 @@ public sealed class GraphicsHandleAbiTests
     [Arguments(SDL_WindowFlags.SDL_WINDOW_VULKAN,
         "Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_OUT_OF_HOST_MEMORY(-1)",
         "SDL setup for SDL_WINDOW_VULKAN failed: Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_OUT_OF_HOST_MEMORY(-1)")]
+    [Arguments(SDL_WindowFlags.SDL_WINDOW_OPENGL, "Installed Vulkan doesn't implement the VK_KHR_surface extension",
+        "SDL setup for SDL_WINDOW_OPENGL failed: Installed Vulkan doesn't implement the VK_KHR_surface extension")]
     public async Task GraphicsSetup_Should_Fail_Unexpected_Sdl_Errors(SDL_WindowFlags flags, string error, string diagnostic)
     {
         var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => Task.FromResult(GraphicsLifecycle.CheckGraphicsCapability(flags, error, "dummy")));
@@ -64,6 +66,13 @@ public sealed class GraphicsHandleAbiTests
         "Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_INCOMPATIBLE_DRIVER(-9)")]
     [Arguments("Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_INCOMPATIBLE_DRIVER(-9)", "windows",
         "SDL_VIDEODRIVER=windows: Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_INCOMPATIBLE_DRIVER(-9)")]
+    [Arguments("Installed Vulkan doesn't implement the VK_KHR_surface extension", "x11",
+        "SDL_VIDEODRIVER=x11: Installed Vulkan doesn't implement the VK_KHR_surface extension")]
+    [Arguments("Installed Vulkan doesn't implement the VK_KHR_wayland_surfaceextension", "wayland",
+        "SDL_VIDEODRIVER=wayland: Installed Vulkan doesn't implement the VK_KHR_wayland_surfaceextension")]
+    [Arguments("Installed Vulkan Portability library doesn't implement the VK_EXT_metal_surface or VK_MVK_macos_surface extensions", null,
+        "Installed Vulkan Portability library doesn't implement the VK_EXT_metal_surface or VK_MVK_macos_surface extensions")]
+    [Arguments("Couldn't find matching GLX visual", "x11", "SDL_VIDEODRIVER=x11: Couldn't find matching GLX visual")]
     public async Task GraphicsSetup_Should_Explain_Known_Capability_Absences(string error, string? driver, string reason)
     {
         string? result = null;
