@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Build.Data.BindingGeneration.Models;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
@@ -20,28 +21,26 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// </summary>
 internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
 {
-    private static readonly (string Handle, string Slot)[] TypedefSlots =
-    [
-        ("SDL_GLContext", "SDL_GL_CreateContext.$return"),
-        ("SDL_GLContext", "SDL_GL_DeleteContext.context"),
-        ("SDL_GLContext", "SDL_GL_GetCurrentContext.$return"),
-        ("SDL_GLContext", "SDL_GL_MakeCurrent.context"),
-        ("SDL_MetalView", "SDL_Metal_CreateView.$return"),
-        ("SDL_MetalView", "SDL_Metal_DestroyView.view"),
-        ("SDL_MetalView", "SDL_Metal_GetLayer.view"),
-    ];
-
     private readonly HashSet<string> _handleNames;
-    private readonly List<string> _typedefPositions = [];
+    private readonly HashSet<string> _typedefHandles;
+    private readonly List<(string Position, string? File)> _typedefPositions = [];
+    private string? _sourceFile;
 
-    public OpaqueHandleEmitRewriter(HashSet<string> handleNames)
+    public OpaqueHandleEmitRewriter(HashSet<string> handleNames, IEnumerable<string> typedefHandles)
     {
         _handleNames = new HashSet<string>(handleNames, StringComparer.Ordinal);
+        _typedefHandles = typedefHandles.ToHashSet(StringComparer.Ordinal);
     }
 
     public bool AnyChanges { get; private set; }
 
     public void Reset() => AnyChanges = false;
+
+    public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)
+    {
+        _sourceFile = System.IO.Path.GetFileName(node.SyntaxTree.FilePath);
+        return base.VisitCompilationUnit(node);
+    }
 
     /// <summary>
     /// Remove any `partial struct X { ... }` whose name is in the handle set.
@@ -103,16 +102,41 @@ internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
         return base.VisitMethodDeclaration(node);
     }
 
-    public void ValidateTypedefPositions(HashSet<string> ownedHandles)
+    public void ValidateTypedefPositions(IEnumerable<OpaqueHandleEntry> ownedHandles)
     {
-        var expected = TypedefSlots.Where(entry => ownedHandles.Contains(entry.Handle)).Select(entry => $"{entry.Handle} {entry.Slot}").ToList();
-        var extra = _typedefPositions.Where(position => !expected.Remove(position)).Order(StringComparer.Ordinal).ToList();
+        var expected = new List<(string Position, string? File)>();
+        var slots = new HashSet<string>(StringComparer.Ordinal);
+        var errors = new List<string>();
 
-        if (expected.Count > 0 || extra.Count > 0)
+        foreach (var entry in ownedHandles)
         {
-            var errors = expected
-                .Select(position => $"Missing handle typedef position: {position}")
-                .Concat(extra.Select(position => $"Unexpected handle typedef position: {position}"));
+            var file = System.IO.Path.ChangeExtension(entry.Header, ".g.cs");
+
+            foreach (var slot in entry.TypedefPositions ?? [])
+            {
+                var position = $"{entry.Name} {slot}";
+
+                if (slots.Add(slot))
+                {
+                    expected.Add((position, file));
+                }
+                else
+                {
+                    errors.Add($"Handle typedef position is listed twice: {position}");
+                }
+            }
+        }
+
+        var extra = _typedefPositions
+            .Where(position => !expected.Remove(position))
+            .Select(position => position.Position)
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        errors.AddRange(expected.Select(position => $"Missing handle typedef position: {position.Position}"));
+        errors.AddRange(extra.Select(position => $"Unexpected handle typedef position: {position}"));
+
+        if (errors.Count > 0)
+        {
             throw new InvalidOperationException(string.Join('\n', errors));
         }
     }
@@ -122,14 +146,15 @@ internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
         var native = attributes.SelectMany(list => list.Attributes).FirstOrDefault(attribute => attribute.Name.ToString() == "NativeTypeName");
 
         if (native?.ArgumentList?.Arguments.FirstOrDefault()?.Expression is not LiteralExpressionSyntax literal ||
-            literal.Token.ValueText is not ("SDL_GLContext" or "SDL_MetalView") || !_handleNames.Contains(literal.Token.ValueText))
+            !_typedefHandles.Contains(literal.Token.ValueText))
         {
             return type;
         }
 
         var handle = literal.Token.ValueText;
         var managed = type.ToString();
-        _typedefPositions.Add(managed is "nint" || string.Equals(managed, handle, StringComparison.Ordinal) ? $"{handle} {slot}" : $"{handle} {slot} ({managed})");
+        var position = managed is "nint" || string.Equals(managed, handle, StringComparison.Ordinal) ? $"{handle} {slot}" : $"{handle} {slot} ({managed})";
+        _typedefPositions.Add((position, _sourceFile));
 
         if (managed != "nint")
         {

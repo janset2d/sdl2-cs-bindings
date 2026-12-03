@@ -80,6 +80,32 @@ internal sealed class FamilyConfig
         forceOpaque.UnionWith(family.OpaqueHandles.ForceOpaqueExceptions.Select(entry => entry.Name));
     }
 
+    public (IEnumerable<OpaqueHandleEntry> Owned, IEnumerable<string> KnownNames) TypedefHandles(string family)
+    {
+        var profile = Family(family);
+        var owned = OwnedTypedefHandles(profile);
+        var known = profile.IsCoreLib
+            ? owned
+            : owned.Concat(OwnedTypedefHandles(_families.Values.Single(candidate => candidate.IsCoreLib)));
+        return (owned, known.Select(entry => entry.Name));
+    }
+
+    private static IEnumerable<OpaqueHandleEntry> OwnedTypedefHandles(BindingGenerationConfig profile)
+    {
+        var config = profile.OpaqueHandles;
+        var errors = config.ExcludedCandidates
+            .SelectMany(entry => (entry.TypedefPositions ?? [])
+                .Select(slot => $"Handle typedef position is not owned by family '{profile.FamilyId}': {entry.Name} {slot}"))
+            .ToList();
+
+        if (errors.Count > 0)
+        {
+            throw new InvalidOperationException(string.Join('\n', errors));
+        }
+
+        return config.AutoDetectWellKnown.Concat(config.ForceOpaqueExceptions).Where(entry => entry.TypedefPositions is not null);
+    }
+
     public IReadOnlyList<PlatformView> PlatformViews()
         => [.. _settings.PlatformViews.Select(view => new PlatformView(view.Name, view.SupportedOs, view.Defines))];
 }

@@ -28,7 +28,7 @@
     "enum-typing:Compat",
     "enum-typing:Modern"
   ],
-  "config_fingerprint": "sha256:f47f5c5febbc0e0261527c3ba5b5efdaa5ff3465085fe672b93d1f9d83bb23cf",
+  "config_fingerprint": "sha256:83b7d9ea993a8d330269fa0bdd21b07176cc1a64e68beef41c1161f1648ccac8",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -204,13 +204,24 @@
           "header": "SDL_video.h",
           "header_decl": "typedef void *SDL_GLContext;",
           "name": "SDL_GLContext",
-          "reason": "SDL creates and deletes the OpenGL context."
+          "reason": "SDL creates and deletes the OpenGL context.",
+          "typedef_positions": [
+            "SDL_GL_CreateContext.$return",
+            "SDL_GL_DeleteContext.context",
+            "SDL_GL_GetCurrentContext.$return",
+            "SDL_GL_MakeCurrent.context"
+          ]
         },
         {
           "header": "SDL_metal.h",
           "header_decl": "typedef void *SDL_MetalView;",
           "name": "SDL_MetalView",
-          "reason": "SDL creates and destroys the view. Explicit pointer conversion preserves native view interoperability."
+          "reason": "SDL creates and destroys the view. Explicit pointer conversion preserves native view interoperability.",
+          "typedef_positions": [
+            "SDL_Metal_CreateView.$return",
+            "SDL_Metal_DestroyView.view",
+            "SDL_Metal_GetLayer.view"
+          ]
         },
         {
           "header": "SDL_rwops.h",
@@ -464,7 +475,7 @@
     "build/_build/Data/BindingGeneration/Models/HeaderSetConfig.cs": "sha256:c0efed67bb85e14540898dca04c40f5cf61a789eb1cadec449b815cff1071e72",
     "build/_build/Data/BindingGeneration/Models/ManifestResolutionError.cs": "sha256:3703a4a2fa6e0036c21caea375aab604e5a324369d73a7478e903e177930db86",
     "build/_build/Data/BindingGeneration/Models/ManifestResolutionErrorKind.cs": "sha256:6b23cfd1884a59c97cea547148370ef383f57233e99784ad53a750bdaf1a2bba",
-    "build/_build/Data/BindingGeneration/Models/OpaqueHandleEntry.cs": "sha256:93b3f1bf2253a2a6503369386c96fea72d6331a93e56a13d34122f012745a516",
+    "build/_build/Data/BindingGeneration/Models/OpaqueHandleEntry.cs": "sha256:a4b2700c107f30fc426b2e70ad88f2c9ef31851755d0b612d2e75e9ed2bfd5ba",
     "build/_build/Data/BindingGeneration/Models/OpaqueHandlesConfig.cs": "sha256:7a245efadc471ffa26bf2f7090d74b18c2f6f1b87a1b663e65128a9945570bcc",
     "build/_build/Data/BindingGeneration/Models/PeerEvidenceConfig.cs": "sha256:123fdc6e7c40451db3fe8480eaa9c8bf2ea78d2cbb5811970523c3bc79d4dfc1",
     "build/_build/Data/BindingGeneration/Models/PlatformViewConfig.cs": "sha256:31de84db480b76f02c5e648a93217a50c6e0135f45b93aad91197caffb457467",
@@ -559,7 +570,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/ClongDualDispatchRewriter.cs": "sha256:83b172a84bd6ff81b2c140205329291fc2dd021e5f2e1f99c6903ff80881b3fe",
     "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTyping.cs": "sha256:4b2393310601444c9abf21f0328d0369c87709834caff626aecfb756c78cb183",
     "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTypingRewriter.cs": "sha256:16da67af0874edc81d33361bcca916f764ffde92aaf4020e58833a2c5c4e1018",
-    "build/_build/Targets/GenerateBindings/PostProcess/Config/FamilyConfig.cs": "sha256:c84616611174ba177875b74ce34da566c5af9991e5d51e7b090e74d667407096",
+    "build/_build/Targets/GenerateBindings/PostProcess/Config/FamilyConfig.cs": "sha256:43a5157d319635b34d5979a1455e3bfe225b1a65073dad3e0911f770621adb32",
     "build/_build/Targets/GenerateBindings/PostProcess/Config/PlatformView.cs": "sha256:6aa1ad8a4f66a4be76b8f6e9cf458fb936c9393a5356c7eca72b6ea08eb764e1",
     "build/_build/Targets/GenerateBindings/PostProcess/ConstantFilterRewriter.cs": "sha256:ad923e84bac656ff699b03431a222dd77f57aca7d950564abce35fa18d07f975",
     "build/_build/Targets/GenerateBindings/PostProcess/DeclarationCollector.cs": "sha256:fdf78f16de183ece145f5923e34afc3379790504a4d3bacd4a51ab091790aaa9",
@@ -568,9 +579,9 @@
     "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:3ee680e24176bcc0e3e1543360ab2fe54980de182409d022139c8bda2766223c",
     "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:2498a5a001c496bcf377b922aea8ba89cf6e6612f2505cfd3fdd807d5c621287",
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:081551133bb0795878f8d51c5bbc1920d2a31ebde5c23c6ab6aaf8eb541607b5",
-    "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:122d481a48db7adf2ac7f1210af121af24f9d8f40d76f78d40324c42612d4719",
+    "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:ce9b890aee8b8c5f027953c089c64bf9262b8ca782040a24883231ada43fee4c",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:e117830ff7f35a19daa22aeedcc6a26090670104803aa9d2753c6bc7467724db",
-    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:41cb313296dc7c67c5516abefa29555d92693ab1807d3aa979a8b71adfa63dfb",
+    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:38f8417a5e52594d650cecfcbb14136d147887e35b74e3b5a45c203713b538d7",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaFileRewriter.cs": "sha256:9a3cb916e57f56c96f2887c0fb898beca9e328d21234ef87488133e0102c21b9",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaPostProcessor.cs": "sha256:994e509c28005282631d2388e951093b1bb14f75204e7ffca80f46257c96197e",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaResult.cs": "sha256:23f02e03a8940e3c9532c7b5bd50290dc5c79bba7ffee3d635a9982204d269be",
@@ -578,7 +589,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/StripVarargsRewriter.cs": "sha256:1fa008de64876ff3b1006d40e64e9384121fa4d456b1ffce95ac63aea9d9c87f",
     "build/_build/Targets/GenerateBindings/PostProcess/StructLayoutSequentialRewriter.cs": "sha256:20650b84238bff5cce51cd8afdca62c7326124eea163476a408c0a33d81dbf25",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueFamilyIdentity.cs": "sha256:9fc4fb12389222fc5472fa848e4f91d686fe3c9b66f14636150dd4be21318f82",
-    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:ee0253c5d5786eaef36cf69e2a768d847e2e089b3de3728560fdb7606c0c8322",
+    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:3bfc1fe46ece9e7cdf160b9fa2ec982597105cf11b7a265ae8249c220adfac9b",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueOwnerMode.cs": "sha256:5cab5673411be6f36c8e00ea2cbd597d6cde5ba94a99f8499b3359e0c562267f",
     "build/_build/Targets/GenerateBindings/RequiredSdlHeader.cs": "sha256:20995a78479cf855313157005449e1f536f2977bb93bd262ce1e90b686320172",
     "build/_build/Tools/ClangSharp/ClangSharpResult.cs": "sha256:27bee2a6f8794d9815d70f30bc19d759ee5aef1cf162ffdfe53c0e4e7462ec9c",
@@ -586,7 +597,7 @@
     "build/_build/Tools/ClangSharp/ClangSharpTool.cs": "sha256:176ddf677bf476c997939fc58514419374ad07d34758d7c425c87de62bcf3c73",
     "build/_build/packages.lock.json": "sha256:c9eb5761a0d0db405676fda021b72020e4bce68d9a08e70934bb4a3c66dd1a98"
   },
-  "generator_source_fingerprint": "sha256:aea17a8469c6ea83d20d9fc908d52465763c4def0a6729a2965eb37d3255b70f",
+  "generator_source_fingerprint": "sha256:1c32eeb446da80008ccb851c888902bb114f69cebc7023d2d51188cfff14ddf6",
   "header_count": 4,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

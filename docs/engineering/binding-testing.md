@@ -61,6 +61,11 @@ Clipboard/focus/backend-sensitive tests need an explicitly proven capability lan
 failure on a host without the feature. Reusable skip attributes make absence visible; early return
 does not count as passing evidence.
 
+The real-native OpenGL context, Metal view and Vulkan surface cases each run on the main thread
+of a child process started from the ABI test executable. macOS AppKit requires that thread for
+video initialization. The test runner checks the reported values and records capability skips
+with their reasons. A crash, timeout or invalid report fails the test.
+
 Use native create/free and open/close pairs; verify out/ref data, UTF-8 paths, event unions, scalar
 widths, flags and Modern/Compat calls. Callback tests prove calling convention, parameter shape,
 rooting/registration lifetime and cleanup. Use deterministic state assertions rather than timing

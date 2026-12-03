@@ -64,7 +64,8 @@ public sealed class UniformOpaqueHandlesTests
         const string callback = "public static extern void SetCallback(delegate* unmanaged[Cdecl]<SDL_Window*, void> callback);";
         const string metal = """[return: NativeTypeName("SDL_MetalView")] public static extern nint SDL_Metal_CreateView(SDL_Window window);""";
         var syntax = SyntaxFactory.ParseCompilationUnit($"public static class SDL {{\n{GlContextDeclarations}\n{metal}\n{callback}\n}}");
-        var rewriter = new OpaqueHandleEmitRewriter(new HashSet<string>(["SDL_GLContext", "SDL_MetalView", "SDL_Window"], StringComparer.Ordinal));
+        var rewriter = new OpaqueHandleEmitRewriter(
+            new HashSet<string>(["SDL_GLContext", "SDL_MetalView", "SDL_Window"], StringComparer.Ordinal), ["SDL_GLContext", "SDL_MetalView"]);
         var output = rewriter.Visit(syntax).ToFullString();
         await Assert.That(output).Contains("SetCallback(delegate* unmanaged[Cdecl]<SDL_Window, void> callback);");
         await Assert.That(output).Contains("[return: NativeTypeName(\"SDL_GLContext\")] public static extern SDL_GLContext SDL_GL_CreateContext");
@@ -77,8 +78,9 @@ public sealed class UniformOpaqueHandlesTests
     [Arguments("SDL_Unexpected", "SDL_GLContext SDL_Unexpected.$return")]
     public async Task ApplyAsync_Should_Refuse_Missing_Or_Extra_Handle_Typedef_Positions(string method, string slot)
     {
-        var manifest = FixtureLoader.Load("Manifest/manifest-real.json")
-            .Replace("\"name\": \"SDL_RWops\"", "\"name\": \"SDL_GLContext\"", StringComparison.Ordinal);
+        var manifest = WithTypedefPositions("SDL_RWops", "SDL_GLContext",
+                """["SDL_GL_CreateContext.$return","SDL_GL_DeleteContext.context","SDL_GL_GetCurrentContext.$return","SDL_GL_MakeCurrent.context"]""")
+            .Replace("\"header\": \"SDL_rwops.h\"", "\"header\": \"SDL_video.h\"", StringComparison.Ordinal);
         var world = PostProcessFixture.World().WithManifestFile(manifest);
         var source = GlContextDeclarations;
         source = string.Equals(method, "SDL_Unexpected", StringComparison.Ordinal)
@@ -92,6 +94,42 @@ public sealed class UniformOpaqueHandlesTests
         var disposition = string.Equals(method, "SDL_Unexpected", StringComparison.Ordinal) ? "Unexpected" : "Missing";
         await Assert.That(error?.Message).IsEqualTo($"{disposition} handle typedef position: {slot}");
     }
+
+    [Test]
+    [Arguments("SDL_RWops", "SDL_rwops", """["MissingFunction.$return","MakeHandle.$return"]""",
+        "Missing handle typedef position: TestHandle MissingFunction.$return")]
+    [Arguments("SDL_RWops", "SDL_rwops", """["MakeHandle.missing","MakeHandle.$return"]""",
+        "Missing handle typedef position: TestHandle MakeHandle.missing")]
+    [Arguments("SDL_RWops", "SDL_rwops", """["MakeHandle.$return","MakeHandle.$return"]""",
+        "Handle typedef position is listed twice: TestHandle MakeHandle.$return")]
+    [Arguments("SDL_GLContext", "SDL_video", """["MakeHandle.$return"]""",
+        "Handle typedef position is not owned by family 'sdl2-core': TestHandle MakeHandle.$return")]
+    [Arguments("SDL_RWops", "AnotherHeader", """["MakeHandle.$return"]""",
+        "Missing handle typedef position: TestHandle MakeHandle.$return\nUnexpected handle typedef position: TestHandle MakeHandle.$return")]
+    public async Task ApplyAsync_Should_Refuse_Invalid_Configured_Typedef_Positions(string replacedHandle, string header, string positions, string message)
+    {
+        const string folder = "Janset.SDL2.Core/Generated/Modern";
+        var manifest = WithTypedefPositions(replacedHandle, "TestHandle", positions);
+        var world = PostProcessFixture.World()
+            .WithManifestFile(manifest)
+            .WithTextFile($"{folder}/{header}.g.cs", """
+                namespace SDL2;
+                public static partial class SDL
+                {
+                    [return: NativeTypeName("TestHandle")] public static extern nint MakeHandle();
+                }
+                """);
+        var config = await PostProcessFixture.ConfigAsync(world);
+        var directory = world.RepoRoot.Combine(folder);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            UniformOpaqueHandles.ApplyAsync(world.CakeContext, directory, directory, config, true, "SDL2"));
+
+        await Assert.That(error?.Message).IsEqualTo(message);
+    }
+
+    private static string WithTypedefPositions(string replacedHandle, string handle, string positions) =>
+        FixtureLoader.Load("Manifest/manifest-real.json")
+            .Replace($"\"name\": \"{replacedHandle}\",", $"\"name\": \"{handle}\", \"typedef_positions\": {positions},", StringComparison.Ordinal);
 
     private const string GlContextDeclarations = """
         [return: NativeTypeName("SDL_GLContext")] public static extern nint SDL_GL_CreateContext(SDL_Window window);

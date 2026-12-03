@@ -1,6 +1,6 @@
 # Per-header overrides for SDL_vulkan.h.
 #
-# VkInstance / VkSurfaceKHR are owned by the user's external Vulkan binding
+# The user's external Vulkan binding owns VkInstance and VkSurfaceKHR.
 # SDL_Vulkan_CreateSurface receives a pointer-sized VkInstance and writes
 # a 64-bit VkSurfaceKHR through its output pointer on every supported target.
 #

@@ -1047,12 +1047,23 @@
               "name": "SDL_GLContext",
               "header": "SDL_video.h",
               "header_decl": "typedef void *SDL_GLContext;",
+              "typedef_positions": [
+                "SDL_GL_CreateContext.$return",
+                "SDL_GL_DeleteContext.context",
+                "SDL_GL_GetCurrentContext.$return",
+                "SDL_GL_MakeCurrent.context"
+              ],
               "reason": "SDL creates and deletes the OpenGL context."
             },
             {
               "name": "SDL_MetalView",
               "header": "SDL_metal.h",
               "header_decl": "typedef void *SDL_MetalView;",
+              "typedef_positions": [
+                "SDL_Metal_CreateView.$return",
+                "SDL_Metal_DestroyView.view",
+                "SDL_Metal_GetLayer.view"
+              ],
               "reason": "SDL creates and destroys the view. Explicit pointer conversion preserves native view interoperability."
             },
             {

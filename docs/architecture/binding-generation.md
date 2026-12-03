@@ -259,11 +259,11 @@ on SDL_ prefixes or NativeTypeName presence. Owner mode emits local handles; con
 not invent local copies. The config loader merges satellite-owned names with Core's audited and
 force-opaque names. Double pointers/out positions survive unchanged.
 
-Core also owns the pointer typedefs `SDL_GLContext` and `SDL_MetalView`. The same emitter
-rewrites the four OpenGL context positions and the three Metal view positions from `nint`
-to their Core handle types, preserving the parameter and return `NativeTypeName` annotations.
-Generation refuses a missing or extra position. `SDL_Metal_GetLayer` returns the foreign layer
-as `nint`.
+Core also owns the pointer typedefs `SDL_GLContext` and `SDL_MetalView`. The family configuration
+lists their OpenGL context and Metal view positions under each handle's source header. The handle
+emitter rewrites those positions from `nint` to their Core handle types and preserves the parameter
+and return `NativeTypeName` annotations. Generation refuses a missing or extra position.
+`SDL_Metal_GetLayer` returns the foreign layer as `nint`.
 
 Audits triangulate pinned release headers, wiki opacity evidence and Modern empty-struct output.
 Record library version, source and last-audited date; wiki evidence may be absent when headers and
