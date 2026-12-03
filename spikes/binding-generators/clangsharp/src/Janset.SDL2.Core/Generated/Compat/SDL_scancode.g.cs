@@ -1,6 +1,6 @@
 namespace SDL2
 {
-    public enum SDL_Scancode
+    public enum SDL_Scancode : int
     {
         SDL_SCANCODE_UNKNOWN = 0,
         SDL_SCANCODE_A = 4,

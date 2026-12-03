@@ -7,7 +7,7 @@ using static SDL2.SDL_PixelType;
 
 namespace SDL2
 {
-    public enum SDL_PixelType
+    public enum SDL_PixelType : int
     {
         SDL_PIXELTYPE_UNKNOWN,
         SDL_PIXELTYPE_INDEX1,
@@ -24,14 +24,14 @@ namespace SDL2
         SDL_PIXELTYPE_INDEX2,
     }
 
-    public enum SDL_BitmapOrder
+    public enum SDL_BitmapOrder : int
     {
         SDL_BITMAPORDER_NONE,
         SDL_BITMAPORDER_4321,
         SDL_BITMAPORDER_1234,
     }
 
-    public enum SDL_PackedOrder
+    public enum SDL_PackedOrder : int
     {
         SDL_PACKEDORDER_NONE,
         SDL_PACKEDORDER_XRGB,
@@ -44,7 +44,7 @@ namespace SDL2
         SDL_PACKEDORDER_BGRA,
     }
 
-    public enum SDL_ArrayOrder
+    public enum SDL_ArrayOrder : int
     {
         SDL_ARRAYORDER_NONE,
         SDL_ARRAYORDER_RGB,
@@ -55,7 +55,7 @@ namespace SDL2
         SDL_ARRAYORDER_ABGR,
     }
 
-    public enum SDL_PackedLayout
+    public enum SDL_PackedLayout : int
     {
         SDL_PACKEDLAYOUT_NONE,
         SDL_PACKEDLAYOUT_332,

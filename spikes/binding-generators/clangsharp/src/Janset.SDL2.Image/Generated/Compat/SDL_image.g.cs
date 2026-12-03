@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace SDL2.Image
 {
     [System.Flags]
-    public enum IMG_InitFlags
+    public enum IMG_InitFlags : int
     {
         IMG_INIT_JPG = 0x00000001,
         IMG_INIT_PNG = 0x00000002,

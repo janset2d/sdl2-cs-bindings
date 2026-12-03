@@ -35,7 +35,7 @@ namespace SDL2
         public int refcount;
     }
 
-    public enum SDL_YUV_CONVERSION_MODE
+    public enum SDL_YUV_CONVERSION_MODE : int
     {
         SDL_YUV_CONVERSION_JPEG,
         SDL_YUV_CONVERSION_BT601,

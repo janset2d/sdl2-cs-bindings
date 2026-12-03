@@ -20,7 +20,7 @@ namespace SDL2
     }
 
     [System.Flags]
-    public enum SDL_WindowFlags
+    public enum SDL_WindowFlags : int
     {
         SDL_WINDOW_FULLSCREEN = 0x00000001,
         SDL_WINDOW_OPENGL = 0x00000002,
@@ -48,7 +48,7 @@ namespace SDL2
         SDL_WINDOW_INPUT_GRABBED = SDL_WINDOW_MOUSE_GRABBED,
     }
 
-    public enum SDL_WindowEventID
+    public enum SDL_WindowEventID : int
     {
         SDL_WINDOWEVENT_NONE,
         SDL_WINDOWEVENT_SHOWN,
@@ -71,7 +71,7 @@ namespace SDL2
         SDL_WINDOWEVENT_DISPLAY_CHANGED,
     }
 
-    public enum SDL_DisplayEventID
+    public enum SDL_DisplayEventID : int
     {
         SDL_DISPLAYEVENT_NONE,
         SDL_DISPLAYEVENT_ORIENTATION,
@@ -80,7 +80,7 @@ namespace SDL2
         SDL_DISPLAYEVENT_MOVED,
     }
 
-    public enum SDL_DisplayOrientation
+    public enum SDL_DisplayOrientation : int
     {
         SDL_ORIENTATION_UNKNOWN,
         SDL_ORIENTATION_LANDSCAPE,
@@ -89,14 +89,14 @@ namespace SDL2
         SDL_ORIENTATION_PORTRAIT_FLIPPED,
     }
 
-    public enum SDL_FlashOperation
+    public enum SDL_FlashOperation : int
     {
         SDL_FLASH_CANCEL,
         SDL_FLASH_BRIEFLY,
         SDL_FLASH_UNTIL_FOCUSED,
     }
 
-    public enum SDL_GLattr
+    public enum SDL_GLattr : int
     {
         SDL_GL_RED_SIZE,
         SDL_GL_GREEN_SIZE,
@@ -128,7 +128,7 @@ namespace SDL2
         SDL_GL_FLOATBUFFERS,
     }
 
-    public enum SDL_GLprofile
+    public enum SDL_GLprofile : int
     {
         SDL_GL_CONTEXT_PROFILE_CORE = 0x0001,
         SDL_GL_CONTEXT_PROFILE_COMPATIBILITY = 0x0002,
@@ -136,7 +136,7 @@ namespace SDL2
     }
 
     [System.Flags]
-    public enum SDL_GLcontextFlag
+    public enum SDL_GLcontextFlag : int
     {
         SDL_GL_CONTEXT_DEBUG_FLAG = 0x0001,
         SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG = 0x0002,
@@ -144,19 +144,19 @@ namespace SDL2
         SDL_GL_CONTEXT_RESET_ISOLATION_FLAG = 0x0008,
     }
 
-    public enum SDL_GLcontextReleaseFlag
+    public enum SDL_GLcontextReleaseFlag : int
     {
         SDL_GL_CONTEXT_RELEASE_BEHAVIOR_NONE = 0x0000,
         SDL_GL_CONTEXT_RELEASE_BEHAVIOR_FLUSH = 0x0001,
     }
 
-    public enum SDL_GLContextResetNotification
+    public enum SDL_GLContextResetNotification : int
     {
         SDL_GL_CONTEXT_RESET_NO_NOTIFICATION = 0x0000,
         SDL_GL_CONTEXT_RESET_LOSE_CONTEXT = 0x0001,
     }
 
-    public enum SDL_HitTestResult
+    public enum SDL_HitTestResult : int
     {
         SDL_HITTEST_NORMAL,
         SDL_HITTEST_DRAGGABLE,

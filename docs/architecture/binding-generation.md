@@ -236,12 +236,14 @@ The normalization sequence is:
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
 | enum-typing | Substitute existing enums for the scalar types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
+| explicit-enum-bases | Spell the implicit C# enum base as `int` and preserve existing explicit bases and enum members |
 
 Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
 import promotion. C-long rewrite precedes handle substitution, then callback typing and callback
 field replacement. Struct-layout runs after those passes and adds sequential layout to the boolean
-and callback structs. Enum typing follows constant filtering on both backends and runs last, with
-the complete staged family available for cross-header lookup.
+and callback structs. Enum typing follows constant filtering on both backends, with the complete
+staged family available for cross-header lookup. Explicit enum bases runs next for every active
+family, including families with an empty enum-typing roster.
 Keep syntax changes at Roslyn-node level so attributes,
 trivia and parameter shapes compose. Each transform owns one concept and has host tests for empty
 input, matching and nonmatching shapes, trivia, idempotence and config wiring. New transforms
@@ -255,9 +257,10 @@ compiler inputs, not rewrite those files into a reviewed repository artifact.
 
 [OpaqueHandleEmitRewriter](../../build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs)
 combines syntactic empty-struct/pointer discovery with force-opaque config. Discovery is not gated
-on SDL_ prefixes or NativeTypeName presence. Owner mode emits local handles; consumer mode does
-not invent local copies. The config loader merges satellite-owned names with Core's audited and
-force-opaque names. Double pointers/out positions survive unchanged.
+on SDL_ prefixes or NativeTypeName presence. Owner mode emits `Handles.g.cs` only when the family
+owns at least one handle. The config loader merges satellite-owned names with Core's audited and
+force-opaque names for pointer rewriting. Successful publication removes a stale handle file when
+the staged family produces none. Double pointers/out positions survive unchanged.
 
 Core also owns the pointer typedefs `SDL_GLContext` and `SDL_MetalView`. The family configuration
 lists their OpenGL context and Metal view positions under each handle's source header. The handle

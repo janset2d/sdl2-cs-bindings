@@ -11,7 +11,7 @@ internal static class UniformOpaqueOwnerMode
         bool isOwner,
         string namespaceName)
     {
-        if (!isOwner)
+        if (!isOwner || handleNames.Count == 0)
         {
             return;
         }

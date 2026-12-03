@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
-    public enum SDL_SYSWM_TYPE
+    public enum SDL_SYSWM_TYPE : int
     {
         SDL_SYSWM_UNKNOWN,
         SDL_SYSWM_WINDOWS,

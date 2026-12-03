@@ -118,7 +118,7 @@ namespace SDL2
         }
     }
 
-    public enum SDL_AudioStatus
+    public enum SDL_AudioStatus : int
     {
         SDL_AUDIO_STOPPED = 0,
         SDL_AUDIO_PLAYING,

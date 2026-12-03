@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace SDL2
 {
-    public enum SDL_TouchDeviceType
+    public enum SDL_TouchDeviceType : int
     {
         SDL_TOUCH_DEVICE_INVALID = -1,
         SDL_TOUCH_DEVICE_DIRECT,

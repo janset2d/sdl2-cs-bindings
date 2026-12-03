@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace SDL2.Ttf
 {
 
-    public enum TTF_Direction
+    public enum TTF_Direction : int
     {
         TTF_DIRECTION_LTR = 0,
         TTF_DIRECTION_RTL,

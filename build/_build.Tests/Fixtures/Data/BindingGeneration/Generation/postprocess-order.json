@@ -123,5 +123,15 @@
   "enum-typing Modern sdl2-image",
   "enum-typing Modern sdl2-gfx",
   "enum-typing Modern sdl2-ttf",
-  "enum-typing Modern sdl2-mixer"
+  "enum-typing Modern sdl2-mixer",
+  "explicit-enum-bases Compat sdl2-core",
+  "explicit-enum-bases Compat sdl2-image",
+  "explicit-enum-bases Compat sdl2-gfx",
+  "explicit-enum-bases Compat sdl2-ttf",
+  "explicit-enum-bases Compat sdl2-mixer",
+  "explicit-enum-bases Modern sdl2-core",
+  "explicit-enum-bases Modern sdl2-image",
+  "explicit-enum-bases Modern sdl2-gfx",
+  "explicit-enum-bases Modern sdl2-ttf",
+  "explicit-enum-bases Modern sdl2-mixer"
 ]

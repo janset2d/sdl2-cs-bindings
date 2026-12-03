@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace SDL2
 {
 
-    public enum SDL_SystemCursor
+    public enum SDL_SystemCursor : int
     {
         SDL_SYSTEM_CURSOR_ARROW,
         SDL_SYSTEM_CURSOR_IBEAM,
@@ -20,7 +20,7 @@ namespace SDL2
         SDL_NUM_SYSTEM_CURSORS,
     }
 
-    public enum SDL_MouseWheelDirection
+    public enum SDL_MouseWheelDirection : int
     {
         SDL_MOUSEWHEEL_NORMAL,
         SDL_MOUSEWHEEL_FLIPPED,
