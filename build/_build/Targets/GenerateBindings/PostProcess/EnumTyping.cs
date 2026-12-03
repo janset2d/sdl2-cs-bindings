@@ -8,6 +8,9 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 
 internal static class EnumTyping
 {
+    internal static TypeSyntax ResolveUnderlyingType(EnumDeclarationSyntax declaration) =>
+        declaration.BaseList?.Types[0].Type ?? SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.IntKeyword));
+
     public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory, BindingGenerationConfig profile)
     {
         var roster = profile.EnumTyping ?? throw new InvalidOperationException($"enum-typing: {profile.FamilyId}: roster is required.");
@@ -167,7 +170,7 @@ internal static class EnumTyping
                 continue;
             }
 
-            var basis = targetEnum.BaseList?.Types[0].Type.ToString() ?? "int";
+            var basis = ResolveUnderlyingType(targetEnum).ToString();
 
             var oldType = type.ToString();
 

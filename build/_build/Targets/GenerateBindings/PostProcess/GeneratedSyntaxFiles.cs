@@ -50,7 +50,7 @@ internal sealed class GeneratedSyntaxFiles(ICakeContext context)
         {
             var relative = inputDirectory.GetRelativePath(file);
             var source = await ReadAsync(file);
-            var root = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default).GetCompilationUnitRoot();
+            var root = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default, path: file.FullPath).GetCompilationUnitRoot();
             resetRewriter();
             var rewritten = (CompilationUnitSyntax)rewriter.Visit(root);
             processed++;

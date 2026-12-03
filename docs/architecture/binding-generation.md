@@ -72,7 +72,7 @@ Schema 2 records these groups:
 | Fields | Source and meaning |
 |---|---|
 | `schema_version`, `family`, `library_name`, `library_version`, `library_port_version` | Format and resolved manifest family/library identity |
-| `generator_inputs`, `generator_source_fingerprint` | LF-normalized source inventory for generation, ClangSharp, generation/manifest data, Host and build inputs; the combined fingerprint also covers effective config, RSPs, enabled shims and declared toolchain |
+| `generator_inputs`, `generator_source_fingerprint` | LF-normalized source inventory for generation, ClangSharp, generation/manifest data, Host and build inputs. Includes the family generation project and shared build props that supply Release framework and symbol settings. The combined fingerprint also covers effective config, RSPs, enabled shims and declared toolchain. |
 | `toolchain` | Declared SDK policy, ClangSharp tool entry and central Roslyn version; native runtime and system-header coverage are explicitly unmeasured |
 | `config_inputs`, `config_fingerprint` | Canonical global and family generation facts, library identity and Core's opaque-handle roster, including when only a satellite is selected |
 | `rsp_inputs`, `shim_inputs` | Base/family/applicable per-header RSP content and membership; recursive shim inventory when opted in |
@@ -177,9 +177,12 @@ Compat and Modern projections. Empty scope selects enabled families in manifest 
 repeated `--scope` values select exact package-family IDs, deduplicated in that order. Unknown or disabled
 families and unknown enabled validator IDs are refused before tools or writes.
 The [ClangSharp wrapper](../../build/_build/Tools/ClangSharp/) runs each invocation from the repository
-root, using the root tool manifest. Neutral passes precede platform passes; platform exclusions come
-from the raw neutral output, before any postprocess rewrite. Core's required SDL.h declarations are
-parsed separately in manifest order. Both backends belong to the same family run.
+root, using the root tool manifest. Each invocation starts its exclusion list with the family's
+manifest exclusions in ordinal order. Platform passes follow neutral passes and append the
+declarations retained in the raw neutral output, in declaration order with duplicates removed.
+Core's required SDL.h declarations are parsed separately in manifest order. Generation refuses a
+selected manifest profile that lists a function as both required and excluded before parsing.
+Both backends belong to the same family run.
 
 ClangSharp mode families and generation features are separate settings. The host renders modes
 under `--config`, then features under `--generate`, then response files and invocation-specific
@@ -195,11 +198,17 @@ non-zero exit. Fix the input or translate/exclude the macro with a rationale; ne
 classifier to make an unknown diagnostic pass.
 
 Generation and all postprocess passes run in a temporary staging tree retaining each generation
-project's directory name and `Generated/Compat` and `Generated/Modern` segments. Stage1 dynapi coherence
-is fatal on errors and reports warnings. Only after every selected family succeeds does publication
-replace the complete snapshots, including empty files. Paths are checked before cleanup; publication
-keeps byte-preserving backups and rolls every replaced root back on failure or cancellation. Output is
-UTF-8 without BOM with LF. Execute diagnostics, actual process argv JSON lines, accepted warnings,
+project's directory name and `Generated/Compat` and `Generated/Modern` segments. Staged validation
+uses the generation project's Release preprocessor symbols for every target framework of each
+backend. It refuses an import with an excluded managed name or native entry point, including private
+imports, and public forwarders with excluded names. An explicit `EntryPoint` must be a string literal.
+The refusal names the staged file, managed method and unreadable expression. A method without a
+body that is `extern`, or a `partial` declaration, must be recognized as a native import; one that is
+not is refused with its file and method, because no check could see its entry point. Stage1
+dynapi coherence is fatal on errors and reports warnings. Only after every selected family succeeds
+does publication replace the complete snapshots, including empty files. Paths are checked before
+cleanup; publication keeps byte-preserving backups and rolls every replaced root back on failure or
+cancellation. Output is UTF-8 without BOM with LF. Execute diagnostics, actual process argv JSON lines, accepted warnings,
 emitted/skipped macros, output states and validator results go to `artifacts/binding-generation/generation-run.md`.
 `--evidence` retains its nonfatal audits and can run after successful publication with `--execute --evidence`.
 
@@ -231,12 +240,14 @@ The normalization sequence is:
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
 | enum-typing | Substitute existing enums for the scalar types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
+| explicit-enum-bases | Spell the implicit C# enum base as `int` and preserve existing explicit bases and enum members |
 
 Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
 import promotion. C-long rewrite precedes handle substitution, then callback typing and callback
 field replacement. Struct-layout runs after those passes and adds sequential layout to the boolean
-and callback structs. Enum typing follows constant filtering on both backends and runs last, with
-the complete staged family available for cross-header lookup.
+and callback structs. Enum typing follows constant filtering on both backends, with the complete
+staged family available for cross-header lookup. Explicit enum bases runs next for every active
+family, including families with an empty enum-typing roster.
 Keep syntax changes at Roslyn-node level so attributes,
 trivia and parameter shapes compose. Each transform owns one concept and has host tests for empty
 input, matching and nonmatching shapes, trivia, idempotence and config wiring. New transforms
@@ -250,9 +261,17 @@ compiler inputs, not rewrite those files into a reviewed repository artifact.
 
 [OpaqueHandleEmitRewriter](../../build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs)
 combines syntactic empty-struct/pointer discovery with force-opaque config. Discovery is not gated
-on SDL_ prefixes or NativeTypeName presence. Owner mode emits local handles; consumer mode does
-not invent local copies. The config loader merges satellite-owned names with Core's audited and
-force-opaque names. Double pointers/out positions survive unchanged.
+on SDL_ prefixes or NativeTypeName presence. Owner mode emits `Handles.g.cs` only when the family
+owns at least one handle. The config loader merges satellite-owned names with Core's audited and
+force-opaque names for pointer rewriting. Successful publication removes a stale handle file when
+the staged family produces none. Double pointers/out positions survive unchanged.
+
+Each owned pointer typedef can list `typedef_positions` under its source header in the family
+configuration. The emitter matches annotated parameter and return slots on imports in the family's
+binding class and checks the `<header basename>.g.cs` filename. It rewrites `nint` at those slots
+and preserves their `NativeTypeName` annotations. Generation refuses unowned, duplicate, missing, extra and
+misplaced positions. The [ABI policy](binding-abi-policy.md#foreign-types) owns graphics
+handle ownership and the Metal layer return type.
 
 Audits triangulate pinned release headers, wiki opacity evidence and Modern empty-struct output.
 Record library version, source and last-audited date; wiki evidence may be absent when headers and

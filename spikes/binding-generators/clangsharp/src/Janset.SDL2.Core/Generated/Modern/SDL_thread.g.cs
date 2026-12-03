@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 namespace SDL2
 {
 
-    public enum SDL_ThreadPriority
+    public enum SDL_ThreadPriority : int
     {
         SDL_THREAD_PRIORITY_LOW,
         SDL_THREAD_PRIORITY_NORMAL,

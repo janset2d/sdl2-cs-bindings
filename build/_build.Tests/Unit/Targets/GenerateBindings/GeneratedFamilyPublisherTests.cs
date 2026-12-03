@@ -1,6 +1,7 @@
 using Build.Data.BindingGeneration.Models;
 using Build.Host.Cake;
 using Build.Targets.GenerateBindings;
+using Build.Targets.GenerateBindings.PostProcess;
 using Build.Tests.Fixtures;
 using Cake.Core;
 using Cake.Core.IO;
@@ -12,6 +13,65 @@ namespace Build.Tests.Unit.Targets.GenerateBindings;
 
 public sealed class GeneratedFamilyPublisherTests
 {
+    [Test]
+    public async Task HandlePublication_Should_Remove_An_Owned_File_When_The_Roster_Empties()
+    {
+        const string destination = "one/Generated";
+        const string raw = "namespace SDL2.Image; public unsafe struct Image { public SDL_Window* Window; }";
+        const string generated = "namespace SDL2.Image; public unsafe struct Image { public SDL_Window Window; }";
+        const string next = "two/Generated/new.g.cs";
+        var world = FakeCakeWorld.CreateLinux()
+            .WithManifestObject(ManifestFixture.RealManifest)
+            .WithTextFile(next, "new two\n")
+            .WithBinaryFile("other/Generated/keep.bin", [255, 13, 10]);
+        var config = await PostProcessFixture.ConfigAsync(world);
+        DirectoryPath stage = "/temporary/staged";
+
+        foreach (var codegen in new[] { "Compat", "Modern" })
+        {
+            world
+                .WithTextFile($"{stage.FullPath}/{codegen}/SDL_image.g.cs", raw)
+                .WithTextFile($"{destination}/{codegen}/SDL_image.g.cs", generated)
+                .WithTextFile($"{destination}/{codegen}/Handles.g.cs", "stale owned handles");
+            var directory = stage.Combine(codegen);
+            await UniformOpaqueHandles.ApplyAsync(world.CakeContext, directory, directory, config, true, "SDL2.Image");
+        }
+
+        var files = world.FileSystem
+            .GetDirectory(stage)
+            .GetFiles("*", SearchScope.Recursive)
+            .Select(file => new GeneratedFile(stage.GetRelativePath(file.Path).FullPath, world.FileSystem.GetFile(file.Path).GetTextContent()))
+            .ToArray();
+        var families = Families(world);
+        families[0] = families[0] with { Files = files };
+        var before = Snapshot(world);
+        var fileSystem = Substitute.For<IFileSystem>();
+        var refused = false;
+        fileSystem.GetDirectory(Arg.Any<DirectoryPath>()).Returns(call => world.FileSystem.GetDirectory(call.Arg<DirectoryPath>()));
+        fileSystem.GetFile(Arg.Any<FilePath>()).Returns(call =>
+        {
+            var path = call.Arg<FilePath>();
+
+            if (!refused && path.Equals(world.RepoRoot.CombineWithFilePath(next)) && !world.FileExists(next))
+            {
+                refused = true;
+                throw new IOException("later replacement refused");
+            }
+
+            return world.FileSystem.GetFile(path);
+        });
+        world.CakeContext.FileSystem.Returns(fileSystem);
+        var publisher = new GeneratedFamilyPublisher(world.CakeContext);
+        var error = await Assert.ThrowsAsync<IOException>(() => publisher.PublishAsync(families, "/temporary/backups", CancellationToken.None));
+        await Assert.That(error?.Message).IsEqualTo("later replacement refused");
+        await Assert.That(Snapshot(world)).IsEquivalentTo(before, CollectionOrdering.Matching);
+
+        world.CakeContext.FileSystem.Returns(world.FileSystem);
+        await publisher.PublishAsync(families, "/temporary/backups", CancellationToken.None);
+        var survivors = before.Where(file => !file.Contains("/Handles.g.cs|", StringComparison.Ordinal));
+        await Assert.That(Snapshot(world)).IsEquivalentTo(survivors, CollectionOrdering.Matching);
+    }
+
     [Test]
     [Arguments(false)]
     [Arguments(true)]

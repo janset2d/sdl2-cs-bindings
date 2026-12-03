@@ -137,6 +137,14 @@ Do not flatten all deltas into bugs, treat dynapi as signatures, skip header fix
 parsing, or let the local report validate itself. Compile, runtime, upstream and managed API evidence
 answer different questions.
 
+### Migrating graphics signatures
+
+Pass the address of a `ulong` to `SDL_Vulkan_CreateSurface`. The surface handle occupies eight
+bytes on every supported target, including Windows x86. The Vulkan instance parameter is `nint`.
+Use `SDL_GLContext` for OpenGL contexts and `SDL_MetalView` for Metal views. Use the handle's
+`Null` value for a native null and explicit `nint` conversions when crossing a raw pointer boundary.
+`SDL_Metal_GetLayer` returns the foreign layer pointer as `nint`.
+
 ## Reference-clone appendix
 
 Reference clones are gitignored local evidence, not submodules, vendored dependencies or runtime test

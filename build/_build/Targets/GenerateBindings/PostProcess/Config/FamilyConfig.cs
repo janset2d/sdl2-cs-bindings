@@ -80,6 +80,36 @@ internal sealed class FamilyConfig
         forceOpaque.UnionWith(family.OpaqueHandles.ForceOpaqueExceptions.Select(entry => entry.Name));
     }
 
+    public (IEnumerable<OpaqueHandleEntry> Owned, IEnumerable<string> KnownNames) TypedefHandles(string family, bool ownerMode)
+    {
+        var profile = Family(family);
+        var core = profile.IsCoreLib ? null : _families.Values.Single(candidate => candidate.IsCoreLib);
+        var owned = OwnedTypedefHandles(profile, ownerMode, core);
+        var known = core is null
+            ? owned
+            : owned.Concat(OwnedTypedefHandles(core, core.OwnerMode));
+        return (owned, known.Select(entry => entry.Name));
+    }
+
+    private static IEnumerable<OpaqueHandleEntry> OwnedTypedefHandles(BindingGenerationConfig profile, bool ownerMode, BindingGenerationConfig? core = null)
+    {
+        var config = profile.OpaqueHandles;
+        var candidates = config.AutoDetectWellKnown.Concat(config.ForceOpaqueExceptions);
+        var coreHandles = core?.OpaqueHandles.AutoDetectWellKnown.Concat(core.OpaqueHandles.ForceOpaqueExceptions);
+        var errors = config.ExcludedCandidates
+            .Concat(candidates.Where(entry => !ownerMode || coreHandles?.Any(owned => owned.Name == entry.Name) == true))
+            .SelectMany(entry => (entry.TypedefPositions ?? [])
+                .Select(slot => $"Handle typedef position is not owned by family '{profile.FamilyId}': {entry.Name} {slot}"))
+            .ToList();
+
+        if (errors.Count > 0)
+        {
+            throw new InvalidOperationException(string.Join('\n', errors));
+        }
+
+        return candidates.Where(entry => entry.TypedefPositions is not null);
+    }
+
     public IReadOnlyList<PlatformView> PlatformViews()
         => [.. _settings.PlatformViews.Select(view => new PlatformView(view.Name, view.SupportedOs, view.Defines))];
 }

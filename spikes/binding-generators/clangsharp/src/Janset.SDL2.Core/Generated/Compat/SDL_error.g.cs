@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
-    public enum SDL_errorcode
+    public enum SDL_errorcode : int
     {
         SDL_ENOMEM,
         SDL_EFREAD,

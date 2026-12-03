@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text;
+using Build.Data.BindingGeneration.Models;
+using Build.Targets.GenerateBindings.Oracle;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
@@ -21,10 +23,17 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
 {
     private readonly HashSet<string> _handleNames;
+    private readonly HashSet<string> _typedefHandles;
+    private readonly List<(string Position, string? File)> _typedefPositions = [];
+    private readonly string _bindingClass;
+    private readonly string _bindingNamespace;
 
-    public OpaqueHandleEmitRewriter(HashSet<string> handleNames)
+    public OpaqueHandleEmitRewriter(HashSet<string> handleNames, IEnumerable<string> typedefHandles, string bindingClass, string bindingNamespace)
     {
         _handleNames = new HashSet<string>(handleNames, StringComparer.Ordinal);
+        _typedefHandles = typedefHandles.ToHashSet(StringComparer.Ordinal);
+        _bindingClass = bindingClass;
+        _bindingNamespace = bindingNamespace;
     }
 
     public bool AnyChanges { get; private set; }
@@ -61,6 +70,11 @@ internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
             return node.WithType(id.WithTriviaFrom(ptr));
         }
 
+        if (node.Parent?.Parent is MethodDeclarationSyntax method && node.Type is { } type)
+        {
+            node = node.WithType(RewriteTypedef(method, type, node.AttributeLists, $"{method.Identifier.ValueText}.{node.Identifier.ValueText}"));
+        }
+
         return base.VisitParameter(node);
     }
 
@@ -70,15 +84,92 @@ internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
     /// </summary>
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
+        var visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+
         if (node.ReturnType is PointerTypeSyntax ptr &&
             ptr.ElementType is IdentifierNameSyntax id &&
             _handleNames.Contains(id.Identifier.ValueText))
         {
             AnyChanges = true;
-            node = node.WithReturnType(id.WithTriviaFrom(ptr));
+            return visited.WithReturnType(id.WithTriviaFrom(ptr));
         }
 
-        return base.VisitMethodDeclaration(node);
+        var attributes = node.AttributeLists.Where(list => list.Target?.Identifier.ValueText == "return");
+        return visited.WithReturnType(RewriteTypedef(node, visited.ReturnType, attributes, $"{node.Identifier.ValueText}.$return"));
+    }
+
+    public void ValidateTypedefPositions(IEnumerable<OpaqueHandleEntry> ownedHandles)
+    {
+        var expected = new List<(string Position, string? File)>();
+        var slots = new HashSet<string>(StringComparer.Ordinal);
+        var errors = new List<string>();
+
+        foreach (var entry in ownedHandles)
+        {
+            var file = System.IO.Path.ChangeExtension(entry.Header, ".g.cs");
+
+            foreach (var slot in entry.TypedefPositions ?? [])
+            {
+                var position = $"{entry.Name} {slot}";
+
+                if (slots.Add(slot))
+                {
+                    expected.Add((position, file));
+                }
+                else
+                {
+                    errors.Add($"Handle typedef position is listed twice: {position}");
+                }
+            }
+        }
+
+        var missing = expected.ToList();
+        var extra = _typedefPositions
+            .Where(position => !missing.Remove(position))
+            .OrderBy(position => position.Position, StringComparer.Ordinal)
+            .ToList();
+        errors.AddRange(missing.Select(position => extra.Exists(slot => slot.Position == position.Position)
+            ? $"Missing handle typedef position: {position.Position} in {position.File}"
+            : $"Missing handle typedef position: {position.Position}"));
+        errors.AddRange(extra.Select(position =>
+        {
+            var configuredFile = expected.Find(slot => slot.Position == position.Position).File;
+            return configuredFile is not null && configuredFile != position.File
+                ? $"Unexpected handle typedef position: {position.Position} in {position.File} (expected {configuredFile})"
+                : $"Unexpected handle typedef position: {position.Position}";
+        }));
+
+        if (errors.Count > 0)
+        {
+            throw new InvalidOperationException(string.Join('\n', errors));
+        }
+    }
+
+    private TypeSyntax RewriteTypedef(MethodDeclarationSyntax method, TypeSyntax type, IEnumerable<AttributeListSyntax> attributes, string slot)
+    {
+        var native = attributes.SelectMany(list => list.Attributes).FirstOrDefault(attribute => attribute.Name.ToString() == "NativeTypeName");
+
+        if (native?.ArgumentList?.Arguments.FirstOrDefault()?.Expression is not LiteralExpressionSyntax literal ||
+            !_typedefHandles.Contains(literal.Token.ValueText) ||
+            method.Parent is not ClassDeclarationSyntax bindingClass || bindingClass.Identifier.ValueText != _bindingClass ||
+            bindingClass.Parent is not BaseNamespaceDeclarationSyntax || CSharpEvidenceExtractor.GetNamespaceName(bindingClass) != _bindingNamespace ||
+            !CSharpEvidenceExtractor.IsNativeImportDeclaration(method))
+        {
+            return type;
+        }
+
+        var handle = literal.Token.ValueText;
+        var managed = type.ToString();
+        var position = managed is "nint" || string.Equals(managed, handle, StringComparison.Ordinal) ? $"{handle} {slot}" : $"{handle} {slot} ({managed})";
+        _typedefPositions.Add((position, System.IO.Path.GetFileName(method.SyntaxTree.FilePath)));
+
+        if (managed != "nint")
+        {
+            return type;
+        }
+
+        AnyChanges = true;
+        return SyntaxFactory.IdentifierName(handle).WithTriviaFrom(type);
     }
 
     /// <summary>

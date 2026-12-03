@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
-    public enum SDL_PowerState
+    public enum SDL_PowerState : int
     {
         SDL_POWERSTATE_UNKNOWN,
         SDL_POWERSTATE_ON_BATTERY,

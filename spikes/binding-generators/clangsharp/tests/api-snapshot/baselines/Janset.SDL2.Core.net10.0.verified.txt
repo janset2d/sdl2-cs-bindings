@@ -474,21 +474,19 @@ namespace SDL2
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe int SDL_GDKGetTaskQueue(System.IntPtr* outTaskQueue) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-        public static int SDL_GDKRunApp(method mainFunction, nint reserved) { }
-        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static void SDL_GDKSuspendComplete() { }
         public static unsafe int SDL_GL_BindTexture(SDL2.SDL_Texture texture, float* texw, float* texh) { }
-        public static nint SDL_GL_CreateContext(SDL2.SDL_Window window) { }
-        public static void SDL_GL_DeleteContext(nint context) { }
+        public static SDL2.SDL_GLContext SDL_GL_CreateContext(SDL2.SDL_Window window) { }
+        public static void SDL_GL_DeleteContext(SDL2.SDL_GLContext context) { }
         public static unsafe SDL2.SDL_bool SDL_GL_ExtensionSupported(byte* extension) { }
         public static unsafe int SDL_GL_GetAttribute(SDL2.SDL_GLattr attr, int* value) { }
-        public static nint SDL_GL_GetCurrentContext() { }
+        public static SDL2.SDL_GLContext SDL_GL_GetCurrentContext() { }
         public static SDL2.SDL_Window SDL_GL_GetCurrentWindow() { }
         public static unsafe void SDL_GL_GetDrawableSize(SDL2.SDL_Window window, int* w, int* h) { }
         public static unsafe System.IntPtr SDL_GL_GetProcAddress(byte* proc) { }
         public static int SDL_GL_GetSwapInterval() { }
         public static unsafe int SDL_GL_LoadLibrary(byte* path) { }
-        public static int SDL_GL_MakeCurrent(SDL2.SDL_Window window, nint context) { }
+        public static int SDL_GL_MakeCurrent(SDL2.SDL_Window window, SDL2.SDL_GLContext context) { }
         public static void SDL_GL_ResetAttributes() { }
         public static int SDL_GL_SetAttribute(SDL2.SDL_GLattr attr, int value) { }
         public static int SDL_GL_SetSwapInterval(int interval) { }
@@ -853,10 +851,10 @@ namespace SDL2
         public static void SDL_MaximizeWindow(SDL2.SDL_Window window) { }
         public static void SDL_MemoryBarrierAcquireFunction() { }
         public static void SDL_MemoryBarrierReleaseFunction() { }
-        public static nint SDL_Metal_CreateView(SDL2.SDL_Window window) { }
-        public static void SDL_Metal_DestroyView(nint view) { }
+        public static SDL2.SDL_MetalView SDL_Metal_CreateView(SDL2.SDL_Window window) { }
+        public static void SDL_Metal_DestroyView(SDL2.SDL_MetalView view) { }
         public static unsafe void SDL_Metal_GetDrawableSize(SDL2.SDL_Window window, int* w, int* h) { }
-        public static nint SDL_Metal_GetLayer(nint view) { }
+        public static nint SDL_Metal_GetLayer(SDL2.SDL_MetalView view) { }
         public static void SDL_MinimizeWindow(SDL2.SDL_Window window) { }
         public static unsafe void SDL_MixAudio(byte* dst, byte* src, uint len, int volume) { }
         public static unsafe void SDL_MixAudioFormat(byte* dst, byte* src, ushort format, uint len, int volume) { }
@@ -1067,8 +1065,6 @@ namespace SDL2
         public static int SDL_TLSSet(uint id, nint value, method destructor) { }
         public static ulong SDL_ThreadID() { }
         public static int SDL_TryLockMutex(SDL2.SDL_mutex mutex) { }
-        [System.Runtime.Versioning.SupportedOSPlatform("ios")]
-        public static unsafe int SDL_UIKitRunApp(int argc, byte** argv, method mainFunction) { }
         public static unsafe void SDL_UnionFRect(SDL2.SDL_FRect* A, SDL2.SDL_FRect* B, SDL2.SDL_FRect* result) { }
         public static unsafe void SDL_UnionRect(SDL2.SDL_Rect* A, SDL2.SDL_Rect* B, SDL2.SDL_Rect* result) { }
         public static void SDL_UnloadObject(nint handle) { }
@@ -1090,7 +1086,7 @@ namespace SDL2
         public static unsafe int SDL_UpperBlitScaled(SDL2.SDL_Surface* src, SDL2.SDL_Rect* srcrect, SDL2.SDL_Surface* dst, SDL2.SDL_Rect* dstrect) { }
         public static unsafe int SDL_VideoInit(byte* driver_name) { }
         public static void SDL_VideoQuit() { }
-        public static unsafe SDL2.SDL_bool SDL_Vulkan_CreateSurface(SDL2.SDL_Window window, nint instance, System.IntPtr* surface) { }
+        public static unsafe SDL2.SDL_bool SDL_Vulkan_CreateSurface(SDL2.SDL_Window window, nint instance, ulong* surface) { }
         public static unsafe void SDL_Vulkan_GetDrawableSize(SDL2.SDL_Window window, int* w, int* h) { }
         public static unsafe SDL2.SDL_bool SDL_Vulkan_GetInstanceExtensions(SDL2.SDL_Window window, uint* pCount, byte** pNames) { }
         public static nint SDL_Vulkan_GetVkGetInstanceProcAddr() { }
@@ -1108,8 +1104,6 @@ namespace SDL2
         public static nint SDL_WinRTGetFSPathUNICODE(SDL2.SDL_WinRT_Path pathType) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.10240.0")]
         public static unsafe byte* SDL_WinRTGetFSPathUTF8(SDL2.SDL_WinRT_Path pathType) { }
-        [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.10240.0")]
-        public static int SDL_WinRTRunApp(method mainFunction, nint reserved) { }
         public static nuint SDL_WriteBE16(SDL2.SDL_RWops dst, ushort value) { }
         public static nuint SDL_WriteBE32(SDL2.SDL_RWops dst, uint value) { }
         public static nuint SDL_WriteBE64(SDL2.SDL_RWops dst, ulong value) { }
@@ -1189,7 +1183,6 @@ namespace SDL2
         public static double SDL_log10(double x) { }
         public static float SDL_log10f(float x) { }
         public static float SDL_logf(float x) { }
-        public static unsafe int SDL_main(int argc, byte** argv) { }
         public static nint SDL_malloc(nuint size) { }
         public static int SDL_memcmp(nint s1, nint s2, nuint len) { }
         public static nint SDL_memcpy(nint dst, nint src, nuint len) { }
@@ -1653,6 +1646,22 @@ namespace SDL2
         SDL_FLASH_CANCEL = 0,
         SDL_FLASH_BRIEFLY = 1,
         SDL_FLASH_UNTIL_FOCUSED = 2,
+    }
+    public readonly struct SDL_GLContext : System.IEquatable<SDL2.SDL_GLContext>
+    {
+        public SDL_GLContext(nint value) { }
+        public bool IsNotNull { get; }
+        public bool IsNull { get; }
+        public System.IntPtr Value { get; }
+        public static SDL2.SDL_GLContext Null { get; }
+        public nint DangerousGetHandle() { }
+        public bool Equals(SDL2.SDL_GLContext other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static nint op_Explicit(SDL2.SDL_GLContext value) { }
+        public static SDL2.SDL_GLContext op_Explicit(nint value) { }
+        public static bool operator !=(SDL2.SDL_GLContext left, SDL2.SDL_GLContext right) { }
+        public static bool operator ==(SDL2.SDL_GLContext left, SDL2.SDL_GLContext right) { }
     }
     public enum SDL_GLContextResetNotification
     {
@@ -2424,6 +2433,22 @@ namespace SDL2
         SDL_MESSAGEBOX_INFORMATION = 64,
         SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT = 128,
         SDL_MESSAGEBOX_BUTTONS_RIGHT_TO_LEFT = 256,
+    }
+    public readonly struct SDL_MetalView : System.IEquatable<SDL2.SDL_MetalView>
+    {
+        public SDL_MetalView(nint value) { }
+        public bool IsNotNull { get; }
+        public bool IsNull { get; }
+        public System.IntPtr Value { get; }
+        public static SDL2.SDL_MetalView Null { get; }
+        public nint DangerousGetHandle() { }
+        public bool Equals(SDL2.SDL_MetalView other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static nint op_Explicit(SDL2.SDL_MetalView value) { }
+        public static SDL2.SDL_MetalView op_Explicit(nint value) { }
+        public static bool operator !=(SDL2.SDL_MetalView left, SDL2.SDL_MetalView right) { }
+        public static bool operator ==(SDL2.SDL_MetalView left, SDL2.SDL_MetalView right) { }
     }
     public struct SDL_MouseButtonEvent
     {
@@ -3494,7 +3519,6 @@ method SDL2.SDL.SDL_AddTimer(uint interval, delegate* unmanaged[Cdecl]<uint, nin
 method SDL2.SDL.SDL_DelEventWatch(delegate* unmanaged[Cdecl]<nint, SDL2.SDL_Event*, int> filter, nint userdata): void
 method SDL2.SDL.SDL_DelHintCallback(byte* name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata): void
 method SDL2.SDL.SDL_FilterEvents(delegate* unmanaged[Cdecl]<nint, SDL2.SDL_Event*, int> filter, nint userdata): void
-method SDL2.SDL.SDL_GDKRunApp(delegate* unmanaged[Cdecl]<int, byte**, int> mainFunction, nint reserved): int
 method SDL2.SDL.SDL_GetAssertionHandler(nint* puserdata): delegate* unmanaged[Cdecl]<SDL2.SDL_AssertData*, nint, SDL2.SDL_AssertState>
 method SDL2.SDL.SDL_GetDefaultAssertionHandler(): delegate* unmanaged[Cdecl]<SDL2.SDL_AssertData*, nint, SDL2.SDL_AssertState>
 method SDL2.SDL.SDL_GetEventFilter(delegate* unmanaged[Cdecl]<nint, SDL2.SDL_Event*, int>* filter, nint* userdata): SDL2.SDL_bool
@@ -3508,8 +3532,6 @@ method SDL2.SDL.SDL_SetMemoryFunctions(delegate* unmanaged[Cdecl]<nuint, nint> m
 method SDL2.SDL.SDL_SetWindowHitTest(SDL2.SDL_Window window, delegate* unmanaged[Cdecl]<SDL2.SDL_Window, SDL2.SDL_Point*, nint, SDL2.SDL_HitTestResult> callback, nint callback_data): int
 method SDL2.SDL.SDL_SetWindowsMessageHook(delegate* unmanaged[Cdecl]<nint, nint, uint, ulong, long, void> callback, nint userdata): void
 method SDL2.SDL.SDL_TLSSet(uint id, nint value, delegate* unmanaged[Cdecl]<nint, void> destructor): int
-method SDL2.SDL.SDL_UIKitRunApp(int argc, byte** argv, delegate* unmanaged[Cdecl]<int, byte**, int> mainFunction): int
-method SDL2.SDL.SDL_WinRTRunApp(delegate* unmanaged[Cdecl]<int, byte**, int> mainFunction, nint reserved): int
 method SDL2.SDL.SDL_bsearch(nint key, nint base, nuint nmemb, nuint size, delegate* unmanaged[Cdecl]<nint, nint, int> compare): nint
 method SDL2.SDL.SDL_iPhoneSetAnimationCallback(SDL2.SDL_Window window, int interval, delegate* unmanaged[Cdecl]<nint, void> callback, nint callbackParam): int
 method SDL2.SDL.SDL_qsort(nint base, nuint nmemb, nuint size, delegate* unmanaged[Cdecl]<nint, nint, int> compare): void

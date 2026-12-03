@@ -89,7 +89,7 @@ namespace SDL2
     }
 
 
-    public enum SDL_JoystickType
+    public enum SDL_JoystickType : int
     {
         SDL_JOYSTICK_TYPE_UNKNOWN,
         SDL_JOYSTICK_TYPE_GAMECONTROLLER,
@@ -103,7 +103,7 @@ namespace SDL2
         SDL_JOYSTICK_TYPE_THROTTLE,
     }
 
-    public enum SDL_JoystickPowerLevel
+    public enum SDL_JoystickPowerLevel : int
     {
         SDL_JOYSTICK_POWER_UNKNOWN = -1,
         SDL_JOYSTICK_POWER_EMPTY,

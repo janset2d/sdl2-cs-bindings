@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace SDL2
 {
     [System.Flags]
-    public enum SDL_BlendMode
+    public enum SDL_BlendMode : int
     {
         SDL_BLENDMODE_NONE = 0x00000000,
         SDL_BLENDMODE_BLEND = 0x00000001,
@@ -13,7 +13,7 @@ namespace SDL2
         SDL_BLENDMODE_INVALID = 0x7FFFFFFF,
     }
 
-    public enum SDL_BlendOperation
+    public enum SDL_BlendOperation : int
     {
         SDL_BLENDOPERATION_ADD = 0x1,
         SDL_BLENDOPERATION_SUBTRACT = 0x2,
@@ -22,7 +22,7 @@ namespace SDL2
         SDL_BLENDOPERATION_MAXIMUM = 0x5,
     }
 
-    public enum SDL_BlendFactor
+    public enum SDL_BlendFactor : int
     {
         SDL_BLENDFACTOR_ZERO = 0x1,
         SDL_BLENDFACTOR_ONE = 0x2,

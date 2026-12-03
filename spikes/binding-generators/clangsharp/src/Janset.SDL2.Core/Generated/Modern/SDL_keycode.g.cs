@@ -2,7 +2,7 @@ using static SDL2.SDL_Scancode;
 
 namespace SDL2
 {
-    public enum SDL_KeyCode
+    public enum SDL_KeyCode : int
     {
         SDLK_UNKNOWN = 0,
         SDLK_RETURN = ((int)('\r')),
@@ -251,7 +251,7 @@ namespace SDL2
     }
 
     [System.Flags]
-    public enum SDL_Keymod
+    public enum SDL_Keymod : int
     {
         KMOD_NONE = 0x0000,
         KMOD_LSHIFT = 0x0001,

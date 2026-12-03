@@ -7,7 +7,7 @@ using System.Runtime.Versioning;
 namespace SDL2
 {
 
-    public enum SDL_WinRT_Path
+    public enum SDL_WinRT_Path : int
     {
         SDL_WINRT_PATH_INSTALLED_LOCATION,
         SDL_WINRT_PATH_LOCAL_FOLDER,
@@ -15,7 +15,7 @@ namespace SDL2
         SDL_WINRT_PATH_TEMP_FOLDER,
     }
 
-    public enum SDL_WinRT_DeviceFamily
+    public enum SDL_WinRT_DeviceFamily : int
     {
         SDL_WINRT_DEVICEFAMILY_UNKNOWN,
         SDL_WINRT_DEVICEFAMILY_DESKTOP,
