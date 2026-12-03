@@ -66,10 +66,13 @@ of a child process started from the ABI test executable. macOS AppKit requires t
 video initialization. A module initializer selects the child case from its sole
 `graphics-case:<name>` argument before SDL initialization. Ordinary invocations discover and run
 tests regardless of the inherited environment. The test runner checks the reported values and
-records specific capability absences, including an unsupported OS, a missing loader, driver or
-device, and a video driver that lacks the requested graphics backend. A capability skip names the
-driver when `SDL_VIDEODRIVER` selected it. Unexpected setup errors fail with SDL's diagnostic.
-A crash, timeout or invalid report fails the test.
+records specific capability absences, including an unsupported OS, an unavailable loader, driver or
+device, and a video driver that lacks the requested graphics backend. SDL setup skips are classified
+from SDL's message. An EGL or Vulkan portability library may be missing or unusable when SDL reports
+that it could not load it. Skips due to SDL setup errors or an incompatible Vulkan driver include
+the configured `SDL_VIDEODRIVER` value when it is nonempty. Unexpected SDL setup errors fail with SDL's diagnostic.
+A crash, timeout or invalid report fails the test. A skipped graphics case never counts as evidence.
+A lane claiming graphics coverage records which named cases executed successfully.
 
 Use native create/free and open/close pairs; verify out/ref data, UTF-8 paths, event unions, scalar
 widths, flags and Modern/Compat calls. Callback tests prove calling convention, parameter shape,

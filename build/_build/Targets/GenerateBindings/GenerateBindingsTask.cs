@@ -282,12 +282,16 @@ public sealed class GenerateBindingsTask(
             foreach (var backend in GenerationPlan.Codegens)
             {
                 var backendRoot = root.Combine(backend);
-                var unreadableImports = new SortedSet<string>(StringComparer.Ordinal);
-                var source = await CSharpEvidenceLoader.LoadPathAsync(context, root, backend, symbols[backend == "Modern"],
-                    (path, method, expression) => unreadableImports.Add($"Unreadable entry point: {family.FamilyId} {backend} " +
-                        $"{backendRoot.GetRelativePath(new FilePath(path)).FullPath}; managed: {method}; expression: {expression}"));
-                diagnostics.AddRange(unreadableImports);
-                failed |= unreadableImports.Count > 0;
+                var invalidImports = new SortedSet<string>(StringComparer.Ordinal);
+                var source = await CSharpEvidenceLoader.LoadPathAsync(context, root, backend, symbols[backend == "Modern"], (path, method, expression) =>
+                {
+                    var location = $"{family.FamilyId} {backend} {backendRoot.GetRelativePath(new FilePath(path)).FullPath}; managed: {method}";
+                    invalidImports.Add(expression is null
+                        ? $"Unclassified native declaration: {location}"
+                        : $"Unreadable entry point: {location}; expression: {expression}");
+                });
+                diagnostics.AddRange(invalidImports);
+                failed |= invalidImports.Count > 0;
                 evidence = CSharpEvidenceLoader.Combine(evidence, source.Evidence);
                 var exclusions = family.ExcludedFunctions;
                 var offenders = source.Evidence.Functions

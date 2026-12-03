@@ -6,7 +6,7 @@ namespace Build.Targets.GenerateBindings.Oracle;
 
 internal static class CSharpEvidenceExtractor
 {
-    public static CSharpEvidence Extract(string path, string source, string[] preprocessorSymbols, Action<string, string, string>? unreadableEntryPoint = null)
+    public static CSharpEvidence Extract(string path, string source, string[] preprocessorSymbols, Action<string, string, string?>? invalidImport = null)
     {
         var syntaxTree = CSharpSyntaxTree.ParseText(
             source,
@@ -17,7 +17,7 @@ internal static class CSharpEvidenceExtractor
         var functions = root
             .DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
-            .Select(method => CreateFunctionEvidence(method, unreadableEntryPoint))
+            .Select(method => CreateFunctionEvidence(method, invalidImport))
             .ToArray();
 
         var fields = root
@@ -41,14 +41,19 @@ internal static class CSharpEvidenceExtractor
         return new CSharpEvidence(functions, constants, types);
     }
 
-    private static FunctionEvidence CreateFunctionEvidence(MethodDeclarationSyntax method, Action<string, string, string>? unreadableEntryPoint)
+    private static FunctionEvidence CreateFunctionEvidence(MethodDeclarationSyntax method, Action<string, string, string?>? invalidImport)
     {
         var import = FindImportAttribute(method);
         var isNativeImport = IsNativeImportDeclaration(method, import.Kind);
 
         if (isNativeImport && import.UnreadableEntryPoint is { } expression)
         {
-            unreadableEntryPoint?.Invoke(method.SyntaxTree.FilePath, method.Identifier.ValueText, expression);
+            invalidImport?.Invoke(method.SyntaxTree.FilePath, method.Identifier.ValueText, expression);
+        }
+        else if (!isNativeImport && method.Body is null && method.ExpressionBody is null
+            && (method.Modifiers.Any(SyntaxKind.ExternKeyword) || method.Modifiers.Any(SyntaxKind.PartialKeyword)))
+        {
+            invalidImport?.Invoke(method.SyntaxTree.FilePath, method.Identifier.ValueText, null);
         }
 
         return new FunctionEvidence(

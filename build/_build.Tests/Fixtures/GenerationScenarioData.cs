@@ -36,6 +36,24 @@ internal static class GenerationScenarioData
             private static extern int ConstantAlias();
         }
         """;
+    public const string AliasedDllImport = """
+        using NativeImport = System.Runtime.InteropServices.DllImportAttribute;
+        namespace SDL2;
+        public static partial class SDL
+        {
+            [NativeImport("SDL2", EntryPoint = "SDL_main")]
+            private static extern int CompatStartup();
+        }
+        """;
+    public const string AliasedLibraryImport = """
+        using NativeImport = System.Runtime.InteropServices.LibraryImportAttribute;
+        namespace SDL2;
+        public static partial class SDL
+        {
+            [NativeImport("SDL2", EntryPoint = "SDL_main")]
+            private static partial int ModernStartup();
+        }
+        """;
 
     public static void SeedFrameworkSymbols(FakeCakeWorld world)
     {

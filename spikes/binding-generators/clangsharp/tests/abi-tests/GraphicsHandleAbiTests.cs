@@ -39,13 +39,17 @@ public sealed class GraphicsHandleAbiTests
     }
 
     [Test]
-    [Arguments("Out of memory", "SDL setup for SDL_WINDOW_OPENGL failed: Out of memory")]
-    [Arguments("Conflicting window flags specified", "SDL setup for SDL_WINDOW_OPENGL failed: Conflicting window flags specified")]
-    [Arguments("Failed loading libGL.so.1: Cannot allocate memory", "SDL setup for SDL_WINDOW_OPENGL failed: Failed loading libGL.so.1: Cannot allocate memory")]
-    public async Task GraphicsSetup_Should_Fail_Unexpected_Sdl_Errors(string error, string diagnostic)
+    [Arguments(SDL_WindowFlags.SDL_WINDOW_OPENGL, "Out of memory", "SDL setup for SDL_WINDOW_OPENGL failed: Out of memory")]
+    [Arguments(SDL_WindowFlags.SDL_WINDOW_OPENGL, "Conflicting window flags specified",
+        "SDL setup for SDL_WINDOW_OPENGL failed: Conflicting window flags specified")]
+    [Arguments(SDL_WindowFlags.SDL_WINDOW_OPENGL, "Failed loading libGL.so.1: Cannot allocate memory",
+        "SDL setup for SDL_WINDOW_OPENGL failed: Failed loading libGL.so.1: Cannot allocate memory")]
+    [Arguments(SDL_WindowFlags.SDL_WINDOW_VULKAN,
+        "Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_OUT_OF_HOST_MEMORY(-1)",
+        "SDL setup for SDL_WINDOW_VULKAN failed: Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_OUT_OF_HOST_MEMORY(-1)")]
+    public async Task GraphicsSetup_Should_Fail_Unexpected_Sdl_Errors(SDL_WindowFlags flags, string error, string diagnostic)
     {
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            Task.FromResult(GraphicsLifecycle.CheckGraphicsCapability(SDL_WindowFlags.SDL_WINDOW_OPENGL, error, "dummy")));
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => Task.FromResult(GraphicsLifecycle.CheckGraphicsCapability(flags, error, "dummy")));
         await Assert.That(failure?.Message).IsEqualTo(diagnostic);
     }
 
@@ -54,10 +58,28 @@ public sealed class GraphicsHandleAbiTests
     [Arguments("Failed to load Vulkan Portability library", null, "Failed to load Vulkan Portability library")]
     [Arguments("Vulkan support is either not configured in SDL or not available in current SDL video driver (dummy) or platform", "dummy",
         "SDL_VIDEODRIVER=dummy: Vulkan support is either not configured in SDL or not available in current SDL video driver (dummy) or platform")]
+    [Arguments("You probably don't have a working Vulkan driver installed. " +
+        "Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_INCOMPATIBLE_DRIVER(-9)", "windows",
+        "SDL_VIDEODRIVER=windows: You probably don't have a working Vulkan driver installed. " +
+        "Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_INCOMPATIBLE_DRIVER(-9)")]
+    [Arguments("Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_INCOMPATIBLE_DRIVER(-9)", "windows",
+        "SDL_VIDEODRIVER=windows: Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_INCOMPATIBLE_DRIVER(-9)")]
     public async Task GraphicsSetup_Should_Explain_Known_Capability_Absences(string error, string? driver, string reason)
     {
-        var result = GraphicsLifecycle.CheckGraphicsCapability(SDL_WindowFlags.SDL_WINDOW_VULKAN, error, driver);
+        string? result = null;
+        await Assert.That(() =>
+        {
+            result = GraphicsLifecycle.CheckGraphicsCapability(SDL_WindowFlags.SDL_WINDOW_VULKAN, error, driver);
+        })
+            .ThrowsNothing();
         await Assert.That(result).IsEqualTo(reason);
+    }
+
+    [Test]
+    public async Task VulkanInstance_Should_Attribute_An_Incompatible_Driver_Skip()
+    {
+        var reason = GraphicsLifecycle.CheckVulkanInstance(-9, 0, "windows");
+        await Assert.That(reason).IsEqualTo("SDL_VIDEODRIVER=windows: The Vulkan loader has no compatible driver.");
     }
 
     [Test]

@@ -44,7 +44,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         }
 
         sourcePaths.AddRange([paths.GetRepoRelativePath(paths.BuildProjectFile), paths.GetRepoRelativePath(paths.BuildProjectDir.CombineWithFilePath("packages.lock.json")),
-            paths.GetRepoRelativePath(paths.BuildProjectDir.CombineWithFilePath("ParsedArguments.cs")), "Directory.Build.props"]);
+            paths.GetRepoRelativePath(paths.BuildProjectDir.CombineWithFilePath("ParsedArguments.cs")), "Directory.Build.props", family.GenerationProject]);
         var sourceInputs = await InventoryAsync(sourcePaths, ct);
         var generatorFingerprint = StampContent.Hash(StampContent.Canonical(context, new { sourceInputs, config, rspInputs, shimInputs, toolchain }));
         var vcpkgManifest = paths.GetRepoRelativePath(paths.GetVcpkgManifestFile());

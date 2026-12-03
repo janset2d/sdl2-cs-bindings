@@ -52,7 +52,11 @@ internal static class PostProcessFixture
         var handles = profile.OpaqueHandles;
         var entry = new OpaqueHandleEntry { Name = name, Header = header, TypedefPositions = [.. positions.Split(',')] };
         handles = excluded ? handles with { ExcludedCandidates = handles.ExcludedCandidates.Add(entry) }
-            : handles with { ForceOpaqueExceptions = handles.ForceOpaqueExceptions.Add(entry) };
+            : handles with
+            {
+                ExcludedCandidates = handles.ExcludedCandidates.RemoveAll(candidate => candidate.Name == name),
+                ForceOpaqueExceptions = handles.ForceOpaqueExceptions.Add(entry),
+            };
         var updated = library with { BindingGeneration = profile with { OpaqueHandles = handles } };
         return World().WithManifestObject(manifest with { LibraryManifests = manifest.LibraryManifests.Replace(library, updated, null) });
     }

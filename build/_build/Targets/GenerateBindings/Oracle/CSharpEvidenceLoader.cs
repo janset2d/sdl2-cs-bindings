@@ -10,7 +10,7 @@ internal static class CSharpEvidenceLoader
         => LoadPathAsync(context, repoRoot, relativePath, [modern ? ["NET5_0_OR_GREATER"] : []]);
 
     public static async Task<SourceEvidence> LoadPathAsync(ICakeContext context, DirectoryPath repoRoot, string relativePath,
-        IEnumerable<string[]> configurations, Action<string, string, string>? unreadableEntryPoint = null)
+        IEnumerable<string[]> configurations, Action<string, string, string?>? invalidImport = null)
     {
         var path = repoRoot.CombineWithFilePath(relativePath);
 
@@ -36,7 +36,7 @@ internal static class CSharpEvidenceLoader
         return new SourceEvidence(SourceStatus.Missing, new CSharpEvidence([], [], []));
 
         CSharpEvidence Extract(FilePath file, string source) => configurations
-            .Select(symbols => CSharpEvidenceExtractor.Extract(file.FullPath, source, symbols, unreadableEntryPoint))
+            .Select(symbols => CSharpEvidenceExtractor.Extract(file.FullPath, source, symbols, invalidImport))
             .Aggregate(Combine);
     }
 

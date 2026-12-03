@@ -123,20 +123,26 @@ internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
             }
         }
 
+        var missing = expected.ToList();
         var extra = _typedefPositions
-            .Where(position => !expected.Remove(position))
+            .Where(position => !missing.Remove(position))
             .OrderBy(position => position.Position, StringComparer.Ordinal)
             .ToList();
-        errors.AddRange(expected.Select(position => $"Missing handle typedef position: {Describe(position, extra)}"));
-        errors.AddRange(extra.Select(position => $"Unexpected handle typedef position: {Describe(position, expected)}"));
+        errors.AddRange(missing.Select(position => extra.Exists(slot => slot.Position == position.Position)
+            ? $"Missing handle typedef position: {position.Position} in {position.File}"
+            : $"Missing handle typedef position: {position.Position}"));
+        errors.AddRange(extra.Select(position =>
+        {
+            var configuredFile = expected.Find(slot => slot.Position == position.Position).File;
+            return configuredFile is not null && configuredFile != position.File
+                ? $"Unexpected handle typedef position: {position.Position} in {position.File} (expected {configuredFile})"
+                : $"Unexpected handle typedef position: {position.Position}";
+        }));
 
         if (errors.Count > 0)
         {
             throw new InvalidOperationException(string.Join('\n', errors));
         }
-
-        static string Describe((string Position, string? File) position, List<(string Position, string? File)> other)
-            => other.Exists(slot => slot.Position == position.Position) ? $"{position.Position} in {position.File}" : position.Position;
     }
 
     private TypeSyntax RewriteTypedef(MethodDeclarationSyntax method, TypeSyntax type, IEnumerable<AttributeListSyntax> attributes, string slot)

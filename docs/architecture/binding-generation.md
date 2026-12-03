@@ -72,7 +72,7 @@ Schema 2 records these groups:
 | Fields | Source and meaning |
 |---|---|
 | `schema_version`, `family`, `library_name`, `library_version`, `library_port_version` | Format and resolved manifest family/library identity |
-| `generator_inputs`, `generator_source_fingerprint` | LF-normalized source inventory for generation, ClangSharp, generation/manifest data, Host and build inputs; the combined fingerprint also covers effective config, RSPs, enabled shims and declared toolchain |
+| `generator_inputs`, `generator_source_fingerprint` | LF-normalized source inventory for generation, ClangSharp, generation/manifest data, Host and build inputs. Includes the family generation project and shared build props that supply Release framework and symbol settings. The combined fingerprint also covers effective config, RSPs, enabled shims and declared toolchain. |
 | `toolchain` | Declared SDK policy, ClangSharp tool entry and central Roslyn version; native runtime and system-header coverage are explicitly unmeasured |
 | `config_inputs`, `config_fingerprint` | Canonical global and family generation facts, library identity and Core's opaque-handle roster, including when only a satellite is selected |
 | `rsp_inputs`, `shim_inputs` | Base/family/applicable per-header RSP content and membership; recursive shim inventory when opted in |

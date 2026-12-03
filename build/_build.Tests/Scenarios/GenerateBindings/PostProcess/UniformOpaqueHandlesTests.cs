@@ -100,7 +100,8 @@ public sealed class UniformOpaqueHandlesTests
     [Arguments(true, "SDL_video", "MakeHandle.$return",
         "Handle typedef position is not owned by family 'sdl2-core': TestHandle MakeHandle.$return")]
     [Arguments(false, "AnotherHeader", "MakeHandle.$return",
-        "Missing handle typedef position: TestHandle MakeHandle.$return in SDL_rwops.g.cs\nUnexpected handle typedef position: TestHandle MakeHandle.$return in AnotherHeader.g.cs")]
+        "Missing handle typedef position: TestHandle MakeHandle.$return in SDL_rwops.g.cs\n" +
+        "Unexpected handle typedef position: TestHandle MakeHandle.$return in AnotherHeader.g.cs (expected SDL_rwops.g.cs)")]
     public async Task ApplyAsync_Should_Refuse_Invalid_Configured_Typedef_Positions(bool excluded, string header, string positions, string message)
     {
         const string folder = "Janset.SDL2.Core/Generated/Modern";
@@ -112,6 +113,22 @@ public sealed class UniformOpaqueHandlesTests
             UniformOpaqueHandles.ApplyAsync(world.CakeContext, directory, directory, config, true, "SDL2"));
 
         await Assert.That(error?.Message).IsEqualTo(message);
+    }
+
+    [Test]
+    public async Task ApplyAsync_Should_Name_Both_Files_When_A_Typedef_Position_Is_Duplicated()
+    {
+        const string folder = "Janset.SDL2.Core/Generated/Modern";
+        var source = PostProcessFixture.TypedefSource("SDL2", "SDL", PostProcessFixture.MakeHandle);
+        var world = PostProcessFixture.TypedefWorld("SDL2", "TestHandle", "SDL_rwops.h", "MakeHandle.$return")
+            .WithTextFile($"{folder}/SDL_rwops.g.cs", source)
+            .WithTextFile($"{folder}/AnotherHeader.g.cs", source);
+        var config = await PostProcessFixture.ConfigAsync(world);
+        var directory = world.RepoRoot.Combine(folder);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            UniformOpaqueHandles.ApplyAsync(world.CakeContext, directory, directory, config, true, "SDL2"));
+        await Assert.That(error?.Message).IsEqualTo(
+            "Unexpected handle typedef position: TestHandle MakeHandle.$return in AnotherHeader.g.cs (expected SDL_rwops.g.cs)");
     }
 
     [Test]

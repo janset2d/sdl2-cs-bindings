@@ -16,11 +16,12 @@ internal static class GraphicsLifecycle
 
     public static object? Run(string name, bool testPlatformLoaded)
     {
+        var driver = Environment.GetEnvironmentVariable("SDL_VIDEODRIVER");
         var (flags, run) = name switch
         {
             nameof(GraphicsHandleAbiTests.GlContext_Should_Make_Current_And_Detach) => (SDL_WINDOW_OPENGL, (Func<SDL_Window, (object? Values, string? SkipReason)>)CreateGlContext),
             nameof(GraphicsHandleAbiTests.MetalView_Should_Return_A_Separate_Layer) => (SDL_WINDOW_METAL, CreateMetalView),
-            nameof(GraphicsHandleAbiTests.VulkanSurface_Should_Write_Within_The_Guarded_Output) => (SDL_WINDOW_VULKAN, CreateVulkanSurface),
+            nameof(GraphicsHandleAbiTests.VulkanSurface_Should_Write_Within_The_Guarded_Output) => (SDL_WINDOW_VULKAN, window => CreateVulkanSurface(window, driver)),
             _ => default,
         };
 
@@ -38,7 +39,7 @@ internal static class GraphicsLifecycle
             throw new InvalidOperationException("Graphics cases must run on the process's first thread.");
         }
 
-        var (values, skipReason) = WithGraphicsWindow(flags, run);
+        var (values, skipReason) = WithGraphicsWindow(flags, driver, run);
         return new
         {
             ThreadId = threadId,
@@ -141,10 +142,8 @@ internal static class GraphicsLifecycle
     }
 
     private static unsafe (object? Values, string? SkipReason) WithGraphicsWindow(
-        SDL_WindowFlags flags, Func<SDL_Window, (object? Values, string? SkipReason)> run)
+        SDL_WindowFlags flags, string? driver, Func<SDL_Window, (object? Values, string? SkipReason)> run)
     {
-        var driver = Environment.GetEnvironmentVariable("SDL_VIDEODRIVER");
-
         if (CheckGraphicsCapability(flags, null, driver) is { } unsupported)
         {
             return (null, unsupported);
@@ -190,21 +189,27 @@ internal static class GraphicsLifecycle
         var missingLoader = error.StartsWith("Failed loading ", StringComparison.Ordinal)
             && error.TrimEnd('.').EndsWith(OperatingSystem.IsWindows() ? new System.ComponentModel.Win32Exception(moduleNotFound).Message.TrimEnd('.')
                 : "No such file or directory", StringComparison.Ordinal);
+        const string incompatibleDriver = "Getting Vulkan extensions failed: vkEnumerateInstanceExtensionProperties returned VK_ERROR_INCOMPATIBLE_DRIVER(-9)";
+        var incompatibleVulkanDriver = flags == SDL_WINDOW_VULKAN
+            && error is incompatibleDriver or "You probably don't have a working Vulkan driver installed. " + incompatibleDriver;
 
         if (error is "No available video device" or "Failed to load Vulkan Portability library" or "GLX is not supported"
             or "No matching GL pixel format available" or "Could not load EGL library" or "Could not find a valid EGL device to initialize"
-            || missingLoader
+            || missingLoader || incompatibleVulkanDriver
             || error.Contains("support is either not configured in SDL or not available in current SDL video driver (", StringComparison.Ordinal)
             || (error.StartsWith("No dynamic ", StringComparison.Ordinal) && error.Contains(" support in current SDL video driver (", StringComparison.Ordinal))
             || (driver is { Length: > 0 } && string.Equals(error, $"{driver} not available", StringComparison.Ordinal)))
         {
-            return string.IsNullOrEmpty(driver) ? error : $"SDL_VIDEODRIVER={driver}: {error}";
+            return DescribeCapabilityAbsence(error, driver);
         }
 
         throw new InvalidOperationException($"SDL setup for {flags} failed: {error}");
     }
 
-    private static unsafe (object? Values, string? SkipReason) CreateVulkanSurface(SDL_Window window)
+    private static string DescribeCapabilityAbsence(string reason, string? driver)
+        => string.IsNullOrEmpty(driver) ? reason : $"SDL_VIDEODRIVER={driver}: {reason}";
+
+    private static unsafe (object? Values, string? SkipReason) CreateVulkanSurface(SDL_Window window, string? driver)
     {
         uint* count = stackalloc uint[] { 0 };
 
@@ -229,14 +234,9 @@ internal static class GraphicsLifecycle
         int status = create(&info, null, instanceSlot);
         nint instance = *instanceSlot;
 
-        if (status == -9)
+        if (CheckVulkanInstance(status, instance, driver) is { } reason)
         {
-            return (null, "The Vulkan loader has no compatible driver.");
-        }
-
-        if (status != 0 || instance == 0)
-        {
-            throw new InvalidOperationException($"vkCreateInstance failed with VkResult {status.ToString(CultureInfo.InvariantCulture)}.");
+            return (null, reason);
         }
 
         var destroy = (delegate* unmanaged[Stdcall]<nint, void*, void>)VulkanEntryPoint(getProc, instance, "vkDestroyInstance");
@@ -265,6 +265,21 @@ internal static class GraphicsLifecycle
         {
             destroy(instance, null);
         }
+    }
+
+    internal static string? CheckVulkanInstance(int status, nint instance, string? driver)
+    {
+        if (status == -9)
+        {
+            return DescribeCapabilityAbsence("The Vulkan loader has no compatible driver.", driver);
+        }
+
+        if (status != 0 || instance == 0)
+        {
+            throw new InvalidOperationException($"vkCreateInstance failed with VkResult {status.ToString(CultureInfo.InvariantCulture)}.");
+        }
+
+        return null;
     }
 
     private static unsafe nint VulkanEntryPoint(delegate* unmanaged[Stdcall]<nint, byte*, nint> getProc, nint instance, string name)
