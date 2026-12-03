@@ -91,6 +91,8 @@ internal static class ClangSharpNativeSignature
                 {
                     var field = fields[i];
                     var fieldPath = string.Create(CultureInfo.InvariantCulture, $"{path}field {i + 1} ");
+                    using var name = field.Spelling;
+                    yield return (fieldPath + "name", name.ToString());
                     yield return (fieldPath + "offset/width", string.Create(CultureInfo.InvariantCulture, $"{field.OffsetOfField}/{field.FieldDeclBitWidth}"));
 
                     foreach (var part in Signature(field.Type, fieldPath, false, false))

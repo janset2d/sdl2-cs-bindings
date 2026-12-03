@@ -185,11 +185,14 @@ selected manifest profile that lists a function as both required and excluded be
 Both backends belong to the same family run.
 
 On Windows x64, generation reads native declarations from the ordered neutral and platform inputs
-before either duplicate-removal step. The reader uses the restored tool's verified native libraries
-and the same C++ frontend inputs as the generator. It compares declarations across headers within
-each family by native entry point and managed collision name. Differences report both origins and
-the first differing signature component. A read or reconciliation failure prevents publication.
+before either duplicate-removal step. Generation verifies the restored tool once before parsing.
+The reader uses the verified native libraries and the same C++ frontend inputs as the generator.
+It compares declarations across headers within each family by native entry point and managed collision
+name. Differences report both origins and the first differing signature component, naming both
+components when their kinds differ. A read or reconciliation failure prevents publication.
 An empty successful view records zero declarations and imports in the run report.
+The reader ignores recognized emission-only directives and refuses unsupported response-file
+options, configuration modes and generation features.
 
 ClangSharp mode families and generation features are separate settings. The host renders modes
 under `--config`, then features under `--generate`, then response files and invocation-specific

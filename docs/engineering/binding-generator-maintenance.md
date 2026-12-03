@@ -157,9 +157,17 @@ attribution change, not merely because a driver-internal macro exists. SDL3's SD
 is separate and must be audited from its own pinned headers.
 
 Run the separate native-reader suite on Windows x64 with the pinned headers installed. Restore the
-tool first and pass the absolute directory containing `DotnetToolSettings.xml`, `libclang.dll` and
-`libClangSharp.dll` in the manifest-selected package. The generation run report records library hashes,
-architecture, compiler version, effective arguments, target triple and resource mode.
+tool first and pass the absolute tool directory from the manifest-selected package. The generation
+run report records library hashes, architecture, compiler version, effective arguments, target
+triple and resource mode.
+
+The reader checks the managed interop pin and tool settings, then checks the generator executable
+and both native DLLs against the restored package archive. It runs the verified executable to check
+its version before checking the launcher used for generation. With stale launcher resolution, the
+launcher runs the other restored tool's version command once before generation refuses it.
+
+The reader omits function prototypes produced by macro expansion and declarations inside C++
+namespaces. The scheduled headers contain neither form.
 
 ```pwsh
 dotnet tool restore

@@ -1,4 +1,4 @@
 --std=c++20
 --define-macro=FROM_RESPONSE=1
 --additional=--target=i686-pc-windows-msvc
---resource-directory=.
+--resource-directory=build/_build.ClangSharp.Tests/Fixtures/resources

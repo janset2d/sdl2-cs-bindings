@@ -9,7 +9,10 @@ namespace Build.Tools.ClangSharp;
 internal sealed class ClangSharpNativeReader(ICakeContext context, IHostProcessRunner processes, string? requiredToolRoot = null) : IClangSharpNativeReader
 {
     private readonly ClangSharpNativeTool _tool = new(context, processes, requiredToolRoot);
-    private bool _verified;
+    private Task? _verification;
+
+    public Task VerifyAsync(string workingDirectory, ICollection<string> receipt, CancellationToken cancellationToken) =>
+        _verification ??= _tool.VerifyAsync(workingDirectory, receipt, cancellationToken);
 
     public Task<IReadOnlyList<NativeDeclaration>> ReadAsync(ClangSharpSettings invocation, ICollection<string> receipt, CancellationToken cancellationToken) =>
         ReadAsync<IReadOnlyList<NativeDeclaration>>(invocation, receipt,
@@ -21,12 +24,7 @@ internal sealed class ClangSharpNativeReader(ICakeContext context, IHostProcessR
     private async Task<T> ReadAsync<T>(ClangSharpSettings invocation, ICollection<string> receipt,
         Func<CXCursor, ClangSharpFrontend, T> read, CancellationToken cancellationToken)
     {
-        if (!_verified)
-        {
-            await _tool.VerifyAsync(invocation.WorkingDirectory.FullPath, receipt, cancellationToken);
-            _verified = true;
-        }
-
+        await VerifyAsync(invocation.WorkingDirectory.FullPath, receipt, cancellationToken);
         var frontend = await ClangSharpFrontend.CreateAsync(context, invocation);
         using var index = CXIndex.Create();
         var result = CXTranslationUnit.TryParse(index, invocation.File.FullPath, frontend.Arguments, [], frontend.Flags, out var unit);

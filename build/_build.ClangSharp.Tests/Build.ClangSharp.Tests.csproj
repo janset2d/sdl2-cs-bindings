@@ -6,6 +6,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <AssemblyMetadata Include="RepositoryRoot" Value="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))" />
     <ProjectReference Include="../_build/Build.csproj" />
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="TUnit" />

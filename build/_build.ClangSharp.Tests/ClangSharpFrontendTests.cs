@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using System.Security.Cryptography;
 using Build.Data.BindingGeneration;
 using Build.Data.Manifest;
@@ -13,6 +14,7 @@ using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using ClangSharp.Interop;
+using Microsoft.CodeAnalysis;
 using NSubstitute;
 using TUnit.Assertions.Enums;
 using static ClangSharp.Interop.CXCursorKind;
@@ -22,27 +24,19 @@ namespace Build.ClangSharp.Tests;
 
 internal sealed class ClangSharpFrontendTests
 {
-    private static readonly string[] FixtureNames = ["array", "by_value", "callback", "convention", "opaque", "pointee", "qualifiers"];
+    private const string FixturePath = "build/_build.ClangSharp.Tests/Fixtures";
+    private const string FixtureResources = FixturePath + "/resources";
+    private static readonly string RepositoryRoot = typeof(ClangSharpFrontendTests).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>()
+        .Single(attribute => attribute.Key == "RepositoryRoot").Value ?? throw new InvalidOperationException("Missing repository root metadata.");
+    private static readonly string[] FixtureNames =
+        ["array", "by_value", "callback", "convention", "first_include", "opaque", "pointee", "qualifiers", "resource_only", "swapped"];
 
     [Before(Class)]
-    public static void SetRepositoryWorkingDirectory()
-    {
-        for (DirectoryInfo? directory = new(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(System.IO.Path.Combine(directory.FullName, "build/manifest.json")))
-            {
-                Directory.SetCurrentDirectory(directory.FullName);
-                return;
-            }
-        }
-
-        throw new InvalidOperationException("Could not locate the binding generation repository.");
-    }
+    public static void SetRepositoryWorkingDirectory() => Directory.SetCurrentDirectory(RepositoryRoot);
 
     [Test]
-    [Arguments("Compat")]
-    [Arguments("Modern")]
-    public async Task Read_Should_Match_The_Pinned_ClangSharp_Frontend(string backend, CancellationToken ct)
+    public async Task Read_Should_Match_The_Pinned_ClangSharp_Frontend(CancellationToken ct)
     {
         var (plan, processes, reader) = Setup(ct);
         var scratch = Directory.CreateTempSubdirectory("janset-clangsharp-");
@@ -50,22 +44,63 @@ internal sealed class ClangSharpFrontendTests
         try
         {
             var target = new DirectoryPath(scratch.FullName);
+            await reader.VerifyAsync(RepositoryRoot, [], ct).ConfigureAwait(false);
+            var comparisons = GenerationPlan.Codegens.Select(backend => MatchCorpusAsync(plan, processes, reader, target, backend, ct));
+            var visited = await Task.WhenAll(comparisons).ConfigureAwait(false);
+            string[] backends = ["Compat", "Modern"];
+            string[] headers = ["SDL_main.h", "SDL_system.h"];
+            string[] viewNames = ["neutral", "WindowsDesktop", "WinRT", "GDK", "Linux", "MacOS", "IOS", "Android"];
+            var expected = from backend in backends
+                           from header in headers
+                           from view in viewNames
+                           select (backend, header, view);
+            await Assert.That(visited.SelectMany(cases => cases)).IsEquivalentTo(expected, CollectionOrdering.Matching);
+        }
+        finally
+        {
+            scratch.Delete(recursive: true);
+        }
+    }
 
-            foreach (var family in plan.Families)
+    private static async Task<List<(string Backend, string Header, string View)>> MatchCorpusAsync(GenerationPlan plan, HostProcessRunner processes,
+        ClangSharpNativeReader reader, DirectoryPath target, string backend, CancellationToken ct)
+    {
+        var visited = new List<(string Backend, string Header, string View)>();
+
+        foreach (var family in plan.Families)
+        {
+            foreach (var header in GenerationPlan.Headers(family))
             {
-                foreach (var header in GenerationPlan.Headers(family))
-                {
-                    var views = family.PlatformSensitiveHeaders.Contains(header, StringComparer.Ordinal) ? plan.Settings.PlatformViews.Prepend(null) : [null];
+                var sensitive = family.PlatformSensitiveHeaders.Contains(header, StringComparer.Ordinal);
+                var views = sensitive ? plan.Settings.PlatformViews.Prepend(null) : [null];
 
-                    foreach (var view in views)
+                foreach (var view in views)
+                {
+                    await MatchAsync(processes, reader, plan.Invocation(family, backend, header, target, view), ct).ConfigureAwait(false);
+
+                    if (header is "SDL_main.h" or "SDL_system.h")
                     {
-                        await MatchAsync(processes, reader, plan.Invocation(family, backend, header, target, view), ct).ConfigureAwait(false);
+                        visited.Add((backend, header, view?.Name ?? "neutral"));
                     }
                 }
             }
+        }
 
-            var fixture = FixtureInput(plan, target, backend);
-            await MatchAsync(processes, reader, fixture, ct, FixtureNames).ConfigureAwait(false);
+        return visited;
+    }
+
+    [Test]
+    [Arguments("Compat")]
+    [Arguments("Modern")]
+    public async Task Read_Should_Match_The_Fixture_Frontend(string backend, CancellationToken ct)
+    {
+        var (plan, processes, reader) = Setup(ct);
+        var scratch = Directory.CreateTempSubdirectory("janset-clangsharp-");
+
+        try
+        {
+            var fixture = FixtureInput(plan, new DirectoryPath(scratch.FullName), backend);
+            await MatchAsync(processes, reader, fixture, ct, fixture: true).ConfigureAwait(false);
         }
         finally
         {
@@ -79,12 +114,13 @@ internal sealed class ClangSharpFrontendTests
     [Arguments("opaque", "", "", "")]
     [Arguments("pointee", "parameter 1 pointee qualifiers", "False/False/False", "True/False/False")]
     [Arguments("by_value", "parameter 1 field 1 type", "Int", "Float")]
+    [Arguments("swapped", "parameter 1 field 1 name", "first", "second")]
     [Arguments("callback", "parameter 1 callback convention", "C", "X86StdCall")]
     [Arguments("convention", "convention", "C", "X86StdCall")]
     public async Task Read_Should_Normalize_And_Compare_Native_Signatures(string name, string component, string before, string after, CancellationToken ct)
     {
         var (plan, _, reader) = Setup(ct);
-        var root = new DirectoryPath(Directory.GetCurrentDirectory());
+        var root = new DirectoryPath(RepositoryRoot);
         var input = FixtureInput(plan, root, "Compat");
         var receipt = new List<string>();
         var first = await reader.ReadAsync(input, receipt, ct).ConfigureAwait(false);
@@ -105,12 +141,7 @@ internal sealed class ClangSharpFrontendTests
         }
 
         await Assert.That(first.Select(row => row.NativeName).Order(StringComparer.Ordinal)).IsEquivalentTo(FixtureNames, CollectionOrdering.Matching);
-        var frontend = receipt.Single(line => line.StartsWith("Native frontend:", StringComparison.Ordinal));
-        await Assert.That(frontend).StartsWith($"Native frontend: {input.File}; cwd: {root}; target: i686-pc-windows-msvc");
-        var vector = $"--language=c++ | --std=c++20 | -Wno-pragma-once-outside-header | --include-directory={input.File.GetDirectory().FullPath} | " +
-            "--define-macro=FROM_RESPONSE=1 | --define-macro=FROM_INVOCATION=1 | --define-macro=REMOVED=1 | " +
-            "--target=i686-pc-windows-msvc | --undefine-macro=REMOVED | -resource-dir | .";
-        await Assert.That(frontend).EndsWith($"flags: 12289; resources: .; argv: {vector}");
+        await CheckFixtureReceiptAsync(input, receipt).ConfigureAwait(false);
 
         if (name == "convention")
         {
@@ -142,6 +173,39 @@ internal sealed class ClangSharpFrontendTests
         };
         var failure = await Assert.ThrowsAsync<InvalidDataException>(() => reader.ReadAsync(input, [], ct));
         await Assert.That(failure?.Message).Contains("Clang parse failed:").And.Contains("bad.h:1:").And.Contains("expected expression");
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Verify_Should_Refuse_A_Stale_Launcher_Or_Wrong_Generator(bool wrongVersion, CancellationToken ct)
+    {
+        var root = TestContext.Parameters["binding-tool-root"][0];
+        var executable = System.IO.Path.GetFullPath(System.IO.Path.Combine(root, "ClangSharpPInvokeGenerator.exe"));
+        var cwd = Directory.GetCurrentDirectory();
+        var otherExecutable = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "stale tools", "ClangSharpPInvokeGenerator.exe");
+        var processes = Substitute.For<IHostProcessRunner>();
+        var started = new List<string>();
+        var reportedVersion = wrongVersion ? "22.1.8" : "23.1.5";
+        processes.RunAsync(Arg.Any<HostProcessRequest>(), ct).Returns(call =>
+        {
+            var request = call.Arg<HostProcessRequest>();
+            started.Add($"{request.FileName} | {string.Join(' ', request.Arguments)}");
+            return request.FileName == executable
+                ? new HostProcessResult(0, $"ClangSharp P/Invoke Binding Generator version {reportedVersion}", "")
+                : new HostProcessResult(0, "", $"Running   \"{otherExecutable}\"   --version");
+        });
+        var cake = Substitute.For<ICakeContext>();
+        cake.FileSystem.Returns(new FileSystem());
+        var tool = new ClangSharpNativeTool(cake, processes, root);
+        var refusal = await Assert.ThrowsAsync<InvalidDataException>(() => tool.VerifyAsync(cwd, [], ct));
+        string[] expected = wrongVersion
+            ? [$"{executable} | --version"]
+            : [$"{executable} | --version", "dotnet | tool run ClangSharpPInvokeGenerator --version"];
+        await Assert.That(started).IsEquivalentTo(expected, CollectionOrdering.Matching);
+        await Assert.That(refusal?.Message).IsEqualTo(wrongVersion
+            ? "Generator version mismatch: expected 23.1.5, got 22.1.8."
+            : $"ClangSharp launcher resolution mismatch: expected {executable}, got {otherExecutable}.");
     }
 
     [Test]
@@ -281,22 +345,25 @@ internal sealed class ClangSharpFrontendTests
 
     private static ClangSharpSettings FixtureInput(GenerationPlan plan, DirectoryPath output, string backend)
     {
-        var fixture = new DirectoryPath(Directory.GetCurrentDirectory()).Combine("build/_build.ClangSharp.Tests/Fixtures");
+        var fixture = new DirectoryPath(RepositoryRoot).Combine(FixturePath);
         return plan.Invocation(plan.Families[0], backend, "SDL_main.h", output) with
         {
             File = fixture.CombineWithFilePath("frontend.h"),
             ResponseFiles = [fixture.CombineWithFilePath("frontend.rsp")],
-            IncludeDirectories = [fixture],
+            IncludeDirectories = [fixture.Combine("include-first"), fixture.Combine("include-second"), fixture],
             Defines = ["FROM_INVOCATION=1", "REMOVED=1"],
             Undefines = ["REMOVED"],
+            Exclusions = [],
         };
     }
 
     private static async Task MatchAsync(HostProcessRunner processes, ClangSharpNativeReader reader, ClangSharpSettings input, CancellationToken ct,
-        string[]? fixtureNames = null)
+        bool fixture = false)
     {
-        var declarations = await reader.ReadAsync(input, [], ct).ConfigureAwait(false);
-        var request = new HostProcessRequest("dotnet", [], input.WorkingDirectory.FullPath, RawArguments: ClangSharpTool.RenderArguments(input).Render());
+        var receipt = new List<string>();
+        var declarations = await reader.ReadAsync(input, receipt, ct).ConfigureAwait(false);
+        var arguments = ClangSharpTool.RenderArguments(input);
+        var request = new HostProcessRequest("dotnet", [], input.WorkingDirectory.FullPath, RawArguments: arguments.Render());
         var result = await processes.RunAsync(request, ct).ConfigureAwait(false);
         var exists = File.Exists(input.Output.FullPath);
         var source = exists ? await File.ReadAllTextAsync(input.Output.FullPath, ct).ConfigureAwait(false) : "";
@@ -307,20 +374,53 @@ internal sealed class ClangSharpFrontendTests
             .Where(item => item.IsNativeImportDeclaration)
             .Select(item => (item.NativeEntryPoint, item.ManagedName))
             .Order();
+
+        if (fixture)
+        {
+            await Assert.That(actual.Select(item => item.NativeEntryPoint)).IsEquivalentTo(FixtureNames, CollectionOrdering.Matching);
+            await Assert.That(evidence.Constants.Select(constant => (constant.Name, constant.Initializer)))
+                .IsEquivalentTo([("FRONTEND_VALUE", (string?)"17")], CollectionOrdering.Matching);
+            await CheckFixtureArgumentsAsync(input, arguments).ConfigureAwait(false);
+            await CheckFixtureReceiptAsync(input, receipt).ConfigureAwait(false);
+        }
+
         var expected = declarations
             .Select(item => (item.NativeName, item.ManagedName))
             .Order();
         await Assert.That(actual).IsEquivalentTo(expected, CollectionOrdering.Matching).Because(input.File.FullPath);
+    }
 
-        if (fixtureNames is not null)
-        {
-            await Assert.That(actual.Select(item => item.NativeEntryPoint)).IsEquivalentTo(fixtureNames, CollectionOrdering.Matching);
-        }
+    private static async Task CheckFixtureReceiptAsync(ClangSharpSettings input, List<string> receipt)
+    {
+        var frontend = receipt.Single(line => line.StartsWith("Native frontend:", StringComparison.Ordinal));
+        var root = new DirectoryPath(RepositoryRoot);
+        await Assert.That(frontend).StartsWith($"Native frontend: {input.File}; cwd: {root}; target: i686-pc-windows-msvc");
+        var fixture = root.Combine(FixturePath);
+        var vector = $"--language=c++ | --std=c++20 | -Wno-pragma-once-outside-header | --include-directory={fixture}/include-first | " +
+            $"--include-directory={fixture}/include-second | --include-directory={fixture} | " +
+            "--define-macro=FROM_RESPONSE=1 | --define-macro=FROM_INVOCATION=1 | --define-macro=REMOVED=1 | " +
+            $"--target=i686-pc-windows-msvc | --undefine-macro=REMOVED | -resource-dir | {FixtureResources}";
+        await Assert.That(frontend).EndsWith($"flags: 12289; resources: {FixtureResources}; argv: {vector}");
+    }
+
+    private static async Task CheckFixtureArgumentsAsync(ClangSharpSettings input, ProcessArgumentBuilder arguments)
+    {
+        var fixture = new DirectoryPath(RepositoryRoot).Combine(FixturePath).FullPath;
+        var mode = input.Output.GetDirectory().GetDirectoryName() == "Compat" ? "codegen=compatible" : "codegen=latest";
+        var tokens = arguments.Select(arg => CommandLineParser.SplitCommandLineIntoArguments(arg.Render(), removeHashComments: false).Single());
+        await Assert.That(tokens).IsEquivalentTo([
+            "tool", "run", "ClangSharpPInvokeGenerator", "--config", mode, "types=windows",
+            "--generate", "macro-bindings", $"@{fixture}/frontend.rsp", "--method-class-name", "SDL",
+            "--library-path", "SDL2", "--namespace", "SDL2", "--with-access-specifier", "SDL=Public",
+            "--include-directory", $"{fixture}/include-first", "--include-directory", $"{fixture}/include-second",
+            "--include-directory", fixture, "--file", $"{fixture}/frontend.h", "--output", input.Output.FullPath,
+            "--define-macro", "FROM_INVOCATION=1", "REMOVED=1", "--additional=--undefine-macro=REMOVED",
+        ], CollectionOrdering.Matching);
     }
 
     private static (GenerationPlan Plan, HostProcessRunner Processes, ClangSharpNativeReader Reader) Setup(CancellationToken ct)
     {
-        var root = new DirectoryPath(Directory.GetCurrentDirectory());
+        var root = new DirectoryPath(RepositoryRoot);
 
         if (!TestContext.Parameters.TryGetValue("binding-tool-root", out var roots) || roots.Count != 1 || !System.IO.Path.IsPathFullyQualified(roots[0]))
         {

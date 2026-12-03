@@ -54,6 +54,22 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
 
     public async Task CheckSignaturesAsync(GenerationPlan plan, DirectoryPath staging)
     {
+        if (!plan.Families.Any(family => GenerationPlan.Headers(family).Length > 0))
+        {
+            return;
+        }
+
+        try
+        {
+            await reader.VerifyAsync(context.Paths.RepoRoot.FullPath, diagnostics, context.CancellationToken);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            HasNativeFailure = true;
+            diagnostics.Add($"Native declaration tool verification failed: {error.Message}");
+            return;
+        }
+
         foreach (var backend in GenerationPlan.Codegens)
         {
             foreach (var family in plan.Families)
@@ -107,8 +123,10 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
                 HasNativeFailure = true;
                 var before = $"{first.Declaration.File}:{first.Declaration.Line} ({first.View})";
                 var after = $"{next.Declaration.File}:{next.Declaration.Line} ({next.View})";
+                var right = difference.First.Component == difference.Second.Component
+                    ? difference.Second.Value : $"{difference.Second.Component}: {difference.Second.Value}";
                 var detail = difference == default ? "signature component count differs" :
-                    $"{difference.First.Component}: {difference.First.Value} vs {difference.Second.Value}";
+                    $"{difference.First.Component}: {difference.First.Value} vs {right}";
                 diagnostics.Add($"Incompatible native signature: {group.Key.Family} {group.Key.Name} {group.Key.Backend}: {before} vs {after}; {detail}");
                 break;
             }
@@ -140,6 +158,7 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
 
     private static string InputKey(ClangSharpSettings invocation) => string.Join('\0', invocation.WorkingDirectory.FullPath, invocation.File.FullPath,
         string.Join('\0', invocation.ResponseFiles.Select(path => path.FullPath)), string.Join('\0', invocation.IncludeDirectories.Select(path => path.FullPath)),
+        string.Join('\0', invocation.Config),
         string.Join('\0', invocation.Generate), string.Join('\0', invocation.Defines), string.Join('\0', invocation.Undefines), string.Join('\0', invocation.Exclusions));
 
     private async Task GenerateAsync(string family, string backend, string view, ClangSharpSettings invocation, IReadOnlyList<string> neutralExclusions)

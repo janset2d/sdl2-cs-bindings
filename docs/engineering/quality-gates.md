@@ -87,7 +87,9 @@ artifact even when validation fails.
 The Lint job format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.
-The build-host workflow's CI OS legs compile and test without analyzers; Lint runs that wall once, while release retains analysis by default.
+The ordinary host suite follows the build-host workflow's analyzer switch. CI disables analyzers for that suite
+and runs them in Lint. Release retains analysis by default. The native-reader suite always builds with analysis
+enabled on the Windows x64 runner.
 Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool run slopwatch analyze` with the exclusions above.
 [release.yml](../../.github/workflows/release.yml) owns the heavy native and package matrix. It runs
 by manual dispatch or the explicitly enabled schedule and reuses the same build-host workflow.

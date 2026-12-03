@@ -4,6 +4,7 @@ using Build.Tools.ClangSharp;
 using Cake.Core;
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using TUnit.Assertions.Enums;
 
@@ -47,6 +48,25 @@ public sealed class GenerationValidationTests
         "Modern/Platforms/WindowsDesktop/SDL_main.g.cs|SDL_UnregisterApp",
         "Modern/SDL_main.g.cs|SDL_SetMainReady",
     ];
+
+    [Test]
+    public async Task GenerateBindings_Should_Report_One_Tool_Failure_Before_Reading_Headers()
+    {
+        var world = StartupWorld((_, _) => "", familyViews: true);
+        var reader = Substitute.For<IClangSharpNativeReader>();
+        reader
+            .VerifyAsync("/repo", Arg.Any<ICollection<string>>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new InvalidDataException("Invalid installation.")));
+        var result = await GenerationExecutionTests.CreateHost(world).WithServices(services => services.AddSingleton(reader)).RunAsync();
+        var refusals = world
+            .ReadAllText("artifacts/binding-generation/generation-run.md")
+            .Split('\n')
+            .Where(line => line.StartsWith("Native declaration ", StringComparison.Ordinal));
+        await Assert.That(refusals).IsEquivalentTo(["Native declaration tool verification failed: Invalid installation."], CollectionOrdering.Matching);
+        await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0).IsEqualTo(1);
+        await reader.DidNotReceive().ReadAsync(Arg.Any<ClangSharpSettings>(), Arg.Any<ICollection<string>>(), Arg.Any<CancellationToken>());
+        await Assert.That(world.ProcessInvocations).IsEmpty();
+    }
 
     [Test]
     public async Task GenerateBindings_Should_Refuse_Incompatible_Family_View_Signatures()
@@ -134,24 +154,27 @@ public sealed class GenerationValidationTests
     }
 
     [Test]
-    public async Task GenerateBindings_Should_Compare_Earlier_And_Later_Platform_Views()
+    [Arguments("return type", "Long", "Int vs Long")]
+    [Arguments("return pointer depth", "1", "Int vs return pointer depth: 1")]
+    public async Task GenerateBindings_Should_Compare_Earlier_And_Later_Platform_Views(string laterComponent, string laterValue, string detail)
     {
         var world = StartupWorld((output, _) => output.Contains("/WindowsDesktop/", StringComparison.Ordinal)
             || output.Contains("/WinRT/", StringComparison.Ordinal) ? Imports(["SDL_ViewOnly"]) : "");
         var host = GenerationExecutionTests.CreateHost(world, invocation =>
         {
             var winrt = invocation.Defines.Contains("__WINRT__=1", StringComparer.Ordinal);
-            var type = winrt ? "Long" : "Int";
+            var type = winrt ? laterValue : "Int";
+            var component = winrt ? laterComponent : "return type";
             return winrt || IsDesktop(invocation)
-                ? [new NativeDeclaration("SDL_ViewOnly", "SDL_ViewOnly", "SDL_main.h", 1, [("return type", type)])]
+                ? [new NativeDeclaration("SDL_ViewOnly", "SDL_ViewOnly", "SDL_main.h", 1, [(component, type)])]
                 : [];
         });
         var result = await host.RunAsync();
         var report = world.ReadAllText("artifacts/binding-generation/generation-run.md");
         var errors = report.Split('\n').Where(line => line.StartsWith("Incompatible native signature:", StringComparison.Ordinal));
         await Assert.That(errors).IsEquivalentTo([
-            "Incompatible native signature: sdl2-core SDL_ViewOnly Compat: SDL_main.h:1 (WindowsDesktop) vs SDL_main.h:1 (WinRT); return type: Int vs Long",
-            "Incompatible native signature: sdl2-core SDL_ViewOnly Modern: SDL_main.h:1 (WindowsDesktop) vs SDL_main.h:1 (WinRT); return type: Int vs Long",
+            $"Incompatible native signature: sdl2-core SDL_ViewOnly Compat: SDL_main.h:1 (WindowsDesktop) vs SDL_main.h:1 (WinRT); return type: {detail}",
+            $"Incompatible native signature: sdl2-core SDL_ViewOnly Modern: SDL_main.h:1 (WindowsDesktop) vs SDL_main.h:1 (WinRT); return type: {detail}",
         ], CollectionOrdering.Matching);
         await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0).IsEqualTo(1);
         await Assert.That(world.ReadAllText(CoreGenerated + "/.generated-stamp")).IsEqualTo("previous stamp");
@@ -220,11 +243,20 @@ public sealed class GenerationValidationTests
     public async Task ExcludedFunctions_Should_Refuse_Emitted_Native_Symbols()
     {
         var world = StartupWorld((output, _) => output.Contains("/Platforms/", StringComparison.Ordinal) ? "" : IgnoredExclusions);
-        var result = await GenerationExecutionTests.CreateHost(world).RunAsync();
+        var host = GenerationExecutionTests.CreateHost(world, invocation => invocation.Output.GetDirectory().GetDirectoryName() switch
+        {
+            "Compat" => [new("SDL_SetMainReady", "SDL_main", "SDL_main.h", 1, []), new("SDL_main", "SDL_main", "SDL_main.h", 2, [])],
+            "Modern" => [new("SDL_main", "Alias", "SDL_main.h", 1, [])],
+            _ => [],
+        });
+        var result = await host.RunAsync();
         var report = world.ReadAllText("artifacts/binding-generation/generation-run.md").Split('\n');
         await Assert.That(report.Where(line => line.StartsWith("Excluded function:", StringComparison.Ordinal)))
             .IsEquivalentTo(ExclusionDiagnostics, CollectionOrdering.Matching);
-        await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0).IsEqualTo(1);
+        await Assert.That(report.Where(line => line.StartsWith("Unreconciled native declaration:", StringComparison.Ordinal))).IsEmpty();
+        await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0)
+            .IsEqualTo(1)
+            .Because($"new source published: {world.FileExists(CoreGenerated + "/Compat/SDL_main.g.cs")}");
         var files = StampCheckTests.Snapshot(world).Where(file => file.StartsWith("/repo/" + CoreGenerated + "/", StringComparison.Ordinal));
         await Assert.That(files).IsEquivalentTo(
             ["/repo/" + CoreGenerated + "/.generated-stamp|previous stamp", "/repo/" + CoreGenerated + "/Compat/old.g.cs|previous source"], CollectionOrdering.Matching);
@@ -386,11 +418,16 @@ public sealed class GenerationValidationTests
             world.WithTextFile(args[Array.IndexOf(args, "--output") + 1], extraImport ? FixtureLoader.Load("BindingGeneration/Oracle/coherence.cs.txt") : "");
         });
         GeneratedStampWorld.SeedInputs(world);
-        var result = await GenerationExecutionTests.CreateHost(world).RunAsync();
+        var host = GenerationExecutionTests.CreateHost(world, _ => extraImport
+            ? [new("SDL_Init", "SDL_Init", "SDL_main.h", 1, []), new("SDL_Extra", "SDL_Extra", "SDL_main.h", 2, [])]
+            : []);
+        var result = await host.RunAsync();
+        var report = world.ReadAllText("artifacts/binding-generation/generation-run.md");
+        await Assert.That(report.Split('\n').Where(line => line.StartsWith("Unreconciled native declaration:", StringComparison.Ordinal))).IsEmpty();
 
         if (extraImport)
         {
-            await Assert.That(result.Success).IsFalse();
+            await Assert.That(result.Success).IsFalse().Because($"required surface published: {world.FileExists(root + "/Compat/SDL_required.g.cs")}");
             await Assert.That(result.Exception).IsTypeOf<CakeException>();
             await Assert.That(result.Exception!.Message).IsEqualTo("Binding generation failed; see artifacts/binding-generation/generation-run.md.");
             await Assert.That(world.ReadAllText(root + "/sentinel.g.cs")).IsEqualTo("previous bytes");
@@ -405,7 +442,7 @@ public sealed class GenerationValidationTests
             await Assert.That(world.FileExists(root + "/Public/SDL.g.cs")).IsFalse();
         }
 
-        await Assert.That(world.ReadAllText("artifacts/binding-generation/generation-run.md"))
+        await Assert.That(report)
             .Contains(extraImport ? "Validator dynapi-coherence: sdl2-core; errors: 1; warnings: 0" : "Validator dynapi-coherence: sdl2-core; errors: 0; warnings: 0");
         await Assert.That(world.ProcessInvocations.Count).IsEqualTo(2);
     }
