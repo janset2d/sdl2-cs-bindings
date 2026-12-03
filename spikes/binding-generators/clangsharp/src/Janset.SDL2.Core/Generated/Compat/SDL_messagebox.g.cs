@@ -23,7 +23,7 @@ namespace SDL2
     public unsafe partial struct SDL_MessageBoxButtonData
     {
         [NativeTypeName("Uint32")]
-        public uint flags;
+        public SDL_MessageBoxButtonFlags flags;
 
         public int buttonid;
 
@@ -86,7 +86,7 @@ namespace SDL2
     public unsafe partial struct SDL_MessageBoxData
     {
         [NativeTypeName("Uint32")]
-        public uint flags;
+        public SDL_MessageBoxFlags flags;
 
         public SDL_Window window;
 
@@ -111,6 +111,6 @@ namespace SDL2
         public static extern int SDL_ShowMessageBox([NativeTypeName("const SDL_MessageBoxData *")] SDL_MessageBoxData* messageboxdata, int* buttonid);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_ShowSimpleMessageBox([NativeTypeName("Uint32")] uint flags, [NativeTypeName("const char *")] byte* title, [NativeTypeName("const char *")] byte* message, SDL_Window window);
+        public static extern int SDL_ShowSimpleMessageBox([NativeTypeName("Uint32")] SDL_MessageBoxFlags flags, [NativeTypeName("const char *")] byte* title, [NativeTypeName("const char *")] byte* message, SDL_Window window);
     }
 }

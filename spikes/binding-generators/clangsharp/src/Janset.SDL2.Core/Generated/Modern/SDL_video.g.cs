@@ -267,11 +267,11 @@ namespace SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_GetWindowPixelFormat(SDL_Window window);
+        public static partial SDL_PixelFormatEnum SDL_GetWindowPixelFormat(SDL_Window window);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Window SDL_CreateWindow([NativeTypeName("const char *")] byte* title, int x, int y, int w, int h, [NativeTypeName("Uint32")] uint flags);
+        public static partial SDL_Window SDL_CreateWindow([NativeTypeName("const char *")] byte* title, int x, int y, int w, int h, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -289,7 +289,7 @@ namespace SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_GetWindowFlags(SDL_Window window);
+        public static partial SDL_WindowFlags SDL_GetWindowFlags(SDL_Window window);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -392,7 +392,7 @@ namespace SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_SetWindowFullscreen(SDL_Window window, [NativeTypeName("Uint32")] uint flags);
+        public static partial int SDL_SetWindowFullscreen(SDL_Window window, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

@@ -1,0 +1,22 @@
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    public enum SDL_RendererFlags
+    {
+        SDL_RENDERER_SOFTWARE = 1,
+    }
+
+    public struct SDL_RendererInfo
+    {
+        [NativeTypeName("unsigned long")]
+        public uint flags;
+    }
+
+    public static partial class SDL
+    {
+        [DllImport("SDL2")]
+        [return: NativeTypeName("long")]
+        public static extern int SDL_TestEnum([NativeTypeName("unsigned long")] uint flags, int index);
+    }
+}

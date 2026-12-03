@@ -14,7 +14,7 @@ Use a provisioned checkout for native/header work under [workflow](workflow.md#i
 | Native dependency baseline, features and overlays | [Native maintenance](native-dependency-maintenance.md) |
 | ClangSharp tool and its transitive native runtime | [Tool manifest](../../dotnet-tools.json), then the tool's resolved dependencies |
 | Postprocess and oracle Roslyn package | [Build host reference](../../build/_build/Build.csproj), versioned in [central packages](../../Directory.Packages.props) |
-| Family identities, header order, handles, flags and C-long function lists | [Manifest](../../build/manifest.json) generation settings and library profiles |
+| Family identities, header order, handles, flags, enum typing and C-long function lists | [Manifest](../../build/manifest.json) generation settings and library profiles |
 | Parser directives | [RSP files](../../build/binding-generation/rsp/) |
 | Single ClangSharp invocation | [Cake wrapper](../../build/_build/Tools/ClangSharp/) |
 | SDK and build settings | [global.json](../../global.json), [shared properties](../../Directory.Build.props), [central packages](../../Directory.Packages.props) |
@@ -135,13 +135,17 @@ its shape checks do not require installed headers, but the other checks require 
   typedef/tag evidence, header, wiki evidence, rationale and audit date. Triangulate release headers,
   wiki and generated empty-struct output. Wiki absence is explicit, not invented evidence.
 - **Flags:** allow-list entries need bitmask rationale when the case-sensitive Flags suffix is absent.
+- **Enum typing:** check the pinned C declaration and its documented domain for each selected symbol
+  and scalar slot. Cite the symbol's native header and the target enum's native header in the
+  [family roster](../architecture/binding-generation.md#configuration-owns-scope-code-owns-mechanism).
+  Regeneration refuses a selection when a cited declaration is removed or moves to another header.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return
   declarations semantically; avoid grep patterns that confuse long long, double or identifier names.
 - **Variadics:** `preformatted_functions` lists the variadics that get the preformatted contract;
   exclude every other variadic in RSP with its reason, or generation fails.
 
-On every changed family's upstream release, recheck header inventory, opaque roster, flags and
-C-long functions; update only that family's library version and audit dates. Untouched satellites
+On every changed family's upstream release, recheck header inventory, opaque roster, flags, enum typing
+and C-long functions; update only that family's library version and audit dates. Untouched satellites
 retain their independent versions and dates. Use `rg --no-ignore` for installed headers so ignore
 rules do not silently hide input evidence. Review stale/unused config findings from postprocess and
 oracle; classify them, never declare an unavailable input to be a clean result.
@@ -276,20 +280,32 @@ into a Linux C/C++ or vcpkg operation; use COPY-into-image and isolated cache vo
 The prepared image does not run the generator yet; Windows x64 is the only generation host today
 ([#187](https://github.com/janset2d/sdl2-cs-bindings/issues/187)).
 
-For ABI tests, provision Core.Native linux-x64 assets in the local feed first. Read the actual feed
-and version from the generated local override; copy that feed into a disposable container, not a
-checkout bind mount:
+For ABI tests, provision the linux-x64 assets from `Janset.SDL2.Core.Native`, `Janset.SDL2.Image.Native`,
+`Janset.SDL2.Mixer.Native` and `Janset.SDL2.Ttf.Native` in the local feed first. Read the feed and
+versions from the generated local override. Copy the feed into a disposable container.
 
 ```pwsh
 dotnet run --file tools.cs -- build-binding-generator-image
 if ($LASTEXITCODE -ne 0) { throw 'Image build failed.' }
 [xml]$local = Get-Content build/msbuild/Janset.Local.props -Raw
 $feed = [string]$local.Project.PropertyGroup.LocalPackageFeed
-$version = [string]$local.Project.PropertyGroup.JansetSdl2CorePackageVersion
-if ([string]::IsNullOrWhiteSpace($version) -or -not (Test-Path -LiteralPath $feed -PathType Container)) {
-    throw 'Provision the local Core.Native feed and version first.'
+$coreVersion = [string]$local.Project.PropertyGroup.JansetSdl2CorePackageVersion
+$imageVersion = [string]$local.Project.PropertyGroup.JansetSdl2ImagePackageVersion
+$mixerVersion = [string]$local.Project.PropertyGroup.JansetSdl2MixerPackageVersion
+$ttfVersion = [string]$local.Project.PropertyGroup.JansetSdl2TtfPackageVersion
+if ([string]::IsNullOrWhiteSpace($coreVersion) -or [string]::IsNullOrWhiteSpace($imageVersion) -or
+    [string]::IsNullOrWhiteSpace($mixerVersion) -or [string]::IsNullOrWhiteSpace($ttfVersion) -or
+    -not (Test-Path -LiteralPath $feed -PathType Container)) {
+    throw 'Provision the local feed and all four native package versions first.'
 }
-$container = docker create --entrypoint sh janset-binding-generator:focal-latest -c "cd /workspace && dotnet test --project spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj -c Release --framework net10.0 -p:LocalPackageFeed=/feed -p:JansetSdl2CorePackageVersion=$version"
+$testCommand = @(
+    'cd /workspace && dotnet test --project spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj -c Release --framework net10.0 -p:LocalPackageFeed=/feed'
+    "-p:JansetSdl2CorePackageVersion=$coreVersion"
+    "-p:JansetSdl2ImagePackageVersion=$imageVersion"
+    "-p:JansetSdl2MixerPackageVersion=$mixerVersion"
+    "-p:JansetSdl2TtfPackageVersion=$ttfVersion"
+) -join ' '
+$container = docker create --entrypoint sh janset-binding-generator:focal-latest -c $testCommand
 if ($LASTEXITCODE -ne 0) { throw 'Could not create ABI test container.' }
 try {
     docker cp "$feed/." "${container}:/feed"

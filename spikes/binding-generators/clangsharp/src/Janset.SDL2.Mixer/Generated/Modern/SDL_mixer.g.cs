@@ -64,7 +64,7 @@ namespace SDL2.Mixer
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int Mix_Init(int flags);
+        public static partial MIX_InitFlags Mix_Init(MIX_InitFlags flags);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

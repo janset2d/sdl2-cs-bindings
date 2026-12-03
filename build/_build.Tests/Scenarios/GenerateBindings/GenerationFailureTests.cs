@@ -52,6 +52,7 @@ public sealed class GenerationFailureTests
                 "Postprocess: callback-field sdl2-image Compat", "Postprocess: callback-field sdl2-image Modern",
                 "Postprocess: struct-layout sdl2-image Compat", "Postprocess: struct-layout sdl2-image Modern",
                 "Postprocess: constant-filter sdl2-image Compat", "Postprocess: constant-filter sdl2-image Modern",
+                "Postprocess: enum-typing sdl2-image Compat", "Postprocess: enum-typing sdl2-image Modern",
             ], CollectionOrdering.Matching);
         }
 

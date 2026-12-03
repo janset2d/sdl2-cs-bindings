@@ -50,6 +50,31 @@ public sealed class BindingGenerationConfigRepositoryRoundTripTests
         await Assert.That(settings.PlatformHeaderShimsDir).IsEqualTo("build/binding-generation/shims/platform-headers");
     }
 
+    [Test]
+    public async Task Load_Should_Preserve_The_Enum_Typing_Roster()
+    {
+        var json = JsonNode.Parse(FixtureLoader.Load("Manifest/manifest-real.json"))!;
+        var core = json["library_manifests"]!.AsArray().Single(node => (string?)node?["name"] == "SDL2");
+        core!["binding_generation"]!["enum_typing"] = JsonNode.Parse(FixtureLoader.Load("BindingGeneration/Generation/enum-typing-config.json"));
+        var world = FakeCakeWorld.CreateWindows().WithManifestFile(json.ToJsonString());
+        var manifestPath = world.RepoRoot.CombineWithFilePath("build/manifest.json");
+        var repo = new BindingGenerationConfigRepository(new ManifestRepository(world.CakeContext, manifestPath));
+
+        var entries = repo.Load("sdl2-core").Value.EnumTyping;
+        await Assert.That(entries.Count).IsEqualTo(1);
+        var entry = entries[0];
+        await Assert.That(entry.Symbol).IsEqualTo("SDL_TestEnum");
+        await Assert.That(entry.SourceHeader).IsEqualTo("SDL_render.h");
+        (string Slot, string? Enum, string EnumHeader)[] expected =
+        [
+            ("$return", "SDL_PixelFormatEnum", "SDL_pixels.h"),
+            ("flags", "SDL_RendererFlags", "SDL_render.h"),
+        ];
+        await Assert.That(entry.Slots.Select(slot => (slot.Slot, slot.Enum, slot.EnumHeader)))
+            .IsEquivalentTo(expected, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(repo.Load("sdl2-ttf").Value.EnumTyping).IsEmpty();
+    }
+
     /// <summary>
     /// Builds a real <see cref="ManifestRepository"/> against a fake filesystem seeded
     /// with the given fixture JSON, then wraps it in the

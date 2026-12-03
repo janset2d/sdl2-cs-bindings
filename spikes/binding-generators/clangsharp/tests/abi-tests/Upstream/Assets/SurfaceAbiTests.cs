@@ -163,7 +163,7 @@ public sealed class SurfaceAbiTests
         try
         {
             source = SdlMacro.LoadBmp(samplePath);
-            converted = SDL_ConvertSurfaceFormat(source, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, 0);
+            converted = SDL_ConvertSurfaceFormat(source, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, 0);
 
             if (converted is null)
             {
@@ -197,43 +197,43 @@ public sealed class SurfaceAbiTests
             {
                 OverflowResult result = new(
                     CountNullSurfaces(
-                        SDL_CreateRGBSurfaceWithFormat(0, -3, 100, 8, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, -1, 1, 8, 4, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
+                        SDL_CreateRGBSurfaceWithFormat(0, -3, 100, 8, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, -1, 1, 8, 4, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, -1, 1, 32, 4, 0xFF000000, 0x00FF0000, 0x0000FF00, 0x000000FF)),
                     CountNullSurfaces(
-                        SDL_CreateRGBSurfaceWithFormat(0, 100, -3, 8, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 1, -1, 8, 4, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
+                        SDL_CreateRGBSurfaceWithFormat(0, 100, -3, 8, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 1, -1, 8, 4, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 1, -1, 32, 4, 0xFF000000, 0x00FF0000, 0x0000FF00, 0x000000FF)),
                     CountNullSurfaces(
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 4, 1, 8, -1, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 4, 1, 8, -1, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX8),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 1, 1, 32, -1, 0xFF000000, 0x00FF0000, 0x0000FF00, 0x000000FF)),
                     CountNullSurfaces(
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 7, 1, 4, 3, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX4LSB),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 7, 1, 4, 3, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX4LSB),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 7, 1, 4, 3, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 13, 1, 2, 3, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX2LSB),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 13, 1, 2, 3, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX2LSB),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 13, 1, 2, 3, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 17, 1, 1, 2, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX1LSB),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 17, 1, 1, 2, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX1LSB),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 17, 1, 1, 2, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 6, 1, 8, 5, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGB332),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 6, 1, 8, 5, SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGB332),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 6, 1, 8, 5, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 4, 1, 15, 6, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGB555),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 4, 1, 15, 6, SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGB555),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 4, 1, 15, 6, 0, 0, 0, 0)),
                     CountAllocatedSurfaces(
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 6, 1, 4, 3, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX4LSB),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 6, 1, 4, 3, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX4LSB),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 6, 1, 4, 3, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 7, 1, 4, 4, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX4LSB),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 7, 1, 4, 4, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX4LSB),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 7, 1, 4, 4, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 12, 1, 2, 3, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX2LSB),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 12, 1, 2, 3, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX2LSB),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 12, 1, 2, 3, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 13, 1, 2, 4, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX2LSB),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 13, 1, 2, 4, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX2LSB),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 13, 1, 2, 4, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 16, 1, 1, 2, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX1LSB),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 16, 1, 1, 2, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX1LSB),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 16, 1, 1, 2, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 17, 1, 1, 3, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX1LSB),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 17, 1, 1, 3, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX1LSB),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 17, 1, 1, 3, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 5, 1, 8, 5, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGB332),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 5, 1, 8, 5, SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGB332),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 5, 1, 8, 5, 0, 0, 0, 0),
-                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 3, 1, 15, 6, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGB555),
+                        SDL_CreateRGBSurfaceWithFormatFrom((nint)bufferPointer, 3, 1, 15, 6, SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGB555),
                         SDL_CreateRGBSurfaceFrom((nint)bufferPointer, 3, 1, 15, 6, 0, 0, 0, 0)),
                     string.Empty);
 
@@ -332,7 +332,7 @@ public sealed class SurfaceAbiTests
 
     private static unsafe SDL_Surface* CreateArgbSurface(int width, int height)
     {
-        SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
+        SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
 
         if (surface is null)
         {

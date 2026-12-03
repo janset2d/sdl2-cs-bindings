@@ -27,7 +27,7 @@ are committed and release/pack validate freshness without regenerating. Source p
 ## Next
 
 1. **Binding surface:** each family is one public binding class. Remaining work includes the naming
-   policy, the in-place enum roster, macro helpers, runtime endian aliases and Mixer callback lifetimes.
+   policy, macro helpers, runtime endian aliases and Mixer callback lifetimes.
 2. **Linux-canonical generation and generator image:** canonical headers come from the unchanged builder;
    separate the generator runtime from consumer natives and prove drift on every development OS.
 3. **Native pins and glibc research:** exercise the regenerate/classify maintenance loop on native
