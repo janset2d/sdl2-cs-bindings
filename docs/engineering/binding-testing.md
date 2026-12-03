@@ -19,6 +19,7 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | .NET Framework callbacks | Mechanism fixture for typed Cdecl callbacks, pointer-to-callback slots and release, and marshalling of structs with raw function-pointer fields. Generated Compat tests prove native struct layout, struct-pointer imports and native-to-managed and managed-to-native calls through callback fields. Both run in net472 x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
 | Native smoke | Native dependency closure, codecs and native initialization without C# interop | [Native harness](../../tests/smoke-tests/native-smoke/) |
+| Native layout | Compiler sizes, alignments, offsets and enum values from the installed C headers | [Native layout receipt](../../tests/smoke-tests/native-smoke/README.md#native-layout-receipt) |
 | Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
 | Manual diagnostics | Visible display/audio/input/backend behavior | Explicit non-CI apps with documented observations |
 
@@ -104,6 +105,13 @@ infrastructure edits. Their brief names exact upstream/generated inputs, destina
 policy and verify command; the coordinator integrates and runs the full affected suite.
 
 ### Upstream traceability and actual layout
+
+The native layout receipt is the C-side evidence for a specific commit, RID, compiler profile
+and harvested binary set. The pinned ClangSharp reader checks the inventory against complete
+declarations in the selected headers. It checks member and enumerator names in both directions,
+including union arms that share an offset. Native compiler evidence establishes the C layout.
+Proof of managed storage and of calls through a loaded native library requires separate runtime
+measurements.
 
 Every upstream-derived test records its source file and case using UpstreamSdlTest metadata;
 the C# name describes behavior idiomatically. Port headless-safe behavior only when it maps to a

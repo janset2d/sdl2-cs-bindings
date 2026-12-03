@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using Build.Data.BindingGeneration;
 using Build.Data.Manifest;
@@ -11,8 +12,11 @@ using Build.Tools.ClangSharp;
 using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
+using ClangSharp.Interop;
 using NSubstitute;
 using TUnit.Assertions.Enums;
+using static ClangSharp.Interop.CXCursorKind;
+using static ClangSharp.Interop.CXTypeKind;
 
 namespace Build.ClangSharp.Tests;
 
@@ -140,6 +144,141 @@ internal sealed class ClangSharpFrontendTests
         await Assert.That(failure?.Message).Contains("Clang parse failed:").And.Contains("bad.h:1:").And.Contains("expected expression");
     }
 
+    [Test]
+    public async Task Read_Should_Match_The_Native_Layout_Inventory(CancellationToken ct)
+    {
+        var (plan, _, reader) = Setup(ct);
+        var root = new DirectoryPath(Directory.GetCurrentDirectory());
+        var inventory = await File.ReadAllLinesAsync("tests/smoke-tests/native-smoke/binding_layout.inc", ct).ConfigureAwait(false);
+        var rows = inventory
+            .Where(line => line.Length > 0 && char.IsAsciiLetterUpper(line[0]))
+            .Select(line => line.TrimEnd(')').Split(['(', ','], StringSplitOptions.TrimEntries))
+            .ToArray();
+        var declared = new HashSet<string>(StringComparer.Ordinal);
+        var registered = new List<string>();
+        var viewErrors = new List<string>();
+        var exclusions = rows.Where(row => row[0] == "EXCLUDED").Select(row => row[3]).ToHashSet(StringComparer.Ordinal);
+        var conditional = rows.Where(row => row[0] == "CONDITIONAL_ENUM").ToLookup(row => row[3], StringComparer.Ordinal);
+
+        foreach (var row in rows)
+        {
+            var key = row[0] switch
+            {
+                "RECORD" or "ENUM" or "CONDITIONAL_ENUM" or "EXCLUDED" => $"{row[1]}:{row[2]}:{row[3]}",
+                "MEMBER" or "VALUE" or "CONDITIONAL_VALUE" => $"{row[1]}:{row[2]}.{row[3]}",
+                "ARRAY" => $"{row[1]}:{row[2]}.{row[3]}[{row[4]}]",
+                _ => null,
+            };
+
+            if (key is not null)
+            {
+                registered.Add(key);
+            }
+        }
+
+        foreach (var family in plan.Families)
+        {
+            foreach (var header in GenerationPlan.Headers(family))
+            {
+                var desktop = plan.Invocation(family, "Modern", header, root) with { Undefines = [] };
+                var views = family.PlatformSensitiveHeaders.Contains(header, StringComparer.Ordinal)
+                    ? plan.Settings.PlatformViews.Select(view => (view.Name, plan.Invocation(family, "Modern", header, root, view))).Prepend(("desktop", desktop))
+                    : [("desktop", desktop)];
+
+                foreach (var (view, invocation) in views)
+                {
+                    var layout = await reader.ReadLayoutAsync(invocation, cursors => Layout(cursors, exclusions).ToArray(), ct).ConfigureAwait(false);
+
+                    foreach (var (type, member, count) in layout)
+                    {
+                        var owner = $"{family.LibraryName}:{header}:{type}";
+                        declared.Add(owner);
+
+                        if (member is not null)
+                        {
+                            var key = $"{family.LibraryName}:{type}.{member}";
+                            declared.Add(count is null ? key : string.Create(CultureInfo.InvariantCulture, $"{key}[{count}]"));
+                        }
+                        else if (conditional[type].Any(row => row[5] != view || !invocation.Defines.Any(define => define.Split('=', 2)[0] == row[4])))
+                        {
+                            viewErrors.Add($"Unexpected view: {owner} in {view}");
+                        }
+                    }
+                }
+            }
+        }
+
+        var errors = registered
+            .GroupBy(key => key, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1)
+            .Select(group => $"Duplicate: {group.Key}")
+            .Concat(declared.Except(registered, StringComparer.Ordinal).Select(key => $"Missing: {key}"))
+            .Concat(registered.Except(declared, StringComparer.Ordinal).Select(key => $"Extra: {key}"))
+            .Concat(viewErrors)
+            .Order(StringComparer.Ordinal);
+        await Assert.That(errors).IsEmpty();
+    }
+
+    private static IEnumerable<(string Type, string? Member, long? Count)> Layout(CXCursor[] declared, HashSet<string> excluded)
+    {
+        var aliases = declared.Where(cursor => cursor.Kind == CXCursor_TypedefDecl).ToLookup(cursor => cursor.Type.CanonicalType.Declaration);
+
+        foreach (var cursor in declared.Where(cursor => cursor.IsDefinition && cursor.Kind is CXCursor_StructDecl or CXCursor_UnionDecl or CXCursor_EnumDecl))
+        {
+            using var spelling = cursor.Spelling;
+            var name = spelling.ToString();
+
+            if (name.Length == 0)
+            {
+                using var alias = aliases[cursor].FirstOrDefault().Spelling;
+                name = alias.ToString();
+            }
+
+            yield return (name, null, null);
+
+            foreach (var member in excluded.Contains(name) ? [] : Members(cursor, ""))
+            {
+                yield return (name, member.Path, member.Count);
+            }
+        }
+    }
+
+    private static IEnumerable<(string Path, long? Count)> Members(CXCursor record, string prefix)
+    {
+        foreach (var field in ClangSharpNativeReader.Children(record).Where(cursor => cursor.Kind is CXCursor_FieldDecl or CXCursor_EnumConstantDecl))
+        {
+            using var spelling = field.Spelling;
+            var path = prefix + spelling;
+            var type = field.Type.CanonicalType;
+
+            if (field.Kind == CXCursor_FieldDecl && (field.FieldDeclBitWidth >= 0 || type.kind == CXType_IncompleteArray))
+            {
+                throw new InvalidDataException($"Unsupported native layout field '{path}'.");
+            }
+
+            var anonymous = path == prefix && type.kind == CXType_Record;
+            long? count = type.kind == CXType_ConstantArray ? type.ArraySize : null;
+
+            if (!anonymous)
+            {
+                yield return (path, count);
+            }
+
+            var element = count is null ? type : type.ArrayElementType.CanonicalType;
+
+            if (element.kind == CXType_Record)
+            {
+                var separator = count is null ? "." : "[0].";
+                var nested = anonymous ? prefix : path + separator;
+
+                foreach (var child in Members(clang.getCursorDefinition(element.Declaration), nested))
+                {
+                    yield return child;
+                }
+            }
+        }
+    }
+
     private static ClangSharpSettings FixtureInput(GenerationPlan plan, DirectoryPath output, string backend)
     {
         var fixture = new DirectoryPath(Directory.GetCurrentDirectory()).Combine("build/_build.ClangSharp.Tests/Fixtures");
@@ -153,7 +292,7 @@ internal sealed class ClangSharpFrontendTests
         };
     }
 
-    private static async Task MatchAsync(HostProcessRunner processes, IClangSharpNativeReader reader, ClangSharpSettings input, CancellationToken ct,
+    private static async Task MatchAsync(HostProcessRunner processes, ClangSharpNativeReader reader, ClangSharpSettings input, CancellationToken ct,
         string[]? fixtureNames = null)
     {
         var declarations = await reader.ReadAsync(input, [], ct).ConfigureAwait(false);
@@ -179,7 +318,7 @@ internal sealed class ClangSharpFrontendTests
         }
     }
 
-    private static (GenerationPlan Plan, HostProcessRunner Processes, IClangSharpNativeReader Reader) Setup(CancellationToken ct)
+    private static (GenerationPlan Plan, HostProcessRunner Processes, ClangSharpNativeReader Reader) Setup(CancellationToken ct)
     {
         var root = new DirectoryPath(Directory.GetCurrentDirectory());
 

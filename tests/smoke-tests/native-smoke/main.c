@@ -388,10 +388,10 @@ static void test_interactive(void)
 /* Main                                                                */
 /* ------------------------------------------------------------------ */
 
+int write_binding_layout(const char *path);
+
 int main(int argc, char *argv[])
 {
-    (void)argc; (void)argv;
-
     printf("Janset.SDL2 Native Smoke Test\n");
     printf("Mode: %s\n",
 #ifdef SMOKE_INTERACTIVE
@@ -430,5 +430,9 @@ int main(int argc, char *argv[])
     printf("  Failed: %d\n", g_fail);
     printf("  Result: %s\n", g_fail == 0 ? "ALL PASS" : "SOME FAILURES");
 
+    if (g_fail == 0 && argc == 2 && !write_binding_layout(argv[1])) {
+        fprintf(stderr, "Could not write native layout measurements: %s\n", SDL_GetError());
+        return 1;
+    }
     return g_fail;
 }

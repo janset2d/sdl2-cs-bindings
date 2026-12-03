@@ -11,7 +11,15 @@ internal sealed class ClangSharpNativeReader(ICakeContext context, IHostProcessR
     private readonly ClangSharpNativeTool _tool = new(context, processes, requiredToolRoot);
     private bool _verified;
 
-    public async Task<IReadOnlyList<NativeDeclaration>> ReadAsync(ClangSharpSettings invocation, ICollection<string> receipt, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<NativeDeclaration>> ReadAsync(ClangSharpSettings invocation, ICollection<string> receipt, CancellationToken cancellationToken) =>
+        ReadAsync<IReadOnlyList<NativeDeclaration>>(invocation, receipt,
+            (cursor, frontend) => ReadFunctions(cursor, frontend, cancellationToken), cancellationToken);
+
+    internal Task<T> ReadLayoutAsync<T>(ClangSharpSettings invocation, Func<CXCursor[], T> read, CancellationToken cancellationToken) =>
+        ReadAsync(invocation, [], (cursor, _) => read([.. Declarations(cursor).Where(item => item.Location.IsFromMainFile)]), cancellationToken);
+
+    private async Task<T> ReadAsync<T>(ClangSharpSettings invocation, ICollection<string> receipt,
+        Func<CXCursor, ClangSharpFrontend, T> read, CancellationToken cancellationToken)
     {
         if (!_verified)
         {
@@ -46,9 +54,15 @@ internal sealed class ClangSharpNativeReader(ICakeContext context, IHostProcessR
         using var triple = target.Triple;
         receipt.Add($"Native frontend: {invocation.File}; cwd: {invocation.WorkingDirectory}; target: {triple}; flags: {(uint)frontend.Flags}; " +
             $"resources: {frontend.Resources}; argv: {string.Join(" | ", frontend.Arguments)}");
+        return read(translation.Cursor, frontend);
+    }
+
+    private static List<NativeDeclaration> ReadFunctions(CXCursor root, ClangSharpFrontend frontend, CancellationToken cancellationToken)
+    {
         var declarations = new List<NativeDeclaration>();
 
-        foreach (var cursor in Functions(translation.Cursor))
+        foreach (var cursor in Declarations(root).Where(cursor => cursor.Kind == CXCursor_FunctionDecl && cursor.IsUserProvided
+            && cursor.Linkage == CXLinkageKind.CXLinkage_External && !cursor.IsDefinition))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -77,18 +91,18 @@ internal sealed class ClangSharpNativeReader(ICakeContext context, IHostProcessR
         return declarations;
     }
 
-    private static IEnumerable<CXCursor> Functions(CXCursor parent)
+    private static IEnumerable<CXCursor> Declarations(CXCursor parent)
     {
         foreach (var cursor in Children(parent))
         {
             if (cursor.Kind is CXCursor_LinkageSpec or CXCursor_UnexposedDecl)
             {
-                foreach (var function in Functions(cursor))
+                foreach (var declaration in Declarations(cursor))
                 {
-                    yield return function;
+                    yield return declaration;
                 }
             }
-            else if (cursor.Kind == CXCursor_FunctionDecl && cursor.IsUserProvided && cursor.Linkage == CXLinkageKind.CXLinkage_External && !cursor.IsDefinition)
+            else
             {
                 yield return cursor;
             }

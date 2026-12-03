@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json;
 using Build.Data;
 using Build.Data.Manifest.Models;
 using Build.Targets.NativeSmoke;
@@ -6,8 +8,10 @@ using Build.Tests.Fixtures;
 using Build.Validation;
 using Cake.Core;
 using Cake.Core.Diagnostics;
+using Cake.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Scenarios.NativeSmoke;
 
@@ -23,6 +27,12 @@ public sealed class NativeSmokeTaskScenarioTests
 {
     private const string LibraryName = "sdl2-core";
     private const string Rid = "win-x64";
+    private const string Receipt = "artifacts/binding-layout/win-x64/native.json";
+    private const string Measurements = "artifacts/binding-layout/win-x64/native-rows.json";
+    private const string PresetOutput = "tests/smoke-tests/native-smoke/build/win-x64";
+    private const string CompilerProfile = "MSVC\n19.51.36231\ncl.exe\nx64-windows-hybrid\nheaders-hash\nconfig-hash\nproducer-commit\n";
+    private const string CompileCommands = """[{"file":"binding_layout.c","command":"cl.exe /O2 binding_layout.c"}]""";
+    private const string MeasuredLayout = """{"target":"x86_64-pc-windows-msvc","rows":[{"type":"SDL_Event","size":56}]}""";
 
     [Test]
     public async Task RunAsync_Should_Throw_When_Rid_Is_Missing()
@@ -147,6 +157,65 @@ public sealed class NativeSmokeTaskScenarioTests
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("no vcvarsall mapping", StringComparison.Ordinal);
         await Assert.That(world.ProcessInvocations).IsEmpty();
+    }
+
+    [Test]
+    [Arguments(0)]
+    [Arguments(12)]
+    public async Task RunAsync_Should_Replace_Stale_Layout_Receipt_Only_On_Success(int exitCode)
+    {
+        var staleAtExecution = true;
+        var world = SeedReadyWorld()
+            .WithTextFile(Receipt, "stale receipt")
+            .WithTextFile(PresetOutput + "/native-smoke.exe", "fake smoke")
+            .WithTextFile(PresetOutput + "/binding-layout-profile.txt", CompilerProfile)
+            .WithTextFile(PresetOutput + "/compile_commands.json", CompileCommands)
+            .WithToolPath("cmake.exe", "C:/tools/cmake.exe")
+            .WithToolPath("native-smoke.exe", "C:/tools/native-smoke.exe")
+            .WithProcessResult("cmake.exe", 0, "")
+            .WithProcessResult("native-smoke.exe", exitCode, "")
+            .WithProcessSideEffect("native-smoke.exe", current =>
+            {
+                staleAtExecution = current.FileExists(Receipt);
+                current.WithTextFile(Measurements, MeasuredLayout);
+            });
+        var msvc = Substitute.For<IMsvcDevEnvironment>();
+        msvc
+            .ResolveAsync(Arg.Any<MsvcTargetArch>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
+
+        var result = await CreateHost(world, CreateSingleLibraryManifest(), msvc).RunAsync();
+
+        await Assert.That(staleAtExecution).IsFalse();
+        await Assert.That(result.Exception?.Message).IsEqualTo(exitCode == 0 ? null : "native-smoke: Process returned an error (exit code 12).");
+        await Assert.That(world.FileExists(Measurements)).IsFalse();
+
+        if (exitCode != 0)
+        {
+            await Assert.That(world.FileExists(Receipt)).IsFalse();
+            return;
+        }
+
+        var file = world.FileSystem.GetFile(world.RepoRoot.CombineWithFilePath(Receipt));
+        using var json = JsonDocument.Parse(file.GetTextContent());
+        var receipt = json.RootElement;
+        await Assert.That(receipt.GetProperty("schemaVersion").GetInt32()).IsEqualTo(1);
+        await Assert.That(receipt.GetProperty("commit").GetString()).IsEqualTo("producer-commit");
+        await Assert.That(receipt.GetProperty("rid").GetString()).IsEqualTo("win-x64");
+        await Assert.That(receipt.GetProperty("triplet").GetString()).IsEqualTo("x64-windows-hybrid");
+        var compiler = receipt.GetProperty("compiler");
+        await Assert.That(compiler.GetProperty("target").GetString()).IsEqualTo("x86_64-pc-windows-msvc");
+        await Assert.That(compiler.GetProperty("flags").GetString()).IsEqualTo("cl.exe /O2 binding_layout.c");
+        await Assert.That(receipt.GetProperty("headersSha256").GetString()).IsEqualTo("headers-hash");
+        await Assert.That(receipt.GetProperty("configurationSha256").GetString()).IsEqualTo("config-hash");
+        var binary = receipt.GetProperty("libraries")[0].GetProperty("files")[0];
+        await Assert.That(binary.GetProperty("name").GetString()).IsEqualTo("SDL2.dll");
+        await Assert.That(binary.GetProperty("sha256").GetString()).IsEqualTo("b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78");
+        var measured = receipt
+            .GetProperty("rows")
+            .EnumerateArray()
+            .Select(row => string.Create(CultureInfo.InvariantCulture, $"{row.GetProperty("type").GetString()}/{row.GetProperty("size").GetInt32()}"));
+        await Assert.That(measured).IsEquivalentTo(["SDL_Event/56"], CollectionOrdering.Matching);
     }
 
     private static FakeCakeWorld SeedReadyWorld() =>

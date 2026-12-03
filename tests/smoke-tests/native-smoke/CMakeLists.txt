@@ -25,7 +25,33 @@ endif()
 # ---------------------------------------------------------------------------
 # Executable
 # ---------------------------------------------------------------------------
-add_executable(native-smoke main.c)
+add_executable(native-smoke main.c binding_layout.c)
+set_target_properties(native-smoke PROPERTIES EXPORT_COMPILE_COMMANDS ON)
+
+# Hash installed header inputs by name and content, independent of the checkout path.
+set(layout_install "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
+file(GLOB layout_headers RELATIVE "${layout_install}/include/SDL2" "${layout_install}/include/SDL2/*.h")
+list(SORT layout_headers)
+set(layout_header_hashes "")
+foreach(header IN LISTS layout_headers)
+    file(SHA256 "${layout_install}/include/SDL2/${header}" digest)
+    string(APPEND layout_header_hashes "${header}:${digest}\n")
+endforeach()
+string(SHA256 layout_headers_sha "${layout_header_hashes}")
+
+set(layout_root "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
+set(layout_config_hashes "")
+foreach(input IN ITEMS "vcpkg.json" "build/manifest.json" "vcpkg-overlay-triplets/${VCPKG_TARGET_TRIPLET}.cmake"
+    "tests/smoke-tests/native-smoke/CMakePresets.json" "tests/smoke-tests/native-smoke/CMakeLists.txt")
+    file(SHA256 "${layout_root}/${input}" digest)
+    string(APPEND layout_config_hashes "${input}:${digest}\n")
+endforeach()
+string(SHA256 layout_config_sha "${layout_config_hashes}")
+
+execute_process(COMMAND git rev-parse HEAD WORKING_DIRECTORY "${layout_root}"
+    OUTPUT_VARIABLE layout_commit OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/binding-layout-profile.txt"
+    CONTENT "${CMAKE_C_COMPILER_ID}\n${CMAKE_C_COMPILER_VERSION}\n${CMAKE_C_COMPILER}\n${VCPKG_TARGET_TRIPLET}\n${layout_headers_sha}\n${layout_config_sha}\n${layout_commit}\n")
 
 target_link_libraries(native-smoke PRIVATE
     $<TARGET_NAME_IF_EXISTS:SDL2::SDL2main>

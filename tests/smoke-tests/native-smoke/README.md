@@ -254,6 +254,23 @@ Same as above, plus:
 
 Exit code = number of failed tests. `0` = all pass.
 
+## Native layout receipt
+
+After the smoke checks pass, the Cake `NativeSmoke` target publishes
+`artifacts/binding-layout/<rid>/native.json`. It clears the previous receipt before building.
+The receipt records the commit, RID, triplet, compiler command and target, installed header and
+configuration hashes, and the filenames and hashes of the harvested native binaries.
+
+`binding_layout.inc` lists complete records and enums from the selected public C headers.
+The compiler measures record size, alignment and member paths, including union arms.
+Array rows include element extent, count and stride. A member's effective alignment accounts
+for the enclosing storage. Enum rows include width, signedness and the signed and unsigned
+interpretations of enumerator bits. WinRT-only enums carry their guard and owning view.
+Opaque pointer shells and quarantined declarations have explicit dispositions.
+
+The [binding testing guide](../../../docs/engineering/binding-testing.md) describes what
+compiler and runtime evidence prove.
+
 ## How It Works
 
 This project does **not** rebuild SDL2 libraries. It consumes the already-built vcpkg packages via `VCPKG_MANIFEST_MODE=OFF` + `VCPKG_INSTALLED_DIR` pointing to the repo's `vcpkg_installed/` directory. The `CMakePresets.json` handles all the path wiring — no manual `-D` flags needed in any IDE.

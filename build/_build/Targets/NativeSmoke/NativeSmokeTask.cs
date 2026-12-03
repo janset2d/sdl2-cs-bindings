@@ -12,6 +12,7 @@ using Cake.CMake;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
+using Cake.Core.IO;
 using Cake.Core.Tooling;
 using Cake.Frosting;
 
@@ -53,6 +54,10 @@ public sealed class NativeSmokeTask(
             throw new CakeException("NativeSmoke requires --rid <rid>. Example: --target NativeSmoke --rid win-x64");
         }
 
+        var receipt = _pathService.GetNativeLayoutReceiptFile(context.Runtime.Rid);
+        var measurements = receipt.GetDirectory().CombineWithFilePath("native-rows.json");
+        DeleteIfPresent(receipt);
+        DeleteIfPresent(measurements);
         var preReport = _preconditions.Validate();
 
         if (!preReport.IsValid)
@@ -77,7 +82,18 @@ public sealed class NativeSmokeTask(
         // invoked. Subsequent BuildAsync hits the per-arch cache.
         await ConfigureAsync(request.Rid);
         await BuildAsync(request.Rid);
-        Execute(request.Rid);
+        _cakeContext.EnsureDirectoryExists(measurements.GetDirectory());
+
+        try
+        {
+            Execute(request.Rid, measurements);
+            await NativeLayoutReceipt.WriteAsync(context, request.Rid, libraries, measurements);
+            _cakeContext.MoveFile(measurements, receipt);
+        }
+        finally
+        {
+            DeleteIfPresent(measurements);
+        }
 
         context.Log.Information("NativeSmoke completed successfully for RID '{0}'.", request.Rid);
     }
@@ -109,13 +125,22 @@ public sealed class NativeSmokeTask(
         var settings = new CMakeBuildSettings
         {
             BinaryPath = binaryPath,
+            CleanFirst = true,
         };
 
         await ApplyMsvcEnvironmentAsync(settings, rid);
         _cakeContext.CMakeBuild(settings);
     }
 
-    private void Execute(string rid)
+    private void DeleteIfPresent(FilePath file)
+    {
+        if (_cakeContext.FileExists(file))
+        {
+            _cakeContext.DeleteFile(file);
+        }
+    }
+
+    private void Execute(string rid, FilePath measurements)
     {
         var executable = _pathService.GetNativeSmokeExecutableFile(rid);
 
@@ -124,7 +149,9 @@ public sealed class NativeSmokeTask(
             throw new CakeException($"NativeSmoke executable not found after build: '{executable.FullPath}'.");
         }
 
-        var result = _cakeContext.NativeSmokeRun(new NativeSmokeRunnerSettings(executable));
+        var settings = new NativeSmokeRunnerSettings(executable);
+        settings.Arguments.Add(measurements.FullPath);
+        var result = _cakeContext.NativeSmokeRun(settings);
 
         foreach (var line in result.StandardOutput)
         {
