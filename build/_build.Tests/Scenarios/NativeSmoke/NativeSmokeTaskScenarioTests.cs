@@ -258,12 +258,14 @@ public sealed class NativeSmokeTaskScenarioTests
     public async Task RunAsync_Should_Use_The_Resolved_Install_And_Refuse_Different_Harvest_Bytes(bool mismatch)
     {
         var world = SeedReceiptRun();
-        world.VcpkgInstalledDir = new DirectoryInfo("C:/repo/other install");
-        SeedInstall(world, "other install", mismatch ? "different" : "fake", mismatch ? OtherPayloadHash : PayloadHash);
+        // DirectoryInfo resolves the CLI argument on the test host, outside the fake Windows environment.
+        var installRoot = OperatingSystem.IsWindows() ? "C:/repo/other install" : "/repo/other install";
+        world.VcpkgInstalledDir = new DirectoryInfo(installRoot);
+        SeedInstall(world, installRoot, mismatch ? "different" : "fake", mismatch ? OtherPayloadHash : PayloadHash);
 
         var result = await CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
 
-        await Assert.That(world.ProcessInvocations[0].Arguments).Contains("\"-DVCPKG_INSTALLED_DIR=C:/repo/other install\"", StringComparison.Ordinal);
+        await Assert.That(world.ProcessInvocations[0].Arguments).Contains($"\"-DVCPKG_INSTALLED_DIR={installRoot}\"", StringComparison.Ordinal);
         await Assert.That(world.ProcessInvocations[0].Arguments)
             .Contains("\"-DCMAKE_TOOLCHAIN_FILE=C:/repo/external/vcpkg/scripts/buildsystems/vcpkg.cmake\"", StringComparison.Ordinal);
         var expected = mismatch ? $"SDL2.dll: harvested SHA-256 {PayloadHash}, installed SHA-256 {OtherPayloadHash}." : null;
