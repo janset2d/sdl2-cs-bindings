@@ -1630,10 +1630,10 @@
     "build/_build/Tools/ClangSharp/ClangSharpTool.cs": "sha256:176ddf677bf476c997939fc58514419374ad07d34758d7c425c87de62bcf3c73",
     "build/_build/Tools/ClangSharp/IClangSharpNativeReader.cs": "sha256:b4bae52c818c6e265b485478d3631c5013113daf67fd938ab53d0bfa0b887766",
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:9dca3f5256d82ff907ad0be4e02f043bab8e59ca6505c00ef468a2f530808a44",
-    "build/_build/packages.lock.json": "sha256:9167b73936de2a4645febd5f12243ae12e56da3aebc7beab194d827531f553fb",
+    "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
     "spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Janset.SDL2.Core.csproj": "sha256:99dd3dadd7ebbea5011d97e5196d7fcdd3ebd41660d6849ddb2b47c85b9f4fa8"
   },
-  "generator_source_fingerprint": "sha256:0e49a852518180fe7f3edfc2757140d6fa5bb977b9cc2fc9945efaeb067b0a7a",
+  "generator_source_fingerprint": "sha256:3c273e7e7424a431acb1bf7ba8b9b8a7558796254a859e29ef9d63a68196c549",
   "header_count": 51,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,
