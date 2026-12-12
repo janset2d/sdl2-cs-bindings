@@ -1,3 +1,6 @@
+using System.Collections.Immutable;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
 using SDL2;
 using TUnit.Assertions.Enums;
@@ -17,11 +20,46 @@ public sealed class LayoutComparisonTests
         types[union] = storage with { Fields = [.. storage.Fields.Where(field => field.Name != "hat")] };
         var managed = new LayoutMeasurements(types);
 
-        await managed.MeasureAssetsAsync();
+        await managed.MeasureAssetsAsync(LayoutMappings.Assets);
 
         string[] expected = ["SDL2/SDL_GameControllerButtonBind+_value_e__Union+_hat_e__Struct.unmapped"];
         var unmapped = managed.Rows.Select(row => row.Key).Where(key => key.EndsWith(".unmapped", StringComparison.Ordinal));
         await Assert.That(unmapped).IsEquivalentTo(expected, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task MeasureAssets_Should_Find_By_Value_Shells_In_Private_Imports_Outside_Core()
+    {
+        var managed = new LayoutMeasurements(LayoutMappings.MeasureTypes());
+
+        await managed.MeasureAssetsAsync([.. LayoutMappings.Assets, ("fixture", typeof(ShellImports).Assembly)]);
+
+        var uses = managed.Rows
+            .Select(row => row.Key)
+            .Where(key => key.EndsWith(".SDL_iconv_t-by-value", StringComparison.Ordinal))
+            .OrderBy(key => key, StringComparer.Ordinal);
+        string[] expected =
+        [
+            "fixture/ShellImports.DirectArgument.SDL_iconv_t-by-value",
+            "fixture/ShellImports.DirectReturn.SDL_iconv_t-by-value"
+        ];
+        await Assert.That(uses).IsEquivalentTo(expected, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task ByValueUses_Should_Inspect_Callback_Returns_And_Arguments_Through_Pointer_Slots()
+    {
+        // The assertion callback takes SDL_AssertData* and returns SDL_AssertState. The log
+        // output getter takes a pointer to a callback whose third parameter is SDL_LogPriority.
+        using var pe = new PEReader(ImmutableArray.Create(await File.ReadAllBytesAsync(typeof(SDL).Assembly.Location)));
+        var reader = pe.GetMetadataReader();
+        var returns = new ShellSignatures(typeof(SDL_AssertState)).ByValueUses(reader);
+        var arguments = new ShellSignatures(typeof(SDL_LogPriority)).ByValueUses(reader);
+        var pointers = new ShellSignatures(typeof(SDL_AssertData)).ByValueUses(reader);
+
+        await Assert.That(returns).Contains("SDL.SDL_SetAssertionHandler");
+        await Assert.That(arguments).Contains("SDL.SDL_LogGetOutputFunction");
+        await Assert.That(pointers).DoesNotContain("SDL.SDL_SetAssertionHandler");
     }
 
     [Test]
@@ -153,6 +191,18 @@ public sealed class LayoutComparisonTests
     private readonly struct MissingCommonArm(uint value)
     {
         [FieldOffset(0)] internal readonly uint type = value;
+    }
+
+    /// <summary>Metadata fixtures only. The methods are never invoked or resolved by the native loader.</summary>
+    private static class ShellImports
+    {
+        [DllImport("fixture", ExactSpelling = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern void DirectArgument(SDL_iconv_t value);
+
+        [DllImport("fixture", ExactSpelling = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern SDL_iconv_t DirectReturn();
     }
 
     [StructLayout(LayoutKind.Explicit, Size = 24)]

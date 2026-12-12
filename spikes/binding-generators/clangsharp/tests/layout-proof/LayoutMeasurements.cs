@@ -61,9 +61,9 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
         return [.. result];
     }
 
-    internal async Task MeasureAssetsAsync()
+    internal async Task MeasureAssetsAsync(IEnumerable<(string Family, Assembly Assembly)> assets)
     {
-        foreach (var (family, assembly) in LayoutMappings.Assets)
+        foreach (var (family, assembly) in assets)
         {
             var mapped = types.Keys.Where(type => type.Assembly == assembly).ToDictionary(type => type.MetadataToken);
             var fixedBuffers = mapped.Values
@@ -74,6 +74,11 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                 .ToHashSet();
             using var pe = new PEReader(ImmutableArray.Create(await File.ReadAllBytesAsync(assembly.Location)));
             var metadata = pe.GetMetadataReader();
+
+            foreach (var member in new ShellSignatures(typeof(SDL_iconv_t)).ByValueUses(metadata))
+            {
+                Rows.Add(new($"{family}/{member}.SDL_iconv_t-by-value", 1));
+            }
 
             foreach (var handle in metadata.TypeDefinitions)
             {
@@ -151,10 +156,9 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
         }
         else if (type == typeof(SDL_iconv_t))
         {
-            if (storage.Fields.Length != 0 || typeof(SDL).GetMethods().Any(method =>
-                method.ReturnType == type || method.GetParameters().Any(parameter => parameter.ParameterType == type)))
+            if (storage.Fields.Length != 0)
             {
-                throw new InvalidDataException($"Pointer-only shell {key} acquired value storage or use.");
+                throw new InvalidDataException($"Pointer-only shell {key} acquired value storage.");
             }
 
             AddStorage(key, typeof(nint));

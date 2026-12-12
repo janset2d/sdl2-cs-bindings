@@ -147,14 +147,19 @@ exception cannot establish the layout of a containing record.
 `LayoutProof` runs without native packages. It uses CLR storage addresses for fields, fixed-array
 elements, adjacent records and each arm of an explicit union. It checks the declared type of
 every audio filter and message-box color slot against the mapped element type. Equal size and
-stride alone cannot detect a pointer substituted for a callback. The assembly scan also checks
-nested value types, including those unreachable from the measured fields. It accounts for
+stride alone cannot detect a pointer substituted for a callback.
+
+The assembly scan also checks nested value types, including those unreachable from the
+measured fields. It accounts for
 compiler-generated fixed buffers and static data separately. Fixed-buffer probes address the
 actual `FixedElementField` on the owner, verify its type and start, and check the element count
 against the backing extent. `System.Guid` is a byte projection, not a fixed buffer.
-The test compares keyed measurements
-in both directions, including enum widths and enumerator bit patterns. The raw
-`SDL_JoystickGUID` alignment difference is classified as the `System.Guid` substitution.
+The scan decodes method and field signatures in all five assemblies. It rejects by-value
+`SDL_iconv_t` uses, including private imports and callbacks accessed through pointer slots.
+
+The test compares keyed measurements in both directions, including enum widths and enumerator
+bit patterns. It classifies the raw `SDL_JoystickGUID` alignment difference as the `System.Guid`
+substitution.
 `characterize` checks the exact known discrepancies for the selected RID and asset.
 `audio-repaired` expects the audio layout to agree. `qualify` requires producer inputs that match
 the receipt commit and agreement apart from the GUID substitution.
@@ -173,8 +178,10 @@ It rejects duplicate member paths and publishes a complete result by renaming a 
 Save the result before running another stage for the same asset and directory. The result records
 the receipt commit, producer match flag, receipt and loaded-asset SHA-256 digests, runtime identity,
 stage, observed differences and named case outcomes. A producer match refers to the receipt's own
-commit. It does not prove the managed build came from the same commit or run. Restore the selected asset before
-cleaning and rebuilding when switching asset or process architecture. For .NET Framework x86 build
+commit. It does not prove the managed build came from the same commit or run.
+
+Restore the selected asset before cleaning and rebuilding when switching asset or process
+architecture. For .NET Framework x86 build
 with `-p:Platform=x86`. For .NET x86 invoke the
 built test DLL with the matching x86 dotnet host.
 

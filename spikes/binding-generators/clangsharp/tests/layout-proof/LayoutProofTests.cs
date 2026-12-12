@@ -135,7 +135,7 @@ public sealed class LayoutProofTests
 
         var expected = LayoutExpectations.For(stage, rid, framework);
         var measurements = new LayoutMeasurements(LayoutMappings.MeasureTypes());
-        await measurements.MeasureAssetsAsync();
+        await measurements.MeasureAssetsAsync(LayoutMappings.Assets);
         var observed = LayoutComparison.Compare(LayoutMeasurements.Native(rows), measurements.Rows);
         string[] unexpected =
         [
