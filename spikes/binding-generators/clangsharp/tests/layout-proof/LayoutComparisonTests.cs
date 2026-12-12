@@ -1,10 +1,29 @@
 using System.Runtime.InteropServices;
+using SDL2;
 using TUnit.Assertions.Enums;
 
 namespace Janset.SDL2.LayoutProof;
 
 public sealed class LayoutComparisonTests
 {
+    [Test]
+    public async Task MeasureAssets_Should_Report_Unmapped_Nested_Storage_Unreachable_From_Fields()
+    {
+        var types = LayoutMappings.MeasureTypes();
+        var union = typeof(SDL_GameControllerButtonBind._value_e__Union);
+        var storage = types[union];
+        // Leave the compiled definition in the assembly but remove both ways the roster reaches it.
+        types.Remove(typeof(SDL_GameControllerButtonBind._value_e__Union._hat_e__Struct));
+        types[union] = storage with { Fields = [.. storage.Fields.Where(field => field.Name != "hat")] };
+        var managed = new LayoutMeasurements(types);
+
+        await managed.MeasureAssetsAsync();
+
+        string[] expected = ["SDL2/SDL_GameControllerButtonBind+_value_e__Union+_hat_e__Struct.unmapped"];
+        var unmapped = managed.Rows.Select(row => row.Key).Where(key => key.EndsWith(".unmapped", StringComparison.Ordinal));
+        await Assert.That(unmapped).IsEquivalentTo(expected, CollectionOrdering.Matching);
+    }
+
     [Test]
     public async Task Compare_Should_Refuse_A_Missing_Zero_Offset_Union_Arm()
     {
@@ -44,7 +63,7 @@ public sealed class LayoutComparisonTests
         var types = LayoutMappings.MeasureTypes();
         LayoutMappings.Add<MovedFilterSlot>(types);
         var managed = new LayoutMeasurements(types);
-        managed.Wrapper("filters", typeof(MovedFilterSlot), 0, 4);
+        managed.Wrapper("filters", typeof(MovedFilterSlot), typeof(int), 0, 4);
         KeyValuePair<string, long>[] native =
         [
             new("filters.count", 6), new("filters[0].offset", 0), new("filters[0].extent", 4),
@@ -63,6 +82,24 @@ public sealed class LayoutComparisonTests
 
         await Assert.That(types[typeof(MovedFilterSlot)].Size).IsEqualTo(24);
         await Assert.That(LayoutComparison.Compare(native, managed.Rows)).IsEquivalentTo(expected, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task Record_Should_Reject_A_Pointer_Sized_Substitute_In_An_Interior_Filter_Slot()
+    {
+        var types = LayoutMappings.MeasureTypes();
+        LayoutMappings.Add<SubstitutedFilterSlot>(types);
+        var wrapper = typeof(SDL_AudioCVT._filters_e__FixedBuffer);
+        var substitute = types[typeof(SubstitutedFilterSlot)];
+        await Assert.That(substitute.Size).IsEqualTo(types[wrapper].Size);
+        types[wrapper] = substitute;
+        var managed = new LayoutMeasurements(types);
+
+        var error = Assert.Throws<InvalidDataException>(() => managed.Record("SDL2/SDL_AudioCVT", typeof(SDL_AudioCVT)));
+
+        await Assert.That(error.Message).Contains("SDL2/SDL_AudioCVT.filters[4]");
+        await Assert.That(error.Message).Contains("SDL_AudioFilter");
+        await Assert.That(error.Message).Contains("IntPtr");
     }
 
     [Test]
@@ -111,5 +148,20 @@ public sealed class LayoutComparisonTests
         [FieldOffset(12)] internal readonly int e3 = value;
         [FieldOffset(17)] internal readonly int e4 = value;
         [FieldOffset(20)] internal readonly int e5 = value;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly struct SubstitutedFilterSlot(SDL_AudioFilter filter)
+    {
+        internal readonly SDL_AudioFilter e0 = filter;
+        internal readonly SDL_AudioFilter e1 = filter;
+        internal readonly SDL_AudioFilter e2 = filter;
+        internal readonly SDL_AudioFilter e3 = filter;
+        internal readonly nint e4 = 0;
+        internal readonly SDL_AudioFilter e5 = filter;
+        internal readonly SDL_AudioFilter e6 = filter;
+        internal readonly SDL_AudioFilter e7 = filter;
+        internal readonly SDL_AudioFilter e8 = filter;
+        internal readonly SDL_AudioFilter e9 = filter;
     }
 }

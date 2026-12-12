@@ -234,11 +234,11 @@ internal static class LayoutMappings
 
     internal static readonly string[] ConditionalEnums = ["SDL_WinRT_DeviceFamily", "SDL_WinRT_Path"];
 
-    internal static readonly Type[] Wrappers =
-    [
-        typeof(global::SDL2.SDL_AudioCVT._filters_e__FixedBuffer),
-        typeof(global::SDL2.SDL_MessageBoxColorScheme._colors_e__FixedBuffer)
-    ];
+    internal static readonly Dictionary<Type, Type> WrapperElements = new()
+    {
+        [typeof(global::SDL2.SDL_AudioCVT._filters_e__FixedBuffer)] = typeof(global::SDL2.SDL_AudioFilter),
+        [typeof(global::SDL2.SDL_MessageBoxColorScheme._colors_e__FixedBuffer)] = typeof(global::SDL2.SDL_MessageBoxColor)
+    };
 
     internal sealed record Storage(int Size, int Alignment, int Stride, FieldInfo[] Fields, Func<int, int, Type, int[]> FixedOffsets);
 }

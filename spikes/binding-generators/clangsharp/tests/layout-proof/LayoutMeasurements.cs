@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -64,9 +65,13 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
     {
         foreach (var (family, assembly) in LayoutMappings.Assets)
         {
-            var roots = types.Keys
-                .Where(type => type.Assembly == assembly && !type.IsNested)
-                .ToDictionary(type => type.Name, StringComparer.Ordinal);
+            var mapped = types.Keys.Where(type => type.Assembly == assembly).ToDictionary(type => type.MetadataToken);
+            var fixedBuffers = mapped.Values
+                .SelectMany(type => types[type].Fields)
+                .Where(field => field.GetCustomAttribute<FixedBufferAttribute>() is not null &&
+                    field.FieldType.DeclaringType == field.DeclaringType && field.FieldType.IsDefined(typeof(CompilerGeneratedAttribute)))
+                .Select(field => field.FieldType.MetadataToken)
+                .ToHashSet();
             using var pe = new PEReader(ImmutableArray.Create(await File.ReadAllBytesAsync(assembly.Location)));
             var metadata = pe.GetMetadataReader();
 
@@ -74,27 +79,51 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
             {
                 var type = metadata.GetTypeDefinition(handle);
 
-                if (!type.GetDeclaringType().IsNil || type.BaseType.Kind != HandleKind.TypeReference ||
+                if (type.BaseType.Kind != HandleKind.TypeReference ||
                     metadata.GetString(metadata.GetTypeReference((TypeReferenceHandle)type.BaseType).Name) is not ("ValueType" or "Enum"))
                 {
                     continue;
                 }
 
-                var name = metadata.GetString(type.Name);
-                var key = $"{family}/{name}";
+                var token = MetadataTokens.GetToken(handle);
 
-                if (roots.TryGetValue(name, out var clrType))
+                if (mapped.TryGetValue(token, out var clrType))
                 {
-                    Root(key, clrType);
+                    // Nested storage is measured through its enclosing field, not as a native root.
+                    if (!clrType.IsNested)
+                    {
+                        Root($"{family}/{clrType.Name}", clrType);
+                    }
                 }
-                else
+                else if (!fixedBuffers.Contains(token) && !IsStaticData(metadata, type))
                 {
-                    Rows.Add(new($"{key}.unmapped", 1));
+                    var name = metadata.GetString(type.Name);
+                    var parent = type.GetDeclaringType();
+
+                    while (!parent.IsNil)
+                    {
+                        var owner = metadata.GetTypeDefinition(parent);
+                        name = $"{metadata.GetString(owner.Name)}+{name}";
+                        parent = owner.GetDeclaringType();
+                    }
+
+                    Rows.Add(new($"{family}/{name}.unmapped", 1));
                 }
             }
         }
 
         AddSpecialMappings();
+    }
+
+    private static bool IsStaticData(MetadataReader metadata, TypeDefinition type)
+    {
+        // The compiler emits fieldless storage for constant byte sequences such as UTF-8 literals.
+        var parent = type.GetDeclaringType();
+        var size = type.GetLayout().Size;
+        return !parent.IsNil && metadata.GetString(metadata.GetTypeDefinition(parent).Name) == "<PrivateImplementationDetails>" &&
+            type.Attributes == (TypeAttributes.NestedAssembly | TypeAttributes.ExplicitLayout | TypeAttributes.Sealed) &&
+            type.GetFields().Count == 0 && type.GetMethods().Count == 0 && size > 0 &&
+            metadata.GetString(type.Name) == "__StaticArrayInitTypeSize=" + size.ToString(CultureInfo.InvariantCulture);
     }
 
     private void Root(string key, Type type)
@@ -186,9 +215,9 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                 var slots = storage.FixedOffsets(relative, buffer.Length, type);
                 AddElements(Rows, key, [.. slots.Select(slot => (start + slot, fieldStorage.Stride))]);
             }
-            else if (LayoutMappings.Wrappers.Contains(type))
+            else if (LayoutMappings.WrapperElements.TryGetValue(type, out var elementType))
             {
-                Wrapper(key, type, offset, rootAlignment);
+                Wrapper(key, type, elementType, offset, rootAlignment);
             }
             else if (type == typeof(Guid) || type == typeof(SDL_iconv_t))
             {
@@ -203,26 +232,34 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
         }
     }
 
-    internal void Wrapper(string key, Type type, int offset, int rootAlignment)
+    internal void Wrapper(string key, Type type, Type elementType, int offset, int rootAlignment)
     {
         var fields = types[type].Fields
             .OrderBy(field => field.Name.Length)
             .ThenBy(field => field.Name, StringComparer.Ordinal)
             .ToArray();
-        var slots = fields.Select(PhysicalLayout.Field).ToArray();
-
         var expected = Enumerable.Range(0, fields.Length).Select(index => "e" + index.ToString(CultureInfo.InvariantCulture));
 
-        if (!fields.Select(field => field.Name).SequenceEqual(expected, StringComparer.Ordinal))
+        if (fields.Length == 0 || !fields.Select(field => field.Name).SequenceEqual(expected, StringComparer.Ordinal))
         {
             throw new InvalidDataException($"Unexpected wrapper slots for {key}: {string.Join(", ", fields.Select(field => field.Name))}.");
         }
 
+        for (var index = 0; index < fields.Length; index++)
+        {
+            if (fields[index].FieldType != elementType)
+            {
+                throw new InvalidDataException(
+                    $"{key}[{index.ToString(CultureInfo.InvariantCulture)}]: expected {elementType}, found {fields[index].FieldType}.");
+            }
+        }
+
+        var slots = fields.Select(PhysicalLayout.Field).ToArray();
         AddElements(Rows, key, [.. slots.Select(slot => (offset + slot.Offset, slot.Extent))]);
 
-        if (type == typeof(SDL_MessageBoxColorScheme._colors_e__FixedBuffer))
+        if (elementType == typeof(SDL_MessageBoxColor))
         {
-            Members($"{key}[0]", fields[0].FieldType, offset + slots[0].Offset, rootAlignment);
+            Members($"{key}[0]", elementType, offset + slots[0].Offset, rootAlignment);
         }
     }
 

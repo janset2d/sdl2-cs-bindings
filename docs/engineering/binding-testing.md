@@ -142,7 +142,11 @@ ABI identity describes its library build. The pinned ClangSharp reader compares 
 member and enumerator names in both directions, including union arms that share an offset.
 
 `LayoutProof` runs without native packages. It uses CLR storage addresses for fields, fixed-array
-elements, adjacent records and each arm of an explicit union. The test compares keyed measurements
+elements, adjacent records and each arm of an explicit union. It checks the declared type of
+every audio filter and message-box color slot against the mapped element type. Equal size and
+stride alone cannot detect a pointer substituted for a callback. The assembly scan also checks
+nested value types, including those unreachable from the measured fields. It accounts for
+compiler-generated fixed buffers and static data separately. The test compares keyed measurements
 in both directions, including enum widths and enumerator bit patterns. The raw
 `SDL_JoystickGUID` alignment difference is classified as the `System.Guid` substitution.
 `characterize` checks the exact known discrepancies for the selected RID and asset.
