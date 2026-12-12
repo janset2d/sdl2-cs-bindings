@@ -174,7 +174,8 @@ public sealed class NativeSmokeTaskScenarioTests
     public async Task RunAsync_Should_Replace_Stale_Layout_Receipt_Only_On_Success(int exitCode)
     {
         var staleAtExecution = true;
-        var world = SeedReceiptRun()
+        using var root = new TempDirectory();
+        var world = SeedReceiptRun(root)
             .WithTextFile(Receipt, "stale receipt")
             .WithProcessResult("native-smoke.exe", exitCode, "")
             .WithProcessSideEffect("native-smoke.exe", current =>
@@ -187,8 +188,8 @@ public sealed class NativeSmokeTaskScenarioTests
 
         await Assert.That(staleAtExecution).IsFalse();
         var smoke = world.ProcessInvocations[^1];
-        await Assert.That(smoke.Command.FullPath).IsEqualTo($"C:/repo/{PresetOutput}/native-smoke.exe");
-        await Assert.That(smoke.Arguments).IsEqualTo($"\"C:/repo/{Measurements}\"");
+        await Assert.That(smoke.Command.FullPath).IsEqualTo($"{world.RepoRoot.FullPath}/{PresetOutput}/native-smoke.exe");
+        await Assert.That(smoke.Arguments).IsEqualTo($"\"{world.RepoRoot.FullPath}/{Measurements}\"");
         await Assert.That(result.Exception?.Message).IsEqualTo(exitCode == 0 ? null : "native-smoke: Process returned an error (exit code 12).");
         await Assert.That(world.FileExists(Measurements)).IsFalse();
 
@@ -239,7 +240,8 @@ public sealed class NativeSmokeTaskScenarioTests
     [Arguments("sdl2-core", "SDL2_image", "sdl2-core")]
     public async Task RunAsync_Should_Keep_Canonical_Receipt_When_Selection_Is_Scoped_Or_Repeated(params string[] selection)
     {
-        var world = SeedReceiptRun().WithLibraries(selection).WithTextFile(Receipt, "prior full receipt");
+        using var root = new TempDirectory();
+        var world = SeedReceiptRun(root).WithLibraries(selection).WithTextFile(Receipt, "prior full receipt");
         var single = CreateSingleLibraryManifest();
         var manifest = single with { LibraryManifests = single.LibraryManifests.Add(ManifestFixture.CreateTestSatelliteLibrary()) };
         world.WithTextFile($"artifacts/harvest_output/SDL2_image/runtimes/{Rid}/native/SDL2_image.dll", "image");
@@ -257,19 +259,19 @@ public sealed class NativeSmokeTaskScenarioTests
     [Arguments(true)]
     public async Task RunAsync_Should_Use_The_Resolved_Install_And_Refuse_Different_Harvest_Bytes(bool mismatch)
     {
-        var world = SeedReceiptRun();
-        // DirectoryInfo resolves the CLI argument on the test host, outside the fake Windows environment.
-        var installRoot = OperatingSystem.IsWindows() ? "C:/repo/other install" : "/repo/other install";
+        using var root = new TempDirectory();
+        var world = SeedReceiptRun(root);
+        var installRoot = $"{world.RepoRoot.FullPath}/other install";
         world.VcpkgInstalledDir = new DirectoryInfo(installRoot);
         SeedInstall(world, installRoot, mismatch ? "different" : "fake", mismatch ? OtherPayloadHash : PayloadHash);
 
         var result = await CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
 
-        await Assert.That(world.ProcessInvocations[0].Arguments).Contains($"\"-DVCPKG_INSTALLED_DIR={installRoot}\"", StringComparison.Ordinal);
-        await Assert.That(world.ProcessInvocations[0].Arguments)
-            .Contains("\"-DCMAKE_TOOLCHAIN_FILE=C:/repo/external/vcpkg/scripts/buildsystems/vcpkg.cmake\"", StringComparison.Ordinal);
         var expected = mismatch ? $"SDL2.dll: harvested SHA-256 {PayloadHash}, installed SHA-256 {OtherPayloadHash}." : null;
         await Assert.That(result.Exception?.Message).IsEqualTo(expected);
+        await Assert.That(world.ProcessInvocations[0].Arguments).Contains($"\"-DVCPKG_INSTALLED_DIR={installRoot}\"", StringComparison.Ordinal);
+        await Assert.That(world.ProcessInvocations[0].Arguments)
+            .Contains($"\"-DCMAKE_TOOLCHAIN_FILE={world.RepoRoot.FullPath}/external/vcpkg/scripts/buildsystems/vcpkg.cmake\"", StringComparison.Ordinal);
         await Assert.That(world.FileExists(Receipt)).IsEqualTo(!mismatch);
     }
 
@@ -279,7 +281,8 @@ public sealed class NativeSmokeTaskScenarioTests
     public async Task RunAsync_Should_Refuse_A_Header_That_Differs_From_The_Installed_Record(string header, string expectedHash)
     {
         const string list = $"vcpkg_installed/vcpkg/info/sdl2_2.32.10_{Triplet}.list";
-        var world = SeedReceiptRun().WithTextFile($"vcpkg_installed/{Triplet}/include/SDL2/{header}", "different");
+        using var root = new TempDirectory();
+        var world = SeedReceiptRun(root).WithTextFile($"vcpkg_installed/{Triplet}/include/SDL2/{header}", "different");
         world.WithTextFile(list, $"{Triplet}/include/SDL2/{header}\n{Triplet}/bin/SDL2.dll\n");
 
         var result = await CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
@@ -292,7 +295,8 @@ public sealed class NativeSmokeTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Refuse_A_Closure_That_Differs_From_The_Harvest_Status()
     {
-        var world = SeedReceiptRun();
+        using var root = new TempDirectory();
+        var world = SeedReceiptRun(root);
         const string status = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
         world.WithTextFile(status, world.ReadAllText(status).Replace("\"runtime_files_count\": 0", "\"runtime_files_count\": 1", StringComparison.Ordinal));
 
@@ -305,8 +309,9 @@ public sealed class NativeSmokeTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Record_When_The_Installed_Package_Has_No_Spdx()
     {
-        var world = SeedReceiptRun();
-        world.FileSystem.GetFile($"C:/repo/vcpkg_installed/{Triplet}/share/sdl2/vcpkg.spdx.json").Delete();
+        using var root = new TempDirectory();
+        var world = SeedReceiptRun(root);
+        world.FileSystem.GetFile(world.RepoRoot.CombineWithFilePath($"vcpkg_installed/{Triplet}/share/sdl2/vcpkg.spdx.json")).Delete();
 
         var result = await CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
 
@@ -317,15 +322,18 @@ public sealed class NativeSmokeTaskScenarioTests
         await Assert.That(library.GetProperty("installedPackage").GetProperty("spdxVerified").GetBoolean()).IsFalse();
     }
 
-    private static FakeCakeWorld SeedReceiptRun()
+    private static FakeCakeWorld SeedReceiptRun(TempDirectory root)
     {
-        var world = SeedReadyWorld()
+        // Cake.CMake creates the source directory on disk even with a fake process runner.
+        // The globber and DirectoryInfo need the host's path syntax, independent of the target RID.
+        var world = SeedReadyWorld(root.Path);
+        world
             .WithTextFile(PresetOutput + "/native-smoke.exe", "fake smoke")
             .WithTextFile(PresetOutput + "/binding-layout-profile.txt", CompilerProfile)
             .WithTextFile(PresetOutput + "/compile_commands.json", CompileCommands)
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json", FixtureLoader.Load("Harvest/rid-status-success-win-x64.json"))
-            .WithToolPath("cmake.exe", "C:/tools/cmake.exe")
-            .WithToolPath("native-smoke.exe", "C:/tools/native-smoke.exe")
+            .WithToolPath("cmake.exe", world.RepoRoot.CombineWithFilePath("tools/cmake.exe"))
+            .WithToolPath("native-smoke.exe", world.RepoRoot.CombineWithFilePath("tools/native-smoke.exe"))
             .WithProcessResult("cmake.exe", 0, "")
             .WithProcessResult("native-smoke.exe", 0, "")
             .WithProcessSideEffect("native-smoke.exe", current => WriteRawRows(current, MeasuredLayout));
@@ -360,8 +368,8 @@ public sealed class NativeSmokeTaskScenarioTests
                 """);
     }
 
-    private static FakeCakeWorld SeedReadyWorld() =>
-        FakeCakeWorld.CreateWindows()
+    private static FakeCakeWorld SeedReadyWorld(string? repoRoot = null) =>
+        FakeCakeWorld.Create(OperatingSystem.IsWindows() ? FakeRepoPlatform.Windows : FakeRepoPlatform.Unix, repoRoot)
             .WithRid(Rid)
             .WithTextFile("tests/smoke-tests/native-smoke/CMakeLists.txt", "# placeholder")
             .WithTextFile("tests/smoke-tests/native-smoke/CMakePresets.json", "{}")
