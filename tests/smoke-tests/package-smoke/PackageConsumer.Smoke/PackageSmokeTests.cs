@@ -1,6 +1,4 @@
-#if !NET5_0_OR_GREATER
 using System.Runtime.InteropServices;
-#endif
 using SDL2;
 
 namespace PackageConsumer.Smoke;
@@ -20,6 +18,7 @@ namespace PackageConsumer.Smoke;
 public sealed class PackageSmokeTests
 {
     private const SDL_mixer.MIX_InitFlags MixInitWavPack = (SDL_mixer.MIX_InitFlags)0x00000080;
+    private const int GfxSize = 64;
 
     [Test]
     [Category("PackageSmoke")]
@@ -182,7 +181,7 @@ public sealed class PackageSmokeTests
 
     [Test]
     [Category("PackageSmoke")]
-    public async Task Gfx_Primitives_Render_With_Dummy_Video_Driver()
+    public async Task Gfx_Fills_The_Circle_And_Clips_Offscreen_Drawing()
     {
         ConfigureHeadlessDrivers();
 
@@ -195,14 +194,21 @@ public sealed class PackageSmokeTests
         {
             await Assert.That(initResult).IsEqualTo(0);
 
-            surface = SDL.SDL_CreateRGBSurfaceWithFormat(0, 64, 64, 32, SDL.SDL_PIXELFORMAT_ARGB8888);
+            surface = SDL.SDL_CreateRGBSurfaceWithFormat(0, GfxSize, GfxSize, 32, SDL.SDL_PIXELFORMAT_ARGB8888);
             await Assert.That(surface != IntPtr.Zero).IsTrue();
 
             renderer = SDL.SDL_CreateSoftwareRenderer(surface);
             await Assert.That(renderer != IntPtr.Zero).IsTrue();
 
-            var drawResult = SDL_gfx.filledCircleRGBA(renderer, 32, 32, 12, 255, 255, 255, 255);
-            await Assert.That(drawResult).IsEqualTo(0);
+            // Sample away from the rasterized edge, including a point inside the bounding box but outside the circle.
+            var visible = await DrawCircleAsync(renderer, 32);
+            await Assert.That(visible[(32 * GfxSize) + 32]).IsEqualTo(0xFFE05020u);
+            await Assert.That(visible[(36 * GfxSize) + 38]).IsEqualTo(0xFFE05020u);
+            await Assert.That(visible[0]).IsEqualTo(0xFF112233u);
+            await Assert.That(visible[(43 * GfxSize) + 43]).IsEqualTo(0xFF112233u);
+
+            var clipped = await DrawCircleAsync(renderer, -32);
+            await Assert.That(Array.FindIndex(clipped, pixel => pixel != 0xFF112233u)).IsEqualTo(-1);
         }
         finally
         {
@@ -218,6 +224,31 @@ public sealed class PackageSmokeTests
 
             SDL.SDL_Quit();
         }
+    }
+
+    private static async Task<uint[]> DrawCircleAsync(IntPtr renderer, short centerX)
+    {
+        await Assert.That(SDL.SDL_SetRenderDrawColor(renderer, 0x11, 0x22, 0x33, 255)).IsEqualTo(0);
+        await Assert.That(SDL.SDL_RenderClear(renderer)).IsEqualTo(0);
+        await Assert.That(SDL_gfx.filledCircleRGBA(renderer, centerX, 32, 12, 0xE0, 0x50, 0x20, 255)).IsEqualTo(0);
+
+        var area = new SDL.SDL_Rect { w = GfxSize, h = GfxSize };
+        var pixels = new uint[area.w * area.h];
+        int readResult;
+        var buffer = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+
+        try
+        {
+            readResult = SDL.SDL_RenderReadPixels(
+                renderer, ref area, SDL.SDL_PIXELFORMAT_ARGB8888, buffer.AddrOfPinnedObject(), area.w * sizeof(uint));
+        }
+        finally
+        {
+            buffer.Free();
+        }
+
+        await Assert.That(readResult).IsEqualTo(0);
+        return pixels;
     }
 
     [Test]

@@ -291,6 +291,55 @@ static void test_sdl2_ttf(void)
 /* SDL2_gfx                                                            */
 /* ------------------------------------------------------------------ */
 
+static void check_gfx_circle(SDL_Renderer *renderer, Sint16 center_x, SDL_bool visible)
+{
+    const SDL_Rect area = { 0, 0, 64, 64 };
+    Uint32 pixels[64][64] = { 0 };
+
+    if (SDL_SetRenderDrawColor(renderer, 0x11, 0x22, 0x33, 255) != 0 || SDL_RenderClear(renderer) != 0)
+    {
+        test_fail("Clear gfx target", SDL_GetError());
+        return;
+    }
+
+    if (filledCircleRGBA(renderer, center_x, 32, 12, 0xe0, 0x50, 0x20, 255) != 0)
+    {
+        test_fail("SDL2_gfx filledCircleRGBA", SDL_GetError());
+        return;
+    }
+
+    if (SDL_RenderReadPixels(renderer, &area, SDL_PIXELFORMAT_ARGB8888, pixels, sizeof(pixels[0])) != 0)
+    {
+        test_fail("Read gfx target", SDL_GetError());
+        return;
+    }
+
+    /* The window framebuffer may not store alpha. Sample away from the rasterized edge. */
+    if (visible)
+    {
+        CHECK_REASON("SDL2_gfx filledCircleRGBA interior",
+                     (pixels[32][32] & 0xffffff) == 0xe05020 && (pixels[36][38] & 0xffffff) == 0xe05020,
+                     "Expected the fill color inside the circle");
+        CHECK_REASON("SDL2_gfx filledCircleRGBA exterior",
+                     (pixels[0][0] & 0xffffff) == 0x112233 && (pixels[43][43] & 0xffffff) == 0x112233,
+                     "Expected the background outside the circle");
+        return;
+    }
+
+    for (int y = 0; y < area.h; y++)
+    {
+        for (int x = 0; x < area.w; x++)
+        {
+            if ((pixels[y][x] & 0xffffff) != 0x112233)
+            {
+                test_fail("SDL2_gfx off-screen circle", "Expected an unchanged background");
+                return;
+            }
+        }
+    }
+    test_ok("SDL2_gfx off-screen circle");
+}
+
 static void test_sdl2_gfx(void)
 {
     printf("\n=== SDL2_gfx ===\n");
@@ -314,8 +363,8 @@ static void test_sdl2_gfx(void)
 
     if (renderer != NULL)
     {
-        int draw_result = filledCircleRGBA(renderer, 32, 32, 12, 255, 255, 255, 255);
-        CHECK("SDL2_gfx filledCircleRGBA", draw_result == 0);
+        check_gfx_circle(renderer, 32, SDL_TRUE);
+        check_gfx_circle(renderer, -32, SDL_FALSE);
         SDL_RenderPresent(renderer);
         SDL_DestroyRenderer(renderer);
     }

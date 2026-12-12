@@ -1,24 +1,28 @@
 # Native Smoke Test
 
-Cross-platform C/CMake project that validates SDL2 hybrid-static native libraries at **runtime**. Tests that all 6 satellites and their baked-in codecs actually work — not just that the binaries exist.
+This C program exercises the vcpkg-built SDL2 libraries before packaging. It runs without
+the managed bindings. See [binding testing](../../../docs/engineering/binding-testing.md#native-and-package-smoke)
+for the functional tests to add and the separate package-consumer checks.
 
 ## What It Tests
 
-| Satellite | Test | What it proves |
+The [headless checks](main.c) use dummy video and audio drivers.
+
+| Library | What the harness checks | What it leaves untested |
 | --- | --- | --- |
-| **SDL2 Core** | `SDL_Init(AUDIO\|TIMER)` | Core library loads and initializes |
-| **SDL2_image** | `IMG_Init(PNG\|JPG\|WebP\|TIFF\|AVIF)` | All image codecs baked in and functional |
-| **SDL2_mixer** | `Mix_Init(OGG\|Opus\|MP3\|MOD)` | minimp3, libvorbis, opusfile, libmodplug all baked and working |
-| **SDL2_ttf** | `TTF_Init()` | FreeType + HarfBuzz baked and working |
-| **SDL2_gfx** | Link test + render (interactive) | Library loads, gfx primitives available |
-| **SDL2_net** | `SDLNet_Init()` | Network library initializes |
+| Core | Audio, timer and video initialization | Physical devices |
+| Image | Requested codec flags and a non-null surface from loading a PNG | Pixel values and decoding the other formats |
+| Mixer | Requested codec flags, dummy driver registration, audio open and music decoder names | Decoded samples and playback |
+| Ttf | Font library initialization | Font loading, shaping and glyph rendering |
+| Gfx | Hidden window and software renderer: `filledCircleRGBA` changes interior pixels, preserves exterior pixels and leaves a cleared target unchanged when drawn off-screen | Exact edge rasterization and hardware rendering |
+| Net (when `SMOKE_INCLUDE_NET` is enabled) | Network library initialization | Sending or receiving data |
 
 ## Two Modes
 
 | Mode | Source | Preset name | Tests | What it does | Use case |
 | --- | --- | --- | --- | --- | --- |
-| **Headless** | `CMakePresets.json` (VCS-tracked) | `<rid>` (Release), `<rid>-debug` (Debug) | 13 | Dummy audio/video drivers, no display needed | CI, automated validation |
-| **Interactive** | `CMakeUserPresets.json` (developer-local; opt-in via `CMakeUserPresets.json.example` template) | `<rid>-interactive` | 16 | Real display + audio, opens a window, renders SDL2_gfx circle | Local debugging, F5 in IDE |
+| **Headless** | `CMakePresets.json` (VCS-tracked) | `<rid>` (Release), `<rid>-debug` (Debug) | Core, codecs, rendering, optional Net | Dummy audio/video drivers, no display needed | CI, automated validation |
+| **Interactive** | `CMakeUserPresets.json` (developer-local; opt-in via `CMakeUserPresets.json.example` template) | `<rid>-interactive` | Library checks and window lifecycle | Real display + audio, opens a window, renders SDL2_gfx circle | Local debugging, F5 in IDE |
 
 The interactive variant moved out of `CMakePresets.json` (P8 closure, 2026-04-25) into a developer-local opt-in pattern aligned with the official [`cmake-presets(7)` recommendation](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html#user-presets) — VCS-tracked presets carry only the canonical Release/Debug axis; per-developer feature toggles like `SMOKE_INTERACTIVE` ride `CMakeUserPresets.json` (gitignored). See **[Interactive Mode](#interactive-mode)** below for opt-in steps.
 
@@ -126,7 +130,7 @@ cmake --build build/win-x64-debug
 .\build\win-x64-debug\native-smoke.exe
 ```
 
-Interactive mode runs all headless tests first (13 tests), then additionally:
+Interactive mode runs the library checks first, then opens and renders a window.
 
 - Creates an 800x600 SDL window
 - Renders a circle using SDL2_gfx primitives
@@ -193,66 +197,9 @@ IntelliJ IDEA does **not** include C/C++ support. CLion is a separate JetBrains 
 
 ## Expected Output
 
-### Headless mode (13 tests)
-
-```
-Janset.SDL2 Native Smoke Test
-Mode: HEADLESS (dummy drivers, CI-safe)
-
-=== SDL2 Core ===
-  [PASS] SDL_Init(AUDIO|TIMER)
-  SDL version: 2.32.10
-
-=== SDL2_image ===
-  [PASS] IMG_Init: PNG
-  [PASS] IMG_Init: JPEG
-  [PASS] IMG_Init: WebP
-  [PASS] IMG_Init: TIFF
-  [PASS] IMG_Init: AVIF
-  SDL_image version: 2.8.8
-
-=== SDL2_mixer ===
-  [PASS] Mix_Init: OGG Vorbis
-  [PASS] Mix_Init: Opus
-  [PASS] Mix_Init: MP3
-  [PASS] Mix_Init: MOD
-  SDL_mixer version: 2.8.1
-
-=== SDL2_ttf ===
-  [PASS] TTF_Init (FreeType + HarfBuzz)
-  SDL_ttf version: 2.24.0
-
-=== SDL2_gfx ===
-  [PASS] SDL2_gfx linked (primitives available)
-
-=== SDL2_net ===
-  [PASS] SDLNet_Init
-  SDL_net version: 2.2.0
-
-=== Summary ===
-  Passed: 13
-  Failed: 0
-  Result: ALL PASS
-```
-
-### Interactive mode (16 tests)
-
-Same as above, plus:
-
-```
-=== Interactive Mode ===
-  [PASS] SDL_CreateWindow
-  [PASS] SDL_CreateRenderer
-  Window open — press any key or wait 3 seconds...
-  [PASS] Interactive window lifecycle
-
-=== Summary ===
-  Passed: 16
-  Failed: 0
-  Result: ALL PASS
-```
-
-Exit code = number of failed tests. `0` = all pass.
+The program prints the mode, library versions, individual results, decoder names and a
+summary. Interactive mode also reports the window lifecycle. The exit code is the number
+of failed checks. Zero means all checks passed.
 
 ## How It Works
 
