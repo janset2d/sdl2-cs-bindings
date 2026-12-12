@@ -203,8 +203,8 @@ internal static class LayoutMappings
     internal static void Add<[DynamicallyAccessedMembers(PhysicalLayout.InstanceFields)] T>(Dictionary<Type, Storage> types)
         where T : unmanaged
     {
-        var (size, alignment, stride, fields, fixedOffsets) = PhysicalLayout.Measure<T>();
-        types.Add(typeof(T), new Storage(size, alignment, stride, fields, fixedOffsets));
+        var (size, alignment, stride, fields) = PhysicalLayout.Measure<T>();
+        types.Add(typeof(T), new Storage(size, alignment, stride, fields));
     }
 
     internal static readonly (string Family, Assembly Assembly)[] Assets =
@@ -240,5 +240,5 @@ internal static class LayoutMappings
         [typeof(global::SDL2.SDL_MessageBoxColorScheme._colors_e__FixedBuffer)] = typeof(global::SDL2.SDL_MessageBoxColor)
     };
 
-    internal sealed record Storage(int Size, int Alignment, int Stride, FieldInfo[] Fields, Func<int, int, Type, int[]> FixedOffsets);
+    internal sealed record Storage(int Size, int Alignment, int Stride, FieldInfo[] Fields);
 }

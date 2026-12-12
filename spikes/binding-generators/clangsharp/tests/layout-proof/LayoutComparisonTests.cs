@@ -25,6 +25,22 @@ public sealed class LayoutComparisonTests
     }
 
     [Test]
+    [Arguments(typeof(int), 3, 0)]
+    [Arguments(typeof(float), 2, 0)]
+    [Arguments(typeof(float), 3, 1)]
+    public async Task FixedElements_Should_Reject_A_Conflicting_Element_Count_Or_Start(Type element, int count, int displacement)
+    {
+        var storage = LayoutMappings.MeasureTypes()[typeof(SDL_ControllerSensorEvent)];
+        var data = storage.Fields.Single(field => field.Name == "data");
+        var (offset, extent) = PhysicalLayout.Field(data);
+        await Assert.That(extent).IsEqualTo(12);
+
+        var error = Assert.Throws<InvalidDataException>(() => PhysicalLayout.FixedElements(data, count, element, offset + displacement, extent));
+
+        await Assert.That(error.Message).Contains("SDL_ControllerSensorEvent.data");
+    }
+
+    [Test]
     public async Task Compare_Should_Refuse_A_Missing_Zero_Offset_Union_Arm()
     {
         const string key = "SDL_Event";

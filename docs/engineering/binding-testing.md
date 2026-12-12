@@ -149,7 +149,10 @@ elements, adjacent records and each arm of an explicit union. It checks the decl
 every audio filter and message-box color slot against the mapped element type. Equal size and
 stride alone cannot detect a pointer substituted for a callback. The assembly scan also checks
 nested value types, including those unreachable from the measured fields. It accounts for
-compiler-generated fixed buffers and static data separately. The test compares keyed measurements
+compiler-generated fixed buffers and static data separately. Fixed-buffer probes address the
+actual `FixedElementField` on the owner, verify its type and start, and check the element count
+against the backing extent. `System.Guid` is a byte projection, not a fixed buffer.
+The test compares keyed measurements
 in both directions, including enum widths and enumerator bit patterns. The raw
 `SDL_JoystickGUID` alignment difference is classified as the `System.Guid` substitution.
 `characterize` checks the exact known discrepancies for the selected RID and asset.

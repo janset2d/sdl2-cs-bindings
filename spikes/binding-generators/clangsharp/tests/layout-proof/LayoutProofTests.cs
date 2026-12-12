@@ -186,7 +186,7 @@ public sealed class LayoutProofTests
 
     private static string[] Union<[DynamicallyAccessedMembers(PhysicalLayout.InstanceFields)] T>(JsonElement rows, string key) where T : unmanaged
     {
-        var (size, _, _, fields, _) = PhysicalLayout.Measure<T>();
+        var (size, _, _, fields) = PhysicalLayout.Measure<T>();
         var prefix = key + ".";
         var direct = rows
             .EnumerateArray()

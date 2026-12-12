@@ -10,7 +10,7 @@ internal static class PhysicalLayout
     internal const DynamicallyAccessedMemberTypes InstanceFields =
         DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields;
 
-    internal static (int Size, int Alignment, int Stride, FieldInfo[] Fields, Func<int, int, Type, int[]> FixedOffsets)
+    internal static (int Size, int Alignment, int Stride, FieldInfo[] Fields)
         Measure<[DynamicallyAccessedMembers(InstanceFields)] T>()
         where T : unmanaged
     {
@@ -18,26 +18,59 @@ internal static class PhysicalLayout
         var pair = new T[2];
         return (Unsafe.SizeOf<T>(), (int)Unsafe.ByteOffset(ref prefix.Marker, ref Unsafe.As<T, byte>(ref prefix.Value)),
             (int)Unsafe.ByteOffset(ref pair[0], ref pair[1]),
-            [.. typeof(T).GetTypeInfo().DeclaredFields.Where(field => field.IsStatic == typeof(T).IsEnum)],
-            FixedOffsets<T>);
+            [.. typeof(T).GetTypeInfo().DeclaredFields.Where(field => field.IsStatic == typeof(T).IsEnum)]);
     }
 
-    internal static (int Offset, int Extent) Field(FieldInfo field)
+    internal static (int Offset, int Extent) Field(FieldInfo field) => FieldProbe(field, null)(0);
+
+    internal static (int Offset, int Extent)[] FixedElements(FieldInfo field, int count, Type element, int offset, int extent)
     {
-        var method = CreateProbe(typeof((int, int)), Type.EmptyTypes, field.DeclaringType!);
+        var key = $"{field.DeclaringType!.Name}.{field.Name}";
+        var fields = field.FieldType.GetTypeInfo().DeclaredFields.Where(item => !item.IsStatic).ToArray();
+
+        if (fields is not [{ Name: "FixedElementField" } first] || first.FieldType != element)
+        {
+            throw new InvalidDataException($"{key}: expected a single FixedElementField of type {element}.");
+        }
+
+        var probe = FieldProbe(field, first);
+        var (start, width) = probe(0);
+
+        if (start != offset || count <= 0 || (long)width * count != extent)
+        {
+            throw new InvalidDataException($"{key}: fixed-buffer start or extent disagrees with its backing storage.");
+        }
+
+        return [.. Enumerable.Range(0, count).Select(probe)];
+    }
+
+    private static Func<int, (int Offset, int Extent)> FieldProbe(FieldInfo field, FieldInfo? element)
+    {
+        var method = CreateProbe(typeof((int, int)), [typeof(int)], field.DeclaringType!);
         var il = method.GetILGenerator();
         il.DeclareLocal(field.DeclaringType!);
         il.Emit(OpCodes.Ldloca_S, (byte)0);
         il.Emit(OpCodes.Ldflda, field);
+
+        if (element is not null)
+        {
+            // Take the actual first element's address on the owner, then index that contiguous storage.
+            il.Emit(OpCodes.Ldflda, element);
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Sizeof, element.FieldType);
+            il.Emit(OpCodes.Mul);
+            il.Emit(OpCodes.Add);
+        }
+
         il.Emit(OpCodes.Conv_U);
         il.Emit(OpCodes.Ldloca_S, (byte)0);
         il.Emit(OpCodes.Conv_U);
         il.Emit(OpCodes.Sub);
         il.Emit(OpCodes.Conv_I4);
-        il.Emit(OpCodes.Sizeof, field.FieldType);
+        il.Emit(OpCodes.Sizeof, element?.FieldType ?? field.FieldType);
         il.Emit(OpCodes.Newobj, typeof((int, int)).GetConstructor([typeof(int), typeof(int)])!);
         il.Emit(OpCodes.Ret);
-        return ((Func<(int, int)>)method.CreateDelegate(typeof(Func<(int, int)>)))();
+        return (Func<int, (int, int)>)method.CreateDelegate(typeof(Func<int, (int, int)>));
     }
 
     internal static Func<int, int, byte, bool, byte> ArmImage(FieldInfo arm)
@@ -88,36 +121,6 @@ internal static class PhysicalLayout
         }
 #endif
         return new DynamicMethod("MeasureStorage", result, parameters, owner);
-    }
-
-    private static int[] FixedOffsets<T>(int start, int count, Type element) where T : unmanaged
-    {
-        T value = default;
-        ref var origin = ref Unsafe.As<T, byte>(ref value);
-        ref var buffer = ref Unsafe.Add(ref origin, start);
-        return element switch
-        {
-            _ when element == typeof(byte) => Read<byte>(ref buffer, ref origin, count),
-            _ when element == typeof(short) => Read<short>(ref buffer, ref origin, count),
-            _ when element == typeof(ushort) => Read<ushort>(ref buffer, ref origin, count),
-            _ when element == typeof(int) => Read<int>(ref buffer, ref origin, count),
-            _ when element == typeof(uint) => Read<uint>(ref buffer, ref origin, count),
-            _ when element == typeof(float) => Read<float>(ref buffer, ref origin, count),
-            _ => throw new InvalidOperationException($"Unmapped fixed-buffer element {element}.")
-        };
-    }
-
-    private static int[] Read<T>(ref byte start, ref byte origin, int count) where T : unmanaged
-    {
-        var offsets = new int[count];
-        ref var first = ref Unsafe.As<byte, T>(ref start);
-
-        for (var i = 0; i < offsets.Length; i++)
-        {
-            offsets[i] = (int)Unsafe.ByteOffset(ref origin, ref Unsafe.As<T, byte>(ref Unsafe.Add(ref first, i)));
-        }
-
-        return offsets;
     }
 
     private struct Prefix<T> where T : unmanaged

@@ -212,8 +212,8 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
 
             if (buffer is not null)
             {
-                var slots = storage.FixedOffsets(relative, buffer.Length, type);
-                AddElements(Rows, key, [.. slots.Select(slot => (start + slot, fieldStorage.Stride))]);
+                var slots = PhysicalLayout.FixedElements(field, buffer.Length, buffer.ElementType, relative, extent);
+                AddElements(Rows, key, [.. slots.Select(slot => (start + slot.Offset, slot.Extent))]);
             }
             else if (LayoutMappings.WrapperElements.TryGetValue(type, out var elementType))
             {
@@ -308,8 +308,8 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
         Rows.Add(new($"{guid}.union", 0));
         Rows.AddRange([new($"{guid}.data.offset", 0), new($"{guid}.data.extent", 16),
             new($"{guid}.data.naturalAlignment", 1), new($"{guid}.data.effectiveAlignment", 1)]);
-        var bytes = types[typeof(Guid)].FixedOffsets(0, 16, typeof(byte));
-        AddElements(Rows, $"{guid}.data", [.. bytes.Select(offset => (offset, 1))]);
+        // Guid projects the entire value as bytes; it has no managed fixed-buffer field.
+        AddElements(Rows, $"{guid}.data", [.. Enumerable.Range(0, types[typeof(Guid)].Size).Select(offset => (offset, 1))]);
     }
 
     private void CheckScalar(Type type, Type expectedField, string fieldName = "_value")
