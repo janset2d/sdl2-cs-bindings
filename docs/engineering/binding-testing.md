@@ -1,6 +1,6 @@
 # Binding Testing
 
-Date: 2026-11-30
+Date: 2026-12-12
 
 Keep generator correctness, compilation, native features, package layout, runtime ABI and friendly
 behavior separate. Each needs evidence at its own boundary. Curate tests for binding/package risks;
@@ -18,7 +18,7 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | ABI runtime | Widths, layouts, pointers, ownership, strings and callbacks against real natives | [AbiTests](../../spikes/binding-generators/clangsharp/tests/abi-tests/) |
 | .NET Framework callbacks | Mechanism fixture for typed Cdecl callbacks, pointer-to-callback slots and release, and marshalling of structs with raw function-pointer fields. Generated Compat tests prove native struct layout, struct-pointer imports and native-to-managed and managed-to-native calls through callback fields. Both run in net472 x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
-| Native smoke | Native dependency closure, codecs and native initialization without C# interop | [Native harness](../../tests/smoke-tests/native-smoke/) |
+| Native build and smoke | Harvest checks dependency closure; the C harness exercises the installed libraries without C# interop | [Stage responsibilities](../architecture/packaging-and-release.md#stage-routing), [native harness](../../tests/smoke-tests/native-smoke/) |
 | Native layout | Compiler sizes, alignments, offsets and enum values from the installed C headers | [Native layout receipt](../../tests/smoke-tests/native-smoke/README.md#native-layout-receipt) |
 | Managed layout | Physical storage and union byte images from the five compiled binding assets compared with a native compiler receipt | [LayoutProof](../../spikes/binding-generators/clangsharp/tests/layout-proof/) |
 | Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
@@ -27,6 +27,32 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 Compilation does not prove ABI, package landing or lifetime. Export existence does not prove wire
 shape. Test totals come from the run, not a copied baseline count. Record all actual skips.
 [Developing](developing.md) owns feed preparation and cross-OS rehearsal.
+
+## Coverage and consumer behavior
+
+Design the tests with each binding change. Use fast unit tests for translation rules, integration
+tests for real tool and library boundaries, and headless functional tests for what callers observe.
+Test the checks themselves: a missing declaration, a wrong offset or a bad input must fail for
+the expected reason. Derive expected values independently of the generator under test.
+
+Report coverage against the question it answers:
+
+- **Maintained logic:** aim for high line and branch coverage of the generator, validators and
+  managed helpers. Review missed error paths and cleanup. Identify the assemblies, suites and
+  generated code included. Combine hits only for matching binaries and coverage points.
+- **API and ABI:** compare the expected declarations, exports, values and layouts with the
+  observed inventory. Account for exclusions and missing entries. A managed line count cannot
+  tell which native imports were called or whether their signatures were correct.
+- **Runtime behavior:** record the RID, process architecture, loaded asset, executed cases and
+  skips. A skipped or unrun case leaves a gap even if the suite passes. For release evidence,
+  pair the native measurements and managed results from the same revision and run.
+
+For friendly overloads, compile representative consumer calls against the built assets. Check
+which overload wins, including mixed string and UTF-8 arguments, and why invalid calls fail.
+Verify exact bytes, null versus empty, termination and lifetime at runtime. Track a call without
+`unsafe` for each public function against the [preview requirement](../architecture/binding-abi-policy.md#binding-tier-and-friendly-tier).
+Measure managed allocations on warmed calls with prepared inputs. Report copies, native allocations
+and throughput separately when measured.
 
 ## Unit and snapshot discipline
 
@@ -155,48 +181,10 @@ It passes named codec flags to Image and Mixer and verifies their enum returns a
 The cases use headless software rendering and local codec libraries, the shared SDL state key, and
 the native destroy/free or init/quit pairs for cleanup.
 
-The tracked runtime suite layout is:
-
-```text
-abi-tests/
-  AbiTests.csproj
-  AssertionHandlerAbiTests.cs
-  PreformattedTextAbiTests.cs
-  SdlBoolAbiTests.cs
-  ThreadIdAbiTests.cs
-  TtfAbiTests.cs
-  TypedEnumAbiTests.cs
-  Infrastructure/
-    Assets/
-    Classification/
-    SdlAssert.cs
-    SdlHelpers.cs
-    Sdl/
-      Callbacks/
-        EventFilterCallback.cs
-        HintChangedCallback.cs
-        LogOutputCallback.cs
-      Requirements/
-      Scopes/
-      OperatingSystemThreadId.cs
-      SdlBoolStorage.cs
-      SdlError.cs
-      SdlFirstUseInitialization.cs
-      SdlMacro.cs
-      SdlRuntimeProbe.cs
-      SdlUtf8.cs
-  Upstream/
-    Assets/
-    DummyDrivers/
-    GlobalState/
-    Pure/
-  TestAssets/
-    animation/
-    fonts/
-    sdl2-upstream/
-```
-
-Folders are navigation, not separate assemblies. Read actual TFMs and references from
+The [ABI suite](../../spikes/binding-generators/clangsharp/tests/abi-tests/) keeps binding-specific
+tests at its root, [upstream cases](../../spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/)
+and [fixtures](../../spikes/binding-generators/clangsharp/tests/abi-tests/TestAssets/) in the same
+project. Read actual TFMs and references from
 [AbiTests.csproj](../../spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj).
 Run the MTP project form:
 
@@ -210,16 +198,21 @@ commands. [Quality gates](quality-gates.md) owns slopwatch and diff checks.
 
 ## Native and package smoke
 
-Native smoke checks vcpkg-built features before managed bindings enter the picture. Consumer smoke
-restores actual packages and exercises extraction/copy, entry points, signatures and friendly calls.
-Keep both headless. Decoder availability and init bits are useful but not a substitute for loading
-the intended formats through real files.
+Keep both checks headless. Use the [C harness](../../tests/smoke-tests/native-smoke/README.md#what-it-tests)
+to isolate native build failures. To claim that a particular payload ran, identify the libraries
+the process loaded. Matching files on disk alone cannot establish that. Exercise the shipping path
+through package restore, extraction or copy, and calls from a consumer.
+
+Reuse small, licensed fixtures across these checks where they exercise the same behavior.
+Assert observable results: decoder registration does not prove decoding, and a successful
+draw can leave the entire target unchanged. For example, check distinct foreground and background
+pixels, then draw off-screen on a cleared target and verify it stays clear.
 
 | Family | Representative proof |
 |---|---|
 | Core | Init/quit, version/error, UTF-8 RWops path, BMP/WAV load, surface create/free |
 | Image | Intended decoder/init bits and tiny PNG/JPEG/WebP/TIFF/AVIF loads; dimensions and appropriate pixel checks |
-| Mixer | Decoder/init behavior, dummy audio open/close, WAV and agreed codec loads; no audible playback requirement |
+| Mixer | Decoder/init behavior, dummy audio open/close, known WAV samples and agreed codec loads; no audible playback requirement |
 | Ttf | Clean-license tiny font open, render to nonempty surface, close/free |
 | Gfx | Primitive call plus actual software-target pixel mutation |
 | Net | Local-only init/loopback when bindings and packaging support it; no external network dependency |
