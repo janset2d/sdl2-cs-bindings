@@ -5,8 +5,13 @@ New harnesses use a kebab-case `<subject>-smoke/` folder.
 
 | Harness | Boundary | Orchestration |
 |---|---|---|
-| [native-smoke](native-smoke/) | C++/CMake loading, initialization and native API behavior | Cake `NativeSmoke` |
+| [native-smoke](native-smoke/) | C/CMake loading, initialization and native API behavior | Cake `NativeSmoke` |
 | [package-smoke](package-smoke/) | PackageReference restore, native extraction/copy and managed P/Invoke | Cake `PackageConsumerSmoke` |
+
+Both harnesses check Gfx pixels. The C program reads the software renderer of a hidden window;
+the [package consumer](package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs) reads an ARGB
+surface through the packaged bindings. Each draws a visible circle, then clears the target and
+checks that an off-screen circle leaves every pixel unchanged.
 
 [Developing and local validation](../../docs/engineering/developing.md) owns package-first setup,
 the host-RID ci-sim loop, manual diagnosis, TFM behavior and cross-OS evidence. Prepare its local
