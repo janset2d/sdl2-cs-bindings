@@ -25,12 +25,12 @@ public sealed class LayoutProofTests
         {
             schemaVersion = schema,
             producerMatchesCommit = matches,
-            rows = new JsonArray("SDL_Event"),
+            rows = new[] { new { type = "SDL_Event" } },
         }));
 
         if (error is null)
         {
-            await Assert.That(ReceiptRows(receipt.RootElement, stage)[0].GetString()).IsEqualTo("SDL_Event");
+            await Assert.That(ReceiptRows(receipt.RootElement, stage)[0].GetProperty("type").GetString()).IsEqualTo("SDL_Event");
             return;
         }
 
@@ -39,15 +39,59 @@ public sealed class LayoutProofTests
     }
 
     [Test]
-    public async Task Prove_Should_Match_The_Qualified_Native_Inventory()
+    public async Task Prove_Should_Reject_A_Duplicate_Arm_And_Invalidate_The_Previous_Result()
     {
-        var path = Parameter("native-receipt");
-        var stage = Parameter("stage");
+        var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "layout-" + Guid.NewGuid().ToString("N")));
+
+        try
+        {
+            var path = Path.Combine(directory.FullName, "native.json");
+            var result = Path.Combine(directory.FullName, Framework + ".json");
+            var architecture = RuntimeInformation.ProcessArchitecture.ToString();
+            var arm = new
+            {
+                kind = "member",
+                family = "SDL2",
+                type = "SDL_Event",
+                path = "common",
+                offset = 0,
+                extent = 8,
+                naturalAlignment = 4,
+                effectiveAlignment = 4
+            };
+            var receipt = new
+            {
+                schemaVersion = 2,
+                producerMatchesCommit = true,
+                rid = $"{OperatingSystemName()}-{architecture.ToLowerInvariant()}",
+                rows = new[] { arm, arm }
+            };
+            await File.WriteAllBytesAsync(path, JsonSerializer.SerializeToUtf8Bytes(receipt));
+            await File.WriteAllBytesAsync(result, """{"cases":[{"name":"SDL_Event","passed":true}]}"""u8.ToArray());
+
+            var error = await Assert.ThrowsAsync<InvalidDataException>(() => ProveAsync(path, "qualify", architecture));
+
+            await Assert.That(error?.Message).IsEqualTo("Duplicate native member: SDL2/SDL_Event.common.");
+            await Assert.That(File.Exists(result)).IsFalse();
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Test]
+    public Task Prove_Should_Match_The_Qualified_Native_Inventory() =>
+        ProveAsync(Parameter("native-receipt"), Parameter("stage"), Parameter("expected-architecture"));
+
+    private static string Framework => typeof(LayoutProofTests).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>()
+        .Single(attribute => attribute.Key == "LayoutAssetFramework").Value!;
+
+    private static async Task ProveAsync(string path, string stage, string requested)
+    {
         var architecture = RuntimeInformation.ProcessArchitecture.ToString();
-        var requested = Parameter("expected-architecture");
-        var framework = typeof(LayoutProofTests).Assembly
-            .GetCustomAttributes<AssemblyMetadataAttribute>()
-            .Single(attribute => attribute.Key == "LayoutAssetFramework").Value!;
+        var framework = Framework;
 
 #if NET
         if (!Path.IsPathFullyQualified(path))
@@ -58,6 +102,15 @@ public sealed class LayoutProofTests
             throw new InvalidDataException($"The native receipt path must be absolute: {path}.");
         }
 
+        var resultPath = Path.Combine(Path.GetDirectoryName(path)!, framework + ".json");
+
+        if (string.Equals(Path.GetFileName(path), framework + ".json", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException($"The receipt and result must have different paths: {path}.");
+        }
+
+        // Invalidate before even parsing the receipt: a malformed rerun must not retain a pass.
+        File.Delete(resultPath);
         var content = await File.ReadAllBytesAsync(path);
         using var receipt = JsonDocument.Parse(content);
         var rid = receipt.RootElement.GetProperty("rid").GetString()!;
@@ -97,7 +150,7 @@ public sealed class LayoutProofTests
             [nameof(SDL_WindowShapeParams)] = Union<SDL_WindowShapeParams>(rows, "SDL2/SDL_WindowShapeParams"),
             ["SDL_GameControllerButtonBind.value"] = Union<SDL_GameControllerButtonBind._value_e__Union>(rows, "SDL2/SDL_GameControllerButtonBind.value")
         };
-        await WriteResultAsync(path, content, framework, rid, architecture, stage, rows, observed, cases);
+        await WriteResultAsync(resultPath, Hash(content), framework, rid, architecture, stage, receipt.RootElement, observed, cases);
         await TestContext.Current!.Output.StandardOutput.WriteLineAsync(string.Join(Environment.NewLine, observed));
         await Assert.That(observed).IsEquivalentTo(expected, CollectionOrdering.Matching);
         await Assert.That(cases.SelectMany(pair => pair.Value)).IsEmpty();
@@ -117,7 +170,18 @@ public sealed class LayoutProofTests
             throw new InvalidDataException("Native layout qualification requires producer sources that match the receipt commit.");
         }
 
-        return receipt.GetProperty("rows");
+        var rows = receipt.GetProperty("rows");
+        var members = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var row in rows.EnumerateArray())
+        {
+            if (row.TryGetProperty("path", out _) && !members.Add(LayoutMeasurements.Key(row)))
+            {
+                throw new InvalidDataException($"Duplicate native member: {LayoutMeasurements.Key(row)}.");
+            }
+        }
+
+        return rows;
     }
 
     private static string[] Union<[DynamicallyAccessedMembers(PhysicalLayout.InstanceFields)] T>(JsonElement rows, string key) where T : unmanaged
@@ -190,8 +254,8 @@ public sealed class LayoutProofTests
         return values[0];
     }
 
-    private static async Task WriteResultAsync(string path, byte[] receipt, string framework, string rid, string architecture, string stage,
-        JsonElement rows, string[] observed, Dictionary<string, string[]> cases)
+    private static async Task WriteResultAsync(string path, string digest, string framework, string rid, string architecture, string stage,
+        JsonElement receipt, string[] observed, Dictionary<string, string[]> cases)
     {
         var assets = new JsonArray();
 
@@ -207,14 +271,17 @@ public sealed class LayoutProofTests
 
         var result = new JsonObject
         {
-            ["receiptSha256"] = Hash(receipt),
+            ["receiptSha256"] = digest,
+            ["receiptCommit"] = receipt.GetProperty("commit").GetString(),
+            ["producerMatchesCommit"] = receipt.GetProperty("producerMatchesCommit").GetBoolean(),
             ["rid"] = rid,
             ["assetFramework"] = framework,
             ["processArchitecture"] = architecture,
             ["runtime"] = RuntimeInformation.FrameworkDescription,
             ["stage"] = stage,
             ["assets"] = assets,
-            ["nativeEnums"] = new JsonArray([.. rows
+            ["nativeEnums"] = new JsonArray([.. receipt
+                .GetProperty("rows")
                 .EnumerateArray()
                 .Where(row => row.GetProperty("kind").GetString() is "enum" or "not-declared")
                 .Select(row => JsonNode.Parse(row.GetRawText()))]),
@@ -234,7 +301,17 @@ public sealed class LayoutProofTests
         await using var json = new Utf8JsonWriter(output, new JsonWriterOptions { Indented = true });
         result.WriteTo(json);
         await json.FlushAsync();
-        await File.WriteAllBytesAsync(Path.Combine(Path.GetDirectoryName(path)!, framework + ".json"), output.ToArray());
+        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+
+        try
+        {
+            await File.WriteAllBytesAsync(temporary, output.ToArray());
+            File.Move(temporary, path);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
     }
 
     private static string Hash(byte[] content)

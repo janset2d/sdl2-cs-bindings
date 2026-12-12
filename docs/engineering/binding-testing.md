@@ -162,9 +162,12 @@ $receipt = (Resolve-Path artifacts/binding-layout/win-x64/native.json).Path
 dotnet test --project spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj -c Release -p:LayoutAssetFramework=net11.0 --test-parameter "native-receipt=$receipt" --test-parameter stage=characterize --test-parameter expected-architecture=x64
 ```
 
-The runner writes `<asset-framework>.json` beside the receipt with the receipt and loaded-asset
-SHA-256 digests, runtime identity, observed differences and named case outcomes. Save the result
-before running another stage for the same asset and receipt. Restore the selected asset before
+The runner removes the previous `<asset-framework>.json` beside the receipt before reading input.
+It rejects duplicate member paths and publishes a complete result by renaming a temporary file.
+Save the result before running another stage for the same asset and directory. The result records
+the receipt commit, producer match flag, receipt and loaded-asset SHA-256 digests, runtime identity,
+stage, observed differences and named case outcomes. A producer match refers to the receipt's own
+commit. It does not prove the managed build came from the same commit or run. Restore the selected asset before
 cleaning and rebuilding when switching asset or process architecture. For .NET Framework x86 build
 with `-p:Platform=x86`. For .NET x86 invoke the
 built test DLL with the matching x86 dotnet host.
