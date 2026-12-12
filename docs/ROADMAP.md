@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-11-30
+Date: 2026-12-12
 
 Operational summary. Remove completed work; rules belong in architecture, engineering and ADRs.
 Read native versions and runtime coverage from [the manifest](../build/manifest.json), and framework
@@ -26,18 +26,30 @@ are committed and release/pack validate freshness without regenerating. Source p
 
 ## Next
 
-1. **Binding surface:** each family is one public binding class. Remaining work includes the naming
-   policy, macro helpers, runtime endian aliases and Mixer callback lifetimes.
-2. **Linux-canonical generation and generator image:** canonical headers come from the unchanged builder;
+1. **Binding correctness and tests:** resolve the layout and runtime evidence gaps below before
+   building friendly overloads on the affected types. Extend [headless tests](engineering/binding-testing.md#native-and-package-smoke)
+   with each change, starting with observable drawing and decoding results
+   ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)). Track [coverage by boundary](engineering/binding-testing.md#coverage-and-consumer-behavior);
+   automated reporting is proposed in [#122](https://github.com/janset2d/sdl2-cs-bindings/issues/122).
+2. **Friendly API:** reconcile overload selection with the null-literal policy and address UTF-8
+   value differences ([#218](https://github.com/janset2d/sdl2-cs-bindings/issues/218)).
+   Test caller compatibility and allocation costs. Complete macro helpers, runtime endian aliases
+   and Mixer callback lifetimes.
+3. **Linux-canonical generation and generator image:** canonical headers come from the unchanged builder;
    separate the generator runtime from consumer natives and prove drift on every development OS.
-3. **Native pins and glibc research:** exercise the regenerate/classify maintenance loop on native
+4. **Native pins and glibc research:** exercise the regenerate/classify maintenance loop on native
    updates. Research a lower glibc floor without raising or proposing to raise the constitutional floor
    in [ADR-0010](adr/0010-linux-builder-glibc-floor.md).
-4. **Production flip:** promote Core generated source and reproducibility/stale-output checks
+5. **Production flip:** promote Core generated source and reproducibility/stale-output checks
    ([#69](https://github.com/janset2d/sdl2-cs-bindings/issues/69)); close SysWM layout, satellite sweep,
    duplicate Core-type diagnostics, pack symbol checks and remaining vendored-import retirement
    ([#70](https://github.com/janset2d/sdl2-cs-bindings/issues/70)). Net needs a concrete managed/native
    family, manifest re-entry, vcpkg features and harvest proof ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
+6. **Retire the spike with promotion:** review the [ledger](../spikes/binding-generators/docs/next-iteration-plan.md),
+   [historical analyses](../spikes/binding-generators/docs/canonical/) and [reports](../spikes/binding-generators/output/reports/).
+   Preserve current guidance in its canonical home, transfer open findings to issues or this roadmap,
+   and [verify the archive copies](engineering/documentation.md#moves) before removing the originals.
+   Update incoming links and gate baselines in the same change.
 
 [Generation promotion gates](architecture/binding-generation.md#promotion-evidence-gates) own the exit
 contract. Optional enum source-fidelity polish (composed keycodes/character literals) follows correctness;
@@ -96,9 +108,19 @@ the existing family version set rather than waiting for a topology redesign.
   validation gates them with one permitted framework-inherited difference. Attribute comparison is
   outside the gate's scope. Modern alone carries `SupportedOSPlatform` on platform-view functions
   ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
-- **Audio layout:** `SDL_AudioCVT` is packed in the native headers on Linux and macOS but not in the
-  generated struct; a fix needs a per-platform layout in the generator
-  ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).
+- **Native layouts:** `SDL_AudioCVT` has different native and managed strides on Windows x86,
+  Linux and macOS ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)). Reconcile the
+  [x86 callback fixture](../spikes/binding-generators/clangsharp/tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Tests/GeneratedCompatSurfaceTests.cs)
+  and [decision evidence](adr/0011-callback-fields-as-pointer-structs.md#evidence) with the C measurement.
+  Windows x86 also has event and touch layout discrepancies
+  ([#219](https://github.com/janset2d/sdl2-cs-bindings/issues/219)).
+  [Characterization](engineering/binding-testing.md#upstream-traceability-and-actual-layout)
+  reproduces known differences; it does not clear them for release.
+- **Runtime checks in CI:** [spike checks](../.github/workflows/spike-checks.yml) build `LayoutProof`
+  but do not run it or the real-native ABI suite. The [release workflow](../.github/workflows/release.yml)
+  uploads the harvest without the native layout receipt. Pair the measurements with the matching
+  managed builds and report missing RID/asset combinations. Package smoke exercises the production
+  bindings.
 - **Tooling:** `tools.cs generate-bindings` reaches the complete Cake generator, including header/config
   resolution, output safeguards, dynapi validation and committed stamps with release/pack checks.
   Linux-canonical generation and the generator image remain open. The integrated pack symbol check
@@ -117,7 +139,8 @@ the existing family version set rather than waiting for a topology redesign.
 
 ## Backlog
 
-- **Smoke breadth and fixtures:** expand native/package scenarios and non-CI diagnostics with tiny, test-owned, licensed fixtures ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)).
+- **Smoke fixtures:** replace the shared branding PNG with tiny, test-owned, licensed samples for native
+  and package checks. Expand manual diagnostics alongside them ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)).
 - **Upstream-derived ABI coverage:** broaden headless, capability-aware and mechanical proof with source-case traceability; coordinator issue needed.
 - **Linux dependency-symbol hardening:** evaluate per-satellite version scripts, preserve gfx exports and audit Mixer codec parity; coordinator issue needed.
 

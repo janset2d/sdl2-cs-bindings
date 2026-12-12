@@ -1,7 +1,11 @@
 # Layer 2 — Design Decisions & Deferred Scope (Beyond the Core Foundation Plan)
 
 **Date:** 2026-05-30
-**Status:** Consolidation / resume anchor. Captures **everything from the Layer 2 design cycle that is NOT in the Core L2 foundation implementation plan** — design decisions, deferred slices, Layer 3 scope, deferred review findings, and the pending Constitution amendments. One durable canonical place so nothing is lost at session close. Summaries only — each item names its **authoritative source**; this doc does not restate full content (no-duplication discipline).
+**Status:** Historical design record. The [one-class decision](../../../../../docs/adr/0006-one-public-class-per-family.md)
+supersedes the separate public projection. Use the [ABI policy](../../../../../docs/architecture/binding-abi-policy.md)
+for current rules and the [roadmap](../../../../../docs/ROADMAP.md) for open work. The decisions,
+deferred slices, Layer 3 scope and review findings below describe the May 2026 design.
+
 **What IS in the foundation plan (not here):** the Core L2 implementation tasks + all integrated must-fixes — internal research, 2026-05-31, "Layer 2 Core Foundation Implementation Plan".
 
 ---

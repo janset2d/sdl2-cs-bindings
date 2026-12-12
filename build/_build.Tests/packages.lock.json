@@ -191,6 +191,16 @@
           "System.Diagnostics.EventLog": "6.0.0"
         }
       },
+      "libclang": {
+        "type": "Transitive",
+        "resolved": "23.1.5",
+        "contentHash": "uLcWWqMI6zXrjLvIwHwnNpdTJF5DFj5NfIuiPX3WuBhKi547qCPUYg64hTYqIoI/EOUzR97JLbpfnyzut/JZ4A=="
+      },
+      "libClangSharp": {
+        "type": "Transitive",
+        "resolved": "23.1.5",
+        "contentHash": "qMroaiM3O3JNseIEpwSEi7HCjcfoYdgu7qFG+j99uWVFAEUIs1IoXKMUCDXDqN/TV/xCT5q5IjiLDdGol9FrNg=="
+      },
       "LibGit2Sharp": {
         "type": "Transitive",
         "resolved": "0.30.0",
@@ -208,11 +218,6 @@
         "type": "Transitive",
         "resolved": "2.23.0",
         "contentHash": "nWArUZTdU7iqZLycLKWe0TDms48KKGE6pONH2terYNa8REXiqixrMOkf1sk5DHGMaUTqONU2YkS4SAXBhLStgw=="
-      },
-      "Microsoft.Bcl.Cryptography": {
-        "type": "Transitive",
-        "resolved": "10.0.2",
-        "contentHash": "LG9Yll3B5aNpxv0+D47g6LiOiKBIlodhcHdQwcYzo8VeexFLGqx5ymetmA2aBRyo9cCcWsQWrFsdbsr8LvmWDw=="
       },
       "Microsoft.Build.Tasks.Git": {
         "type": "Transitive",
@@ -420,6 +425,7 @@
           "Cake.CMake": "[1.4.0, )",
           "Cake.Frosting": "[7.0.0, )",
           "Cake.Frosting.Git": "[5.0.1, )",
+          "ClangSharp.Interop": "[23.1.5, )",
           "Microsoft.CodeAnalysis.CSharp": "[5.9.0, )",
           "NuGet.Frameworks": "[8.0.0, )",
           "NuGet.Protocol": "[8.0.0, )",
@@ -470,6 +476,22 @@
           "Cake.Core": "5.0.0",
           "LibGit2Sharp": "0.30.0"
         }
+      },
+      "ClangSharp.Interop": {
+        "type": "CentralTransitive",
+        "requested": "[23.1.5, )",
+        "resolved": "23.1.5",
+        "contentHash": "W2MuFgS/Kedz7du3SICEGwa51QQ3UW8mnwvSZCJpP5F9o7basn/ao9mVkiv3hZMy6mKRvA8GZWKJSWaf5XMQTg==",
+        "dependencies": {
+          "libClang": "23.1.5",
+          "libClangSharp": "23.1.5"
+        }
+      },
+      "Microsoft.Bcl.Cryptography": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "FC0dFwWQH1P+oaCaHLT0pBYqzkHxEK0O7Ad1faVKx480/BFVw1t3a7q5pmWPVH/DqOsV8F+G+/BViy4oisbTAg=="
       },
       "NuGet.Credentials": {
         "type": "CentralTransitive",

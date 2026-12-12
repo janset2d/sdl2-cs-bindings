@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <LayoutAssetFramework Condition="'$(LayoutAssetFramework)' == ''">$(LatestTargetFramework)</LayoutAssetFramework>
+    <TargetFramework>$(LayoutAssetFramework)</TargetFramework>
+    <TargetFramework Condition="'$(LayoutAssetFramework)' == 'netstandard2.0'">$(LatestTargetFramework)</TargetFramework>
+    <TargetFrameworks></TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Janset.SDL2.LayoutProof</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Janset.SDL2.Core\Janset.SDL2.Core.csproj;..\..\src\Janset.SDL2.Gfx\Janset.SDL2.Gfx.csproj;..\..\src\Janset.SDL2.Image\Janset.SDL2.Image.csproj;..\..\src\Janset.SDL2.Mixer\Janset.SDL2.Mixer.csproj;..\..\src\Janset.SDL2.Ttf\Janset.SDL2.Ttf.csproj"
+                      SetTargetFramework="TargetFramework=$(LayoutAssetFramework)" GlobalPropertiesToRemove="Platform;PlatformTarget" />
+    <AssemblyMetadata Include="LayoutAssetFramework" Value="$(LayoutAssetFramework)" />
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="Polyfill" PrivateAssets="all" IncludeAssets="runtime;build;native;contentfiles;analyzers;buildtransitive" />
+    <PackageReference Include="System.Memory" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" />
+  </ItemGroup>
+</Project>

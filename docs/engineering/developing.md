@@ -131,6 +131,11 @@ dotnet run --file tools.cs -- build --target PackageConsumerSmoke --rid win-x64 
 ```
 
 Choose the host RID from the [manifest](../../build/manifest.json), replacing the Windows example.
+In manifest mode, the default `vcpkg_installed/` tree holds one target triplet. Installing another
+RID there replaces the first triplet. Keep a second RID in a separate tree with vcpkg's
+`--x-install-root`, then pass that same directory via `--vcpkg-installed-dir` to both `Harvest`
+and `NativeSmoke`.
+
 Use both overlays for manual vcpkg installs under
 [native maintenance](native-dependency-maintenance.md#install-and-caches). Harvest receipts and payloads
 live under `artifacts/harvest_output/`; consolidation produces the cross-RID receipts and license union.

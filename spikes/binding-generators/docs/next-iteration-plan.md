@@ -1,22 +1,15 @@
 # Spike Follow-up Ledger
 
 **Date:** 2026-11-14
-**Status:** Current tooling guidance and open follow-ups, with historical foundation evidence retained below.
+**Status:** Historical findings and follow-ups to cross-check against current policy.
 
 ## Current tooling and direction
 
-`dotnet run --file tools.cs -- generate-bindings` is the local entry to the `GenerateBindings` Cake
-target: a read-only plan by default, `--execute` for staged complete-family generation, `--check` for
-committed generation stamps and `--evidence` for the hosted oracle. Postprocess and oracle run in the
-host; the spike orchestrator and standalone CLI shells are retired. The manifest owns generation
-profiles, and RSPs and shims live beside it. Stamps are committed and release/pack validate freshness
-without regenerating. [Maintenance](../../../docs/engineering/binding-generator-maintenance.md)
-owns commands; [generation canon](../../../docs/architecture/binding-generation.md) owns the contract.
-
-The [roadmap](../../../docs/ROADMAP.md) owns next work: the ClangSharp upgrade, binding surface
-collapse, Linux-canonical generation and generator image, then source promotion. The open items below
-remain review inputs; [ABI policy](../../../docs/architecture/binding-abi-policy.md) supersedes the
-historical layer model and boolean policy recorded in the foundation evidence.
+Use [maintenance](../../../docs/engineering/binding-generator-maintenance.md) for generator commands,
+[generation](../../../docs/architecture/binding-generation.md) for the contract and the
+[roadmap](../../../docs/ROADMAP.md) for open work. The [ABI policy](../../../docs/architecture/binding-abi-policy.md)
+supersedes the historical layer model and boolean policy below. The tables record the assessment
+at the time of the spike; check them against current headers and generated output before reuse.
 
 ## Historical foundation direction
 
@@ -36,13 +29,14 @@ Layer 2 typed public API — **Core foundation implementation** (2026-05). The d
 - **Implementation evidence:** internal research, 2026-05-31, "Layer 2 Core Foundation Implementation Plan" — Core L2 foundation (family-blind projection + universal StructLayout + clong both-paths + public-API snapshot).
 - **Expert reviews (×2, 2026-05-30 + follow-up ×4, 2026-05-31):** initial reviews (unbiased P/Invoke + context-full peer-benchmarked) validated the architecture and caught legacy-TFM compile blockers. The 2026-05-31 parallel review added required plan fixes before implementation: callback type-shape coverage beyond direct `delegate*` params (`delegate*`, `delegate* *`, callback returns), guarded platform-attribute usings, public macro/value member classification (ordinary consts + string-like `ReadOnlySpan<byte>` properties + endian const suppression), Core-only `public-typed` orchestrator activation, stronger attribute filtering, public-API policy assertions, and a small public-L2 smoke through the existing ABI test project. Design call remains: **single public surface** — uniform signatures + `#if`-pragma bodies + verbatim attribute-trivia copy, NOT a TFM-split.
 
-- **Forward-scope ledger (everything beyond the foundation plan — single resume anchor):** [`canonical/references/2026-05-30-layer-2-design-and-deferred-scope.md`](canonical/references/2026-05-30-layer-2-design-and-deferred-scope.md) — ratified design decisions, deferred slices + activation sequence, Layer 3 scope, Constitution policy reconciliation, and deferred review findings, each pointing to its authoritative source.
+- **[May 2026 scope ledger](canonical/references/2026-05-30-layer-2-design-and-deferred-scope.md):** original layer decisions, deferred work, activation order and review findings.
 
 **Execution gates of that slice:** preserve callback direct/pointer/return compile fixtures, public macro/member classification, no public endian-const freeze, Core-only public output, existing `abi-tests` public-L2 smoke, Modern/Compat projectable-member parity review, and Constitution/spec reconciliation in the Layer 2 changeset. Function-like macro helpers, runtime/endian aliases, satellite public output, and callback lifetime/rooting policy remain deferred should-fixes or later slices.
 
-## Forward Backlog
+## Historical backlog
 
-The forward backlog absorbs durable follow-ups distilled from the Layer 1 expansion wave's reviewer reports (2026-05-25) and the Iteration 2 and Item 5 specs (Phase 0.5 audit folds). Items below do not reopen settled Layer 1 design decisions.
+These follow-ups came from the Layer 1 expansion reviews (2026-05-25) and the Iteration 2
+and Item 5 specifications.
 
 ### Historical handoff blockers
 
@@ -55,9 +49,10 @@ Completed handoff evidence from 2026-05; retained as history, not current work.
 | Remove broken `docs/superpowers/...` references from durable docs and code comments | The Priority C design content lives inline in the Constitution and closure docs; links to deleted/absent `docs/superpowers` files make future agents chase phantom authority. | Fixed 2026-05-25 for durable docs and code comments. Temporary review reports under `docs/temp/` intentionally keep their original reviewer text. |
 | Correct evidence wording around runtime ABI coverage | The closure evidence covers ABI-family smoke, not full 7-RID proof. | Fixed 2026-05-25: AbiTests now include `SDL_GetThreadID(SDL_Thread.Null)` host coverage; docs say "ABI-family smoke now; 7-RID proof before production flip". |
 
-### Production Flip Gates
+### Proposed production checks at the time of the spike
 
-These are not required to keep iterating on Layer 2, but they must be closed or consciously deferred before the generator becomes production source.
+Use the [promotion gates](../../../docs/architecture/binding-generation.md#promotion-evidence-gates)
+for the current requirements. These notes explain the original concerns.
 
 | Item | Why it matters | Target / evidence |
 | --- | --- | --- |
@@ -69,10 +64,10 @@ These are not required to keep iterating on Layer 2, but they must be closed or 
 | Correct RSP precedence docs and probe duplicate-key behavior | Keyed `--remap` / `--with-type` entries are additive; ClangSharp rejects duplicate keys. | Resolved in the host's RSP composition and tests; [RSP maintenance](../../../docs/engineering/binding-generator-maintenance.md#rsp-maintenance) owns the rule. |
 | Improve evidence report UX | Oracle and generation reports should show failure/check counts directly instead of requiring inference from prose. | Render watched raw ABI checks as explicit `0 finding(s)` rows; derive generated-file counts from actual output; include failure count as a top-level field. |
 | Audit Windows pointer-sized callback typedefs | `SDL_SetWindowsMessageHook` currently emits `uint, ulong, long` callback parameters; `WPARAM` / `LPARAM` are pointer-sized and win-x86 is in scope. | Add a platform-width sensor/follow-up before production flip. |
-| Emit explicit enum backing for ABI-sensitive enums | Generated enums rely on the default `int` backing where the native backing is known. `SDL_bool` is not an enum under current policy. | Consider a general explicit-backing policy for generated enums. [ADR-0007](../../../docs/adr/0007-sdl-bool-abi-struct.md) and [ABI policy](../../../docs/architecture/binding-abi-policy.md#sdl_bool) own the `SDL_bool` struct; the [roadmap](../../../docs/ROADMAP.md) binding surface collapse implements it. |
+| Emit explicit enum backing for ABI-sensitive enums | Generated enums relied on the default `int` backing where the native backing was known. | Consider a general explicit-backing policy for generated enums. The [ABI policy](../../../docs/architecture/binding-abi-policy.md#sdl_bool) treats `SDL_bool` separately. |
 | Emit explicit `[StructLayout(LayoutKind.Sequential)]` on all generated data structs | ClangSharp emits `LayoutKind.Explicit` for unions but omits `LayoutKind.Sequential` for sequential data structs (`FPSmanager`, `SDL_Color`, `SDL_AudioSpec`, `SDL_Rect`, ...). C# default for structs is `Sequential` in practice and `[assembly: DisableRuntimeMarshalling]` prevents runtime reordering, but ECMA-335 treats layout without `[StructLayout]` as unspecified. Explicit `[StructLayout(LayoutKind.Sequential)]` is the interop hygiene posture taken by ppy, SDL2-CS, and Microsoft's P/Invoke best practices. | Resolved: the host postprocess runs `StructLayoutSequentialRewriter` (`struct-layout`) for both backends, a universal cross-family policy with no per-family config. Evidenced by `FPSmanager` in GFX Item 3 (2026-05-27). |
 | Audit endian/platform-computed macro emission | ClangSharp evaluates value-like macros through the generation host. On Windows-local generation, `AUDIO_*SYS`, `MIX_DEFAULT_FORMAT`, `SDL_BYTEORDER`, `SDL_FLOATWORDORDER`, and `SDL_PIXELFORMAT_*32` collapse to little-endian constants; `SDL_platform.h` also emits Windows platform macros. Current supported RIDs are little-endian, but this is source-semantic drift and could become wrong for future big-endian targets or public docs. | Macro policy/postprocess or Layer 2 helper strategy. See [`canonical/satellites/sdl2-endian-platform-macro-consolidation.md`](canonical/satellites/sdl2-endian-platform-macro-consolidation.md). |
-| Package smoke against real native packages | Compile + AbiTests prove the spike layout, but production must validate against the real `Janset.SDL2.<Family>.Native` packages once published. | Production CI gate; runs after production source flip and native package publish. |
+| Package smoke against real native packages | Compilation and individual ABI tests do not establish every native layout or the contents of a shipped package. | Compare with the package-first checks in the promotion gates. |
 | Spike-to-production transition: retire spike-local config | The separate configuration was a proving ground for the manifest shape. | Resolved: [the manifest](../../../build/manifest.json) owns typed generation settings and family profiles; postprocess consumes them. Generation orchestration is hosted; source promotion remains open. |
 | Spike-to-production transition: retire orchestrator + CLI shells | Spike-local entry points duplicated build orchestration. | Resolved: the Cake target owns generation, postprocess and oracle evidence; `tools.cs generate-bindings` is the local route. Rewriters and tests live in the host, RSPs and shims beside the manifest. |
 | Spike-to-production transition: promote spike `src/` to production `src/` | The spike workspace at `spikes/binding-generators/clangsharp/src/Janset.SDL2.<Family>/` is the production-shape candidate. At production flip, the projects move via `git mv` into the production tree, preserving history. | `git mv` from spike `src/` to repo `src/`; `Generated/{Compat,Modern}/` layout, Pattern B handle shape, C `long` policy, and `[Flags]` policy carry over unchanged. |
@@ -94,16 +89,16 @@ Items belonging to Layer 2 typed public API + Layer 3 friendly overloads work.
 | ppy orchestrator feature parity (deferred from Slice 5) | Per-header `.rsp` lookup landed during Priority C. Remaining ppy-pattern parity: companion-file manual-symbol exclusion feedback regex (`[Constant]` / `[Typedef]` markers) and full dynapi validation pass. Not on the critical path for Layer 2 expansion. | Layer 2/Layer 3 orchestrator enhancement once Layer 2 typed API patterns reveal what companion-helper feedback is required. |
 | Function-like SDL macros (helper-class policy) | `TTF_VERSION(X)`, `TTF_VERSION_ATLEAST(X,Y,Z)`, `SDL_MIXER_VERSION(X)`, `MIX_VERSION(X)`, `SDL_MIXER_VERSION_ATLEAST(X,Y,Z)`, and similar function-like macros are not Layer 1 raw ABI output. Generation report classifies them as helper candidates. | Layer 2 / Layer 3 helper strategy; see [`canonical/satellites/sdl2-function-like-macro-consolidation.md`](canonical/satellites/sdl2-function-like-macro-consolidation.md). |
 | Drift-watchdog extension for owner-mode satellites | Current drift report covers Core-owned handles; satellite-owned-handle owner-mode (TTF / Mixer) should extend the watchdog to detect zero-handle scenarios that imply a roster/code drift. | `OpaqueHandleEmitRewriter` drift report extension. |
-| `SDL_bool` bool affordance | Every peer (Silk / SDL2-CS / ppy) gives consumers a bool path; `if (x == SDL_bool.SDL_TRUE)` is verbose (expert review, 2026-05-30). | Superseded: [ADR-0007](../../../docs/adr/0007-sdl-bool-abi-struct.md) makes `SDL_bool` an ABI-exact struct with implicit `bool` conversion; the [roadmap](../../../docs/ROADMAP.md) binding surface collapse implements it. |
+| `SDL_bool` bool affordance | Every peer (Silk / SDL2-CS / ppy) gives consumers a bool path; `if (x == SDL_bool.SDL_TRUE)` is verbose (expert review, 2026-05-30). | Superseded by [ADR-0007](../../../docs/adr/0007-sdl-bool-abi-struct.md). |
 
-### Accepted Tradeoffs / No Action
+### Original trade-offs
 
-Items deliberately accepted as-is.
+Items accepted at the time. Later findings can change that assessment.
 
 | Item | Decision |
 | --- | --- |
 | Explicit-only Pattern B handle conversion | Keep. This is deliberate type safety; implicit conversion can be added later if preview feedback shows real friction. |
-| `VkSurfaceKHR` mapped through `nint` at the foreign boundary | Keep. This is the correct SDL/Vulkan boundary shape for the current raw signature. |
+| `VkSurfaceKHR` mapped through `nint` at the foreign boundary | Historical assumption. [#215](https://github.com/janset2d/sdl2-cs-bindings/issues/215) documents why pointer width does not establish the width of the output storage. |
 | `SDL_RWops`, `SDL_SysWMinfo`, `SDL_SysWMmsg` Pattern B quarantine | Keep for Stage 1. It avoids false cross-platform layouts. |
 | `CallConvCdecl` on POSIX | Keep. It is the portable source-generated P/Invoke spelling for platform C ABI; add docs only if future reviewers keep tripping over the name. |
 | SDL2_net bindings | Out of scope for the Layer 1 expansion wave. Reconsider if/when there is concrete user demand and a maintained native package. |
@@ -119,4 +114,4 @@ Items deliberately accepted as-is.
 - [`canonical/satellites/`](canonical/satellites/) — per-family + cross-family satellite analyses.
 - [Oracle evidence collection](../../../docs/engineering/binding-output-review.md#tools-and-commands) — current command; the former tracked report is archived in the private companion repository.
 - [`../output/reports/iteration-2-comparison.md`](../output/reports/iteration-2-comparison.md) — toolchain decision evidence.
-- [`../../../docs/adr/0004-binding-autogen-toolchain.md`](../../../docs/adr/0004-binding-autogen-toolchain.md) — ADR-004 (Reopened).
+- [ADR-0004](../../../docs/adr/0004-binding-autogen-toolchain.md) — toolchain history, superseded by [ADR-0005](../../../docs/adr/0005-clangsharp-generator-in-csharp-tooling.md).

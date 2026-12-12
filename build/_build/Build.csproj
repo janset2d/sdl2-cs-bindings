@@ -15,12 +15,14 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Build.Tests" />
+    <InternalsVisibleTo Include="Build.ClangSharp.Tests" />
     <AdditionalFiles Include="../../BannedSymbols.Host.txt" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Cake.CMake" />
     <PackageReference Include="Cake.Frosting" />
     <PackageReference Include="Cake.Frosting.Git" />
+    <PackageReference Include="ClangSharp.Interop" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="NuGet.Frameworks" />
     <PackageReference Include="NuGet.Protocol" />

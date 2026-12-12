@@ -6,9 +6,9 @@ namespace Build.Tests.Fixtures;
 
 internal static class GeneratedStampWorld
 {
-    public static FakeCakeWorld Create()
+    public static FakeCakeWorld Create(string? repoRoot = null)
     {
-        var world = FakeCakeWorld.CreateLinux().WithManifestObject(ManifestFixture.RealManifest).WithScope("sdl2-image");
+        var world = FakeCakeWorld.CreateLinux(repoRoot).WithManifestObject(ManifestFixture.RealManifest).WithScope("sdl2-image");
         SeedInputs(world);
         world
             .WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_image.h", "image\n")

@@ -27,7 +27,13 @@
     "SDL.h"
   ],
   "shim_inputs": {},
-  "toolchain": {},
+  "toolchain": {
+    "clangsharp_frontend": "win-x64 C\u002B\u002B with Windows SDK fallback; attributed and implicit attributes; detailed macro preprocessing",
+    "clangsharp_interop": "17.0.1",
+    "clangsharp_tool": {
+      "version": "17.0.1"
+    }
+  },
   "use_platform_header_shims": false,
   "vcpkg_baseline": "0b88aacde46a853151730fbe7d0b7ee45f4b6864",
   "vcpkg_inputs": {},

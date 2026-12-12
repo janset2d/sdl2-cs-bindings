@@ -25,13 +25,15 @@ modern, most .NET-friendly SDL binding library; design questions are settled wit
   untrusted for production testing.
 - A question asks for an answer, not an unrequested change. When intent is ambiguous, present the
   options, recommend one, and ask.
+- Before expanding the agreed scope materially or changing the architecture, show Deniz the
+  problem, evidence, options and recommendation. Wait for his decision on that change.
 - Read the canon and the code a change touches before writing. Take the shape the surrounding code
   already uses and prefer the smallest correct change.
 - When code and canon disagree, classify it under Deviation in
   [workflow](docs/engineering/workflow.md#deviation); levels 2 and 3 stop the affected work.
 - Write engineered-enough code: explicit over clever; handle every edge case the change can meet,
   and add nothing the change does not need. Flag repetition; use no workaround that hides an error.
-  Behaviour changes come with tests.
+  Design tests with each behaviour change. Verify the result a caller can observe.
 - Comments in code, project files and workflows explain local logic; they cite no documentation
   path, plan, phase or ADR number.
 - Documentation changes in the same change as the behaviour it describes. Every current fact has
@@ -69,7 +71,8 @@ exists; dated research is evidence and may hold superseded positions.
 | Manifest, packaging, guardrails, versioning, release | [`packaging-and-release.md`](docs/architecture/packaging-and-release.md), [ADR-0001](docs/adr/0001-d3seg-and-package-first.md) |
 | Binding generator, generated sources, regeneration | [`binding-generation.md`](docs/architecture/binding-generation.md), [`binding-generator-maintenance.md`](docs/engineering/binding-generator-maintenance.md) |
 | Binding API shape, type mapping, naming, ABI | [`binding-abi-policy.md`](docs/architecture/binding-abi-policy.md), ADRs [0006](docs/adr/0006-one-public-class-per-family.md)–[0009](docs/adr/0009-target-frameworks.md) |
-| Binding tests, generated-output review | [`binding-testing.md`](docs/engineering/binding-testing.md), [`binding-output-review.md`](docs/engineering/binding-output-review.md) |
+| Binding tests, coverage, headless native and package smoke | [`binding-testing.md`](docs/engineering/binding-testing.md) |
+| Generated-output review | [`binding-output-review.md`](docs/engineering/binding-output-review.md), [`binding-testing.md`](docs/engineering/binding-testing.md) |
 | Code structure and test design | [Coding style](docs/engineering/coding-style.md), [testing style](docs/engineering/testing-style.md) |
 | Documentation, ADRs, repository workflow | [`documentation.md`](docs/engineering/documentation.md), [`workflow.md`](docs/engineering/workflow.md), [Decision records](docs/adr/README.md) |
 | Consumer documentation, [`README.md`](README.md) | [`documentation.md`](docs/engineering/documentation.md) (Consumer documentation) |

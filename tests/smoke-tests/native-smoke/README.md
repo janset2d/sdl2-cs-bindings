@@ -1,30 +1,36 @@
 # Native Smoke Test
 
-Cross-platform C/CMake project that validates SDL2 hybrid-static native libraries at **runtime**. Tests that all 6 satellites and their baked-in codecs actually work — not just that the binaries exist.
+This C program exercises the vcpkg-built SDL2 libraries before packaging. It runs without
+the managed bindings. See [binding testing](../../../docs/engineering/binding-testing.md#native-and-package-smoke)
+for the functional tests to add and the separate package-consumer checks.
 
 ## What It Tests
 
-| Satellite | Test | What it proves |
+The [headless checks](main.c) use dummy video and audio drivers.
+
+| Library | What the harness checks | What it leaves untested |
 | --- | --- | --- |
-| **SDL2 Core** | `SDL_Init(AUDIO\|TIMER)` | Core library loads and initializes |
-| **SDL2_image** | `IMG_Init(PNG\|JPG\|WebP\|TIFF\|AVIF)` | All image codecs baked in and functional |
-| **SDL2_mixer** | `Mix_Init(OGG\|Opus\|MP3\|MOD)` | minimp3, libvorbis, opusfile, libmodplug all baked and working |
-| **SDL2_ttf** | `TTF_Init()` | FreeType + HarfBuzz baked and working |
-| **SDL2_gfx** | Link test + render (interactive) | Library loads, gfx primitives available |
-| **SDL2_net** | `SDLNet_Init()` | Network library initializes |
+| Core | Audio, timer and video initialization | Physical devices |
+| Image | Requested codec flags and a non-null surface from loading a PNG | Pixel values and decoding the other formats |
+| Mixer | Requested codec flags, dummy driver registration, audio open and music decoder names | Decoded samples and playback |
+| Ttf | Font library initialization | Font loading, shaping and glyph rendering |
+| Gfx | Hidden window, software renderer and a successful `filledCircleRGBA` return code | Whether the expected pixels changed |
+| Net (when `SMOKE_INCLUDE_NET` is enabled) | Network library initialization | Sending or receiving data |
 
 ## Two Modes
 
 | Mode | Source | Preset name | Tests | What it does | Use case |
 | --- | --- | --- | --- | --- | --- |
-| **Headless** | `CMakePresets.json` (VCS-tracked) | `<rid>` (Release), `<rid>-debug` (Debug) | 13 | Dummy audio/video drivers, no display needed | CI, automated validation |
-| **Interactive** | `CMakeUserPresets.json` (developer-local; opt-in via `CMakeUserPresets.json.example` template) | `<rid>-interactive` | 16 | Real display + audio, opens a window, renders SDL2_gfx circle | Local debugging, F5 in IDE |
+| **Headless** | `CMakePresets.json` (VCS-tracked) | `<rid>` (Release), `<rid>-debug` (Debug) | Core, codecs, rendering, optional Net | Dummy audio/video drivers, no display needed | CI, automated validation |
+| **Interactive** | `CMakeUserPresets.json` (developer-local; opt-in via `CMakeUserPresets.json.example` template) | `<rid>-interactive` | Library checks and window lifecycle | Real display + audio, opens a window, renders SDL2_gfx circle | Local debugging, F5 in IDE |
 
 The interactive variant moved out of `CMakePresets.json` (P8 closure, 2026-04-25) into a developer-local opt-in pattern aligned with the official [`cmake-presets(7)` recommendation](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html#user-presets) — VCS-tracked presets carry only the canonical Release/Debug axis; per-developer feature toggles like `SMOKE_INTERACTIVE` ride `CMakeUserPresets.json` (gitignored). See **[Interactive Mode](#interactive-mode)** below for opt-in steps.
 
 ## Prerequisites
 
-All platforms need the vcpkg hybrid build completed first — the `vcpkg_installed/x64-{platform}-hybrid/` directory must exist with built libraries. See `vcpkg-overlay-triplets/README.md` for how to run the hybrid build.
+Build the hybrid triplet for the selected RID first. See the
+[vcpkg install procedure](../../../docs/engineering/native-dependency-maintenance.md#install-and-caches)
+and [tracked presets](CMakePresets.json).
 
 ### Windows
 
@@ -68,11 +74,12 @@ cmake --build build\win-x64
 build\win-x64\native-smoke.exe
 ```
 
-### Windows — Git Bash (Claude Code, terminal)
+### Windows — Git Bash
 
-Git Bash doesn't have VS environment loaded. Use the included batch file:
+From the repository root, use the [batch file](build.bat) to set up the Visual Studio environment:
 
 ```bash
+cd tests/smoke-tests/native-smoke
 cmd.exe //c build.bat
 ```
 
@@ -126,7 +133,7 @@ cmake --build build/win-x64-debug
 .\build\win-x64-debug\native-smoke.exe
 ```
 
-Interactive mode runs all headless tests first (13 tests), then additionally:
+Interactive mode runs the library checks first, then opens and renders a window.
 
 - Creates an 800x600 SDL window
 - Renders a circle using SDL2_gfx primitives
@@ -139,7 +146,7 @@ Interactive mode runs all headless tests first (13 tests), then additionally:
 
 1. File → Open → Folder → select `tests/smoke-tests/native-smoke/`
 2. VS auto-detects `CMakePresets.json` and shows presets in toolbar dropdown
-3. Select preset (e.g., "Windows x64 (Hybrid)" or "Windows x64 (Interactive)")
+3. Select a preset such as "Windows x64 (Release)" or a local interactive preset
 4. Build: Ctrl+Shift+B
 5. Debug: F5 (set breakpoints in main.c, full MSVC debugging)
 
@@ -164,7 +171,7 @@ CLion has native CMake support and reads CMakePresets.json directly. Setup requi
    - Visual Studio toolchain should auto-detect VS install path, amd64 architecture, MSVC compiler
 3. Settings → Build, Execution, Deployment → **CMake**:
    - **Delete or disable the "Debug" profile** — this is CLion's auto-generated default that doesn't use our presets
-   - The CMakePresets.json profiles should appear automatically: "Windows x64 (Hybrid)", "Windows x64 (Interactive)", etc.
+   - Look for the tracked profiles, such as "Windows x64 (Release)", and any local interactive profiles.
    - Enable the profiles you want to use
 4. Click OK, CLion reloads CMake
 
@@ -172,7 +179,7 @@ CLion has native CMake support and reads CMakePresets.json directly. Setup requi
 
 1. Open `tests/smoke-tests/native-smoke/` folder in CLion
 2. Toolchains: default system toolchain (GCC/Clang) works out of the box
-3. CMake: select the appropriate preset (e.g., "Linux x64 (Hybrid)")
+3. CMake: select a preset such as "Linux x64 (Release)"
 
 **Building and running:**
 
@@ -193,72 +200,43 @@ IntelliJ IDEA does **not** include C/C++ support. CLion is a separate JetBrains 
 
 ## Expected Output
 
-### Headless mode (13 tests)
+The program prints the mode, library versions, individual results, decoder names and a
+summary. Interactive mode also reports the window lifecycle. Check the exit code as well as
+the summary: writing requested layout measurements can fail after `Result: ALL PASS`.
 
-```
-Janset.SDL2 Native Smoke Test
-Mode: HEADLESS (dummy drivers, CI-safe)
+## Native layout receipt
 
-=== SDL2 Core ===
-  [PASS] SDL_Init(AUDIO|TIMER)
-  SDL version: 2.32.10
+The Cake `NativeSmoke` target runs the preset executable it built with the resolved vcpkg
+installation. A full run clears the previous `artifacts/binding-layout/<rid>/native.json` and
+publishes schema 2 after the smoke checks and verification of the complete family set and closure.
+A scoped run leaves the full receipt in place.
 
-=== SDL2_image ===
-  [PASS] IMG_Init: PNG
-  [PASS] IMG_Init: JPEG
-  [PASS] IMG_Init: WebP
-  [PASS] IMG_Init: TIFF
-  [PASS] IMG_Init: AVIF
-  SDL_image version: 2.8.8
+The receipt records whether the measured sources match the commit and hashes them. It also records
+the RID, triplet, measurement-unit compile command and target, installed header and configuration
+hashes, and the harvested binary hashes. The configuration hash covers the toolchain and both
+triplet files. Each family carries its installed package version, vcpkg ABI identity and SPDX
+verification status.
 
-=== SDL2_mixer ===
-  [PASS] Mix_Init: OGG Vorbis
-  [PASS] Mix_Init: Opus
-  [PASS] Mix_Init: MP3
-  [PASS] Mix_Init: MOD
-  SDL_mixer version: 2.8.1
+`binding_layout.inc` lists complete records and enums from the selected public C headers.
+The compiler measures record size, alignment and member paths, including union arms.
+Array rows include element extent, count and stride. A member's effective alignment accounts
+for the enclosing storage. Enum rows include width, signedness and the signed and unsigned
+interpretations of enumerator bits. WinRT-only enums carry their guard and owning view.
+Opaque pointer shells and quarantined declarations have explicit dispositions.
 
-=== SDL2_ttf ===
-  [PASS] TTF_Init (FreeType + HarfBuzz)
-  SDL_ttf version: 2.24.0
-
-=== SDL2_gfx ===
-  [PASS] SDL2_gfx linked (primitives available)
-
-=== SDL2_net ===
-  [PASS] SDLNet_Init
-  SDL_net version: 2.2.0
-
-=== Summary ===
-  Passed: 13
-  Failed: 0
-  Result: ALL PASS
-```
-
-### Interactive mode (16 tests)
-
-Same as above, plus:
-
-```
-=== Interactive Mode ===
-  [PASS] SDL_CreateWindow
-  [PASS] SDL_CreateRenderer
-  Window open — press any key or wait 3 seconds...
-  [PASS] Interactive window lifecycle
-
-=== Summary ===
-  Passed: 16
-  Failed: 0
-  Result: ALL PASS
-```
-
-Exit code = number of failed tests. `0` = all pass.
+The [binding testing guide](../../../docs/engineering/binding-testing.md) describes what
+compiler and runtime evidence prove.
 
 ## How It Works
 
-This project does **not** rebuild SDL2 libraries. It consumes the already-built vcpkg packages via `VCPKG_MANIFEST_MODE=OFF` + `VCPKG_INSTALLED_DIR` pointing to the repo's `vcpkg_installed/` directory. The `CMakePresets.json` handles all the path wiring — no manual `-D` flags needed in any IDE.
+The project uses existing vcpkg packages with `VCPKG_MANIFEST_MODE=OFF`. Direct CMake preset runs
+default to the checkout's `vcpkg_installed/` tree. Cake passes the install root and toolchain it
+resolved for the invocation.
 
-The hybrid overlay triplets ensure that each satellite `.dll`/`.so`/`.dylib` has its transitive deps (zlib, libpng, freetype, etc.) statically baked in. This test validates that baking works correctly at runtime — not just at link time.
+[Harvest](../../../docs/architecture/native-build.md#hybrid-static-model) checks the binary
+dependency closure. The [CMake project](CMakeLists.txt) links against the vcpkg installation
+and on Windows copies `SDL2*.dll` from that installation beside the executable. A successful
+run alone does not identify the file the loader chose or test extraction from a NuGet package.
 
 ## Troubleshooting
 
