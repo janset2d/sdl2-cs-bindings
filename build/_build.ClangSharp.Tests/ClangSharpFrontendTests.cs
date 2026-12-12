@@ -210,6 +210,29 @@ internal sealed class ClangSharpFrontendTests
     }
 
     [Test]
+    [Arguments("DIRECT")]
+    [Arguments("ALIASED_ARRAY")]
+    public async Task Read_Should_Reject_Embedded_Guids_But_Allow_Pointers_And_Identical_Byte_Layouts(string variant, CancellationToken ct)
+    {
+        var (plan, _, reader) = Setup(ct);
+        var root = new DirectoryPath(RepositoryRoot);
+        var input = FixtureInput(plan, root, "Modern") with
+        {
+            File = root.CombineWithFilePath(FixturePath + "/layout-guid.h"),
+        };
+        var excluded = new HashSet<string>(StringComparer.Ordinal);
+        var allowed = await reader.ReadLayoutAsync(input, cursors => Layout(cursors, excluded).ToArray(), ct).ConfigureAwait(false);
+        var members = allowed.Where(row => row.Type == "Outer").Select(row => row.Member).OfType<string>();
+        string[] expected = ["reference", "same_layout", "same_layout.data"];
+        await Assert.That(members).IsEquivalentTo(expected, CollectionOrdering.Matching);
+
+        var rejected = input with { Defines = [.. input.Defines, variant + "=1"] };
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => reader.ReadLayoutAsync(rejected, cursors => Layout(cursors, excluded).ToArray(), ct));
+
+        await Assert.That(error?.Message).IsEqualTo("Native field 'Outer.embedded' embeds SDL_GUID by value.");
+    }
+
+    [Test]
     public async Task Read_Should_Match_The_Native_Layout_Inventory(CancellationToken ct)
     {
         var (plan, _, reader) = Setup(ct);
@@ -378,14 +401,14 @@ internal sealed class ClangSharpFrontendTests
             var isEnum = cursor.Kind == CXCursor_EnumDecl;
             yield return (name, null, null, isEnum);
 
-            foreach (var member in excluded.Contains(name) ? [] : Members(cursor, ""))
+            foreach (var member in excluded.Contains(name) ? [] : Members(cursor, name, ""))
             {
                 yield return (name, member.Path, member.Count, isEnum);
             }
         }
     }
 
-    private static IEnumerable<(string Path, long? Count)> Members(CXCursor record, string prefix)
+    private static IEnumerable<(string Path, long? Count)> Members(CXCursor record, string owner, string prefix)
     {
         foreach (var field in ClangSharpNativeReader.Children(record).Where(cursor => cursor.Kind is CXCursor_FieldDecl or CXCursor_EnumConstantDecl))
         {
@@ -406,14 +429,26 @@ internal sealed class ClangSharpFrontendTests
                 yield return (path, count);
             }
 
-            var element = count is null ? type : type.ArrayElementType.CanonicalType;
+            var element = type;
+            var nested = path;
+
+            while (element.kind == CXType_ConstantArray)
+            {
+                element = element.ArrayElementType.CanonicalType;
+                nested += "[0]";
+            }
 
             if (element.kind == CXType_Record)
             {
-                var separator = count is null ? "." : "[0].";
-                var nested = anonymous ? prefix : path + separator;
+                // The standalone alignment exception cannot cover a field in a containing record.
+                using var tag = element.Declaration.Spelling;
 
-                foreach (var child in Members(clang.getCursorDefinition(element.Declaration), nested))
+                if (tag.ToString() is "SDL_GUID" or "SDL_JoystickGUID")
+                {
+                    throw new InvalidDataException($"Native field '{owner}.{path}' embeds SDL_GUID by value.");
+                }
+
+                foreach (var child in Members(clang.getCursorDefinition(element.Declaration), owner, anonymous ? prefix : nested + "."))
                 {
                     yield return child;
                 }

@@ -140,6 +140,9 @@ match the installed package records. The byte comparison cannot identify the har
 copied those files. The compiler command describes the measurement unit. Each package's vcpkg
 ABI identity describes its library build. The pinned ClangSharp reader compares row kinds,
 member and enumerator names in both directions, including union arms that share an offset.
+Its inventory test follows canonical record types through aliases and arrays. It rejects
+`SDL_GUID` and `SDL_JoystickGUID` embedded by value because their standalone alignment
+exception cannot establish the layout of a containing record.
 
 `LayoutProof` runs without native packages. It uses CLR storage addresses for fields, fixed-array
 elements, adjacent records and each arm of an explicit union. It checks the declared type of
