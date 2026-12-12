@@ -549,9 +549,9 @@
     "build/_build/Tools/ClangSharp/ClangSharpResult.cs": "sha256:27bee2a6f8794d9815d70f30bc19d759ee5aef1cf162ffdfe53c0e4e7462ec9c",
     "build/_build/Tools/ClangSharp/ClangSharpSettings.cs": "sha256:5177ea0ac443e0383d6be2596e3e5c5366adbd7ebed9101687e391357e4fdfad",
     "build/_build/Tools/ClangSharp/ClangSharpTool.cs": "sha256:176ddf677bf476c997939fc58514419374ad07d34758d7c425c87de62bcf3c73",
-    "build/_build/packages.lock.json": "sha256:c9eb5761a0d0db405676fda021b72020e4bce68d9a08e70934bb4a3c66dd1a98"
+    "build/_build/packages.lock.json": "sha256:33432ef9f83f5dd7b0b437b113dae78cddc5334adcb70bafde9e4a39fcbcf535"
   },
-  "generator_source_fingerprint": "sha256:32d27cef8935b7feabce92d53f98f71ffc177c360a3417270630851126f6065a",
+  "generator_source_fingerprint": "sha256:482851c815d1adc8369d61ebfc72431e4017e389f04f5174ee2f6b3669e53599",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,
