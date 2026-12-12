@@ -17,6 +17,8 @@
     <PackageVersion Include="Cake.Frosting.Git" Version="5.0.1" />
     <!-- Referenced only by the file-based tools.cs. -->
     <PackageVersion Include="CliWrap" Version="3.10.5" />
+    <!-- Remove when Cake.Frosting resolves a patched Microsoft.Bcl.Cryptography (GHSA-jhxf-6qff-p2jg). -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
     <PackageVersion Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
@@ -40,6 +42,8 @@
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="PublicApiGenerator" Version="11.5.4" />
     <PackageVersion Include="Spectre.Console.Testing" Version="0.57.2" />
+    <!-- Remove when TUnit's net472 graph resolves a patched System.Text.Json (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). -->
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
     <PackageVersion Include="TUnit" Version="1.84.0" />
     <PackageVersion Include="Verify.TUnit" Version="33.3.4" />
   </ItemGroup>
