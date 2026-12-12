@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using SDL2;
 using static SDL2.SDL;
@@ -22,7 +23,6 @@ public sealed class GeneratedCompatSurfaceTests
 
     [Test]
     [Arguments(nameof(SDL_AudioSpec), 32, 16, 24, 24, 16, 20)]
-    [Arguments(nameof(SDL_AudioCVT), 136, 48, 128, 88, 40, 80)]
     [Arguments(nameof(SDL_VirtualJoystickDesc), 88, 40, 80, 56, 32, 52)]
     public async Task GeneratedStructs_Should_Keep_The_Native_Layout(string name, int size64, int first64, int second64, int size86, int first86, int second86)
     {
@@ -31,6 +31,28 @@ public sealed class GeneratedCompatSurfaceTests
 
         await Assert.That((size, first, second)).IsEqualTo((expectedSize, expectedFirst, expectedSecond));
         await Assert.That(Marshal.OffsetOf(type, field).ToInt32()).IsEqualTo(expectedFirst);
+    }
+
+    [Test]
+    public async Task SdlAudioCvt_Should_Keep_The_Native_Filter_Offsets()
+    {
+        var (type, field, _, filters, filterIndex) = ReadLayout(nameof(SDL_AudioCVT));
+        var expected = IntPtr.Size == 8 ? (Filters: 48L, FilterIndex: 128L) : (Filters: 40L, FilterIndex: 80L);
+
+        await Assert.That((filters, filterIndex)).IsEqualTo(expected);
+        await Assert.That(Marshal.OffsetOf(type, field).ToInt64()).IsEqualTo(expected.Filters);
+    }
+
+    [Test]
+    public async Task SdlAudioCvt_Should_Characterize_The_Managed_Size_And_Stride_Gap()
+    {
+        // On x86, MSVC uses four-byte alignment. The CLR adds four trailing bytes after filter_index.
+        var (nativeSize, expectedExcess) = IntPtr.Size == 8 ? (136, 0) : (84, 4);
+        var pair = new SDL_AudioCVT[2];
+        var stride = Unsafe.ByteOffset(ref pair[0], ref pair[1]).ToInt32();
+
+        await Assert.That(Unsafe.SizeOf<SDL_AudioCVT>() - nativeSize).IsEqualTo(expectedExcess);
+        await Assert.That(stride - nativeSize).IsEqualTo(expectedExcess);
     }
 
     [Test]

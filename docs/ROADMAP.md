@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-12-12
+Date: 2026-12-13
 
 Operational summary. Remove completed work; rules belong in architecture, engineering and ADRs.
 Read native versions and runtime coverage from [the manifest](../build/manifest.json), and framework
@@ -109,9 +109,7 @@ the existing family version set rather than waiting for a topology redesign.
   outside the gate's scope. Modern alone carries `SupportedOSPlatform` on platform-view functions
   ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
 - **Native layouts:** `SDL_AudioCVT` has different native and managed strides on Windows x86,
-  Linux and macOS ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)). Reconcile the
-  [x86 callback fixture](../spikes/binding-generators/clangsharp/tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Tests/GeneratedCompatSurfaceTests.cs)
-  and [decision evidence](adr/0011-callback-fields-as-pointer-structs.md#evidence) with the C measurement.
+  Linux and macOS ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).
   Windows x86 also has event and touch layout discrepancies
   ([#219](https://github.com/janset2d/sdl2-cs-bindings/issues/219)).
   [Characterization](engineering/binding-testing.md#upstream-traceability-and-actual-layout)
