@@ -94,6 +94,8 @@
   "callback-field Modern sdl2-gfx",
   "callback-field Modern sdl2-ttf",
   "callback-field Modern sdl2-mixer",
+  "audio-cvt Compat sdl2-core",
+  "audio-cvt Modern sdl2-core",
   "struct-layout Compat sdl2-core",
   "struct-layout Compat sdl2-image",
   "struct-layout Compat sdl2-gfx",

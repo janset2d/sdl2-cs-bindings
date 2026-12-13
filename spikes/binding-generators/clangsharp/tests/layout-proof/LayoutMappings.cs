@@ -31,8 +31,8 @@ internal static class LayoutMappings
         Add<global::SDL2.SDL_ArrayOrder>,
         Add<global::SDL2.SDL_AssertData>,
         Add<global::SDL2.SDL_AssertState>,
-        Add<global::SDL2.SDL_AudioCVT>,
-        Add<global::SDL2.SDL_AudioCVT._filters_e__FixedBuffer>,
+        Add<global::SDL2.SDL_AudioCVTNative>,
+        Add<global::SDL2.SDL_AudioCVTStorage>,
         Add<global::SDL2.SDL_AudioCallback>,
         Add<global::SDL2.SDL_AudioDeviceEvent>,
         Add<global::SDL2.SDL_AudioFilter>,
@@ -236,7 +236,6 @@ internal static class LayoutMappings
 
     internal static readonly Dictionary<Type, Type> WrapperElements = new()
     {
-        [typeof(global::SDL2.SDL_AudioCVT._filters_e__FixedBuffer)] = typeof(global::SDL2.SDL_AudioFilter),
         [typeof(global::SDL2.SDL_MessageBoxColorScheme._colors_e__FixedBuffer)] = typeof(global::SDL2.SDL_MessageBoxColor)
     };
 

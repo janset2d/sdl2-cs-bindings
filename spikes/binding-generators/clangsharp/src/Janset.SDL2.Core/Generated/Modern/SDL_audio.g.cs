@@ -22,13 +22,13 @@ namespace SDL2
     {
         private readonly void* _value;
 
-        public SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> value) => _value = value;
+        public SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> value) => _value = value;
 
-        public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> Value => (delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void>)_value;
+        public delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> Value => (delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void>)_value;
 
-        public static implicit operator SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> value) => new SDL_AudioFilter(value);
+        public static implicit operator SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> value) => new SDL_AudioFilter(value);
 
-        public static implicit operator delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void>(SDL_AudioFilter value) => value.Value;
+        public static implicit operator delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void>(SDL_AudioFilter value) => value.Value;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -61,60 +61,124 @@ namespace SDL2
         public nint userdata;
     }
 
+    /// <summary>Pointer target only. Never allocate, dereference or index this marker.</summary>
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_AudioCVT
+    public struct SDL_AudioCVTNative
     {
-        public int needed;
+    }
+
+    /// <summary>Aligned capacity for one conversion. Its size is not the native array stride.</summary>
+    [StructLayout(LayoutKind.Sequential, Size = 136)]
+    public struct SDL_AudioCVTStorage
+    {
+        private nint _alignment;
+    }
+
+    /// <summary>Borrowed access to one native record. Keep the record and its buffer alive and stationary.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe ref struct SDL_AudioCVT
+    {
+        private readonly byte* _address;
+        private static readonly bool Windows = System.OperatingSystem.IsWindows();
+        private static int LengthOffset => 16 + sizeof(nint);
+        private static int RatioOffset => sizeof(nint) == 4 ? 32 : Windows ? 40 : 36;
+        private static int FiltersOffset => RatioOffset + sizeof(double);
+
+        public static int NativeSize => sizeof(nint) == 4 ? 84 : Windows ? 136 : 128;
+        public static int NativeAlignment => Windows ? sizeof(nint) : 1;
+        public const int FilterCount = 10;
+
+        /// <summary>Borrow a native pointer, including a filter argument, only while it is valid.</summary>
+        public SDL_AudioCVT(SDL_AudioCVTNative* address)
+        {
+            if (address == null)
+            {
+                throw new System.ArgumentNullException(nameof(address));
+            }
+
+            _address = (byte*)address;
+        }
+
+        /// <summary>Keep managed storage pinned for the entire borrow, including nested callbacks.</summary>
+        public static SDL_AudioCVT FromStorage(SDL_AudioCVTStorage* storage) => new SDL_AudioCVT((SDL_AudioCVTNative*)storage);
+
+        private byte* Address => _address != null ? _address : throw new System.InvalidOperationException("Uninitialized SDL_AudioCVT view.");
+        public SDL_AudioCVTNative* Pointer => (SDL_AudioCVTNative*)Address;
+
+        public int needed
+        {
+            get => Unsafe.ReadUnaligned<int>(Address);
+            set => Unsafe.WriteUnaligned(Address, value);
+        }
 
         [NativeTypeName("SDL_AudioFormat")]
-        public ushort src_format;
+        public ushort src_format
+        {
+            get => Unsafe.ReadUnaligned<ushort>(Address + 4);
+            set => Unsafe.WriteUnaligned(Address + 4, value);
+        }
 
         [NativeTypeName("SDL_AudioFormat")]
-        public ushort dst_format;
+        public ushort dst_format
+        {
+            get => Unsafe.ReadUnaligned<ushort>(Address + 6);
+            set => Unsafe.WriteUnaligned(Address + 6, value);
+        }
 
-        public double rate_incr;
+        public double rate_incr
+        {
+            get => Unsafe.ReadUnaligned<double>(Address + 8);
+            set => Unsafe.WriteUnaligned(Address + 8, value);
+        }
 
         [NativeTypeName("Uint8 *")]
-        public byte* buf;
-
-        public int len;
-
-        public int len_cvt;
-
-        public int len_mult;
-
-        public double len_ratio;
-
-        [NativeTypeName("SDL_AudioFilter[10]")]
-        public _filters_e__FixedBuffer filters;
-
-        public int filter_index;
-
-        [StructLayout(LayoutKind.Sequential)]
-        public unsafe partial struct _filters_e__FixedBuffer
+        public byte* buf
         {
-            public SDL_AudioFilter e0;
-            public SDL_AudioFilter e1;
-            public SDL_AudioFilter e2;
-            public SDL_AudioFilter e3;
-            public SDL_AudioFilter e4;
-            public SDL_AudioFilter e5;
-            public SDL_AudioFilter e6;
-            public SDL_AudioFilter e7;
-            public SDL_AudioFilter e8;
-            public SDL_AudioFilter e9;
-
-            public ref SDL_AudioFilter this[int index]
-            {
-                get
-                {
-                    fixed (SDL_AudioFilter* pThis = &e0)
-                    {
-                        return ref pThis[index];
-                    }
-                }
-            }
+            get => (byte*)Unsafe.ReadUnaligned<nint>(Address + 16);
+            set => Unsafe.WriteUnaligned(Address + 16, (nint)value);
         }
+
+        public int len
+        {
+            get => Unsafe.ReadUnaligned<int>(Address + LengthOffset);
+            set => Unsafe.WriteUnaligned(Address + LengthOffset, value);
+        }
+
+        public int len_cvt
+        {
+            get => Unsafe.ReadUnaligned<int>(Address + LengthOffset + 4);
+            set => Unsafe.WriteUnaligned(Address + LengthOffset + 4, value);
+        }
+
+        public int len_mult
+        {
+            get => Unsafe.ReadUnaligned<int>(Address + LengthOffset + 8);
+            set => Unsafe.WriteUnaligned(Address + LengthOffset + 8, value);
+        }
+
+        public double len_ratio
+        {
+            get => Unsafe.ReadUnaligned<double>(Address + RatioOffset);
+            set => Unsafe.WriteUnaligned(Address + RatioOffset, value);
+        }
+
+        public int filter_index
+        {
+            get => Unsafe.ReadUnaligned<int>(Address + FiltersOffset + FilterCount * sizeof(nint));
+            set => Unsafe.WriteUnaligned(Address + FiltersOffset + FilterCount * sizeof(nint), value);
+        }
+
+        /// <summary>All ten slots, including non-callable rate payloads after the terminator.</summary>
+        [NativeTypeName("SDL_AudioFilter[10]")]
+        public SDL_AudioFilter this[int slot]
+        {
+            get => Unsafe.ReadUnaligned<SDL_AudioFilter>(Slot(slot));
+            set => Unsafe.WriteUnaligned(Slot(slot), value);
+        }
+
+        private byte* Slot(int slot) => (uint)slot < FilterCount
+            ? Address + FiltersOffset + slot * sizeof(nint)
+            : throw new System.ArgumentOutOfRangeException(nameof(slot));
     }
 
     public enum SDL_AudioStatus : int
@@ -200,11 +264,11 @@ namespace SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_BuildAudioCVT(SDL_AudioCVT* cvt, [NativeTypeName("SDL_AudioFormat")] ushort src_format, [NativeTypeName("Uint8")] byte src_channels, int src_rate, [NativeTypeName("SDL_AudioFormat")] ushort dst_format, [NativeTypeName("Uint8")] byte dst_channels, int dst_rate);
+        public static partial int SDL_BuildAudioCVT(SDL_AudioCVTNative* cvt, [NativeTypeName("SDL_AudioFormat")] ushort src_format, [NativeTypeName("Uint8")] byte src_channels, int src_rate, [NativeTypeName("SDL_AudioFormat")] ushort dst_format, [NativeTypeName("Uint8")] byte dst_channels, int dst_rate);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_ConvertAudio(SDL_AudioCVT* cvt);
+        public static partial int SDL_ConvertAudio(SDL_AudioCVTNative* cvt);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

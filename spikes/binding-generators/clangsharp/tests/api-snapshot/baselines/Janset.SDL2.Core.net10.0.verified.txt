@@ -394,7 +394,7 @@ namespace SDL2
         public static int SDL_AudioStreamFlush(SDL2.SDL_AudioStream stream) { }
         public static int SDL_AudioStreamGet(SDL2.SDL_AudioStream stream, nint buf, int len) { }
         public static int SDL_AudioStreamPut(SDL2.SDL_AudioStream stream, nint buf, int len) { }
-        public static unsafe int SDL_BuildAudioCVT(SDL2.SDL_AudioCVT* cvt, ushort src_format, byte src_channels, int src_rate, ushort dst_format, byte dst_channels, int dst_rate) { }
+        public static unsafe int SDL_BuildAudioCVT(SDL2.SDL_AudioCVTNative* cvt, ushort src_format, byte src_channels, int src_rate, ushort dst_format, byte dst_channels, int dst_rate) { }
         public static unsafe void SDL_CalculateGammaRamp(float gamma, ushort* ramp) { }
         public static int SDL_CaptureMouse(SDL2.SDL_bool enabled) { }
         public static void SDL_ClearComposition() { }
@@ -408,7 +408,7 @@ namespace SDL2
         public static int SDL_CondSignal(SDL2.SDL_cond cond) { }
         public static int SDL_CondWait(SDL2.SDL_cond cond, SDL2.SDL_mutex mutex) { }
         public static int SDL_CondWaitTimeout(SDL2.SDL_cond cond, SDL2.SDL_mutex mutex, uint ms) { }
-        public static unsafe int SDL_ConvertAudio(SDL2.SDL_AudioCVT* cvt) { }
+        public static unsafe int SDL_ConvertAudio(SDL2.SDL_AudioCVTNative* cvt) { }
         public static int SDL_ConvertPixels(int width, int height, SDL2.SDL_PixelFormatEnum src_format, nint src, int src_pitch, SDL2.SDL_PixelFormatEnum dst_format, nint dst, int dst_pitch) { }
         public static unsafe SDL2.SDL_Surface* SDL_ConvertSurface(SDL2.SDL_Surface* src, SDL2.SDL_PixelFormat* fmt, uint flags) { }
         public static unsafe SDL2.SDL_Surface* SDL_ConvertSurfaceFormat(SDL2.SDL_Surface* src, SDL2.SDL_PixelFormatEnum pixel_format, uint flags) { }
@@ -1269,34 +1269,28 @@ namespace SDL2
         SDL_ASSERTION_IGNORE = 3,
         SDL_ASSERTION_ALWAYS_IGNORE = 4,
     }
-    public struct SDL_AudioCVT
+    public readonly ref struct SDL_AudioCVT
     {
-        public unsafe byte* buf;
-        public ushort dst_format;
-        public int filter_index;
-        public SDL2.SDL_AudioCVT._filters_e__FixedBuffer filters;
-        public int len;
-        public int len_cvt;
-        public int len_mult;
-        public double len_ratio;
-        public int needed;
-        public double rate_incr;
-        public ushort src_format;
-        public struct _filters_e__FixedBuffer
-        {
-            public SDL2.SDL_AudioFilter e0;
-            public SDL2.SDL_AudioFilter e1;
-            public SDL2.SDL_AudioFilter e2;
-            public SDL2.SDL_AudioFilter e3;
-            public SDL2.SDL_AudioFilter e4;
-            public SDL2.SDL_AudioFilter e5;
-            public SDL2.SDL_AudioFilter e6;
-            public SDL2.SDL_AudioFilter e7;
-            public SDL2.SDL_AudioFilter e8;
-            public SDL2.SDL_AudioFilter e9;
-            public SDL2.SDL_AudioFilter& this[int index] { get; }
-        }
+        public const int FilterCount = 10;
+        public SDL_AudioCVT(SDL2.SDL_AudioCVTNative* address) { }
+        public SDL2.SDL_AudioFilter this[int slot] { get; set; }
+        public unsafe SDL2.SDL_AudioCVTNative* Pointer { get; }
+        public unsafe byte* buf { get; set; }
+        public ushort dst_format { get; set; }
+        public int filter_index { get; set; }
+        public int len { get; set; }
+        public int len_cvt { get; set; }
+        public int len_mult { get; set; }
+        public double len_ratio { get; set; }
+        public int needed { get; set; }
+        public double rate_incr { get; set; }
+        public ushort src_format { get; set; }
+        public static int NativeAlignment { get; }
+        public static int NativeSize { get; }
+        public static unsafe SDL2.SDL_AudioCVT FromStorage(SDL2.SDL_AudioCVTStorage* storage) { }
     }
+    public struct SDL_AudioCVTNative { }
+    public struct SDL_AudioCVTStorage { }
     public readonly struct SDL_AudioCallback
     {
         public SDL_AudioCallback(method value) { }
@@ -3539,10 +3533,10 @@ method SDL2.SDL_AudioCallback..ctor(delegate* unmanaged[Cdecl]<nint, byte*, int,
 method SDL2.SDL_AudioCallback.get_Value(): delegate* unmanaged[Cdecl]<nint, byte*, int, void>
 method SDL2.SDL_AudioCallback.op_Implicit(SDL2.SDL_AudioCallback value): delegate* unmanaged[Cdecl]<nint, byte*, int, void>
 method SDL2.SDL_AudioCallback.op_Implicit(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value): SDL2.SDL_AudioCallback
-method SDL2.SDL_AudioFilter..ctor(delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void> value): void
-method SDL2.SDL_AudioFilter.get_Value(): delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-method SDL2.SDL_AudioFilter.op_Implicit(SDL2.SDL_AudioFilter value): delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-method SDL2.SDL_AudioFilter.op_Implicit(delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void> value): SDL2.SDL_AudioFilter
+method SDL2.SDL_AudioFilter..ctor(delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVTNative*, ushort, void> value): void
+method SDL2.SDL_AudioFilter.get_Value(): delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVTNative*, ushort, void>
+method SDL2.SDL_AudioFilter.op_Implicit(SDL2.SDL_AudioFilter value): delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVTNative*, ushort, void>
+method SDL2.SDL_AudioFilter.op_Implicit(delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVTNative*, ushort, void> value): SDL2.SDL_AudioFilter
 method SDL2.SDL_VirtualJoystickDesc_Rumble..ctor(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value): void
 method SDL2.SDL_VirtualJoystickDesc_Rumble.get_Value(): delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
 method SDL2.SDL_VirtualJoystickDesc_Rumble.op_Implicit(SDL2.SDL_VirtualJoystickDesc_Rumble value): delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>

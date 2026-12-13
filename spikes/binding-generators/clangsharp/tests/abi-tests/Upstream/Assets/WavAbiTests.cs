@@ -155,9 +155,10 @@ public sealed class WavAbiTests
         byte destinationChannels,
         int destinationRate)
     {
-        SDL_AudioCVT cvt = default;
+        SDL_AudioCVTStorage storage = default;
+        var cvt = SDL_AudioCVT.FromStorage(&storage);
         int result = SDL_BuildAudioCVT(
-            &cvt,
+            cvt.Pointer,
             (ushort)sourceFormat,
             sourceChannels,
             sourceRate,
@@ -180,8 +181,9 @@ public sealed class WavAbiTests
 
     private static unsafe AudioConversionResult ConvertSmallAudioBuffer()
     {
-        SDL_AudioCVT cvt = default;
-        int buildResult = SDL_BuildAudioCVT(&cvt, AUDIO_S8, 1, 22050, AUDIO_S16LSB, 2, 44100);
+        SDL_AudioCVTStorage storage = default;
+        var cvt = SDL_AudioCVT.FromStorage(&storage);
+        int buildResult = SDL_BuildAudioCVT(cvt.Pointer, AUDIO_S8, 1, 22050, AUDIO_S16LSB, 2, 44100);
 
         if (buildResult != 1)
         {
@@ -199,7 +201,7 @@ public sealed class WavAbiTests
         {
             cvt.len = 64;
             cvt.buf = bufferPointer;
-            int convertResult = SDL_ConvertAudio(&cvt);
+            int convertResult = SDL_ConvertAudio(cvt.Pointer);
 
             return new AudioConversionResult(buildResult, convertResult, cvt.len_cvt, buffer.Length, cvt.len_ratio);
         }
