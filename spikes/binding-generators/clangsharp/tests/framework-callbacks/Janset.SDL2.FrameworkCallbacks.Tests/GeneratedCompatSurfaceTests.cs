@@ -36,23 +36,30 @@ public sealed class GeneratedCompatSurfaceTests
     [Test]
     public async Task SdlAudioCvt_Should_Keep_The_Native_Filter_Offsets()
     {
-        var (type, field, _, filters, filterIndex) = ReadLayout(nameof(SDL_AudioCVT));
-        var expected = IntPtr.Size == 8 ? (Filters: 48L, FilterIndex: 128L) : (Filters: 40L, FilterIndex: 80L);
+        var expected = IntPtr.Size == 8 ? (Filters: 48, FilterIndex: 128) : (Filters: 40, FilterIndex: 80);
+        var actual = ReadFilterSlots(expected.Filters, expected.FilterIndex);
 
-        await Assert.That((filters, filterIndex)).IsEqualTo(expected);
-        await Assert.That(Marshal.OffsetOf(type, field).ToInt64()).IsEqualTo(expected.Filters);
+        await Assert.That(actual).IsEqualTo((1234, 5678, 7));
     }
 
     [Test]
-    public async Task SdlAudioCvt_Should_Characterize_The_Managed_Size_And_Stride_Gap()
+    public async Task SdlAudioCvt_Should_Distinguish_Storage_Capacity_From_Native_Stride()
     {
-        // On x86, MSVC uses four-byte alignment. The CLR adds four trailing bytes after filter_index.
-        var (nativeSize, expectedExcess) = IntPtr.Size == 8 ? (136, 0) : (84, 4);
-        var pair = new SDL_AudioCVT[2];
-        var stride = Unsafe.ByteOffset(ref pair[0], ref pair[1]).ToInt32();
+        await Assert.That(SDL_AudioCVT.NativeSize).IsEqualTo(IntPtr.Size == 8 ? 136 : 84);
+        await Assert.That(SDL_AudioCVT.NativeAlignment).IsEqualTo(IntPtr.Size);
+        await Assert.That(Unsafe.SizeOf<SDL_AudioCVTStorage>()).IsEqualTo(136);
+    }
 
-        await Assert.That(Unsafe.SizeOf<SDL_AudioCVT>() - nativeSize).IsEqualTo(expectedExcess);
-        await Assert.That(stride - nativeSize).IsEqualTo(expectedExcess);
+    private static unsafe (int First, int Last, int Index) ReadFilterSlots(int filters, int index)
+    {
+        SDL_AudioCVTStorage storage = default;
+        var cvt = SDL_AudioCVT.FromStorage(&storage);
+        cvt[0] = new SDL_AudioFilter((delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void>)1234);
+        cvt[9] = new SDL_AudioFilter((delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void>)5678);
+        cvt.filter_index = 7;
+        var address = (nint)(&storage);
+        return (Marshal.ReadIntPtr(address, filters).ToInt32(), Marshal.ReadIntPtr(address, filters + (9 * IntPtr.Size)).ToInt32(),
+            Marshal.ReadInt32(address, index));
     }
 
     [Test]
@@ -103,14 +110,11 @@ public sealed class GeneratedCompatSurfaceTests
     private static unsafe (Type Type, string Field, int Size, long First, long Second) ReadLayout(string name)
     {
         SDL_AudioSpec spec = default;
-        SDL_AudioCVT cvt = default;
         SDL_VirtualJoystickDesc desc = default;
         return name switch
         {
             nameof(SDL_AudioSpec) => (typeof(SDL_AudioSpec), nameof(spec.callback), sizeof(SDL_AudioSpec),
                 (byte*)&spec.callback - (byte*)&spec, (byte*)&spec.userdata - (byte*)&spec),
-            nameof(SDL_AudioCVT) => (typeof(SDL_AudioCVT), nameof(cvt.filters), sizeof(SDL_AudioCVT),
-                (byte*)&cvt.filters - (byte*)&cvt, (byte*)&cvt.filter_index - (byte*)&cvt),
             nameof(SDL_VirtualJoystickDesc) => (typeof(SDL_VirtualJoystickDesc), nameof(desc.Update), sizeof(SDL_VirtualJoystickDesc),
                 (byte*)&desc.Update - (byte*)&desc, (byte*)&desc.SendEffect - (byte*)&desc),
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, "Unknown layout."),
@@ -119,8 +123,9 @@ public sealed class GeneratedCompatSurfaceTests
 
     private static unsafe (int Built, int Needed, int Multiplier, int Result, int Length, float First, float Third) ConvertAudio(bool throughField)
     {
-        SDL_AudioCVT cvt = default;
-        var built = SDL_BuildAudioCVT(&cvt, AUDIO_S16LSB, 1, 22050, AUDIO_F32LSB, 2, 44100);
+        SDL_AudioCVTStorage storage = default;
+        var cvt = SDL_AudioCVT.FromStorage(&storage);
+        var built = SDL_BuildAudioCVT(cvt.Pointer, AUDIO_S16LSB, 1, 22050, AUDIO_F32LSB, 2, 44100);
 
         if (built != 1 || cvt.len_mult != 16)
         {
@@ -139,11 +144,11 @@ public sealed class GeneratedCompatSurfaceTests
         {
             cvt.len_cvt = cvt.len;
             cvt.filter_index = 0;
-            cvt.filters[0].Value(&cvt, cvt.src_format);
+            cvt[0].Value(cvt.Pointer, cvt.src_format);
         }
         else
         {
-            result = SDL_ConvertAudio(&cvt);
+            result = SDL_ConvertAudio(cvt.Pointer);
         }
 
         var samples = (float*)buffer;

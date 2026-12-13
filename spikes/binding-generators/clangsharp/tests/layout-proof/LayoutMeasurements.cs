@@ -6,6 +6,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using SDL2;
 
 namespace Janset.SDL2.LayoutProof;
@@ -75,9 +76,12 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
             using var pe = new PEReader(ImmutableArray.Create(await File.ReadAllBytesAsync(assembly.Location)));
             var metadata = pe.GetMetadataReader();
 
-            foreach (var member in new ShellSignatures(typeof(SDL_iconv_t)).ByValueUses(metadata))
+            foreach (var shell in new[] { typeof(SDL_iconv_t), typeof(SDL_AudioCVTNative) })
             {
-                Rows.Add(new($"{family}/{member}.SDL_iconv_t-by-value", 1));
+                foreach (var member in new ShellSignatures(shell).ByValueUses(metadata))
+                {
+                    Rows.Add(new($"{family}/{member}.{shell.Name}-by-value", 1));
+                }
             }
 
             foreach (var handle in metadata.TypeDefinitions)
@@ -100,6 +104,10 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                         Root($"{family}/{clrType.Name}", clrType);
                     }
                 }
+                else if (assembly == typeof(SDL_AudioCVT).Assembly && token == typeof(SDL_AudioCVT).MetadataToken)
+                {
+                    MeasureAudioCvt();
+                }
                 else if (!fixedBuffers.Contains(token) && !IsStaticData(metadata, type))
                 {
                     var name = metadata.GetString(type.Name);
@@ -120,6 +128,42 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
         AddSpecialMappings();
     }
 
+    private void MeasureAudioCvt()
+    {
+        const string key = "SDL2/SDL_AudioCVT";
+        var size = SDL_AudioCVT.NativeSize;
+        var alignment = SDL_AudioCVT.NativeAlignment;
+        var owner = types[typeof(SDL_AudioCVTStorage)];
+
+        if (types[typeof(SDL_AudioCVTNative)].Fields.Length != 0 || owner.Alignment < alignment ||
+            alignment is not (1 or 4 or 8) || size % alignment != 0)
+        {
+            throw new InvalidDataException($"Invalid {key} marker or alignment.");
+        }
+
+        Rows.Add(new($"{key}.size", size));
+        Rows.Add(new($"{key}.alignment", alignment));
+        Rows.Add(new($"{key}.stride", size));
+        Rows.Add(new($"{key}.union", 0));
+
+        foreach (var group in AudioCvtProbe.Measure().GroupBy(field => field.Name, StringComparer.Ordinal))
+        {
+            var path = $"{key}.{group.Key}";
+            var first = group.First();
+            var natural = types[first.Type].Alignment;
+            var address = alignment | first.Offset;
+            Rows.Add(new($"{path}.offset", first.Offset));
+            Rows.Add(new($"{path}.extent", group.Sum(field => field.Extent)));
+            Rows.Add(new($"{path}.naturalAlignment", natural));
+            Rows.Add(new($"{path}.effectiveAlignment", Math.Min(natural, address & -address)));
+
+            if (group.Key == "filters")
+            {
+                AddElements(Rows, path, [.. group.Select(field => (field.Offset, field.Extent))]);
+            }
+        }
+    }
+
     private static bool IsStaticData(MetadataReader metadata, TypeDefinition type)
     {
         // The compiler emits fieldless storage for constant byte sequences such as UTF-8 literals.
@@ -136,6 +180,12 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
         var storage = types[type];
         var quarantined = LayoutMappings.Quarantined.Contains(type.Name, StringComparer.Ordinal);
         var handle = LayoutMappings.Handles.Contains(type.Name, StringComparer.Ordinal);
+
+        if (type == typeof(SDL_AudioCVTNative) || type == typeof(SDL_AudioCVTStorage))
+        {
+            // The view probe checks the pointer marker and the owner's capacity separately.
+            return;
+        }
 
         if (quarantined || handle || LayoutMappings.Callbacks.Contains(type.Name, StringComparer.Ordinal))
         {
@@ -223,7 +273,7 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
             {
                 Wrapper(key, type, elementType, offset, rootAlignment);
             }
-            else if (type == typeof(Guid) || type == typeof(SDL_iconv_t))
+            else if (type == typeof(Guid) || type == typeof(SDL_iconv_t) || type == typeof(SDL_AudioCVTNative) || type == typeof(SDL_AudioCVTStorage))
             {
                 throw new InvalidDataException($"Record {key} embeds {type.Name} by value.");
             }

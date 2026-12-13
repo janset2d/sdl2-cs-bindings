@@ -1,6 +1,6 @@
 # Binding ABI and API Policy
 
-Date: 2026-11-30
+Date: 2026-12-13
 
 This document owns native-to-managed translation and public API shape.
 [Generation](binding-generation.md) owns input authority, determinism, configuration and promotion
@@ -200,6 +200,46 @@ Callback identity does not prove rooting or registration lifetime.
 Managed callback helpers need explicit registration/unregistration, lifetime,
 thread and null-to-disable policy. Mixer persistent background callbacks and synchronous
 call-scoped callbacks are separate lifetime classes; do not silently unify them.
+
+### Audio conversion records
+
+`SDL_AudioCVT` is a borrowed `readonly ref struct` over native memory. Its properties and
+indexer read and write in place, even at unaligned addresses. Copying the view aliases the
+record. `SDL_AudioCVTStorage` provides aligned capacity for one record. Never use that
+capacity as the extent of a borrowed record. For a native array, advance a byte pointer by
+`SDL_AudioCVT.NativeSize` and respect `NativeAlignment`. `SDL_AudioCVTNative` is a pointer
+target only: never allocate, dereference or index the marker.
+
+This is a source and binary break in the generated spike. Recompile callers. Replace the
+old local and `&cvt` calls as follows (inside an unsafe context):
+
+```csharp
+SDL_AudioCVTStorage storage = default;
+var cvt = SDL_AudioCVT.FromStorage(&storage);
+int status = SDL.SDL_BuildAudioCVT(cvt.Pointer, SDL.AUDIO_S16LSB, 1, 24000,
+    SDL.AUDIO_S16MSB, 1, 24000);
+if (status == 1)
+{
+    byte* samples = stackalloc byte[4] { 1, 2, 3, 4 };
+    cvt.buf = samples;
+    cvt.len = 4;
+    status = SDL.SDL_ConvertAudio(cvt.Pointer);
+}
+```
+
+This byte swap uses a multiplier of one. In general, provide at least `checked(len * cvt.len_mult)`
+bytes after a successful build. Keep the record stationary for the whole borrow, and the buffer
+stationary for every use through `buf`. Pin movable managed storage and buffers accordingly.
+The view does not pin either. Construct `new SDL_AudioCVT(address)` from an `SDL_AudioCVTNative*`
+filter argument only within its lifetime. Root managed delegates until all callbacks have returned.
+
+Use `cvt[i]` in place of `cvt.filters[i]`. Slots 0–9 preserve all bits; SDL may store rates in
+the final two slots after the terminator. Call only known filters. The indexer rejects out-of-range
+slots. Properties and slots cannot be passed by `ref` or addressed. Explicit null borrows throw
+`ArgumentNullException`; accessing the record through a default view throws `InvalidOperationException`.
+The typed imports keep SDL's preconditions: Build accepts a null pointer and reports an SDL error;
+Convert requires a valid record. Failed builds expose SDL's writes, including partial initialization.
+See [ADR-0012](../adr/0012-borrow-audio-conversion-records.md) for the aliasing trade-off.
 
 ## Enums, constants and macros
 

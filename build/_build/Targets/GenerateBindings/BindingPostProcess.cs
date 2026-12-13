@@ -13,7 +13,7 @@ internal static class BindingPostProcess
         string[] modes =
             [
                 "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
-                "uniform-opaque", "callback-typing", "callback-field", "struct-layout", "constant-filter", "enum-typing", "explicit-enum-bases",
+                "uniform-opaque", "callback-typing", "callback-field", "audio-cvt", "struct-layout", "constant-filter", "enum-typing", "explicit-enum-bases",
             ];
 
         foreach (var mode in modes)
@@ -27,6 +27,11 @@ internal static class BindingPostProcess
 
                 foreach (var family in families)
                 {
+                    if (mode == "audio-cvt" && (!family.IsCoreLib || !GenerationPlan.Headers(family).Contains("SDL_audio.h", StringComparer.Ordinal)))
+                    {
+                        continue;
+                    }
+
                     yield return (mode, codegen, family);
                 }
             }
@@ -91,6 +96,9 @@ internal static class BindingPostProcess
                 break;
             case "callback-field":
                 await CallbackFieldRewriter.ApplyAsync(files, directory);
+                break;
+            case "audio-cvt":
+                await AudioCvtRewriter.ApplyAsync(files, directory);
                 break;
             case "struct-layout":
                 var layout = new StructLayoutSequentialRewriter();

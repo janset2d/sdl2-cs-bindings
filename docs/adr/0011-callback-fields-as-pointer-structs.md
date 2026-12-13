@@ -25,10 +25,8 @@ The first two columns of measurements are managed. The last comes from the
 On x86, `filter_index` occupies bytes 80–83. MSVC aligns the record to four bytes, while the CLR
 aligns it to eight and adds four trailing bytes. Adjacent managed records therefore start
 88 bytes apart instead of 84. A callback on a single record can succeed despite this mismatch.
-The [callback fixture](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Tests/GeneratedCompatSurfaceTests.cs)
-checks the offsets and characterizes the size and stride difference separately.
-[Layout qualification](../engineering/binding-testing.md#upstream-traceability-and-actual-layout)
-compares managed storage with the native measurements and rejects that difference.
+These measurements describe the former sequential record. [ADR-0012](0012-borrow-audio-conversion-records.md)
+retains the callback struct but replaces that record with a borrowed view.
 
 The pointer-backed design also restored native layout for `SDL_AudioSpec` and
 `SDL_VirtualJoystickDesc`. Direct struct-pointer imports and calls through callback fields
