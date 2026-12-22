@@ -8,7 +8,8 @@
 # - resolve-versions writes artifacts/resolve-versions/versions.json.
 # - preflight validates manifest and packaging invariants against that resolved mapping.
 # - generate-matrix emits the RID matrix from build/manifest.json.
-# - harvest runs Harvest and NativeSmoke per RID, then uploads per-RID harvest output.
+# - harvest runs Harvest and NativeSmoke per RID, compares the generated bindings with that run's
+#   native layout receipt, then uploads per-RID harvest output and layout evidence.
 # - consolidate-harvest merges the per-RID harvest artifacts.
 # - pack creates the nupkg set from consolidated harvest output and versions.json.
 # - consumer-smoke re-enters the same RID matrix to install and test the packed artifacts.
@@ -161,8 +162,8 @@ jobs:
           retention-days: 7
 
   harvest:
-    # Run Harvest and NativeSmoke on the same runner so the harvested native output
-    # stays on disk between steps and only the final harvest artifact is uploaded.
+    # Run Harvest, NativeSmoke and the layout comparison on the same runner. The harvested output and
+    # the native measurements stay on disk between steps, so both sides come from one checkout and run.
     name: Harvest + NativeSmoke (${{ matrix.rid }})
     needs: [build-cake-host, preflight, generate-matrix]
     strategy:
@@ -177,6 +178,7 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/dotnet-setup
         with:
+          extra-versions: 10.0.x
           nuget-cache: 'false'
       - uses: ./.github/actions/platform-build-prereqs
       - uses: ./.github/actions/vcpkg-setup
@@ -207,6 +209,18 @@ jobs:
           dotnet ./cake-host/Build.dll
           --target NativeSmoke
           --rid ${{ matrix.rid }}
+      - name: Run ValidateBindingLayouts
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target ValidateBindingLayouts
+          --rid ${{ matrix.rid }}
+      - name: Upload layout evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: binding-layout-${{ matrix.rid }}
+          path: artifacts/binding-layout/${{ matrix.rid }}
+          retention-days: 7
       - name: Upload harvest output
         uses: actions/upload-artifact@v7
         with:

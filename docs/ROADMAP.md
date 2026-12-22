@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-12-13
+Date: 2026-12-22
 
 Operational summary. Remove completed work; rules belong in architecture, engineering and ADRs.
 Read native versions and runtime coverage from [the manifest](../build/manifest.json), and framework
@@ -114,11 +114,13 @@ the existing family version set rather than waiting for a topology redesign.
   ([#219](https://github.com/janset2d/sdl2-cs-bindings/issues/219)).
   [Characterization](engineering/binding-testing.md#upstream-traceability-and-actual-layout)
   reproduces known differences; it does not clear them for release.
-- **Runtime checks in CI:** [spike checks](../.github/workflows/spike-checks.yml) build `LayoutProof`
-  but do not run it or the real-native ABI suite. The [release workflow](../.github/workflows/release.yml)
-  uploads the harvest without the native layout receipt. Pair the measurements with the matching
-  managed builds and report missing RID/asset combinations. Package smoke exercises the production
-  bindings.
+- **Runtime checks in CI:** the [release workflow](../.github/workflows/release.yml) compares the
+  generated bindings with each RID's native layout, but no run has executed it yet: win-arm64,
+  linux-arm64 and osx-x64 have no layout evidence. No workflow runs the real-native ABI suite.
+  Package smoke exercises the production bindings.
+- **win-x86 on .NET 11:** .NET 11.0.0 and 11.0.1 can pass a native call's argument on instead of its
+  result. The full ABI suite cannot pass there until the first runtime with the upstream fix
+  ([#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229)).
 - **Tooling:** `tools.cs generate-bindings` reaches the complete Cake generator, including header/config
   resolution, output safeguards, dynapi validation and committed stamps with release/pack checks.
   Linux-canonical generation and the generator image remain open. The integrated pack symbol check

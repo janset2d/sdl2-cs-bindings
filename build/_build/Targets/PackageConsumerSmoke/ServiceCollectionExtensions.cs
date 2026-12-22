@@ -13,7 +13,6 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<DotNetSmokeRunner>();
         services.AddSingleton<MonoAvailabilityProbe>();
         services.AddSingleton<PackageConsumerSmokeReporter>();
-        services.AddSingleton<IDotNetRuntimeEnvironment, DotNetRuntimeEnvironment>();
 
         // PackageConsumerSmokeTask discovered by Cake via [TaskName].
         // IPackageConsumerSmokePreconditionsValidator registered by AddValidators().

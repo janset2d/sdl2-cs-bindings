@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.IO.Compression;
 using Build.Data.BindingGeneration;
+using Build.Data.ProjectMetadata;
 using Build.Host;
 using Build.Host.Cake;
 using Build.Host.Paths;
@@ -75,7 +76,7 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
                 throw new CakeException($"{family.FamilyId}: pack produced {created.Length} packages in {context.Paths.GetRepoRelativePath(packages)}; expected one.");
             }
 
-            expectedFrameworks ??= ReadSupportedFrameworks(context);
+            expectedFrameworks ??= SupportedFrameworks.Read(context);
             var assemblyName = project.GetFilenameWithoutExtension().FullPath + ".dll";
             var (frameworks, leftAsset, publicEnums) = await ReadAssetsAsync(context, created[0], family.FamilyId, assemblyName, expectedFrameworks);
             var (permitted, unexpected, uncovered) = PackageValidationGate.Classify(log.Diagnostics, publicEnums, leftAsset);
@@ -127,19 +128,6 @@ public sealed class ValidateBindingPackagesTask(IBindingGenerationConfigReposito
         .GetFiles("*.nupkg", SearchScope.Current)
         .Select(file => file.Path.FullPath)
         .Where(path => path.EndsWith(".nupkg", StringComparison.OrdinalIgnoreCase))];
-
-    private static string[] ReadSupportedFrameworks(BuildContext context)
-    {
-        var props = context.Paths.RepoRoot.CombineWithFilePath("Directory.Build.props");
-        var settings = new DotNetMSBuildSettings { NoLogo = true };
-        settings.GetProperties.Add("AllTargetFrameworks");
-        var lines = new List<string>();
-        context.DotNetMSBuild(props.FullPath, settings, lines.AddRange);
-        var frameworks = string.Concat(lines).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return frameworks.Length > 0
-            ? frameworks
-            : throw new CakeException("Directory.Build.props: AllTargetFrameworks evaluated to an empty framework set.");
-    }
 
     private static async Task<(string[] Frameworks, string LeftAsset, IReadOnlySet<string> PublicEnums)> ReadAssetsAsync(
         BuildContext context, string package, string family, string assemblyName, IReadOnlyList<string> expectedFrameworks)

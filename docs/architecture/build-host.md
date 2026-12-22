@@ -1,6 +1,6 @@
 # Build Host Architecture
 
-Date: 2026-11-14
+Date: 2026-12-22
 
 The [Cake host](../../build/_build/) is target-centric with a contract-centric data layer.
 [The target-centric decision](../adr/0002-target-centric-build-host.md) and
@@ -78,6 +78,7 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
 1. **Harvest**, per RID: `BinaryClosureWalker` resolves primary binaries and transitive dependencies
    through dumpbin, ldd or otool, applies manifest system exclusions and checks hybrid-static leak-freeness.
    It stages the native payload and license attribution. **NativeSmoke** immediately tests that RID's payload.
+   **ValidateBindingLayouts** then compares the generated bindings with the native layout it measured.
 2. **ConsolidateHarvest** merges runtime outputs into the harvest manifest, summary and consolidated licenses
    using stage-replace.
 3. **Package** packs each family at its resolved version and validates nuspec shape, payload, licenses and

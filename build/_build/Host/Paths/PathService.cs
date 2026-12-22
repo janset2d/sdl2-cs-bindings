@@ -305,4 +305,7 @@ public sealed class PathService : IPathService
 
     public FilePath CompileSanityProject =>
         SmokeTestsRoot.Combine("package-smoke").Combine("Compile.NetStandard").CombineWithFilePath("Compile.NetStandard.csproj");
+
+    public FilePath LayoutProofProject =>
+        RepoRoot.CombineWithFilePath("spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj");
 }

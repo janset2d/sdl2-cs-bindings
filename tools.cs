@@ -597,6 +597,12 @@ namespace Tools
                 return false;
             }
 
+            if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "ValidateBindingLayouts",
+                    ["--target", "ValidateBindingLayouts", "--rid", hostRid], verbose))
+            {
+                return false;
+            }
+
             return await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "ConsolidateHarvest",
                 ["--target", "ConsolidateHarvest"], verbose);
         }
