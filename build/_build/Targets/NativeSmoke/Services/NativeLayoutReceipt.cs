@@ -16,10 +16,14 @@ namespace Build.Targets.NativeSmoke.Services;
 
 internal static class NativeLayoutReceipt
 {
-    internal static Task<object[]> ReadLibrariesAsync(BuildContext context, List<LibraryManifest> libraries) =>
-        Task.WhenAll(libraries.OrderBy(library => library.Name, StringComparer.Ordinal).Select(library => ReadInstalledPackageAsync(context, library)));
+    /// <summary>
+    /// The harness links the installed libraries and headers. They must be the ones that vcpkg recorded, and the
+    /// harvested copy must be complete and have the same bytes; otherwise the package would ship something else.
+    /// </summary>
+    internal static Task VerifyLibrariesAsync(BuildContext context, List<LibraryManifest> libraries) =>
+        Task.WhenAll(libraries.Select(library => VerifyInstalledPackageAsync(context, library)));
 
-    internal static async Task WriteAsync(BuildContext context, string rid, object[] libraries, FilePath measurements)
+    internal static async Task WriteAsync(BuildContext context, string rid, FilePath measurements)
     {
         var native = await context.ToJsonAsync<JsonElement>(measurements);
         var preset = context.Paths.GetNativeSmokeBuildPresetDir(rid);
@@ -29,13 +33,9 @@ internal static class NativeLayoutReceipt
         var receipt = new
         {
             schemaVersion = 2,
-            commit = profile[6],
-            producerSourcesSha256 = profile[7],
-            producerMatchesCommit = bool.Parse(profile[8]),
-            runId = context.Environment.GetEnvironmentVariable("GITHUB_RUN_ID"),
-            runAttempt = context.Environment.GetEnvironmentVariable("GITHUB_RUN_ATTEMPT"),
+            commit = profile[4],
+            producerMatchesCommit = bool.Parse(profile[5]),
             rid,
-            triplet = profile[3],
             compiler = new
             {
                 id = profile[0],
@@ -44,20 +44,17 @@ internal static class NativeLayoutReceipt
                 target = native.GetProperty("target"),
                 measurementCommand = compile.GetProperty("command"),
             },
-            headersSha256 = profile[4],
-            configurationSha256 = profile[5],
-            libraries,
+            headersSha256 = profile[3],
             rows = native.GetProperty("rows"),
         };
         await context.WriteJsonAsync(measurements, receipt);
     }
 
-    private static async Task<object> ReadInstalledPackageAsync(BuildContext context, LibraryManifest library)
+    private static async Task VerifyInstalledPackageAsync(BuildContext context, LibraryManifest library)
     {
         var rid = context.Runtime.Rid;
         var triplet = context.Runtime.Triplet;
         var root = context.Paths.GetVcpkgInstalledTripletDir(triplet);
-        var share = context.Paths.GetVcpkgPackageShareDir(triplet, library.VcpkgName);
         var infoDir = context.Paths.GetVcpkgInstalledDir.Combine("vcpkg/info");
         var list = context.GetFiles($"{infoDir.FullPath}/{library.VcpkgName}_*_{triplet}.list").Single();
         var owned = (await context.ReadAllTextAsync(list)).Split('\n', StringSplitOptions.TrimEntries);
@@ -76,20 +73,12 @@ internal static class NativeLayoutReceipt
             throw new CakeException($"Incomplete harvest closure for '{library.Name}' on '{rid}'.");
         }
 
-        var abiFile = share.CombineWithFilePath("vcpkg_abi_info.txt");
-        var abi = (await context.ReadAllTextAsync(abiFile)).Split('\n', StringSplitOptions.TrimEntries);
-        var builtTriplet = abi.Single(line => line.StartsWith("triplet ", StringComparison.Ordinal))["triplet ".Length..];
-        var tripletAbi = abi.Single(line => line.StartsWith("triplet_abi ", StringComparison.Ordinal))["triplet_abi ".Length..];
-        var spdxPath = share.CombineWithFilePath("vcpkg.spdx.json");
-        var spdx = context.FileExists(spdxPath) ? await context.ToJsonAsync<JsonElement>(spdxPath) : default;
-        var spdxVerified = spdx.ValueKind != JsonValueKind.Undefined;
-        var version = list.GetFilename().FullPath[(library.VcpkgName.Length + 1)..^(triplet.Length + ".list".Length + 1)];
+        var spdxPath = context.Paths.GetVcpkgPackageShareDir(triplet, library.VcpkgName).CombineWithFilePath("vcpkg.spdx.json");
         Dictionary<string, string?>? hashes = null;
 
-        if (spdxVerified)
+        if (context.FileExists(spdxPath))
         {
-            var package = spdx.GetProperty("packages").EnumerateArray().Single(item => item.GetProperty("name").GetString() == library.VcpkgName);
-            version = package.GetProperty("versionInfo").GetString();
+            var spdx = await context.ToJsonAsync<JsonElement>(spdxPath);
             hashes = spdx
                 .GetProperty("files")
                 .EnumerateArray()
@@ -118,16 +107,6 @@ internal static class NativeLayoutReceipt
             var relative = entry[(triplet.Length + 1)..];
             CheckSpdx(hashes, relative, await HashFileAsync(context, root.CombineWithFilePath(relative)));
         }
-
-        return new
-        {
-            family = library.Name,
-            port = library.VcpkgName,
-            version = library.VcpkgVersion,
-            portVersion = library.VcpkgPortVersion,
-            installedPackage = new { abiInfoSha256 = await HashFileAsync(context, abiFile), triplet = builtTriplet, tripletAbi, version, spdxVerified },
-            files = files.OrderBy(file => file.Name, StringComparer.Ordinal).Select(file => new { name = file.Name, sha256 = file.Sha256 }),
-        };
     }
 
     private static void CheckSpdx(Dictionary<string, string?>? hashes, string path, string installedHash)

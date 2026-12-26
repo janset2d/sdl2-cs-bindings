@@ -31,7 +31,7 @@ public sealed class NativeSmokeTaskScenarioTests
     private const string Measurements = "artifacts/binding-layout/win-x64/native-rows.json";
     private const string PresetOutput = "tests/smoke-tests/native-smoke/build/win-x64";
     private const string Triplet = "x64-windows-hybrid";
-    private const string CompilerProfile = "MSVC\n19.51.36231\ncl.exe\nx64-windows-hybrid\nheaders-hash\nconfig-hash\nproducer-commit\nsources-hash\ntrue\n";
+    private const string CompilerProfile = "MSVC\n19.51.36231\ncl.exe\nheaders-hash\nproducer-commit\ntrue\n";
     private const string CompileCommands = """[{"file":"binding_layout.c","command":"cl.exe /O2 binding_layout.c"}]""";
     private const string MeasuredLayout = """
         {"target":"x86_64-pc-windows-msvc","rows":[
@@ -39,7 +39,6 @@ public sealed class NativeSmokeTaskScenarioTests
           {"kind":"enumerator","family":"SDL2","type":"SDL_bool","name":"SDL_TRUE","unsignedBits":1}
         ]}
         """;
-    private const string InstalledAbi = "triplet x64-windows-hybrid\ntriplet_abi fixture-triplet-abi\n";
     private const string PayloadHash = "b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78";
     private const string OtherPayloadHash = "9d6f965ac832e40a5df6c06afe983e3b449c07b843ff51ce76204de05c690d11";
 
@@ -205,24 +204,11 @@ public sealed class NativeSmokeTaskScenarioTests
         await Assert.That(receipt.GetProperty("schemaVersion").GetInt32()).IsEqualTo(2);
         await Assert.That(receipt.GetProperty("commit").GetString()).IsEqualTo("producer-commit");
         await Assert.That(receipt.GetProperty("producerMatchesCommit").GetBoolean()).IsTrue();
-        await Assert.That(receipt.GetProperty("producerSourcesSha256").GetString()).IsEqualTo("sources-hash");
         await Assert.That(receipt.GetProperty("rid").GetString()).IsEqualTo("win-x64");
-        await Assert.That(receipt.GetProperty("triplet").GetString()).IsEqualTo("x64-windows-hybrid");
         var compiler = receipt.GetProperty("compiler");
         await Assert.That(compiler.GetProperty("target").GetString()).IsEqualTo("x86_64-pc-windows-msvc");
         await Assert.That(compiler.GetProperty("measurementCommand").GetString()).IsEqualTo("cl.exe /O2 binding_layout.c");
         await Assert.That(receipt.GetProperty("headersSha256").GetString()).IsEqualTo("headers-hash");
-        await Assert.That(receipt.GetProperty("configurationSha256").GetString()).IsEqualTo("config-hash");
-        var library = receipt.GetProperty("libraries")[0];
-        var installed = library.GetProperty("installedPackage");
-        await Assert.That(installed.GetProperty("abiInfoSha256").GetString()).IsEqualTo("886c8a1c2dd69c954324d26c5c9746ad694ef6bc7de3f79b9f33447798c4a92e");
-        await Assert.That(installed.GetProperty("triplet").GetString()).IsEqualTo(Triplet);
-        await Assert.That(installed.GetProperty("tripletAbi").GetString()).IsEqualTo("fixture-triplet-abi");
-        await Assert.That(installed.GetProperty("version").GetString()).IsEqualTo("2.32.10");
-        await Assert.That(installed.GetProperty("spdxVerified").GetBoolean()).IsTrue();
-        var binary = library.GetProperty("files")[0];
-        await Assert.That(binary.GetProperty("name").GetString()).IsEqualTo("SDL2.dll");
-        await Assert.That(binary.GetProperty("sha256").GetString()).IsEqualTo("b5d54c39e66671c9731b9f471e585d8262cd4f54963f0c93082d8dcf334d4c78");
         var rows = receipt.GetProperty("rows").EnumerateArray().ToArray();
         var measured = rows
             .Where(row => row.GetProperty("kind").GetString() == "record")
@@ -307,7 +293,7 @@ public sealed class NativeSmokeTaskScenarioTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Record_When_The_Installed_Package_Has_No_Spdx()
+    public async Task RunAsync_Should_Accept_An_Installed_Package_Without_Spdx()
     {
         using var root = new TempDirectory();
         var world = SeedReceiptRun(root);
@@ -316,10 +302,7 @@ public sealed class NativeSmokeTaskScenarioTests
         var result = await CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
 
         await Assert.That(result.Exception?.Message).IsNull();
-        using var receipt = JsonDocument.Parse(world.ReadAllText(Receipt));
-        var library = receipt.RootElement.GetProperty("libraries")[0];
-        await Assert.That(library.GetProperty("family").GetString()).IsEqualTo(LibraryName);
-        await Assert.That(library.GetProperty("installedPackage").GetProperty("spdxVerified").GetBoolean()).IsFalse();
+        await Assert.That(world.FileExists(Receipt)).IsTrue();
     }
 
     private static FakeCakeWorld SeedReceiptRun(TempDirectory root)
@@ -359,7 +342,6 @@ public sealed class NativeSmokeTaskScenarioTests
             .WithTextFile($"{triplet}/bin/SDL2.dll", payload)
             .WithTextFile($"{triplet}/include/SDL2/SDL.h", "header")
             .WithTextFile($"{root}/vcpkg/info/sdl2_2.32.10_{Triplet}.list", $"{Triplet}/include/SDL2/SDL.h\n{Triplet}/bin/SDL2.dll\n")
-            .WithTextFile($"{triplet}/share/sdl2/vcpkg_abi_info.txt", InstalledAbi)
             .WithTextFile($"{triplet}/share/sdl2/vcpkg.spdx.json", $$"""
                 {"packages":[{"name":"sdl2","versionInfo":"2.32.10"}],"files":[
                   {"fileName":"./bin/SDL2.dll","checksums":[{"algorithm":"SHA256","checksumValue":"{{payloadHash}}"}]},

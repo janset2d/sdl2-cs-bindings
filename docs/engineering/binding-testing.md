@@ -134,12 +134,11 @@ policy and verify command; the coordinator integrates and runs the full affected
 
 ### Upstream traceability and actual layout
 
-The native layout receipt ties the compiler measurements to the RID, producer source digest and
-installed packages. It verifies that the measured installation contains the harvested library
-bytes and, where vcpkg supplies SPDX records, that the measured headers and hashed binaries
-match the installed package records. The byte comparison cannot identify the harvest run that
-copied those files. The compiler command describes the measurement unit. Each package's vcpkg
-ABI identity describes its library build. The pinned ClangSharp reader compares row kinds,
+The native layout receipt ties the compiler measurements to the RID, the commit of the measured
+sources and the installed headers. Before it is written, the target checks that the installation holds
+the harvested library bytes and, where vcpkg supplies SPDX records, that the measured headers and those
+libraries match them. The byte comparison cannot identify the harvest run that
+copied those files. The compiler command describes the measurement unit. The pinned ClangSharp reader compares row kinds,
 member and enumerator names in both directions, including union arms that share an offset.
 Its inventory test follows canonical record types through aliases and arrays. It rejects
 `SDL_GUID` and `SDL_JoystickGUID` embedded by value because their standalone alignment

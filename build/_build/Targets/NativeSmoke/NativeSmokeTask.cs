@@ -98,16 +98,21 @@ public sealed class NativeSmokeTask(
         // runs, so a toolchain failure surfaces as CakeException before cmake.exe is
         // invoked. Subsequent BuildAsync hits the per-arch cache.
         await ConfigureAsync(request.Rid);
-        var installed = publish ? await NativeLayoutReceipt.ReadLibrariesAsync(context, libraries) : null;
+
+        if (publish)
+        {
+            await NativeLayoutReceipt.VerifyLibrariesAsync(context, libraries);
+        }
+
         await BuildAsync(request.Rid);
 
         try
         {
             Execute(request.Rid, publish ? measurements : null);
 
-            if (installed is not null)
+            if (publish)
             {
-                await NativeLayoutReceipt.WriteAsync(context, request.Rid, installed, measurements);
+                await NativeLayoutReceipt.WriteAsync(context, request.Rid, measurements);
                 _cakeContext.MoveFile(measurements, receipt);
             }
         }
