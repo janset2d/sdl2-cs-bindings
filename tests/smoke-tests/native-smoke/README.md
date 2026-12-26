@@ -11,7 +11,7 @@ The [headless checks](main.c) use dummy video and audio drivers.
 | Library | What the harness checks | What it leaves untested |
 | --- | --- | --- |
 | Core | Audio, timer and video initialization | Physical devices |
-| Image | Requested codec flags and a non-null surface from loading a PNG | Pixel values and decoding the other formats |
+| Image | Requested codec flags and a non-null surface from loading a PNG and an AVIF file | Pixel values and decoding the other formats |
 | Mixer | Requested codec flags, dummy driver registration, audio open and music decoder names | Decoded samples and playback |
 | Ttf | Font library initialization | Font loading, shaping and glyph rendering |
 | Gfx | Hidden window and software renderer: `filledCircleRGBA` changes interior pixels, preserves exterior pixels and leaves a cleared target unchanged when drawn off-screen | Exact edge rasterization and hardware rendering |
@@ -48,12 +48,14 @@ and [tracked presets](CMakePresets.json).
 - The headers of the desktop libraries that SDL opens at run time. The [builder image](../../../docker/linux-builder.Dockerfile)
   has the complete list; on Ubuntu it starts with `libasound2-dev libpulse-dev libdbus-1-dev libibus-1.0-dev libx11-dev
   libxext-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev`.
+- NASM on x64, for the AVIF decoder: `sudo apt install nasm`
 
 ### macOS
 
 - Xcode Command Line Tools: `xcode-select --install`
 - CMake: `brew install cmake`
 - Ninja: `brew install ninja`
+- NASM on Intel, for the AVIF decoder: `brew install nasm`
 
 ## Build & Run
 

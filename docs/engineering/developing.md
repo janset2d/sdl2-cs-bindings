@@ -18,7 +18,7 @@ that framework's runtime at its current patch level; `ExecutableTargetFrameworks
 |---|---|
 | Windows | Visual Studio C++ Build Tools, including x64/x86 tools and a Windows SDK; ARM64 tools when targeting ARM64 |
 | Linux | C/C++ compiler, CMake, pkg-config, ldd and SDL development dependencies; the [builder Dockerfile](../../docker/linux-builder.Dockerfile) owns the provisioned Linux build environment |
-| macOS | Xcode Command Line Tools, autoconf, automake and libtool |
+| macOS | Xcode Command Line Tools, autoconf, automake and libtool, and NASM on Intel |
 
 On Windows the host locates Visual Studio through VSWhere and sources `vcvarsall.bat` through
 `IMsvcDevEnvironment`. Plain PowerShell works. An already configured developer shell takes the

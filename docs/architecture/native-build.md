@@ -59,8 +59,8 @@ The stock port would take mpg123, libflac and FluidSynth for some of these. Our
 Evidence: internal research, 2026-04-14, "LGPL-Free Codec Migration — SDL2_mixer";
 internal research, 2026-04-13, "SDL2 Native Dependency License Inventory".
 
-SDL2_image decodes AVIF with libavif and dav1d (BSD-2-Clause). The manifest asks for dav1d itself, because vcpkg's
-libavif has no decoder by default.
+SDL2_image decodes AVIF with libavif (BSD-2-Clause and Apache-2.0) and dav1d (BSD-2-Clause and ISC). The manifest
+asks for dav1d itself, because vcpkg's libavif has no decoder by default.
 
 Native MIDI uses the OS on Windows and macOS. Linux Timidity needs a configuration and GUS patches
 on the consuming machine. Use MP3 or OGG when that user-side MIDI setup is not appropriate.
