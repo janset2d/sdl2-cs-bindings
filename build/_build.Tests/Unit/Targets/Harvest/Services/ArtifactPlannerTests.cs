@@ -4,6 +4,7 @@ using Build.Targets.Harvest.Services;
 using Build.Tests.Fixtures;
 using Build.Tests.Fixtures.Seeders;
 using Cake.Core.IO;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Targets.Harvest.Services;
 
@@ -155,10 +156,8 @@ public sealed class ArtifactPlannerTests
     }
 
     [Test]
-    public async Task CreatePlanAsync_Should_Include_License_Files()
+    public async Task CreatePlanAsync_Should_Take_The_License_Of_Every_Linked_Library()
     {
-        var manifest = ManifestFixture.CreateTestSatelliteLibrary();
-
         var closure = new BinaryClosureBuilder()
             .AddPrimaryFile("C:/vcpkg/bin/SDL2_image.dll", "sdl2-image")
             .Build();
@@ -166,25 +165,36 @@ public sealed class ArtifactPlannerTests
         var world = CreateWindowsWorld();
         var planner = CreatePlanner(world, _windowsProfile);
 
-        SeedPackageInfo(
-            world,
-            "sdl2-image",
-            "x64-windows-hybrid",
-            ["bin/SDL2_image.dll", "share/sdl2-image/copyright"],
-            []);
+        SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [],
+            ["libpng:x64-windows-hybrid", "sdl2:x64-windows-hybrid", "vcpkg-cmake:x64-windows"]);
+        SeedPackageInfo(world, "libpng", "x64-windows-hybrid", [], ["zlib:x64-windows-hybrid"]);
+        SeedPackageInfo(world, "zlib", "x64-windows-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), CorePackageName);
+        var result = await planner.CreatePlanAsync(
+            ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), CorePackageName);
 
-        await Assert.That(result.IsSuccess).IsTrue();
+        var statistics = result.Value.Statistics;
+        await Assert.That(statistics.LicenseFiles.Select(file => file.PackageName)).IsEquivalentTo(["sdl2-image", "libpng", "zlib"], CollectionOrdering.Matching);
+        await Assert.That(statistics.DeployedPackages).IsEquivalentTo(["sdl2-image"], CollectionOrdering.Matching);
+    }
 
-        var plan = result.Value;
-        var licenseActions = plan.Actions
-            .OfType<FileCopyAction>()
-            .Where(a => a.Origin == ArtifactOrigin.License)
-            .ToList();
+    [Test]
+    public async Task CreatePlanAsync_Should_Fail_When_A_Linked_Library_Has_No_License()
+    {
+        var closure = new BinaryClosureBuilder()
+            .AddPrimaryFile("C:/vcpkg/bin/SDL2_image.dll", "sdl2-image")
+            .Build();
 
-        await Assert.That(licenseActions.Count).IsGreaterThan(0);
-        await Assert.That(plan.Statistics.LicenseFiles.Count).IsGreaterThan(0);
+        var world = CreateWindowsWorld();
+        var planner = CreatePlanner(world, _windowsProfile);
+
+        SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], ["libpng:x64-windows-hybrid"]);
+        world.WithVcpkgPackageInfo("libpng", "x64-windows-hybrid", ["lib/libpng.lib"], []);
+
+        var result = await planner.CreatePlanAsync(
+            ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), CorePackageName);
+
+        await Assert.That(result.Error.Message).Contains("no copyright file for 'libpng'");
     }
 
     private static FakeCakeWorld CreateWindowsWorld()
@@ -215,6 +225,6 @@ public sealed class ArtifactPlannerTests
         string[] ownedFiles,
         string[] dependencies)
     {
-        world.WithVcpkgPackageInfo(name, triplet, ownedFiles, dependencies);
+        world.WithVcpkgPackageInfo(name, triplet, [.. ownedFiles, $"share/{name}/copyright"], dependencies);
     }
 }

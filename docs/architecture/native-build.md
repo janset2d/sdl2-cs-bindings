@@ -66,7 +66,10 @@ asks for dav1d itself, because vcpkg's libavif has no decoder by default.
 
 Native MIDI uses the OS on Windows and macOS. Linux Timidity needs a configuration and GUS patches
 on the consuming machine. Use MP3 or OGG when that user-side MIDI setup is not appropriate.
-Harvest collects license attribution; consolidation and package validation must not drop it.
+Harvest takes the copyright file of every vcpkg package that is linked into a library, and fails when one is
+missing. A satellite leaves the licenses of SDL2 to the core package. TiMidity is source code inside SDL2_mixer, so the
+[Mixer package](../../src/native/SDL2.Mixer.Native/) carries its license itself. Consolidation and package validation
+must not drop any of them.
 
 ## Unix identity and visibility
 

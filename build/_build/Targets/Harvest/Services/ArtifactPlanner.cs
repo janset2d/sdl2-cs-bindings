@@ -18,7 +18,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
     private readonly ICakeContext _context = context ?? throw new ArgumentNullException(nameof(context));
     private readonly ICakeLog _log = (context ?? throw new ArgumentNullException(nameof(context))).Log;
 
-    public async Task<Result<DeploymentPlan, ArtifactPlannerError>> CreatePlanAsync(
+    public Task<Result<DeploymentPlan, ArtifactPlannerError>> CreatePlanAsync(
         LibraryManifest current,
         BinaryClosure closure,
         DirectoryPath outRoot,
@@ -75,30 +75,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
                 copiedPackages.Add(ownerPackageName);
             }
 
-            foreach (var packageName in copiedPackages)
-            {
-                ct.ThrowIfCancellationRequested();
-                var infoResult = await Task.FromResult(GetPackageInfo(packageName, ct));
-
-                if (infoResult.IsFailure)
-                {
-                    _log.Warning("Package info not found for dependency {0}, continuing.", packageName);
-                    continue;
-                }
-
-                foreach (var licensePathString in infoResult.Value.OwnedFiles)
-                {
-                    var licensePath = new FilePath(licensePathString);
-
-                    if (!IsLicense(licensePath))
-                    {
-                        continue;
-                    }
-
-                    var licenseTargetPath = licenseOutput.Combine(packageName).CombineWithFilePath(licensePath.GetFilename().FullPath);
-                    actions.Add(new FileCopyAction(licensePath, licenseTargetPath, packageName, ArtifactOrigin.License));
-                }
-            }
+            actions.AddRange(PlanLicenses(copiedPackages, isCore ? null : corePackageName, licenseOutput, ct));
 
             if (_profile.Family != RuntimeFamily.Windows && itemsForUnixArchive.Count != 0)
             {
@@ -129,16 +106,17 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
                         {
                             case ArtifactOrigin.Primary:
                                 primaryFiles.Add(new FileDeploymentInfo(fileCopy.SourcePath, fileCopy.PackageName, DeploymentLocation.FileSystem));
+                                deployedPackages.Add(fileCopy.PackageName);
                                 break;
                             case ArtifactOrigin.Runtime:
                                 runtimeFiles.Add(new FileDeploymentInfo(fileCopy.SourcePath, fileCopy.PackageName, DeploymentLocation.FileSystem));
+                                deployedPackages.Add(fileCopy.PackageName);
                                 break;
                             case ArtifactOrigin.License:
                                 licenseFiles.Add(new FileDeploymentInfo(fileCopy.SourcePath, fileCopy.PackageName, DeploymentLocation.FileSystem));
                                 break;
                         }
 
-                        deployedPackages.Add(fileCopy.PackageName);
                         break;
                     case ArchiveCreationAction archiveAction:
                         foreach (var item in archiveAction.ItemsToArchive)
@@ -179,7 +157,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             _log.Information("Created deployment plan for {0}: {1} primary, {2} runtime, {3} license files via {4}.",
                 currentLibraryName, primaryFiles.Count, runtimeFiles.Count, licenseFiles.Count, strategy);
 
-            return Result<DeploymentPlan, ArtifactPlannerError>.Success(new DeploymentPlan(actions, statistics));
+            return Task.FromResult(Result<DeploymentPlan, ArtifactPlannerError>.Success(new DeploymentPlan(actions, statistics)));
         }
         catch (OperationCanceledException)
         {
@@ -191,7 +169,47 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             var message = $"Error while planning artifacts for {current.Name}: {ex.Message}";
             _log.Error(message);
 
-            return Result<DeploymentPlan, ArtifactPlannerError>.Failure(new ArtifactPlannerError(message));
+            return Task.FromResult(Result<DeploymentPlan, ArtifactPlannerError>.Failure(new ArtifactPlannerError(message)));
+        }
+    }
+
+    /// <summary>
+    /// A static library has no file of its own in the payload, so the walk follows the declared dependencies. It stops at
+    /// <paramref name="corePackage"/>, which a satellite leaves to the core package.
+    /// </summary>
+    private IEnumerable<FileCopyAction> PlanLicenses(IEnumerable<string> packages, string? corePackage, DirectoryPath licenseOutput, CancellationToken ct)
+    {
+        var queue = new Queue<string>(packages);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        while (queue.TryDequeue(out var package))
+        {
+            if (!seen.Add(package) || package.Equals(corePackage, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var info = GetPackageInfo(package, ct);
+            var licenses = info.IsSuccess ? info.Value.OwnedFiles.Select(path => new FilePath(path)).Where(IsLicense).ToList() : [];
+
+            if (licenses.Count == 0)
+            {
+                throw new CakeException($"vcpkg has no copyright file for '{package}', which is part of the native package.");
+            }
+
+            foreach (var license in licenses)
+            {
+                yield return new FileCopyAction(license, licenseOutput.Combine(package).CombineWithFilePath(license.GetFilename()), package, ArtifactOrigin.License);
+            }
+
+            foreach (var dependency in info.Value.DeclaredDependencies)
+            {
+                // A build tool has the triplet of the host.
+                if (dependency.Split(':') is [var name, var triplet] && triplet.Equals(_profile.Triplet, StringComparison.OrdinalIgnoreCase))
+                {
+                    queue.Enqueue(name);
+                }
+            }
         }
     }
 
