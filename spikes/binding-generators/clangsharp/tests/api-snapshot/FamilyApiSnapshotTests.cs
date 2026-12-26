@@ -16,8 +16,11 @@ public sealed class FamilyApiSnapshotTests
         ("Gfx", "netstandard2.0"), ("Gfx", "net472"), ("Gfx", "net10.0"), ("Gfx", "net11.0"),
     ];
 
+    public static IEnumerable<string> Families() =>
+        Assets().Where(asset => asset.TargetFramework == BaselineFramework).Select(asset => asset.Family);
+
     [Test]
-    [Arguments("Core"), Arguments("Image"), Arguments("Mixer"), Arguments("Ttf"), Arguments("Gfx")]
+    [MethodDataSource(nameof(Families))]
     public async Task PublicApi_Should_Match_The_Reviewed_Baseline(string family)
     {
         var baseline = ApiSnapshotAssets.RenderBaseline(family, BaselineFramework);
@@ -32,6 +35,13 @@ public sealed class FamilyApiSnapshotTests
     public async Task PublicApi_Should_Be_The_Same_On_Every_Framework(string family, string targetFramework)
     {
         var expected = ApiSnapshotAssets.RenderBaseline(family, BaselineFramework);
+
+        await Assert.That(ApiSnapshotAssets.FrameworkOf(family, targetFramework)).IsEqualTo(targetFramework switch
+        {
+            "netstandard2.0" => ".NETStandard,Version=v2.0",
+            "net472" => ".NETFramework,Version=v4.7.2",
+            _ => $".NETCoreApp,Version=v{targetFramework[3..]}",
+        });
 
         if (targetFramework is "netstandard2.0" or "net472")
         {
