@@ -39,6 +39,11 @@ Check required surface, actual exports, explicit macro skips, consumed overrides
 exceptions. Names from dynapi never prove ABI. Review strings, ownership, callback lifetimes and
 platform-conditioned layouts against headers and semantic documentation.
 
+For a layout finding, record the compiler's receipt, the compiled assets' physical layout result
+and the relevant runtime ABI cases. Each artifact answers a separate question about the C layout,
+CLR storage or a call through the native library. The stages and commands are in
+[binding testing](binding-testing.md#upstream-traceability-and-actual-layout).
+
 The host's [oracle collector](../../build/_build/Targets/GenerateBindings/Oracle/OracleEvidenceCollector.cs)
 extracts evidence through `GenerateBindings --evidence`; it is not an independent oracle. The artifact
 is untracked. The former tracked report is archived in the private companion repository.

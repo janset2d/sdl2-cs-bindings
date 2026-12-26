@@ -1,4 +1,5 @@
 using Build.Tests.Fixtures;
+using Build.Tools.ClangSharp;
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
 using NSubstitute;
@@ -61,7 +62,7 @@ public sealed class PlatformGenerationTests
             }
         });
         GeneratedStampWorld.SeedInputs(world);
-        var result = await GenerationExecutionTests.CreateHost(world).RunAsync();
+        var result = await GenerationExecutionTests.CreateHost(world, Declarations).RunAsync();
         await Assert.That(result.Exception).IsNull();
         await Assert.That(platformArguments.Count).IsEqualTo(28);
 
@@ -83,5 +84,14 @@ public sealed class PlatformGenerationTests
         }
 
         await Assert.That(world.ProcessInvocations.Count).IsEqualTo(32);
+    }
+
+    private static IReadOnlyList<NativeDeclaration> Declarations(ClangSharpSettings invocation)
+    {
+        var header = invocation.File.GetFilename().FullPath;
+        string[] names = header == "SDL_main.h" ? ["SDL_SetMainReady"] :
+            ["SDL_IsTablet", "SDL_OnApplicationWillTerminate", "SDL_OnApplicationDidReceiveMemoryWarning", "SDL_OnApplicationWillResignActive",
+                "SDL_OnApplicationDidEnterBackground", "SDL_OnApplicationWillEnterForeground", "SDL_OnApplicationDidBecomeActive"];
+        return [.. names.Select(name => new NativeDeclaration(name, name, header, 1, []))];
     }
 }

@@ -2,10 +2,12 @@ using System.Globalization;
 using Build.Data;
 using Build.Targets.GenerateBindings;
 using Build.Tests.Fixtures;
+using Build.Tools.ClangSharp;
 using Build.Validation;
 using Cake.Core;
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using TUnit.Assertions.Enums;
 
@@ -152,10 +154,15 @@ public sealed class GenerationExecutionTests
         await Assert.That(world.FileExists("artifacts/binding-generation/oracle-evidence.md")).IsEqualTo(evidence);
     }
 
-    internal static TargetTestHost<GenerateBindingsTask> CreateHost(FakeCakeWorld world)
+    internal static TargetTestHost<GenerateBindingsTask> CreateHost(FakeCakeWorld world,
+        Func<ClangSharpSettings, IReadOnlyList<NativeDeclaration>>? declarations = null)
     {
         GenerationScenarioData.SeedFrameworkSymbols(world);
-        return new TargetTestHost<GenerateBindingsTask>(world).WithServices(services => services.AddData().AddValidators());
+        var reader = Substitute.For<IClangSharpNativeReader>();
+        reader
+            .ReadAsync(Arg.Any<ClangSharpSettings>(), Arg.Any<ICollection<string>>(), Arg.Any<CancellationToken>())
+            .Returns(call => Task.FromResult(declarations?.Invoke(call.Arg<ClangSharpSettings>()) ?? []));
+        return new TargetTestHost<GenerateBindingsTask>(world).WithServices(services => services.AddData().AddValidators().AddSingleton(reader));
     }
 
     private static string[] Tokens(ProcessSettings settings)

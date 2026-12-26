@@ -201,7 +201,7 @@ public sealed class GenerationFailureTests
     {
         var system = Substitute.For<IFileSystem>();
         system.GetDirectory(Arg.Any<DirectoryPath>()).Returns(call => world.FileSystem.GetDirectory(call.Arg<DirectoryPath>()));
-        var injected = false;
+        var reads = 0;
         system.GetFile(Arg.Any<FilePath>()).Returns(call =>
         {
             var real = world.FileSystem.GetFile(call.Arg<FilePath>());
@@ -217,9 +217,9 @@ public sealed class GenerationFailureTests
             file.Length.Returns(real.Length);
             file.Open(Arg.Any<FileMode>(), Arg.Any<FileAccess>(), Arg.Any<FileShare>()).Returns(open =>
             {
-                if (!injected)
+                // Reconciliation reads the raw output before the first postprocess pass.
+                if (++reads == 2)
                 {
-                    injected = true;
                     throw failure;
                 }
 

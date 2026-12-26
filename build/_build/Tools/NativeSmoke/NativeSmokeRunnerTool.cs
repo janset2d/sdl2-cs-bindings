@@ -32,7 +32,7 @@ public sealed class NativeSmokeRunnerTool(ICakeContext cakeContext)
 
         foreach (var argument in settings.Arguments)
         {
-            args.Append(argument);
+            args.AppendQuoted(argument);
         }
 
         var processSettings = new ProcessSettings

@@ -7,6 +7,7 @@ using Build.Host.Paths;
 using Build.Host.Processes;
 using Build.Targets.GenerateBindings.HeaderSet;
 using Build.Targets.GenerateBindings.Oracle;
+using Build.Tools.ClangSharp;
 using Build.Validation.BindingGeneration;
 using Cake.Common.Diagnostics;
 using Cake.Common.IO;
@@ -23,7 +24,8 @@ public sealed class GenerateBindingsTask(
     IBindingGenerationConfigRepository configurations,
     IDynapiManifestRepository dynapiRepository,
     IEnumerable<IBindingFamilyValidator> validators,
-    IHostProcessRunner processRunner) : AsyncFrostingTask<BuildContext>
+    IHostProcessRunner processRunner,
+    IClangSharpNativeReader? nativeReader = null) : AsyncFrostingTask<BuildContext>
 {
     public override async Task RunAsync(BuildContext context)
     {
@@ -139,18 +141,26 @@ public sealed class GenerateBindingsTask(
         }
 
         var staging = new DirectoryPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "janset-binding-generation", Guid.NewGuid().ToString("N")));
-        var clangSharp = new ClangSharpHeaderGeneration(context, diagnostics);
+        var clangSharp = new ClangSharpHeaderGeneration(context, diagnostics, nativeReader ?? new ClangSharpNativeReader(context, processRunner));
 
         try
         {
-            clangSharp.GenerateNeutral(plan, staging);
+            await clangSharp.CheckSignaturesAsync(plan, staging);
+
+            if (clangSharp.HasNativeFailure)
+            {
+                diagnostics.Add("Generation exit code: 1");
+                throw GenerationFailure(context, 1);
+            }
+
+            await clangSharp.GenerateNeutralAsync(plan, staging);
             var requiredFailed = await GenerateRequiredSurfaceAsync(context, plan, staging, diagnostics);
             await clangSharp.GeneratePlatformViewsAsync(plan, staging);
             var postprocessFailed = await ApplyPostProcessAsync(context, plan, staging, diagnostics);
             var validationFailed = await ValidateStagedAsync(context, plan, staging, diagnostics);
             var exitCode = ClangSharpOutputClassifier.ExitCode(clangSharp.HasFailure, requiredFailed || postprocessFailed, clangSharp.HasEmptyOutput);
 
-            if (exitCode == 0 && validationFailed)
+            if (exitCode == 0 && (validationFailed || clangSharp.HasNativeFailure))
             {
                 exitCode = 1;
             }
@@ -159,8 +169,7 @@ public sealed class GenerateBindingsTask(
 
             if (exitCode != 0)
             {
-                var report = context.Paths.GetRepoRelativePath(context.Paths.GetGenerationRunReportFile());
-                throw new CakeException(exitCode, $"Binding generation failed; see {report}.");
+                throw GenerationFailure(context, exitCode);
             }
 
             var snapshots = new List<GeneratedFamilySnapshot>();
@@ -196,6 +205,12 @@ public sealed class GenerateBindingsTask(
                 context.DeleteDirectory(staging, new DeleteDirectorySettings { Recursive = true, Force = true });
             }
         }
+    }
+
+    private static CakeException GenerationFailure(BuildContext context, int exitCode)
+    {
+        var report = context.Paths.GetRepoRelativePath(context.Paths.GetGenerationRunReportFile());
+        return new CakeException(exitCode, $"Binding generation failed; see {report}.");
     }
 
     private static async Task CheckStampsAsync(BuildContext context, BindingGenerationConfig[] selected)

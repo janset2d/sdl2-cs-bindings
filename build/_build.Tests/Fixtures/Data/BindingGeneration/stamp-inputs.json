@@ -1,7 +1,7 @@
 {
   "global.json": "{\"sdk\":{\"version\":\"11.0.100\"}}",
   "dotnet-tools.json": "{\"tools\":{\"clangsharppinvokegenerator\":{\"version\":\"17.0.1\"}}}",
-  "Directory.Packages.props": "<Project><ItemGroup><PackageVersion Include=\"Microsoft.CodeAnalysis.CSharp\" Version=\"5.9.0\" /></ItemGroup></Project>",
+  "Directory.Packages.props": "<Project><ItemGroup><PackageVersion Include=\"Microsoft.CodeAnalysis.CSharp\" Version=\"5.9.0\" /><PackageVersion Include=\"ClangSharp.Interop\" Version=\"17.0.1\" /></ItemGroup></Project>",
   "Directory.Build.props": "<Project />",
   "build/_build/Build.csproj": "<Project />",
   "build/_build/packages.lock.json": "{}",

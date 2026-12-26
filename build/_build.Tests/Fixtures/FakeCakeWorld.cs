@@ -56,6 +56,8 @@ public sealed class FakeCakeWorld
     public ICakeContext CakeContext { get; }
     public DirectoryPath RepoRoot { get; }
 
+    public DirectoryInfo? VcpkgInstalledDir { get; set; }
+
     /// <summary>Active RID configured via <see cref="WithRid"/>; defaults to <c>win-x64</c>.</summary>
     public string Rid => _rid;
 
@@ -463,7 +465,7 @@ public sealed class FakeCakeWorld
             RepoRoot: null,
             Config: _config,
             VcpkgDir: null,
-            VcpkgInstalledDir: null,
+            VcpkgInstalledDir: VcpkgInstalledDir,
             Library: [.. _libraries],
             Rid: _rid,
             Dll: [.. _dlls],
