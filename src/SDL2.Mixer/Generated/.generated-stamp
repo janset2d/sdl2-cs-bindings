@@ -907,10 +907,10 @@
   "use_platform_header_shims": true,
   "vcpkg_baseline": "41536654189961b6bf8ff603207f7efc2cf98ca3",
   "vcpkg_inputs": {
-    "vcpkg-overlay-triplets/_hybrid-common.cmake": "sha256:81d4570fa4e93776672bb7f6b548f03eedaa38395222b623720cc381323b953e",
+    "vcpkg-overlay-triplets/_hybrid-common.cmake": "sha256:3300886ab4edd526657bf8424affa71ad403074c59b9a9d9a4f4cffe97cdd5cb",
     "vcpkg-overlay-triplets/x64-windows-hybrid.cmake": "sha256:2eb846e0df8abd1c9e0a3021b4d2633b539efb54f5e232292961df062faec5eb",
-    "vcpkg.json": "sha256:b95ac55719392f90a0959810325aacc9572125ca68138c36e5ef4f7cac316545"
+    "vcpkg.json": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29"
   },
-  "vcpkg_manifest_hash": "sha256:b95ac55719392f90a0959810325aacc9572125ca68138c36e5ef4f7cac316545",
+  "vcpkg_manifest_hash": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29",
   "vcpkg_triplet": "x64-windows-hybrid"
 }

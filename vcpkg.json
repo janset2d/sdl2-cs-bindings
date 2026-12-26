@@ -34,6 +34,11 @@
       "features": ["dav1d"]
     },
     {
+      "$comment": "The pkg-config file of libavif asks for libjpeg. With this feature vcpkg installs it before libavif.",
+      "name": "libyuv",
+      "features": ["jpeg"]
+    },
+    {
       "name": "sdl2-image",
       "features": ["avif", "libjpeg-turbo", "libwebp", "tiff"]
     },
