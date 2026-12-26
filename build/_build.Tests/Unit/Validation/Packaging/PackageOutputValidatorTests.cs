@@ -26,6 +26,9 @@ public sealed class PackageOutputValidatorTests
     private const string ExpectedIcon = "janset2d-sdl-min.png";
     private const string ExpectedCommit = "0123456789abcdef0123456789abcdef01234567";
 
+    /// <summary>Core's version in <see cref="ManifestFixture.CreateTestVersions"/>.</summary>
+    private const string CoreVersion = "2.32.0";
+
     /// <summary>Long-form TFMs emitted by dotnet pack.</summary>
     private static readonly string[] NuspecFrameworkGroups = [".NETFramework4.6.2", ".NETStandard2.0", "net8.0", "net9.0", "net10.0"];
 
@@ -79,6 +82,18 @@ public sealed class PackageOutputValidatorTests
 
         await Assert.That(report.IsValid).IsFalse();
         await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G56");
+    }
+
+    [Test]
+    public async Task Validate_Should_Fail_When_Core_Starts_At_The_Version_Of_The_Satellite()
+    {
+        var world = FakeCakeWorld.CreateWindows();
+        var family = GetFamily("sdl2-image");
+        var artifacts = CreateArtifacts(world, family, "1.2.3", coreDependencyVersion: BuildCrossFamilyRangeExpression(family, "1.2.3"));
+
+        var report = await ValidateAsync(CreateValidator(world), world, family, artifacts, "1.2.3", DefaultMetadata());
+
+        await Assert.That(report.Errors.Select(check => check.Message).First()).Contains("lower bound '>=2.32.0'");
     }
 
     [Test]
@@ -164,7 +179,7 @@ public sealed class PackageOutputValidatorTests
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
         var groups = NuspecFrameworkGroups
-            .Select(group => (group, CreateDependencyMap(family, "1.2.3", BuildCrossFamilyRangeExpression(family, "1.2.3"))))
+            .Select(group => (group, CreateDependencyMap(family, "1.2.3", BuildCrossFamilyRangeExpression(family, CoreVersion))))
             .ToList();
         groups.Single(item => item.group == framework).Item2[packageId] = "4.6.3";
         var artifacts = CreateArtifacts(world, family, "1.2.3", managedDependencyGroupsXml: CreateDependencyGroups(groups));
@@ -182,7 +197,7 @@ public sealed class PackageOutputValidatorTests
         const string group = "<group targetFramework=\".NETStandard2.0\">";
         const string entry = "<dependency id=\"System.Memory\" version=\"4.6.3\" />";
         var groups = NuspecFrameworkGroups
-            .Select(framework => (framework, CreateDependencyMap(family, "1.2.3", BuildCrossFamilyRangeExpression(family, "1.2.3"))))
+            .Select(framework => (framework, CreateDependencyMap(family, "1.2.3", BuildCrossFamilyRangeExpression(family, CoreVersion))))
             .ToList();
         var twice = CreateDependencyGroups(groups).Replace(group, group + entry + entry, StringComparison.Ordinal);
         var artifacts = CreateArtifacts(world, family, "1.2.3", managedDependencyGroupsXml: twice);
@@ -382,7 +397,7 @@ public sealed class PackageOutputValidatorTests
         return await validator.ValidateAsync(
             family,
             artifacts,
-            expectedVersion,
+            ManifestFixture.CreateTestVersions(expectedVersion),
             ExpectedCommit,
             metadata,
             manifest,
@@ -425,7 +440,7 @@ public sealed class PackageOutputValidatorTests
                 .Select(group => (group, CreateDependencyMap(
                     family,
                     nativeDependencyVersion ?? version,
-                    coreDependencyVersion ?? BuildCrossFamilyRangeExpression(family, version))))
+                    coreDependencyVersion ?? BuildCrossFamilyRangeExpression(family, CoreVersion))))
                 .ToList());
 
         NuspecBuilder.SeedEntries(

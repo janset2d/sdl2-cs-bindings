@@ -1,5 +1,6 @@
 using Build.Data.Manifest.Models;
 using Build.Data.ProjectMetadata;
+using Build.Data.Versions;
 using Build.Host.Paths;
 using Build.Targets.Package.Models;
 using Build.Targets.Package.Reporting;
@@ -58,17 +59,18 @@ public sealed class PackageFamilyPacker
     public async Task PackAsync(
         ManifestConfig manifestConfig,
         PackageFamilyConfig family,
-        string version,
+        PackageFamilyVersionSet versions,
         string headSha,
         string buildConfiguration,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(manifestConfig);
         ArgumentNullException.ThrowIfNull(family);
-        ArgumentException.ThrowIfNullOrWhiteSpace(version);
+        ArgumentNullException.ThrowIfNull(versions);
         ArgumentException.ThrowIfNullOrWhiteSpace(headSha);
         ArgumentException.ThrowIfNullOrWhiteSpace(buildConfiguration);
 
+        var version = versions.RequireVersion(new PackageFamilyId(family.Name)).ToNormalizedString();
         var managedProjectPath = ResolveProjectPath(family.ManagedProject, family.Name, "managed_project");
         var nativeProjectPath = ResolveProjectPath(family.NativeProject, family.Name, "native_project");
 
@@ -101,7 +103,7 @@ public sealed class PackageFamilyPacker
         }
 
         var artifacts = CreateArtifacts(family, version);
-        await _dependencyRangeNormalizer.NormalizeAsync(manifestConfig, family, artifacts.ManagedPackage, version, ct);
+        await _dependencyRangeNormalizer.NormalizeAsync(manifestConfig, family, artifacts.ManagedPackage, versions, ct);
 
         var metadataResult = _projectMetadataReader.Read(managedProjectPath);
 
@@ -114,7 +116,7 @@ public sealed class PackageFamilyPacker
         var report = await _packageOutputValidator.ValidateAsync(
             family,
             artifacts,
-            version,
+            versions,
             headSha,
             metadataResult.Value,
             manifestConfig,

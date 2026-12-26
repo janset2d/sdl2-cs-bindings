@@ -1,5 +1,6 @@
 using Build.Data.Manifest.Models;
 using Build.Data.ProjectMetadata;
+using Build.Data.Versions;
 using Build.Results;
 using Build.Targets.Package.Models;
 using Cake.Core.IO;
@@ -21,7 +22,7 @@ public interface IPackageOutputValidator
     public Task<ValidationReport> ValidateAsync(
         PackageFamilyConfig family,
         PackageArtifacts artifacts,
-        string expectedVersion,
+        PackageFamilyVersionSet versions,
         string expectedCommitSha,
         EvaluatedProjectMetadata managedProjectMetadata,
         ManifestConfig manifestConfig,

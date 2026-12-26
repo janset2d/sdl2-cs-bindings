@@ -15,7 +15,6 @@ using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
-using NuGet.Versioning;
 
 namespace Build.Tests.Scenarios.Package;
 
@@ -63,7 +62,7 @@ public sealed class PackageTaskScenarioTests
     public async Task RunAsync_Should_Pack_All_Selected_Families_When_Happy_Path()
     {
         var world = (await NewWorldAsync())
-            .WithFamilyVersions(MultiFamilyVersions());
+            .WithFamilyVersions(ManifestFixture.CreateTestVersions());
         SeedHarvestPayload(world, CoreLibrary);
         SeedHarvestPayload(world, ImageLibrary);
         SeedReadme(world);
@@ -81,7 +80,7 @@ public sealed class PackageTaskScenarioTests
         var readmeGen = Substitute.For<IReadmeMappingTableGenerator>();
         var nativeMetadataGen = Substitute.For<INativePackageMetadataGenerator>();
         var world = (await NewWorldAsync())
-            .WithFamilyVersions(MultiFamilyVersions())
+            .WithFamilyVersions(ManifestFixture.CreateTestVersions())
             .WithCancellationToken(cts.Token);
         SeedHarvestPayload(world, CoreLibrary);
         SeedHarvestPayload(world, ImageLibrary);
@@ -135,7 +134,7 @@ public sealed class PackageTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Throw_When_Harvest_Manifest_Missing()
     {
-        var world = (await NewWorldAsync()).WithFamilyVersions(MultiFamilyVersions());
+        var world = (await NewWorldAsync()).WithFamilyVersions(ManifestFixture.CreateTestVersions());
         // No harvest output seeded.
 
         var result = await CreateHost(world).RunAsync();
@@ -148,7 +147,7 @@ public sealed class PackageTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Throw_When_Harvest_Receipt_Missing()
     {
-        var world = (await NewWorldAsync()).WithFamilyVersions(MultiFamilyVersions());
+        var world = (await NewWorldAsync()).WithFamilyVersions(ManifestFixture.CreateTestVersions());
         // sdl2-core packs first by topology; seed it with a no-receipt manifest.
         SeedHarvestPayload(world, CoreLibrary, harvestManifestFixture: "Harvest/harvest-manifest-no-receipt.json");
         SeedHarvestPayload(world, ImageLibrary);
@@ -163,7 +162,7 @@ public sealed class PackageTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Throw_When_Harvest_Receipt_Reports_Zero_Successful_Rids()
     {
-        var world = (await NewWorldAsync()).WithFamilyVersions(MultiFamilyVersions());
+        var world = (await NewWorldAsync()).WithFamilyVersions(ManifestFixture.CreateTestVersions());
         SeedHarvestPayload(world, CoreLibrary, harvestManifestFixture: "Harvest/harvest-manifest-zero-rids.json");
         SeedHarvestPayload(world, ImageLibrary);
         SeedReadme(world);
@@ -177,7 +176,7 @@ public sealed class PackageTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Throw_When_Consolidated_Licenses_Empty()
     {
-        var world = (await NewWorldAsync()).WithFamilyVersions(MultiFamilyVersions());
+        var world = (await NewWorldAsync()).WithFamilyVersions(ManifestFixture.CreateTestVersions());
         SeedHarvestPayload(world, CoreLibrary, harvestManifestFixture: "Harvest/harvest-manifest-zero-licenses.json");
         SeedHarvestPayload(world, ImageLibrary);
         SeedReadme(world);
@@ -191,7 +190,7 @@ public sealed class PackageTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Throw_When_Payload_Subtree_Missing()
     {
-        var world = (await NewWorldAsync()).WithFamilyVersions(MultiFamilyVersions());
+        var world = (await NewWorldAsync()).WithFamilyVersions(ManifestFixture.CreateTestVersions());
         // Ready manifest but no runtimes/ subtree files.
         world.WithTextFile($"artifacts/harvest_output/{CoreLibrary}/harvest-manifest.json",
             FixtureLoader.Load("Harvest/harvest-manifest-ready.json"));
@@ -208,7 +207,7 @@ public sealed class PackageTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Throw_With_Aggregated_Errors_When_PostPack_Validation_Reports_Multiple_Failures()
     {
-        var world = (await NewWorldAsync()).WithFamilyVersions(MultiFamilyVersions());
+        var world = (await NewWorldAsync()).WithFamilyVersions(ManifestFixture.CreateTestVersions());
         SeedHarvestPayload(world, CoreLibrary);
         SeedHarvestPayload(world, ImageLibrary);
         SeedReadme(world);
@@ -240,15 +239,6 @@ public sealed class PackageTaskScenarioTests
         GeneratedStampWorld.SeedInputs(world);
         await GeneratedStampWorld.SealAsync(world, "sdl2-core");
         return world;
-    }
-
-    private static PackageFamilyVersionSet MultiFamilyVersions()
-    {
-        return new PackageFamilyVersionSet(
-        [
-            new PackageFamilyVersion(new PackageFamilyId("sdl2-core"), NuGetVersion.Parse("2.32.0")),
-            new PackageFamilyVersion(new PackageFamilyId("sdl2-image"), NuGetVersion.Parse("2.8.0")),
-        ]);
     }
 
     private static void SeedHarvestPayload(FakeCakeWorld world, string libraryRef, string harvestManifestFixture = "Harvest/harvest-manifest-ready.json")
@@ -288,7 +278,7 @@ public sealed class PackageTaskScenarioTests
             .ValidateAsync(
             Arg.Any<PackageFamilyConfig>(),
             Arg.Any<PackageArtifacts>(),
-            Arg.Any<string>(),
+            Arg.Any<PackageFamilyVersionSet>(),
             Arg.Any<string>(),
             Arg.Any<EvaluatedProjectMetadata>(),
             Arg.Any<ManifestConfig>(),
@@ -326,7 +316,7 @@ public sealed class PackageTaskScenarioTests
                 .ValidateAsync(
                 Arg.Any<PackageFamilyConfig>(),
                 Arg.Any<PackageArtifacts>(),
-                Arg.Any<string>(),
+                Arg.Any<PackageFamilyVersionSet>(),
                 Arg.Any<string>(),
                 Arg.Any<EvaluatedProjectMetadata>(),
                 Arg.Any<ManifestConfig>(),

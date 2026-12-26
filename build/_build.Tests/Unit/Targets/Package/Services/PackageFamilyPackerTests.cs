@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Build.Data.Manifest.Models;
 using Build.Data.ProjectMetadata;
+using Build.Data.Versions;
 using Build.Host.Paths;
 using Build.Results;
 using Build.Targets.Package.Models;
@@ -24,7 +25,7 @@ public sealed class PackageFamilyPackerTests
         var family = TestFamily(name: "sdl2-core", managedProject: null, nativeProject: "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj");
 
         var ex = await Assert.ThrowsAsync<CakeException>(async () =>
-            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, "2.32.0", "abc123sha", "Release", CancellationToken.None));
+            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), "abc123sha", "Release", CancellationToken.None));
 
         await Assert.That(ex!.Message).Contains("missing manifest field 'managed_project'");
     }
@@ -36,7 +37,7 @@ public sealed class PackageFamilyPackerTests
         var family = TestFamily(name: "sdl2-core", managedProject: "src/SDL2.Core/SDL2.Core.csproj", nativeProject: null);
 
         var ex = await Assert.ThrowsAsync<CakeException>(async () =>
-            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, "2.32.0", "abc123sha", "Release", CancellationToken.None));
+            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), "abc123sha", "Release", CancellationToken.None));
 
         await Assert.That(ex!.Message).Contains("missing manifest field 'native_project'");
     }
@@ -54,7 +55,7 @@ public sealed class PackageFamilyPackerTests
         var family = TestFamily(name: "sdl2-core", managedProject: "src/SDL2.Core/SDL2.Core.csproj", nativeProject: "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj");
 
         var ex = await Assert.ThrowsAsync<CakeException>(async () =>
-            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, "2.32.0", "abc123sha", "Release", CancellationToken.None));
+            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), "abc123sha", "Release", CancellationToken.None));
 
         await Assert.That(ex!.Message).Contains("post-pack validation failed with 3 error(s)");
         // PackageReporter formats errors as "  - [{Code}] {Message}" via ICakeLog.Error.
@@ -72,7 +73,7 @@ public sealed class PackageFamilyPackerTests
             managedProject: "src/SDL2.Core/SDL2.Core.csproj",
             nativeProject: "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj");
 
-        await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, "2.32.0", "abc123sha", "Release", CancellationToken.None);
+        await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), "abc123sha", "Release", CancellationToken.None);
 
         var invocations = world.ProcessInvocations
             .Where(i => i.Command.GetFilename().FullPath == "dotnet.exe")
@@ -119,7 +120,7 @@ public sealed class PackageFamilyPackerTests
             .ValidateAsync(
             Arg.Any<PackageFamilyConfig>(),
             Arg.Any<PackageArtifacts>(),
-            Arg.Any<string>(),
+            Arg.Any<PackageFamilyVersionSet>(),
             Arg.Any<string>(),
             Arg.Any<EvaluatedProjectMetadata>(),
             Arg.Any<ManifestConfig>(),

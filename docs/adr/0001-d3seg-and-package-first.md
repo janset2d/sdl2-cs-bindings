@@ -32,7 +32,7 @@ A package family is one managed package + one native package, sharing the same v
 | Boundary | Contract | Enforcement |
 | --- | --- | --- |
 | Within-family (e.g. `Janset.SDL2.Image` → `Janset.SDL2.Image.Native`) | minimum range (`>= x.y.z`) | post-pack G21 + G23 (byte-equal version) |
-| Cross-family (e.g. `Janset.SDL2.Image` → `Janset.SDL2.Core`) | minimum + upper bound (`>= x.y.z, < (UpstreamMajor+1).0.0`) | post-pack G56 |
+| Cross-family (e.g. `Janset.SDL2.Image` → `Janset.SDL2.Core`) | minimum + upper bound (`>= x.y.z, < (UpstreamMajor+1).0.0`), where `x.y.z` is the version of the dependency that the package was compiled against | post-pack G21, G56 |
 | Cross-family resolvability at pack time | every declared cross-family dep is in the resolved versions mapping (feed-probe relaxation deferred — [Release scope requirements](../architecture/packaging-and-release.md#release-scope-requirements)) | Pack stage G58 + PreFlight G58 mirror |
 
 ### Breaking managed API changes

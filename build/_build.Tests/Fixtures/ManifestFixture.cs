@@ -2,6 +2,8 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using Build.Data.BindingGeneration.Models;
 using Build.Data.Manifest.Models;
+using Build.Data.Versions;
+using NuGet.Versioning;
 
 namespace Build.Tests.Fixtures;
 
@@ -100,6 +102,13 @@ public static class ManifestFixture
             PrimaryClassName = primaryClassName,
             OwnedPrefixes = [ownedPrefix],
         };
+
+    /// <summary>One release run: Core and Image, whose versions differ as the upstream versions do.</summary>
+    public static PackageFamilyVersionSet CreateTestVersions(string imageVersion = "2.8.0") => new(
+    [
+        new PackageFamilyVersion(new PackageFamilyId("sdl2-core"), NuGetVersion.Parse("2.32.0")),
+        new PackageFamilyVersion(new PackageFamilyId("sdl2-image"), NuGetVersion.Parse(imageVersion)),
+    ]);
 
     /// <summary>
     /// Minimal ManifestConfig for unit tests — core + one satellite.
