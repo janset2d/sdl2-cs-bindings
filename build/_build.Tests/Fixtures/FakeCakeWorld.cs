@@ -557,7 +557,8 @@ public sealed class FakeCakeWorld
                     arguments,
                     settings.RedirectStandardOutput,
                     settings.RedirectStandardError,
-                    settings.Silent));
+                    settings.Silent,
+                    new Dictionary<string, string?>(settings.EnvironmentVariables ?? new Dictionary<string, string?>(StringComparer.Ordinal), StringComparer.Ordinal)));
 
                 var result = ResolveProcessResult(command, arguments);
                 return CreateFakeProcess(result.ExitCode, result.StdOut, result.StdErr);

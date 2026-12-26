@@ -197,4 +197,7 @@ public interface IPathService
     /// Compile-only sanity project that validates the netstandard2.0 consumer surface.
     /// </summary>
     public FilePath CompileSanityProject { get; }
+
+    /// <summary>The project that compares generated binding storage with a native layout receipt.</summary>
+    public FilePath LayoutProofProject { get; }
 }

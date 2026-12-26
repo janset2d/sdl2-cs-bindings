@@ -2,6 +2,7 @@ using Build.Data.Manifest;
 using Build.Data.ProjectMetadata;
 using Build.Data.Versions;
 using Build.Host.Paths;
+using Build.Host.Processes;
 using Build.Targets.NativeSmoke.Services;
 using Build.Targets.Package.Services;
 using Build.Targets.PackageConsumerSmoke.Services;

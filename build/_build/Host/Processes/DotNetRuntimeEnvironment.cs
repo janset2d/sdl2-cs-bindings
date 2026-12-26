@@ -1,12 +1,11 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Build.Host.Processes;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
 
-namespace Build.Targets.PackageConsumerSmoke.Services;
+namespace Build.Host.Processes;
 
 /// <inheritdoc />
 public sealed partial class DotNetRuntimeEnvironment(ICakeContext cakeContext, ICakeLog log, IHostProcessRunner processRunner) : IDotNetRuntimeEnvironment
@@ -37,7 +36,7 @@ public sealed partial class DotNetRuntimeEnvironment(ICakeContext cakeContext, I
         if (!OperatingSystem.IsWindows())
         {
             throw new PlatformNotSupportedException(
-                "DotNetRuntimeEnvironment.ResolveAsync only supports win-x86 smoke on a Windows host. " +
+                "DotNetRuntimeEnvironment.ResolveAsync only supports win-x86 on a Windows host. " +
                 "The caller requested RID 'win-x86' on a non-Windows machine.");
         }
 
@@ -118,7 +117,7 @@ public sealed partial class DotNetRuntimeEnvironment(ICakeContext cakeContext, I
         }
 
         _log.Information(
-            "DotNetRuntimeEnvironment: prepared x86 runtimes [{0}] under '{1}'. Child smoke apphosts will receive {2} + {3}.",
+            "DotNetRuntimeEnvironment: prepared x86 runtimes [{0}] under '{1}'. Child apphosts will receive {2} + {3}.",
             string.Join(", ", runtimeChannels),
             x86Root,
             DotNetRootX86,

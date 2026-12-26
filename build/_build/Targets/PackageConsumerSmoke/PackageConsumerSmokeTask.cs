@@ -5,6 +5,7 @@ using Build.Data.Versions;
 using Build.Host;
 using Build.Host.Cake;
 using Build.Host.Paths;
+using Build.Host.Processes;
 using Build.Host.Runtime;
 using Build.Targets.PackageConsumerSmoke.Reporting;
 using Build.Targets.PackageConsumerSmoke.Services;

@@ -1,10 +1,10 @@
-using Build.Targets.PackageConsumerSmoke.Services;
+using Build.Host.Processes;
 using Build.Tests.Fixtures;
 using Cake.Core.Diagnostics;
 using NSubstitute;
 using TUnit.Assertions.Enums;
 
-namespace Build.Tests.Unit.Targets.PackageConsumerSmoke.Services;
+namespace Build.Tests.Unit.Host.Processes;
 
 public sealed class DotNetRuntimeEnvironmentTests
 {

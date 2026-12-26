@@ -1,6 +1,6 @@
 # Quality Gates
 
-Date: 2026-11-30
+Date: 2026-12-22
 
 ## Commands
 
@@ -18,6 +18,9 @@ dotnet run --file tools.cs -- build-binding-generator-image
 
 # Strict package validation of the generated families (fails on any difference outside the permitted one):
 dotnet run --file tools.cs -- build --target ValidateBindingPackages
+
+# Generated storage against the native layout receipt of a RID (run NativeSmoke for it first):
+dotnet run --file tools.cs -- build --target ValidateBindingLayouts --rid win-x64
 
 # CI debugging and target discovery only:
 dotnet run --project build/_build -- --tree
@@ -94,6 +97,7 @@ Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool 
 [release.yml](../../.github/workflows/release.yml) owns the heavy native and package matrix. It runs
 by manual dispatch or the explicitly enabled schedule and reuses the same build-host workflow.
 It checks committed generation stamps before the matrix, requires the recorded headers on win-x64,
+compares the generated bindings with each RID's native layout after NativeSmoke,
 and repeats freshness validation at Package; [generation canon](../architecture/binding-generation.md#generation-stamp-contract)
 owns the check contract.
 Release dispatch, publishing and merge remain Deniz's actions under [workflow](workflow.md#agent-autonomy).

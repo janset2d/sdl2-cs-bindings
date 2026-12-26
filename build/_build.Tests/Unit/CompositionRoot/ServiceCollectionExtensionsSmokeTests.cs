@@ -124,8 +124,8 @@ public sealed class ServiceCollectionExtensionsSmokeTests
     public async Task AddPackageConsumerSmoke_Should_Register_All_Collaborator_Types()
     {
         // PackageConsumerSmokeTask injects DotNetSmokeRunner + MonoAvailabilityProbe +
-        // PackageConsumerSmokeReporter + IDotNetRuntimeEnvironment (all registered by
-        // AddPackageConsumerSmoke) + IPackageConsumerSmokePreconditionsValidator
+        // PackageConsumerSmokeReporter (all registered by AddPackageConsumerSmoke) +
+        // IDotNetRuntimeEnvironment (registered by the host) + IPackageConsumerSmokePreconditionsValidator
         // (registered by AddValidators) + IProjectMetadataReader (registered by AddPackage).
         // PackageConsumerSmokeReporter takes IAnsiConsole; FakeCakeWorld binds a TestConsole.
         await AssertAllRegisteredTypesResolve(services =>

@@ -62,6 +62,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton(parsedArgs);
         services.AddSingleton<IHostProcessRunner, HostProcessRunner>();
+        services.AddSingleton<IDotNetRuntimeEnvironment, DotNetRuntimeEnvironment>();
         services.AddSystemClock();
 
         return services;

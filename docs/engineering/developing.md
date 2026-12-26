@@ -1,6 +1,6 @@
 # Developing and Local Validation
 
-Date: 2026-11-14
+Date: 2026-12-22
 
 [tools.cs](../../tools.cs) owns local orchestration. [Quality gates](quality-gates.md) owns build/test
 commands and completion evidence; [workflow](workflow.md#isolated-checkouts) owns checkout restrictions.
@@ -105,8 +105,8 @@ dotnet run --file tools.cs -- ci-sim
 ```
 
 tools.cs cleans artifacts, then runs the Cake steps in this order: ResolveVersionsFromManifest,
-PreFlightCheck, EnsureVcpkgDependencies, Harvest, NativeSmoke, ConsolidateHarvest, Package,
-PackageConsumerSmoke. It writes the consumer override again after smoke, so the IDE does not retain
+PreFlightCheck, EnsureVcpkgDependencies, Harvest, NativeSmoke, ValidateBindingLayouts,
+ConsolidateHarvest, Package, PackageConsumerSmoke. It writes the consumer override again after smoke, so the IDE does not retain
 versions that cleanup removed. Every stage in the summary must pass.
 
 Logs live under `.logs/tools/`, grouped by platform, command and run ID. Each Cake step has a log;
@@ -125,6 +125,7 @@ dotnet run --file tools.cs -- build --target PreFlightCheck --versions-file arti
 dotnet run --file tools.cs -- build --target EnsureVcpkgDependencies --rid win-x64
 dotnet run --file tools.cs -- build --target Harvest --rid win-x64
 dotnet run --file tools.cs -- build --target NativeSmoke --rid win-x64
+dotnet run --file tools.cs -- build --target ValidateBindingLayouts --rid win-x64
 dotnet run --file tools.cs -- build --target ConsolidateHarvest
 dotnet run --file tools.cs -- build --target Package --versions-file artifacts/resolve-versions/versions.json
 dotnet run --file tools.cs -- build --target PackageConsumerSmoke --rid win-x64 --versions-file artifacts/resolve-versions/versions.json

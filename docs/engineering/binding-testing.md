@@ -1,6 +1,6 @@
 # Binding Testing
 
-Date: 2026-12-13
+Date: 2026-12-22
 
 Keep generator correctness, compilation, native features, package layout, runtime ABI and friendly
 behavior separate. Each needs evidence at its own boundary. Curate tests for binding/package risks;
@@ -170,8 +170,22 @@ substitution.
 remaining Windows x86 event and touch discrepancies. `qualify` requires producer inputs that match
 the receipt commit and agreement apart from the GUID substitution.
 
-Run with an absolute native receipt path and the process architecture. Select the asset with
-`LayoutAssetFramework`. The runner targets the selected executable framework and hosts
+After `NativeSmoke`, one command compares every asset the RID can run. It qualifies each RID
+except win-x86, which it characterizes until its event and touch differences are repaired:
+
+```pwsh
+dotnet run --file tools.cs -- build --target ValidateBindingLayouts --rid win-x64
+```
+
+The target builds each asset framework in its own output tree, provisions the x86 runtimes for
+win-x86, and fails when a comparison fails or writes no result. It runs every framework before
+reporting. The harvest job of the [release workflow](../../.github/workflows/release.yml) runs it
+right after `NativeSmoke`, so the measurements and the managed assets come from one checkout and
+run. The job keeps the receipt and the results as `binding-layout-<rid>`. A local run compares
+whatever receipt is on disk; read the commit in the result before citing it.
+
+To run one stage directly, pass an absolute native receipt path and the process architecture. Select
+the asset with `LayoutAssetFramework`. The runner targets the selected executable framework and hosts
 `netstandard2.0` on `net11.0`.
 
 ```pwsh
