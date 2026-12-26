@@ -9,7 +9,7 @@
 // [assembly: DisableRuntimeMarshalling]. This file applies it.
 //
 // Rationale (full): see the matching file in
-// spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Support/DisableRuntimeMarshalling.cs.
+// src/SDL2.Core/Support/DisableRuntimeMarshalling.cs.
 // Safety: Image P/Invokes use `byte*` for strings, no `bool`, no `string`,
 // no auto-marshalled aggregates. Disabling runtime marshalling has no
 // semantic effect on the existing signatures.

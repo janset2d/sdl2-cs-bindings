@@ -4,7 +4,7 @@ namespace Build.Tests.Unit.Fixtures.RepositoryGates;
 
 public sealed class TestSourceRulesTests
 {
-    private const string AbiSuite = "spikes/binding-generators/clangsharp/tests/abi-tests/";
+    private const string AbiSuite = "tests/abi-tests/";
 
     [Test]
     [Arguments("xs.IsEquivalentTo(ys);", "order-blind a.cs 1")]

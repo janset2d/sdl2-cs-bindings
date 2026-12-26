@@ -23,5 +23,5 @@
   "--file",
   "{REPO}/vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_audio.h",
   "--output",
-  "{REPO}/spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Compat/SDL_audio.g.cs"
+  "{REPO}/src/SDL2.Core/Generated/Compat/SDL_audio.g.cs"
 ]

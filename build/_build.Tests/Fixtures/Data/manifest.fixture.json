@@ -309,7 +309,7 @@
             }
           ]
         },
-        "generation_project": "spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Janset.SDL2.Core.csproj",
+        "generation_project": "src/SDL2.Core/SDL2.Core.csproj",
         "rsp": "build/binding-generation/rsp/sdl2-core.rsp",
         "owner_mode": true,
         "platform_sensitive_headers": [
@@ -600,7 +600,7 @@
         "owned_prefixes": [
           "IMG_"
         ],
-        "generation_project": "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj",
+        "generation_project": "src/SDL2.Image/SDL2.Image.csproj",
         "rsp": "build/binding-generation/rsp/sdl2-image.rsp",
         "owner_mode": false,
         "header_set": {

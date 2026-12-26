@@ -1,6 +1,6 @@
 {
   "path": [
-    "../../spikes/binding-generators/clangsharp/src"
+    "../../src"
   ],
   "pattern": "**/Generated/**",
   "format": [

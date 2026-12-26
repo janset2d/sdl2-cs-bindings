@@ -1,4 +1,8 @@
 using SDL2;
+using SDL2.Gfx;
+using SDL2.Image;
+using SDL2.Mixer;
+using SDL2.Ttf;
 
 namespace Compile.NetStandard;
 
@@ -18,10 +22,10 @@ internal static class Probe
     /// </summary>
     private static readonly Type[] Surface =
     [
-        typeof(SDL.SDL_version),
+        typeof(SDL_version),
         typeof(SDL_image),
         typeof(SDL_mixer),
         typeof(SDL_ttf),
-        typeof(SDL_gfx),
+        typeof(SDL2_gfx),
     ];
 }

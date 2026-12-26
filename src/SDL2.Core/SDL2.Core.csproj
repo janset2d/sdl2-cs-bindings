@@ -1,32 +1,38 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <PackageId>Janset.SDL2.Core</PackageId>
-    <Description>Core C# bindings for SDL2 (based on SDL-CS)</Description>
-    <TargetFrameworks>$(TargetFrameworks)</TargetFrameworks>
+    <Description>C# bindings for SDL2, generated from its headers</Description>
+    <AssemblyName>Janset.SDL2.Core</AssemblyName>
+    <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>SDL2</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="../../external/sdl2-cs/src/SDL2.cs" Link="SDL2.cs"/>
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\native\SDL2.Core.Native\SDL2.Core.Native.csproj"
+    <ProjectReference Include="../native/SDL2.Core.Native/SDL2.Core.Native.csproj"
                       IncludeAssets="all"
-                      PrivateAssets="none"/>
+                      PrivateAssets="none" />
   </ItemGroup>
 
-  <ItemGroup>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>SDL2.Image</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>SDL2.Gfx</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>SDL2.Mixer</_Parameter1>
-    </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>SDL2.Ttf</_Parameter1>
-    </AssemblyAttribute>
+  <!-- TFM-split generated source: Compat (codegen=compatible) for legacy frameworks,
+       Modern (codegen=latest, postprocessed to [LibraryImport]) for modern .NET. -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <Compile Include="Generated/Compat/**/*.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'">
+    <Compile Include="Generated/Modern/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;Support/**/*.cs" />
+  </ItemGroup>
+
+  <!-- System.Memory polyfill for ReadOnlySpan<T> on legacy TFMs. -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="System.Memory" />
+    <!-- One attribute that these frameworks do not have. The assembly takes this file, not the whole package. -->
+    <PackageReference Include="Polyfill" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+    <Compile Include="$(PkgPolyfill)/contentFiles/cs/netstandard2.0/OverloadResolutionPriorityAttribute.cs" LinkBase="Shared" />
+  </ItemGroup>
+
 </Project>

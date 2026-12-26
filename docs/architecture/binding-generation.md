@@ -319,7 +319,7 @@ DllImport backend remains independently tested. See the
 reads affected function names from config and signedness from NativeTypeName. Modern uses
 CLong/CULong; Compat selects Windows int/uint versus Unix LP64 native width at runtime.
 Families without affected functions are no-ops. The
-[generated project files](../../spikes/binding-generators/clangsharp/src/) choose backend files;
+[library project files](../../src/) choose backend files;
 read their conditions instead of copying a TFM list into prose. ABI policy owns the normalized
 public shape and Windows input checks, not these backend spellings.
 
@@ -370,7 +370,7 @@ extraction outcomes. The report is local-generator provenance, not an independen
 
 ## Promotion evidence gates
 
-Before promoting generated source, prove or explicitly classify each applicable gate:
+Before a new family or a new SDL version ships, prove or explicitly classify each applicable gate:
 
 - Compile every library TFM and review the API snapshots. Public C-named imports form the
   binding tier; private imports appear only for per-member ABI demotion.
@@ -384,7 +384,7 @@ Before promoting generated source, prove or explicitly classify each applicable 
     complete generated family and its [stamp](#generation-stamp-contract). Same-input regeneration
     must be diff-clean; freshness alone does not prove ABI correctness or promotion readiness.
 - Prove package-first init/quit, error retrieval, an environment-permitting create/destroy path and
-  a deterministic callback. No promoted family still compiles vendored SDL2-CS declarations.
+  a deterministic callback.
 - Satellite promotion proves consume-not-redeclare Core types, explicit duplicate-type diagnostics
   (family/type/header/expected owner), actual symbol existence and the full supported runtime matrix.
 - Fixtures stay tiny, committed, deterministic and licensed; CI stays headless. SDL3 proves its own

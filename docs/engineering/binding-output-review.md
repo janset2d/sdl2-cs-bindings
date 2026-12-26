@@ -23,9 +23,9 @@ Record exact versions, commits and source URLs. Do not compare a pin against mov
 and call the difference a binding bug. Normalize typed handles versus IntPtr, pointer versus string,
 enum names, platform conditions and public wrappers before comparing peers.
 
-Input inventory is [generated family projects and sources](../../spikes/binding-generators/clangsharp/src/),
+Input inventory is [library projects with their generated sources](../../src/),
 the oracle report, installed pinned headers, native exports and
-[vendored SDL2-CS](../../external/sdl2-cs/). Installed headers/buildtrees are local evidence under
+the [SDL2-CS submodule](../../external/sdl2-cs/). Installed headers/buildtrees are local evidence under
 `vcpkg_installed/` and the vcpkg buildtree, not a mandatory reference clone dependency.
 Read current file paths from generation config and [maintenance](binding-generator-maintenance.md).
 
@@ -113,8 +113,8 @@ Snapshot diffs are review inputs, not an invitation to approve received output b
 
 ```pwsh
 dotnet run --file tools.cs -- generate-bindings --evidence
-dotnet build spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Janset.SDL2.Core.csproj -c Release
-dotnet test --project spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj -c Release --framework net10.0
+dotnet build src/SDL2.Core/SDL2.Core.csproj -c Release
+dotnet test --project tests/abi-tests/AbiTests.csproj -c Release --framework net10.0
 git diff --check
 ```
 
@@ -157,15 +157,15 @@ inputs. Clone from the repository root and checkout a recorded commit before com
 copying requires source/license review. Never commit the clone directory.
 
 ```pwsh
-New-Item -ItemType Directory -Force spikes/binding-generators/references
-git clone https://github.com/ppy/SDL3-CS.git spikes/binding-generators/references/ppy-SDL3-CS
-git clone https://github.com/amerkoleci/Alimer.Bindings.SDL.git spikes/binding-generators/references/alimer-bindings-sdl
-git clone https://github.com/libsdl-org/SDL.git spikes/binding-generators/references/SDL
-git clone https://github.com/dotnet/Silk.NET.git spikes/binding-generators/references/silk-net
-git -C spikes/binding-generators/references/ppy-SDL3-CS checkout 442a5a2346600f574f654e95a12d6bf4305a4732
-git -C spikes/binding-generators/references/alimer-bindings-sdl checkout 74abceec054534406776c5b216551f9b184475ee
-git -C spikes/binding-generators/references/SDL checkout cee83f2d9a916e9de30c5712e798541fdc134b06
-git -C spikes/binding-generators/references/silk-net checkout fd0c2871dd08019b9e6a166f13f7bfe44fb4f11a
+New-Item -ItemType Directory -Force temp/references
+git clone https://github.com/ppy/SDL3-CS.git temp/references/ppy-SDL3-CS
+git clone https://github.com/amerkoleci/Alimer.Bindings.SDL.git temp/references/alimer-bindings-sdl
+git clone https://github.com/libsdl-org/SDL.git temp/references/SDL
+git clone https://github.com/dotnet/Silk.NET.git temp/references/silk-net
+git -C temp/references/ppy-SDL3-CS checkout 442a5a2346600f574f654e95a12d6bf4305a4732
+git -C temp/references/alimer-bindings-sdl checkout 74abceec054534406776c5b216551f9b184475ee
+git -C temp/references/SDL checkout cee83f2d9a916e9de30c5712e798541fdc134b06
+git -C temp/references/silk-net checkout fd0c2871dd08019b9e6a166f13f7bfe44fb4f11a
 ```
 
 These comparison refs were read with git ls-remote on 2026-11-06 (SDL2 branch for SDL; HEAD for peers).

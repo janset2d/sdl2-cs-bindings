@@ -85,7 +85,7 @@ dotnet run --file tools.cs -- generate-bindings --check
 dotnet run --file tools.cs -- build-binding-generator-image
 
 # Pack one generated family; the pack compares the API of its framework assets and fails on a difference:
-dotnet pack spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Janset.SDL2.Core.csproj -c Release -o artifacts/generated-packages
+dotnet pack src/SDL2.Core/SDL2.Core.csproj -c Release -o artifacts/generated-packages
 
 # Generated storage against the native layout receipt of a RID (run NativeSmoke without --library first):
 dotnet run --file tools.cs -- build --target ValidateBindingLayouts --rid win-x64
@@ -170,7 +170,7 @@ empty catches, arbitrary test delays and central-package-management bypasses.
 
 ```pwsh
 dotnet tool restore
-dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
+dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
 ```
 
 The exclusions mirror [.slopwatch/slopwatch.json](../../.slopwatch/slopwatch.json).
@@ -179,7 +179,7 @@ the CI package cache, scratch work and build output. Fix new findings rather tha
 After deleting or moving code, rebuild the baseline to remove stale paths, using the same exclusions:
 
 ```pwsh
-dotnet tool run slopwatch init -f --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
+dotnet tool run slopwatch init -f --exclude "artifacts/**,external/**,vcpkg_installed/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
 ```
 
 Review the baseline diff: it must not conceal a new finding. The pin stays at 0.4.2 until a newer version gives a
@@ -238,8 +238,8 @@ names a folder or a file that is gone. The files of a submodule are not tracked 
 
 [ci.yml](../../.github/workflows/ci.yml) runs light managed checks on pushes to `master` and every pull request, including
 Markdown-only changes. It calls the reusable [build-host workflow](../../.github/workflows/build-cake-host.yml)
-and [spike checks](../../.github/workflows/spike-checks.yml); workflow lint runs alongside them.
-The spike checks refuse stale generation stamps and pack each generated family with package validation.
+and [binding checks](../../.github/workflows/binding-checks.yml); workflow lint runs alongside them.
+The binding checks refuse stale generation stamps and pack each family with package validation.
 The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
 Every job in these workflows has a time limit. A test run that executes no test fails by itself. Checks that do not
 depend on each other also run after another one failed, so one run shows every failure.

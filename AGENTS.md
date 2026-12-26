@@ -23,8 +23,8 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
   ([ADR-0010](docs/adr/0010-linux-builder-glibc-floor.md)).
 - Generated binding sources change only by running the generator; review the complete diff.
 - [`external/`](external/) submodules are read-only upstream evidence; their pins move only through
-  [native maintenance](docs/engineering/native-dependency-maintenance.md). [`external/sdl2-cs`](external/sdl2-cs) is transitional and
-  untrusted for production testing.
+  [native maintenance](docs/engineering/native-dependency-maintenance.md). [`external/sdl2-cs`](external/sdl2-cs) is only
+  a peer that the generator's evidence report compares with; nothing compiles it.
 - Be direct, practical, and clear. Challenge decisions with mechanisms and sources rather than convention; do
   not agree your way into a weaker architecture.
 - A question asks for an answer, not an unrequested mutation. When a request is ambiguous, present the

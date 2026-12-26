@@ -22,5 +22,5 @@
   "--file",
   "{REPO}/vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL2_framerate.h",
   "--output",
-  "{REPO}/spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Generated/Compat/SDL2_framerate.g.cs"
+  "{REPO}/src/SDL2.Gfx/Generated/Compat/SDL2_framerate.g.cs"
 ]

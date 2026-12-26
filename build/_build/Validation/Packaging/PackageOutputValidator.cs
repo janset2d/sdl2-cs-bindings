@@ -19,6 +19,8 @@ public sealed class PackageOutputValidator(
     IReadmeMappingTableValidator readmeMappingTableValidator,
     ISatelliteUpperBoundValidator satelliteUpperBoundValidator) : IPackageOutputValidator
 {
+    private static readonly string[] SpanPackages = ["System.Memory", "System.Runtime.CompilerServices.Unsafe"];
+
     private readonly IFileSystem _fileSystem = fileSystem ?? throw new ArgumentNullException(nameof(fileSystem));
     private readonly INativePackageMetadataValidator _nativePackageMetadataValidator = nativePackageMetadataValidator
         ?? throw new ArgumentNullException(nameof(nativePackageMetadataValidator));
@@ -435,6 +437,8 @@ public sealed class PackageOutputValidator(
                 return;
             }
 
+            rawDependencies.RemoveAll(dep => IsSpanPackageOfOlderFramework(framework, dep.Id!));
+
             var dependencyContracts = rawDependencies.ToDictionary(
                 dep => dep.Id!,
                 dep => new DependencyContract(dep.Version!, NullIfEmpty(dep.Include), NullIfEmpty(dep.Exclude)),
@@ -462,6 +466,11 @@ public sealed class PackageOutputValidator(
             }
         }
     }
+
+    /// <summary>.NET Standard and .NET Framework take <c>Span&lt;T&gt;</c> from these packages; modern .NET has it.</summary>
+    private static bool IsSpanPackageOfOlderFramework(NuGetFramework framework, string packageId)
+        => framework.Framework is FrameworkConstants.FrameworkIdentifiers.NetStandard or FrameworkConstants.FrameworkIdentifiers.Net
+            && SpanPackages.Contains(packageId, StringComparer.OrdinalIgnoreCase);
 
     private void EvaluateExpectedDependencies(
         List<ValidationCheck> checks,

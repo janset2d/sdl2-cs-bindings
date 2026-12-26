@@ -1,6 +1,6 @@
 # ClangSharp Oracle Evidence
 
-This spike report is evidence, not a correctness certificate. Raw ABI constitution checks are listed even when the generated code builds cleanly.
+This report is evidence, not a correctness certificate. Raw ABI checks are listed even when the generated code builds cleanly.
 
 ## Inputs
 
@@ -30,7 +30,7 @@ This spike report is evidence, not a correctness certificate. Raw ABI constituti
 | Dynapi | 1 | 0 | 0 |
 | Manifest Required Surface | 1 | 1 | 0 |
 
-### Raw ABI Constitution Checks
+### Raw ABI Checks
 
 #### Evidence Missing
 
@@ -88,7 +88,7 @@ This spike report is evidence, not a correctness certificate. Raw ABI constituti
 | Dynapi | 0 | 0 | 0 |
 | Manifest Required Surface | 0 | 0 | 0 |
 
-### Raw ABI Constitution Checks
+### Raw ABI Checks
 
 #### Hard Bug
 

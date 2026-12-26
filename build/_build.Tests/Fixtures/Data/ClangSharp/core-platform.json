@@ -24,7 +24,7 @@
   "--file",
   "{REPO}/vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_main.h",
   "--output",
-  "{REPO}/spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Compat/Platforms/WindowsDesktop/SDL_main.g.cs",
+  "{REPO}/src/SDL2.Core/Generated/Compat/Platforms/WindowsDesktop/SDL_main.g.cs",
   "--define-macro",
   "_WIN32=1",
   "WIN32=1",

@@ -236,7 +236,7 @@ capacity as the extent of a borrowed record. For a native array, advance a byte 
 `SDL_AudioCVT.NativeSize` and respect `NativeAlignment`. `SDL_AudioCVTNative` is a pointer
 target only: never allocate, dereference or index the marker.
 
-This is a source and binary break in the generated spike. Recompile callers. Replace the
+This is a source and binary break. Recompile callers. Replace the
 old local and `&cvt` calls as follows (inside an unsafe context):
 
 ```csharp

@@ -47,7 +47,7 @@ public sealed partial class TestSourceGateTests
     [Test]
     public async Task GeneratedFolders_Should_Hold_Only_What_The_Generator_Writes()
     {
-        var foreign = RepositoryFiles.Tracked.Where(path => path.StartsWith("spikes/binding-generators/clangsharp/src/", StringComparison.Ordinal)
+        var foreign = RepositoryFiles.Tracked.Where(path => path.StartsWith("src/", StringComparison.Ordinal)
             && path.Contains("/Generated/", StringComparison.Ordinal)
             && path.EndsWith(".cs", StringComparison.Ordinal) && !path.EndsWith(".g.cs", StringComparison.Ordinal));
 

@@ -7,8 +7,7 @@ Janset2D, not a game engine or a high-level game-object wrapper.
 ## Status
 
 **Under development; the first public NuGet preview has not shipped.** Internal package waves are
-used for validation. Production bindings still use SDL2-CS while generated replacements are being
-prepared. SDL3, SDL2.Net and convenience metapackages are planned, not available packages.
+used for validation. The bindings are generated from the headers of the SDL versions that the packages carry. SDL3, SDL2.Net and convenience metapackages are planned, not available packages.
 See the [roadmap](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/ROADMAP.md) for current
 coverage and release work. Do not treat an internal wave as a stable public API.
 
@@ -86,7 +85,7 @@ SDL, satellite libraries and bundled dependencies retain their own licenses; nat
 third-party attribution. Keep those notices when redistributing. An LGPL-free codec choice does not
 make every component MIT-licensed.
 
-Thanks to Ethan Lee and SDL2-CS for the transitional managed bindings, the SDL maintainers, Microsoft
+Thanks to Ethan Lee and SDL2-CS, on which this project started, the SDL maintainers, Microsoft
 vcpkg, Cake Frosting, and the SkiaSharp/LibGit2Sharp packaging precedents.
 
 ## Contributing

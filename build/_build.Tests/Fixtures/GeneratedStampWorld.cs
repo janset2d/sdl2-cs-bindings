@@ -14,8 +14,8 @@ internal static class GeneratedStampWorld
             .WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_image.h", "image\n")
             .WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL.h", "umbrella\n")
             .WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/nested/transitive.h", "transitive\n")
-            .WithTextFile("spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/Modern/z.g.cs", "z\n")
-            .WithTextFile("spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/Compat/a.g.cs", "a\n");
+            .WithTextFile("src/SDL2.Image/Generated/Modern/z.g.cs", "z\n")
+            .WithTextFile("src/SDL2.Image/Generated/Compat/a.g.cs", "a\n");
         return world;
     }
 

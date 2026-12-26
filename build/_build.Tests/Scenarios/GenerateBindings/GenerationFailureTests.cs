@@ -60,7 +60,7 @@ public sealed class GenerationFailureTests
             ], CollectionOrdering.Matching);
         }
 
-        await Assert.That(world.ReadAllText("spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/sentinel.g.cs")).IsEqualTo("previous bytes");
+        await Assert.That(world.ReadAllText("src/SDL2.Image/Generated/sentinel.g.cs")).IsEqualTo("previous bytes");
     }
 
     [Test]
@@ -98,7 +98,7 @@ public sealed class GenerationFailureTests
             await Assert.That(log).Contains("Generation exit code: 2");
         }
 
-        await Assert.That(world.ReadAllText("spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/sentinel.g.cs")).IsEqualTo("previous bytes");
+        await Assert.That(world.ReadAllText("src/SDL2.Image/Generated/sentinel.g.cs")).IsEqualTo("previous bytes");
     }
 
     [Test]
@@ -163,7 +163,7 @@ public sealed class GenerationFailureTests
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0).IsEqualTo(3);
         await Assert.That(result.Exception!.Message).IsEqualTo("Binding generation failed; see artifacts/binding-generation/generation-run.md.");
-        await Assert.That(world.ReadAllText("spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/sentinel.g.cs")).IsEqualTo("previous bytes");
+        await Assert.That(world.ReadAllText("src/SDL2.Image/Generated/sentinel.g.cs")).IsEqualTo("previous bytes");
         var log = world.ReadAllText("artifacts/binding-generation/generation-run.md");
         await Assert.That(log).Contains("Postprocess failure: platform-delta: postprocess fixture read failed");
         await Assert.That(log).Contains("Postprocess: struct-layout sdl2-image Modern");
@@ -180,7 +180,7 @@ public sealed class GenerationFailureTests
             world.WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/" + header, "");
         }
 
-        world.WithTextFile("spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Generated/sentinel.g.cs", "gfx previous bytes");
+        world.WithTextFile("src/SDL2.Gfx/Generated/sentinel.g.cs", "gfx previous bytes");
         world.CakeContext.ProcessRunner.When(runner => runner.Start(Arg.Any<FilePath>(), Arg.Any<ProcessSettings>())).Do(call =>
         {
             var settings = call.Arg<ProcessSettings>();
@@ -195,8 +195,8 @@ public sealed class GenerationFailureTests
         var result = await GenerationExecutionTests.CreateHost(world).RunAsync();
         await Assert.That(result.Exception is CakeException cake ? cake.ExitCode : 0).IsEqualTo(2);
         await Assert.That(result.Exception!.Message).IsEqualTo("Binding generation failed; see artifacts/binding-generation/generation-run.md.");
-        await Assert.That(world.ReadAllText("spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/sentinel.g.cs")).IsEqualTo("previous bytes");
-        await Assert.That(world.ReadAllText("spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Generated/sentinel.g.cs")).IsEqualTo("gfx previous bytes");
+        await Assert.That(world.ReadAllText("src/SDL2.Image/Generated/sentinel.g.cs")).IsEqualTo("previous bytes");
+        await Assert.That(world.ReadAllText("src/SDL2.Gfx/Generated/sentinel.g.cs")).IsEqualTo("gfx previous bytes");
         await Assert.That(world.ProcessInvocations.Count).IsEqualTo(10);
     }
 
@@ -240,7 +240,7 @@ public sealed class GenerationFailureTests
             .WithGeneration()
             .WithScope("sdl2-image")
             .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_image.h", "")
-            .WithTextFile("spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/sentinel.g.cs", "previous bytes")
+            .WithTextFile("src/SDL2.Image/Generated/sentinel.g.cs", "previous bytes")
             .WithToolPath("/usr/bin/dotnet")
             .WithProcessResult("dotnet", 0, "");
         world.CakeContext.ProcessRunner.When(runner => runner.Start(Arg.Any<FilePath>(), Arg.Any<ProcessSettings>())).Do(call =>

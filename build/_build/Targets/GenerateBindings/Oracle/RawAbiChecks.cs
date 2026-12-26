@@ -169,7 +169,7 @@ internal static class RawAbiChecks
                     "Compatibility Risk",
                     structName,
                     $"Struct '{structName}' is referenced via [NativeTypeName(\"{annotationCanonical} *\")] - tag/typedef pair detected; " +
-                    "canonicalize via per-header RSP --remap (Constitution section \"Opaque Handles\").",
+                    "canonicalize via per-header RSP --remap.",
                     sourcePath));
             }
         }

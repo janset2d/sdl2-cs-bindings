@@ -60,15 +60,13 @@ clone:
 ```bash
 git clone https://github.com/YOUR-USERNAME/sdl2-cs-bindings.git
 cd sdl2-cs-bindings
-git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init external/sdl2-cs
 dotnet tool restore
 npm ci --prefix build/jscpd
 ```
 
-`dotnet tool restore` installs the repository's local tools. `npm ci` installs the clone detector. The
-submodule command works without an SSH key and fetches the one submodule that a managed build needs. On an
-Intel Mac `dotnet tool restore` fails, because the generator has no package for it; CI runs Slopwatch for you
-there.
+`dotnet tool restore` installs the repository's local tools. `npm ci` installs the clone detector. A managed
+build needs no submodule. On an Intel Mac `dotnet tool restore` fails, because the generator has no package
+for it; CI runs Slopwatch for you there.
 
 `external/` holds read-only upstream checkouts. Never edit them by hand.
 
@@ -126,8 +124,8 @@ When a rule fires:
 Two failures that are not analyzers:
 
 - **The public API test.** A reviewed snapshot holds the public API. A deliberate change updates the text of
-  its library under [baselines](spikes/binding-generators/clangsharp/tests/api-snapshot/baselines/), in the
-  same commit. An accidental change fails the tests.
+  its library under [baselines](tests/api-snapshot/baselines/), in the same commit. An accidental change fails
+  the tests.
 - **A target that does not compile.** The packages target `netstandard2.0`, `net472`, `net10.0` and `net11.0`.
   Code must build on every one of them. The pull request checks compile `net472` and compare its API; the
   tests on that runtime need Windows, or Mono on macOS.

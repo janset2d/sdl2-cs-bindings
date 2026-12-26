@@ -15,7 +15,7 @@ SDL [passes the same address down the filter chain](https://github.com/libsdl-or
 In the 2026-12-13 experiment, *SDL_AudioCVT: what the caller can observe*, both adapters
 returned a converted length of 29. Only the direct view let the inner filter observe 27 through
 the caller's original pointer and kept its write of 30 to `len`. Copy-back restored 32.
-The [regression test](../../spikes/binding-generators/clangsharp/tests/abi-tests/AudioCvtAbiTests.cs)
+The [regression test](../../tests/abi-tests/AudioCvtAbiTests.cs)
 exercises a native byte swap followed by two managed filters.
 
 The [binding contract](../architecture/binding-abi-policy.md#audio-conversion-records) trades

@@ -1,8 +1,7 @@
-# Reusable managed spike checks for each caller-selected runner.
-# Temporary: removed together with spikes/binding-generators/.
+# Reusable managed checks of the bindings for each caller-selected runner.
 # Builds project paths individually because ABI tests require a local native package.
 
-name: Spike Checks (reusable)
+name: Binding Checks (reusable)
 
 on:
   workflow_call:
@@ -19,8 +18,8 @@ defaults:
     shell: bash
 
 jobs:
-  spike:
-    name: Spike managed checks (${{ inputs.runner }})
+  bindings:
+    name: Managed checks (${{ inputs.runner }})
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
     steps:
@@ -34,26 +33,26 @@ jobs:
           extra-versions: 10.0.x
       - name: Show .NET SDK information
         run: dotnet --info
-      - name: Build managed spike projects
+      - name: Build the libraries and their managed tests
         id: build
         run: |
-          dotnet build spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Janset.SDL2.Core.csproj -c Release
-          dotnet build spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj -c Release
-          dotnet build spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Janset.SDL2.Gfx.csproj -c Release
-          dotnet build spikes/binding-generators/clangsharp/src/Janset.SDL2.Ttf/Janset.SDL2.Ttf.csproj -c Release
-          dotnet build spikes/binding-generators/clangsharp/src/Janset.SDL2.Mixer/Janset.SDL2.Mixer.csproj -c Release
-          dotnet build spikes/binding-generators/clangsharp/tests/api-snapshot/ApiSnapshot.csproj -c Release
-          dotnet build spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj -c Release
+          dotnet build src/SDL2.Core/SDL2.Core.csproj -c Release
+          dotnet build src/SDL2.Image/SDL2.Image.csproj -c Release
+          dotnet build src/SDL2.Gfx/SDL2.Gfx.csproj -c Release
+          dotnet build src/SDL2.Ttf/SDL2.Ttf.csproj -c Release
+          dotnet build src/SDL2.Mixer/SDL2.Mixer.csproj -c Release
+          dotnet build tests/api-snapshot/ApiSnapshot.csproj -c Release
+          dotnet build tests/layout-proof/LayoutProof.csproj -c Release
       - name: API snapshot tests
         timeout-minutes: 10
-        run: dotnet test --project spikes/binding-generators/clangsharp/tests/api-snapshot/ApiSnapshot.csproj -c Release --no-build --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
+        run: dotnet test --project tests/api-snapshot/ApiSnapshot.csproj -c Release --no-build --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
         env:
           DiffEngine_Disabled: 'true'
       - name: Keep the dump of a test host that hung
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: hang-spike-${{ inputs.runner }}
+          name: hang-bindings-${{ inputs.runner }}
           path: '**/TestResults/*_hang.*'
           if-no-files-found: ignore
       # The two checks below do not depend on the tests, so one run shows every failure.
@@ -67,7 +66,7 @@ jobs:
           $frameworks = (dotnet msbuild Directory.Build.props -getProperty:AllTargetFrameworks) -split ';'
           foreach ($family in 'Core', 'Image', 'Gfx', 'Ttf', 'Mixer') {
             $output = "artifacts/generated-packages/$family"
-            dotnet pack "spikes/binding-generators/clangsharp/src/Janset.SDL2.$family/Janset.SDL2.$family.csproj" -c Release --no-build -o $output
+            dotnet pack "src/SDL2.$family/SDL2.$family.csproj" -c Release --no-build -o $output
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
             # One package, with the family's assembly once for each framework and no other one.
             $package = [IO.Compression.ZipFile]::OpenRead((Get-ChildItem "$output/*.nupkg").FullName)

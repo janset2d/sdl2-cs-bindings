@@ -2,8 +2,6 @@
 
 These assets are copied from `libsdl-org/SDL` branch `SDL2`, `test/`, for the ClangSharp raw ABI test slice.
 
-Source clone used during authoring: `spikes/binding-generators/references/SDL`.
-
 Files:
 
 - `icon.bmp` from `test/icon.bmp`

@@ -69,8 +69,6 @@ project.lock.json
 project.fragment.lock.json
 artifacts/
 
-# Local spike reference clones; keep upstream repos out of this repository.
-spikes/binding-generators/references/
 
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt

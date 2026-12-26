@@ -10,7 +10,7 @@ namespace Build.Tests.Scenarios.GenerateBindings;
 
 public sealed class StampCheckTests
 {
-    private const string Generated = "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/";
+    private const string Generated = "src/SDL2.Image/Generated/";
     private const string Include = "vcpkg_installed/x64-windows-hybrid/include/SDL2/";
     private const string Remedy = "run dotnet run --file tools.cs -- generate-bindings --execute --scope sdl2-image ... and commit the generated files and the stamp.";
     private static readonly string[] ConfigFields = ["config_fingerprint", "config_inputs", "generator_source_fingerprint"];
@@ -127,7 +127,7 @@ public sealed class StampCheckTests
     [Arguments("build/_build/Host/Cake/CakeFileSystemExtensions.cs", "generator_inputs,generator_source_fingerprint")]
     [Arguments("build/_build/Build.csproj", "generator_inputs,generator_source_fingerprint")]
     [Arguments("build/_build/packages.lock.json", "generator_inputs,generator_source_fingerprint")]
-    [Arguments("spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj", "generator_inputs,generator_source_fingerprint")]
+    [Arguments("src/SDL2.Image/SDL2.Image.csproj", "generator_inputs,generator_source_fingerprint")]
     [Arguments("build/binding-generation/rsp/sdl2-image.rsp", "generator_source_fingerprint,rsp_inputs")]
     [Arguments("build/binding-generation/shims/platform-headers/a.h", "generator_source_fingerprint,header_fingerprint,header_inputs,shim_inputs")]
     [Arguments("build/binding-generation/shims/platform-headers/nested/b.h", "generator_source_fingerprint,header_fingerprint,header_inputs,shim_inputs")]
