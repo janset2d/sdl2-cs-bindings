@@ -106,11 +106,11 @@ public sealed class StampCheckTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task RunAsync_Should_Check_Fresh_Recorded_Windows_Inputs_On_A_Different_Host_Without_Writes(bool requireHeaders)
+    public async Task RunAsync_Should_Accept_A_Stamp_Of_Another_Host_Without_Writes(bool requireHeaders)
     {
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
-        world.WithStampCheck(requireHeaders).WithGeneration(false, platformHeaderShims: false);
+        world.WithTextFile(Include + "SDL_config.h", "linux\n").WithStampCheck(requireHeaders);
         RefuseFileWrites(world);
         var before = Snapshot(world);
         var result = await CreateHost(world).RunAsync();
@@ -132,8 +132,6 @@ public sealed class StampCheckTests
     [Arguments("build/binding-generation/shims/platform-headers/a.h", "generator_source_fingerprint,header_fingerprint,header_inputs,shim_inputs")]
     [Arguments("build/binding-generation/shims/platform-headers/nested/b.h", "generator_source_fingerprint,header_fingerprint,header_inputs,shim_inputs")]
     [Arguments("vcpkg-overlay-ports/sdl2-image/patch.diff", "vcpkg_inputs")]
-    [Arguments("vcpkg-overlay-triplets/x64-windows-hybrid.cmake", "vcpkg_inputs")]
-    [Arguments("vcpkg-overlay-triplets/_hybrid-common.cmake", "vcpkg_inputs")]
     [Arguments("vcpkg.json", "vcpkg_inputs,vcpkg_manifest_hash")]
     [Arguments(Include + "SDL.h", "header_fingerprint,header_inputs")]
     [Arguments(Include + "nested/transitive.h", "header_fingerprint,header_inputs")]
@@ -162,7 +160,7 @@ public sealed class StampCheckTests
         RefuseFileWrites(world);
         var before = Snapshot(world);
         var result = await CreateHost(world).RunAsync();
-        var message = "sdl2-image: header content not checked (header_inputs, header_fingerprint, header_input_count); recorded triplet x64-windows-hybrid is not installed.";
+        var message = "sdl2-image: header content not checked (header_inputs, header_fingerprint, header_input_count); triplet x64-windows-hybrid is not installed.";
         await Assert.That(world.Log.Entries.Where(entry => entry.Message.StartsWith("sdl2-image:", StringComparison.Ordinal)).Select(entry => entry.Message))
             .IsEquivalentTo([requireHeaders ? message + " " + Remedy : message], CollectionOrdering.Matching);
         await Assert.That(result.Exception?.Message).IsEqualTo(requireHeaders ? message + " " + Remedy : null);
@@ -253,7 +251,7 @@ public sealed class StampCheckTests
     {
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
-        world.WithTextFile(Generated + ".generated-stamp", world.ReadAllText(Generated + ".generated-stamp").Replace("\"schema_version\": 2", "\"schema_version\": " + schema,
+        world.WithTextFile(Generated + ".generated-stamp", world.ReadAllText(Generated + ".generated-stamp").Replace("\"schema_version\": 3", "\"schema_version\": " + schema,
             StringComparison.Ordinal));
         world.WithStampCheck();
         var result = await CreateHost(world).RunAsync();

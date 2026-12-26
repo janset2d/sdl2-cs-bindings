@@ -50,7 +50,6 @@ public sealed class BuildContext : FrostingContext
         _ct = ct;
         GenerateBindingsEvidence = parsedArguments.Evidence;
         GenerateBindingsExecute = parsedArguments.Execute;
-        GenerateBindingsPlatformHeaderShims = parsedArguments.PlatformHeaderShims;
         GenerateBindingsCheck = parsedArguments.Check;
         GenerateBindingsRequireHeaders = parsedArguments.RequireHeaders;
     }
@@ -82,8 +81,6 @@ public sealed class BuildContext : FrostingContext
     public bool GenerateBindingsEvidence { get; }
 
     public bool GenerateBindingsExecute { get; }
-
-    public bool GenerateBindingsPlatformHeaderShims { get; }
 
     public bool GenerateBindingsCheck { get; }
 

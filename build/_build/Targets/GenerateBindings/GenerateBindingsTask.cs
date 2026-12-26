@@ -186,8 +186,8 @@ public sealed class GenerateBindingsTask(
 
                 var destination = context.Paths.RepoRoot.Combine(family.GeneratedRoot);
                 var inputs = new GeneratedStampInputs(context, context.Paths);
-                var stamp = await inputs.CaptureAsync(family, context.Runtime.Triplet, context.GenerateBindingsPlatformHeaderShims, files, context.CancellationToken);
-                stamp = await inputs.CaptureHeadersAsync(stamp, family, context.CancellationToken)
+                var stamp = await inputs.CaptureAsync(family, files, context.CancellationToken);
+                stamp = await inputs.CaptureHeadersAsync(stamp, family, context.Runtime.Triplet, context.CancellationToken)
                     ?? throw new CakeException($"{family.FamilyId}: installed headers disappeared before stamping.");
                 snapshots.Add(new GeneratedFamilySnapshot(destination.GetParent(), destination, files, stamp));
             }

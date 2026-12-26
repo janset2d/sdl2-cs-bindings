@@ -542,7 +542,7 @@ internal sealed class ClangSharpFrontendTests
 
         var cake = Substitute.For<ICakeContext>();
         cake.FileSystem.Returns(new FileSystem());
-        var arguments = new ParsedArguments(null, "Release", null, null, [], "win-x64", [], null, [], [], null, null, PlatformHeaderShims: true);
+        var arguments = new ParsedArguments(null, "Release", null, null, [], "win-x64", [], null, [], [], null, null);
         var paths = new PathService(root, arguments, Substitute.For<ICakeLog>());
         var runtime = Substitute.For<IRuntimeProfile>();
         runtime.Triplet.Returns("x64-windows-hybrid");

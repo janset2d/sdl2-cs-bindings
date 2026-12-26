@@ -29,13 +29,6 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
         PlatformViewConfig? view = null, IReadOnlyList<string>? neutralSymbols = null)
     {
         var sensitive = family.PlatformSensitiveHeaders.Contains(header, StringComparer.Ordinal);
-        var includes = new List<DirectoryPath> { IncludeDirectory(family) };
-
-        if (context.GenerateBindingsPlatformHeaderShims && (sensitive || view is not null))
-        {
-            includes.Add(ShimRoot);
-        }
-
         var defined = (view?.Defines ?? []).Select(value => value.Split('=', 2)[0]).ToHashSet(StringComparer.Ordinal);
         IReadOnlyList<string> undefines = sensitive ? Settings.AllPlatformMacros : [];
 
@@ -61,7 +54,7 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
             LibraryPath = family.LibraryName,
             Namespace = family.ManagedNamespace,
             AccessSpecifier = family.PrimaryClassName + "=Public",
-            IncludeDirectories = includes,
+            IncludeDirectories = [ShimRoot, IncludeDirectory(family)],
             File = IncludeDirectory(family).CombineWithFilePath(header),
             Output = output.CombineWithFilePath(new FilePath(header).GetFilenameWithoutExtension().FullPath + ".g.cs"),
             Defines = view?.Defines ?? [],
@@ -96,7 +89,7 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
 
     public IEnumerable<string> Describe()
     {
-        yield return $"Generation plan: RID {context.RuntimeIdentifier}; triplet {context.Runtime.Triplet}; shims {context.GenerateBindingsPlatformHeaderShims}";
+        yield return $"Generation plan: RID {context.RuntimeIdentifier}; triplet {context.Runtime.Triplet}";
 
         foreach (var family in Families)
         {

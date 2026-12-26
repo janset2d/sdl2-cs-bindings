@@ -349,7 +349,7 @@ public sealed class GenerationValidationTests
             PreformattedFunctions = [],
         };
         var world = FakeCakeWorld.CreateLinux()
-            .WithGeneration(platformHeaderShims: true)
+            .WithGeneration()
             .WithScope("sdl2-core")
             .WithManifestObject(manifest with { LibraryManifests = manifest.LibraryManifests.SetItem(0, manifest.CoreLibrary with { BindingGeneration = startup }) })
             .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h", "")

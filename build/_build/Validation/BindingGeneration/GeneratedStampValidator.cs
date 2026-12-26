@@ -43,7 +43,7 @@ internal static class GeneratedStampValidator
                     continue;
                 }
 
-                if (version != 2)
+                if (version != 3)
                 {
                     checks.Add(Error(family.FamilyId, "unknown schema_version: " + schema.GetRawText()));
                     continue;
@@ -51,7 +51,7 @@ internal static class GeneratedStampValidator
 
                 var recorded = await repository.LoadAsync(root, context.CancellationToken);
                 var generated = await inputs.ReadGeneratedAsync(root, context.CancellationToken);
-                var current = await inputs.CaptureAsync(family, recorded.VcpkgTriplet, recorded.UsePlatformHeaderShims, generated, context.CancellationToken);
+                var current = await inputs.CaptureAsync(family, generated, context.CancellationToken);
                 current = await CheckHeadersAsync(context, inputs, family, current, checks, requireHeaders);
                 Compare(context, recorded, current, checks);
             }
@@ -69,7 +69,7 @@ internal static class GeneratedStampValidator
     {
         try
         {
-            var headers = await inputs.CaptureHeadersAsync(current, family, context.CancellationToken);
+            var headers = await inputs.CaptureHeadersAsync(current, family, context.Runtime.Triplet, context.CancellationToken);
 
             if (headers is not null)
             {
@@ -77,7 +77,7 @@ internal static class GeneratedStampValidator
             }
 
             var message = $"{family.FamilyId}: header content not checked (header_inputs, header_fingerprint, header_input_count); " +
-                $"recorded triplet {current.VcpkgTriplet} is not installed.";
+                $"triplet {context.Runtime.Triplet} is not installed.";
             checks.Add(new ValidationCheck("headers", requireHeaders ? ValidationSeverity.Error : ValidationSeverity.Warning,
                 requireHeaders ? message + " " + Remediation(family.FamilyId) : message));
         }

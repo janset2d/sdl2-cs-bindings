@@ -1,0 +1,9 @@
+#pragma once
+#define _In_bytecount_(size)
+#define _Inout_z_cap_(size)
+#define _Out_bytecap_(size)
+#define _Out_cap_(size)
+#define _Out_z_bytecap_(size)
+#define _Out_z_cap_(size)
+#define _Printf_format_string_
+#define _Scanf_format_string_impl_

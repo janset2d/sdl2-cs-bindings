@@ -1,3 +1,10 @@
+# Every machine reads the same input: Clang acts for Windows x64 and finds no header of its host. The small files in
+# shims/platform-headers stand in for the system headers and for SDL_config.h, which vcpkg writes for each system.
+--additional=--target=x86_64-pc-windows-msvc
+--additional=-nostdinc
+--additional=-include
+--additional=SDL_config.h
+
 --define-macro
 # Keep SDL's MSVC-mode _m_prefetch helper out of the parse because clang provides _m_prefetch as a builtin.
 __PRFCHWINTRIN_H

@@ -50,7 +50,7 @@ app.Configure(config =>
             "(a -- delimiter is dropped, as for build). " +
             "--execute generates; --check validates committed stamps; --require-headers requires header evidence for --check; " +
             "--evidence writes oracle evidence; repeat --scope <family> to select families; --rid <rid> selects the generation runtime; " +
-            "--platform-header-shims enables Windows-local shims; --vcpkg-installed-dir <path> overrides the installed-tree root.");
+            "--vcpkg-installed-dir <path> overrides the installed-tree root.");
     config.AddCommand<SetupCommand>("setup");
     config.AddCommand<CiSimCommand>("ci-sim");
     config

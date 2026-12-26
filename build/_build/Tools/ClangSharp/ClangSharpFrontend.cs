@@ -9,7 +9,7 @@ internal sealed record ClangSharpFrontend(
     string[] Arguments, CXTranslationUnit_Flags Flags, string Resources, IReadOnlyDictionary<string, string> Remaps,
     IReadOnlySet<string> Excluded, ILookup<string, string> Options)
 {
-    public const string Profile = "win-x64 C++ with Windows SDK fallback; attributed and implicit attributes; detailed macro preprocessing";
+    public const string Profile = "C++ for x86_64-pc-windows-msvc without host headers; attributed and implicit attributes; detailed macro preprocessing";
 
     public bool Admits(bool fromMainFile, string file, string native, string managed) =>
         (Options.Contains("--traverse") ? Options["--traverse"].Contains(Path.GetFullPath(file), StringComparer.OrdinalIgnoreCase) : fromMainFile)
@@ -93,7 +93,7 @@ internal sealed record ClangSharpFrontend(
         var remaps = values["--remap"].Select(value => value.Split('=', 2)).ToDictionary(pair => pair[0].Trim(), pair => pair[1].Trim(), StringComparer.Ordinal);
         var excluded = invocation.Exclusions.Concat(values["--exclude"]).ToHashSet(StringComparer.Ordinal);
         return new ClangSharpFrontend(arguments, (CXTranslationUnit_Flags)flags,
-            resource ?? AdditionalResource(additional) ?? "Windows SDK fallback", remaps, excluded, values);
+            resource ?? AdditionalResource(additional) ?? "none", remaps, excluded, values);
     }
 
     private static string? AdditionalResource(string[] additional)
