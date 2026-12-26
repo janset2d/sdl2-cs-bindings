@@ -38,6 +38,8 @@ Use this single procedure for a security fix, upstream library release or vcpkg 
    `vcpkg search sdl3`; inspect a port's history with `vcpkg x-history <port>`.
 2. Fetch the approved vcpkg commit in [the submodule](../../external/vcpkg/) and check it out.
    Record `git -C external/vcpkg rev-parse HEAD` as `builtin-baseline` in the root vcpkg manifest.
+   Run its `bootstrap-vcpkg` script again. Every existing checkout needs that after the update: an older vcpkg
+   program may refuse the new tree, and the build host only bootstraps when there is no program at all.
 3. Update root overrides and matching `library_manifests[].vcpkg_version` / `vcpkg_port_version`
    together. Those fields preserve exact upstream patch and port metadata; family patch is independent.
 4. Compare every overlay directory with its upstream port at that commit. Sync unchanged files
