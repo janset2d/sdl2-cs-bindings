@@ -45,6 +45,11 @@ if(PORT STREQUAL "sdl2-mixer")
         -DSDL2MIXER_MOD_XMP=OFF)
 endif()
 
+# Without it a library asks for the macOS version of the machine that built it. 11.0 is the first macOS on Apple Silicon.
+if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    set(VCPKG_OSX_DEPLOYMENT_TARGET 11.0)
+endif()
+
 if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Linux" OR VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     # Hide transitive-dep symbols from the dynamic satellite's export table.
     set(VCPKG_C_FLAGS "-fvisibility=hidden")
