@@ -2362,7 +2362,7 @@ namespace SDL2
             public SDL2.SDL_MessageBoxColor e2;
             public SDL2.SDL_MessageBoxColor e3;
             public SDL2.SDL_MessageBoxColor e4;
-            public SDL2.SDL_MessageBoxColor& this[int index] { get; }
+            public SDL2.SDL_MessageBoxColor this[int index] { get; set; }
         }
     }
     public enum SDL_MessageBoxColorType

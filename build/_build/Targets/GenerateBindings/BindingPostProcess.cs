@@ -13,8 +13,8 @@ internal static class BindingPostProcess
         string[] modes =
             [
                 "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
-                "uniform-opaque", "callback-typing", "callback-field", "audio-cvt", "pointer-aligned", "struct-layout", "constant-filter", "enum-typing",
-                "explicit-enum-bases",
+                "uniform-opaque", "callback-typing", "callback-field", "audio-cvt", "element-indexer", "pointer-aligned", "struct-layout", "constant-filter",
+                "enum-typing", "explicit-enum-bases",
             ];
 
         foreach (var mode in modes)
@@ -93,6 +93,10 @@ internal static class BindingPostProcess
                 break;
             case "audio-cvt":
                 await AudioCvtRewriter.ApplyAsync(files, directory);
+                break;
+            case "element-indexer":
+                var indexers = new ElementIndexerRewriter();
+                await files.RewriteAsync(directory, directory, indexers, () => indexers.AnyChanges, indexers.Reset);
                 break;
             case "pointer-aligned":
                 var aligned = new PointerAlignedFieldRewriter();

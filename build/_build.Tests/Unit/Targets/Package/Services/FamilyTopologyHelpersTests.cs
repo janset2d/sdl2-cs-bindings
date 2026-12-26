@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Build.Data.Manifest.Models;
 using Build.Targets.Package.Services;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Targets.Package.Services;
 
@@ -25,7 +26,7 @@ public sealed class FamilyTopologyHelpersTests
 
         await Assert.That(ordered).IsTrue();
         await Assert.That(error).IsEmpty();
-        await Assert.That(result.Select(f => f.Name)).IsEquivalentTo(["sdl2-core", "sdl2-image", "sdl2-mixer"]);
+        await Assert.That(result.Select(f => f.Name)).IsEquivalentTo(["sdl2-core", "sdl2-image", "sdl2-mixer"], CollectionOrdering.Matching);
     }
 
     [Test]

@@ -50,6 +50,7 @@ public sealed class GenerationFailureTests
                 "Postprocess: uniform-opaque sdl2-image Compat", "Postprocess: uniform-opaque sdl2-image Modern",
                 "Postprocess: callback-typing sdl2-image Compat",
                 "Postprocess: callback-field sdl2-image Compat", "Postprocess: callback-field sdl2-image Modern",
+                "Postprocess: element-indexer sdl2-image Compat", "Postprocess: element-indexer sdl2-image Modern",
                 "Postprocess: pointer-aligned sdl2-image Compat", "Postprocess: pointer-aligned sdl2-image Modern",
                 "Postprocess: struct-layout sdl2-image Compat", "Postprocess: struct-layout sdl2-image Modern",
                 "Postprocess: constant-filter sdl2-image Compat", "Postprocess: constant-filter sdl2-image Modern",

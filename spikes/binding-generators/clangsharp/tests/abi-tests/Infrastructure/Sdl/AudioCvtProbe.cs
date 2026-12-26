@@ -17,22 +17,22 @@ internal static unsafe class AudioCvtProbe
 
         List<(string, Type, int, int)> fields =
         [
-            Probe<int>("needed", (v, x) => v.needed = x, v => v.needed),
-            Probe<ushort>("src_format", (v, x) => v.src_format = x, v => v.src_format),
-            Probe<ushort>("dst_format", (v, x) => v.dst_format = x, v => v.dst_format),
-            Probe<double>("rate_incr", (v, x) => v.rate_incr = x, v => v.rate_incr),
-            Probe<nint>("buf", (v, x) => v.buf = (byte*)x, v => (nint)v.buf),
-            Probe<int>("len", (v, x) => v.len = x, v => v.len),
-            Probe<int>("len_cvt", (v, x) => v.len_cvt = x, v => v.len_cvt),
-            Probe<int>("len_mult", (v, x) => v.len_mult = x, v => v.len_mult),
-            Probe<double>("len_ratio", (v, x) => v.len_ratio = x, v => v.len_ratio),
-            Probe<int>("filter_index", (v, x) => v.filter_index = x, v => v.filter_index),
+            Probe("needed", (v, x) => v.needed = x, v => v.needed),
+            Probe("src_format", (v, x) => v.src_format = x, v => v.src_format),
+            Probe("dst_format", (v, x) => v.dst_format = x, v => v.dst_format),
+            Probe("rate_incr", (v, x) => v.rate_incr = x, v => v.rate_incr),
+            Probe("buf", (v, x) => v.buf = (byte*)x, v => (nint)v.buf),
+            Probe("len", (v, x) => v.len = x, v => v.len),
+            Probe("len_cvt", (v, x) => v.len_cvt = x, v => v.len_cvt),
+            Probe("len_mult", (v, x) => v.len_mult = x, v => v.len_mult),
+            Probe("len_ratio", (v, x) => v.len_ratio = x, v => v.len_ratio),
+            Probe("filter_index", (v, x) => v.filter_index = x, v => v.filter_index),
         ];
 
         for (var i = 0; i < SDL_AudioCVT.FilterCount; i++)
         {
             var slot = i;
-            fields.Add(Probe<SDL_AudioFilter>("filters", (v, x) => v[slot] = x, v => v[slot]));
+            fields.Add(Probe("filters", (v, x) => v[slot] = x, v => v[slot]));
         }
 
         return [.. fields];
