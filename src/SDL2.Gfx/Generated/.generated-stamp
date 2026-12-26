@@ -450,22 +450,22 @@
   "family": "sdl2-gfx",
   "generated_file_count": 8,
   "generated_files": {
-    "Compat/SDL2_framerate.g.cs": "git-sha1:52ddd6a81b447b535a2a658eae27d85ef14f09cd",
-    "Compat/SDL2_gfxPrimitives.g.cs": "git-sha1:cc980b60d7d56284267ec7437a9acaa0389fb7af",
-    "Compat/SDL2_imageFilter.g.cs": "git-sha1:9f2ac9265be430b2d34d73509e01c4123250b92a",
-    "Compat/SDL2_rotozoom.g.cs": "git-sha1:1dc81f04fcc5e8d764497b69d2085cc7813776e1",
-    "Modern/SDL2_framerate.g.cs": "git-sha1:82b0abb54975f0f15a0a93b469f85151f1f371f6",
-    "Modern/SDL2_gfxPrimitives.g.cs": "git-sha1:01917af92205ba0673da1d9e4bb5e7d7a36789f0",
-    "Modern/SDL2_imageFilter.g.cs": "git-sha1:4f266af41891151f15acefe915d87a1eadc1c6cd",
-    "Modern/SDL2_rotozoom.g.cs": "git-sha1:0bde68976139b97bf9a050326656b4476a94aad8"
+    "Compat/SDL2_framerate.g.cs": "sha256:60349b49cb0914f6b6b15230a027c25e898089d0a511ef9adef275d7a36397b8",
+    "Compat/SDL2_gfxPrimitives.g.cs": "sha256:82db25f47322272bb54b0788468c335d44462313107b9427bd30e0720d6c97fe",
+    "Compat/SDL2_imageFilter.g.cs": "sha256:35e9b8eae01f1b61890819b97e0f46a351e975e591554f13f8d39e337c51f6bf",
+    "Compat/SDL2_rotozoom.g.cs": "sha256:775c0f9f37fdda2bc633db9c793616e4f75ee1849bf0375414ba35a1617da49c",
+    "Modern/SDL2_framerate.g.cs": "sha256:5328e8614e14ceda683f5f5287b5ca31b93e9288b71965d53649c90836b2966c",
+    "Modern/SDL2_gfxPrimitives.g.cs": "sha256:c4070b4d825f00822f4ec16614b2c52022d58d8171b569fac9f0f61d4429700a",
+    "Modern/SDL2_imageFilter.g.cs": "sha256:087dfbf2a424500ff86344d37a5945e9faecb71d6d8684e67bfff6a1dde69b1f",
+    "Modern/SDL2_rotozoom.g.cs": "sha256:9bb4d76c9934f970e70c2cca1d23e128e36c56dec284dd421b91b27b6743570c"
   },
   "generator_inputs": {
-    "Directory.Build.props": "sha256:df7dcba1459b51568effe0eff1f125d5dc78dba3b74f14cc9af580b0a6d80897",
+    "Directory.Build.props": "sha256:bea9af870b5c9ab1e86a460e3fd833f24e617967271ac62fe768a3355afb8860",
     "build/_build/Build.csproj": "sha256:96a659444ac8039b28bfbd4a6380ac9637ebd6cc26c9667c57da5803b28bfe5f",
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
     "build/_build/Data/BindingGeneration/GeneratedOutputWriter.cs": "sha256:c0f8403f820f82401698684711ebf093e0f5ba2478ae3ea5cec34f0cf2574c11",
-    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:4b5effc3c5c69a5b8e86f1ed935d7d43ececa79de6b80a18b63782531c9ad4eb",
+    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:c7e88ea81d89c16e878ccd2cb8e3c67bd59a549890e0367209131d507fb72816",
     "build/_build/Data/BindingGeneration/GeneratedStampRepository.cs": "sha256:65bf73f0d8dec641799d68090786dd62211cabc550ac5d4a8ae3f0dc31e1f7fa",
     "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
     "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
@@ -496,7 +496,7 @@
     "build/_build/Data/BindingGeneration/Models/RequiredConstantConfig.cs": "sha256:63901191fa34404dee180a2f422d7b4e1ae81cf2ec70a497d674ca32ed4c2c71",
     "build/_build/Data/BindingGeneration/Models/RequiredFunctionConfig.cs": "sha256:26edbf55cbd02906e1518b3d3ac82bfc5d172e77da0a17c4aa4a4235c9fc2696",
     "build/_build/Data/BindingGeneration/Models/RequiredFunctionParameter.cs": "sha256:59972241a1b6017ffae6a5f40d1cfc5479f667a8ec055c66abd66924fb83aaf9",
-    "build/_build/Data/BindingGeneration/StampContent.cs": "sha256:9f787e827a1efa7f998141322d2efbc16b145a777ab7316de007281c6b74f1a1",
+    "build/_build/Data/BindingGeneration/StampContent.cs": "sha256:4be1031000699e2f2e179fc2c04c33f25712a4d6daef9a9f5de9cb77799d90c8",
     "build/_build/Data/Manifest/IManifestRepository.cs": "sha256:847ff857bfe8b3779fbafabc44e4e987f944768a248623c2aa55ec047074f0e1",
     "build/_build/Data/Manifest/IVcpkgManifestRepository.cs": "sha256:cd2c7b21ea3f9b3e1ce4325cc1e094a7f64e0786993b03c87afa77b53581c99f",
     "build/_build/Data/Manifest/ManifestRepository.cs": "sha256:c1aba491e58ee39a2636df94b61e32d54efac9b7d7033cf85434b7d9f1d8613b",
@@ -628,10 +628,10 @@
     "build/_build/Tools/ClangSharp/IClangSharpNativeReader.cs": "sha256:b4bae52c818c6e265b485478d3631c5013113daf67fd938ab53d0bfa0b887766",
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
-    "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
+    "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Gfx/SDL2.Gfx.csproj": "sha256:6a69092ef67700bfddb2f39a91a1d56ce93d31c7f5352c51b2be86830d5940a9"
   },
-  "generator_source_fingerprint": "sha256:807b7315a1426d547941b258b6ed727430a297ee16e3f19209f220389c8b976f",
+  "generator_source_fingerprint": "sha256:9fb283d09c0ca03ce1e6a17fead429b1e5f090abe7586b0faffcad1b266117b7",
   "header_count": 4,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,
@@ -866,10 +866,10 @@
     "dotnet_sdk": {
       "allowPrerelease": false,
       "rollForward": "latestFeature",
-      "version": "11.0.100"
+      "version": "11.0.101"
     },
     "native_runtime": "Generation verifies native files from the declared ClangSharp package. System SDK headers are not fingerprinted.",
-    "roslyn": "5.9.0"
+    "roslyn": "5.12.0"
   },
   "use_platform_header_shims": true,
   "vcpkg_baseline": "0b88aacde46a853151730fbe7d0b7ee45f4b6864",

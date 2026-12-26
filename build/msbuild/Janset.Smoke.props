@@ -19,8 +19,8 @@
       change once SDL3 packages ship, rather than a sweep across every smoke project.
 
     Authoring contract for new smoke / example / sandbox consumers:
-    1. Declare PackageReference Include="Janset.SDL<Major>.<Role>" VersionOverride="$(JansetSdl<Major><Role>PackageVersion)"
-       for every family the consumer uses.
+    1. List every family the consumer uses in JansetSmokeSdl<Major>Families; Janset.Smoke.targets references each
+       package at exactly JansetSdl<Major><Role>PackageVersion.
      2. `tools setup`'s local override or the Cake runner supplies
        JansetSdl<Major><Role>PackageVersion=<semver> per referenced family plus
        LocalPackageFeed=<absolute path to artifacts/packages>.
