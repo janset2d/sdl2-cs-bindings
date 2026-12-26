@@ -27,8 +27,8 @@ internal static class RepositoryFiles
             {
                 return Git("rev-parse", "--is-inside-work-tree").Trim() == "true";
             }
-            // Git says that there is no work tree. A missing git is an error that the caller sees.
-            catch (InvalidOperationException)
+            // Only this answer means that there is no work tree. Any other failure of git is an error that the caller sees.
+            catch (InvalidOperationException error) when (error.Message.Contains("not a git repository (or any", StringComparison.Ordinal))
             {
                 return false;
             }
@@ -68,6 +68,13 @@ internal static class RepositoryFiles
             startInfo.ArgumentList.Add(argument);
         }
 
+        // A hook or a rebase sets these, and they point git at another work tree or index.
+        foreach (var selector in new[] { "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_CEILING_DIRECTORIES" })
+        {
+            startInfo.Environment.Remove(selector);
+        }
+
+        startInfo.Environment["LC_ALL"] = "C";
         using var process = new Process { StartInfo = startInfo };
         var stderr = new StringBuilder();
         process.ErrorDataReceived += (_, e) =>

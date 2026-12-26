@@ -4,6 +4,8 @@ namespace Build.Tests.Unit.Fixtures.RepositoryGates;
 
 public sealed class TestSourceRulesTests
 {
+    private const string AbiSuite = "spikes/binding-generators/clangsharp/tests/abi-tests/";
+
     [Test]
     [Arguments("xs.IsEquivalentTo(ys);", "order-blind a.cs 1")]
     [Arguments("xs?.IsEquivalentTo(ys);", "order-blind a.cs 1")]
@@ -52,24 +54,26 @@ public sealed class TestSourceRulesTests
     }
 
     [Test]
-    [Arguments("Stopwatch.StartNew();", "clock a.cs 1")]
-    [Arguments("Stopwatch<T>.StartNew();", "clock a.cs 1")]
-    [Arguments("new CancellationTokenSource(timeout);", "clock a.cs 1")]
-    [Arguments("cts.CancelAfter(timeout);", "clock a.cs 1")]
-    [Arguments("Task.Delay(timeout);", "clock a.cs 1")]
-    [Arguments("new System.Threading.CancellationTokenSource(timeout);", "clock a.cs 1")]
-    [Arguments("System.Threading.Tasks.Task.Delay(timeout, fakeTime);", "clock a.cs 1")]
-    [Arguments("cts?.CancelAfter(timeout);", "clock a.cs 1")]
-    [Arguments("Stopwatch watch = new Stopwatch();", "clock a.cs 2")]
+    [Arguments("Stopwatch.StartNew();", "clock " + AbiSuite + "a.cs 1")]
+    [Arguments("Stopwatch<T>.StartNew();", "clock " + AbiSuite + "a.cs 1")]
+    [Arguments("new CancellationTokenSource(timeout);", "clock " + AbiSuite + "a.cs 1")]
+    [Arguments("cts.CancelAfter(timeout);", "clock " + AbiSuite + "a.cs 1")]
+    [Arguments("Task.Delay(timeout);", "clock " + AbiSuite + "a.cs 1")]
+    [Arguments("new System.Threading.CancellationTokenSource(timeout);", "clock " + AbiSuite + "a.cs 1")]
+    [Arguments("System.Threading.Tasks.Task.Delay(timeout, fakeTime);", "clock " + AbiSuite + "a.cs 1")]
+    [Arguments("cts?.CancelAfter(timeout);", "clock " + AbiSuite + "a.cs 1")]
+    [Arguments("Stopwatch watch = new Stopwatch();", "clock " + AbiSuite + "a.cs 2")]
     [Arguments("using Watch = System.Diagnostics.Stopwatch;", "")]
     [Arguments("new CancellationTokenSource();", "")]
     [Arguments("// Stopwatch.StartNew(); new CancellationTokenSource(10); cts.CancelAfter(10); Task.Delay(10);", "")]
     [Arguments("var s = \"Stopwatch.StartNew(); new CancellationTokenSource(10); cts.CancelAfter(10); Task.Delay(10);\";", "")]
     [Arguments("var s = $\"{Stopwatch.StartNew()}\";", "")]
     [Arguments("Thread.Sleep(10); task.WaitAsync(timeout); var t = TimeProvider.System;", "")]
-    public async Task Find_Should_Report_A_Use_Of_The_Real_Clock(string source, string expected)
+    [Arguments("var now = DateTimeOffset.UtcNow;", "clock " + AbiSuite + "a.cs 1")]
+    public async Task Find_Should_Report_A_Use_Of_The_Real_Clock_Where_No_Analyzer_Does(string source, string expected)
     {
-        await Assert.That(Found(source)).IsEqualTo(expected);
+        await Assert.That(Found(source, AbiSuite + "a.cs")).IsEqualTo(expected);
+        await Assert.That(Found(source)).IsEmpty();
     }
 
     [Test]
@@ -97,5 +101,5 @@ public sealed class TestSourceRulesTests
         await Assert.That(Found(source)).IsEqualTo(expected);
     }
 
-    private static string Found(string source) => string.Join('\n', TestSourceRules.Find("a.cs", source));
+    private static string Found(string source, string path = "a.cs") => string.Join('\n', TestSourceRules.Find(path, source));
 }

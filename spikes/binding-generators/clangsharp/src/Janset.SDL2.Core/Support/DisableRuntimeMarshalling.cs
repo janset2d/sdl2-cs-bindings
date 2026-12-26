@@ -1,7 +1,6 @@
-// Slice C-B Pattern B handle support: opt the assembly into the modern
-// blittable-only P/Invoke marshalling model.
+// Opts the assembly into the modern blittable-only P/Invoke marshalling model.
 //
-// Pattern B per Constitution §"Opaque Handles" emits opaque handles as
+// The generator emits opaque handles as
 // `readonly partial struct X(nint value) : IEquatable<X>` with explicit
 // [StructLayout(LayoutKind.Sequential)]. Within the same assembly the
 // LibraryImport source generator can prove blittability from the source

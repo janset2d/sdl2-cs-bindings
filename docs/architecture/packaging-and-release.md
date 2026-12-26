@@ -123,7 +123,7 @@ Stage targets consume them through `--versions-file`, not a tag-trigger assumpti
 ### Release scope requirements
 
 G58 requires dependencies in the same invocation; it does not query a feed to satisfy missing Core.
-[PackageConsumerSmokePreconditionsValidator](../../build/_build/Validation/Packaging/PackageConsumerSmokePreconditionsValidator.cs)
+[PackageConsumerSmokeTask](../../build/_build/Targets/PackageConsumerSmoke/PackageConsumerSmokeTask.cs)
 requires all concrete manifest families or no family selection. A structurally valid partial pack
 does not establish that partial-scope consumer smoke is supported.
 Current release limitations and proposed relaxations have one operational owner: the

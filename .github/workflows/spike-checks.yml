@@ -35,6 +35,7 @@ jobs:
       - name: Show .NET SDK information
         run: dotnet --info
       - name: Build managed spike projects
+        id: build
         run: |
           dotnet build spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Janset.SDL2.Core.csproj -c Release
           dotnet build spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj -c Release
@@ -55,9 +56,12 @@ jobs:
           name: hang-spike-${{ inputs.runner }}
           path: '**/TestResults/*_hang.*'
           if-no-files-found: ignore
+      # The two checks below do not depend on the tests, so one run shows every failure.
       - name: Check the generation stamps
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: dotnet run --project build/_build/Build.csproj -c Release -- --target GenerateBindings --check
       - name: Pack each family, which compares its framework assets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: |
           $frameworks = (dotnet msbuild Directory.Build.props -getProperty:AllTargetFrameworks) -split ';'

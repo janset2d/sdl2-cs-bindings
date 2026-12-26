@@ -5,7 +5,12 @@
 ### Questions about using the packages
 
 Read the [README](../README.md) first. It covers the packages, the platforms and the installation. How an SDL
-function behaves is in the [SDL2 documentation](https://wiki.libsdl.org/SDL2/FrontPage).
+function behaves is in the [SDL2 documentation](https://wiki.libsdl.org/SDL2/FrontPage). If neither answers
+your question:
+
+Ask in the
+[Q&A category of Discussions](https://github.com/janset2d/sdl2-cs-bindings/discussions/categories/q-a); usage
+questions are answered there.
 
 ### Bugs, missing bindings and ideas
 
@@ -22,10 +27,11 @@ Blank issues are disabled. Use the form that fits:
 Before you file a bug:
 
 1. Search the [existing issues](https://github.com/janset2d/sdl2-cs-bindings/issues).
-2. Check which SDL library the process loaded. Each package is built and tested against one SDL version, its
-   pin. The [manifest](../build/manifest.json) names it. Another SDL library on the machine is worth ruling
-   out first.
-3. Please try the latest release and tell us whether it still happens.
+2. Look at the [known gaps](../docs/ROADMAP.md#known-gaps).
+3. Check which SDL library the process loaded. Each package is built and tested against one SDL version, its
+   pin. The `janset-native-metadata.json` in the native package names it. Another SDL library on the machine
+   is worth ruling out first.
+4. Please try the latest release and tell us whether it still happens.
 
 The bug form asks for the package version and where the package came from, the SDL library that was loaded,
 the target framework, the operating system and process architecture, and a minimal reproduction. Remove
@@ -33,8 +39,9 @@ credentials and project content from everything you attach.
 
 ### SDL itself
 
-These are unofficial .NET bindings. They are not SDL. Wrong behaviour that a C program shows too, or a missing
-function, belongs to [SDL's issue tracker](https://github.com/libsdl-org/SDL/issues), not here.
+These are unofficial .NET bindings. They are not SDL. Wrong behaviour that a C program shows with SDL's own
+build too, or a function that SDL does not have, belongs to
+[SDL's issue tracker](https://github.com/libsdl-org/SDL/issues), not here.
 
 ### Security issues
 

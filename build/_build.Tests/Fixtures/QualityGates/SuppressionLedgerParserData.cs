@@ -66,7 +66,6 @@ internal static class SuppressionLedgerParserData
     [
         (".slopwatch/slopwatch.json", "{\"rules\":{\"SW002\":{\"severity\":\"info\"},\"SW001\":{\"enabled\":false,\"severity\":\"error\"}}," +
             "\"minSeverity\":\"warning\",\"exclude\":\"z/**,a/**\"}"),
-        (".slopwatch/config.json.example", "example, not active configuration"),
     ];
 
     public static IReadOnlyList<string> ExpectedSlopwatchEntries =>

@@ -6,7 +6,8 @@ Mandatory authorship style for every test in this repository. [Quality gates](qu
 posture and completion gates; operational build-out state belongs in the [roadmap](../ROADMAP.md). This document governs
 how tests are written inside that architecture and applies [coding style](coding-style.md) to test code - test
 infrastructure is code and follows every rule there. For the statics rule, a fake world, client, process
-runner or other seam that a test helper receives as an argument counts as an injected seam.
+runner or other seam that a test helper receives as an argument counts as an injected seam, so a helper
+without state of its own may stay static.
 
 Sections 1 to 8 are the text of [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet),
 changed only where a name, a missing counterpart or a decision of this repository asks for it. Section 9 holds
@@ -59,6 +60,7 @@ sized to need:
   ```csharp
   var world = FakeCakeWorld.CreateWindows()
       .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
+      .WithVersionsFile("artifacts/resolve-versions/versions.json")
       .WithExplicitVersion("sdl2-core=3.0.0");
   var result = await CreateHost(world).RunAsync();
   ```
@@ -111,9 +113,10 @@ sized to need:
 - Unit and scenario tests: `FakeFileSystem`, assembled through `FakeCakeWorld`.
 - Tests that run a real process or tool, tests of code that bypasses Cake, and full-artifact smoke tests: the
   real disk, in a `TempDirectory`.
-- Raw `System.IO` never appears in a unit or scenario test, and no second filesystem fake is ever introduced —
-  one canonical fake per repository. Fault injection decorates that fake: an NSubstitute `IFileSystem` that
-  delegates to Cake's double and fails the chosen calls is the same fake with a failure, not a second one.
+- Raw `System.IO` appears in a unit or scenario test only where the code under test bypasses Cake, and no
+  second filesystem fake is ever introduced — one canonical fake per repository. Fault injection decorates
+  that fake: an NSubstitute `IFileSystem` that delegates to Cake's double and fails the chosen calls is the
+  same fake with a failure, not a second one.
 - The build host and its tests consume Cake's `IFileSystem` directly.
 
 ## 3. Test data policy — no inline dumps
@@ -121,9 +124,10 @@ sized to need:
 **Raw JSON/XML/string-literal dumps pasted inline in test methods are forbidden.** A
 test body states *intent*; the data it runs on lives in one of three sanctioned homes:
 
-1. **Embedded fixture files** — under [Fixtures/Data](../../build/_build.Tests/Fixtures/Data/), loaded through
-   `FixtureLoader` by name. The default for manifest, header, source and log data: one small file per quirk,
-   named for the construct it isolates, reviewable on its own.
+1. **Embedded fixture files** — in the build-host tests under
+   [Fixtures/Data](../../build/_build.Tests/Fixtures/Data/), loaded through `FixtureLoader` by name; the
+   project file lists the file types that it embeds. The default for manifest, header, source and log data:
+   one small file per quirk, named for the construct it isolates, reviewable on its own.
 2. **Typed builders** — for variation families where files would multiply: red tests composing a valid base
    plus exactly one offending construct through the builder. The variation reads as a domain statement in the
    test body, not as a diff between two pasted strings.
@@ -157,8 +161,8 @@ prove the exact C# mapping.
   are parsed by the pinned Roslyn — a syntax tree that stands for source text is never constructed by hand in
   tests. This is the authorship side of the fakes-only-for-published-contracts posture ([quality gates](quality-gates.md)).
 - **No giant shared `TestBase`.** Shared behavior lives in scenario bases and small single-responsibility
-  helpers; a base class accumulating unrelated conveniences is split like any other class (§1 red flags apply
-  to test code).
+  helpers; a base class accumulating unrelated conveniences is split like any other class (the red flags of
+  [coding style](coding-style.md#1-the-central-rule) §1 apply to test code).
 - **If mocking hurts, fix the seam, not the test.** A painful mock setup means the production boundary is
   wrong — redesign the seam instead of layering test helpers over it.
 
@@ -173,17 +177,10 @@ prove the exact C# mapping.
 - Assertions state intent in the test body — snapshot testing is reserved for its two sealed uses (the public
   API surface lock and the suppression ledger); behavior tests never snapshot.
 - Parallel keys and `[NotInParallel]` order tests inside one host only, while the hosts of one run — one per
-  target framework — run at the same time. A resource two hosts must not use at once takes a named file lock
-  that the operating system releases with a dead holder. A test whose load a runner cannot carry beside
-  another host's timed tests carries a category the documented gate runs in a pass of its own
-  ([quality gates](quality-gates.md)).
+  target framework — run at the same time.
 - A test releases every thread, handle and process it starts, directly or through a tool it launches.
 - A test does not block a thread-pool thread on a release that another pool item must perform; it holds the
   blocking side on a dedicated thread, unless the product itself runs that side on the pool.
-- A proof that a path leaves no handle behind counts only the kinds that path creates, and compares them
-  exactly. A whole-process count is never the measure: it moves with the runtime's own thread churn, which no
-  such path controls. A wait before the count is for an asynchronous release the path starts and names, and
-  for nothing else.
 
 ## 6. Owned processes are hermetic
 
@@ -206,15 +203,14 @@ A test that starts a process owns it.
   reaches it.
 - **A wrapper's deadline stays above the bound it wraps.** When a test helper wraps an operation that has its
   own named bound, the wrapper's deadline stays above that bound, so the named failure is the one reported. It
-  is derived from that bound rather than copied. A cleanup with several steps times every step, so a step that
-  exceeds its budget names the steps before it and how long each took.
+  is derived from that bound rather than copied.
 - **Fail fast, never skip.** A missing submodule, a missing install, or a missing native library is an
   instructive error, not a skipped test.
 
 ## 7. Anti-patterns (never)
 
 - Inline data dumps (§3).
-- Real file I/O or raw `System.IO` in a unit or scenario test.
+- Real file I/O or raw `System.IO` in a unit or scenario test, except as §2 says.
 - Full-header count assertions against the pin — a count describes one snapshot, and a count test turns every
   legitimate SDL refresh into noise.
 - `Skip` for a missing prerequisite: that is an instructive failure (§6). The one sanctioned skip is a named
@@ -259,11 +255,11 @@ anyone relies on them.
   holds the ownership of native memory, handles and callbacks, and a package that lands without its native library
   or a framework.
 - **Before a test goes, break what it protects** in the real code and see another check turn red. The pull request
-  shows the break and the red check. If nothing turns red, the test stays or moves. A test whose subject is gone has
-  nothing to break.
+  shows the break and the red check. If nothing turns red, the test stays or moves. A test whose subject is gone, or that
+  cannot fail, has nothing to break; the pull request says which.
 - **Decisions of this repository inside sections 1 to 8:** Cake's file system in place of Testably; the real disk is
-  open to integration and ABI tests; tests stand under `Unit/`, `Scenarios/` or `Integration/`, and every fixture under
-  `Fixtures/`; a named skip for a capability that the host cannot have; the line limit is that of `.editorconfig`.
+  open to integration and ABI tests; build-host tests stand under `Unit/`, `Scenarios/` or `Integration/`, and their fixtures
+  under `Fixtures/`; a named skip for a capability that the host cannot have; the line limit is that of `.editorconfig`.
 - **§8 also covers** a rule about record layout, calling convention or native memory. Such a proof fails on every
   architecture that the rule covers.
 - **State the order of a collection:** `IsEquivalentTo(…, CollectionOrdering.Matching)`, or say in the test why the
@@ -285,8 +281,8 @@ anyone relies on them.
   more than one.
 - A tool that writes files does so through `WithProcessSideEffect`. Files seeded earlier disappear when the task
   cleans its folder first.
-- The host constructs the task. Do not register the task type as a service; `ServiceCollectionTestHost` checks the
-  registration itself.
+- The host constructs the task. Do not register the task type as a service. `TargetTestHost` starts from fakes;
+  `ServiceCollectionExtensionsSmokeTests` checks the registration that production uses.
 - Assert on `ProcessInvocations` when the command is part of the contract.
 - `ClassDataSource<T>` shares only what is expensive to make.
 - `FakeRepoPlatform.Unix` stays one platform, and `TestConsole` stays inside `FakeCakeWorld`. The retired builders,

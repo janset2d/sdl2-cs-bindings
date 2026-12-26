@@ -1,12 +1,12 @@
 name: Bug report
 description: Something in the packages behaves differently than documented
-labels: ["type:bug"]
+labels: ["type:bug", "needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
         Before filing: these are the **.NET bindings**, not SDL. If SDL itself
-        misbehaves — a C program shows the same — report it at
+        misbehaves — a C program shows the same with SDL's own build — report it at
         [libsdl-org/SDL](https://github.com/libsdl-org/SDL/issues) instead.
 
   - type: textarea
@@ -52,9 +52,17 @@ body:
       options:
         - The one from the package
         - Another one, such as a system library
+        - None, it failed to load
         - I do not know
     validations:
       required: true
+
+  - type: input
+    id: native-version
+    attributes:
+      label: Version of that library, if you know it
+      description: What `SDL_GetVersion` reports, or the version of the file.
+      placeholder: 2.32.10
 
   - type: input
     id: tfm
