@@ -213,8 +213,9 @@ A list that names every library once counts as a full run. A run with fewer libr
 writes the receipt, so an older one stays on disk. For fresh evidence run `NativeSmoke` without `--library`
 directly before the comparison.
 
-Before it measures, a full run checks that the installed libraries and headers are the ones that vcpkg
-recorded, and that the harvested payload is complete and has the same bytes. A difference fails the target.
+Before it measures, a full run checks that the harvested payload is complete and has the bytes of the
+installation. Where vcpkg wrote an SPDX record, the installed libraries and headers must match it. A difference
+fails the target.
 
 The receipt holds the measured rows, the RID, the commit and whether the measured sources match it, the
 compiler with its version, target and compile command, and a hash over the installed headers.
