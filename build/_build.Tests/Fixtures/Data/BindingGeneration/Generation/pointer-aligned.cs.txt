@@ -1,0 +1,22 @@
+namespace SDL2
+{
+    public partial struct SDL_Touch
+    {
+        public const long Limit = 4;
+
+        [NativeTypeName("Uint32")]
+        public uint type;
+
+        [NativeTypeName("SDL_TouchID")]
+        public long touchId;
+
+        public ulong timestamp_us;
+
+        public float x;
+    }
+
+    public static unsafe partial class SDL
+    {
+        public static extern long SDL_GetTouchDevice(int index);
+    }
+}

@@ -13,13 +13,14 @@ namespace Janset.SDL2.LayoutProof;
 
 public sealed class LayoutProofTests
 {
+    /// <summary>The one accepted difference: SDL_JoystickGUID is an array of bytes, and System.Guid stands in for it.</summary>
+    private const string GuidSubstitution = "SDL2/SDL_GUID.alignment: native 1, managed 4";
+
     [Test]
-    [Arguments(1, true, "characterize", "Unsupported native layout receipt schema 1. Expected 2.")]
-    [Arguments(2, false, "qualify", "Native layout qualification requires producer sources that match the receipt commit.")]
-    [Arguments(2, false, "characterize", null)]
-    [Arguments(2, true, "qualify", null)]
-    public async Task Receipt_Should_Require_The_Current_Schema_And_A_Matching_Producer_For_Qualification(
-        int schema, bool matches, string stage, string? error)
+    [Arguments(1, true, "Unsupported native layout receipt schema 1. Expected 2.")]
+    [Arguments(2, false, "The native layout receipt needs producer sources that match its commit.")]
+    [Arguments(2, true, null)]
+    public async Task Receipt_Should_Require_The_Current_Schema_And_A_Matching_Producer(int schema, bool matches, string? error)
     {
         using var receipt = JsonDocument.Parse(JsonSerializer.Serialize(new
         {
@@ -30,11 +31,11 @@ public sealed class LayoutProofTests
 
         if (error is null)
         {
-            await Assert.That(ReceiptRows(receipt.RootElement, stage)[0].GetProperty("type").GetString()).IsEqualTo("SDL_Event");
+            await Assert.That(ReceiptRows(receipt.RootElement)[0].GetProperty("type").GetString()).IsEqualTo("SDL_Event");
             return;
         }
 
-        var exception = Assert.Throws<InvalidDataException>(() => ReceiptRows(receipt.RootElement, stage));
+        var exception = Assert.Throws<InvalidDataException>(() => ReceiptRows(receipt.RootElement));
         await Assert.That(exception.Message).IsEqualTo(error);
     }
 
@@ -69,7 +70,7 @@ public sealed class LayoutProofTests
             await File.WriteAllBytesAsync(path, JsonSerializer.SerializeToUtf8Bytes(receipt));
             await File.WriteAllBytesAsync(result, """{"cases":[{"name":"SDL_Event","passed":true}]}"""u8.ToArray());
 
-            var error = await Assert.ThrowsAsync<InvalidDataException>(() => ProveAsync(path, "qualify", architecture));
+            var error = await Assert.ThrowsAsync<InvalidDataException>(() => ProveAsync(path, architecture));
 
             await Assert.That(error?.Message).IsEqualTo("Duplicate native member: SDL2/SDL_Event.common.");
             await Assert.That(File.Exists(result)).IsFalse();
@@ -82,13 +83,13 @@ public sealed class LayoutProofTests
 
     [Test]
     public Task Prove_Should_Match_The_Qualified_Native_Inventory() =>
-        ProveAsync(Parameter("native-receipt"), Parameter("stage"), Parameter("expected-architecture"));
+        ProveAsync(Parameter("native-receipt"), Parameter("expected-architecture"));
 
     private static string Framework => typeof(LayoutProofTests).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>()
         .Single(attribute => attribute.Key == "LayoutAssetFramework").Value!;
 
-    private static async Task ProveAsync(string path, string stage, string requested)
+    private static async Task ProveAsync(string path, string requested)
     {
         var architecture = RuntimeInformation.ProcessArchitecture.ToString();
         var framework = Framework;
@@ -115,7 +116,7 @@ public sealed class LayoutProofTests
         using var receipt = JsonDocument.Parse(content);
         var rid = receipt.RootElement.GetProperty("rid").GetString()!;
 
-        var rows = ReceiptRows(receipt.RootElement, stage);
+        var rows = ReceiptRows(receipt.RootElement);
         await Assert.That(architecture).IsEqualTo(requested).IgnoringCase();
         await Assert.That(rid).IsEqualTo($"{OperatingSystemName()}-{architecture.ToLowerInvariant()}");
 
@@ -133,7 +134,7 @@ public sealed class LayoutProofTests
             await Assert.That(assembly.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkName).IsEqualTo(assetIdentity);
         }
 
-        var expected = LayoutExpectations.For(stage, rid, framework);
+        string[] expected = [GuidSubstitution];
         var measurements = new LayoutMeasurements(LayoutMappings.MeasureTypes());
         await measurements.MeasureAssetsAsync(LayoutMappings.Assets);
         var observed = LayoutComparison.Compare(LayoutMeasurements.Native(rows), measurements.Rows);
@@ -150,13 +151,13 @@ public sealed class LayoutProofTests
             [nameof(SDL_WindowShapeParams)] = Union<SDL_WindowShapeParams>(rows, "SDL2/SDL_WindowShapeParams"),
             ["SDL_GameControllerButtonBind.value"] = Union<SDL_GameControllerButtonBind._value_e__Union>(rows, "SDL2/SDL_GameControllerButtonBind.value")
         };
-        await WriteResultAsync(resultPath, Hash(content), framework, rid, architecture, stage, receipt.RootElement, observed, cases);
+        await WriteResultAsync(resultPath, Hash(content), framework, rid, architecture, receipt.RootElement, observed, cases);
         await TestContext.Current!.Output.StandardOutput.WriteLineAsync(string.Join(Environment.NewLine, observed));
         await Assert.That(observed).IsEquivalentTo(expected, CollectionOrdering.Matching);
         await Assert.That(cases.SelectMany(pair => pair.Value)).IsEmpty();
     }
 
-    private static JsonElement ReceiptRows(JsonElement receipt, string stage)
+    private static JsonElement ReceiptRows(JsonElement receipt)
     {
         var schema = receipt.GetProperty("schemaVersion").GetInt32();
 
@@ -165,9 +166,9 @@ public sealed class LayoutProofTests
             throw new InvalidDataException($"Unsupported native layout receipt schema {schema.ToString(CultureInfo.InvariantCulture)}. Expected 2.");
         }
 
-        if (stage == "qualify" && !receipt.GetProperty("producerMatchesCommit").GetBoolean())
+        if (!receipt.GetProperty("producerMatchesCommit").GetBoolean())
         {
-            throw new InvalidDataException("Native layout qualification requires producer sources that match the receipt commit.");
+            throw new InvalidDataException("The native layout receipt needs producer sources that match its commit.");
         }
 
         var rows = receipt.GetProperty("rows");
@@ -254,7 +255,7 @@ public sealed class LayoutProofTests
         return values[0];
     }
 
-    private static async Task WriteResultAsync(string path, string digest, string framework, string rid, string architecture, string stage,
+    private static async Task WriteResultAsync(string path, string digest, string framework, string rid, string architecture,
         JsonElement receipt, string[] observed, Dictionary<string, string[]> cases)
     {
         var assets = new JsonArray();
@@ -278,7 +279,6 @@ public sealed class LayoutProofTests
             ["assetFramework"] = framework,
             ["processArchitecture"] = architecture,
             ["runtime"] = RuntimeInformation.FrameworkDescription,
-            ["stage"] = stage,
             ["assets"] = assets,
             ["nativeEnums"] = new JsonArray([.. receipt
                 .GetProperty("rows")
@@ -288,7 +288,7 @@ public sealed class LayoutProofTests
             ["differences"] = new JsonArray([.. observed.Select(difference => new JsonObject
             {
                 ["difference"] = difference,
-                ["classification"] = difference == LayoutExpectations.GuidSubstitution ? "SDL_JoystickGUID to System.Guid" : "layout"
+                ["classification"] = difference == GuidSubstitution ? "SDL_JoystickGUID to System.Guid" : "layout"
             })]),
             ["cases"] = new JsonArray([.. cases.Select(entry => new JsonObject
             {

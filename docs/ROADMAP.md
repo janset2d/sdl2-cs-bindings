@@ -110,10 +110,6 @@ the existing family version set rather than waiting for a topology redesign.
   ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
 - **Native layouts:** qualify the [borrowed audio record](architecture/binding-abi-policy.md#audio-conversion-records)
   across the release matrix ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).
-  Windows x86 still has event and touch layout discrepancies
-  ([#219](https://github.com/janset2d/sdl2-cs-bindings/issues/219)).
-  [Characterization](engineering/binding-testing.md#upstream-traceability-and-actual-layout)
-  reproduces known differences; it does not clear them for release.
 - **Runtime checks in CI:** the [release workflow](../.github/workflows/release.yml) compares the
   generated bindings with each RID's native layout, but no run has executed it yet: win-arm64,
   linux-arm64 and osx-x64 have no layout evidence. No workflow runs the real-native ABI suite.

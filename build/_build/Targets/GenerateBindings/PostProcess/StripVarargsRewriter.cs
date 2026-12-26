@@ -1,3 +1,4 @@
+using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -14,6 +15,17 @@ internal sealed class StripVarargsRewriter(IEnumerable<string> preformattedFunct
     public ISet<string> Mapped { get; } = new HashSet<string>(StringComparer.Ordinal);
 
     public void Reset() => AnyChanges = false;
+
+    public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory, IReadOnlyList<string> preformattedFunctions)
+    {
+        var rewriter = new StripVarargsRewriter(preformattedFunctions);
+        await files.RewriteAsync(directory, directory, rewriter, () => rewriter.AnyChanges, rewriter.Reset);
+
+        if (preformattedFunctions.Except(rewriter.Mapped, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } missing)
+        {
+            throw new InvalidOperationException($"strip-varargs: preformatted_functions not found as variadics: {string.Join(", ", missing)}.");
+        }
+    }
 
     public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node)
     {

@@ -32,13 +32,7 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
 
         var frameworks = SupportedFrameworks.Read(context).Where(framework => CanRun(framework, context.Runtime.Family)).ToArray();
         var environment = await runtimeEnvironment.ResolveAsync(rid, frameworks, context.CancellationToken);
-        var stage = StageFor(rid);
         var failures = new List<string>();
-
-        if (stage != "qualify")
-        {
-            context.Warning("{0} has known layout differences. This run checks that they are unchanged; it does not qualify the RID.", rid);
-        }
 
         foreach (var framework in frameworks)
         {
@@ -49,15 +43,15 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
                 context.DeleteFile(result);
             }
 
-            var exitCode = Compare(context, receipt, framework, stage, environment);
+            var exitCode = Compare(context, receipt, framework, environment);
 
             if (exitCode != 0)
             {
-                failures.Add(string.Create(CultureInfo.InvariantCulture, $"{rid} {framework}: the {stage} comparison exited with code {exitCode}."));
+                failures.Add(string.Create(CultureInfo.InvariantCulture, $"{rid} {framework}: the layout comparison exited with code {exitCode}."));
             }
             else if (!context.FileExists(result))
             {
-                failures.Add($"{rid} {framework}: the {stage} comparison wrote no result to {context.Paths.GetRepoRelativePath(result)}.");
+                failures.Add($"{rid} {framework}: the layout comparison wrote no result to {context.Paths.GetRepoRelativePath(result)}.");
             }
         }
 
@@ -66,10 +60,10 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
             throw new CakeException(string.Join('\n', failures));
         }
 
-        context.Information("{0}: {1} passed for {2}.", rid, stage, string.Join(", ", frameworks));
+        context.Information("{0}: native layouts match in {1}.", rid, string.Join(", ", frameworks));
     }
 
-    private static int Compare(BuildContext context, FilePath receipt, string framework, string stage, IReadOnlyDictionary<string, string> environment)
+    private static int Compare(BuildContext context, FilePath receipt, string framework, IReadOnlyDictionary<string, string> environment)
     {
         var rid = context.Runtime.Rid;
         var exitCode = 0;
@@ -88,8 +82,6 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
                 .Append("--test-parameter")
                 .AppendQuoted($"native-receipt={receipt.FullPath}")
                 .Append("--test-parameter")
-                .Append($"stage={stage}")
-                .Append("--test-parameter")
                 .Append($"expected-architecture={rid.Split('-')[^1]}"),
             HandleExitCode = code =>
             {
@@ -103,7 +95,4 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
 
     private static bool CanRun(string framework, RuntimeFamily family) =>
         family == RuntimeFamily.Windows || !framework.StartsWith("net4", StringComparison.Ordinal);
-
-    /// <summary>On win-x86 the 64-bit event and touch members still follow the CLR's alignment instead of the header's packing.</summary>
-    private static string StageFor(string rid) => rid == "win-x86" ? "characterize" : "qualify";
 }

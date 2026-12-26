@@ -200,11 +200,11 @@ internal static class LayoutMappings
         return types;
     }
 
-    internal static void Add<[DynamicallyAccessedMembers(PhysicalLayout.InstanceFields)] T>(Dictionary<Type, Storage> types)
+    internal static void Add<[DynamicallyAccessedMembers(PhysicalLayout.InstanceFields | DynamicallyAccessedMemberTypes.PublicProperties)] T>(Dictionary<Type, Storage> types)
         where T : unmanaged
     {
         var (size, alignment, stride, fields) = PhysicalLayout.Measure<T>();
-        types.Add(typeof(T), new Storage(size, alignment, stride, fields));
+        types.Add(typeof(T), new Storage(size, alignment, stride, fields, typeof(T).GetProperties()));
     }
 
     internal static readonly (string Family, Assembly Assembly)[] Assets =
@@ -239,5 +239,8 @@ internal static class LayoutMappings
         [typeof(global::SDL2.SDL_MessageBoxColorScheme._colors_e__FixedBuffer)] = typeof(global::SDL2.SDL_MessageBoxColor)
     };
 
-    internal sealed record Storage(int Size, int Alignment, int Stride, FieldInfo[] Fields);
+    /// <summary>The bindings keep a 64-bit member of a record in private storage of this type, behind a property.</summary>
+    internal static bool IsPointerAligned(FieldInfo field) => field.FieldType.FullName == "SDL2.PointerAligned64";
+
+    internal sealed record Storage(int Size, int Alignment, int Stride, FieldInfo[] Fields, PropertyInfo[] Properties);
 }

@@ -25,9 +25,9 @@ internal static class LayoutValidationData
             }
         });
 
-    public static string Invocation(string rid, string framework, string stage, string architecture) =>
+    public static string Invocation(string rid, string framework, string architecture) =>
         $"test --project \"{Project}\" --configuration Release --runtime {rid} /property:LayoutAssetFramework={framework} " +
         $"/property:ArtifactsPath=C:/repo/artifacts/binding-layout-build/{rid}/{framework} /property:UseSharedCompilation=false " +
         $"--test-parameter \"native-receipt=C:/repo/artifacts/binding-layout/{rid}/native.json\" " +
-        $"--test-parameter stage={stage} --test-parameter expected-architecture={architecture}";
+        $"--test-parameter expected-architecture={architecture}";
 }

@@ -13,7 +13,8 @@ internal static class BindingPostProcess
         string[] modes =
             [
                 "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
-                "uniform-opaque", "callback-typing", "callback-field", "audio-cvt", "struct-layout", "constant-filter", "enum-typing", "explicit-enum-bases",
+                "uniform-opaque", "callback-typing", "callback-field", "audio-cvt", "pointer-aligned", "struct-layout", "constant-filter", "enum-typing",
+                "explicit-enum-bases",
             ];
 
         foreach (var mode in modes)
@@ -59,14 +60,7 @@ internal static class BindingPostProcess
                 await files.RewriteAsync(directory, directory, buffers, () => buffers.AnyChanges, buffers.Reset);
                 break;
             case "strip-varargs":
-                var strip = new StripVarargsRewriter(config.PreformattedFunctions(family));
-                await files.RewriteAsync(directory, directory, strip, () => strip.AnyChanges, strip.Reset);
-
-                if (config.PreformattedFunctions(family).Except(strip.Mapped, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } missing)
-                {
-                    throw new InvalidOperationException($"strip-varargs: preformatted_functions not found as variadics: {string.Join(", ", missing)}.");
-                }
-
+                await StripVarargsRewriter.ApplyAsync(files, directory, config.PreformattedFunctions(family));
                 break;
             case "libraryimport":
                 var imports = new DllImportToLibraryImportRewriter();
@@ -99,6 +93,10 @@ internal static class BindingPostProcess
                 break;
             case "audio-cvt":
                 await AudioCvtRewriter.ApplyAsync(files, directory);
+                break;
+            case "pointer-aligned":
+                var aligned = new PointerAlignedFieldRewriter();
+                await files.RewriteAsync(directory, directory, aligned, () => aligned.AnyChanges, aligned.Reset);
                 break;
             case "struct-layout":
                 var layout = new StructLayoutSequentialRewriter();
