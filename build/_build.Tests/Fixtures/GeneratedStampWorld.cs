@@ -11,10 +11,10 @@ internal static class GeneratedStampWorld
         var world = FakeCakeWorld.CreateLinux(repoRoot).WithManifestObject(ManifestFixture.RealManifest).WithScope("sdl2-image");
         SeedInputs(world);
         world
-            .WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_image.h", "image\n")
-            .WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL.h", "umbrella\n")
-            .WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_config.h", "windows\n")
-            .WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/nested/transitive.h", "transitive\n")
+            .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_image.h", "image\n")
+            .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL.h", "umbrella\n")
+            .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_config.h", "linux\n")
+            .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/nested/transitive.h", "transitive\n")
             .WithTextFile("src/SDL2.Image/Generated/Modern/z.g.cs", "z\n")
             .WithTextFile("src/SDL2.Image/Generated/Compat/a.g.cs", "a\n");
         return world;
@@ -28,7 +28,7 @@ internal static class GeneratedStampWorld
         var inputs = new GeneratedStampInputs(context, context.Paths);
         var generated = await inputs.ReadGeneratedAsync(context.Paths.RepoRoot.Combine(profile.GeneratedRoot), CancellationToken.None);
         var stamp = await inputs.CaptureAsync(profile, generated, CancellationToken.None);
-        stamp = await inputs.CaptureHeadersAsync(stamp, profile, "x64-windows-hybrid", CancellationToken.None) ?? stamp;
+        stamp = await inputs.CaptureHeadersAsync(stamp, profile, "x64-linux-hybrid", CancellationToken.None) ?? stamp;
         await new GeneratedStampRepository(context).SaveAsync(context.Paths.RepoRoot.Combine(profile.GeneratedRoot), stamp);
     }
 

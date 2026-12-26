@@ -42,7 +42,9 @@ internal sealed class ClangSharpNativeTool(ICakeContext context, IHostProcessRun
         await using var settings = context.FileSystem.GetFile(Path.Combine(root, "DotnetToolSettings.xml")).OpenRead();
         var command = (await XDocument.LoadAsync(settings, LoadOptions.None, ct)).Descendants("Command").Single();
         const string commandName = "ClangSharpPInvokeGenerator";
-        var (executableName, libraryExtension) = OperatingSystem.IsWindows() ? (commandName + ".exe", ".dll") : (commandName, OperatingSystem.IsMacOS() ? ".dylib" : ".so");
+        var executableName = OperatingSystem.IsWindows() ? commandName + ".exe" : commandName;
+        var unixExtension = OperatingSystem.IsMacOS() ? ".dylib" : ".so";
+        var libraryExtension = OperatingSystem.IsWindows() ? ".dll" : unixExtension;
         var exe = Path.GetFullPath(Path.Combine(root, executableName));
 
         if ((string?)command.Attribute("Name") != commandName || (string?)command.Attribute("Runner") != "executable"

@@ -108,7 +108,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         }
 
         var shimRoot = paths.RepoRoot.Combine(stamp.ConfigInputs.GetProperty("global").GetProperty("platform_header_shims_dir").GetString()!);
-        // vcpkg writes SDL_config.h for each system. The shims replace it, so no run reads the installed one.
+        // vcpkg writes SDL_config.h for each system. A shim takes its place, so its content reaches no output.
         var headerFiles = context.FileSystem
             .GetDirectory(include)
             .GetFiles("*", SearchScope.Recursive)

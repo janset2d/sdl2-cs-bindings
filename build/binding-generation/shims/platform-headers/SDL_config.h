@@ -1,4 +1,4 @@
-/* vcpkg writes another SDL_config.h on each system. This one replaces it, so that every machine reads the same SDL. */
+/* vcpkg writes this header for each system. The parse reads this one on every machine. */
 #ifndef SDL_config_h_
 #define SDL_config_h_
 

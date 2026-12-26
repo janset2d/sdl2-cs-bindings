@@ -17,7 +17,7 @@ public sealed class GeneratedStampInputsTests
         family = family with { RequiredSurfaceHeader = "umbrella.h" };
         var inputs = new GeneratedStampInputs(context, context.Paths);
         var stamp = await inputs.CaptureAsync(family, [], CancellationToken.None);
-        var error = await Assert.ThrowsAsync<Cake.Core.CakeException>(() => inputs.CaptureHeadersAsync(stamp, family, "x64-windows-hybrid", CancellationToken.None));
+        var error = await Assert.ThrowsAsync<Cake.Core.CakeException>(() => inputs.CaptureHeadersAsync(stamp, family, "x64-linux-hybrid", CancellationToken.None));
         await Assert.That(error!.Message).IsEqualTo("missing selected header: umbrella.h");
     }
 
@@ -38,7 +38,7 @@ public sealed class GeneratedStampInputsTests
         await Assert.That(first.GeneratedFiles.Keys).IsEquivalentTo(["A.g.cs", "Z.g.cs"], CollectionOrdering.Matching);
         await Assert.That(first.GeneratedFiles["A.g.cs"]).IsEqualTo("sha256:87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7");
         await Assert.That(first.GeneratedFiles["Z.g.cs"]).IsEqualTo("sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
-        var headers = await inputs.CaptureHeadersAsync(first, family, "x64-windows-hybrid", CancellationToken.None);
+        var headers = await inputs.CaptureHeadersAsync(first, family, "x64-linux-hybrid", CancellationToken.None);
         await Assert.That(headers!.HeaderCount).IsEqualTo(1);
         await Assert.That(headers.HeaderInputCount).IsEqualTo(5);
         await Assert.That(headers.SelectedHeaders).IsEquivalentTo(["SDL_image.h"], CollectionOrdering.Matching);

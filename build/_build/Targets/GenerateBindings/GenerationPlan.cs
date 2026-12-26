@@ -9,6 +9,8 @@ namespace Build.Targets.GenerateBindings;
 
 internal sealed class GenerationPlan(BuildContext context, BindingGenerationSettings settings, IReadOnlyList<BindingGenerationConfig> families)
 {
+    private DirectoryPath? _stagedHeaders;
+
     public static IReadOnlyList<string> Codegens { get; } = ["Compat", "Modern"];
     public IReadOnlyList<BindingGenerationConfig> Families { get; } = families;
     public BindingGenerationSettings Settings { get; } = settings;
@@ -23,7 +25,23 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
             .Select(header => header.Name)];
 
     public DirectoryPath IncludeDirectory(BindingGenerationConfig family)
-        => context.Paths.GetVcpkgInstalledTripletDir(context.Runtime.Triplet).Combine(family.HeaderSet!.IncludeDir);
+        => (_stagedHeaders ?? context.Paths.GetVcpkgInstalledTripletDir(context.Runtime.Triplet)).Combine(family.HeaderSet!.IncludeDir);
+
+    /// <summary>
+    /// vcpkg writes SDL_config.h for each system, and SDL includes it from its own folder, before any include path. So the
+    /// parse reads a copy of the installed headers that has ours.
+    /// </summary>
+    public void StageHeaders(DirectoryPath staging)
+    {
+        foreach (var family in Families.DistinctBy(family => family.HeaderSet!.IncludeDir, StringComparer.Ordinal))
+        {
+            var target = staging.Combine(family.HeaderSet!.IncludeDir);
+            context.CopyDirectory(IncludeDirectory(family), target);
+            context.CopyFile(ShimRoot.CombineWithFilePath("SDL_config.h"), target.CombineWithFilePath("SDL_config.h"));
+        }
+
+        _stagedHeaders = staging;
+    }
 
     public ClangSharpSettings Invocation(BindingGenerationConfig family, string codegen, string header, DirectoryPath generatedRoot,
         PlatformViewConfig? view = null, IReadOnlyList<string>? neutralSymbols = null)

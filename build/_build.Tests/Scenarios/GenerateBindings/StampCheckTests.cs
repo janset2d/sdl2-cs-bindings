@@ -11,7 +11,7 @@ namespace Build.Tests.Scenarios.GenerateBindings;
 public sealed class StampCheckTests
 {
     private const string Generated = "src/SDL2.Image/Generated/";
-    private const string Include = "vcpkg_installed/x64-windows-hybrid/include/SDL2/";
+    private const string Include = "vcpkg_installed/x64-linux-hybrid/include/SDL2/";
     private const string Remedy = "run dotnet run --file tools.cs -- generate-bindings --execute --scope sdl2-image ... and commit the generated files and the stamp.";
     private static readonly string[] ConfigFields = ["config_fingerprint", "config_inputs", "generator_source_fingerprint"];
 
@@ -94,7 +94,7 @@ public sealed class StampCheckTests
         ArgumentNullException.ThrowIfNull(fields);
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
-        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-windows-hybrid")).Delete(true);
+        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-linux-hybrid")).Delete(true);
         world.WithTextFile(path, world.ReadAllText(path) + " ").WithStampCheck();
         var before = Snapshot(world);
         var result = await CreateHost(world).RunAsync();
@@ -110,7 +110,7 @@ public sealed class StampCheckTests
     {
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
-        world.WithTextFile(Include + "SDL_config.h", "linux\n").WithStampCheck(requireHeaders);
+        world.WithTextFile(Include + "SDL_config.h", "windows\n").WithStampCheck(requireHeaders);
         RefuseFileWrites(world);
         var before = Snapshot(world);
         var result = await CreateHost(world).RunAsync();
@@ -155,12 +155,12 @@ public sealed class StampCheckTests
     {
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
-        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-windows-hybrid")).Delete(true);
-        world.WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_image.h", "wrong triplet must not be compared").WithStampCheck(requireHeaders);
+        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-linux-hybrid")).Delete(true);
+        world.WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_image.h", "wrong triplet must not be compared").WithStampCheck(requireHeaders);
         RefuseFileWrites(world);
         var before = Snapshot(world);
         var result = await CreateHost(world).RunAsync();
-        var message = "sdl2-image: header content not checked (header_inputs, header_fingerprint, header_input_count); triplet x64-windows-hybrid is not installed.";
+        var message = "sdl2-image: header content not checked (header_inputs, header_fingerprint, header_input_count); triplet x64-linux-hybrid is not installed.";
         await Assert.That(world.Log.Entries.Where(entry => entry.Message.StartsWith("sdl2-image:", StringComparison.Ordinal)).Select(entry => entry.Message))
             .IsEquivalentTo([requireHeaders ? message + " " + Remedy : message], CollectionOrdering.Matching);
         await Assert.That(result.Exception?.Message).IsEqualTo(requireHeaders ? message + " " + Remedy : null);
@@ -277,7 +277,7 @@ public sealed class StampCheckTests
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
         world.WithTextFile("build/manifest.json", world.ReadAllText("build/manifest.json").Replace("\"SDL2.Image\"", "\"SDL2.Imagx\"", StringComparison.Ordinal));
-        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-windows-hybrid")).Delete(true);
+        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-linux-hybrid")).Delete(true);
         world.WithStampCheck();
         var result = await CreateHost(world).RunAsync();
         await Assert.That(result.Exception?.Message.Split('\n'))

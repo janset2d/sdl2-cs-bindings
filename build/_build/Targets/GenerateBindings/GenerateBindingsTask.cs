@@ -145,6 +145,7 @@ public sealed class GenerateBindingsTask(
 
         try
         {
+            plan.StageHeaders(staging.Combine("headers"));
             await clangSharp.CheckSignaturesAsync(plan, staging);
 
             if (clangSharp.HasNativeFailure)

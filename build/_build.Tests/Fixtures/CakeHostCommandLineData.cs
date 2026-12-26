@@ -8,7 +8,7 @@ internal static class CakeHostCommandLineData
     public const int CancelledProbeExitCode = 23;
     public const int HelpProbeExitCode = 41;
     public const int SuccessExitCode = 0;
-    public const int RepositoryOptionCount = 27;
+    public const int RepositoryOptionCount = 26;
     public const string RepoRootOptionName = "--repo-root";
     public const string RootDescription = "Cake build for janset2d/sdl2-cs-bindings";
     public const string Config = "Debug";
