@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
-using SDL2;
 using TUnit.Assertions.Enums;
 
 namespace Janset.SDL2.LayoutProof;

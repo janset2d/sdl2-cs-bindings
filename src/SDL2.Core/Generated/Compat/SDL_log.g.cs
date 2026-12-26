@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace SDL2
+namespace Janset.SDL2
 {
     public enum SDL_LogCategory : int
     {

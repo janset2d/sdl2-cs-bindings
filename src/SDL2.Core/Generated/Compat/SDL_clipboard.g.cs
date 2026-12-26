@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace SDL2
+namespace Janset.SDL2
 {
     #nullable enable
     public static unsafe partial class SDL

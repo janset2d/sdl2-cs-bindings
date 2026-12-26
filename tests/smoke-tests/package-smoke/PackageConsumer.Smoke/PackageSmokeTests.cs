@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
-using SDL2;
-using SDL2.Gfx;
-using SDL2.Image;
-using SDL2.Mixer;
-using SDL2.Ttf;
+using Janset.SDL2;
+using Janset.SDL2.Gfx;
+using Janset.SDL2.Image;
+using Janset.SDL2.Mixer;
+using Janset.SDL2.Ttf;
 using TUnit.Assertions.Enums;
 
 namespace PackageConsumer.Smoke;

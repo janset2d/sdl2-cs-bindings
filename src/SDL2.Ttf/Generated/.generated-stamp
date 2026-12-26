@@ -36,7 +36,7 @@
     "text-forms:Compat",
     "text-forms:Modern"
   ],
-  "config_fingerprint": "sha256:a1e527e1d4fb0d8067fecf88f5958ca91f3a486cdc9539eaa632940c0ca1b085",
+  "config_fingerprint": "sha256:b86f9757d7df5f2ef67fa3a8e64428ecb4c60f2974b8f1e9998785d72a5a3603",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -397,13 +397,13 @@
         ],
         "include_dir": "include/SDL2"
       },
-      "managed_namespace": "SDL2.Ttf",
+      "managed_namespace": "Janset.SDL2.Ttf",
       "opaque_handles": {
         "auto_detect_well_known": [
           {
             "header": "SDL_ttf.h",
             "header_decl": "typedef struct TTF_Font TTF_Font;",
-            "header_note": "Satellite-owned Pattern B handle. Emitted into namespace SDL2.Ttf by uniform-opaque owner mode.",
+            "header_note": "Satellite-owned Pattern B handle. Emitted into namespace Janset.SDL2.Ttf by uniform-opaque owner mode.",
             "name": "TTF_Font",
             "wiki_evidence": "The internal structure containing font information. Remarks: Opaque data!",
             "wiki_url": "https://wiki.libsdl.org/SDL2_ttf/TTF_Font"
@@ -514,10 +514,10 @@
   "family": "sdl2-ttf",
   "generated_file_count": 4,
   "generated_files": {
-    "Compat/Handles.g.cs": "git-sha1:d4c76e6b2cc328ad10a74341f67cf379ff7a840a",
-    "Compat/SDL_ttf.g.cs": "git-sha1:eba17f34b10b051557e65e0e5b9693775c78c5b9",
-    "Modern/Handles.g.cs": "git-sha1:d4c76e6b2cc328ad10a74341f67cf379ff7a840a",
-    "Modern/SDL_ttf.g.cs": "git-sha1:4ab459d3f34e67012dcf8896b34cfb9c191edeb1"
+    "Compat/Handles.g.cs": "git-sha1:511f2828ca70717b778e50fe5a34c30a8ee6645c",
+    "Compat/SDL_ttf.g.cs": "git-sha1:191371ceffbf78ed47d2056eab41da77d0f544e8",
+    "Modern/Handles.g.cs": "git-sha1:511f2828ca70717b778e50fe5a34c30a8ee6645c",
+    "Modern/SDL_ttf.g.cs": "git-sha1:6946481ca77225150d5dc21b3750e0add0dac426"
   },
   "generator_inputs": {
     "Directory.Build.props": "sha256:df7dcba1459b51568effe0eff1f125d5dc78dba3b74f14cc9af580b0a6d80897",
@@ -689,9 +689,9 @@
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
     "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
-    "src/SDL2.Ttf/SDL2.Ttf.csproj": "sha256:44d74567a1abcb6aa5faeea2b4a51bc89a8a802982542ad76a3b8e52e451b980"
+    "src/SDL2.Ttf/SDL2.Ttf.csproj": "sha256:88719929b9933cd54286f4f30507c02c9f7ff21c4a3b944f8b88e3663ed7553f"
   },
-  "generator_source_fingerprint": "sha256:eb21b3ef3fef358ebc7e8d757e13da6f120890fab7e3eebd4904e6d0f33082ee",
+  "generator_source_fingerprint": "sha256:fd5008d2d7091bbac105bd8ad9259ce584640e2248626a220f9e960fe4ad307a",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

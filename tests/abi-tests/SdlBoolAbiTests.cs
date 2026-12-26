@@ -2,9 +2,8 @@ using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Requirements;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
-using SDL2;
-using SDL2.Mixer;
-using static SDL2.SDL;
+using Janset.SDL2.Mixer;
+using static Janset.SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests;
 

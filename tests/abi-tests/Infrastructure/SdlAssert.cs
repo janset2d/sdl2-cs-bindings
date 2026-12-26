@@ -1,5 +1,4 @@
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
-using SDL2;
 using static Janset.SDL2.AbiTests.Infrastructure.SdlHelpers;
 
 namespace Janset.SDL2.AbiTests.Infrastructure;

@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace SDL2;
+namespace Janset.SDL2;
 
 /// <summary>
 /// The text of one native call, with a zero at the end. It stands on the stack of the caller, in an array borrowed from the

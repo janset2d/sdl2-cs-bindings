@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 
-namespace SDL2.Mixer
+namespace Janset.SDL2.Mixer
 {
     [System.Flags]
     public enum MIX_InitFlags : int

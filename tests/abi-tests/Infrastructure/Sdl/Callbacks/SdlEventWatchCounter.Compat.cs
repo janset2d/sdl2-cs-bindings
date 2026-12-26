@@ -1,7 +1,6 @@
 #if NETFRAMEWORK
 using System.Runtime.InteropServices;
-using SDL2;
-using static SDL2.SDL;
+using static Janset.SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
 

@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
 #endif
 
-namespace SDL2
+namespace Janset.SDL2
 {
     public enum SDL_WinRT_Path : int
     {

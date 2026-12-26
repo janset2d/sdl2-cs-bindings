@@ -524,7 +524,7 @@ internal sealed class ClangSharpFrontendTests
         await Assert.That(tokens).IsEquivalentTo([
             "tool", "run", "ClangSharpPInvokeGenerator", "--config", mode, "types=windows",
             "--generate", "macro-bindings", $"@{fixture}/frontend.rsp", "--method-class-name", "SDL",
-            "--library-path", "SDL2", "--namespace", "SDL2", "--with-access-specifier", "SDL=Public",
+            "--library-path", "SDL2", "--namespace", "Janset.SDL2", "--with-access-specifier", "SDL=Public",
             "--include-directory", $"{fixture}/include-first", "--include-directory", $"{fixture}/include-second",
             "--include-directory", fixture, "--file", $"{fixture}/frontend.h", "--output", input.Output.FullPath,
             "--define-macro", "FROM_INVOCATION=1", "REMOVED=1", "--additional=--undefine-macro=REMOVED",

@@ -6,7 +6,7 @@
     <AssemblyName>Janset.SDL2.Core</AssemblyName>
     <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <RootNamespace>SDL2</RootNamespace>
+    <RootNamespace>Janset.SDL2</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

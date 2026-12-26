@@ -2,7 +2,7 @@
 [assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
 [assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
 [assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]
-namespace SDL2.Gfx
+namespace Janset.SDL2.Gfx
 {
     public struct FPSmanager
     {
@@ -22,9 +22,9 @@ namespace SDL2.Gfx
         public const int SDL2_GFXPRIMITIVES_MINOR = 0;
         public const int SMOOTHING_OFF = 0;
         public const int SMOOTHING_ON = 1;
-        public static unsafe uint SDL_framerateDelay(SDL2.Gfx.FPSmanager* manager) { }
-        public static unsafe int SDL_getFramecount(SDL2.Gfx.FPSmanager* manager) { }
-        public static unsafe int SDL_getFramerate(SDL2.Gfx.FPSmanager* manager) { }
+        public static unsafe uint SDL_framerateDelay(Janset.SDL2.Gfx.FPSmanager* manager) { }
+        public static unsafe int SDL_getFramecount(Janset.SDL2.Gfx.FPSmanager* manager) { }
+        public static unsafe int SDL_getFramerate(Janset.SDL2.Gfx.FPSmanager* manager) { }
         public static unsafe int SDL_imageFilterAbsDiff(byte* Src1, byte* Src2, byte* Dest, uint length) { }
         public static unsafe int SDL_imageFilterAdd(byte* Src1, byte* Src2, byte* Dest, uint length) { }
         public static unsafe int SDL_imageFilterAddByte(byte* Src1, byte* Dest, uint length, byte C) { }
@@ -55,74 +55,74 @@ namespace SDL2.Gfx
         public static unsafe int SDL_imageFilterSub(byte* Src1, byte* Src2, byte* Dest, uint length) { }
         public static unsafe int SDL_imageFilterSubByte(byte* Src1, byte* Dest, uint length, byte C) { }
         public static unsafe int SDL_imageFilterSubUint(byte* Src1, byte* Dest, uint length, uint C) { }
-        public static unsafe void SDL_initFramerate(SDL2.Gfx.FPSmanager* manager) { }
-        public static unsafe int SDL_setFramerate(SDL2.Gfx.FPSmanager* manager, uint rate) { }
-        public static int aacircleColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, uint color) { }
-        public static int aacircleRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
-        public static int aaellipseColor(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, uint color) { }
-        public static int aaellipseRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
-        public static int aalineColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
-        public static int aalineRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
-        public static unsafe int aapolygonColor(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
-        public static unsafe int aapolygonRGBA(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
-        public static int aatrigonColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
-        public static int aatrigonRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
-        public static int arcColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
-        public static int arcRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
-        public static unsafe int bezierColor(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, int s, uint color) { }
-        public static unsafe int bezierRGBA(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, int s, byte r, byte g, byte b, byte a) { }
-        public static int boxColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
-        public static int boxRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
-        public static int characterColor(SDL2.SDL_Renderer renderer, short x, short y, byte c, uint color) { }
-        public static int characterRGBA(SDL2.SDL_Renderer renderer, short x, short y, byte c, byte r, byte g, byte b, byte a) { }
-        public static int circleColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, uint color) { }
-        public static int circleRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
-        public static int ellipseColor(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, uint color) { }
-        public static int ellipseRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
-        public static int filledCircleColor(SDL2.SDL_Renderer renderer, short x, short y, short r, uint color) { }
-        public static int filledCircleRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
-        public static int filledEllipseColor(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, uint color) { }
-        public static int filledEllipseRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
-        public static int filledPieColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
-        public static int filledPieRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
-        public static unsafe int filledPolygonColor(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
-        public static unsafe int filledPolygonRGBA(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
-        public static int filledTrigonColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
-        public static int filledTrigonRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
+        public static unsafe void SDL_initFramerate(Janset.SDL2.Gfx.FPSmanager* manager) { }
+        public static unsafe int SDL_setFramerate(Janset.SDL2.Gfx.FPSmanager* manager, uint rate) { }
+        public static int aacircleColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, uint color) { }
+        public static int aacircleRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
+        public static int aaellipseColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, uint color) { }
+        public static int aaellipseRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
+        public static int aalineColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
+        public static int aalineRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
+        public static unsafe int aapolygonColor(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
+        public static unsafe int aapolygonRGBA(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
+        public static int aatrigonColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
+        public static int aatrigonRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
+        public static int arcColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
+        public static int arcRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
+        public static unsafe int bezierColor(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, int s, uint color) { }
+        public static unsafe int bezierRGBA(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, int s, byte r, byte g, byte b, byte a) { }
+        public static int boxColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
+        public static int boxRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
+        public static int characterColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, byte c, uint color) { }
+        public static int characterRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, byte c, byte r, byte g, byte b, byte a) { }
+        public static int circleColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, uint color) { }
+        public static int circleRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
+        public static int ellipseColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, uint color) { }
+        public static int ellipseRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
+        public static int filledCircleColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short r, uint color) { }
+        public static int filledCircleRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
+        public static int filledEllipseColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, uint color) { }
+        public static int filledEllipseRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
+        public static int filledPieColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
+        public static int filledPieRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
+        public static unsafe int filledPolygonColor(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
+        public static unsafe int filledPolygonRGBA(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
+        public static int filledTrigonColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
+        public static int filledTrigonRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
         public static void gfxPrimitivesSetFont(nint fontdata, uint cw, uint ch) { }
         public static void gfxPrimitivesSetFontRotation(uint rotation) { }
-        public static int hlineColor(SDL2.SDL_Renderer renderer, short x1, short x2, short y, uint color) { }
-        public static int hlineRGBA(SDL2.SDL_Renderer renderer, short x1, short x2, short y, byte r, byte g, byte b, byte a) { }
-        public static int lineColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
-        public static int lineRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
-        public static int pieColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
-        public static int pieRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
-        public static int pixelColor(SDL2.SDL_Renderer renderer, short x, short y, uint color) { }
-        public static int pixelRGBA(SDL2.SDL_Renderer renderer, short x, short y, byte r, byte g, byte b, byte a) { }
-        public static unsafe int polygonColor(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
-        public static unsafe int polygonRGBA(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
-        public static int rectangleColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
-        public static int rectangleRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
-        public static unsafe SDL2.SDL_Surface* rotateSurface90Degrees(SDL2.SDL_Surface* src, int numClockwiseTurns) { }
-        public static unsafe SDL2.SDL_Surface* rotozoomSurface(SDL2.SDL_Surface* src, double angle, double zoom, int smooth) { }
+        public static int hlineColor(Janset.SDL2.SDL_Renderer renderer, short x1, short x2, short y, uint color) { }
+        public static int hlineRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short x2, short y, byte r, byte g, byte b, byte a) { }
+        public static int lineColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
+        public static int lineRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
+        public static int pieColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
+        public static int pieRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
+        public static int pixelColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, uint color) { }
+        public static int pixelRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, byte r, byte g, byte b, byte a) { }
+        public static unsafe int polygonColor(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
+        public static unsafe int polygonRGBA(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
+        public static int rectangleColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
+        public static int rectangleRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
+        public static unsafe Janset.SDL2.SDL_Surface* rotateSurface90Degrees(Janset.SDL2.SDL_Surface* src, int numClockwiseTurns) { }
+        public static unsafe Janset.SDL2.SDL_Surface* rotozoomSurface(Janset.SDL2.SDL_Surface* src, double angle, double zoom, int smooth) { }
         public static unsafe void rotozoomSurfaceSize(int width, int height, double angle, double zoom, int* dstwidth, int* dstheight) { }
         public static unsafe void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, double zoomy, int* dstwidth, int* dstheight) { }
-        public static unsafe SDL2.SDL_Surface* rotozoomSurfaceXY(SDL2.SDL_Surface* src, double angle, double zoomx, double zoomy, int smooth) { }
-        public static int roundedBoxColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, uint color) { }
-        public static int roundedBoxRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, byte r, byte g, byte b, byte a) { }
-        public static int roundedRectangleColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, uint color) { }
-        public static int roundedRectangleRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, byte r, byte g, byte b, byte a) { }
-        public static unsafe SDL2.SDL_Surface* shrinkSurface(SDL2.SDL_Surface* src, int factorx, int factory) { }
-        public static unsafe int stringColor(SDL2.SDL_Renderer renderer, short x, short y, byte* s, uint color) { }
-        public static unsafe int stringRGBA(SDL2.SDL_Renderer renderer, short x, short y, byte* s, byte r, byte g, byte b, byte a) { }
-        public static unsafe int texturedPolygon(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, SDL2.SDL_Surface* texture, int texture_dx, int texture_dy) { }
-        public static int thickLineColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte width, uint color) { }
-        public static int thickLineRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte width, byte r, byte g, byte b, byte a) { }
-        public static int trigonColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
-        public static int trigonRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
-        public static int vlineColor(SDL2.SDL_Renderer renderer, short x, short y1, short y2, uint color) { }
-        public static int vlineRGBA(SDL2.SDL_Renderer renderer, short x, short y1, short y2, byte r, byte g, byte b, byte a) { }
-        public static unsafe SDL2.SDL_Surface* zoomSurface(SDL2.SDL_Surface* src, double zoomx, double zoomy, int smooth) { }
+        public static unsafe Janset.SDL2.SDL_Surface* rotozoomSurfaceXY(Janset.SDL2.SDL_Surface* src, double angle, double zoomx, double zoomy, int smooth) { }
+        public static int roundedBoxColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, uint color) { }
+        public static int roundedBoxRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, byte r, byte g, byte b, byte a) { }
+        public static int roundedRectangleColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, uint color) { }
+        public static int roundedRectangleRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, byte r, byte g, byte b, byte a) { }
+        public static unsafe Janset.SDL2.SDL_Surface* shrinkSurface(Janset.SDL2.SDL_Surface* src, int factorx, int factory) { }
+        public static unsafe int stringColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, byte* s, uint color) { }
+        public static unsafe int stringRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, byte* s, byte r, byte g, byte b, byte a) { }
+        public static unsafe int texturedPolygon(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, Janset.SDL2.SDL_Surface* texture, int texture_dx, int texture_dy) { }
+        public static int thickLineColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte width, uint color) { }
+        public static int thickLineRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte width, byte r, byte g, byte b, byte a) { }
+        public static int trigonColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
+        public static int trigonRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
+        public static int vlineColor(Janset.SDL2.SDL_Renderer renderer, short x, short y1, short y2, uint color) { }
+        public static int vlineRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y1, short y2, byte r, byte g, byte b, byte a) { }
+        public static unsafe Janset.SDL2.SDL_Surface* zoomSurface(Janset.SDL2.SDL_Surface* src, double zoomx, double zoomy, int smooth) { }
         public static unsafe void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int* dstwidth, int* dstheight) { }
     }
 }

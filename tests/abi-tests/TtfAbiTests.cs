@@ -1,10 +1,9 @@
 using Janset.SDL2.AbiTests.Infrastructure.Assets;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
-using SDL2;
-using SDL2.Ttf;
-using static SDL2.SDL;
-using static SDL2.Ttf.SDL_ttf;
+using Janset.SDL2.Ttf;
+using static Janset.SDL2.SDL;
+using static Janset.SDL2.Ttf.SDL_ttf;
 
 namespace Janset.SDL2.AbiTests;
 

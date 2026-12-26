@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
-using static SDL2.SDL_bool;
+using static Janset.SDL2.SDL_bool;
 using System.Runtime.CompilerServices;
 
-namespace SDL2
+namespace Janset.SDL2
 {
     [StructLayout(LayoutKind.Sequential)]
     public partial struct SDL_Point

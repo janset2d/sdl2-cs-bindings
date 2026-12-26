@@ -6,7 +6,6 @@ using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SDL2;
 using TUnit.Assertions.Enums;
 
 namespace Janset.SDL2.LayoutProof;

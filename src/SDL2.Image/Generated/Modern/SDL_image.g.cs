@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 
-namespace SDL2.Image
+namespace Janset.SDL2.Image
 {
     [System.Flags]
     public enum IMG_InitFlags : int

@@ -1,6 +1,6 @@
-using static SDL2.SDL_Scancode;
+using static Janset.SDL2.SDL_Scancode;
 
-namespace SDL2
+namespace Janset.SDL2
 {
     public enum SDL_KeyCode : int
     {

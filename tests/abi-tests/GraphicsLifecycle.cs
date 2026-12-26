@@ -3,9 +3,8 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
-using SDL2;
-using static SDL2.SDL;
-using static SDL2.SDL_WindowFlags;
+using static Janset.SDL2.SDL;
+using static Janset.SDL2.SDL_WindowFlags;
 
 namespace Janset.SDL2.AbiTests;
 

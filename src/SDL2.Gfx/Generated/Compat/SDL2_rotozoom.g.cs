@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace SDL2.Gfx
+namespace Janset.SDL2.Gfx
 {
     public static unsafe partial class SDL2_gfx
     {

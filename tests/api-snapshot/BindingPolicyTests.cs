@@ -10,11 +10,11 @@ public sealed class BindingPolicyTests
 
     private static readonly Dictionary<string, (string Namespace, string Class)> FamilyClasses = new(StringComparer.Ordinal)
     {
-        ["Core"] = ("SDL2", "SDL"),
-        ["Image"] = ("SDL2.Image", "SDL_image"),
-        ["Mixer"] = ("SDL2.Mixer", "SDL_mixer"),
-        ["Ttf"] = ("SDL2.Ttf", "SDL_ttf"),
-        ["Gfx"] = ("SDL2.Gfx", "SDL2_gfx"),
+        ["Core"] = ("Janset.SDL2", "SDL"),
+        ["Image"] = ("Janset.SDL2.Image", "SDL_image"),
+        ["Mixer"] = ("Janset.SDL2.Mixer", "SDL_mixer"),
+        ["Ttf"] = ("Janset.SDL2.Ttf", "SDL_ttf"),
+        ["Gfx"] = ("Janset.SDL2.Gfx", "SDL2_gfx"),
     };
 
     [Test]
@@ -77,7 +77,7 @@ public sealed class BindingPolicyTests
 
         await Assert.That(baseline).DoesNotContain("LibraryImport");
         await Assert.That(baseline).DoesNotContain("UnmanagedCallConv");
-        await Assert.That(BindingPolicy.PublicImportCount(ApiSnapshotAssets.PathOf("Core", "net10.0"), "SDL2", "SDL")).IsEqualTo(836);
+        await Assert.That(BindingPolicy.PublicImportCount(ApiSnapshotAssets.PathOf("Core", "net10.0"), "Janset.SDL2", "SDL")).IsEqualTo(836);
     }
 
     [Test]

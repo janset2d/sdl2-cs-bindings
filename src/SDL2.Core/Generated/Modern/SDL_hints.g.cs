@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 
-namespace SDL2
+namespace Janset.SDL2
 {
     public enum SDL_HintPriority : int
     {
