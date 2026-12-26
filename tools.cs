@@ -680,7 +680,23 @@ namespace Tools
                 return 64;
             }
 
+            if (!Path.Exists(Path.Combine(repoRoot, "external", "vcpkg", ".git")))
+            {
+                AnsiConsole.MarkupLine("[red]The vcpkg submodule is missing.[/] Run: git submodule update --init external/vcpkg");
+                return 66;
+            }
+
+            var platform = rid == "linux-arm64" ? "linux/arm64" : "linux/amd64";
+            var pullExit = await Shared.StreamRunAsync("docker", ["pull", "--platform", platform, image], cancellationToken);
+
+            if (pullExit != 0)
+            {
+                return pullExit;
+            }
+
+            var imageId = await ReadAsync("docker", ["image", "inspect", "--format", "{{.Id}}", image]);
             var gitDirectory = await ReadAsync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+            var vcpkgGitDirectory = await ReadAsync("git", ["-C", "external/vcpkg", "rev-parse", "--absolute-git-dir"]);
             var commit = await ReadAsync("git", ["stash", "create"]);
             commit = commit.Length > 0 ? commit : await ReadAsync("git", ["rev-parse", "HEAD"]);
             var untracked = await ReadAsync("git", ["ls-files", "--others", "--exclude-standard"]);
@@ -690,28 +706,23 @@ namespace Tools
                 AnsiConsole.MarkupLine($"[yellow]Not in the build, because Git does not track them:[/]\n{Markup.Escape(untracked)}");
             }
 
-            var artifacts = Path.Combine(repoRoot, "artifacts");
-            var arguments = new List<string>
-            {
-                "run", "--rm", "--init", "--pull", "always",
-                "--platform", rid == "linux-arm64" ? "linux/arm64" : "linux/amd64",
-                "--volume", $"{gitDirectory}:/source.git:ro",
-                "--volume", $"janset-harvest-{rid}:/cache",
-            };
-
-            foreach (var output in new[] { "harvest_output", "binding-layout" })
-            {
-                Directory.CreateDirectory(Path.Combine(artifacts, output));
-                arguments.AddRange(["--volume", $"{Path.Combine(artifacts, output)}:/work/artifacts/{output}"]);
-            }
-
-            arguments.AddRange([image, "bash", "-c", StartScript, "harvest-linux", commit, rid]);
-            return await Shared.StreamRunAsync("docker", arguments, cancellationToken);
+            var output = Path.Combine(repoRoot, "artifacts", "harvest_output");
+            Directory.CreateDirectory(output);
+            return await Shared.StreamRunAsync("docker",
+                [
+                    "run", "--rm", "--init", "--platform", platform,
+                    "--volume", $"{gitDirectory}:/source.git:ro",
+                    "--volume", $"{vcpkgGitDirectory}:/vcpkg.git:ro",
+                    "--volume", $"{output}:/out",
+                    "--volume", $"janset-harvest-{rid}:/cache",
+                    image, "bash", "-c", StartScript, "harvest-linux", commit, rid, imageId.Replace(':', '-'),
+                ],
+                cancellationToken);
 
             async Task<string> ReadAsync(string executable, string[] command)
             {
-                var (exitCode, output, error) = await Shared.CaptureRunAsync(executable, command, cancellationToken, repoRoot);
-                return exitCode == 0 ? output.Trim() : throw new InvalidOperationException($"{executable} {string.Join(' ', command)}: {error.Trim()}");
+                var (exitCode, text, error) = await Shared.CaptureRunAsync(executable, command, cancellationToken, repoRoot);
+                return exitCode == 0 ? text.Trim() : throw new InvalidOperationException($"{executable} {string.Join(' ', command)}: {error.Trim()}");
             }
         }
     }

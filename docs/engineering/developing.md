@@ -121,21 +121,30 @@ Inspect the first failing step rather than treating a later missing package as t
 dotnet run --file tools.cs -- harvest-linux
 ```
 
-This builds the Linux libraries in the [builder image](../../docker/linux-builder.Dockerfile) of the release workflow, with
-that workflow's steps: vcpkg, Harvest, VerifyGlibcFloor, NativeSmoke and ValidateBindingLayouts. It works on Windows, Linux
-and macOS; on Linux too it is the way to get libraries that load on the oldest glibc we support. `--rid` chooses `linux-x64` or `linux-arm64`.
-The default is the one that Docker runs without emulation, which is many times faster than the other.
+This builds the Linux libraries in the [builder image](../../docker/linux-builder.Dockerfile) of the release workflow and
+checks them there: vcpkg, Harvest, VerifyGlibcFloor, NativeSmoke and ValidateBindingLayouts. It works on Windows, Linux and
+macOS, from the main checkout with its vcpkg submodule. On Linux too it is the way to get libraries that load on the oldest
+glibc we support. Unlike the release run it does not compare the generation stamps with the installed headers;
+`generate-bindings --check --require-headers` does that.
 
-The [script](../../docker/harvest-linux.sh) builds what Git sees of the checkout: the last commit and the uncommitted changes of
-tracked files. The command lists untracked files, because they are left out. The libraries go to
-`artifacts/harvest_output/`, beside those of other systems. A Docker volume for each RID, `janset-harvest-<rid>`, keeps the SDK, the NuGet packages
-and the vcpkg builds, so only the first run compiles everything. `docker volume rm` clears it.
+`--rid` chooses `linux-x64` or `linux-arm64`. The default is the one that Docker runs without emulation, which is many times
+faster than the other.
 
-To get packages for this system and Linux together, keep the harvest when you run setup:
+The [script](../../docker/harvest-linux.sh) builds what Git sees of the checkout: the last commit and the uncommitted
+changes of tracked files. The command lists untracked files, because they are left out. The libraries go to
+`artifacts/harvest_output/`, beside those of other systems, and only when every check passed.
+
+A Docker volume for each RID, `janset-harvest-<rid>`, keeps the SDK, the NuGet packages and the vcpkg builds, so only the
+first run with an image compiles everything. `docker volume rm` clears it.
+
+On Windows and macOS, setup packs these libraries together with those of the host when it keeps the harvest:
 
 ```pwsh
 dotnet run --file tools.cs -- setup --source=local --no-clean
 ```
+
+On Linux, setup would replace the libraries of the host's own RID with ones that need the host's glibc. Run the targets ResolveVersionsFromManifest,
+ConsolidateHarvest and Package of the [manual pipeline](#manual-pipeline-for-diagnosis) there instead.
 
 ## Manual pipeline for diagnosis
 
