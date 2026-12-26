@@ -40,24 +40,29 @@ capability no scheduled work consumes.
 1. Where a managed text form exists, it owns the C name and its raw `byte*` sibling is `<CName>Ptr`. A
    function gets that form only when encoding, null, ownership and aliasing of the text are known. Until
    then, and for bytes that are not text, the raw form keeps the C name.
-2. Two overloads with the same name and arity may both accept the `null` literal at a position only when C
-   accepts no NULL there. The string form then carries `OverloadResolutionPriority(1)`, so it takes the literal
-   and refuses it before the call. A compiler older than C# 13 does not know the priority and reports the
-   literal as ambiguous.
+2. Two overloads with the same name and arity may both accept the `null` literal at a position only when the
+   header gives NULL no meaning there. The string form then carries `OverloadResolutionPriority(1)`: where it
+   fits the other arguments it takes the literal and refuses it before the call. Beside a byte span the
+   literal is an empty span. A compiler older than C# 13 does not know the priority and reports a literal that
+   fits both forms as ambiguous.
 3. Generation fails when an emitted name collides with a native symbol. Otherwise preserve C names,
    including gfx's mixed prefixed and unprefixed functions; do not derive names from the class prefix.
 
 Use managed strings for text and `ReadOnlySpan<byte>` for caller-owned UTF-8. Do not introduce a
 unifying Utf8String wrapper, UTF-16 span overloads or an Unsafe_ renaming convention.
 A byte-span sibling has the same C name and applies only to a parameter that is non-nullable in C. Recognize an
-existing terminator; otherwise make a bounded terminated copy without reading past caller-owned memory. An
-empty span is an empty text, not NULL. Convert eligible parameters together instead of creating a
+existing terminator; otherwise make a bounded terminated copy without reading past caller-owned memory. The
+bytes must not change until the call returns, its callbacks included. An empty span is an empty text, not NULL. Convert eligible parameters together instead of creating a
 cartesian overload set.
 
-A call with text leaves no garbage: the bytes stand on the stack of the call or in an array borrowed from the
-shared pool. Text ends at its first zero, as in C. An unpaired surrogate becomes the replacement character.
+A call with ordinary text leaves no garbage once the pool is warm: the bytes stand on the stack of the call or
+in an array borrowed from the shared pool. Text ends at its first zero, as in C. An unpaired surrogate becomes
+the replacement character, and that costs an allocation.
 A Latin-1 parameter refuses a character above U+00FF, because the font would show another one. A returned
 text is one copy, NULL stays `null`, and nothing frees what SDL owns; `<CName>Ptr` gives the bytes themselves.
+SDL's own rules hold until the copy is made: another thread must not remove the device or reuse the buffer
+that the text comes from. `SDL_GetHint` can return an environment variable, which Windows gives in the code
+page of the process.
 `text_forms` in the manifest names the functions with a text form, and `text_raw` the others with the reason.
 
  Optional struct pointers use nullable value-type defaults where appropriate.

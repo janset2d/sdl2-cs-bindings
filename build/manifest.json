@@ -1248,6 +1248,8 @@
           "SDL_CreateWindow": { "title": "utf8?" },
           "SDL_SetWindowTitle": { "title": "utf8?" },
           "SDL_GetWindowTitle": { "return": "utf8" },
+          "SDL_SetWindowData": { "name": "utf8" },
+          "SDL_GetWindowData": { "name": "utf8" },
           "SDL_GL_GetProcAddress": { "proc": "utf8" },
           "SDL_GL_ExtensionSupported": { "extension": "utf8" }
         },
@@ -1291,16 +1293,18 @@
           ],
           "The function works on bytes, not on text.": [
             "SDL_strlen",
-            "SDL_utf8strnlen",
-            "SDL_atof",
             "SDL_strcmp",
             "SDL_strncmp",
             "SDL_strcasecmp",
-            "SDL_strncasecmp",
-            "SDL_SetWindowData",
-            "SDL_GetWindowData"
+            "SDL_strncasecmp"
           ],
-          "The result points into the text of the caller, or SDL keeps the pointer.": [
+          "The number format follows the C locale.": [
+            "SDL_atof"
+          ],
+          "The text has a byte limit of its own.": [
+            "SDL_utf8strnlen"
+          ],
+          "A pointer into the text of the caller comes back or stays in SDL.": [
             "SDL_ReportAssertion",
             "SDL_strchr",
             "SDL_strrchr",
@@ -1427,7 +1431,6 @@
           "IMG_LoadAnimation": { "file": "utf8" },
           "IMG_LoadAnimationTyped_RW": { "type": "utf8?" }
         },
-        "text_raw": {},
         "validators": {}
       }
     },
@@ -1661,7 +1664,6 @@
           "TTF_RenderUTF8_LCD_Wrapped": { "text": "utf8" },
           "TTF_SetFontScriptName": { "script": "utf8" }
         },
-        "text_raw": {},
         "validators": {}
       }
     },
@@ -1756,7 +1758,6 @@
           "allow_list": []
         },
         "clong_methods": [],
-        "text_forms": {},
         "text_raw": {
           "The function works on bytes, not on text.": [
             "stringColor",

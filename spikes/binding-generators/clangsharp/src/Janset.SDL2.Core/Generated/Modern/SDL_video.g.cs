@@ -352,15 +352,53 @@ namespace SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_SetWindowIcon(SDL_Window window, SDL_Surface* icon);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_SetWindowData")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
-        public static partial nint SDL_SetWindowData(SDL_Window window, [NativeTypeName("const char *")] byte* name, [NativeTypeName("void*")] nint userdata);
+        public static partial nint SDL_SetWindowDataPtr(SDL_Window window, [NativeTypeName("const char *")] byte* name, [NativeTypeName("void*")] nint userdata);
 
-        [LibraryImport("SDL2")]
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_SetWindowData(SDL_Window window, string name, nint userdata)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_SetWindowDataPtr(window, namePointer, userdata);
+            }
+        }
+
+        public static nint SDL_SetWindowData(SDL_Window window, ReadOnlySpan<byte> name, nint userdata)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_SetWindowDataPtr(window, namePointer, userdata);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetWindowData")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
-        public static partial nint SDL_GetWindowData(SDL_Window window, [NativeTypeName("const char *")] byte* name);
+        public static partial nint SDL_GetWindowDataPtr(SDL_Window window, [NativeTypeName("const char *")] byte* name);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_GetWindowData(SDL_Window window, string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetWindowDataPtr(window, namePointer);
+            }
+        }
+
+        public static nint SDL_GetWindowData(SDL_Window window, ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetWindowDataPtr(window, namePointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

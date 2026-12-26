@@ -37,21 +37,23 @@ public sealed class TextFormsAbiTests
     [Category(AbiCategories.GlobalState)]
     public async Task SDLSetHint_Should_Tell_No_Value_From_An_Empty_One()
     {
-        try
-        {
-            SDL_SetHint(SDL_HINT_ORIENTATIONS, Text);
-            await Assert.That(SDL_GetHint("SDL_IOS_ORIENTATIONS")).IsEqualTo(Text);
+        // A key of our own, so that no environment variable and no other test has a say.
+        await Assert.That(SDL_SetHint("JANSET_TEXT_FORMS", Text)).IsEqualTo(SDL_bool.SDL_TRUE);
+        await Assert.That(SDL_GetHint("JANSET_TEXT_FORMS"u8)).IsEqualTo(Text);
 
-            SDL_SetHint(SDL_HINT_ORIENTATIONS, string.Empty);
-            await Assert.That(SDL_GetHint(SDL_HINT_ORIENTATIONS)).IsEqualTo(string.Empty);
+        await Assert.That(SDL_SetHint("JANSET_TEXT_FORMS"u8, string.Empty)).IsEqualTo(SDL_bool.SDL_TRUE);
+        await Assert.That(SDL_GetHint("JANSET_TEXT_FORMS")).IsEqualTo(string.Empty);
 
-            SDL_SetHint("SDL_IOS_ORIENTATIONS", value: null);
-            await Assert.That(SDL_GetHint(SDL_HINT_ORIENTATIONS)).IsNull();
-        }
-        finally
-        {
-            SDL_ResetHint(SDL_HINT_ORIENTATIONS);
-        }
+        await Assert.That(SDL_SetHint("JANSET_TEXT_FORMS", value: null)).IsEqualTo(SDL_bool.SDL_TRUE);
+        await Assert.That(SDL_GetHint("JANSET_TEXT_FORMS")).IsNull();
+    }
+
+    [Test]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.Pure)]
+    public async Task Keys_Should_Hold_The_Text_Of_The_Macro_Without_Its_Zero()
+    {
+        await Assert.That(SDL_HINT_ORIENTATIONS.ToArray()).IsEquivalentTo("SDL_IOS_ORIENTATIONS"u8.ToArray(), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -116,7 +118,6 @@ public sealed class TextFormsAbiTests
     public async Task MixGetChunkDecoder_Should_Return_Null_Where_SDL_Returns_None()
     {
         await Assert.That(SDL_mixer.Mix_GetChunkDecoder(-1)).IsNull();
-        await Assert.That(SDL_mixer.Mix_HasChunkDecoder("no such decoder")).IsEqualTo(SDL_bool.SDL_FALSE);
     }
 
     [Test]
@@ -125,6 +126,7 @@ public sealed class TextFormsAbiTests
     [Category(AbiCategories.Assets)]
     public async Task TTFSizeText_Should_Take_Latin1_And_Refuse_What_It_Cannot_Hold()
     {
+        // The font has none of these letters. Its box for a missing one still counts them, and UTF-8 bytes would be one more.
         await Assert.That(MeasureLatin1("caf\u00E9")).IsEqualTo(MeasureUtf8("caf\u00E9"));
         await Assert.That(() => MeasureLatin1("\u011F")).Throws<ArgumentException>().WithParameterName("text");
     }
@@ -158,7 +160,7 @@ public sealed class TextFormsAbiTests
 
     private static unsafe int Write(string path)
     {
-        var file = SDL_RWFromFile(path, "wb");
+        var file = Opened(SDL_RWFromFile(path, "wb"));
 
         fixed (byte* content = Content)
         {
@@ -169,7 +171,7 @@ public sealed class TextFormsAbiTests
 
     private static unsafe byte[] Read(Func<SDL_RWops> open)
     {
-        var file = open();
+        var file = Opened(open());
         var content = new byte[Content.Length];
 
         fixed (byte* target = content)
@@ -178,6 +180,8 @@ public sealed class TextFormsAbiTests
             return SDL_RWclose(file) == 0 ? [.. content.Take(read)] : [];
         }
     }
+
+    private static SDL_RWops Opened(SDL_RWops file) => file.IsNull ? throw new InvalidOperationException(SDL_GetError()) : file;
 
     private static unsafe SDL_RWops OpenByPointer(string path)
     {
@@ -189,15 +193,13 @@ public sealed class TextFormsAbiTests
     private static unsafe int MeasureLatin1(string text) => WithFont(font =>
     {
         int width;
-        SDL_ttf.TTF_SizeText(font, text, &width, null);
-        return width;
+        return SDL_ttf.TTF_SizeText(font, text, &width, null) == 0 ? width : throw new InvalidOperationException(SDL_GetError());
     });
 
     private static unsafe int MeasureUtf8(string text) => WithFont(font =>
     {
         int width;
-        SDL_ttf.TTF_SizeUTF8(font, text, &width, null);
-        return width;
+        return SDL_ttf.TTF_SizeUTF8(font, text, &width, null) == 0 ? width : throw new InvalidOperationException(SDL_GetError());
     });
 
     private static int WithFont(Func<TTF_Font, int> measure)

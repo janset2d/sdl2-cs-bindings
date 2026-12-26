@@ -36,7 +36,7 @@
     "text-forms:Compat",
     "text-forms:Modern"
   ],
-  "config_fingerprint": "sha256:5a4b415c55f68d74196035ceb64db0dc37dec2d8099bdd26b37deab775a947c7",
+  "config_fingerprint": "sha256:fcf84b272ff448b50a5023e574bf21ddca63dbf0f606058b7f7addede313deac",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -461,7 +461,6 @@
           "file": "utf8"
         }
       },
-      "text_raw": {},
       "validators": {}
     }
   },
@@ -624,7 +623,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/SdlBoolStructRewriter.cs": "sha256:fe96d70e55a04083dff6ecb413ce376b3d2ca158dcee2eae2c97a77c80ca3c2d",
     "build/_build/Targets/GenerateBindings/PostProcess/StripVarargsRewriter.cs": "sha256:7fd8a08b0adeeab648853587f09fb60646e6256899fa3927bc30c846fea760be",
     "build/_build/Targets/GenerateBindings/PostProcess/StructLayoutSequentialRewriter.cs": "sha256:7464f07cf8b025c42791c3d3e9e8558f96bd7e029c9aabe59d684cc351881c35",
-    "build/_build/Targets/GenerateBindings/PostProcess/TextFormsRewriter.cs": "sha256:8629127a0625d613b58d29a0ee11845b31277056a6b964bad4737e009251d29b",
+    "build/_build/Targets/GenerateBindings/PostProcess/TextFormsRewriter.cs": "sha256:3086d4d80ba852328537db01a7e6ea7592c5d1a03b2d8809f761239f9a6479e5",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueFamilyIdentity.cs": "sha256:9fc4fb12389222fc5472fa848e4f91d686fe3c9b66f14636150dd4be21318f82",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:ef0a43049177f3251c37cc7aeed77889162e8a7e62837a6ac36e73f4fca6931a",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueOwnerMode.cs": "sha256:611b9c4fa035f8d731a2678b0180dd3dbf8732f718b4b3c490858590035a3c5c",
@@ -641,9 +640,9 @@
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
     "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
-    "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj": "sha256:3dd16ef1ff3c06590799d632cdcbff080ae6cfc1a5f13dc5450bc784367897df"
+    "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj": "sha256:0688ac6fd41c74918f492aa9a56f1bef5a5ebda3ad42591e36a3e010ac71e083"
   },
-  "generator_source_fingerprint": "sha256:6685e479c65f1f01f25d89d9ce35821b71b67667f8c74ca36cbf988ff0bb0c4b",
+  "generator_source_fingerprint": "sha256:d1b453e3c193204723229d5700a15cb42f1e3f2004a2cbe8b792427dc59928d4",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

@@ -6,7 +6,7 @@ namespace SDL2;
 
 /// <summary>
 /// The text of one native call, with a zero at the end. It stands on the stack of the caller, in an array borrowed from the
-/// shared pool, or where it was when the bytes already hold a zero. So a call leaves no garbage behind.
+/// shared pool, or where it was when the bytes already hold a zero; those must not change during the call.
 /// </summary>
 [StructLayout(LayoutKind.Auto)]
 internal readonly ref struct NativeText
@@ -24,6 +24,11 @@ internal readonly ref struct NativeText
         if (text is null)
         {
             return;
+        }
+
+        if (latin1)
+        {
+            RefuseOutsideLatin1(text);
         }
 
         // A UTF-16 unit takes at most three bytes of UTF-8.
@@ -112,13 +117,23 @@ internal readonly ref struct NativeText
         }
     }
 
+    /// <summary>Before anything is borrowed, because a constructor that throws cannot give it back.</summary>
+    private static void RefuseOutsideLatin1(string text)
+    {
+        foreach (var character in text)
+        {
+            if (character > byte.MaxValue)
+            {
+                throw new ArgumentException("The function takes Latin-1, and the text holds a character outside it.", nameof(text));
+            }
+        }
+    }
+
     private static int WriteLatin1(string text, Span<byte> target)
     {
         for (var i = 0; i < text.Length; i++)
         {
-            target[i] = text[i] <= byte.MaxValue
-                ? (byte)text[i]
-                : throw new ArgumentException("The function takes Latin-1, and the text holds a character outside it.", nameof(text));
+            target[i] = (byte)text[i];
         }
 
         return text.Length;

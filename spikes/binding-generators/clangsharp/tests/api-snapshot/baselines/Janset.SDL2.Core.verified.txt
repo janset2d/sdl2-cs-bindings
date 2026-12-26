@@ -714,7 +714,10 @@ namespace SDL2
         public static unsafe byte* SDL_GetVideoDriverPtr(int index) { }
         public static unsafe int SDL_GetWindowBordersSize(SDL2.SDL_Window window, int* top, int* left, int* bottom, int* right) { }
         public static float SDL_GetWindowBrightness(SDL2.SDL_Window window) { }
-        public static unsafe System.IntPtr SDL_GetWindowData(SDL2.SDL_Window window, byte* name) { }
+        public static nint SDL_GetWindowData(SDL2.SDL_Window window, System.ReadOnlySpan<byte> name) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_GetWindowData(SDL2.SDL_Window window, string name) { }
+        public static unsafe System.IntPtr SDL_GetWindowDataPtr(SDL2.SDL_Window window, byte* name) { }
         public static int SDL_GetWindowDisplayIndex(SDL2.SDL_Window window) { }
         public static unsafe int SDL_GetWindowDisplayMode(SDL2.SDL_Window window, SDL2.SDL_DisplayMode* mode) { }
         public static SDL2.SDL_WindowFlags SDL_GetWindowFlags(SDL2.SDL_Window window) { }
@@ -1113,7 +1116,10 @@ namespace SDL2
         public static void SDL_SetWindowAlwaysOnTop(SDL2.SDL_Window window, SDL2.SDL_bool on_top) { }
         public static void SDL_SetWindowBordered(SDL2.SDL_Window window, SDL2.SDL_bool bordered) { }
         public static int SDL_SetWindowBrightness(SDL2.SDL_Window window, float brightness) { }
-        public static unsafe System.IntPtr SDL_SetWindowData(SDL2.SDL_Window window, byte* name, nint userdata) { }
+        public static nint SDL_SetWindowData(SDL2.SDL_Window window, System.ReadOnlySpan<byte> name, nint userdata) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_SetWindowData(SDL2.SDL_Window window, string name, nint userdata) { }
+        public static unsafe System.IntPtr SDL_SetWindowDataPtr(SDL2.SDL_Window window, byte* name, nint userdata) { }
         public static unsafe int SDL_SetWindowDisplayMode(SDL2.SDL_Window window, SDL2.SDL_DisplayMode* mode) { }
         public static int SDL_SetWindowFullscreen(SDL2.SDL_Window window, SDL2.SDL_WindowFlags flags) { }
         public static unsafe int SDL_SetWindowGammaRamp(SDL2.SDL_Window window, ushort* red, ushort* green, ushort* blue) { }

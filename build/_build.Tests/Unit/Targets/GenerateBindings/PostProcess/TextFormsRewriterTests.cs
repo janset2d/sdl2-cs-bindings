@@ -44,6 +44,16 @@ public sealed class TextFormsRewriterTests
             "text-forms: sdl2-core: no function with text is named 'SDL_Gone'; the pointer form 'SDL_DrawPtr' has the name of a function.");
     }
 
+    [Test]
+    public async Task Rewrite_Should_Refuse_A_Function_In_Both_Lists_And_A_Text_That_C_Can_Change()
+    {
+        var both = Profile with { TextRaw = Profile.TextRaw.Add("Another reason.", ["SDL_Draw"]) };
+
+        await Assert.That(Errors(both)).IsEqualTo("text-forms: sdl2-core: 'SDL_Draw' stands in text_forms and in text_raw.");
+        await Assert.That(Errors(Profile, "SDL_Draw([NativeTypeName(\"const char *\")]", "SDL_Draw([NativeTypeName(\"char *\")]")).IsEqualTo(
+            "text-forms: sdl2-core: 'SDL_Draw' can write to text, so it takes no text form.");
+    }
+
     private static string Errors(BindingGenerationConfig profile, string name = "", string renamed = "")
     {
         var rewriter = new TextFormsRewriter(profile);

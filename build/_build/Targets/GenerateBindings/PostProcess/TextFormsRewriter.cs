@@ -20,6 +20,9 @@ internal sealed class TextFormsRewriter(BindingGenerationConfig profile) : Gener
     private const string Utf8OrNull = "utf8?";
     private const string Latin1 = "latin1";
 
+    /// <summary>A constant that is not text stops the generation in place of changing its bytes.</summary>
+    private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
     private readonly HashSet<string> _raw = [with(StringComparer.Ordinal), .. profile.TextRaw.Values.SelectMany(names => names)];
     private readonly HashSet<string> _seen = [with(StringComparer.Ordinal)];
     private readonly HashSet<string> _pointerForms = [with(StringComparer.Ordinal)];
@@ -69,7 +72,7 @@ internal sealed class TextFormsRewriter(BindingGenerationConfig profile) : Gener
         }
 
         AnyChanges = true;
-        var literal = SyntaxFactory.ParseExpression(SymbolDisplay.FormatLiteral(Encoding.UTF8.GetString(text), quote: true) + "u8");
+        var literal = SyntaxFactory.ParseExpression(SymbolDisplay.FormatLiteral(StrictUtf8.GetString(text), quote: true) + "u8");
         return node.WithExpressionBody(node.ExpressionBody.WithExpression(literal));
     }
 
@@ -80,6 +83,7 @@ internal sealed class TextFormsRewriter(BindingGenerationConfig profile) : Gener
             .Concat(_raw)
             .Where(name => !_seen.Contains(name))
             .Select(name => $"no function with text is named '{name}'"));
+        _errors.UnionWith(profile.TextForms.Keys.Where(_raw.Contains).Select(name => $"'{name}' stands in text_forms and in text_raw"));
         _errors.UnionWith(_pointerForms
             .Where(name => _seen.Contains(name) || _otherFunctions.Contains(name))
             .Select(name => $"the pointer form '{name}' has the name of a function"));
@@ -120,6 +124,12 @@ internal sealed class TextFormsRewriter(BindingGenerationConfig profile) : Gener
             return [method];
         }
 
+        if (method.ParameterList.Parameters.FirstOrDefault(parameter => IsText(parameter.Type, parameter.AttributeLists, "\"char *\"")) is { } writable)
+        {
+            _errors.Add($"'{name}' can write to {writable.Identifier.ValueText}, so it takes no text form");
+            return [method];
+        }
+
         _pointerForms.Add(name + "Ptr");
         var hasSpanForm = form.Any(entry => entry.Key != Result && entry.Value == Utf8);
         IEnumerable<MemberDeclarationSyntax> members = hasSpanForm
@@ -147,9 +157,12 @@ internal sealed class TextFormsRewriter(BindingGenerationConfig profile) : Gener
     }
 
     private static bool IsText(TypeSyntax? type, IEnumerable<AttributeListSyntax> attributes) =>
+        IsText(type, attributes, "\"const char *\"") || IsText(type, attributes, "\"char *\"");
+
+    private static bool IsText(TypeSyntax? type, IEnumerable<AttributeListSyntax> attributes, string nativeType) =>
         type?.ToString() == "byte*" && attributes
             .SelectMany(list => list.Attributes)
-            .Any(attribute => attribute.ArgumentList?.Arguments[0].ToString() is "\"const char *\"" or "\"char *\"");
+            .Any(attribute => attribute.ArgumentList?.Arguments[0].ToString() == nativeType);
 
     private static MethodDeclarationSyntax PointerForm(MethodDeclarationSyntax method)
     {
