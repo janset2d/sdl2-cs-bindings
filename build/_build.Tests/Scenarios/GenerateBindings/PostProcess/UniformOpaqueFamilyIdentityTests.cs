@@ -13,7 +13,7 @@ public sealed class UniformOpaqueFamilyIdentityTests
         var scratch = world.RepoRoot.Combine("scratch").FullPath;
         await Assert.That(UniformOpaqueFamilyIdentity.Resolve(scratch, "SDL2", config)).IsEqualTo("core");
         await Assert.That(UniformOpaqueFamilyIdentity.Resolve(scratch, "SDL2.Ttf", config)).IsEqualTo("ttf");
-        var mixer = world.RepoRoot.Combine("Janset.SDL2.Mixer/Generated/Modern").FullPath;
+        var mixer = world.RepoRoot.Combine("SDL2.Mixer/Generated/Modern").FullPath;
         await Assert.That(UniformOpaqueFamilyIdentity.Resolve(mixer, "SDL2", config)).IsEqualTo("mixer");
     }
 }

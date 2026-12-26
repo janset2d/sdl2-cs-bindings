@@ -66,7 +66,7 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G13 | Manifest parses into the required typed configuration, with a supported schema and no unknown generation-object keys | [ManifestRepository](../../build/_build/Data/Manifest/ManifestRepository.cs) |
 | G19 | No non-system transitive shared-library leaks | [HybridStaticLeakValidator](../../build/_build/Validation/Harvesting/HybridStaticLeakValidator.cs) |
 | G21 | Within-family bare minimum range, cross-family lower bound, visible build assets | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
-| G22 | Dependency groups agree across all TFMs resolved from the project | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
+| G22 | Dependency groups agree across all TFMs resolved from the project; only .NET Standard and .NET Framework may add the packages that carry `Span<T>` | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G23 | Managed/native versions match byte-for-byte | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G25 | Managed symbol package exists and contains nuspec plus PDB | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G26 | Repository metadata records the expected commit SHA | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |

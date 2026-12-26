@@ -3,7 +3,6 @@
     "../../build/_build.Tests",
     "../../build/_build.ClangSharp.Tests",
     "../../build/analyzers/Janset.CodeStyle.Analyzers.Tests",
-    "../../spikes/binding-generators/clangsharp/tests",
     "../../tests"
   ],
   "format": [

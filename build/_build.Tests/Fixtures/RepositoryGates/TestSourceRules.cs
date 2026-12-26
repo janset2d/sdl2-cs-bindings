@@ -17,7 +17,7 @@ internal static class TestSourceRules
     private const int MaximumLines = 800;
 
     /// <summary>The analyzer bans the clock by symbol in every other test project. This one is exempt for the deadline of a child process.</summary>
-    private const string WithoutClockBan = "spikes/binding-generators/clangsharp/tests/abi-tests/";
+    private const string WithoutClockBan = "tests/abi-tests/";
 
     /// <summary>In two parts, so that this file does not report itself.</summary>
     private const string CliHomeVariable = "DOTNET_CLI" + "_HOME";

@@ -22,5 +22,5 @@
   "--file",
   "{REPO}/vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_assert.h",
   "--output",
-  "{REPO}/spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Compat/SDL_assert.g.cs"
+  "{REPO}/src/SDL2.Core/Generated/Compat/SDL_assert.g.cs"
 ]

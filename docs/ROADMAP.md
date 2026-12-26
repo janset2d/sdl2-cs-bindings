@@ -9,11 +9,10 @@ values from [build properties](../Directory.Build.props). Issues hold detailed w
 ## Now
 
 The native harvest, family packaging and internal GitHub Packages staging pipeline exist. Lightweight
-managed CI runs separately from the reserved full release matrix. Generated bindings are still a
-[ClangSharp/Roslyn spike](../spikes/binding-generators/clangsharp/); production projects still compile
-vendored SDL2-CS sources. Generator orchestration, postprocess and oracle evidence now live in the
-target-centric build host, reached through `tools.cs generate-bindings`. Deterministic family stamps
-are committed and release/pack validate freshness without regenerating. Source promotion remains open.
+managed CI runs separately from the reserved full release matrix. The five libraries under [src](../src/) compile
+the generated bindings, and their packages carry them. The generator is a target of the build host, reached through
+`tools.cs generate-bindings`. Deterministic family stamps are committed, and release and pack validate freshness
+without regenerating. No published package carries the generated bindings yet.
 
 | Workstream | Milestone |
 |---|---|
@@ -40,16 +39,8 @@ are committed and release/pack validate freshness without regenerating. Source p
 4. **Native pins and glibc research:** exercise the regenerate/classify maintenance loop on native
    updates. Research a lower glibc floor without raising or proposing to raise the constitutional floor
    in [ADR-0010](adr/0010-linux-builder-glibc-floor.md).
-5. **Production flip:** promote Core generated source and reproducibility/stale-output checks
-   ([#69](https://github.com/janset2d/sdl2-cs-bindings/issues/69)); close SysWM layout, satellite sweep,
-   duplicate Core-type diagnostics, pack symbol checks and remaining vendored-import retirement
-   ([#70](https://github.com/janset2d/sdl2-cs-bindings/issues/70)). Net needs a concrete managed/native
+5. **Library completeness:** duplicate Core-type diagnostics and pack symbol checks. Net needs a concrete managed/native
    family, manifest re-entry, vcpkg features and harvest proof ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
-6. **Retire the spike with promotion:** review the [ledger](../spikes/binding-generators/docs/next-iteration-plan.md),
-   [historical analyses](../spikes/binding-generators/docs/canonical/) and [reports](../spikes/binding-generators/output/reports/).
-   Preserve current guidance in its canonical home, transfer open findings to issues or this roadmap,
-   and [verify the archive copies](engineering/documentation.md#moves) before removing the originals.
-   Update incoming links and gate baselines in the same change.
 
 [Generation promotion gates](architecture/binding-generation.md#promotion-evidence-gates) own the exit
 contract. Optional enum source-fidelity polish (composed keycodes/character literals) follows correctness;
@@ -57,9 +48,7 @@ numeric values remain acceptable when ABI-correct.
 
 ## Release path
 
-First public previews carry generated bindings, not transitional SDL2-CS imports: avoid imposing a
-second API migration on preview consumers. Complete Core, then SDL2 satellite generation and package
-evidence before the first public wave. SDL3 follows a real SDL2 public release and its own native
+Every public preview carries generated bindings. SDL3 follows a real SDL2 public release and its own native
 package support; do not make its bring-up block the first SDL2 public release.
 
 The brand v1.0 goal is SDL2 Core/Image/Mixer/Ttf/Gfx/Net plus SDL3 Core/Image/Mixer/Ttf, all generated,
@@ -111,7 +100,6 @@ the existing family version set rather than waiting for a topology redesign.
 - **Runtime checks in CI:** the [release workflow](../.github/workflows/release.yml) compares the
   generated bindings with each RID's native layout, but no run has executed it yet: win-arm64,
   linux-arm64 and osx-x64 have no layout evidence. No workflow runs the real-native ABI suite.
-  Package smoke exercises the production bindings.
 - **win-x86 on .NET 11:** .NET 11.0.0 and 11.0.1 can pass a native call's argument on instead of its
   result. The full ABI suite cannot pass there until the first runtime with the upstream fix
   ([#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229)).

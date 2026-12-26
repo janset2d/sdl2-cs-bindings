@@ -12,15 +12,15 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | Boundary | Proof | Main home |
 |---|---|---|
 | Build-host units | Header/config/stamp contracts, output safeguards, validator integrity, LF and dynapi policies without native runtime | [Build.Tests](../../build/_build.Tests/) |
-| Generated compilation | Syntax, files, duplicates, conditional backend shape and library TFMs | [Generated family projects](../../spikes/binding-generators/clangsharp/src/) |
-| API review | One reviewed baseline per generated family. The asset of every library framework is rendered as metadata and must give that text, apart from the attributes that only modern .NET knows. The text ends with the function-pointer signatures read from metadata, which the renderer prints as `method`. Import attributes are not rendered. A type-based policy gate checks each asset: no public C long type, imports only in the family class, no frozen alias constant, no function-pointer instance field, explicit layout only on a union | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
+| Generated compilation | Syntax, files, duplicates, conditional backend shape and library TFMs | [Library projects](../../src/) |
+| API review | One reviewed baseline per generated family. The asset of every library framework is rendered as metadata and must give that text, apart from the attributes that only modern .NET knows. The text ends with the function-pointer signatures read from metadata, which the renderer prints as `method`. Import attributes are not rendered. A type-based policy gate checks each asset: no public C long type, imports only in the family class, no frozen alias constant, no function-pointer instance field, explicit layout only on a union | [ApiSnapshot](../../tests/api-snapshot/) |
 | Package validation | Every pack of a generated family compares the public API of its framework assets in both directions | [Packaging and release](../architecture/packaging-and-release.md#generated-project-package-validation) |
-| ABI runtime | Widths, layouts, pointers, ownership, strings and callbacks against real natives | [AbiTests](../../spikes/binding-generators/clangsharp/tests/abi-tests/) |
-| .NET Framework callbacks | The generated Compat bindings in a real net472 process: callbacks as parameters, through a pointer slot and in record fields, callback offsets, storage capacity versus native stride, struct-pointer imports and calls in both directions. They run in x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
+| ABI runtime | Widths, layouts, pointers, ownership, strings and callbacks against real natives | [AbiTests](../../tests/abi-tests/) |
+| .NET Framework callbacks | The generated Compat bindings in a real net472 process: callbacks as parameters, through a pointer slot and in record fields, callback offsets, storage capacity versus native stride, struct-pointer imports and calls in both directions. They run in x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../tests/framework-callbacks/) |
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
 | Native build and smoke | Harvest checks dependency closure; the C harness exercises the installed libraries without C# interop | [Stage responsibilities](../architecture/packaging-and-release.md#stage-routing), [native harness](../../tests/smoke-tests/native-smoke/) |
 | Native layout | Compiler sizes, alignments, offsets and enum values from the installed C headers | [Native layout receipt](../../tests/smoke-tests/native-smoke/README.md#native-layout-receipt) |
-| Managed layout | Physical storage and union byte images from the five compiled binding assets compared with a native compiler receipt | [LayoutProof](../../spikes/binding-generators/clangsharp/tests/layout-proof/) |
+| Managed layout | Physical storage and union byte images from the five compiled binding assets compared with a native compiler receipt | [LayoutProof](../../tests/layout-proof/) |
 | Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
 | Manual diagnostics | Visible display/audio/input/backend behavior | Explicit non-CI apps with documented observations |
 
@@ -74,13 +74,11 @@ unit run require native setup. Add an opt-in lane only through an explicitly des
 
 ## ABI-suite boundary
 
-Keep one ABI runtime test project during the spike. The .NET Framework callback suite is a
+One project holds the ABI runtime tests; do not split it by subsystem. The .NET Framework callback suite is a
 separate project with its own net472 runner and explicit natives. The ABI suite references the
-in-tree generated managed Core, Image, Mixer and Ttf projects and restores their matching native
-packages from the local feed. The suite provides generator evidence alongside the package-first
-consumer checks. Do not split by subsystem or move the suite into production test topology before
-promotion. Upstream clones are reference-only and never runtime test dependencies. Copy selected
-assets with provenance and license.
+Core, Image, Mixer and Ttf projects in the tree and restores their matching native packages from the local feed.
+It provides evidence about the generated code alongside the package-first consumer checks. Upstream clones are
+reference-only and never runtime test dependencies. Copy selected assets with provenance and license.
 
 Default tests are deterministic and headless. Pure scalar/struct/string cases, tiny files, isolated
 temp files and capability-probed dummy video/audio/software rendering can qualify. Real display,
@@ -113,9 +111,9 @@ of the preformatted functions when natives change; on SysV x86-64 `al` may only 
 ### Infrastructure, categories and parallelism
 
 Read exact category names from
-[AbiCategories](../../spikes/binding-generators/clangsharp/tests/abi-tests/Infrastructure/Classification/AbiCategories.cs)
+[AbiCategories](../../tests/abi-tests/Infrastructure/Classification/AbiCategories.cs)
 and scheduling keys from
-[AbiParallelKeys](../../spikes/binding-generators/clangsharp/tests/abi-tests/Infrastructure/Classification/AbiParallelKeys.cs).
+[AbiParallelKeys](../../tests/abi-tests/Infrastructure/Classification/AbiParallelKeys.cs).
 Category describes behavior;
 validation boundary describes where the proof runs. Subsystem tags are a separate dimension.
 
@@ -126,7 +124,7 @@ cleanup. Parameterized matrices suit math, rects, pixels, strings and constants;
 and multi-call workflows often need bespoke tests.
 
 Before broad ports, use the shared
-[infrastructure](../../spikes/binding-generators/clangsharp/tests/abi-tests/Infrastructure/): assertions,
+[infrastructure](../../tests/abi-tests/Infrastructure/): assertions,
 UTF-8/error helpers, asset catalog/temp directories, runtime probes, scopes, callback bridge and
 driver skip attributes. Header/subsystem workers may run independently only when they need no shared
 infrastructure edits. Their brief names exact upstream/generated inputs, destination, category/key
@@ -150,7 +148,7 @@ every message-box color slot. Equal size and stride alone cannot prove element t
 
 For [audio conversion](../architecture/binding-abi-policy.md#audio-conversion-records),
 compare the view's declared native extent, stride and alignment with the C receipt, not the
-owner's capacity or the pointer marker's CLR layout. The [shared byte probe](../../spikes/binding-generators/clangsharp/tests/abi-tests/Infrastructure/Sdl/AudioCvtProbe.cs)
+owner's capacity or the pointer marker's CLR layout. The [shared byte probe](../../tests/abi-tests/Infrastructure/Sdl/AudioCvtProbe.cs)
 locates actual writes, checks reads in the next record and measures all ten typed slots.
 The ABI tests exercise invalid and partially initialized builds, a missing buffer, resampling
 and alias visibility through a native filter followed by two managed callbacks.
@@ -186,7 +184,7 @@ the asset with `LayoutAssetFramework`. The runner targets the selected executabl
 
 ```pwsh
 $receipt = (Resolve-Path artifacts/binding-layout/win-x64/native.json).Path
-dotnet test --project spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj -c Release -p:LayoutAssetFramework=net11.0 --test-parameter "native-receipt=$receipt" --test-parameter expected-architecture=x64
+dotnet test --project tests/layout-proof/LayoutProof.csproj -c Release -p:LayoutAssetFramework=net11.0 --test-parameter "native-receipt=$receipt" --test-parameter expected-architecture=x64
 ```
 
 The runner removes the previous `<asset-framework>.json` beside the receipt before reading input.
@@ -211,21 +209,21 @@ managed risk and its fixture/license story is clean. Add header-owned coverage w
 automation does not exercise generated names, widths, layouts, callback shapes or macro helpers.
 
 The Core dummy-video test passes a named window flag and checks it in the typed return.
-[TypedEnumAbiTests.cs](../../spikes/binding-generators/clangsharp/tests/abi-tests/TypedEnumAbiTests.cs)
+[TypedEnumAbiTests.cs](../../tests/abi-tests/TypedEnumAbiTests.cs)
 passes a pixel-format enum to Core and reads the renderer flags written by SDL into a struct field.
 It passes named codec flags to Image and Mixer and verifies their enum returns and zero-mask queries.
 The cases use headless software rendering and local codec libraries, the shared SDL state key, and
 the native destroy/free or init/quit pairs for cleanup.
 
-The [ABI suite](../../spikes/binding-generators/clangsharp/tests/abi-tests/) keeps binding-specific
-tests at its root, [upstream cases](../../spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/)
-and [fixtures](../../spikes/binding-generators/clangsharp/tests/abi-tests/TestAssets/) in the same
+The [ABI suite](../../tests/abi-tests/) keeps binding-specific
+tests at its root, [upstream cases](../../tests/abi-tests/Upstream/)
+and [fixtures](../../tests/abi-tests/TestAssets/) in the same
 project. Read actual TFMs and references from
-[AbiTests.csproj](../../spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj).
+[AbiTests.csproj](../../tests/abi-tests/AbiTests.csproj).
 Run the MTP project form:
 
 ```pwsh
-dotnet test --project spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj -c Release
+dotnet test --project tests/abi-tests/AbiTests.csproj -c Release
 ```
 
 Focused runs use verified TUnit `--treenode-filter` expressions, not VSTest `--filter`.

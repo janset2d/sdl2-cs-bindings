@@ -81,7 +81,7 @@ public sealed class ClangSharpToolTests
             "--method-class-name", "SDL", "--library-path", "SDL2", "--namespace", "SDL2", "--with-access-specifier", "SDL=Public",
             "--include-directory", "{REPO}/vcpkg_installed/x64-windows-hybrid/include/SDL2",
             "--file", "{REPO}/vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_assert.h",
-            "--output", "{REPO}/spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Compat/SDL_assert.g.cs",
+            "--output", "{REPO}/src/SDL2.Core/Generated/Compat/SDL_assert.g.cs",
         ], CollectionOrdering.Matching);
     }
 

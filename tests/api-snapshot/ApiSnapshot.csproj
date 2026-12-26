@@ -15,15 +15,15 @@
   <!-- Each family is built for every library framework; the assets are read as metadata, never referenced. -->
   <ItemGroup>
     <_ApiSnapshotTargetFramework Include="$(AllTargetFrameworks)" ApiSnapshotTargetFramework="%(Identity)" />
-    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\Janset.SDL2.Core\Janset.SDL2.Core.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Core" />
-    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\Janset.SDL2.Image\Janset.SDL2.Image.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Image" />
-    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\Janset.SDL2.Mixer\Janset.SDL2.Mixer.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Mixer" />
-    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\Janset.SDL2.Ttf\Janset.SDL2.Ttf.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Ttf" />
-    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\Janset.SDL2.Gfx\Janset.SDL2.Gfx.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Gfx" />
+    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\SDL2.Core\SDL2.Core.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Core" />
+    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\SDL2.Image\SDL2.Image.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Image" />
+    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\SDL2.Mixer\SDL2.Mixer.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Mixer" />
+    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\SDL2.Ttf\SDL2.Ttf.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Ttf" />
+    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\SDL2.Gfx\SDL2.Gfx.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Gfx" />
   </ItemGroup>
 
   <ItemGroup>
-    <AssemblyMetadata Include="CoreGeneratedSources" Value="$(MSBuildThisFileDirectory)../../src/Janset.SDL2.Core/Generated" />
+    <AssemblyMetadata Include="CoreGeneratedSources" Value="$(MSBuildThisFileDirectory)../../src/SDL2.Core/Generated" />
   </ItemGroup>
 
   <Target Name="_EmbedApiSnapshotAssets" AfterTargets="ResolveProjectReferences" BeforeTargets="GetAssemblyAttributes">

@@ -4,7 +4,7 @@ Scans tracked C#, project XML, analyzer configs, Slopwatch files and workflows.
 Does not scan rsp files, Dockerfiles or analyzer-config items.
 
 build-switch: 45
-editorconfig: 125
+editorconfig: 123
 generated-code-attribute: 0
 generated-code-header: 15
 globalconfig: 0
@@ -13,7 +13,7 @@ no-error: 0
 no-warn: 2
 nullable: 0
 pragma: 0
-slopwatch: 15
+slopwatch: 14
 slopwatch-baseline: 12
 slopwatch-ignore: 6
 slopwatch-suppress: 0
@@ -53,14 +53,14 @@ build-switch build/msbuild/Janset.Smoke.props [Exists('$(MSBuildThisFileDirector
 build-switch build/msbuild/Janset.Smoke.props [] EnableAOTAnalyzer = false
 build-switch build/msbuild/Janset.Smoke.props [] IsAotCompatible = false
 build-switch build/msbuild/Janset.Smoke.props [] IsTrimmable = false
-build-switch spikes/binding-generators/clangsharp/tests/api-snapshot/ApiSnapshot.csproj [] EnableAOTAnalyzer = false
-build-switch spikes/binding-generators/clangsharp/tests/api-snapshot/ApiSnapshot.csproj [] IsAotCompatible = false
-build-switch spikes/binding-generators/clangsharp/tests/api-snapshot/ApiSnapshot.csproj [] IsTrimmable = false
 build-switch src/native/Directory.Build.props [] EnableAOTAnalyzer = false
 build-switch src/native/Directory.Build.props [] EnableNETAnalyzers = false
 build-switch src/native/Directory.Build.props [] IsAotCompatible = false
 build-switch src/native/Directory.Build.props [] IsTrimmable = false
 build-switch src/native/Directory.Build.props [] RunAnalyzersDuringBuild = false
+build-switch tests/api-snapshot/ApiSnapshot.csproj [] EnableAOTAnalyzer = false
+build-switch tests/api-snapshot/ApiSnapshot.csproj [] IsAotCompatible = false
+build-switch tests/api-snapshot/ApiSnapshot.csproj [] IsTrimmable = false
 build-switch tests/smoke-tests/Directory.Build.targets ['$([MSBuild]::GetPathOfFileAbove(Directory.Build.targets, $(MSBuildThisFileDirectory)../))' != ''] Import = $([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))
 build-switch tools.cs [file-based header] EnableAOTAnalyzer = false
 build-switch tools.cs [file-based header] IsAotCompatible = false
@@ -154,57 +154,55 @@ editorconfig .editorconfig [build/_build/Targets/PublishStaging/PublishStagingTa
 editorconfig .editorconfig [build/_build/Validation/Manifest/CsprojPackContractValidator.cs] dotnet_diagnostic.MA0045.severity = none | # The validator implements a synchronous contract over small Cake-managed project files. # Winner: the synchronous validation contract; MA0045 remains enabled for every other file.
 editorconfig .editorconfig [build/_build/Validation/Packaging/NativePackageMetadataValidator.cs] dotnet_diagnostic.MA0051.severity = none | # ValidateAsync holds one policy whose split into a named collaborator is a design change tracked in #114. # Winner: collaborator design is settled in #114 before extraction; MA0051 remains enabled for every other file.
 editorconfig .editorconfig [build/_build/Validation/Packaging/PackageOutputValidator.cs] dotnet_diagnostic.MA0051.severity = none | # EvaluateDependencyGroups holds one policy whose split into a named collaborator is a design change tracked in #114. # Winner: collaborator design is settled in #114 before extraction; MA0051 remains enabled for every other file.
-editorconfig .editorconfig [external/sdl2-cs/src/**] dotnet_analyzer_diagnostic.severity = none | # Vendored bindings keep their existing analyzer exclusion.
-editorconfig .editorconfig [external/sdl2-cs/src/**] dotnet_diagnostic.CA5392.severity = none | # Vendored bindings keep their existing analyzer exclusion.
-editorconfig .editorconfig [external/sdl2-cs/src/**] generated_code = true | # Vendored bindings keep their existing analyzer exclusion.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/src/*/Generated/**.cs] dotnet_diagnostic.CA5392.severity = none | # Generated interop search-path policy is owned by the GenerateBindings target; generated sources are never edited manually. # Winner: the generator freeze; CA5392 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/abi-tests/**.cs] dotnet_diagnostic.IDE0007.severity = none | # ABI assertions expose native widths through explicit declared types. # Raw native memory is the subject of ABI tests. # Winner: ABI width visibility; IDE0007 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/abi-tests/**.cs] dotnet_diagnostic.IDE0008.severity = none | # ABI assertions expose native widths through explicit declared types. # Raw native memory is the subject of ABI tests. # Winner: global var preference; IDE0008 cannot fire while var is preferred globally.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/abi-tests/**.cs] dotnet_diagnostic.S6640.severity = none | # ABI assertions expose native widths through explicit declared types. # Raw native memory is the subject of ABI tests. # Winner: native memory visibility; S6640 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/Assets/SurfaceAbiTests.cs] dotnet_diagnostic.S3267.severity = none | # Pointer elements cannot be LINQ type arguments; the loop frees what it filters. # Winner: native pointer cleanup; S3267 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.CA1051.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native struct layout; CA1051 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.CA1815.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native struct layout; CA1815 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.S1104.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native struct layout; S1104 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.S6640.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native memory visibility; S6640 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.CA1051.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; CA1051 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.CA1401.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: generated binding-tier shape; CA1401 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.CA1815.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; CA1815 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S1104.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; S1104 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S4200.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: generated binding-tier shape; S4200 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S6640.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native memory visibility; S6640 remains enabled for every other file.
-editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/framework-callbacks/**.cs] dotnet_diagnostic.S6640.severity = none | # Raw native memory and typed function pointers are the subject of the .NET Framework callback fixture. # Winner: native memory visibility; S6640 remains enabled for every other file.
+editorconfig .editorconfig [src/*/Generated/**.cs] dotnet_diagnostic.CA5392.severity = none | # Generated interop search-path policy is owned by the GenerateBindings target; generated sources are never edited manually. # Winner: the generator freeze; CA5392 remains enabled for every other file.
 editorconfig .editorconfig [tests/Sandbox/Program.cs] dotnet_diagnostic.CA1303.severity = none | # Sandbox output is an English-only local smoke instruction, not a localized shipped UI. # Winner: the local sandbox contract; CA1303 remains enabled for every other file.
+editorconfig .editorconfig [tests/abi-tests/**.cs] dotnet_diagnostic.IDE0007.severity = none | # ABI assertions expose native widths through explicit declared types. # Raw native memory is the subject of ABI tests. # Winner: ABI width visibility; IDE0007 remains enabled for every other file.
+editorconfig .editorconfig [tests/abi-tests/**.cs] dotnet_diagnostic.IDE0008.severity = none | # ABI assertions expose native widths through explicit declared types. # Raw native memory is the subject of ABI tests. # Winner: global var preference; IDE0008 cannot fire while var is preferred globally.
+editorconfig .editorconfig [tests/abi-tests/**.cs] dotnet_diagnostic.S6640.severity = none | # ABI assertions expose native widths through explicit declared types. # Raw native memory is the subject of ABI tests. # Winner: native memory visibility; S6640 remains enabled for every other file.
+editorconfig .editorconfig [tests/abi-tests/Upstream/Assets/SurfaceAbiTests.cs] dotnet_diagnostic.S3267.severity = none | # Pointer elements cannot be LINQ type arguments; the loop frees what it filters. # Winner: native pointer cleanup; S3267 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.CA1051.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native struct layout; CA1051 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.CA1815.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native struct layout; CA1815 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.S1104.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native struct layout; S1104 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.S6640.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native memory visibility; S6640 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.CA1051.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; CA1051 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.CA1401.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: generated binding-tier shape; CA1401 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.CA1815.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; CA1815 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S1104.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; S1104 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S4200.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: generated binding-tier shape; S4200 remains enabled for every other file.
+editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S6640.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native memory visibility; S6640 remains enabled for every other file.
+editorconfig .editorconfig [tests/framework-callbacks/**.cs] dotnet_diagnostic.S6640.severity = none | # Raw native memory and typed function pointers are the subject of the .NET Framework callback fixture. # Winner: native memory visibility; S6640 remains enabled for every other file.
 editorconfig .editorconfig [tests/smoke-tests/package-smoke/Compile.NetStandard/Probe.cs] dotnet_diagnostic.CA1823.severity = none | # The probe exists to compile against the package surface; its member is never read. # Winner: the compile-only probe contract; CA1823 remains enabled for every other file.
 editorconfig .editorconfig [tests/smoke-tests/package-smoke/Compile.NetStandard/Probe.cs] dotnet_diagnostic.IDE0052.severity = none | # The probe exists to compile against the package surface; its member is never read. # Winner: the compile-only probe contract; IDE0052 remains enabled for every other file.
 editorconfig .editorconfig [tests/smoke-tests/package-smoke/Compile.NetStandard/Probe.cs] dotnet_diagnostic.S1144.severity = none | # The probe exists to compile against the package surface; its member is never read. # Winner: the compile-only probe contract; S1144 remains enabled for every other file.
 editorconfig .editorconfig [tools.cs] dotnet_diagnostic.MA0045.severity = none | # Line-log callbacks synchronously write under a lock and preserve the caller's ordered Action<string> contract. # Winner: synchronous callback ordering; MA0045 remains enabled for every other file. # The script's feed URI identifies the repository's staging endpoint, not a machine-specific resource. # The file-based entry holds the tool's command types in one SDK compilation unit.
 editorconfig .editorconfig [tools.cs] dotnet_diagnostic.MA0048.severity = none | # Line-log callbacks synchronously write under a lock and preserve the caller's ordered Action<string> contract. # The script's feed URI identifies the repository's staging endpoint, not a machine-specific resource. # The file-based entry holds the tool's command types in one SDK compilation unit. # Winner: the file-based entry contract; MA0048 remains enabled for every other file.
 editorconfig .editorconfig [tools.cs] dotnet_diagnostic.S1075.severity = none | # Line-log callbacks synchronously write under a lock and preserve the caller's ordered Action<string> contract. # The script's feed URI identifies the repository's staging endpoint, not a machine-specific resource. # Winner: the fixed staging-feed contract; S1075 remains enabled for every other file. # The file-based entry holds the tool's command types in one SDK compilation unit.
-editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests,spikes/binding-generators/clangsharp/tests}/**.cs] dotnet_diagnostic.CA1707.severity = none | # Test method names use underscores and their public surface is not shipped.
-editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests,spikes/binding-generators/clangsharp/tests}/**.cs] dotnet_diagnostic.CA1716.severity = none | # Test namespaces are not a consumer-facing API.
-editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests,spikes/binding-generators/clangsharp/tests}/**.cs] dotnet_diagnostic.CA2007.severity = none | # Tests have no SynchronizationContext to preserve.
-editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests,spikes/binding-generators/clangsharp/tests}/**.cs] dotnet_diagnostic.CS1591.severity = none
-editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests,spikes/binding-generators/clangsharp/tests}/**.cs] dotnet_diagnostic.MA0004.severity = none
-editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests,spikes/binding-generators/clangsharp/tests}/**.cs] dotnet_diagnostic.MA0042.severity = none | # TUnit assertion awaitables are not modeled by this analyzer.
-editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests,spikes/binding-generators/clangsharp/tests}/**.cs] dotnet_diagnostic.VSTHRD111.severity = none
+editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests}/**.cs] dotnet_diagnostic.CA1707.severity = none | # Test method names use underscores and their public surface is not shipped.
+editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests}/**.cs] dotnet_diagnostic.CA1716.severity = none | # Test namespaces are not a consumer-facing API.
+editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests}/**.cs] dotnet_diagnostic.CA2007.severity = none | # Tests have no SynchronizationContext to preserve.
+editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests}/**.cs] dotnet_diagnostic.CS1591.severity = none
+editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests}/**.cs] dotnet_diagnostic.MA0004.severity = none
+editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests}/**.cs] dotnet_diagnostic.MA0042.severity = none | # TUnit assertion awaitables are not modeled by this analyzer.
+editorconfig .editorconfig [{build/_build.Tests,build/analyzers/*.Tests,tests}/**.cs] dotnet_diagnostic.VSTHRD111.severity = none
 editorconfig .editorconfig [{build/_build/**.cs,tools.cs}] dotnet_diagnostic.CA2007.severity = none | # Console hosts have no SynchronizationContext to preserve. # Winner: console hosts with no SynchronizationContext; CA2007 remains enabled for every other non-test file.
 editorconfig .editorconfig [{build/_build/**.cs,tools.cs}] dotnet_diagnostic.MA0004.severity = none | # Console hosts have no SynchronizationContext to preserve. # Winner: console hosts with no SynchronizationContext; MA0004 remains enabled for every other non-test file.
 editorconfig .editorconfig [{build/_build/**.cs,tools.cs}] dotnet_diagnostic.VSTHRD111.severity = none | # Console hosts have no SynchronizationContext to preserve. # Winner: console hosts with no SynchronizationContext; VSTHRD111 remains enabled for every other non-test file.
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Compat [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Modern [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Support/NativeTypeNameAttribute.cs [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Generated/Compat [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Generated/Modern [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Support/NativeTypeNameAttribute.cs [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/Compat [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated/Modern [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Support/NativeTypeNameAttribute.cs [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Mixer/Generated/Compat [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Mixer/Generated/Modern [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Mixer/Support/NativeTypeNameAttribute.cs [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Ttf/Generated/Compat [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Ttf/Generated/Modern [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Ttf/Support/NativeTypeNameAttribute.cs [] <auto-generated>
+editorconfig .editorconfig [{tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs,tests/Sandbox/Program.cs}] dotnet_diagnostic.S6640.severity = none | # The package consumer and the sandbox call the binding tier, whose surfaces and events are native pointers. # Winner: native memory visibility; S6640 remains enabled for every other file.
+generated-code-header src/SDL2.Core/Generated/Compat [] <auto-generated>
+generated-code-header src/SDL2.Core/Generated/Modern [] <auto-generated>
+generated-code-header src/SDL2.Core/Support/NativeTypeNameAttribute.cs [] <auto-generated>
+generated-code-header src/SDL2.Gfx/Generated/Compat [] <auto-generated>
+generated-code-header src/SDL2.Gfx/Generated/Modern [] <auto-generated>
+generated-code-header src/SDL2.Gfx/Support/NativeTypeNameAttribute.cs [] <auto-generated>
+generated-code-header src/SDL2.Image/Generated/Compat [] <auto-generated>
+generated-code-header src/SDL2.Image/Generated/Modern [] <auto-generated>
+generated-code-header src/SDL2.Image/Support/NativeTypeNameAttribute.cs [] <auto-generated>
+generated-code-header src/SDL2.Mixer/Generated/Compat [] <auto-generated>
+generated-code-header src/SDL2.Mixer/Generated/Modern [] <auto-generated>
+generated-code-header src/SDL2.Mixer/Support/NativeTypeNameAttribute.cs [] <auto-generated>
+generated-code-header src/SDL2.Ttf/Generated/Compat [] <auto-generated>
+generated-code-header src/SDL2.Ttf/Generated/Modern [] <auto-generated>
+generated-code-header src/SDL2.Ttf/Support/NativeTypeNameAttribute.cs [] <auto-generated>
 no-warn build/msbuild/Janset.PackageValidation.props [] CP0008
 no-warn src/native/Directory.Build.props [] NU5128
 slopwatch .slopwatch/slopwatch.json [SW001] severity = error
@@ -218,7 +216,6 @@ slopwatch .slopwatch/slopwatch.json [] exclude = **/obj/**
 slopwatch .slopwatch/slopwatch.json [] exclude = .nuget/**
 slopwatch .slopwatch/slopwatch.json [] exclude = artifacts/**
 slopwatch .slopwatch/slopwatch.json [] exclude = external/**
-slopwatch .slopwatch/slopwatch.json [] exclude = spikes/binding-generators/references/**
 slopwatch .slopwatch/slopwatch.json [] exclude = temp/**
 slopwatch .slopwatch/slopwatch.json [] exclude = vcpkg_installed/**
 slopwatch .slopwatch/slopwatch.json [] minSeverity = warning
@@ -235,5 +232,5 @@ slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets]
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = ee119cb8d2752ffd
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = f7114e38b2afe118
 slopwatch-ignore build/msbuild/Janset.PackageValidation.props [] SW005 | On .NET 6 and later every enum inherits ISpanFormattable from System.Enum, and the rule reports each one. The reviewed API text compares the interfaces of all other types on every framework.
-slopwatch-ignore spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj [] SW006 | Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. x4
 slopwatch-ignore src/native/Directory.Build.props [] SW005 | Native payload packages intentionally have no lib/ref assemblies.
+slopwatch-ignore tests/abi-tests/AbiTests.csproj [] SW006 | Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. x4

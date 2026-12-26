@@ -12,7 +12,7 @@ namespace Build.Tests.Scenarios.GenerateBindings;
 
 public sealed class GenerationValidationTests
 {
-    private const string CoreGenerated = "spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated";
+    private const string CoreGenerated = "src/SDL2.Core/Generated";
     private const string IgnoredExclusions = """
         using System.Runtime.InteropServices;
         namespace SDL2;
@@ -398,7 +398,7 @@ public sealed class GenerationValidationTests
                 },
             } : library)],
         };
-        var root = "spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated";
+        var root = "src/SDL2.Core/Generated";
         var world = FakeCakeWorld.CreateLinux()
             .WithManifestObject(manifest)
             .WithGeneration()

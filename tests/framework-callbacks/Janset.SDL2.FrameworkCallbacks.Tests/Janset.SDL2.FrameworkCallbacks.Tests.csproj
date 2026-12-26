@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Janset.SDL2.Core\Janset.SDL2.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\SDL2.Core\SDL2.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

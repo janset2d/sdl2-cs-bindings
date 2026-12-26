@@ -47,7 +47,7 @@ public sealed class GenerationExecutionTests
         GeneratedStampWorld.SeedInputs(world);
         var result = await CreateHost(world).RunAsync();
         await Assert.That(result.Exception).IsNull();
-        var root = "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated";
+        var root = "src/SDL2.Image/Generated";
         await Assert.That(world.FileExists(root + "/Compat/umbrella_required.g.cs")).IsTrue();
         await Assert.That(world.FileExists(root + "/Modern/umbrella_required.g.cs")).IsTrue();
         await Assert.That(world.ReadAllText(root + "/Compat/umbrella_required.g.cs"))
@@ -72,7 +72,7 @@ public sealed class GenerationExecutionTests
         int toolExit, bool exists, bool empty, string diagnostics, int expectedExit)
     {
         var raw = FixtureLoader.Load("BindingGeneration/Generation/image-neutral.cs.txt");
-        var root = "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated";
+        var root = "src/SDL2.Image/Generated";
         var world = FakeCakeWorld
             .CreateLinux()
             .WithManifestObject(ManifestFixture.RealManifest)
@@ -119,8 +119,8 @@ public sealed class GenerationExecutionTests
     public async Task RunAsync_Should_Generate_Both_Backends_And_Publish_Only_The_Selected_Family(bool evidence)
     {
         var raw = FixtureLoader.Load("BindingGeneration/Generation/image-neutral.cs.txt");
-        var image = "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Generated";
-        var core = "spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/keep.g.cs";
+        var image = "src/SDL2.Image/Generated";
+        var core = "src/SDL2.Core/Generated/keep.g.cs";
         var world = FakeCakeWorld.CreateLinux()
             .WithManifestObject(ManifestFixture.RealManifest)
             .WithScope("sdl2-image")

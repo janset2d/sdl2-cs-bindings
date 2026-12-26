@@ -13,7 +13,7 @@ internal static class MarkdownReportRenderer
         var builder = new StringBuilder();
         builder.AppendLine("# ClangSharp Oracle Evidence");
         builder.AppendLine();
-        builder.AppendLine("This spike report is evidence, not a correctness certificate. Raw ABI constitution checks are listed even when the generated code builds cleanly.");
+        builder.AppendLine("This report is evidence, not a correctness certificate. Raw ABI checks are listed even when the generated code builds cleanly.");
         builder.AppendLine();
         builder.AppendLine("## Inputs");
         builder.AppendLine();
@@ -87,12 +87,12 @@ internal static class MarkdownReportRenderer
 
     private static void AppendRawAbiChecks(StringBuilder builder, string repoRoot, IReadOnlyList<RawAbiCheck> checks, string? surfaceHeader)
     {
-        builder.AppendLine("### Raw ABI Constitution Checks");
+        builder.AppendLine("### Raw ABI Checks");
         builder.AppendLine();
 
         if (checks.Count == 0)
         {
-            builder.AppendLine("No raw ABI constitution checks were produced.");
+            builder.AppendLine("No raw ABI checks were produced.");
             builder.AppendLine();
             return;
         }

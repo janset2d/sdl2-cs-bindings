@@ -16,11 +16,11 @@ namespace Build.Tests.Unit.Data.BindingGeneration;
 public sealed class BindingGenerationConfigRepositoryRoundTripTests
 {
     [Test]
-    [Arguments("sdl2-core", "SDL2", "SDL", "SDL2", "Janset.SDL2.Core", true, "2.32.10")]
-    [Arguments("sdl2-image", "SDL2.Image", "SDL_image", "SDL2_image", "Janset.SDL2.Image", false, "2.8.8")]
-    [Arguments("sdl2-gfx", "SDL2.Gfx", "SDL2_gfx", "SDL2_gfx", "Janset.SDL2.Gfx", false, "1.0.4")]
-    [Arguments("sdl2-ttf", "SDL2.Ttf", "SDL_ttf", "SDL2_ttf", "Janset.SDL2.Ttf", true, "2.24.0")]
-    [Arguments("sdl2-mixer", "SDL2.Mixer", "SDL_mixer", "SDL2_mixer", "Janset.SDL2.Mixer", true, "2.8.1")]
+    [Arguments("sdl2-core", "SDL2", "SDL", "SDL2", "SDL2.Core", true, "2.32.10")]
+    [Arguments("sdl2-image", "SDL2.Image", "SDL_image", "SDL2_image", "SDL2.Image", false, "2.8.8")]
+    [Arguments("sdl2-gfx", "SDL2.Gfx", "SDL2_gfx", "SDL2_gfx", "SDL2.Gfx", false, "1.0.4")]
+    [Arguments("sdl2-ttf", "SDL2.Ttf", "SDL_ttf", "SDL2_ttf", "SDL2.Ttf", true, "2.24.0")]
+    [Arguments("sdl2-mixer", "SDL2.Mixer", "SDL_mixer", "SDL2_mixer", "SDL2.Mixer", true, "2.8.1")]
     public async Task Load_Should_Resolve_And_Derive_The_Family_Identity(
         string family, string ns, string primary, string library, string project, bool owner, string version)
     {
@@ -30,8 +30,8 @@ public sealed class BindingGenerationConfigRepositoryRoundTripTests
         await Assert.That(profile.PrimaryClassName).IsEqualTo(primary);
         await Assert.That(profile.LibraryName).IsEqualTo(library);
         await Assert.That(profile.LibraryVersion).IsEqualTo(version);
-        await Assert.That(profile.GeneratedRoot).IsEqualTo($"spikes/binding-generators/clangsharp/src/{project}/Generated");
-        await Assert.That(profile.GenerationProject).IsEqualTo($"spikes/binding-generators/clangsharp/src/{project}/{project}.csproj");
+        await Assert.That(profile.GeneratedRoot).IsEqualTo($"src/{project}/Generated");
+        await Assert.That(profile.GenerationProject).IsEqualTo($"src/{project}/{project}.csproj");
         await Assert.That(profile.OwnerMode).IsEqualTo(owner);
     }
 

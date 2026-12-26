@@ -1,18 +1,31 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <PackageId>Janset.SDL2.Gfx</PackageId>
-    <Description>Gfx C# bindings for SDL_gfx (based on SDL-CS)</Description>
-    <TargetFrameworks>$(TargetFrameworks)</TargetFrameworks>
+    <Description>C# bindings for SDL2_gfx, generated from its headers</Description>
+    <AssemblyName>Janset.SDL2.Gfx</AssemblyName>
+    <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>SDL2</RootNamespace>
   </PropertyGroup>
 
+  <!-- Core-owned SDL types (SDL_Surface*, SDL_Renderer*, etc.) come from
+       Janset.SDL2.Core so satellite output does not redeclare them. -->
   <ItemGroup>
-    <Compile Include="../../external/sdl2-cs/src/SDL2_gfx.cs" Link="SDL2_gfx.cs"/>
+    <ProjectReference Include="../SDL2.Core/SDL2.Core.csproj" />
+    <ProjectReference Include="../native/SDL2.Gfx.Native/SDL2.Gfx.Native.csproj"
+                      IncludeAssets="all"
+                      PrivateAssets="none" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\SDL2.Core\SDL2.Core.csproj"/>
-    <ProjectReference Include="..\native\SDL2.Gfx.Native\SDL2.Gfx.Native.csproj"
-                      IncludeAssets="all"
-                      PrivateAssets="none"/>
+  <!-- TFM-split generated source (matches SDL2.Core layout). -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <Compile Include="Generated/Compat/**/*.cs" />
+    <Compile Include="Support/**/*.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'">
+    <Compile Include="Generated/Modern/**/*.cs" />
+    <Compile Include="Support/**/*.cs" />
+  </ItemGroup>
+
 </Project>

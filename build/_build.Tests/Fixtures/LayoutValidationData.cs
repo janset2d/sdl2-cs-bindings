@@ -7,7 +7,7 @@ internal static class LayoutValidationData
     private static readonly string[] SupportedFrameworks = ["netstandard2.0", "net472", "net10.0", "net11.0"];
 
     private const string FrameworkPolicyInvocation = "msbuild /getProperty:AllTargetFrameworks /nologo \"C:/repo/Directory.Build.props\"";
-    private const string Project = "C:/repo/spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj";
+    private const string Project = "C:/repo/tests/layout-proof/LayoutProof.csproj";
 
     /// <summary>A world whose comparisons succeed and write their result, except for the <paramref name="silent"/> framework.</summary>
     public static FakeCakeWorld World(string rid, string silent = "") => FakeCakeWorld

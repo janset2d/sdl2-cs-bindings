@@ -11,8 +11,7 @@
 // the conservative "user-defined struct => requires runtime marshalling
 // opt-in" path. Microsoft's documented resolution is
 // [assembly: DisableRuntimeMarshalling]; this is also the precedent in
-// Alimer.Bindings.SDL (peer reference checked into the spike at
-// spikes/binding-generators/references/alimer-bindings-sdl).
+// Alimer.Bindings.SDL.
 //
 // The attribute lives in System.Runtime.CompilerServices and is only
 // available on net7+. The #if guard restricts it to TFMs that consume the

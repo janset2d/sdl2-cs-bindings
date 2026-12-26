@@ -1,3 +1,4 @@
+using SDL2;
 using static SDL2.SDL;
 
 namespace Sandbox;
@@ -23,13 +24,13 @@ internal static class Program
 
         var window = SDL_CreateWindow(
             WindowTitle,
-            SDL_WINDOWPOS_CENTERED,
-            SDL_WINDOWPOS_CENTERED,
+            (int)SDL_WINDOWPOS_CENTERED,
+            (int)SDL_WINDOWPOS_CENTERED,
             WindowWidth,
             WindowHeight,
             SDL_WindowFlags.SDL_WINDOW_SHOWN);
 
-        if (window == IntPtr.Zero)
+        if (window == default)
         {
             Console.WriteLine("SDL_CreateWindow failed: " + SDL_GetError());
             SDL_Quit();
@@ -49,15 +50,16 @@ internal static class Program
         }
     }
 
-    private static void RunEventLoop()
+    private static unsafe void RunEventLoop()
     {
+        SDL_Event sdlEvent;
         var running = true;
 
         while (running)
         {
-            while (SDL_PollEvent(out var sdlEvent) != 0)
+            while (SDL_PollEvent(&sdlEvent) != 0)
             {
-                if (sdlEvent.type != SDL_EventType.SDL_QUIT && sdlEvent is not { type: SDL_EventType.SDL_KEYDOWN, key.keysym.sym: SDL_Keycode.SDLK_ESCAPE })
+                if (sdlEvent.type != (uint)SDL_EventType.SDL_QUIT && sdlEvent is not { type: (uint)SDL_EventType.SDL_KEYDOWN, key.keysym.sym: SDL_KeyCode.SDLK_ESCAPE })
                 {
                     continue;
                 }

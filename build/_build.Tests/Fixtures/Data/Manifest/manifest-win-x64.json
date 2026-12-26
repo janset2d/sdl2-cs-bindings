@@ -302,7 +302,7 @@
             }
           ]
         },
-        "generation_project": "spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Janset.SDL2.Core.csproj",
+        "generation_project": "src/SDL2.Core/SDL2.Core.csproj",
         "rsp": "build/binding-generation/rsp/sdl2-core.rsp",
         "owner_mode": true,
         "platform_sensitive_headers": [

@@ -232,7 +232,7 @@ Treat output as public API until the complete diff proves otherwise.
     using the generation commands above. Inspect the output diff:
 
    ```pwsh
-   git diff --ignore-cr-at-eol -- spikes/binding-generators/clangsharp/src
+   git diff --ignore-cr-at-eol -- src
    ```
 
    Include the generated stamps in review and run the required-header check before committing.
@@ -262,12 +262,12 @@ Treat output as public API until the complete diff proves otherwise.
    packaged natives on the affected targets:
 
    ```pwsh
-   dotnet test --project spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj -c Release
+   dotnet test --project tests/abi-tests/AbiTests.csproj -c Release
    ```
 
 9. Compare test names, counts, skips and deferrals with the prior run. Investigate lost coverage;
    additions need an explicit reason. Check exported symbols after visibility/feature changes, and
-   run the package-first matrix before promotion. A dormant host symbol validator is not evidence
+   run the package-first matrix before a release. A dormant host symbol validator is not evidence
    that a pack-stage check already ran.
 10. Run [quality gates](quality-gates.md), including its config-owned slopwatch command for authored
     code changes. Keep same-change documentation and record commands, exits, pins and deltas in the
@@ -286,7 +286,7 @@ manifest, triplet and solution work. Then:
 
 1. Add the real manifest family profile, its explicit family-order entry, dependency-ordered headers and required surface. Add family RSP;
    per-header RSP is needed only for a proved exception.
-2. Use an existing [generated family project](../../spikes/binding-generators/clangsharp/src/) as
+2. Use an existing [library project](../../src/) as
    the backend-include template. Preserve the Core reference and per-assembly modern marshalling
    attribute. Read conditions from the project rather than copying obsolete framework names.
 3. Audit opacity, force-opaque cases, flags, C-long inputs/returns, exports and macros. Classify
@@ -327,7 +327,7 @@ if ([string]::IsNullOrWhiteSpace($coreVersion) -or [string]::IsNullOrWhiteSpace(
     throw 'Provision the local feed and all four native package versions first.'
 }
 $testCommand = @(
-    'cd /workspace && dotnet test --project spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj -c Release --framework net10.0 -p:LocalPackageFeed=/feed'
+    'cd /workspace && dotnet test --project tests/abi-tests/AbiTests.csproj -c Release --framework net10.0 -p:LocalPackageFeed=/feed'
     "-p:JansetSdl2CorePackageVersion=$coreVersion"
     "-p:JansetSdl2ImagePackageVersion=$imageVersion"
     "-p:JansetSdl2MixerPackageVersion=$mixerVersion"

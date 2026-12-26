@@ -155,6 +155,44 @@ public sealed class PackageOutputValidatorTests
     }
 
     [Test]
+    [Arguments(".NETStandard2.0", "System.Memory", "")]
+    [Arguments(".NETFramework4.6.2", "System.Runtime.CompilerServices.Unsafe", "")]
+    [Arguments(".NETStandard2.0", "System.Text.Json", "G22")]
+    [Arguments("net10.0", "System.Memory", "G22")]
+    public async Task Validate_Should_Accept_The_Span_Packages_Only_On_The_Older_Frameworks(string framework, string packageId, string expectedCode)
+    {
+        var world = FakeCakeWorld.CreateWindows();
+        var family = GetFamily("sdl2-image");
+        var groups = NuspecFrameworkGroups
+            .Select(group => (group, CreateDependencyMap(family, "1.2.3", BuildCrossFamilyRangeExpression(family, "1.2.3"))))
+            .ToList();
+        groups.Single(item => item.group == framework).Item2[packageId] = "4.6.3";
+        var artifacts = CreateArtifacts(world, family, "1.2.3", managedDependencyGroupsXml: CreateDependencyGroups(groups));
+
+        var report = await ValidateAsync(CreateValidator(world), world, family, artifacts, "1.2.3", DefaultMetadata());
+
+        await Assert.That(string.Join(' ', report.Errors.Select(check => check.Code).Distinct(StringComparer.Ordinal))).IsEqualTo(expectedCode);
+    }
+
+    [Test]
+    public async Task Validate_Should_Fail_When_A_Span_Package_Is_Listed_Twice()
+    {
+        var world = FakeCakeWorld.CreateWindows();
+        var family = GetFamily("sdl2-image");
+        const string group = "<group targetFramework=\".NETStandard2.0\">";
+        const string entry = "<dependency id=\"System.Memory\" version=\"4.6.3\" />";
+        var groups = NuspecFrameworkGroups
+            .Select(framework => (framework, CreateDependencyMap(family, "1.2.3", BuildCrossFamilyRangeExpression(family, "1.2.3"))))
+            .ToList();
+        var twice = CreateDependencyGroups(groups).Replace(group, group + entry + entry, StringComparison.Ordinal);
+        var artifacts = CreateArtifacts(world, family, "1.2.3", managedDependencyGroupsXml: twice);
+
+        var report = await ValidateAsync(CreateValidator(world), world, family, artifacts, "1.2.3", DefaultMetadata());
+
+        await Assert.That(report.Errors.Select(check => check.Message).Single()).Contains("duplicate dependency id(s) 'System.Memory'");
+    }
+
+    [Test]
     public async Task Validate_Should_Fail_When_Managed_Symbol_Package_Is_Missing()
     {
         var world = FakeCakeWorld.CreateWindows();

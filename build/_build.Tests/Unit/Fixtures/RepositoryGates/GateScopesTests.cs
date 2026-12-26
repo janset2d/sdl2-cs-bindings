@@ -34,6 +34,6 @@ public sealed class GateScopesTests
         await Assert.That(GateScopes.IsCompanionPathScanned("build/AGENTS.md")).IsTrue();
         await Assert.That(GateScopes.IsCompanionPathScanned("docs/engineering/testing.md")).IsTrue();
         await Assert.That(GateScopes.IsCompanionPathScanned("docs/superpowers/plans/x.md")).IsFalse();
-        await Assert.That(GateScopes.IsCompanionPathScanned("spikes/README.md")).IsFalse();
+        await Assert.That(GateScopes.IsCompanionPathScanned("tests/smoke-tests/README.md")).IsFalse();
     }
 }

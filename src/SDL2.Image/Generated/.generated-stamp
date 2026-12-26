@@ -36,7 +36,7 @@
     "text-forms:Compat",
     "text-forms:Modern"
   ],
-  "config_fingerprint": "sha256:fcf84b272ff448b50a5023e574bf21ddca63dbf0f606058b7f7addede313deac",
+  "config_fingerprint": "sha256:c175307c27393ee2efa4bdafd4baf54131247c5e24117e3a719a188fbacd8445",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -399,7 +399,7 @@
         "allow_list": [],
         "last_audited": "2026-05-26"
       },
-      "generation_project": "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj",
+      "generation_project": "src/SDL2.Image/SDL2.Image.csproj",
       "header_set": {
         "headers": [
           {
@@ -542,7 +542,7 @@
     "build/_build/Host/Cli/Options/VcpkgOptions.cs": "sha256:52f02caa2b39088c1d323bc368dc8b24adf89b01724f28ea036a1e3401ac7fdc",
     "build/_build/Host/Clock/SystemClockRegistration.cs": "sha256:595ddce370ca01592e1412247e5ded3f754aa8228ca55e9e01d146dbd7c61603",
     "build/_build/Host/Paths/IPathService.cs": "sha256:76c275747479859855d4f9866376bb2db419b79804b1758ecb9d6ca0d6aee218",
-    "build/_build/Host/Paths/PathService.cs": "sha256:463e8a035600c3d8b7f12b438693451625608e3b60a5373b7ac40ed5d571ce66",
+    "build/_build/Host/Paths/PathService.cs": "sha256:a622be1ec314018ede7e26856520d22e6851b9a2107c75dd3a0dadcaf83b6d2b",
     "build/_build/Host/Paths/PathServiceExtensions.cs": "sha256:3ecb19e9770935a6faa0ae659b431375ced1ec2fba462da9411eefdd19aa19b6",
     "build/_build/Host/Processes/DotNetRuntimeEnvironment.cs": "sha256:62ba5506608821b795595ec43fade461f2ec98fc698148257d3026759b975eaf",
     "build/_build/Host/Processes/HostProcessRequest.cs": "sha256:bfeb0216ad20c3b7c70d1c39571ca870051349a687fe655a57261b0120622b97",
@@ -577,14 +577,14 @@
     "build/_build/Targets/GenerateBindings/Oracle/FamilyConfig.cs": "sha256:05749361e95379b4a58f25c74cbe95688ab628c51f2b3ad5e69b213baa4e1024",
     "build/_build/Targets/GenerateBindings/Oracle/FamilyReport.cs": "sha256:378c09eb7ee23e85c2a5385b1a35bbf55da6da29abeab75d20f3b3537dc8bcd7",
     "build/_build/Targets/GenerateBindings/Oracle/FunctionEvidence.cs": "sha256:deccd5b8117d9d9cb5c52817fb447eeb7f71a2dea3e2071b44742e05e007cce0",
-    "build/_build/Targets/GenerateBindings/Oracle/MarkdownReportRenderer.cs": "sha256:f4c7e1444cb2db3b49337d03cd9e18702897672629189736796bcef01f9949a6",
+    "build/_build/Targets/GenerateBindings/Oracle/MarkdownReportRenderer.cs": "sha256:b3b4095fdf6ac86f4c1c619714699dcb5d7ee96129844a737bc0dc0f9888dbd6",
     "build/_build/Targets/GenerateBindings/Oracle/OracleEvidenceCollector.cs": "sha256:242775388512037ddf809d996b9aab216e47318d8f7637220d51ab0cd4b9ef2c",
     "build/_build/Targets/GenerateBindings/Oracle/OracleReport.cs": "sha256:8742f37e492f98ecd2cdecee757443e31a93f0254c60772ffe1b252a4dd66e84",
     "build/_build/Targets/GenerateBindings/Oracle/OwnershipAudit.cs": "sha256:529a6353018b330137f40302bd527bc656c936b6812f4e94ff4572b288107f2f",
     "build/_build/Targets/GenerateBindings/Oracle/ParameterEvidence.cs": "sha256:bf3b5f8c9164268beb02b82230c219e106376662b7872766430918f60831e417",
     "build/_build/Targets/GenerateBindings/Oracle/RawAbiCheck.cs": "sha256:30225c80ccdc9f7ac46b38c2ac9b0e5005b84d8466ca581b7cc39769ce682e6a",
     "build/_build/Targets/GenerateBindings/Oracle/RawAbiCheckSampler.cs": "sha256:56e0a221e877553404128843e2f652bff333ca597834bd3f6f7ffe6946f53621",
-    "build/_build/Targets/GenerateBindings/Oracle/RawAbiChecks.cs": "sha256:7c23bdc92e17a9eadb6e5e22d3c243f2d7446162acec536f2f8b385d24444904",
+    "build/_build/Targets/GenerateBindings/Oracle/RawAbiChecks.cs": "sha256:6501c02c1f0ac482104fdd086c4ab95608bc5b3e70f1631d48ee1d147782f723",
     "build/_build/Targets/GenerateBindings/Oracle/RequiredSurface.cs": "sha256:92a50429f409cbe3baeff86d26f660f249d3df427b54e0c8f64a8dfcc91a611b",
     "build/_build/Targets/GenerateBindings/Oracle/RequiredSurfaceAudit.cs": "sha256:1489ca09a5d34e40ebaceb6eba15562599545b11919246e8d4e1de6994f6fd0b",
     "build/_build/Targets/GenerateBindings/Oracle/RequiredSurfaceResult.cs": "sha256:313eaf5458cac0167825b3723f1877dc92d3977938d31a01a78dc66cc1e75743",
@@ -615,7 +615,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
-    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:77d184df619e85a5a6c4a8ca0a1c9114d0bcdb46aa0c8e2e58c4c227e00e0a1f",
+    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:53f01fce51f13a681e5b2dfb0bb4d6266f41c66dfee7904863cfe0b89c85d5cb",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaFileRewriter.cs": "sha256:9a3cb916e57f56c96f2887c0fb898beca9e328d21234ef87488133e0102c21b9",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaPostProcessor.cs": "sha256:994e509c28005282631d2388e951093b1bb14f75204e7ffca80f46257c96197e",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaResult.cs": "sha256:23f02e03a8940e3c9532c7b5bd50290dc5c79bba7ffee3d635a9982204d269be",
@@ -640,9 +640,9 @@
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
     "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
-    "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj": "sha256:0688ac6fd41c74918f492aa9a56f1bef5a5ebda3ad42591e36a3e010ac71e083"
+    "src/SDL2.Image/SDL2.Image.csproj": "sha256:d9f5bcef43538d048009c9af4d688f94b7c5dbc9f304ff758f05c653da0a95c1"
   },
-  "generator_source_fingerprint": "sha256:d1b453e3c193204723229d5700a15cb42f1e3f2004a2cbe8b792427dc59928d4",
+  "generator_source_fingerprint": "sha256:53fbf50d69b45387a32631337c60889359a8829af6049023ae76e6856972baec",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

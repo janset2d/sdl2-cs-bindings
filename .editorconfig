@@ -484,7 +484,7 @@ dotnet_diagnostic.CS1574.severity = error
 dotnet_diagnostic.CS1587.severity = error
 
 # Hand-written shipped library code documents every public member.
-[spikes/binding-generators/clangsharp/src/*/{*,Support/*}.cs]
+[src/*/{*,Support/*}.cs]
 dotnet_diagnostic.CS1591.severity = error
 
 # SECTION 14: GENERATED CODE
@@ -495,14 +495,8 @@ generated_code = true
 [*.{g.cs,generated.cs,designer.cs}]
 generated_code = true
 
-# Vendored bindings keep their existing analyzer exclusion.
-[external/sdl2-cs/src/**]
-generated_code = true
-dotnet_analyzer_diagnostic.severity = none
-dotnet_diagnostic.CA5392.severity = none
-
 # SECTION 15: TEST OVERRIDES
-[{build/_build.Tests,build/analyzers/*.Tests,tests,spikes/binding-generators/clangsharp/tests}/**.cs]
+[{build/_build.Tests,build/analyzers/*.Tests,tests}/**.cs]
 # Test method names use underscores and their public surface is not shipped.
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CS1591.severity = none
@@ -535,14 +529,19 @@ dotnet_diagnostic.RS0030.severity = none
 # Winner: ABI width visibility; IDE0007 remains enabled for every other file.
 # Winner: global var preference; IDE0008 cannot fire while var is preferred globally.
 # Winner: native memory visibility; S6640 remains enabled for every other file.
-[spikes/binding-generators/clangsharp/tests/abi-tests/**.cs]
+[tests/abi-tests/**.cs]
 dotnet_diagnostic.IDE0007.severity = none
 dotnet_diagnostic.IDE0008.severity = none
 dotnet_diagnostic.S6640.severity = none
 
 # Raw native memory and typed function pointers are the subject of the .NET Framework callback fixture.
 # Winner: native memory visibility; S6640 remains enabled for every other file.
-[spikes/binding-generators/clangsharp/tests/framework-callbacks/**.cs]
+[tests/framework-callbacks/**.cs]
+dotnet_diagnostic.S6640.severity = none
+
+# The package consumer and the sandbox call the binding tier, whose surfaces and events are native pointers.
+# Winner: native memory visibility; S6640 remains enabled for every other file.
+[{tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs,tests/Sandbox/Program.cs}]
 dotnet_diagnostic.S6640.severity = none
 
 # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show.
@@ -550,7 +549,7 @@ dotnet_diagnostic.S6640.severity = none
 # Winner: native struct layout; CA1051 remains enabled for every other file.
 # Winner: native struct layout; S1104 remains enabled for every other file.
 # Winner: native struct layout; CA1815 remains enabled for every other file.
-[spikes/binding-generators/clangsharp/tests/api-snapshot/CallbackShape*.cs]
+[tests/api-snapshot/CallbackShape*.cs]
 dotnet_diagnostic.S6640.severity = none
 dotnet_diagnostic.CA1051.severity = none
 dotnet_diagnostic.S1104.severity = none
@@ -564,7 +563,7 @@ dotnet_diagnostic.CA1815.severity = none
 # Winner: native struct layout; CA1051 remains enabled for every other file.
 # Winner: native struct layout; S1104 remains enabled for every other file.
 # Winner: native struct layout; CA1815 remains enabled for every other file.
-[spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs]
+[tests/api-snapshot/PolicyFixtures/**.cs]
 dotnet_diagnostic.CA1401.severity = none
 dotnet_diagnostic.S4200.severity = none
 dotnet_diagnostic.S6640.severity = none
@@ -574,12 +573,12 @@ dotnet_diagnostic.CA1815.severity = none
 
 # Generated interop search-path policy is owned by the GenerateBindings target; generated sources are never edited manually.
 # Winner: the generator freeze; CA5392 remains enabled for every other file.
-[spikes/binding-generators/clangsharp/src/*/Generated/**.cs]
+[src/*/Generated/**.cs]
 dotnet_diagnostic.CA5392.severity = none
 
 # Pointer elements cannot be LINQ type arguments; the loop frees what it filters.
 # Winner: native pointer cleanup; S3267 remains enabled for every other file.
-[spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/Assets/SurfaceAbiTests.cs]
+[tests/abi-tests/Upstream/Assets/SurfaceAbiTests.cs]
 dotnet_diagnostic.S3267.severity = none
 
 # Console hosts have no SynchronizationContext to preserve.

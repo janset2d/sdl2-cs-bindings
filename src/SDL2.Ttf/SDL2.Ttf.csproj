@@ -1,18 +1,44 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <PackageId>Janset.SDL2.Ttf</PackageId>
-    <Description>Ttf C# bindings for SDL_ttf (based on SDL-CS)</Description>
-    <TargetFrameworks>$(TargetFrameworks)</TargetFrameworks>
+    <Description>C# bindings for SDL2_ttf, generated from its headers</Description>
+    <AssemblyName>Janset.SDL2.Ttf</AssemblyName>
+    <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>SDL2</RootNamespace>
   </PropertyGroup>
 
+  <!-- Core-owned SDL types (SDL_Surface*, SDL_RWops*, SDL_Color, etc.) come
+       from Janset.SDL2.Core so satellite output does not redeclare them. -->
   <ItemGroup>
-    <Compile Include="../../external/sdl2-cs/src/SDL2_ttf.cs" Link="SDL2_ttf.cs"/>
+    <ProjectReference Include="../SDL2.Core/SDL2.Core.csproj" />
+    <ProjectReference Include="../native/SDL2.Ttf.Native/SDL2.Ttf.Native.csproj"
+                      IncludeAssets="all"
+                      PrivateAssets="none" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\SDL2.Core\SDL2.Core.csproj"/>
-    <ProjectReference Include="..\native\SDL2.Ttf.Native\SDL2.Ttf.Native.csproj"
-                      IncludeAssets="all"
-                      PrivateAssets="none"/>
+  <!-- TFM-split generated source (matches SDL2.Core layout). -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <Compile Include="Generated/Compat/**/*.cs" />
+    <Compile Include="Support/**/*.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'">
+    <Compile Include="Generated/Modern/**/*.cs" />
+    <Compile Include="Support/**/*.cs" />
+  </ItemGroup>
+
+  <!-- The text helper of Core. It is internal there, so each family compiles its own copy of the same file. -->
+  <ItemGroup>
+    <Compile Include="../SDL2.Core/NativeText.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <!-- System.Memory polyfill for ReadOnlySpan<T> on legacy TFMs. -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="System.Memory" />
+    <!-- One attribute that these frameworks do not have. The assembly takes this file, not the whole package. -->
+    <PackageReference Include="Polyfill" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+    <Compile Include="$(PkgPolyfill)/contentFiles/cs/netstandard2.0/OverloadResolutionPriorityAttribute.cs" LinkBase="Shared" />
+  </ItemGroup>
+
 </Project>

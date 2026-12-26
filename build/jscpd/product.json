@@ -3,7 +3,6 @@
     "../../build/_build",
     "../../build/analyzers/Janset.CodeStyle.Analyzers",
     "../../src",
-    "../../spikes/binding-generators/clangsharp/src",
     "../../tools.cs"
   ],
   "format": [

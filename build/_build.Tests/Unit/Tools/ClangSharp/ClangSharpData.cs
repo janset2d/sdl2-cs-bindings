@@ -20,7 +20,7 @@ internal static class ClangSharpData
 
         return new ClangSharpSettings
         {
-            WorkingDirectory = new DirectoryPath("{REPO}/spikes/binding-generators"),
+            WorkingDirectory = new DirectoryPath("{REPO}"),
             Config = tokens[4..generateStart],
             Generate = tokens[(generateStart + 1)..responseStart],
             ResponseFiles = [.. tokens[responseStart..methodStart].Select(token => new FilePath(token[1..]))],

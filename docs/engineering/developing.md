@@ -57,7 +57,8 @@ dotnet run --file tools.cs -- setup --source=remote-github
 This downloads the latest published managed/native pair for every concrete manifest family from
 GitHub Packages, without vcpkg, harvest or local packing. It prepares the same local feed and version
 outputs as local setup. A managed/native version mismatch is refused, not accepted as a partial wave.
-Use this route to test the published package as a consumer. Public-source availability is tracked in
+The sandbox and the smoke consumers in the tree need packages with the generated bindings, so use the local source for them
+until such a wave is published. Use this route to test the published package as a consumer. Public-source availability is tracked in
 the [roadmap](../ROADMAP.md), which owns current setup limitations.
 
 ### Authentication

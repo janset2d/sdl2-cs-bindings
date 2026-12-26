@@ -1,5 +1,10 @@
 using System.Runtime.InteropServices;
 using SDL2;
+using SDL2.Gfx;
+using SDL2.Image;
+using SDL2.Mixer;
+using SDL2.Ttf;
+using TUnit.Assertions.Enums;
 
 namespace PackageConsumer.Smoke;
 
@@ -17,8 +22,9 @@ namespace PackageConsumer.Smoke;
 [NotInParallel]
 public sealed class PackageSmokeTests
 {
-    private const SDL_mixer.MIX_InitFlags MixInitWavPack = (SDL_mixer.MIX_InitFlags)0x00000080;
     private const int GfxSize = 64;
+
+    private static readonly int[] EventCodes = [7, 8, 9];
 
     [Test]
     [Category("PackageSmoke")]
@@ -80,23 +86,15 @@ public sealed class PackageSmokeTests
     [Category("PackageSmoke")]
     public async Task Image_Png_Fixture_Loads_Successfully()
     {
-        var surface = IntPtr.Zero;
-        var imageResult = SDL_image.IMG_Init(SDL_image.IMG_InitFlags.IMG_INIT_PNG);
+        var imageResult = SDL_image.IMG_Init(IMG_InitFlags.IMG_INIT_PNG);
 
         try
         {
-            await Assert.That((imageResult & (int)SDL_image.IMG_InitFlags.IMG_INIT_PNG) != 0).IsTrue();
-
-            surface = SDL_image.IMG_Load(GetPngFixturePath());
-            await Assert.That(surface != IntPtr.Zero).IsTrue();
+            await Assert.That(imageResult & IMG_InitFlags.IMG_INIT_PNG).IsEqualTo(IMG_InitFlags.IMG_INIT_PNG);
+            await Assert.That(LoadsImage(GetPngFixturePath())).IsTrue();
         }
         finally
         {
-            if (surface != IntPtr.Zero)
-            {
-                SDL.SDL_FreeSurface(surface);
-            }
-
             SDL_image.IMG_Quit();
         }
     }
@@ -121,26 +119,13 @@ public sealed class PackageSmokeTests
             // diagnosable per-RID instead of surfacing as a generic Mix_OpenAudio != 0.
             await Assert.That(IsDummyAudioDriverRegistered()).IsTrue();
 
-            var mixerResult = SDL_mixer.Mix_Init(
-                SDL_mixer.MIX_InitFlags.MIX_INIT_FLAC |
-                SDL_mixer.MIX_InitFlags.MIX_INIT_MID |
-                SDL_mixer.MIX_InitFlags.MIX_INIT_OGG |
-                SDL_mixer.MIX_InitFlags.MIX_INIT_OPUS |
-                SDL_mixer.MIX_InitFlags.MIX_INIT_MP3 |
-                SDL_mixer.MIX_InitFlags.MIX_INIT_MOD |
-                MixInitWavPack);
-
-            await Assert.That((mixerResult & (int)SDL_mixer.MIX_InitFlags.MIX_INIT_FLAC) != 0).IsTrue();
-            await Assert.That((mixerResult & (int)SDL_mixer.MIX_InitFlags.MIX_INIT_MID) != 0).IsTrue();
-            await Assert.That((mixerResult & (int)SDL_mixer.MIX_InitFlags.MIX_INIT_OGG) != 0).IsTrue();
-            await Assert.That((mixerResult & (int)SDL_mixer.MIX_InitFlags.MIX_INIT_OPUS) != 0).IsTrue();
-            await Assert.That((mixerResult & (int)SDL_mixer.MIX_InitFlags.MIX_INIT_MP3) != 0).IsTrue();
-            await Assert.That((mixerResult & (int)SDL_mixer.MIX_InitFlags.MIX_INIT_MOD) != 0).IsTrue();
-            await Assert.That((mixerResult & (int)MixInitWavPack) != 0).IsTrue();
+            const MIX_InitFlags codecs = MIX_InitFlags.MIX_INIT_FLAC | MIX_InitFlags.MIX_INIT_MID | MIX_InitFlags.MIX_INIT_OGG
+                | MIX_InitFlags.MIX_INIT_OPUS | MIX_InitFlags.MIX_INIT_MP3 | MIX_InitFlags.MIX_INIT_MOD | MIX_InitFlags.MIX_INIT_WAVPACK;
+            await Assert.That(SDL_mixer.Mix_Init(codecs) & codecs).IsEqualTo(codecs);
 
             var openAudioResult = SDL_mixer.Mix_OpenAudio(
                 SDL_mixer.MIX_DEFAULT_FREQUENCY,
-                SDL_mixer.MIX_DEFAULT_FORMAT,
+                SDL.AUDIO_S16LSB,
                 SDL_mixer.MIX_DEFAULT_CHANNELS,
                 1024);
             await Assert.That(openAudioResult).IsEqualTo(0);
@@ -185,8 +170,8 @@ public sealed class PackageSmokeTests
     {
         ConfigureHeadlessDrivers();
 
-        var surface = IntPtr.Zero;
-        var renderer = IntPtr.Zero;
+        nint surface = 0;
+        SDL_Renderer renderer = default;
 
         var initResult = SDL.SDL_Init(SDL.SDL_INIT_VIDEO);
 
@@ -194,11 +179,11 @@ public sealed class PackageSmokeTests
         {
             await Assert.That(initResult).IsEqualTo(0);
 
-            surface = SDL.SDL_CreateRGBSurfaceWithFormat(0, GfxSize, GfxSize, 32, SDL.SDL_PIXELFORMAT_ARGB8888);
-            await Assert.That(surface != IntPtr.Zero).IsTrue();
+            surface = CreateSurface();
+            await Assert.That(surface).IsNotEqualTo(0);
 
-            renderer = SDL.SDL_CreateSoftwareRenderer(surface);
-            await Assert.That(renderer != IntPtr.Zero).IsTrue();
+            renderer = CreateRenderer(surface);
+            await Assert.That(renderer).IsNotEqualTo(default);
 
             // Sample away from the rasterized edge, including a point inside the bounding box but outside the circle.
             var visible = await DrawCircleAsync(renderer, 32);
@@ -212,71 +197,124 @@ public sealed class PackageSmokeTests
         }
         finally
         {
-            if (renderer != IntPtr.Zero)
-            {
-                SDL.SDL_DestroyRenderer(renderer);
-            }
-
-            if (surface != IntPtr.Zero)
-            {
-                SDL.SDL_FreeSurface(surface);
-            }
-
+            Destroy(surface, renderer);
             SDL.SDL_Quit();
         }
     }
 
-    private static async Task<uint[]> DrawCircleAsync(IntPtr renderer, short centerX)
+    private static async Task<uint[]> DrawCircleAsync(SDL_Renderer renderer, short centerX)
     {
         await Assert.That(SDL.SDL_SetRenderDrawColor(renderer, 0x11, 0x22, 0x33, 255)).IsEqualTo(0);
         await Assert.That(SDL.SDL_RenderClear(renderer)).IsEqualTo(0);
-        await Assert.That(SDL_gfx.filledCircleRGBA(renderer, centerX, 32, 12, 0xE0, 0x50, 0x20, 255)).IsEqualTo(0);
+        await Assert.That(SDL2_gfx.filledCircleRGBA(renderer, centerX, 32, 12, 0xE0, 0x50, 0x20, 255)).IsEqualTo(0);
 
-        var area = new SDL.SDL_Rect { w = GfxSize, h = GfxSize };
-        var pixels = new uint[area.w * area.h];
-        int readResult;
-        var buffer = GCHandle.Alloc(pixels, GCHandleType.Pinned);
-
-        try
-        {
-            readResult = SDL.SDL_RenderReadPixels(
-                renderer, ref area, SDL.SDL_PIXELFORMAT_ARGB8888, buffer.AddrOfPinnedObject(), area.w * sizeof(uint));
-        }
-        finally
-        {
-            buffer.Free();
-        }
-
-        await Assert.That(readResult).IsEqualTo(0);
+        var pixels = new uint[GfxSize * GfxSize];
+        await Assert.That(ReadPixels(renderer, pixels)).IsEqualTo(0);
         return pixels;
+    }
+
+    private static unsafe nint CreateSurface()
+        => (nint)SDL.SDL_CreateRGBSurfaceWithFormat(0, GfxSize, GfxSize, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
+
+    private static unsafe SDL_Renderer CreateRenderer(nint surface) => SDL.SDL_CreateSoftwareRenderer((SDL_Surface*)surface);
+
+    private static unsafe void Destroy(nint surface, SDL_Renderer renderer)
+    {
+        if (renderer != default)
+        {
+            SDL.SDL_DestroyRenderer(renderer);
+        }
+
+        SDL.SDL_FreeSurface((SDL_Surface*)surface);
+    }
+
+    private static unsafe int ReadPixels(SDL_Renderer renderer, uint[] pixels)
+    {
+        var area = new SDL_Rect { w = GfxSize, h = GfxSize };
+
+        fixed (uint* buffer = pixels)
+        {
+            return SDL.SDL_RenderReadPixels(renderer, &area, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, (nint)buffer, GfxSize * sizeof(uint));
+        }
     }
 
     [Test]
     [Category("PackageSmoke")]
-    public async Task Core_And_Image_Linked_Versions_Report_Expected_Majors()
+    public async Task Linked_Versions_Report_The_Expected_Major()
     {
-        // Initialize to force the native libraries to load before querying versions.
-        _ = SDL.SDL_Init(0);
+        // SDL2 family always reports major=2. Specific minor/patch is tracked by
+        // the upstream library version plane (manifest.json library_manifests[].vcpkg_version)
+        // and validated by PreFlight G14/G15 — we just assert we linked against SDL2, not SDL3.
+        await Assert.That(LinkedMajors()).IsEquivalentTo(new byte[] { 2, 2, 2, 2 }, CollectionOrdering.Matching);
+    }
+
+    /// <summary>Text, the error path and a callback, each through the packaged assembly into the packaged library.</summary>
+    [Test]
+    [Category("PackageSmoke")]
+    public async Task Core_Carries_Text_An_Error_And_A_Callback()
+    {
+        ConfigureHeadlessDrivers();
+        await Assert.That(SDL.SDL_Init(SDL.SDL_INIT_EVENTS)).IsEqualTo(0);
 
         try
         {
-            SDL.SDL_GetVersion(out var coreVersion);
-            var imageVersion = SDL_image.IMG_Linked_Version();
+            await Assert.That(SDL.SDL_VideoInit("no-such-driver")).IsEqualTo(-1);
+            await Assert.That(SDL.SDL_GetError()).IsEqualTo("no-such-driver not available");
 
-            // SDL2 family always reports major=2. Specific minor/patch is tracked by
-            // the upstream library version plane (manifest.json library_manifests[].vcpkg_version)
-            // and validated by PreFlight G14/G15 — we just assert we linked against SDL2, not SDL3.
-            // SDL2-CS upstream currently exposes incorrect entrypoints for mixer/ttf linked-version
-            // helpers, so this check is intentionally scoped to the wrapper methods that are valid
-            // without carrying a local submodule patch.
-            await Assert.That(coreVersion.major).IsEqualTo((byte)2);
-            await Assert.That(imageVersion.major).IsEqualTo((byte)2);
+            // The filter sees each event with its code before SDL queues it; 1 says that SDL did queue it.
+            var (seen, queued) = PushThroughFilter(EventCodes);
+            await Assert.That(seen).IsEquivalentTo(EventCodes, CollectionOrdering.Matching);
+            await Assert.That(queued).IsEquivalentTo(EventCodes.Select(_ => 1), CollectionOrdering.Matching);
         }
         finally
         {
             SDL.SDL_Quit();
         }
     }
+
+    private static unsafe byte[] LinkedMajors()
+    {
+        SDL_version core;
+        SDL.SDL_GetVersion(&core);
+        return [core.major, SDL_image.IMG_Linked_Version()->major, SDL_mixer.Mix_Linked_Version()->major, SDL_ttf.TTF_Linked_Version()->major];
+    }
+
+    private static unsafe (List<int> Seen, List<int> Queued) PushThroughFilter(int[] codes)
+    {
+        List<int> seen = [];
+        List<int> queued = [];
+        EventFilter filter = (_, sdlEvent) =>
+        {
+            if (sdlEvent->type == (uint)SDL_EventType.SDL_USEREVENT)
+            {
+                seen.Add(sdlEvent->user.code);
+            }
+
+            return 1;
+        };
+        SDL.SDL_SetEventFilter((delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>)Marshal.GetFunctionPointerForDelegate(filter), 0);
+
+        try
+        {
+            foreach (var code in codes)
+            {
+                SDL_Event pushed = default;
+                pushed.user.type = (uint)SDL_EventType.SDL_USEREVENT;
+                pushed.user.code = code;
+                queued.Add(SDL.SDL_PushEvent(&pushed));
+            }
+        }
+        finally
+        {
+            SDL.SDL_SetEventFilter(null, 0);
+            GC.KeepAlive(filter);
+        }
+
+        return (seen, queued);
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private unsafe delegate int EventFilter(nint userdata, SDL_Event* sdlEvent);
 
     /// <summary>
     /// Linux / macOS: the harvest pipeline ships symlink chains (e.g.
@@ -418,12 +456,20 @@ public sealed class PackageSmokeTests
         return Path.Combine(AppContext.BaseDirectory, "TestAssets", "janset2d-sdl-min.png");
     }
 
+    private static unsafe bool LoadsImage(string path)
+    {
+        var surface = SDL_image.IMG_Load(path);
+        var loaded = surface is not null;
+        SDL.SDL_FreeSurface(surface);
+        return loaded;
+    }
+
     private static List<string> EnumerateMusicDecoders()
     {
         return [.. Enumerable
             .Range(0, SDL_mixer.Mix_GetNumMusicDecoders())
             .Select(SDL_mixer.Mix_GetMusicDecoder)
-            .Where(decoder => !string.IsNullOrWhiteSpace(decoder))];
+            .OfType<string>()];
     }
 
     private static bool ContainsDecoder(IEnumerable<string> decoders, string expectedFragment)
@@ -442,8 +488,8 @@ public sealed class PackageSmokeTests
 
     private static void ConfigureHeadlessDrivers()
     {
-        SDL.SDL_SetHint("SDL_VIDEODRIVER", "dummy");
-        SDL.SDL_SetHint("SDL_AUDIODRIVER", "dummy");
+        SDL.SDL_SetHint(SDL.SDL_HINT_VIDEODRIVER, "dummy");
+        SDL.SDL_SetHint(SDL.SDL_HINT_AUDIODRIVER, "dummy");
     }
 
     private static bool IsDummyAudioDriverRegistered()
@@ -452,9 +498,7 @@ public sealed class PackageSmokeTests
 
         for (var i = 0; i < count; i++)
         {
-            var name = SDL.SDL_GetAudioDriver(i);
-
-            if (!string.IsNullOrEmpty(name) && string.Equals(name, "dummy", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(SDL.SDL_GetAudioDriver(i), "dummy", StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }

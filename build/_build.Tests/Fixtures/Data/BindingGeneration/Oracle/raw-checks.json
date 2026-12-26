@@ -175,7 +175,7 @@
       "Severity": "warning",
       "Classification": "Compatibility Risk",
       "Symbol": "SDL_hid_device_",
-      "Message": "Struct \u0027SDL_hid_device_\u0027 is referenced via [NativeTypeName(\u0022SDL_hid_device *\u0022)] - tag/typedef pair detected; canonicalize via per-header RSP --remap (Constitution section \u0022Opaque Handles\u0022).",
+      "Message": "Struct \u0027SDL_hid_device_\u0027 is referenced via [NativeTypeName(\u0022SDL_hid_device *\u0022)] - tag/typedef pair detected; canonicalize via per-header RSP --remap.",
       "SourcePath": "fixture.cs"
     }
   ],
