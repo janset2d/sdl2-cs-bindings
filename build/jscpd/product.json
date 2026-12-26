@@ -27,5 +27,6 @@
   ],
   "baseline": "product.baseline.json",
   "failOnNewClones": 0,
+  "threshold": 3,
   "failOnEmpty": true
 }

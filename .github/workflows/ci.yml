@@ -109,6 +109,7 @@ jobs:
         timeout-minutes: 5
         run: |
           npm ci --prefix build/jscpd --no-audit --no-fund
+          node build/jscpd/check-patterns.mjs
           for scope in product tests; do
             # A new clone fails here and is marked NEW.
             build/jscpd/node_modules/.bin/jscpd --config "build/jscpd/$scope.json"
@@ -116,6 +117,8 @@ jobs:
           done
           # A clone that is gone leaves a changed baseline.
           git diff --exit-code -- build/jscpd
+          # Generated code repeats on purpose: reported, not gated.
+          build/jscpd/node_modules/.bin/jscpd --config build/jscpd/generated.json
       - name: Restore, format check and build each project
         run: |
           read -r -a format_exclude <<< "$FORMAT_EXCLUDE"

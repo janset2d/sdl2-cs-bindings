@@ -20,7 +20,7 @@ public sealed class TestSourceGateTests
 
         await Assert.That(added).IsEmpty().Because(
             "order-blind: pass CollectionOrdering. collapsed: assert on the collection, not on true or false. " +
-            "long: split the file before 800 lines.\n" + string.Join('\n', added));
+            "clock: run the bound on a manual TimeProvider. long: split the file before 800 lines.\n" + string.Join('\n', added));
         await Assert.That(stale).IsEmpty().Because("Fixed, so remove or lower the entry:\n" + string.Join('\n', stale));
     }
 }

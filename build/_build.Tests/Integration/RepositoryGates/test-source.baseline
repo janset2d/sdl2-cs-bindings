@@ -1,4 +1,6 @@
 # Shrinks only: rule, file, number of places. Remove or lower an entry in the change that fixes it.
+clock spikes/binding-generators/clangsharp/tests/abi-tests/GraphicsHandleAbiTests.cs 1
+collapsed build/_build.Tests/Integration/PublishStaging/NuGetProtocolFeedClientTests.cs 1
 collapsed build/_build.Tests/Scenarios/PackageConsumerSmoke/PackageConsumerSmokeTaskScenarioTests.cs 2
 collapsed build/_build.Tests/Unit/Data/Versions/PackageFamilyVersionSetTests.cs 5
 collapsed build/_build.Tests/Unit/Manifest/RealManifestContractTests.cs 1
@@ -11,6 +13,9 @@ collapsed build/_build.Tests/Unit/Validation/Packaging/HybridStaticOverlayValida
 collapsed build/_build.Tests/Unit/Validation/Packaging/PackageConsumerSmokePreconditionsValidatorTests.cs 6
 collapsed build/_build.Tests/Unit/Validation/Packaging/PackageOutputValidatorTests.cs 14
 collapsed build/_build.Tests/Unit/Validation/Versioning/UpstreamVersionAlignmentValidatorTests.cs 1
+collapsed spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/Assets/RwopsAbiTests.cs 1
+collapsed spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/Assets/SurfaceAbiTests.cs 1
+collapsed spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProofTests.cs 1
 collapsed tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs 5
 long spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/Assets/RwopsAbiTests.cs 1
 order-blind build/_build.Tests/Unit/Data/BindingGeneration/DynapiManifestRepositoryTests.cs 3
