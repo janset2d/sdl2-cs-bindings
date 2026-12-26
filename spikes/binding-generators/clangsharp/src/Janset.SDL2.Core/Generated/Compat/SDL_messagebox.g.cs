@@ -69,13 +69,21 @@ namespace SDL2
             public SDL_MessageBoxColor e3;
             public SDL_MessageBoxColor e4;
 
-            public unsafe ref SDL_MessageBoxColor this[int index]
+            public unsafe SDL_MessageBoxColor this[int index]
             {
-                get
+                readonly get
                 {
-                    fixed (SDL_MessageBoxColor* pThis = &e0)
+                    fixed (SDL_MessageBoxColor* first = &e0)
                     {
-                        return ref pThis[index];
+                        return first[(uint)index < 5 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (SDL_MessageBoxColor* first = &e0)
+                    {
+                        first[(uint)index < 5 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
                     }
                 }
             }

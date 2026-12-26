@@ -46,6 +46,8 @@ jobs:
         run: dotnet test --project spikes/binding-generators/clangsharp/tests/api-snapshot/ApiSnapshot.csproj -c Release --no-build
         env:
           DiffEngine_Disabled: 'true'
+      - name: Check the generation stamps
+        run: dotnet run --project build/_build/Build.csproj -c Release -- --target GenerateBindings --check
       - name: Binding package validation
         run: dotnet run --project build/_build/Build.csproj -c Release -- --target ValidateBindingPackages
       - name: Publish the validation report

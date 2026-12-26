@@ -1,0 +1,21 @@
+public partial struct SDL_Scheme
+{
+    public _colors_e__FixedBuffer colors;
+
+    public partial struct _colors_e__FixedBuffer
+    {
+        public SDL_Color e0;
+        public SDL_Color e1;
+
+        public unsafe ref SDL_Color this[int index]
+        {
+            get
+            {
+                fixed (SDL_Color* pThis = &e0)
+                {
+                    return ref pThis[index];
+                }
+            }
+        }
+    }
+}

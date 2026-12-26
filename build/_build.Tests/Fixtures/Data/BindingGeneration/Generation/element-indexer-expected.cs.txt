@@ -1,0 +1,29 @@
+public partial struct SDL_Scheme
+{
+    public _colors_e__FixedBuffer colors;
+
+    public partial struct _colors_e__FixedBuffer
+    {
+        public SDL_Color e0;
+        public SDL_Color e1;
+
+        public unsafe SDL_Color this[int index]
+        {
+            readonly get
+            {
+                fixed (SDL_Color* first = &e0)
+                {
+                    return first[(uint)index < 2 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                }
+            }
+
+            set
+            {
+                fixed (SDL_Color* first = &e0)
+                {
+                    first[(uint)index < 2 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                }
+            }
+        }
+    }
+}
