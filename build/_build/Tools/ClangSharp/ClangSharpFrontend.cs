@@ -7,7 +7,7 @@ namespace Build.Tools.ClangSharp;
 
 internal sealed record ClangSharpFrontend(
     string[] Arguments, CXTranslationUnit_Flags Flags, string Resources, IReadOnlyDictionary<string, string> Remaps,
-    HashSet<string> Excluded, ILookup<string, string> Options)
+    IReadOnlySet<string> Excluded, ILookup<string, string> Options)
 {
     public const string Profile = "win-x64 C++ with Windows SDK fallback; attributed and implicit attributes; detailed macro preprocessing";
 

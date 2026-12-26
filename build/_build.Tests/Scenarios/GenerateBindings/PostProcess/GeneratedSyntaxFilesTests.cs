@@ -26,7 +26,7 @@ public sealed class GeneratedSyntaxFilesTests
         var input = world.RepoRoot.Combine("input/Generated/Modern");
         var output = world.RepoRoot.Combine("output");
         var rewriter = new DllImportToLibraryImportRewriter();
-        var counts = await new GeneratedSyntaxFiles(world.CakeContext).RewriteAsync(input, output, rewriter, () => rewriter.AnyChanges, rewriter.Reset);
+        var counts = await new GeneratedSyntaxFiles(world.CakeContext).RewriteAsync(input, output, rewriter);
         await Assert.That(counts.Processed).IsEqualTo(1);
         await Assert.That(counts.Transformed).IsEqualTo(1);
         var content = world.ReadAllText("output/SDL.g.cs");
@@ -49,14 +49,14 @@ public sealed class GeneratedSyntaxFilesTests
         {
             var rewriter = new DllImportToLibraryImportRewriter();
             var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                files.RewriteAsync(invalid, invalid, rewriter, () => rewriter.AnyChanges, rewriter.Reset));
+                files.RewriteAsync(invalid, invalid, rewriter));
             await Assert.That(exception!.Message).IsEqualTo(
                 "libraryimport postprocess only supports Generated/Modern input directories; received: " + invalid.FullPath);
         }
 
         world.WithTextFile("Generated/Compat/SDL.g.cs", PostProcessFixture.Source("varargsSource"));
         var strip = new StripVarargsRewriter(["SDL_Log"]);
-        await files.RewriteAsync(compat, compat, strip, () => strip.AnyChanges, strip.Reset);
+        await files.RewriteAsync(compat, compat, strip);
         await Assert.That(world.ReadAllText("Generated/Compat/SDL.g.cs")).IsEqualTo(PostProcessFixture.Source("varargsExpected"));
     }
 }

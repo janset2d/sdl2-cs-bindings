@@ -7,19 +7,20 @@ namespace Build.Targets.GenerateBindings.Oracle;
 internal static class CSharpEvidenceLoader
 {
     public static Task<SourceEvidence> LoadPathAsync(ICakeContext context, DirectoryPath repoRoot, string relativePath, bool modern = true)
-        => LoadPathAsync(context, repoRoot, relativePath, [modern ? ["NET5_0_OR_GREATER"] : []]);
+        => LoadPathAsync(context, repoRoot.Combine(relativePath), [modern ? ["NET5_0_OR_GREATER"] : []]);
 
-    public static async Task<SourceEvidence> LoadPathAsync(ICakeContext context, DirectoryPath repoRoot, string relativePath,
+    /// <summary>Reads one file or every C# file below a folder.</summary>
+    public static async Task<SourceEvidence> LoadPathAsync(ICakeContext context, DirectoryPath fileOrFolder,
         IEnumerable<string[]> configurations, Action<string, string, string?>? invalidImport = null)
     {
-        var path = repoRoot.CombineWithFilePath(relativePath);
+        var path = new FilePath(fileOrFolder.FullPath);
 
         if (context.FileSystem.GetFile(path).Exists)
         {
             return new SourceEvidence(SourceStatus.Present, Extract(path, await context.ReadAllTextAsync(path)));
         }
 
-        var directory = context.FileSystem.GetDirectory(repoRoot.Combine(relativePath));
+        var directory = context.FileSystem.GetDirectory(fileOrFolder);
 
         if (directory.Exists)
         {

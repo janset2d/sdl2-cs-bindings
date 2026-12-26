@@ -80,7 +80,7 @@ internal sealed class FamilyConfig
         forceOpaque.UnionWith(family.OpaqueHandles.ForceOpaqueExceptions.Select(entry => entry.Name));
     }
 
-    public (IEnumerable<OpaqueHandleEntry> Owned, IEnumerable<string> KnownNames) TypedefHandles(string family, bool ownerMode)
+    public TypedefHandles TypedefHandles(string family, bool ownerMode)
     {
         var profile = Family(family);
         var core = profile.IsCoreLib ? null : _families.Values.Single(candidate => candidate.IsCoreLib);
@@ -88,7 +88,7 @@ internal sealed class FamilyConfig
         var known = core is null
             ? owned
             : owned.Concat(OwnedTypedefHandles(core, core.OwnerMode));
-        return (owned, known.Select(entry => entry.Name));
+        return new TypedefHandles([.. owned], [.. known.Select(entry => entry.Name)]);
     }
 
     private static IEnumerable<OpaqueHandleEntry> OwnedTypedefHandles(BindingGenerationConfig profile, bool ownerMode, BindingGenerationConfig? core = null)

@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Build.Targets.GenerateBindings.PostProcess;
 
-internal sealed class FlagsAttributeRewriter : CSharpSyntaxRewriter
+internal sealed class FlagsAttributeRewriter : GeneratedCodeRewriter
 {
     private readonly HashSet<string> _allowList;
 
@@ -12,10 +12,6 @@ internal sealed class FlagsAttributeRewriter : CSharpSyntaxRewriter
     {
         _allowList = new HashSet<string>(allowList, StringComparer.Ordinal);
     }
-
-    public bool AnyChanges { get; private set; }
-
-    public void Reset() => AnyChanges = false;
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node)
     {

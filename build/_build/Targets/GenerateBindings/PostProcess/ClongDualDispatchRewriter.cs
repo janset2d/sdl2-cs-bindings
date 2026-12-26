@@ -8,7 +8,7 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// Emits C long signatures as a Compat dispatcher with two imports or one Modern LibraryImport.
 /// Preserves member boundary trivia when a method expands to multiple declarations.
 /// </summary>
-internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
+internal sealed class ClongDualDispatchRewriter : GeneratedCodeRewriter
 {
     internal enum Mode
     {
@@ -23,18 +23,6 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
     {
         _mode = mode;
         _affectedMethodNames = new HashSet<string>(affectedMethodNames, StringComparer.Ordinal);
-    }
-
-    public bool AnyChanges { get; private set; }
-
-    public void Reset()
-    {
-        ResetState();
-    }
-
-    private void ResetState()
-    {
-        AnyChanges = false;
     }
 
     /// <summary>Requires an explicit backend path segment to avoid selecting an incorrect ABI shape.</summary>
@@ -171,12 +159,11 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
         var libPath = ExtractLibraryPath(method);
         var name = method.Identifier.ValueText;
         var returnNativeType = ExtractReturnNativeTypeName(method);
-        var returnIsUnsignedLong = returnNativeType is "SDL_threadID" or "unsigned long";
-        var returnIsClong = returnIsUnsignedLong || returnNativeType is "long";
+        var returnIsClong = returnNativeType is "SDL_threadID" or "unsigned long" or "long";
         var originalReturnType = method.ReturnType.ToString();
-        var winReturnType = ClongWidthType(returnIsClong, returnIsUnsignedLong, "int", "uint", originalReturnType);
-        var unixReturnType = ClongWidthType(returnIsClong, returnIsUnsignedLong, "nint", "nuint", originalReturnType);
-        var managedReturnType = ClongWidthType(returnIsClong, returnIsUnsignedLong, "long", "ulong", originalReturnType);
+        var winReturnType = ClongWidthType(returnNativeType, "int", "uint", originalReturnType);
+        var unixReturnType = ClongWidthType(returnNativeType, "nint", "nuint", originalReturnType);
+        var managedReturnType = ClongWidthType(returnNativeType, "long", "ulong", originalReturnType);
         var returnCast = returnIsClong ? $"({managedReturnType})" : string.Empty;
 
         ParameterListSyntax BuildHelperParams(string signedLongType, string unsignedLongType) =>
@@ -270,15 +257,12 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
         }
     }
 
-    private static string ClongWidthType(bool isClong, bool isUnsigned, string signedType, string unsignedType, string originalType)
+    private static string ClongWidthType(string? nativeType, string signedType, string unsignedType, string otherType) => nativeType switch
     {
-        if (!isClong)
-        {
-            return originalType;
-        }
-
-        return isUnsigned ? unsignedType : signedType;
-    }
+        "SDL_threadID" or "unsigned long" => unsignedType,
+        "long" => signedType,
+        _ => otherType,
+    };
 
     private static bool IsVoid(TypeSyntax type) => type is PredefinedTypeSyntax predefined && predefined.Keyword.IsKind(SyntaxKind.VoidKeyword);
 

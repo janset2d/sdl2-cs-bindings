@@ -21,7 +21,7 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// The emitted Equals(object obj) deliberately has no nullable annotation: generated files have
 /// no nullable directive, and adding the annotation would produce CS8669.
 /// </summary>
-internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
+internal sealed class OpaqueHandleEmitRewriter : GeneratedCodeRewriter
 {
     private readonly HashSet<string> _handleNames;
     private readonly HashSet<string> _typedefHandles;
@@ -29,17 +29,13 @@ internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
     private readonly string _bindingClass;
     private readonly string _bindingNamespace;
 
-    public OpaqueHandleEmitRewriter(HashSet<string> handleNames, IEnumerable<string> typedefHandles, string bindingClass, string bindingNamespace)
+    public OpaqueHandleEmitRewriter(IEnumerable<string> handleNames, IEnumerable<string> typedefHandles, string bindingClass, string bindingNamespace)
     {
         _handleNames = new HashSet<string>(handleNames, StringComparer.Ordinal);
         _typedefHandles = typedefHandles.ToHashSet(StringComparer.Ordinal);
         _bindingClass = bindingClass;
         _bindingNamespace = bindingNamespace;
     }
-
-    public bool AnyChanges { get; private set; }
-
-    public void Reset() => AnyChanges = false;
 
     /// <summary>
     /// Remove any `partial struct X { ... }` whose name is in the handle set.

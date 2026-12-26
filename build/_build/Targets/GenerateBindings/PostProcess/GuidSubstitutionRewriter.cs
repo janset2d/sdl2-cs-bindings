@@ -8,16 +8,14 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// Substitutes SDL_GUID with the equally sized System.Guid. Guid's structured string representation
 /// differs from SDL's raw hexadecimal convention. Removes the original struct and adds System only when needed.
 /// </summary>
-internal sealed class GuidSubstitutionRewriter : CSharpSyntaxRewriter
+internal sealed class GuidSubstitutionRewriter : GeneratedCodeRewriter
 {
     private bool _needsSystemUsing;
 
-    public bool AnyChanges { get; private set; }
-
-    public void Reset()
+    public override void Reset()
     {
+        base.Reset();
         _needsSystemUsing = false;
-        AnyChanges = false;
     }
 
     public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)

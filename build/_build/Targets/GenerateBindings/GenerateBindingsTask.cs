@@ -298,7 +298,7 @@ public sealed class GenerateBindingsTask(
             {
                 var backendRoot = root.Combine(backend);
                 var invalidImports = new SortedSet<string>(StringComparer.Ordinal);
-                var source = await CSharpEvidenceLoader.LoadPathAsync(context, root, backend, symbols[backend == "Modern"], (path, method, expression) =>
+                var source = await CSharpEvidenceLoader.LoadPathAsync(context, backendRoot, symbols[backend == "Modern"], (path, method, expression) =>
                 {
                     var location = $"{family.FamilyId} {backend} {backendRoot.GetRelativePath(new FilePath(path)).FullPath}; managed: {method}";
                     invalidImports.Add(expression is null

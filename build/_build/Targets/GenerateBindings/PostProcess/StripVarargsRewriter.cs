@@ -6,20 +6,16 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Build.Targets.GenerateBindings.PostProcess;
 
 /// <summary>Maps each variadic import to a public preformatted UTF-8 method over a private fixed-prefix import.</summary>
-internal sealed class StripVarargsRewriter(IEnumerable<string> preformattedFunctions) : CSharpSyntaxRewriter
+internal sealed class StripVarargsRewriter(IEnumerable<string> preformattedFunctions) : GeneratedCodeRewriter
 {
     private readonly HashSet<string> _preformatted = new(preformattedFunctions, StringComparer.Ordinal);
 
-    public bool AnyChanges { get; private set; }
-
     public ISet<string> Mapped { get; } = new HashSet<string>(StringComparer.Ordinal);
-
-    public void Reset() => AnyChanges = false;
 
     public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory, IReadOnlyList<string> preformattedFunctions)
     {
         var rewriter = new StripVarargsRewriter(preformattedFunctions);
-        await files.RewriteAsync(directory, directory, rewriter, () => rewriter.AnyChanges, rewriter.Reset);
+        await files.RewriteAsync(directory, directory, rewriter);
 
         if (preformattedFunctions.Except(rewriter.Mapped, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList() is { Count: > 0 } missing)
         {

@@ -138,7 +138,7 @@ internal sealed class ClangSharpFrontendTests
         }
         else
         {
-            await Assert.That(difference).IsEqualTo(((component, before), (component, after)));
+            await Assert.That(difference).IsEqualTo((new NativeSignaturePart(component, before), new NativeSignaturePart(component, after)));
         }
 
         await Assert.That(first.Select(row => row.NativeName).Order(StringComparer.Ordinal)).IsEquivalentTo(FixtureNames, CollectionOrdering.Matching);

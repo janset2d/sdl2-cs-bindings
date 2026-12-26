@@ -8,10 +8,10 @@ using Cake.Core.IO;
 
 namespace Build.Targets.GenerateBindings;
 
-internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<string> diagnostics, IClangSharpNativeReader reader)
+internal sealed class ClangSharpHeaderGeneration(BuildContext context, ICollection<string> diagnostics, IClangSharpNativeReader reader)
 {
     private readonly Dictionary<string, IReadOnlyList<NativeDeclaration>> _reads = [with(StringComparer.Ordinal)];
-    private readonly List<(string Family, string Backend, string View, NativeDeclaration Declaration)> _declarations = [];
+    private readonly List<ReadDeclaration> _declarations = [];
     public bool HasFailure { get; private set; }
     public bool HasEmptyOutput { get; private set; }
     public bool HasNativeFailure { get; private set; }
@@ -25,7 +25,7 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
                 foreach (var header in GenerationPlan.Headers(family))
                 {
                     var invocation = plan.Invocation(family, codegen, header, GenerationPlan.StagedRoot(staging, family));
-                    await GenerateAsync(family.FamilyId, codegen, "neutral", invocation, []);
+                    await GenerateAsync(new Pass(family.FamilyId, codegen, "neutral"), invocation, []);
                 }
             }
         }
@@ -45,7 +45,8 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
 
                     foreach (var view in plan.Settings.PlatformViews)
                     {
-                        await GenerateAsync(family.FamilyId, codegen, view.Name, plan.Invocation(family, codegen, header, root, view), exclusions);
+                        var invocation = plan.Invocation(family, codegen, header, root, view);
+                        await GenerateAsync(new Pass(family.FamilyId, codegen, view.Name), invocation, exclusions);
                     }
                 }
             }
@@ -79,14 +80,14 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
 
                 foreach (var header in headers)
                 {
-                    await ReadAsync(family.FamilyId, backend, "neutral", plan.Invocation(family, backend, header, root));
+                    await ReadAsync(new Pass(family.FamilyId, backend, "neutral"), plan.Invocation(family, backend, header, root));
                 }
 
                 foreach (var view in plan.Settings.PlatformViews)
                 {
                     foreach (var header in headers.Where(header => family.PlatformSensitiveHeaders.Contains(header, StringComparer.Ordinal)))
                     {
-                        await ReadAsync(family.FamilyId, backend, view.Name, plan.Invocation(family, backend, header, root, view));
+                        await ReadAsync(new Pass(family.FamilyId, backend, view.Name), plan.Invocation(family, backend, header, root, view));
                     }
                 }
             }
@@ -97,9 +98,9 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
 
     private void CompareSignatures()
     {
-        var nativeNames = _declarations.GroupBy(item => (item.Family, Name: item.Declaration.NativeName, item.Backend));
+        var nativeNames = _declarations.GroupBy(item => (item.Pass.Family, Name: item.Declaration.NativeName, item.Pass.Backend));
         var managedNames = _declarations
-            .GroupBy(item => (item.Family, Name: item.Declaration.ManagedName, item.Backend))
+            .GroupBy(item => (item.Pass.Family, Name: item.Declaration.ManagedName, item.Pass.Backend))
             .Where(group => group.Select(item => item.Declaration.NativeName).Distinct(StringComparer.Ordinal).Skip(1).Any());
         var groups = nativeNames
             .Concat(managedNames)
@@ -121,8 +122,8 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
                 }
 
                 HasNativeFailure = true;
-                var before = $"{first.Declaration.File}:{first.Declaration.Line} ({first.View})";
-                var after = $"{next.Declaration.File}:{next.Declaration.Line} ({next.View})";
+                var before = $"{first.Declaration.File}:{first.Declaration.Line} ({first.Pass.View})";
+                var after = $"{next.Declaration.File}:{next.Declaration.Line} ({next.Pass.View})";
                 var right = difference.First.Component == difference.Second.Component
                     ? difference.Second.Value : $"{difference.Second.Component}: {difference.Second.Value}";
                 var detail = difference == default ? "signature component count differs" :
@@ -133,7 +134,7 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
         }
     }
 
-    private async Task ReadAsync(string family, string backend, string view, ClangSharpSettings invocation)
+    private async Task ReadAsync(Pass pass, ClangSharpSettings invocation)
     {
         context.CancellationToken.ThrowIfCancellationRequested();
         var key = InputKey(invocation);
@@ -146,12 +147,12 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
                 _reads.Add(key, evidence);
             }
 
-            _declarations.AddRange(evidence.Select(declaration => (family, backend, view, declaration)));
+            _declarations.AddRange(evidence.Select(declaration => new ReadDeclaration(pass, declaration)));
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             HasNativeFailure = true;
-            diagnostics.Add($"Native declaration read failed: {family} {backend} {view} {invocation.File.FullPath}: {error.Message}");
+            diagnostics.Add($"Native declaration read failed: {pass} {invocation.File.FullPath}: {error.Message}");
         }
 
     }
@@ -161,7 +162,7 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
         string.Join('\0', invocation.Config),
         string.Join('\0', invocation.Generate), string.Join('\0', invocation.Defines), string.Join('\0', invocation.Undefines), string.Join('\0', invocation.Exclusions));
 
-    private async Task GenerateAsync(string family, string backend, string view, ClangSharpSettings invocation, IReadOnlyList<string> neutralExclusions)
+    private async Task GenerateAsync(Pass pass, ClangSharpSettings invocation, IReadOnlyList<string> neutralExclusions)
     {
         context.CancellationToken.ThrowIfCancellationRequested();
         var declared = _reads[InputKey(invocation)];
@@ -186,11 +187,11 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
         var file = context.FileSystem.GetFile(invocation.Output);
         var output = ClangSharpOutputClassifier.Classify(result.ExitCode, file.Exists, file.Exists ? file.Length : 0, invocation.File.FullPath, diagnosticOutput);
         HasFailure |= output.Failed;
-        HasEmptyOutput |= output.Empty && (view == "neutral" || declared.Any(declaration =>
+        HasEmptyOutput |= output.Empty && (pass.View == "neutral" || declared.Any(declaration =>
             !neutralExclusions.Contains(declaration.NativeName, StringComparer.Ordinal) && !neutralExclusions.Contains(declaration.ManagedName, StringComparer.Ordinal)));
         diagnostics.Add($"Accepted: {output.Accepted}; no-op: {output.NoOp}; empty: {output.Empty}; failure: {output.Failed}");
         diagnostics.Add("Skipped function-like macros: " + string.Join(", ", output.Macros));
-        diagnostics.AddRange(output.Diagnostics);
+        AddDiagnostics(output.Diagnostics);
 
         if (!output.Failed)
         {
@@ -198,7 +199,7 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
                 .Where(declaration => !neutralExclusions.Contains(declaration.NativeName, StringComparer.Ordinal)
                 && !neutralExclusions.Contains(declaration.ManagedName, StringComparer.Ordinal));
             var functions = file.Exists
-                ? CSharpEvidenceLoader.Load(file.Path.FullPath, await context.ReadAllTextAsync(file.Path), backend == "Modern").Evidence.Functions
+                ? CSharpEvidenceLoader.Load(file.Path.FullPath, await context.ReadAllTextAsync(file.Path), pass.Backend == "Modern").Evidence.Functions
                 : [];
             var actual = functions
                 .Where(function => function.IsNativeImportDeclaration)
@@ -206,10 +207,26 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, List<stri
                 .ToArray();
             var names = expected.Select(declaration => (declaration.NativeName, declaration.ManagedName)).ToHashSet();
             var mismatches = actual.Except(names).Concat(names.Except(actual)).ToArray();
-            var location = $"{family} {backend} {view} {invocation.File.GetFilename()}";
+            var location = $"{pass} {invocation.File.GetFilename()}";
             diagnostics.Add(string.Create(CultureInfo.InvariantCulture, $"Native declarations: {location}; read {declared.Count}; emitted {actual.Length}"));
             HasNativeFailure |= mismatches.Length > 0;
-            diagnostics.AddRange(mismatches.Select(name => $"Unreconciled native declaration: {location}: {name.NativeName} / {name.ManagedName}"));
+            AddDiagnostics(mismatches.Select(name => $"Unreconciled native declaration: {location}: {name.NativeName} / {name.ManagedName}"));
         }
     }
+
+    private void AddDiagnostics(IEnumerable<string> lines)
+    {
+        foreach (var line in lines)
+        {
+            diagnostics.Add(line);
+        }
+    }
+
+    /// <summary>One run over the headers: a family, a backend, and the neutral view or one platform's.</summary>
+    private sealed record Pass(string Family, string Backend, string View)
+    {
+        public override string ToString() => $"{Family} {Backend} {View}";
+    }
+
+    private sealed record ReadDeclaration(Pass Pass, NativeDeclaration Declaration);
 }

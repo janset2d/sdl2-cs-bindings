@@ -33,9 +33,7 @@ internal sealed class GeneratedSyntaxFiles(ICakeContext context)
     public async Task<(int Processed, int Transformed)> RewriteAsync(
         DirectoryPath inputDirectory,
         DirectoryPath outputDirectory,
-        CSharpSyntaxRewriter rewriter,
-        Func<bool> hasChanges,
-        Action resetRewriter)
+        GeneratedCodeRewriter rewriter)
     {
         if (rewriter is DllImportToLibraryImportRewriter &&
             DllImportToLibraryImportRewriter.ValidateInput(inputDirectory) is { } error)
@@ -51,11 +49,11 @@ internal sealed class GeneratedSyntaxFiles(ICakeContext context)
             var relative = inputDirectory.GetRelativePath(file);
             var source = await ReadAsync(file);
             var root = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default, path: file.FullPath).GetCompilationUnitRoot();
-            resetRewriter();
+            rewriter.Reset();
             var rewritten = (CompilationUnitSyntax)rewriter.Visit(root);
             processed++;
 
-            if (!hasChanges())
+            if (!rewriter.AnyChanges)
             {
                 if (!string.Equals(inputDirectory.FullPath, outputDirectory.FullPath, StringComparison.OrdinalIgnoreCase))
                 {

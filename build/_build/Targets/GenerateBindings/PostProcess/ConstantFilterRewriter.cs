@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Build.Targets.GenerateBindings.PostProcess;
 
 /// <summary>Removes host-frozen byte-order aliases and platform-control constants from the family class.</summary>
-internal sealed class ConstantFilterRewriter : CSharpSyntaxRewriter
+internal sealed class ConstantFilterRewriter : GeneratedCodeRewriter
 {
     private static readonly HashSet<string> SuppressedConstNames = new(
     [
@@ -15,10 +15,6 @@ internal sealed class ConstantFilterRewriter : CSharpSyntaxRewriter
         "WIN32",
         "_WIN32",
     ], StringComparer.Ordinal);
-
-    public bool AnyChanges { get; private set; }
-
-    public void Reset() => AnyChanges = false;
 
     public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node)
     {

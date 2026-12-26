@@ -166,7 +166,7 @@ public sealed class GenerationValidationTests
             var type = winrt ? laterValue : "Int";
             var component = winrt ? laterComponent : "return type";
             return winrt || IsDesktop(invocation)
-                ? [new NativeDeclaration("SDL_ViewOnly", "SDL_ViewOnly", "SDL_main.h", 1, [(component, type)])]
+                ? [new NativeDeclaration("SDL_ViewOnly", "SDL_ViewOnly", "SDL_main.h", 1, [new NativeSignaturePart(component, type)])]
                 : [];
         });
         var result = await host.RunAsync();
@@ -211,7 +211,7 @@ public sealed class GenerationValidationTests
 
         var different = conflict && invocation.Defines.Count > 0;
         NativeDeclaration Row(string name, uint line, string component, string first, string second) =>
-            new(name == "SDL_ByValue" ? "by_value" : name, name, header, line, [(component, different ? second : first)]);
+            new(name == "SDL_ByValue" ? "by_value" : name, name, header, line, [new NativeSignaturePart(component, different ? second : first)]);
 
         var payload = Row(other && conflict ? "SDL_ByValue" : "by_value", 1, "parameter 1 field 1 type", "Int", "Float");
 
