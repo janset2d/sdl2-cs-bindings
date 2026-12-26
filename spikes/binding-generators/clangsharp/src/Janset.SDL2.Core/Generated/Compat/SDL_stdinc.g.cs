@@ -24,6 +24,7 @@ namespace SDL2
     {
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -219,9 +220,28 @@ namespace SDL2
         [return: NativeTypeName("char *")]
         public static extern byte* SDL_strtokr([NativeTypeName("char *")] byte* s1, [NativeTypeName("const char *")] byte* s2, [NativeTypeName("char **")] byte** saveptr);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_utf8strlen")]
         [return: NativeTypeName("size_t")]
-        public static extern nuint SDL_utf8strlen([NativeTypeName("const char *")] byte* str);
+        public static extern nuint SDL_utf8strlenPtr([NativeTypeName("const char *")] byte* str);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nuint SDL_utf8strlen(string str)
+        {
+            using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_utf8strlenPtr(strPointer);
+            }
+        }
+
+        public static nuint SDL_utf8strlen(ReadOnlySpan<byte> str)
+        {
+            using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_utf8strlenPtr(strPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
@@ -243,8 +263,27 @@ namespace SDL2
         [return: NativeTypeName("char *")]
         public static extern byte* SDL_ulltoa([NativeTypeName("Uint64")] ulong value, [NativeTypeName("char *")] byte* str, int radix);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_atoi([NativeTypeName("const char *")] byte* str);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_atoi")]
+        public static extern int SDL_atoiPtr([NativeTypeName("const char *")] byte* str);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static int SDL_atoi(string str)
+        {
+            using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_atoiPtr(strPointer);
+            }
+        }
+
+        public static int SDL_atoi(ReadOnlySpan<byte> str)
+        {
+            using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_atoiPtr(strPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern double SDL_atof([NativeTypeName("const char *")] byte* str);
@@ -444,15 +483,16 @@ namespace SDL2
         public const float SDL_FLT_EPSILON = 1.1920928955078125e-07F;
 
         [NativeTypeName("#define SDL_PRIs32 \"d\"")]
-        public static ReadOnlySpan<byte> SDL_PRIs32 => new byte[] { 0x64, 0x00 };
+        public static ReadOnlySpan<byte> SDL_PRIs32 => "d"u8;
 
         [NativeTypeName("#define SDL_PRIu32 \"u\"")]
-        public static ReadOnlySpan<byte> SDL_PRIu32 => new byte[] { 0x75, 0x00 };
+        public static ReadOnlySpan<byte> SDL_PRIu32 => "u"u8;
 
         [NativeTypeName("#define SDL_PRIx32 \"x\"")]
-        public static ReadOnlySpan<byte> SDL_PRIx32 => new byte[] { 0x78, 0x00 };
+        public static ReadOnlySpan<byte> SDL_PRIx32 => "x"u8;
 
         [NativeTypeName("#define SDL_PRIX32 \"X\"")]
-        public static ReadOnlySpan<byte> SDL_PRIX32 => new byte[] { 0x58, 0x00 };
+        public static ReadOnlySpan<byte> SDL_PRIX32 => "X"u8;
     }
+    #nullable restore
 }

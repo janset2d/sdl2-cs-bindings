@@ -29,10 +29,20 @@ namespace SDL2
         public SDL_WindowShapeParams parameters;
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Window SDL_CreateShapedWindow([NativeTypeName("const char *")] byte* title, [NativeTypeName("unsigned int")] uint x, [NativeTypeName("unsigned int")] uint y, [NativeTypeName("unsigned int")] uint w, [NativeTypeName("unsigned int")] uint h, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_CreateShapedWindow")]
+        public static extern SDL_Window SDL_CreateShapedWindowPtr([NativeTypeName("const char *")] byte* title, [NativeTypeName("unsigned int")] uint x, [NativeTypeName("unsigned int")] uint y, [NativeTypeName("unsigned int")] uint w, [NativeTypeName("unsigned int")] uint h, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
+
+        public static SDL_Window SDL_CreateShapedWindow(string? title, uint x, uint y, uint w, uint h, SDL_WindowFlags flags)
+        {
+            using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* titlePointer = titleText)
+            {
+                return SDL_CreateShapedWindowPtr(titlePointer, x, y, w, h, flags);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_IsShapedWindow([NativeTypeName("const SDL_Window *")] SDL_Window window);
@@ -52,4 +62,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_WINDOW_LACKS_SHAPE -3")]
         public const int SDL_WINDOW_LACKS_SHAPE = -3;
     }
+    #nullable restore
 }

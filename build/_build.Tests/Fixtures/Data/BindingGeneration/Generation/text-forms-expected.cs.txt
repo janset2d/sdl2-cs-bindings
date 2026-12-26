@@ -1,0 +1,88 @@
+namespace SDL2
+{
+    #nullable enable
+    public static unsafe partial class SDL
+    {
+        [LibraryImport("SDL2", EntryPoint = "SDL_Find")]
+        [return: NativeTypeName("const char *")]
+        public static partial byte* SDL_FindPtr([NativeTypeName("const char *")] byte* name, [NativeTypeName("const char *")] byte* @default, SDL_Window window);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static string? SDL_Find(string name, string? @default, SDL_Window window)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            using var defaultText = new NativeText(@default, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            fixed (byte* defaultPointer = defaultText)
+            {
+                return NativeText.Read((nint)SDL_FindPtr(namePointer, defaultPointer, window));
+            }
+        }
+
+        public static string? SDL_Find(ReadOnlySpan<byte> name, string? @default, SDL_Window window)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            using var defaultText = new NativeText(@default, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            fixed (byte* defaultPointer = defaultText)
+            {
+                return NativeText.Read((nint)SDL_FindPtr(namePointer, defaultPointer, window));
+            }
+        }
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_Draw")]
+        public static extern void SDL_DrawPtr([NativeTypeName("const char *")] byte* text);
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+
+        public static void SDL_Draw(string text)
+        {
+            using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
+            fixed (byte* textPointer = textText)
+            {
+                SDL_DrawPtr(textPointer);
+            }
+        }
+
+        public static int SDL_OpenPtr([NativeTypeName("const char *")] byte* file, [NativeTypeName("long")] long index)
+        {
+            return SDL_Open_CLong(file, new CLong((nint)index));
+        }
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static int SDL_Open(string file, long index)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return SDL_OpenPtr(filePointer, index);
+            }
+        }
+
+        public static int SDL_Open(ReadOnlySpan<byte> file, long index)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return SDL_OpenPtr(filePointer, index);
+            }
+        }
+
+        [DllImport("SDL2")]
+        [return: NativeTypeName("char *")]
+        public static extern byte* SDL_Copy([NativeTypeName("const char *")] byte* text);
+
+        [DllImport("SDL2")]
+        public static extern byte* SDL_GetKeyboard([NativeTypeName("const Uint8 *")] byte* state);
+
+        [NativeTypeName("#define SDL_HINT_KEY \"SDL_KEY\"")]
+        public static ReadOnlySpan<byte> SDL_HINT_KEY => "SDL_KEY"u8;
+    }
+    #nullable restore
+}

@@ -4,11 +4,35 @@ using System.Runtime.CompilerServices;
 namespace SDL2
 {
 
+    #nullable enable
     public static unsafe partial class SDL
     {
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_RWFromFile")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_RWops SDL_RWFromFile([NativeTypeName("const char *")] byte* file, [NativeTypeName("const char *")] byte* mode);
+        public static partial SDL_RWops SDL_RWFromFilePtr([NativeTypeName("const char *")] byte* file, [NativeTypeName("const char *")] byte* mode);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_RWops SDL_RWFromFile(string file, string mode)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            using var modeText = new NativeText(mode ?? throw new ArgumentNullException(nameof(mode)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            fixed (byte* modePointer = modeText)
+            {
+                return SDL_RWFromFilePtr(filePointer, modePointer);
+            }
+        }
+
+        public static SDL_RWops SDL_RWFromFile(ReadOnlySpan<byte> file, ReadOnlySpan<byte> mode)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            using var modeText = new NativeText(mode, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            fixed (byte* modePointer = modeText)
+            {
+                return SDL_RWFromFilePtr(filePointer, modePointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -60,10 +84,29 @@ namespace SDL2
         [return: NativeTypeName("void*")]
         public static partial nint SDL_LoadFile_RW(SDL_RWops src, [NativeTypeName("size_t *")] nuint* datasize, int freesrc);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_LoadFile")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
-        public static partial nint SDL_LoadFile([NativeTypeName("const char *")] byte* file, [NativeTypeName("size_t *")] nuint* datasize);
+        public static partial nint SDL_LoadFilePtr([NativeTypeName("const char *")] byte* file, [NativeTypeName("size_t *")] nuint* datasize);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_LoadFile(string file, nuint* datasize)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return SDL_LoadFilePtr(filePointer, datasize);
+            }
+        }
+
+        public static nint SDL_LoadFile(ReadOnlySpan<byte> file, nuint* datasize)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return SDL_LoadFilePtr(filePointer, datasize);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -162,4 +205,5 @@ namespace SDL2
         [NativeTypeName("#define RW_SEEK_END 2")]
         public const int RW_SEEK_END = 2;
     }
+    #nullable restore
 }

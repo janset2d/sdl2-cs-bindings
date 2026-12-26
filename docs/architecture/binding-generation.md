@@ -144,6 +144,7 @@ IDs against production registrations. It never resolves installed headers or run
 | Headers | Ordered inventory, family/header RSP selection, required/excluded declarations | Parse, ownership and required-surface validation |
 | Handles | Audited names, force-opaque exceptions, excluded candidates | Structural discovery, handle template, pointer rewrite and cross-family pull |
 | Flags | Family allow-list and audit provenance | Suffix match plus allow-list lookup |
+| Text | `text_forms`: function, then parameter or `return`, then `utf8`, `utf8?` or `latin1`; `text_raw`: functions by the reason why their text stays a pointer | Every public C text needs an entry in one of the two; the header token decides what is text |
 | Enum typing | Optional `enum_typing` roster of C symbols, scalar slots and header citations | Staged declaration lookup, ABI width validation and type substitution |
 | C long | Affected functions | Native-type discriminator, exact-width dispatch and input range checking |
 | Platforms | Views, defines, complete undefine inventory and OS attribution tokens | View merge, neutral subtraction and incompatible-signature refusal |
@@ -254,6 +255,7 @@ The normalization sequence is:
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
 | enum-typing | Substitute existing enums for the scalar types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
 | explicit-enum-bases | Spell the implicit C# enum base as `int` and preserve existing explicit bases and enum members |
+| text-forms | Rename the pointer form to `<CName>Ptr` and add the string and byte-span forms over it. Refuse a text without an entry, an entry without a text and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend |
 
 Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
 import promotion. C-long rewrite precedes handle substitution, then callback typing and callback
@@ -262,7 +264,7 @@ It rejects missing or changed record shapes and by-value uses before publication
 Struct-layout runs after those passes and adds sequential layout to the boolean
 and callback structs. Enum typing follows constant filtering on both backends, with the complete
 staged family available for cross-header lookup. Explicit enum bases runs next for every active
-family, including families with an empty enum-typing roster.
+family, including families with an empty enum-typing roster. Text forms runs last, over the final types.
 Keep syntax changes at Roslyn-node level so attributes,
 trivia and parameter shapes compose. Each transform owns one concept and has host tests for the shapes
 it can meet: empty input, matching and nonmatching shapes, trivia and config wiring. New transforms

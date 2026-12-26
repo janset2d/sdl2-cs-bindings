@@ -17,6 +17,7 @@ namespace SDL2
         public uint unused;
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -42,20 +43,68 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Scancode SDL_GetScancodeFromKey([NativeTypeName("SDL_Keycode")] SDL_KeyCode key);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetScancodeName")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetScancodeName(SDL_Scancode scancode);
+        public static extern byte* SDL_GetScancodeNamePtr(SDL_Scancode scancode);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Scancode SDL_GetScancodeFromName([NativeTypeName("const char *")] byte* name);
+        public static string SDL_GetScancodeName(SDL_Scancode scancode)
+        {
+            return NativeText.ReadRequired((nint)SDL_GetScancodeNamePtr(scancode));
+        }
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetScancodeFromName")]
+        public static extern SDL_Scancode SDL_GetScancodeFromNamePtr([NativeTypeName("const char *")] byte* name);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_Scancode SDL_GetScancodeFromName(string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetScancodeFromNamePtr(namePointer);
+            }
+        }
+
+        public static SDL_Scancode SDL_GetScancodeFromName(ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetScancodeFromNamePtr(namePointer);
+            }
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetKeyName")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetKeyName([NativeTypeName("SDL_Keycode")] SDL_KeyCode key);
+        public static extern byte* SDL_GetKeyNamePtr([NativeTypeName("SDL_Keycode")] SDL_KeyCode key);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static string SDL_GetKeyName(SDL_KeyCode key)
+        {
+            return NativeText.ReadRequired((nint)SDL_GetKeyNamePtr(key));
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetKeyFromName")]
         [return: NativeTypeName("SDL_Keycode")]
-        public static extern SDL_KeyCode SDL_GetKeyFromName([NativeTypeName("const char *")] byte* name);
+        public static extern SDL_KeyCode SDL_GetKeyFromNamePtr([NativeTypeName("const char *")] byte* name);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_KeyCode SDL_GetKeyFromName(string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetKeyFromNamePtr(namePointer);
+            }
+        }
+
+        public static SDL_KeyCode SDL_GetKeyFromName(ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetKeyFromNamePtr(namePointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_StartTextInput();
@@ -81,4 +130,5 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_IsScreenKeyboardShown(SDL_Window window);
     }
+    #nullable restore
 }

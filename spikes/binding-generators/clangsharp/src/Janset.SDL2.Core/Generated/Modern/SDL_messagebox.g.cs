@@ -114,14 +114,27 @@ namespace SDL2
         public SDL_MessageBoxColorScheme* colorScheme;
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_ShowMessageBox([NativeTypeName("const SDL_MessageBoxData *")] SDL_MessageBoxData* messageboxdata, int* buttonid);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_ShowSimpleMessageBox")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_ShowSimpleMessageBox([NativeTypeName("Uint32")] SDL_MessageBoxFlags flags, [NativeTypeName("const char *")] byte* title, [NativeTypeName("const char *")] byte* message, SDL_Window window);
+        public static partial int SDL_ShowSimpleMessageBoxPtr([NativeTypeName("Uint32")] SDL_MessageBoxFlags flags, [NativeTypeName("const char *")] byte* title, [NativeTypeName("const char *")] byte* message, SDL_Window window);
+
+        public static int SDL_ShowSimpleMessageBox(SDL_MessageBoxFlags flags, string? title, string? message, SDL_Window window)
+        {
+            using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);
+            using var messageText = new NativeText(message, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* titlePointer = titleText)
+            fixed (byte* messagePointer = messageText)
+            {
+                return SDL_ShowSimpleMessageBoxPtr(flags, titlePointer, messagePointer, window);
+            }
+        }
     }
+    #nullable restore
 }

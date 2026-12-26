@@ -188,29 +188,49 @@ namespace SDL2
         SDL_AUDIO_PAUSED,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetNumAudioDrivers();
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetAudioDriver")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetAudioDriver(int index);
+        public static partial byte* SDL_GetAudioDriverPtr(int index);
 
-        [LibraryImport("SDL2")]
+        public static string? SDL_GetAudioDriver(int index)
+        {
+            return NativeText.Read((nint)SDL_GetAudioDriverPtr(index));
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_AudioInit")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_AudioInit([NativeTypeName("const char *")] byte* driver_name);
+        public static partial int SDL_AudioInitPtr([NativeTypeName("const char *")] byte* driver_name);
+
+        public static int SDL_AudioInit(string? driver_name)
+        {
+            using var driver_nameText = new NativeText(driver_name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* driver_namePointer = driver_nameText)
+            {
+                return SDL_AudioInitPtr(driver_namePointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_AudioQuit();
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetCurrentAudioDriver")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetCurrentAudioDriver();
+        public static partial byte* SDL_GetCurrentAudioDriverPtr();
+
+        public static string? SDL_GetCurrentAudioDriver()
+        {
+            return NativeText.Read((nint)SDL_GetCurrentAudioDriverPtr());
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -220,10 +240,15 @@ namespace SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetNumAudioDevices(int iscapture);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetAudioDeviceName")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetAudioDeviceName(int index, int iscapture);
+        public static partial byte* SDL_GetAudioDeviceNamePtr(int index, int iscapture);
+
+        public static string? SDL_GetAudioDeviceName(int index, int iscapture)
+        {
+            return NativeText.Read((nint)SDL_GetAudioDeviceNamePtr(index, iscapture));
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -233,10 +258,19 @@ namespace SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetDefaultAudioInfo([NativeTypeName("char **")] byte** name, SDL_AudioSpec* spec, int iscapture);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_OpenAudioDevice")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_AudioDeviceID")]
-        public static partial uint SDL_OpenAudioDevice([NativeTypeName("const char *")] byte* device, int iscapture, [NativeTypeName("const SDL_AudioSpec *")] SDL_AudioSpec* desired, SDL_AudioSpec* obtained, int allowed_changes);
+        public static partial uint SDL_OpenAudioDevicePtr([NativeTypeName("const char *")] byte* device, int iscapture, [NativeTypeName("const SDL_AudioSpec *")] SDL_AudioSpec* desired, SDL_AudioSpec* obtained, int allowed_changes);
+
+        public static uint SDL_OpenAudioDevice(string? device, int iscapture, SDL_AudioSpec* desired, SDL_AudioSpec* obtained, int allowed_changes)
+        {
+            using var deviceText = new NativeText(device, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* devicePointer = deviceText)
+            {
+                return SDL_OpenAudioDevicePtr(devicePointer, iscapture, desired, obtained, allowed_changes);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -423,4 +457,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_MIX_MAXVOLUME 128")]
         public const int SDL_MIX_MAXVOLUME = 128;
     }
+    #nullable restore
 }

@@ -101,13 +101,33 @@ namespace SDL2
         SDL_CONTROLLER_BUTTON_MAX,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GameControllerAddMappingsFromRW(SDL_RWops rw, int freerw);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_GameControllerAddMapping([NativeTypeName("const char *")] byte* mappingString);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerAddMapping")]
+        public static extern int SDL_GameControllerAddMappingPtr([NativeTypeName("const char *")] byte* mappingString);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static int SDL_GameControllerAddMapping(string mappingString)
+        {
+            using var mappingStringText = new NativeText(mappingString ?? throw new ArgumentNullException(nameof(mappingString)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* mappingStringPointer = mappingStringText)
+            {
+                return SDL_GameControllerAddMappingPtr(mappingStringPointer);
+            }
+        }
+
+        public static int SDL_GameControllerAddMapping(ReadOnlySpan<byte> mappingString)
+        {
+            using var mappingStringText = new NativeText(mappingString, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* mappingStringPointer = mappingStringText)
+            {
+                return SDL_GameControllerAddMappingPtr(mappingStringPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GameControllerNumMappings();
@@ -204,12 +224,36 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GameControllerUpdate();
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_GameControllerAxis SDL_GameControllerGetAxisFromString([NativeTypeName("const char *")] byte* str);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerGetAxisFromString")]
+        public static extern SDL_GameControllerAxis SDL_GameControllerGetAxisFromStringPtr([NativeTypeName("const char *")] byte* str);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_GameControllerAxis SDL_GameControllerGetAxisFromString(string str)
+        {
+            using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_GameControllerGetAxisFromStringPtr(strPointer);
+            }
+        }
+
+        public static SDL_GameControllerAxis SDL_GameControllerGetAxisFromString(ReadOnlySpan<byte> str)
+        {
+            using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_GameControllerGetAxisFromStringPtr(strPointer);
+            }
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerGetStringForAxis")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GameControllerGetStringForAxis(SDL_GameControllerAxis axis);
+        public static extern byte* SDL_GameControllerGetStringForAxisPtr(SDL_GameControllerAxis axis);
+
+        public static string? SDL_GameControllerGetStringForAxis(SDL_GameControllerAxis axis)
+        {
+            return NativeText.Read((nint)SDL_GameControllerGetStringForAxisPtr(axis));
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_GameControllerButtonBind SDL_GameControllerGetBindForAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
@@ -221,12 +265,36 @@ namespace SDL2
         [return: NativeTypeName("Sint16")]
         public static extern short SDL_GameControllerGetAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_GameControllerButton SDL_GameControllerGetButtonFromString([NativeTypeName("const char *")] byte* str);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerGetButtonFromString")]
+        public static extern SDL_GameControllerButton SDL_GameControllerGetButtonFromStringPtr([NativeTypeName("const char *")] byte* str);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_GameControllerButton SDL_GameControllerGetButtonFromString(string str)
+        {
+            using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_GameControllerGetButtonFromStringPtr(strPointer);
+            }
+        }
+
+        public static SDL_GameControllerButton SDL_GameControllerGetButtonFromString(ReadOnlySpan<byte> str)
+        {
+            using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_GameControllerGetButtonFromStringPtr(strPointer);
+            }
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerGetStringForButton")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GameControllerGetStringForButton(SDL_GameControllerButton button);
+        public static extern byte* SDL_GameControllerGetStringForButtonPtr(SDL_GameControllerButton button);
+
+        public static string? SDL_GameControllerGetStringForButton(SDL_GameControllerButton button)
+        {
+            return NativeText.Read((nint)SDL_GameControllerGetStringForButtonPtr(button));
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_GameControllerButtonBind SDL_GameControllerGetBindForButton(SDL_GameController gamecontroller, SDL_GameControllerButton button);
@@ -289,12 +357,23 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GameControllerClose(SDL_GameController gamecontroller);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerGetAppleSFSymbolsNameForButton")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GameControllerGetAppleSFSymbolsNameForButton(SDL_GameController gamecontroller, SDL_GameControllerButton button);
+        public static extern byte* SDL_GameControllerGetAppleSFSymbolsNameForButtonPtr(SDL_GameController gamecontroller, SDL_GameControllerButton button);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static string? SDL_GameControllerGetAppleSFSymbolsNameForButton(SDL_GameController gamecontroller, SDL_GameControllerButton button)
+        {
+            return NativeText.Read((nint)SDL_GameControllerGetAppleSFSymbolsNameForButtonPtr(gamecontroller, button));
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerGetAppleSFSymbolsNameForAxis")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GameControllerGetAppleSFSymbolsNameForAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
+        public static extern byte* SDL_GameControllerGetAppleSFSymbolsNameForAxisPtr(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
+
+        public static string? SDL_GameControllerGetAppleSFSymbolsNameForAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis)
+        {
+            return NativeText.Read((nint)SDL_GameControllerGetAppleSFSymbolsNameForAxisPtr(gamecontroller, axis));
+        }
     }
+    #nullable restore
 }

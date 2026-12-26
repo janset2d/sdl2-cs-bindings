@@ -218,12 +218,18 @@ namespace SDL2
         public SDL_PixelFormat* next;
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetPixelFormatName")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetPixelFormatName([NativeTypeName("Uint32")] SDL_PixelFormatEnum format);
+        public static partial byte* SDL_GetPixelFormatNamePtr([NativeTypeName("Uint32")] SDL_PixelFormatEnum format);
+
+        public static string SDL_GetPixelFormatName(SDL_PixelFormatEnum format)
+        {
+            return NativeText.ReadRequired((nint)SDL_GetPixelFormatNamePtr(format));
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -286,4 +292,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_ALPHA_TRANSPARENT 0")]
         public const int SDL_ALPHA_TRANSPARENT = 0;
     }
+    #nullable restore
 }

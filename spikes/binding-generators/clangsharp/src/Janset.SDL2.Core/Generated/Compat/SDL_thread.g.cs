@@ -12,11 +12,17 @@ namespace SDL2
         SDL_THREAD_PRIORITY_TIME_CRITICAL,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetThreadName")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetThreadName(SDL_Thread thread);
+        public static extern byte* SDL_GetThreadNamePtr(SDL_Thread thread);
+
+        public static string? SDL_GetThreadName(SDL_Thread thread)
+        {
+            return NativeText.Read((nint)SDL_GetThreadNamePtr(thread));
+        }
 
         [return: NativeTypeName("SDL_threadID")]
         public static ulong SDL_ThreadID()
@@ -73,4 +79,5 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_TLSCleanup();
     }
+    #nullable restore
 }

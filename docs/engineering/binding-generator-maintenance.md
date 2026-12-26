@@ -145,6 +145,9 @@ its shape checks do not require installed headers, but the other checks require 
   Regeneration refuses a selection when a cited declaration is removed or moves to another header.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return
   declarations semantically; avoid grep patterns that confuse long long, double or identifier names.
+- **Text:** a new function with a `char*` stops the generation until it stands in `text_forms` or in `text_raw`.
+  Read its header and its source first: who frees the text, whether SDL keeps the pointer, which encoding it has
+  and whether it takes NULL. Any doubt means `text_raw` with the reason.
 - **Variadics:** `preformatted_functions` lists the variadics that get the preformatted contract;
   exclude every other variadic in RSP with its reason, or generation fails.
 

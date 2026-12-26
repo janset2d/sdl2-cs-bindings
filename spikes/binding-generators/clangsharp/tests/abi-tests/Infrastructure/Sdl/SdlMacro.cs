@@ -7,10 +7,7 @@ internal static unsafe class SdlMacro
 {
     public static SDL_Surface* LoadBmp(string path)
     {
-        using PinnedUtf8 pinnedPath = SdlUtf8.Pin(path);
-        using PinnedUtf8 readMode = SdlUtf8.Pin("rb");
-
-        SDL_RWops source = SDL_RWFromFile(pinnedPath.Pointer, readMode.Pointer);
+        SDL_RWops source = SDL_RWFromFile(path, "rb");
 
         if (source.IsNull)
         {
@@ -30,10 +27,7 @@ internal static unsafe class SdlMacro
 
     public static int SaveBmp(SDL_Surface* surface, string path)
     {
-        using PinnedUtf8 pinnedPath = SdlUtf8.Pin(path);
-        using PinnedUtf8 writeMode = SdlUtf8.Pin("wb");
-
-        SDL_RWops destination = SDL_RWFromFile(pinnedPath.Pointer, writeMode.Pointer);
+        SDL_RWops destination = SDL_RWFromFile(path, "wb");
 
         if (destination.IsNull)
         {

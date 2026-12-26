@@ -40,16 +40,27 @@ capability no scheduled work consumes.
 1. Where a managed text form exists, it owns the C name and its raw `byte*` sibling is `<CName>Ptr`. A
    function gets that form only when encoding, null, ownership and aliasing of the text are known. Until
    then, and for bytes that are not text, the raw form keeps the C name.
-2. No two overloads with the same name and arity may both accept the `null` literal at the same position.
+2. Two overloads with the same name and arity may both accept the `null` literal at a position only when C
+   accepts no NULL there. The string form then carries `OverloadResolutionPriority(1)`, so it takes the literal
+   and refuses it before the call. A compiler older than C# 13 does not know the priority and reports the
+   literal as ambiguous.
 3. Generation fails when an emitted name collides with a native symbol. Otherwise preserve C names,
    including gfx's mixed prefixed and unprefixed functions; do not derive names from the class prefix.
 
 Use managed strings for text and `ReadOnlySpan<byte>` for caller-owned UTF-8. Do not introduce a
 unifying Utf8String wrapper, UTF-16 span overloads or an Unsafe_ renaming convention.
-A byte-span sibling applies only to a parameter that is non-nullable in C. Recognize an existing
-terminator; otherwise make a bounded terminated copy without reading past caller-owned memory.
-Keep allocation behavior visible. Convert eligible parameters together instead of creating a
-cartesian overload set. Optional struct pointers use nullable value-type defaults where appropriate.
+A byte-span sibling has the same C name and applies only to a parameter that is non-nullable in C. Recognize an
+existing terminator; otherwise make a bounded terminated copy without reading past caller-owned memory. An
+empty span is an empty text, not NULL. Convert eligible parameters together instead of creating a
+cartesian overload set.
+
+A call with text leaves no garbage: the bytes stand on the stack of the call or in an array borrowed from the
+shared pool. Text ends at its first zero, as in C. An unpaired surrogate becomes the replacement character.
+A Latin-1 parameter refuses a character above U+00FF, because the font would show another one. A returned
+text is one copy, NULL stays `null`, and nothing frees what SDL owns; `<CName>Ptr` gives the bytes themselves.
+`text_forms` in the manifest names the functions with a text form, and `text_raw` the others with the reason.
+
+ Optional struct pointers use nullable value-type defaults where appropriate.
 
 Counted input/output buffers may use ReadOnlySpan/Span only when bounds and retention semantics
 are proven. Required single-element outputs may use `out`; required in/out elements may use `ref`.
@@ -273,7 +284,7 @@ Object-like public macros enter a source-first pipeline. Required constants seed
 unreachable declarations, not ordinary header coverage. Emit literal numeric/string/character
 values and only integer expressions the evaluator can prove from safe syntax.
 String-like keys such as SDL_HINT_* are ReadOnlySpan<byte> UTF-8 literal properties, not duplicated
-string/span catalogs. Runtime-sized or dependent macros never become fake constants.
+string/span catalogs. Their bytes are the same on every framework, and the C terminator is not among them. Runtime-sized or dependent macros never become fake constants.
 
 Function-like macros are helpers, not native imports or constants. A curated symbol/kind roster
 selects reusable code-owned emitters: pure evaluable helpers, delegating friendly helpers, and

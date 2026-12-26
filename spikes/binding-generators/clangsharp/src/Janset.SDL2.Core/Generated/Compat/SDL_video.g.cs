@@ -170,31 +170,56 @@ namespace SDL2
         SDL_HITTEST_RESIZE_LEFT,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetNumVideoDrivers();
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetVideoDriver")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetVideoDriver(int index);
+        public static extern byte* SDL_GetVideoDriverPtr(int index);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_VideoInit([NativeTypeName("const char *")] byte* driver_name);
+        public static string? SDL_GetVideoDriver(int index)
+        {
+            return NativeText.Read((nint)SDL_GetVideoDriverPtr(index));
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_VideoInit")]
+        public static extern int SDL_VideoInitPtr([NativeTypeName("const char *")] byte* driver_name);
+
+        public static int SDL_VideoInit(string? driver_name)
+        {
+            using var driver_nameText = new NativeText(driver_name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* driver_namePointer = driver_nameText)
+            {
+                return SDL_VideoInitPtr(driver_namePointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_VideoQuit();
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetCurrentVideoDriver")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetCurrentVideoDriver();
+        public static extern byte* SDL_GetCurrentVideoDriverPtr();
+
+        public static string? SDL_GetCurrentVideoDriver()
+        {
+            return NativeText.Read((nint)SDL_GetCurrentVideoDriverPtr());
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetNumVideoDisplays();
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetDisplayName")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetDisplayName(int displayIndex);
+        public static extern byte* SDL_GetDisplayNamePtr(int displayIndex);
+
+        public static string? SDL_GetDisplayName(int displayIndex)
+        {
+            return NativeText.Read((nint)SDL_GetDisplayNamePtr(displayIndex));
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetDisplayBounds(int displayIndex, SDL_Rect* rect);
@@ -246,8 +271,17 @@ namespace SDL2
         [return: NativeTypeName("Uint32")]
         public static extern SDL_PixelFormatEnum SDL_GetWindowPixelFormat(SDL_Window window);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Window SDL_CreateWindow([NativeTypeName("const char *")] byte* title, int x, int y, int w, int h, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_CreateWindow")]
+        public static extern SDL_Window SDL_CreateWindowPtr([NativeTypeName("const char *")] byte* title, int x, int y, int w, int h, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
+
+        public static SDL_Window SDL_CreateWindow(string? title, int x, int y, int w, int h, SDL_WindowFlags flags)
+        {
+            using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* titlePointer = titleText)
+            {
+                return SDL_CreateWindowPtr(titlePointer, x, y, w, h, flags);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Window SDL_CreateWindowFrom([NativeTypeName("const void *")] nint data);
@@ -263,12 +297,26 @@ namespace SDL2
         [return: NativeTypeName("Uint32")]
         public static extern SDL_WindowFlags SDL_GetWindowFlags(SDL_Window window);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_SetWindowTitle(SDL_Window window, [NativeTypeName("const char *")] byte* title);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SetWindowTitle")]
+        public static extern void SDL_SetWindowTitlePtr(SDL_Window window, [NativeTypeName("const char *")] byte* title);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static void SDL_SetWindowTitle(SDL_Window window, string? title)
+        {
+            using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* titlePointer = titleText)
+            {
+                SDL_SetWindowTitlePtr(window, titlePointer);
+            }
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetWindowTitle")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetWindowTitle(SDL_Window window);
+        public static extern byte* SDL_GetWindowTitlePtr(SDL_Window window);
+
+        public static string SDL_GetWindowTitle(SDL_Window window)
+        {
+            return NativeText.ReadRequired((nint)SDL_GetWindowTitlePtr(window));
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetWindowIcon(SDL_Window window, SDL_Surface* icon);
@@ -429,15 +477,53 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GL_LoadLibrary([NativeTypeName("const char *")] byte* path);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GL_GetProcAddress")]
         [return: NativeTypeName("void*")]
-        public static extern nint SDL_GL_GetProcAddress([NativeTypeName("const char *")] byte* proc);
+        public static extern nint SDL_GL_GetProcAddressPtr([NativeTypeName("const char *")] byte* proc);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_GL_GetProcAddress(string proc)
+        {
+            using var procText = new NativeText(proc ?? throw new ArgumentNullException(nameof(proc)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* procPointer = procText)
+            {
+                return SDL_GL_GetProcAddressPtr(procPointer);
+            }
+        }
+
+        public static nint SDL_GL_GetProcAddress(ReadOnlySpan<byte> proc)
+        {
+            using var procText = new NativeText(proc, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* procPointer = procText)
+            {
+                return SDL_GL_GetProcAddressPtr(procPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GL_UnloadLibrary();
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_bool SDL_GL_ExtensionSupported([NativeTypeName("const char *")] byte* extension);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GL_ExtensionSupported")]
+        public static extern SDL_bool SDL_GL_ExtensionSupportedPtr([NativeTypeName("const char *")] byte* extension);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool SDL_GL_ExtensionSupported(string extension)
+        {
+            using var extensionText = new NativeText(extension ?? throw new ArgumentNullException(nameof(extension)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* extensionPointer = extensionText)
+            {
+                return SDL_GL_ExtensionSupportedPtr(extensionPointer);
+            }
+        }
+
+        public static SDL_bool SDL_GL_ExtensionSupported(ReadOnlySpan<byte> extension)
+        {
+            using var extensionText = new NativeText(extension, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* extensionPointer = extensionText)
+            {
+                return SDL_GL_ExtensionSupportedPtr(extensionPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GL_ResetAttributes();
@@ -489,4 +575,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_WINDOWPOS_CENTERED SDL_WINDOWPOS_CENTERED_DISPLAY(0)")]
         public const uint SDL_WINDOWPOS_CENTERED = (0x2FFF0000U | (0));
     }
+    #nullable restore
 }

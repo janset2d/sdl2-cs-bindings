@@ -30,6 +30,13 @@ public sealed record BindingGenerationConfig
     [JsonPropertyName("flags_enums")] public FlagsEnumsConfig FlagsEnums { get; init; } = new();
     [JsonPropertyName("enum_typing")] public ImmutableList<EnumTypingEntry> EnumTyping { get; init; } = [];
     [JsonPropertyName("preformatted_functions")] public ImmutableList<string> PreformattedFunctions { get; init; } = [];
+
+    /// <summary>Function, then parameter or <c>return</c>, then <c>utf8</c>, <c>utf8?</c> where C accepts or returns NULL, or <c>latin1</c>.</summary>
+    [JsonPropertyName("text_forms")] public ImmutableDictionary<string, ImmutableDictionary<string, string>> TextForms { get; init; } = [];
+
+    /// <summary>Functions whose text stays a pointer, by the reason.</summary>
+    [JsonPropertyName("text_raw")] public ImmutableDictionary<string, ImmutableList<string>> TextRaw { get; init; } = [];
+
     [JsonPropertyName("clong_methods")] public ImmutableList<string> ClongMethods { get; init; } = [];
     [JsonPropertyName("excluded_functions")] public ImmutableHashSet<string> ExcludedFunctions { get; init; } = DefaultExcludedFunctions;
     [JsonPropertyName("required_functions")] public ImmutableList<RequiredFunctionConfig> RequiredFunctions { get; init; } = [];

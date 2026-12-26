@@ -1,0 +1,31 @@
+namespace SDL2
+{
+    public static unsafe partial class SDL
+    {
+        [LibraryImport("SDL2")]
+        [return: NativeTypeName("const char *")]
+        public static partial byte* SDL_Find([NativeTypeName("const char *")] byte* name, [NativeTypeName("const char *")] byte* @default, SDL_Window window);
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern void SDL_Draw([NativeTypeName("const char *")] byte* text);
+
+        public static int SDL_Open([NativeTypeName("const char *")] byte* file, [NativeTypeName("long")] long index)
+        {
+            return SDL_Open_CLong(file, new CLong((nint)index));
+        }
+
+        [DllImport("SDL2")]
+        [return: NativeTypeName("char *")]
+        public static extern byte* SDL_Copy([NativeTypeName("const char *")] byte* text);
+
+        [DllImport("SDL2")]
+        public static extern byte* SDL_GetKeyboard([NativeTypeName("const Uint8 *")] byte* state);
+
+        [NativeTypeName("#define SDL_HINT_KEY \"SDL_KEY\"")]
+        public static ReadOnlySpan<byte> SDL_HINT_KEY => new byte[] { 0x53, 0x44, 0x4C, 0x5F, 0x4B, 0x45, 0x59, 0x00 };
+    }
+}

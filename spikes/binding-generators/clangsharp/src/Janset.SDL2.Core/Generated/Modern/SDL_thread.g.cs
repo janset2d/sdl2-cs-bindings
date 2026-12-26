@@ -12,12 +12,18 @@ namespace SDL2
         SDL_THREAD_PRIORITY_TIME_CRITICAL,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetThreadName")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetThreadName(SDL_Thread thread);
+        public static partial byte* SDL_GetThreadNamePtr(SDL_Thread thread);
+
+        public static string? SDL_GetThreadName(SDL_Thread thread)
+        {
+            return NativeText.Read((nint)SDL_GetThreadNamePtr(thread));
+        }
 
         [return: NativeTypeName("SDL_threadID")]
         public static ulong SDL_ThreadID()
@@ -71,4 +77,5 @@ namespace SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_TLSCleanup();
     }
+    #nullable restore
 }

@@ -13,6 +13,7 @@ namespace SDL2
         SDL_LASTERROR,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         public static int SDL_SetError(string message)
@@ -28,10 +29,15 @@ namespace SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         private static partial int SDL_SetError_FixedPrefix([NativeTypeName("const char *")] byte* fmt);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetError")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetError();
+        public static partial byte* SDL_GetErrorPtr();
+
+        public static string SDL_GetError()
+        {
+            return NativeText.ReadRequired((nint)SDL_GetErrorPtr());
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -46,4 +52,5 @@ namespace SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_Error(SDL_errorcode code);
     }
+    #nullable restore
 }

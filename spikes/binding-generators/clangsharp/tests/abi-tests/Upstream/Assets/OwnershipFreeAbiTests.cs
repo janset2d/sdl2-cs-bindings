@@ -48,10 +48,7 @@ public sealed class OwnershipFreeAbiTests
 
     private static unsafe LoadFileResult LoadFileWithTransferredSource(string path, int expectedLength)
     {
-        using PinnedUtf8 pinnedPath = SdlUtf8.Pin(path);
-        using PinnedUtf8 readMode = SdlUtf8.Pin("rb");
-
-        SDL_RWops rwops = SDL_RWFromFile(pinnedPath.Pointer, readMode.Pointer);
+        SDL_RWops rwops = SDL_RWFromFile(path, "rb");
 
         if (rwops.IsNull)
         {
@@ -86,10 +83,7 @@ public sealed class OwnershipFreeAbiTests
 
     private static unsafe BmpNonTransferResult LoadBmpWithoutTransferringSource(string path)
     {
-        using PinnedUtf8 pinnedPath = SdlUtf8.Pin(path);
-        using PinnedUtf8 readMode = SdlUtf8.Pin("rb");
-
-        SDL_RWops source = SDL_RWFromFile(pinnedPath.Pointer, readMode.Pointer);
+        SDL_RWops source = SDL_RWFromFile(path, "rb");
 
         if (source.IsNull)
         {

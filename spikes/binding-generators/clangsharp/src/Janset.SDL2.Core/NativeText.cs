@@ -1,0 +1,126 @@
+using System.Buffers;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace SDL2;
+
+/// <summary>
+/// The text of one native call, with a zero at the end. It stands on the stack of the caller, in an array borrowed from the
+/// shared pool, or where it was when the bytes already hold a zero. So a call leaves no garbage behind.
+/// </summary>
+[StructLayout(LayoutKind.Auto)]
+internal readonly ref struct NativeText
+{
+    public const int StackSize = 256;
+
+    private readonly ReadOnlySpan<byte> _bytes;
+    private readonly byte[]? _borrowed;
+
+    public NativeText(string? text, Span<byte> stack, bool latin1 = false)
+    {
+        _borrowed = null;
+        _bytes = default;
+
+        if (text is null)
+        {
+            return;
+        }
+
+        // A UTF-16 unit takes at most three bytes of UTF-8.
+        var size = checked((text.Length * 3) + 1);
+#if NET
+        var target = stack;
+
+        if (size > stack.Length)
+        {
+            _borrowed = ArrayPool<byte>.Shared.Rent(size);
+            target = _borrowed;
+        }
+
+        var length = latin1 ? WriteLatin1(text, target) : Encoding.UTF8.GetBytes(text, target);
+#else
+        // The encoder of these frameworks writes to an array or to a pointer, not to a span.
+        _borrowed = ArrayPool<byte>.Shared.Rent(size);
+        var target = _borrowed;
+        var length = latin1 ? WriteLatin1(text, target) : Encoding.UTF8.GetBytes(text, 0, text.Length, target, 0);
+#endif
+        target[length] = 0;
+        _bytes = target;
+    }
+
+    public NativeText(ReadOnlySpan<byte> text, Span<byte> stack)
+    {
+        _borrowed = null;
+        _bytes = text;
+
+        // The byte behind the span is not ours to read, so the zero has to be inside it.
+        if (text.IndexOf((byte)0) >= 0)
+        {
+            return;
+        }
+
+        var target = stack;
+
+        if (text.Length >= stack.Length)
+        {
+            _borrowed = ArrayPool<byte>.Shared.Rent(checked(text.Length + 1));
+            target = _borrowed;
+        }
+
+        text.CopyTo(target);
+        target[text.Length] = 0;
+        _bytes = target;
+    }
+
+    /// <summary>Copies text that native code owns. NULL stays <see langword="null"/>.</summary>
+    public static string? Read(nint text)
+    {
+#if NET
+        return Marshal.PtrToStringUTF8(text);
+#else
+        if (text == 0)
+        {
+            return null;
+        }
+
+        var length = 0;
+
+        while (Marshal.ReadByte(text, length) != 0)
+        {
+            length = checked(length + 1);
+        }
+
+        var bytes = ArrayPool<byte>.Shared.Rent(length);
+        Marshal.Copy(text, bytes, 0, length);
+        var result = Encoding.UTF8.GetString(bytes, 0, length);
+        ArrayPool<byte>.Shared.Return(bytes);
+        return result;
+#endif
+    }
+
+    /// <summary>Copies text that the header describes as never NULL.</summary>
+    public static string ReadRequired(nint text) => Read(text) ?? string.Empty;
+
+    /// <summary>Lets <see langword="fixed"/> take the address. No text gives a null pointer.</summary>
+    public ref readonly byte GetPinnableReference() => ref MemoryMarshal.GetReference(_bytes);
+
+    public void Dispose()
+    {
+        if (_borrowed is not null)
+        {
+            ArrayPool<byte>.Shared.Return(_borrowed);
+        }
+    }
+
+    private static int WriteLatin1(string text, Span<byte> target)
+    {
+        for (var i = 0; i < text.Length; i++)
+        {
+            target[i] = text[i] <= byte.MaxValue
+                ? (byte)text[i]
+                : throw new ArgumentException("The function takes Latin-1, and the text holds a character outside it.", nameof(text));
+        }
+
+        return text.Length;
+    }
+}

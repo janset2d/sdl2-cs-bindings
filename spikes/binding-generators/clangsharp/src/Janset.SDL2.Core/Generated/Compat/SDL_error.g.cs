@@ -12,6 +12,7 @@ namespace SDL2
         SDL_LASTERROR,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         public static int SDL_SetError(string message)
@@ -26,9 +27,14 @@ namespace SDL2
         [DllImport("SDL2", EntryPoint = "SDL_SetError", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         private static extern int SDL_SetError_FixedPrefix([NativeTypeName("const char *")] byte* fmt);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetError")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetError();
+        public static extern byte* SDL_GetErrorPtr();
+
+        public static string SDL_GetError()
+        {
+            return NativeText.ReadRequired((nint)SDL_GetErrorPtr());
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("char *")]
@@ -40,4 +46,5 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_Error(SDL_errorcode code);
     }
+    #nullable restore
 }

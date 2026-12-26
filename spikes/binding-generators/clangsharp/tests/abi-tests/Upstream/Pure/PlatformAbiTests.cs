@@ -197,7 +197,7 @@ public sealed class PlatformAbiTests
 
     private static unsafe string GetPlatform()
     {
-        return SdlUtf8.FromNullTerminated(SDL_GetPlatform());
+        return SdlUtf8.FromNullTerminated(SDL_GetPlatformPtr());
     }
 
     private static unsafe SDL_version GetVersion()
@@ -210,6 +210,6 @@ public sealed class PlatformAbiTests
 
     private static unsafe bool IsRevisionPointerNotNull()
     {
-        return SDL_GetRevision() is not null;
+        return SDL_GetRevisionPtr() is not null;
     }
 }

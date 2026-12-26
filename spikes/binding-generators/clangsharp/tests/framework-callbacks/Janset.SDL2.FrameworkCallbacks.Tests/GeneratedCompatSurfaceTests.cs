@@ -205,7 +205,7 @@ public sealed class GeneratedCompatSurfaceTests
 
         fixed (byte* driver = "SDL_AUDIODRIVER"u8, dummy = "dummy"u8)
         {
-            _ = SDL_SetHintWithPriority(driver, dummy, SDL_HintPriority.SDL_HINT_OVERRIDE);
+            _ = SDL_SetHintWithPriorityPtr(driver, dummy, SDL_HintPriority.SDL_HINT_OVERRIDE);
             var initialized = SDL_InitSubSystem(SDL_INIT_AUDIO) == 0;
 
             try
@@ -219,7 +219,7 @@ public sealed class GeneratedCompatSurfaceTests
                     callback = (delegate* unmanaged[Cdecl]<nint, byte*, int, void>)Marshal.GetFunctionPointerForDelegate(callback),
                 };
                 SDL_AudioSpec obtained = default;
-                var device = initialized ? SDL_OpenAudioDevice(null, 0, &desired, &obtained, 0) : 0;
+                var device = initialized ? SDL_OpenAudioDevicePtr(null, 0, &desired, &obtained, 0) : 0;
 
                 if (device == 0)
                 {
@@ -232,7 +232,7 @@ public sealed class GeneratedCompatSurfaceTests
             finally
             {
                 SDL_QuitSubSystem(SDL_INIT_AUDIO);
-                SDL_ResetHint(driver);
+                SDL_ResetHintPtr(driver);
                 GC.KeepAlive(callback);
             }
         }

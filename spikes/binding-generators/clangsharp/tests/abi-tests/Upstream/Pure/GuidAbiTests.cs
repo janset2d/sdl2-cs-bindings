@@ -97,7 +97,7 @@ public sealed class GuidAbiTests
     private static unsafe GuidConversionSnapshot ConvertGuidFromString(string guidString)
     {
         using PinnedUtf8 input = SdlUtf8.Pin(guidString);
-        Guid guid = SDL_GUIDFromString(input.Pointer);
+        Guid guid = SDL_GUIDFromStringPtr(input.Pointer);
 
         byte* buffer = stackalloc byte[33];
         SDL_GUIDToString(guid, buffer, 33);
@@ -108,7 +108,7 @@ public sealed class GuidAbiTests
     private static unsafe GuidConversionSnapshot ConvertJoystickGuid(string text, byte[] bytes)
     {
         using PinnedUtf8 input = SdlUtf8.Pin(text);
-        Guid fromText = SDL_JoystickGetGUIDFromString(input.Pointer);
+        Guid fromText = SDL_JoystickGetGUIDFromStringPtr(input.Pointer);
         byte* output = stackalloc byte[33];
         new Span<byte>(output, 33).Fill(0xff);
         SDL_JoystickGetGUIDString(CreateGuidFromSdlBytes(bytes), output, 33);

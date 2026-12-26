@@ -31,11 +31,10 @@ are committed and release/pack validate freshness without regenerating. Source p
    where a caller's outcome has no proof, starting with observable drawing and decoding results
    ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)). Track [coverage by boundary](engineering/binding-testing.md#coverage-and-consumer-behavior);
    automated reporting is proposed in [#122](https://github.com/janset2d/sdl2-cs-bindings/issues/122).
-2. **Friendly API:** reconcile overload selection with the null-literal policy and address UTF-8
-   value differences ([#218](https://github.com/janset2d/sdl2-cs-bindings/issues/218)).
-   Test caller compatibility, and measure allocation and time
-   ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)). Complete macro helpers,
-   runtime endian aliases and Mixer callback lifetimes.
+2. **Friendly API:** measure allocation and time of the text forms
+   ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)). Forward the error macros of the
+   satellites to Core. Complete macro helpers, runtime endian aliases and Mixer callback lifetimes.
+   Text that the caller frees, such as the clipboard, and output buffers still need a safe form.
 3. **Linux-canonical generation and generator image:** canonical headers come from the unchanged builder;
    separate the generator runtime from consumer natives and prove drift on every development OS.
 4. **Native pins and glibc research:** exercise the regenerate/classify maintenance loop on native

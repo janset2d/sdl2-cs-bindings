@@ -172,6 +172,7 @@ namespace SDL2
         public SDL_VirtualJoystickDesc_SendEffect SendEffect;
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -325,10 +326,29 @@ namespace SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_JoystickGetGUIDString([NativeTypeName("SDL_JoystickGUID")] Guid guid, [NativeTypeName("char *")] byte* pszGUID, int cbGUID);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_JoystickGetGUIDFromString")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_JoystickGUID")]
-        public static partial Guid SDL_JoystickGetGUIDFromString([NativeTypeName("const char *")] byte* pchGUID);
+        public static partial Guid SDL_JoystickGetGUIDFromStringPtr([NativeTypeName("const char *")] byte* pchGUID);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static Guid SDL_JoystickGetGUIDFromString(string pchGUID)
+        {
+            using var pchGUIDText = new NativeText(pchGUID ?? throw new ArgumentNullException(nameof(pchGUID)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* pchGUIDPointer = pchGUIDText)
+            {
+                return SDL_JoystickGetGUIDFromStringPtr(pchGUIDPointer);
+            }
+        }
+
+        public static Guid SDL_JoystickGetGUIDFromString(ReadOnlySpan<byte> pchGUID)
+        {
+            using var pchGUIDText = new NativeText(pchGUID, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* pchGUIDPointer = pchGUIDText)
+            {
+                return SDL_JoystickGetGUIDFromStringPtr(pchGUIDPointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -465,4 +485,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_HAT_LEFTDOWN (SDL_HAT_LEFT|SDL_HAT_DOWN)")]
         public const int SDL_HAT_LEFTDOWN = (0x08 | 0x04);
     }
+    #nullable restore
 }

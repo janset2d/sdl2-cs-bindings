@@ -114,7 +114,7 @@ public sealed class VideoAbiTests
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
         using PinnedUtf8 title = SdlUtf8.Pin("Janset SDL2 ABI dummy window");
 
-        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+        SDL_Window window = SDL_CreateWindowPtr(title.Pointer, 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
 
         if (window.IsNotNull)
         {
@@ -264,7 +264,7 @@ public sealed class VideoAbiTests
     private static unsafe SDL_Window CreateDummyWindow(string title, int width, int height, SDL_WindowFlags flags)
     {
         using PinnedUtf8 pinnedTitle = SdlUtf8.Pin(title);
-        return SDL_CreateWindow(pinnedTitle.Pointer, 0, 0, width, height, flags);
+        return SDL_CreateWindowPtr(pinnedTitle.Pointer, 0, 0, width, height, flags);
     }
 
     private static void DestroyWindowIfCreated(SDL_Window window)

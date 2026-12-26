@@ -11,40 +11,182 @@ namespace SDL2
         SDL_HINT_OVERRIDE,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_SetHintWithPriority")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_SetHintWithPriority([NativeTypeName("const char *")] byte* name, [NativeTypeName("const char *")] byte* value, SDL_HintPriority priority);
+        public static partial SDL_bool SDL_SetHintWithPriorityPtr([NativeTypeName("const char *")] byte* name, [NativeTypeName("const char *")] byte* value, SDL_HintPriority priority);
 
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_SetHint([NativeTypeName("const char *")] byte* name, [NativeTypeName("const char *")] byte* value);
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool SDL_SetHintWithPriority(string name, string? value, SDL_HintPriority priority)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            using var valueText = new NativeText(value, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            fixed (byte* valuePointer = valueText)
+            {
+                return SDL_SetHintWithPriorityPtr(namePointer, valuePointer, priority);
+            }
+        }
 
-        [LibraryImport("SDL2")]
+        public static SDL_bool SDL_SetHintWithPriority(ReadOnlySpan<byte> name, string? value, SDL_HintPriority priority)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            using var valueText = new NativeText(value, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            fixed (byte* valuePointer = valueText)
+            {
+                return SDL_SetHintWithPriorityPtr(namePointer, valuePointer, priority);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_SetHint")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_ResetHint([NativeTypeName("const char *")] byte* name);
+        public static partial SDL_bool SDL_SetHintPtr([NativeTypeName("const char *")] byte* name, [NativeTypeName("const char *")] byte* value);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool SDL_SetHint(string name, string? value)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            using var valueText = new NativeText(value, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            fixed (byte* valuePointer = valueText)
+            {
+                return SDL_SetHintPtr(namePointer, valuePointer);
+            }
+        }
+
+        public static SDL_bool SDL_SetHint(ReadOnlySpan<byte> name, string? value)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            using var valueText = new NativeText(value, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            fixed (byte* valuePointer = valueText)
+            {
+                return SDL_SetHintPtr(namePointer, valuePointer);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_ResetHint")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static partial SDL_bool SDL_ResetHintPtr([NativeTypeName("const char *")] byte* name);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool SDL_ResetHint(string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_ResetHintPtr(namePointer);
+            }
+        }
+
+        public static SDL_bool SDL_ResetHint(ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_ResetHintPtr(namePointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_ResetHints();
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetHint")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetHint([NativeTypeName("const char *")] byte* name);
+        public static partial byte* SDL_GetHintPtr([NativeTypeName("const char *")] byte* name);
 
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GetHintBoolean([NativeTypeName("const char *")] byte* name, SDL_bool default_value);
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static string? SDL_GetHint(string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return NativeText.Read((nint)SDL_GetHintPtr(namePointer));
+            }
+        }
 
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_AddHintCallback([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
+        public static string? SDL_GetHint(ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return NativeText.Read((nint)SDL_GetHintPtr(namePointer));
+            }
+        }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetHintBoolean")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_DelHintCallback([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
+        public static partial SDL_bool SDL_GetHintBooleanPtr([NativeTypeName("const char *")] byte* name, SDL_bool default_value);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool SDL_GetHintBoolean(string name, SDL_bool default_value)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetHintBooleanPtr(namePointer, default_value);
+            }
+        }
+
+        public static SDL_bool SDL_GetHintBoolean(ReadOnlySpan<byte> name, SDL_bool default_value)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetHintBooleanPtr(namePointer, default_value);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_AddHintCallback")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static partial void SDL_AddHintCallbackPtr([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_AddHintCallback(string name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                SDL_AddHintCallbackPtr(namePointer, callback, userdata);
+            }
+        }
+
+        public static void SDL_AddHintCallback(ReadOnlySpan<byte> name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                SDL_AddHintCallbackPtr(namePointer, callback, userdata);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_DelHintCallback")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static partial void SDL_DelHintCallbackPtr([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_DelHintCallback(string name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                SDL_DelHintCallbackPtr(namePointer, callback, userdata);
+            }
+        }
+
+        public static void SDL_DelHintCallback(ReadOnlySpan<byte> name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                SDL_DelHintCallbackPtr(namePointer, callback, userdata);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -644,4 +786,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_HINT_APPLE_RWFROMFILE_USE_RESOURCES \"SDL_APPLE_RWFROMFILE_USE_RESOURCES\"")]
         public static ReadOnlySpan<byte> SDL_HINT_APPLE_RWFROMFILE_USE_RESOURCES => "SDL_APPLE_RWFROMFILE_USE_RESOURCES"u8;
     }
+    #nullable restore
 }

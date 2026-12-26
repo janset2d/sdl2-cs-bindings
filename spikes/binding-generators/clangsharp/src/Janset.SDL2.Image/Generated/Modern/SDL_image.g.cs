@@ -28,6 +28,7 @@ namespace SDL2.Image
         public int* delays;
     }
 
+    #nullable enable
     public static unsafe partial class SDL_image
     {
         [LibraryImport("SDL2_image")]
@@ -43,29 +44,85 @@ namespace SDL2.Image
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void IMG_Quit();
 
-        [LibraryImport("SDL2_image")]
+        [LibraryImport("SDL2_image", EntryPoint = "IMG_LoadTyped_RW")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* IMG_LoadTyped_RW(SDL_RWops src, int freesrc, [NativeTypeName("const char *")] byte* type);
+        public static partial SDL_Surface* IMG_LoadTyped_RWPtr(SDL_RWops src, int freesrc, [NativeTypeName("const char *")] byte* type);
 
-        [LibraryImport("SDL2_image")]
+        public static SDL_Surface* IMG_LoadTyped_RW(SDL_RWops src, int freesrc, string? type)
+        {
+            using var typeText = new NativeText(type, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* typePointer = typeText)
+            {
+                return IMG_LoadTyped_RWPtr(src, freesrc, typePointer);
+            }
+        }
+
+        [LibraryImport("SDL2_image", EntryPoint = "IMG_Load")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* IMG_Load([NativeTypeName("const char *")] byte* file);
+        public static partial SDL_Surface* IMG_LoadPtr([NativeTypeName("const char *")] byte* file);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_Surface* IMG_Load(string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_LoadPtr(filePointer);
+            }
+        }
+
+        public static SDL_Surface* IMG_Load(ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_LoadPtr(filePointer);
+            }
+        }
 
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_Surface* IMG_Load_RW(SDL_RWops src, int freesrc);
 
-        [LibraryImport("SDL2_image")]
+        [LibraryImport("SDL2_image", EntryPoint = "IMG_LoadTexture")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Texture IMG_LoadTexture(SDL_Renderer renderer, [NativeTypeName("const char *")] byte* file);
+        public static partial SDL_Texture IMG_LoadTexturePtr(SDL_Renderer renderer, [NativeTypeName("const char *")] byte* file);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_Texture IMG_LoadTexture(SDL_Renderer renderer, string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_LoadTexturePtr(renderer, filePointer);
+            }
+        }
+
+        public static SDL_Texture IMG_LoadTexture(SDL_Renderer renderer, ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_LoadTexturePtr(renderer, filePointer);
+            }
+        }
 
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_Texture IMG_LoadTexture_RW(SDL_Renderer renderer, SDL_RWops src, int freesrc);
 
-        [LibraryImport("SDL2_image")]
+        [LibraryImport("SDL2_image", EntryPoint = "IMG_LoadTextureTyped_RW")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Texture IMG_LoadTextureTyped_RW(SDL_Renderer renderer, SDL_RWops src, int freesrc, [NativeTypeName("const char *")] byte* type);
+        public static partial SDL_Texture IMG_LoadTextureTyped_RWPtr(SDL_Renderer renderer, SDL_RWops src, int freesrc, [NativeTypeName("const char *")] byte* type);
+
+        public static SDL_Texture IMG_LoadTextureTyped_RW(SDL_Renderer renderer, SDL_RWops src, int freesrc, string? type)
+        {
+            using var typeText = new NativeText(type, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* typePointer = typeText)
+            {
+                return IMG_LoadTextureTyped_RWPtr(renderer, src, freesrc, typePointer);
+            }
+        }
 
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -227,33 +284,99 @@ namespace SDL2.Image
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_Surface* IMG_ReadXPMFromArrayToRGB888([NativeTypeName("char **")] byte** xpm);
 
-        [LibraryImport("SDL2_image")]
+        [LibraryImport("SDL2_image", EntryPoint = "IMG_SavePNG")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int IMG_SavePNG(SDL_Surface* surface, [NativeTypeName("const char *")] byte* file);
+        public static partial int IMG_SavePNGPtr(SDL_Surface* surface, [NativeTypeName("const char *")] byte* file);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static int IMG_SavePNG(SDL_Surface* surface, string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_SavePNGPtr(surface, filePointer);
+            }
+        }
+
+        public static int IMG_SavePNG(SDL_Surface* surface, ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_SavePNGPtr(surface, filePointer);
+            }
+        }
 
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int IMG_SavePNG_RW(SDL_Surface* surface, SDL_RWops dst, int freedst);
 
-        [LibraryImport("SDL2_image")]
+        [LibraryImport("SDL2_image", EntryPoint = "IMG_SaveJPG")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int IMG_SaveJPG(SDL_Surface* surface, [NativeTypeName("const char *")] byte* file, int quality);
+        public static partial int IMG_SaveJPGPtr(SDL_Surface* surface, [NativeTypeName("const char *")] byte* file, int quality);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static int IMG_SaveJPG(SDL_Surface* surface, string file, int quality)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_SaveJPGPtr(surface, filePointer, quality);
+            }
+        }
+
+        public static int IMG_SaveJPG(SDL_Surface* surface, ReadOnlySpan<byte> file, int quality)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_SaveJPGPtr(surface, filePointer, quality);
+            }
+        }
 
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int IMG_SaveJPG_RW(SDL_Surface* surface, SDL_RWops dst, int freedst, int quality);
 
-        [LibraryImport("SDL2_image")]
+        [LibraryImport("SDL2_image", EntryPoint = "IMG_LoadAnimation")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial IMG_Animation* IMG_LoadAnimation([NativeTypeName("const char *")] byte* file);
+        public static partial IMG_Animation* IMG_LoadAnimationPtr([NativeTypeName("const char *")] byte* file);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static IMG_Animation* IMG_LoadAnimation(string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_LoadAnimationPtr(filePointer);
+            }
+        }
+
+        public static IMG_Animation* IMG_LoadAnimation(ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return IMG_LoadAnimationPtr(filePointer);
+            }
+        }
 
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial IMG_Animation* IMG_LoadAnimation_RW(SDL_RWops src, int freesrc);
 
-        [LibraryImport("SDL2_image")]
+        [LibraryImport("SDL2_image", EntryPoint = "IMG_LoadAnimationTyped_RW")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial IMG_Animation* IMG_LoadAnimationTyped_RW(SDL_RWops src, int freesrc, [NativeTypeName("const char *")] byte* type);
+        public static partial IMG_Animation* IMG_LoadAnimationTyped_RWPtr(SDL_RWops src, int freesrc, [NativeTypeName("const char *")] byte* type);
+
+        public static IMG_Animation* IMG_LoadAnimationTyped_RW(SDL_RWops src, int freesrc, string? type)
+        {
+            using var typeText = new NativeText(type, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* typePointer = typeText)
+            {
+                return IMG_LoadAnimationTyped_RWPtr(src, freesrc, typePointer);
+            }
+        }
 
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -279,4 +402,5 @@ namespace SDL2.Image
         [NativeTypeName("#define SDL_IMAGE_COMPILEDVERSION SDL_VERSIONNUM(SDL_IMAGE_MAJOR_VERSION, SDL_IMAGE_MINOR_VERSION, SDL_IMAGE_PATCHLEVEL)")]
         public const int SDL_IMAGE_COMPILEDVERSION = ((2) * 1000 + (8) * 100 + (8));
     }
+    #nullable restore
 }
