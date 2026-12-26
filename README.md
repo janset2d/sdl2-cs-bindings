@@ -84,7 +84,9 @@ owns backend and license details.
 
 Repository-authored code is [MIT-licensed](https://github.com/janset2d/sdl2-cs-bindings/blob/master/LICENSE).
 SDL, satellite libraries and bundled dependencies retain their own licenses; native packages include
-third-party attribution. Keep those notices when redistributing. An LGPL-free codec choice does not
+third-party attribution. Keep those notices when redistributing. Portions of this software are copyright © The FreeType
+Project ([freetype.org](https://freetype.org)), all rights reserved. This software is based in part on the work of the
+Independent JPEG Group. An LGPL-free codec choice does not
 make every component MIT-licensed.
 
 Thanks to Ethan Lee and SDL2-CS, on which this project started, the SDL maintainers, Microsoft
