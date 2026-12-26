@@ -706,14 +706,14 @@ namespace Tools
                 AnsiConsole.MarkupLine($"[yellow]Not in the build, because Git does not track them:[/]\n{Markup.Escape(untracked)}");
             }
 
-            var output = Path.Combine(repoRoot, "artifacts", "harvest_output");
-            Directory.CreateDirectory(output);
+            var artifacts = Path.Combine(repoRoot, "artifacts");
+            Directory.CreateDirectory(Path.Combine(artifacts, "harvest_output"));
             return await Shared.StreamRunAsync("docker",
                 [
                     "run", "--rm", "--init", "--platform", platform,
                     "--volume", $"{gitDirectory}:/source.git:ro",
                     "--volume", $"{vcpkgGitDirectory}:/vcpkg.git:ro",
-                    "--volume", $"{output}:/out",
+                    "--volume", $"{artifacts}:/out",
                     "--volume", $"janset-harvest-{rid}:/cache",
                     image, "bash", "-c", StartScript, "harvest-linux", commit, rid, imageId.Replace(':', '-'),
                 ],

@@ -3,7 +3,7 @@
 # Builds and checks the Linux libraries of one commit. `tools.cs harvest-linux` starts it in the builder image with:
 #   /source.git   the Git folder of the checkout, read-only
 #   /vcpkg.git    the Git folder of its vcpkg submodule, read-only
-#   /out          its artifacts/harvest_output
+#   /out          its artifacts folder
 #   /cache        a volume that keeps the .NET SDK, NuGet packages and vcpkg builds between runs
 #
 # The sources are checked out in the container: a compiler that works on a folder of the host is slow, and a checkout on
@@ -44,13 +44,22 @@ for target in EnsureVcpkgDependencies Harvest VerifyGlibcFloor NativeSmoke Valid
   dotnet run --no-build --project build/_build/Build.csproj --configuration Release -- --target "$target" --rid "$rid"
 done
 
-# The checkout gets the libraries only now, after every check. Consolidation has to run again, because its result did not
-# have them. The container runs as root, and on a Linux host the files would belong to root as well.
-owner=$(stat -c %u:%g /out)
-for library in artifacts/harvest_output/*; do
-  target=/out/$(basename "$library")
-  rm -rf "$target"/{runtimes,licenses}/"$rid" "$target/rid-status/$rid.json" \
-    "$target/licenses/_consolidated" "$target"/harvest-{manifest,summary}.json
-  cp -r "$library" /out/
-  chown -R "$owner" "$target"
+# The checkout gets the libraries only now, after every check, and from a finished copy: a run that stops here leaves no
+# half file where Package looks. Consolidation has to run again, because its result did not have these libraries.
+output=/out/harvest_output
+incoming=/out/harvest-linux-incoming-$rid
+rm -rf "$incoming"
+cp -r artifacts/harvest_output "$incoming"
+rm -rf "$output"/*/{licenses,runtimes}/"$rid" "$output"/*/rid-status/"$rid.json" "$output"/*/licenses/_consolidated* "$output"/*/harvest-*.json
+
+# The container runs as root, and on a Linux host the files would belong to root as well.
+owner=$(stat -c %u:%g "$output")
+chown -R "$owner" "$incoming"
+cd "$incoming"
+for path in */licenses/"$rid" */rid-status/"$rid.json" */runtimes/"$rid"; do
+  folder=$output/$(dirname "$path")
+  mkdir -p "$folder"
+  chown "$owner" "$(dirname "$folder")" "$folder"
+  mv "$path" "$output/$path"
 done
+rm -r "$incoming"
