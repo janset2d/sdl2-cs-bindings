@@ -77,7 +77,8 @@ style diagnostics; `dotnet format style` owns the style rules that no build repo
 to get a change through. When two rules contradict each other, or a rule is wrong for valid code, the order is
 the fix, a narrow exception that names the winning rule, and only then a [suppression](slop-review.md#suppressions).
 
-Shipped libraries await with `ConfigureAwait(false)`; tests and console hosts are exempt. The packages of the
+Shipped libraries await with `ConfigureAwait(false)`. [.editorconfig](../../.editorconfig) names the test folders and
+hosts that are exempt; any other project follows the rule. The packages of the
 analyzers are updated by hand: compare the pinned .NET analyzers with the SDK at each [refresh](workflow.md#dependency-refresh).
 
 ```pwsh

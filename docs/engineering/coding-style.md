@@ -4,7 +4,8 @@ Date: 2026-12-26
 
 How handwritten code is decomposed, composed and shaped, tests included. Generated bindings change only
 through the generator. [.editorconfig](../../.editorconfig) and the analyzers own everything mechanical;
-this page adds what they cannot see. Code written before these rules moves to them when a change touches it.
+this page adds what they cannot see. New and changed code follows these rules. Older code is not rewritten
+for their sake alone.
 
 ## The central rule
 
@@ -31,16 +32,18 @@ pile of static steps.
 ## Interfaces, sealing and composition
 
 - **Interfaces exist at seams:** a process, the network, the clock, the environment, an expensive native
-  tool. These are the places that a test substitutes. The build host keeps two more kinds behind interfaces
-  [by decision](../adr/0002-target-centric-build-host.md#25-interfaces-and-dependency-injection): validators
-  that several tasks share, and data adapters. Its file system is Cake's own abstraction; no second one comes.
+  tool. These are the places that a test substitutes.
+- **The build host has its own [decision](../adr/0002-target-centric-build-host.md#25-interfaces-and-dependency-injection),
+  and it wins there.** Several implementations, an independent axis of change, or a contract that tasks and
+  tests depend on are reasons too. Shared validators and data adapters are behind interfaces on purpose. The
+  file system is Cake's own abstraction; no second one comes.
 - **Everything else is a `sealed class`.** Pure logic that a test can construct directly gets no interface.
 - **A stateless policy is a `static class`:** a pure function over its input, without I/O, a collaborator
   or mutable state. The moment it needs one of them, it becomes a sealed class that receives its
   collaborators through its constructor.
 - **Two other homes are static because the language puts them there:** native import holders and
-  extension methods, Cake aliases included. They declare and forward. A static class that performs I/O or
-  takes a collaborator elsewhere is a defect to fix, not a pattern to follow.
+  extension methods, Cake aliases included. They declare and forward. Do not add another static class that
+  performs I/O or takes a collaborator.
 - **One composition root.** The build host registers its collaborators in one `ServiceCollection`; tasks
   and services receive them through constructors. [Build-host architecture](../architecture/build-host.md#rules)
   owns the registration and the exceptions.

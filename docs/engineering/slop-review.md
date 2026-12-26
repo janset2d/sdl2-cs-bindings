@@ -35,7 +35,7 @@ A finding cites the ID. **H** hides wrong behaviour or makes a gate lie, **M** c
 
 | ID | In code | Sev |
 |---|---|---|
-| SLOP-01 | A parallel abstraction for a concern that Cake, the BCL, Polyfill or an existing seam already covers | M |
+| SLOP-01 | A parallel abstraction for a concern that Cake, the BCL, Polyfill, MSBuild, the .NET SDK or an existing seam already covers | M |
 | SLOP-02 | A near-duplicate helper or idiom in another slice | M |
 | SLOP-03 | An interface, factory or options type with no named reason | M |
 | SLOP-04 | A wrapper with one caller that adds no policy | L–M |
@@ -53,10 +53,9 @@ A finding cites the ID. **H** hides wrong behaviour or makes a gate lie, **M** c
 | SLOP-16 | Thresholds raised, or one rule silenced through several channels | H |
 | SLOP-17 | A number, flag, rule ID or knob that nobody checked | M–H |
 | SLOP-18 | Generic names and boolean parameters that hide intent | L |
-| SLOP-19 | Reinventing what the BCL, Cake, MSBuild or the .NET SDK provides | M |
-| SLOP-20 | A native handle, buffer, process or disposable with no named owner | H |
-| SLOP-21 | An exemption that no longer exempts anything, or whose reason is false | M |
-| SLOP-22 | An `#if` for a framework or system that repeats what a helper already decides | M |
+| SLOP-19 | A native handle, buffer, process or disposable with no named owner | H |
+| SLOP-20 | An exemption that no longer exempts anything, or whose reason is false | M |
+| SLOP-21 | An `#if` for a framework or system that repeats what a helper already decides | M |
 
 | ID | In tests | Sev |
 |---|---|---|
@@ -89,7 +88,8 @@ Apply it for each file or slice after the gate is green. Do not flag what the ga
 
 - **R1. It earns its place.** Deleting or simplifying it would lose behaviour or information.
 - **R2. One abstraction for one concern.** Look in Cake, the BCL, Polyfill and the existing seams first.
-- **R3. Every interface names its reason:** a seam that tests substitute, or an extension point.
+- **R3. Every interface names its reason:** a seam that tests substitute, an extension point, or in the build host
+  one of the [reasons of its decision](../adr/0002-target-centric-build-host.md#25-interfaces-and-dependency-injection).
 - **R4. Guard at boundaries, trust nullable annotations inside.**
 - **R5. No masked errors.** A catch rethrows, filters or converts into an outcome that the caller sees.
 - **R6. No silent fallback.** A degraded path is visible to the caller or in the result.
@@ -105,7 +105,8 @@ Apply it for each file or slice after the gate is green. Do not flag what the ga
 
 - **T1. The expected value comes from outside:** the C header or compiler, SDL's source or tests, or an
   observed native result. It is never pasted from our own output.
-- **T2. The test fails when the change is reverted.** A fix shows red, then green.
+- **T2. The test fails when the change is reverted.** A fix shows red, then green. A test that pins behaviour for a
+  rewrite is proven by a [planted fault](testing-style.md#proof-by-a-planted-fault).
 - **T3. The assertion prints a useful failure.**
 - **T4. Existing assertions are not weakened** without a recorded decision and evidence that the old
   expectation was wrong.

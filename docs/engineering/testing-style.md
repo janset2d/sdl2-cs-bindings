@@ -78,7 +78,8 @@ A test body states intent. Its data lives in one of three homes:
 3. **A named constant**, for a small value. One class uses it: a private constant. Several use it: a static
    `<Domain>Data` class.
 
-A short literal is right when the literal is the subject. A variation of one line earns no class and no file.
+Version, manifest and harvest data always come from a file or from `ManifestFixture`; so does data that three
+test methods or two files use. A short literal is right when the literal is the subject. A variation of one line earns no class and no file.
 A second copy of the same arrangement is the signal for a builder; nothing is built ahead of it.
 
 Construct records and pure classes; substitute only an interface at a seam. When a substitute is painful to
