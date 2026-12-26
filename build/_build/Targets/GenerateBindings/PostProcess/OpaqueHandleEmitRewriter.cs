@@ -16,7 +16,8 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// preventing collisions from repeated forward declarations. Consumers retain Core-owned types
 /// through parent-namespace resolution and do not emit local copies.
 /// Rewrites single pointers in parameters, returns, fields and callbacks to by-value handles.
-/// Double pointers and out positions are preserved. The single-nint layout remains pointer-sized.
+/// A parameter that points to a handle, such as an output slot, keeps one pointer to the handle.
+/// The single-nint layout remains pointer-sized.
 /// The emitted Equals(object obj) deliberately has no nullable annotation: generated files have
 /// no nullable directive, and adding the annotation would produce CS8669.
 /// </summary>
@@ -57,11 +58,18 @@ internal sealed class OpaqueHandleEmitRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Rewrite single-pointer parameter `X*` -> by-value `X` when X is
+    /// Rewrite parameter `X*` -> by-value `X` and slot `X**` -> `X*` when X is
     /// a known handle. Preserves attribute lists and trivia.
     /// </summary>
     public override SyntaxNode? VisitParameter(ParameterSyntax node)
     {
+        if (node.Type is PointerTypeSyntax { ElementType: PointerTypeSyntax { ElementType: IdentifierNameSyntax slot } } outer &&
+            _handleNames.Contains(slot.Identifier.ValueText))
+        {
+            AnyChanges = true;
+            return node.WithType(outer.WithElementType(slot));
+        }
+
         if (node.Type is PointerTypeSyntax ptr &&
             ptr.ElementType is IdentifierNameSyntax id &&
             _handleNames.Contains(id.Identifier.ValueText))

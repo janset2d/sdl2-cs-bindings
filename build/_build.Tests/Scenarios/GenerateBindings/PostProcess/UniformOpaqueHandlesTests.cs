@@ -67,6 +67,7 @@ public sealed class UniformOpaqueHandlesTests
             new HashSet<string>(["SDL_GLContext", "SDL_MetalView", "SDL_Window"], StringComparer.Ordinal), ["SDL_GLContext", "SDL_MetalView"], "SDL", "SDL2");
         var output = rewriter.Visit(syntax).ToFullString();
         await Assert.That(output).Contains("SetCallback(delegate* unmanaged[Cdecl]<SDL_Window, void> callback);");
+        await Assert.That(output).Contains("CreateWindow(SDL_Window* window);");
         await Assert.That(output).Contains("[return: NativeTypeName(\"SDL_GLContext\")] public static extern SDL_GLContext SDL_GL_CreateContext");
         await Assert.That(output).Contains("[NativeTypeName(\"SDL_GLContext\")] SDL_GLContext context");
         await Assert.That(output).Contains("[return: NativeTypeName(\"SDL_MetalView\")] public static extern SDL_MetalView SDL_Metal_CreateView");

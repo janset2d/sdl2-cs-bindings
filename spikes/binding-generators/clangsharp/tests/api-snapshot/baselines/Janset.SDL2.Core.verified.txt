@@ -427,7 +427,7 @@ namespace SDL2
         public static SDL2.SDL_Texture SDL_CreateTexture(SDL2.SDL_Renderer renderer, SDL2.SDL_PixelFormatEnum format, SDL2.SDL_TextureAccess access, int w, int h) { }
         public static unsafe SDL2.SDL_Texture SDL_CreateTextureFromSurface(SDL2.SDL_Renderer renderer, SDL2.SDL_Surface* surface) { }
         public static unsafe SDL2.SDL_Window SDL_CreateWindow(byte* title, int x, int y, int w, int h, SDL2.SDL_WindowFlags flags) { }
-        public static unsafe int SDL_CreateWindowAndRenderer(int width, int height, SDL2.SDL_WindowFlags window_flags, SDL2.SDL_Window** window, SDL2.SDL_Renderer** renderer) { }
+        public static unsafe int SDL_CreateWindowAndRenderer(int width, int height, SDL2.SDL_WindowFlags window_flags, SDL2.SDL_Window* window, SDL2.SDL_Renderer* renderer) { }
         public static SDL2.SDL_Window SDL_CreateWindowFrom(nint data) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe SDL2.SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, int* adapterIndex, int* outputIndex) { }

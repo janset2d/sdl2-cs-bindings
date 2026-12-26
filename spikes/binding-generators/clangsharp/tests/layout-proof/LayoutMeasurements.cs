@@ -111,6 +111,12 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                 else if (!fieldStorage.Contains(token) && !IsStaticData(metadata, type))
                 {
                     var name = metadata.GetString(type.Name);
+
+                    if (LayoutMappings.ManagedOnly.Contains(name, StringComparer.Ordinal))
+                    {
+                        continue;
+                    }
+
                     var parent = type.GetDeclaringType();
 
                     while (!parent.IsNil)

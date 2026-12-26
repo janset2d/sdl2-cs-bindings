@@ -54,12 +54,8 @@ namespace SDL2
 
         public static void SDL_Log(string message)
         {
-            if (message is null)
-                throw new System.ArgumentNullException(nameof(message));
-            if (message.IndexOf('\0') >= 0)
-                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
-            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
-            fixed (byte* fmt = text)
+            using var text = new PreformattedText(message);
+            fixed (byte* fmt = text.Format)
             {
                 SDL_Log_FixedPrefix(fmt);
             }
@@ -70,12 +66,8 @@ namespace SDL2
 
         public static void SDL_LogVerbose(int category, string message)
         {
-            if (message is null)
-                throw new System.ArgumentNullException(nameof(message));
-            if (message.IndexOf('\0') >= 0)
-                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
-            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
-            fixed (byte* fmt = text)
+            using var text = new PreformattedText(message);
+            fixed (byte* fmt = text.Format)
             {
                 SDL_LogVerbose_FixedPrefix(category, fmt);
             }
@@ -86,12 +78,8 @@ namespace SDL2
 
         public static void SDL_LogDebug(int category, string message)
         {
-            if (message is null)
-                throw new System.ArgumentNullException(nameof(message));
-            if (message.IndexOf('\0') >= 0)
-                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
-            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
-            fixed (byte* fmt = text)
+            using var text = new PreformattedText(message);
+            fixed (byte* fmt = text.Format)
             {
                 SDL_LogDebug_FixedPrefix(category, fmt);
             }
@@ -102,12 +90,8 @@ namespace SDL2
 
         public static void SDL_LogInfo(int category, string message)
         {
-            if (message is null)
-                throw new System.ArgumentNullException(nameof(message));
-            if (message.IndexOf('\0') >= 0)
-                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
-            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
-            fixed (byte* fmt = text)
+            using var text = new PreformattedText(message);
+            fixed (byte* fmt = text.Format)
             {
                 SDL_LogInfo_FixedPrefix(category, fmt);
             }
@@ -118,12 +102,8 @@ namespace SDL2
 
         public static void SDL_LogWarn(int category, string message)
         {
-            if (message is null)
-                throw new System.ArgumentNullException(nameof(message));
-            if (message.IndexOf('\0') >= 0)
-                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
-            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
-            fixed (byte* fmt = text)
+            using var text = new PreformattedText(message);
+            fixed (byte* fmt = text.Format)
             {
                 SDL_LogWarn_FixedPrefix(category, fmt);
             }
@@ -134,12 +114,8 @@ namespace SDL2
 
         public static void SDL_LogError(int category, string message)
         {
-            if (message is null)
-                throw new System.ArgumentNullException(nameof(message));
-            if (message.IndexOf('\0') >= 0)
-                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
-            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
-            fixed (byte* fmt = text)
+            using var text = new PreformattedText(message);
+            fixed (byte* fmt = text.Format)
             {
                 SDL_LogError_FixedPrefix(category, fmt);
             }
@@ -150,12 +126,8 @@ namespace SDL2
 
         public static void SDL_LogCritical(int category, string message)
         {
-            if (message is null)
-                throw new System.ArgumentNullException(nameof(message));
-            if (message.IndexOf('\0') >= 0)
-                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
-            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
-            fixed (byte* fmt = text)
+            using var text = new PreformattedText(message);
+            fixed (byte* fmt = text.Format)
             {
                 SDL_LogCritical_FixedPrefix(category, fmt);
             }
@@ -166,12 +138,8 @@ namespace SDL2
 
         public static void SDL_LogMessage(int category, SDL_LogPriority priority, string message)
         {
-            if (message is null)
-                throw new System.ArgumentNullException(nameof(message));
-            if (message.IndexOf('\0') >= 0)
-                throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
-            byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
-            fixed (byte* fmt = text)
+            using var text = new PreformattedText(message);
+            fixed (byte* fmt = text.Format)
             {
                 SDL_LogMessage_FixedPrefix(category, priority, fmt);
             }

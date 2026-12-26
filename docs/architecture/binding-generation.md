@@ -279,7 +279,8 @@ combines syntactic empty-struct/pointer discovery with force-opaque config. Disc
 on SDL_ prefixes or NativeTypeName presence. Owner mode emits `Handles.g.cs` only when the family
 owns at least one handle. The config loader merges satellite-owned names with Core's audited and
 force-opaque names for pointer rewriting. Successful publication removes a stale handle file when
-the staged family produces none. Double pointers/out positions survive unchanged.
+the staged family produces none. The handle already is the pointer, so a parameter `X**` becomes `X*`:
+one slot that holds a handle.
 
 Each owned pointer typedef can list `typedef_positions` under its source header in the family
 configuration. The emitter matches annotated parameter and return slots on imports in the family's
