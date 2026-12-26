@@ -4,6 +4,90 @@ using System.Runtime.CompilerServices;
 
 namespace SDL2
 {
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_VirtualJoystickDesc_Rumble
+    {
+        private readonly void* _value;
+
+        public SDL_VirtualJoystickDesc_Rumble(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value) => _value = value;
+
+        public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Value => (delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>)_value;
+
+        public static implicit operator SDL_VirtualJoystickDesc_Rumble(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value) => new SDL_VirtualJoystickDesc_Rumble(value);
+
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>(SDL_VirtualJoystickDesc_Rumble value) => value.Value;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_VirtualJoystickDesc_RumbleTriggers
+    {
+        private readonly void* _value;
+
+        public SDL_VirtualJoystickDesc_RumbleTriggers(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value) => _value = value;
+
+        public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Value => (delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>)_value;
+
+        public static implicit operator SDL_VirtualJoystickDesc_RumbleTriggers(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value) => new SDL_VirtualJoystickDesc_RumbleTriggers(value);
+
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>(SDL_VirtualJoystickDesc_RumbleTriggers value) => value.Value;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_VirtualJoystickDesc_SendEffect
+    {
+        private readonly void* _value;
+
+        public SDL_VirtualJoystickDesc_SendEffect(delegate* unmanaged[Cdecl]<nint, nint, int, int> value) => _value = value;
+
+        public delegate* unmanaged[Cdecl]<nint, nint, int, int> Value => (delegate* unmanaged[Cdecl]<nint, nint, int, int>)_value;
+
+        public static implicit operator SDL_VirtualJoystickDesc_SendEffect(delegate* unmanaged[Cdecl]<nint, nint, int, int> value) => new SDL_VirtualJoystickDesc_SendEffect(value);
+
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, nint, int, int>(SDL_VirtualJoystickDesc_SendEffect value) => value.Value;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_VirtualJoystickDesc_SetLED
+    {
+        private readonly void* _value;
+
+        public SDL_VirtualJoystickDesc_SetLED(delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> value) => _value = value;
+
+        public delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> Value => (delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>)_value;
+
+        public static implicit operator SDL_VirtualJoystickDesc_SetLED(delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> value) => new SDL_VirtualJoystickDesc_SetLED(value);
+
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>(SDL_VirtualJoystickDesc_SetLED value) => value.Value;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_VirtualJoystickDesc_SetPlayerIndex
+    {
+        private readonly void* _value;
+
+        public SDL_VirtualJoystickDesc_SetPlayerIndex(delegate* unmanaged[Cdecl]<nint, int, void> value) => _value = value;
+
+        public delegate* unmanaged[Cdecl]<nint, int, void> Value => (delegate* unmanaged[Cdecl]<nint, int, void>)_value;
+
+        public static implicit operator SDL_VirtualJoystickDesc_SetPlayerIndex(delegate* unmanaged[Cdecl]<nint, int, void> value) => new SDL_VirtualJoystickDesc_SetPlayerIndex(value);
+
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, int, void>(SDL_VirtualJoystickDesc_SetPlayerIndex value) => value.Value;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_VirtualJoystickDesc_Update
+    {
+        private readonly void* _value;
+
+        public SDL_VirtualJoystickDesc_Update(delegate* unmanaged[Cdecl]<nint, void> value) => _value = value;
+
+        public delegate* unmanaged[Cdecl]<nint, void> Value => (delegate* unmanaged[Cdecl]<nint, void>)_value;
+
+        public static implicit operator SDL_VirtualJoystickDesc_Update(delegate* unmanaged[Cdecl]<nint, void> value) => new SDL_VirtualJoystickDesc_Update(value);
+
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, void>(SDL_VirtualJoystickDesc_Update value) => value.Value;
+    }
+
 
     public enum SDL_JoystickType
     {
@@ -70,22 +154,22 @@ namespace SDL2
         public nint userdata;
 
         [NativeTypeName("void (*)(void *) __attribute__((cdecl))")]
-        public delegate* unmanaged[Cdecl]<nint, void> Update;
+        public SDL_VirtualJoystickDesc_Update Update;
 
         [NativeTypeName("void (*)(void *, int) __attribute__((cdecl))")]
-        public delegate* unmanaged[Cdecl]<nint, int, void> SetPlayerIndex;
+        public SDL_VirtualJoystickDesc_SetPlayerIndex SetPlayerIndex;
 
         [NativeTypeName("int (*)(void *, Uint16, Uint16) __attribute__((cdecl))")]
-        public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Rumble;
+        public SDL_VirtualJoystickDesc_Rumble Rumble;
 
         [NativeTypeName("int (*)(void *, Uint16, Uint16) __attribute__((cdecl))")]
-        public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> RumbleTriggers;
+        public SDL_VirtualJoystickDesc_RumbleTriggers RumbleTriggers;
 
         [NativeTypeName("int (*)(void *, Uint8, Uint8, Uint8) __attribute__((cdecl))")]
-        public delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> SetLED;
+        public SDL_VirtualJoystickDesc_SetLED SetLED;
 
         [NativeTypeName("int (*)(void *, const void *, int) __attribute__((cdecl))")]
-        public delegate* unmanaged[Cdecl]<nint, nint, int, int> SendEffect;
+        public SDL_VirtualJoystickDesc_SendEffect SendEffect;
     }
 
     public static unsafe partial class SDL

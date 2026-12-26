@@ -174,7 +174,7 @@ namespace SDL2
         public byte BytesPerPixel;
 
         [NativeTypeName("Uint8[2]")]
-        public _padding_e__FixedBuffer padding;
+        public fixed byte padding[2];
 
         [NativeTypeName("Uint32")]
         public uint Rmask;
@@ -216,13 +216,6 @@ namespace SDL2
 
         [NativeTypeName("struct SDL_PixelFormat *")]
         public SDL_PixelFormat* next;
-        [InlineArray(2)]
-
-        [StructLayout(LayoutKind.Sequential)]
-        public partial struct _padding_e__FixedBuffer
-        {
-            public byte e0;
-        }
     }
 
     public static unsafe partial class SDL

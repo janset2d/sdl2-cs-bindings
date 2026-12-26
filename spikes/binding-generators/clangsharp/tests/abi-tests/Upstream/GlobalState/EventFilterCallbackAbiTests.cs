@@ -2,6 +2,9 @@
 using System.Runtime.CompilerServices;
 #endif
 using System.Runtime.InteropServices;
+#if NETFRAMEWORK
+using Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
+#endif
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 using SDL2;
@@ -91,7 +94,7 @@ public sealed class EventFilterCallbackAbiTests
     private static unsafe void SetEventFilter(nint userdata)
     {
 #if NETFRAMEWORK
-        SDL_SetEventFilter(EventFilterCallbackPointer, userdata);
+        SDL_SetEventFilter((delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>)EventFilterCallbackPointer, userdata);
 #else
         SDL_SetEventFilter(&EventFilterCallback, userdata);
 #endif
@@ -100,7 +103,7 @@ public sealed class EventFilterCallbackAbiTests
     private static unsafe void ClearEventFilter()
     {
 #if NETFRAMEWORK
-        SDL_SetEventFilter(IntPtr.Zero, 0);
+        SDL_SetEventFilter(null, 0);
         GC.KeepAlive(EventFilterCallbackDelegate);
 #else
         SDL_SetEventFilter(null, 0);
@@ -111,7 +114,7 @@ public sealed class EventFilterCallbackAbiTests
     private static readonly Delegate EventFilterCallbackDelegate = CreateEventFilterCallbackDelegate();
     private static readonly IntPtr EventFilterCallbackPointer = Marshal.GetFunctionPointerForDelegate(EventFilterCallbackDelegate);
 
-    private static unsafe Delegate CreateEventFilterCallbackDelegate() => (SDL_EventFilter)EventFilterCallback;
+    private static unsafe Delegate CreateEventFilterCallbackDelegate() => (EventFilterCallback)EventFilterCallback;
 #else
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 #endif

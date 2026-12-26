@@ -165,7 +165,7 @@ namespace SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public partial struct SDL_TextEditingEvent
+    public unsafe partial struct SDL_TextEditingEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -177,20 +177,13 @@ namespace SDL2
         public uint windowID;
 
         [NativeTypeName("char[32]")]
-        public _text_e__FixedBuffer text;
+        public fixed byte text[32];
 
         [NativeTypeName("Sint32")]
         public int start;
 
         [NativeTypeName("Sint32")]
         public int length;
-        [InlineArray(32)]
-
-        [StructLayout(LayoutKind.Sequential)]
-        public partial struct _text_e__FixedBuffer
-        {
-            public byte e0;
-        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -216,7 +209,7 @@ namespace SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public partial struct SDL_TextInputEvent
+    public unsafe partial struct SDL_TextInputEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -228,14 +221,7 @@ namespace SDL2
         public uint windowID;
 
         [NativeTypeName("char[32]")]
-        public _text_e__FixedBuffer text;
-        [InlineArray(32)]
-
-        [StructLayout(LayoutKind.Sequential)]
-        public partial struct _text_e__FixedBuffer
-        {
-            public byte e0;
-        }
+        public fixed byte text[32];
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -573,7 +559,7 @@ namespace SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public partial struct SDL_ControllerSensorEvent
+    public unsafe partial struct SDL_ControllerSensorEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -588,17 +574,10 @@ namespace SDL2
         public int sensor;
 
         [NativeTypeName("float[3]")]
-        public _data_e__FixedBuffer data;
+        public fixed float data[3];
 
         [NativeTypeName("Uint64")]
         public ulong timestamp_us;
-        [InlineArray(3)]
-
-        [StructLayout(LayoutKind.Sequential)]
-        public partial struct _data_e__FixedBuffer
-        {
-            public float e0;
-        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -724,7 +703,7 @@ namespace SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public partial struct SDL_SensorEvent
+    public unsafe partial struct SDL_SensorEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -736,17 +715,10 @@ namespace SDL2
         public int which;
 
         [NativeTypeName("float[6]")]
-        public _data_e__FixedBuffer data;
+        public fixed float data[6];
 
         [NativeTypeName("Uint64")]
         public ulong timestamp_us;
-        [InlineArray(6)]
-
-        [StructLayout(LayoutKind.Sequential)]
-        public partial struct _data_e__FixedBuffer
-        {
-            public float e0;
-        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -794,7 +766,7 @@ namespace SDL2
     }
 
     [StructLayout(LayoutKind.Explicit)]
-    public partial struct SDL_Event
+    public unsafe partial struct SDL_Event
     {
         [FieldOffset(0)]
         [NativeTypeName("Uint32")]
@@ -892,14 +864,7 @@ namespace SDL2
 
         [FieldOffset(0)]
         [NativeTypeName("Uint8[56]")]
-        public _padding_e__FixedBuffer padding;
-        [InlineArray(56)]
-
-        [StructLayout(LayoutKind.Sequential)]
-        public partial struct _padding_e__FixedBuffer
-        {
-            public byte e0;
-        }
+        public fixed byte padding[56];
     }
 
     public enum SDL_eventaction

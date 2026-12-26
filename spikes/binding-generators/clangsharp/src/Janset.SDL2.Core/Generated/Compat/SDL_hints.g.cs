@@ -10,9 +10,6 @@ namespace SDL2
         SDL_HINT_OVERRIDE,
     }
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public unsafe delegate void SDL_HintCallback([NativeTypeName("void*")] nint userdata, [NativeTypeName("const char *")] byte* name, [NativeTypeName("const char *")] byte* oldValue, [NativeTypeName("const char *")] byte* newValue);
-
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -35,10 +32,10 @@ namespace SDL2
         public static extern SDL_bool SDL_GetHintBoolean([NativeTypeName("const char *")] byte* name, SDL_bool default_value);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_AddHintCallback([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] IntPtr callback, [NativeTypeName("void*")] nint userdata);
+        public static extern void SDL_AddHintCallback([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_DelHintCallback([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] IntPtr callback, [NativeTypeName("void*")] nint userdata);
+        public static extern void SDL_DelHintCallback([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_ClearHints();

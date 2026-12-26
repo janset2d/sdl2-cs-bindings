@@ -8,14 +8,14 @@ namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
 internal sealed unsafe partial class SdlLogCapture : IDisposable
 {
     private readonly GCHandle _selfHandle;
-    private readonly SDL_LogOutputFunction _callback;
-    private readonly IntPtr _previousCallback;
+    private readonly LogOutputCallback _callback;
+    private readonly delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> _previousCallback;
     private readonly nint _previousUserdata;
     private bool _disposed;
 
     private SdlLogCapture()
     {
-        IntPtr previousCallback;
+        delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> previousCallback;
         nint previousUserdata;
         SDL.SDL_LogGetOutputFunction(&previousCallback, &previousUserdata);
         _previousCallback = previousCallback;
@@ -24,7 +24,8 @@ internal sealed unsafe partial class SdlLogCapture : IDisposable
         _callback = LogCallback;
         _previousPriorities = RaiseEveryCategoryToVerbose();
         ActiveUserdata.Value = GCHandle.ToIntPtr(_selfHandle);
-        SDL.SDL_LogSetOutputFunction(Marshal.GetFunctionPointerForDelegate(_callback), ActiveUserdata.Value);
+        var callback = (delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void>)Marshal.GetFunctionPointerForDelegate(_callback);
+        SDL.SDL_LogSetOutputFunction(callback, ActiveUserdata.Value);
     }
 
     public static SdlLogCapture AtEveryPriority() => new();

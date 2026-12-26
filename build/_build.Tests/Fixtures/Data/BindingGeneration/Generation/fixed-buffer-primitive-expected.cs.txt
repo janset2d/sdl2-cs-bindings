@@ -1,0 +1,5 @@
+public unsafe partial struct SDL_TextInputEvent
+{
+    [NativeTypeName("char[32]")]
+    public fixed byte text[32];
+}

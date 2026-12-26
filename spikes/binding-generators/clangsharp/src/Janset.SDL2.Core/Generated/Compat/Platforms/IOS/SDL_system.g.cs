@@ -6,8 +6,6 @@ using System.Runtime.Versioning;
 
 namespace SDL2
 {
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void SDL_iOSAnimationCallback([NativeTypeName("void*")] nint param0);
 
     public static unsafe partial class SDL
     {
@@ -15,7 +13,7 @@ namespace SDL2
         [SupportedOSPlatform("ios")]
         #endif
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_iPhoneSetAnimationCallback(SDL_Window window, int interval, [NativeTypeName("SDL_iOSAnimationCallback")] IntPtr callback, [NativeTypeName("void*")] nint callbackParam);
+        public static extern int SDL_iPhoneSetAnimationCallback(SDL_Window window, int interval, [NativeTypeName("SDL_iOSAnimationCallback")] delegate* unmanaged[Cdecl]<nint, void> callback, [NativeTypeName("void*")] nint callbackParam);
 
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("ios")]

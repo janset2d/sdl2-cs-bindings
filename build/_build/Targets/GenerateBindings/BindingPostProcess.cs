@@ -12,15 +12,15 @@ internal static class BindingPostProcess
     {
         string[] modes =
             [
-                "platform-delta", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
-                "uniform-opaque", "struct-layout", "constant-filter",
+                "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
+                "uniform-opaque", "callback-typing", "callback-field", "struct-layout", "constant-filter",
             ];
 
         foreach (var mode in modes)
         {
             foreach (var codegen in GenerationPlan.Codegens)
             {
-                if (mode is "libraryimport" && codegen != "Modern")
+                if ((mode is "libraryimport" or "fixed-buffer" && codegen != "Modern") || (mode == "callback-typing" && codegen != "Compat"))
                 {
                     continue;
                 }
@@ -48,6 +48,10 @@ internal static class BindingPostProcess
         {
             case "platform-delta":
                 await new PlatformDeltaPostProcessor(config.PlatformViews()).ProcessAsync(files, directory, directory);
+                break;
+            case "fixed-buffer":
+                var buffers = new FixedBufferRewriter();
+                await files.RewriteAsync(directory, directory, buffers, () => buffers.AnyChanges, buffers.Reset);
                 break;
             case "strip-varargs":
                 var strip = new StripVarargsRewriter(config.PreformattedFunctions(family));
@@ -81,6 +85,12 @@ internal static class BindingPostProcess
                 break;
             case "uniform-opaque":
                 await UniformOpaqueHandles.ApplyAsync(context, directory, directory, config, profile.OwnerMode, profile.ManagedNamespace);
+                break;
+            case "callback-typing":
+                await CompatCallbackTyping.ApplyAsync(files, directory);
+                break;
+            case "callback-field":
+                await CallbackFieldRewriter.ApplyAsync(files, directory);
                 break;
             case "struct-layout":
                 var layout = new StructLayoutSequentialRewriter();

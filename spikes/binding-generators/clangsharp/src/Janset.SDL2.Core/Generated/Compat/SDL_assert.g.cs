@@ -35,24 +35,21 @@ namespace SDL2
         public SDL_AssertData* next;
     }
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public unsafe delegate SDL_AssertState SDL_AssertionHandler([NativeTypeName("const SDL_AssertData *")] SDL_AssertData* data, [NativeTypeName("void*")] nint userdata);
-
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_AssertState SDL_ReportAssertion(SDL_AssertData* param0, [NativeTypeName("const char *")] byte* param1, [NativeTypeName("const char *")] byte* param2, int param3);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_SetAssertionHandler([NativeTypeName("SDL_AssertionHandler")] IntPtr handler, [NativeTypeName("void*")] nint userdata);
+        public static extern void SDL_SetAssertionHandler([NativeTypeName("SDL_AssertionHandler")] delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> handler, [NativeTypeName("void*")] nint userdata);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("SDL_AssertionHandler")]
-        public static extern IntPtr SDL_GetDefaultAssertionHandler();
+        public static extern delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> SDL_GetDefaultAssertionHandler();
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("SDL_AssertionHandler")]
-        public static extern IntPtr SDL_GetAssertionHandler([NativeTypeName("void **")] nint* puserdata);
+        public static extern delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> SDL_GetAssertionHandler([NativeTypeName("void **")] nint* puserdata);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const SDL_AssertData *")]

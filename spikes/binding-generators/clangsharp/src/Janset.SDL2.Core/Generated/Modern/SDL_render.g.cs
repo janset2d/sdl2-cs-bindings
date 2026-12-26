@@ -25,18 +25,11 @@ namespace SDL2
         public uint num_texture_formats;
 
         [NativeTypeName("Uint32[16]")]
-        public _texture_formats_e__FixedBuffer texture_formats;
+        public fixed uint texture_formats[16];
 
         public int max_texture_width;
 
         public int max_texture_height;
-        [InlineArray(16)]
-
-        [StructLayout(LayoutKind.Sequential)]
-        public partial struct _texture_formats_e__FixedBuffer
-        {
-            public uint e0;
-        }
     }
 
     [StructLayout(LayoutKind.Sequential)]

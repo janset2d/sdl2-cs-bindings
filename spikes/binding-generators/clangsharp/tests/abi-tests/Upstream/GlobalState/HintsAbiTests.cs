@@ -2,6 +2,9 @@
 using System.Runtime.CompilerServices;
 #endif
 using System.Runtime.InteropServices;
+#if NETFRAMEWORK
+using Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
+#endif
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
@@ -189,7 +192,7 @@ public sealed class HintsAbiTests
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
 
 #if NETFRAMEWORK
-        SDL_AddHintCallback(pinnedName.Pointer, HintChangedCallbackPointer, userdata);
+        SDL_AddHintCallback(pinnedName.Pointer, (delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void>)HintChangedCallbackPointer, userdata);
 #else
         SDL_AddHintCallback(pinnedName.Pointer, &HintChanged, userdata);
 #endif
@@ -200,7 +203,7 @@ public sealed class HintsAbiTests
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
 
 #if NETFRAMEWORK
-        SDL_DelHintCallback(pinnedName.Pointer, HintChangedCallbackPointer, userdata);
+        SDL_DelHintCallback(pinnedName.Pointer, (delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void>)HintChangedCallbackPointer, userdata);
         GC.KeepAlive(HintChangedCallback);
 #else
         SDL_DelHintCallback(pinnedName.Pointer, &HintChanged, userdata);
@@ -211,7 +214,7 @@ public sealed class HintsAbiTests
     private static readonly Delegate HintChangedCallback = CreateHintChangedCallback();
     private static readonly IntPtr HintChangedCallbackPointer = Marshal.GetFunctionPointerForDelegate(HintChangedCallback);
 
-    private static unsafe Delegate CreateHintChangedCallback() => (SDL_HintCallback)HintChanged;
+    private static unsafe Delegate CreateHintChangedCallback() => (HintChangedCallback)HintChanged;
 #else
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 #endif

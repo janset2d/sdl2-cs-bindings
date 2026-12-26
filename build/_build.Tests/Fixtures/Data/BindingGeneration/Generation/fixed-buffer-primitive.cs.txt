@@ -1,0 +1,11 @@
+public partial struct SDL_TextInputEvent
+{
+    [NativeTypeName("char[32]")]
+    public _text_e__FixedBuffer text;
+
+    [InlineArray(32)]
+    public partial struct _text_e__FixedBuffer
+    {
+        public byte e0;
+    }
+}

@@ -57,6 +57,19 @@ public sealed class BindingPolicyTests
     }
 
     [Test]
+    public async Task BindingPolicy_Should_Report_Function_Pointer_Fields_Of_Any_Visibility()
+    {
+        const string fixtureNamespace = "Janset.SDL2.ApiSnapshot.PolicyFixtures.FunctionPointerFields";
+        string[] expected =
+        [
+            $"function-pointer-field {fixtureNamespace}.FilterChain._first: delegate* unmanaged[Cdecl]<{fixtureNamespace}.Spec*, ushort, void>",
+            $"function-pointer-field {fixtureNamespace}.Spec.Callback: delegate* unmanaged[Cdecl]<nint, byte*, int, void>",
+        ];
+
+        await Assert.That(BindingPolicy.Violations(FixtureAssemblyPath, fixtureNamespace, "Binding")).IsEquivalentTo(expected, CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task RenderBaseline_Should_Omit_Import_Attributes_That_Metadata_Records()
     {
         var baseline = ApiSnapshotAssets.RenderBaseline("Core", "net10.0");

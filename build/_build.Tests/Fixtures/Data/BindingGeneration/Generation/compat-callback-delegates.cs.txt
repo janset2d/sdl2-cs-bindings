@@ -1,0 +1,3 @@
+public delegate int SDL_EventFilter(nint userdata, nint value);
+public delegate int SDL_blit(nint source, nint target);
+public delegate int SDL_ThreadFunction(nint data);

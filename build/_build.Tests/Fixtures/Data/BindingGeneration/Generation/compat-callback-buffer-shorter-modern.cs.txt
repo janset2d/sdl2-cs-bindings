@@ -1,0 +1,8 @@
+public unsafe partial struct SDL_AudioCVT
+{
+    public unsafe partial struct _filters_e__FixedBuffer
+    {
+        public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e0;
+        public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e1;
+    }
+}

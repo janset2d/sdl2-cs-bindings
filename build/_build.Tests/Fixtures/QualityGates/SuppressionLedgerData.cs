@@ -41,7 +41,7 @@ internal static class SuppressionLedgerData
     public const string ExpectedDuplicateRender = """
         Suppression ledger: every diagnostic escape is counted.
         Every conditional import and explicit Slopwatch severity assignment is inventoried.
-        Scans tracked C#, project XML, analyzer configs, Slopwatch files and workflows.
+        Scans tracked C#, project XML, analyzer configs, Slopwatch files and workflows, and the permitted package validation difference.
         Does not scan rsp files, Dockerfiles or analyzer-config items.
 
         build-switch: 0
@@ -53,6 +53,7 @@ internal static class SuppressionLedgerData
         no-error: 0
         no-warn: 1
         nullable: 0
+        package-validation-exception: 0
         pragma: 2
         slopwatch: 0
         slopwatch-baseline: 0

@@ -1291,18 +1291,25 @@ namespace SDL2
         public ushort src_format;
         public struct _filters_e__FixedBuffer
         {
-            public method e0;
-            public method e1;
-            public method e2;
-            public method e3;
-            public method e4;
-            public method e5;
-            public method e6;
-            public method e7;
-            public method e8;
-            public method e9;
-            public method& this[int index] { get; }
+            public SDL2.SDL_AudioFilter e0;
+            public SDL2.SDL_AudioFilter e1;
+            public SDL2.SDL_AudioFilter e2;
+            public SDL2.SDL_AudioFilter e3;
+            public SDL2.SDL_AudioFilter e4;
+            public SDL2.SDL_AudioFilter e5;
+            public SDL2.SDL_AudioFilter e6;
+            public SDL2.SDL_AudioFilter e7;
+            public SDL2.SDL_AudioFilter e8;
+            public SDL2.SDL_AudioFilter e9;
+            public SDL2.SDL_AudioFilter& this[int index] { get; }
         }
+    }
+    public readonly struct SDL_AudioCallback
+    {
+        public SDL_AudioCallback(method value) { }
+        public method Value { get; }
+        public static method op_Implicit(SDL2.SDL_AudioCallback value) { }
+        public static SDL2.SDL_AudioCallback op_Implicit(method value) { }
     }
     public struct SDL_AudioDeviceEvent
     {
@@ -1314,9 +1321,16 @@ namespace SDL2
         public uint type;
         public uint which;
     }
+    public readonly struct SDL_AudioFilter
+    {
+        public SDL_AudioFilter(method value) { }
+        public method Value { get; }
+        public static method op_Implicit(SDL2.SDL_AudioFilter value) { }
+        public static SDL2.SDL_AudioFilter op_Implicit(method value) { }
+    }
     public struct SDL_AudioSpec
     {
-        public method callback;
+        public SDL2.SDL_AudioCallback callback;
         public byte channels;
         public ushort format;
         public int freq;
@@ -1427,17 +1441,13 @@ namespace SDL2
     }
     public struct SDL_ControllerSensorEvent
     {
-        public SDL2.SDL_ControllerSensorEvent._data_e__FixedBuffer data;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(float), 3)]
+        public SDL2.SDL_ControllerSensorEvent.<data>e__FixedBuffer data;
         public int sensor;
         public uint timestamp;
         public ulong timestamp_us;
         public uint type;
         public int which;
-        [System.Runtime.CompilerServices.InlineArray(3)]
-        public struct _data_e__FixedBuffer
-        {
-            public float e0;
-        }
     }
     public struct SDL_ControllerTouchpadEvent
     {
@@ -1543,7 +1553,8 @@ namespace SDL2
         public SDL2.SDL_KeyboardEvent key;
         public SDL2.SDL_MultiGestureEvent mgesture;
         public SDL2.SDL_MouseMotionEvent motion;
-        public SDL2.SDL_Event._padding_e__FixedBuffer padding;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(byte), 56)]
+        public SDL2.SDL_Event.<padding>e__FixedBuffer padding;
         public SDL2.SDL_QuitEvent quit;
         public SDL2.SDL_SensorEvent sensor;
         public SDL2.SDL_SysWMEvent syswm;
@@ -1553,11 +1564,6 @@ namespace SDL2
         public SDL2.SDL_UserEvent user;
         public SDL2.SDL_MouseWheelEvent wheel;
         public SDL2.SDL_WindowEvent window;
-        [System.Runtime.CompilerServices.InlineArray(56)]
-        public struct _padding_e__FixedBuffer
-        {
-            public byte e0;
-        }
     }
     public enum SDL_EventType
     {
@@ -1816,47 +1822,23 @@ namespace SDL2
     public struct SDL_HapticCondition
     {
         public ushort button;
-        public SDL2.SDL_HapticCondition._center_e__FixedBuffer center;
-        public SDL2.SDL_HapticCondition._deadband_e__FixedBuffer deadband;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(short), 3)]
+        public SDL2.SDL_HapticCondition.<center>e__FixedBuffer center;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(ushort), 3)]
+        public SDL2.SDL_HapticCondition.<deadband>e__FixedBuffer deadband;
         public ushort delay;
         public SDL2.SDL_HapticDirection direction;
         public ushort interval;
-        public SDL2.SDL_HapticCondition._left_coeff_e__FixedBuffer left_coeff;
-        public SDL2.SDL_HapticCondition._left_sat_e__FixedBuffer left_sat;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(short), 3)]
+        public SDL2.SDL_HapticCondition.<left_coeff>e__FixedBuffer left_coeff;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(ushort), 3)]
+        public SDL2.SDL_HapticCondition.<left_sat>e__FixedBuffer left_sat;
         public uint length;
-        public SDL2.SDL_HapticCondition._right_coeff_e__FixedBuffer right_coeff;
-        public SDL2.SDL_HapticCondition._right_sat_e__FixedBuffer right_sat;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(short), 3)]
+        public SDL2.SDL_HapticCondition.<right_coeff>e__FixedBuffer right_coeff;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(ushort), 3)]
+        public SDL2.SDL_HapticCondition.<right_sat>e__FixedBuffer right_sat;
         public ushort type;
-        [System.Runtime.CompilerServices.InlineArray(3)]
-        public struct _center_e__FixedBuffer
-        {
-            public short e0;
-        }
-        [System.Runtime.CompilerServices.InlineArray(3)]
-        public struct _deadband_e__FixedBuffer
-        {
-            public ushort e0;
-        }
-        [System.Runtime.CompilerServices.InlineArray(3)]
-        public struct _left_coeff_e__FixedBuffer
-        {
-            public short e0;
-        }
-        [System.Runtime.CompilerServices.InlineArray(3)]
-        public struct _left_sat_e__FixedBuffer
-        {
-            public ushort e0;
-        }
-        [System.Runtime.CompilerServices.InlineArray(3)]
-        public struct _right_coeff_e__FixedBuffer
-        {
-            public short e0;
-        }
-        [System.Runtime.CompilerServices.InlineArray(3)]
-        public struct _right_sat_e__FixedBuffer
-        {
-            public ushort e0;
-        }
     }
     public struct SDL_HapticConstant
     {
@@ -1891,13 +1873,9 @@ namespace SDL2
     }
     public struct SDL_HapticDirection
     {
-        public SDL2.SDL_HapticDirection._dir_e__FixedBuffer dir;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(int), 3)]
+        public SDL2.SDL_HapticDirection.<dir>e__FixedBuffer dir;
         public byte type;
-        [System.Runtime.CompilerServices.InlineArray(3)]
-        public struct _dir_e__FixedBuffer
-        {
-            public int e0;
-        }
     }
     public struct SDL_HapticEffect
     {
@@ -2409,10 +2387,14 @@ namespace SDL2
     public struct SDL_MessageBoxColorScheme
     {
         public SDL2.SDL_MessageBoxColorScheme._colors_e__FixedBuffer colors;
-        [System.Runtime.CompilerServices.InlineArray(5)]
         public struct _colors_e__FixedBuffer
         {
             public SDL2.SDL_MessageBoxColor e0;
+            public SDL2.SDL_MessageBoxColor e1;
+            public SDL2.SDL_MessageBoxColor e2;
+            public SDL2.SDL_MessageBoxColor e3;
+            public SDL2.SDL_MessageBoxColor e4;
+            public SDL2.SDL_MessageBoxColor& this[int index] { get; }
         }
     }
     public enum SDL_MessageBoxColorType
@@ -2548,14 +2530,10 @@ namespace SDL2
         public byte Rshift;
         public uint format;
         public unsafe SDL2.SDL_PixelFormat* next;
-        public SDL2.SDL_PixelFormat._padding_e__FixedBuffer padding;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(byte), 2)]
+        public SDL2.SDL_PixelFormat.<padding>e__FixedBuffer padding;
         public unsafe SDL2.SDL_Palette* palette;
         public int refcount;
-        [System.Runtime.CompilerServices.InlineArray(2)]
-        public struct _padding_e__FixedBuffer
-        {
-            public byte e0;
-        }
     }
     public enum SDL_PixelFormatEnum : uint
     {
@@ -2711,12 +2689,8 @@ namespace SDL2
         public int max_texture_width;
         public unsafe byte* name;
         public uint num_texture_formats;
-        public SDL2.SDL_RendererInfo._texture_formats_e__FixedBuffer texture_formats;
-        [System.Runtime.CompilerServices.InlineArray(16)]
-        public struct _texture_formats_e__FixedBuffer
-        {
-            public uint e0;
-        }
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(uint), 16)]
+        public SDL2.SDL_RendererInfo.<texture_formats>e__FixedBuffer texture_formats;
     }
     public enum SDL_SYSWM_TYPE
     {
@@ -3011,16 +2985,12 @@ namespace SDL2
     }
     public struct SDL_SensorEvent
     {
-        public SDL2.SDL_SensorEvent._data_e__FixedBuffer data;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(float), 6)]
+        public SDL2.SDL_SensorEvent.<data>e__FixedBuffer data;
         public uint timestamp;
         public ulong timestamp_us;
         public uint type;
         public int which;
-        [System.Runtime.CompilerServices.InlineArray(6)]
-        public struct _data_e__FixedBuffer
-        {
-            public float e0;
-        }
     }
     public enum SDL_SensorType
     {
@@ -3106,15 +3076,11 @@ namespace SDL2
     {
         public int length;
         public int start;
-        public SDL2.SDL_TextEditingEvent._text_e__FixedBuffer text;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(byte), 32)]
+        public SDL2.SDL_TextEditingEvent.<text>e__FixedBuffer text;
         public uint timestamp;
         public uint type;
         public uint windowID;
-        [System.Runtime.CompilerServices.InlineArray(32)]
-        public struct _text_e__FixedBuffer
-        {
-            public byte e0;
-        }
     }
     public struct SDL_TextEditingExtEvent
     {
@@ -3127,15 +3093,11 @@ namespace SDL2
     }
     public struct SDL_TextInputEvent
     {
-        public SDL2.SDL_TextInputEvent._text_e__FixedBuffer text;
+        [System.Runtime.CompilerServices.FixedBuffer(typeof(byte), 32)]
+        public SDL2.SDL_TextInputEvent.<text>e__FixedBuffer text;
         public uint timestamp;
         public uint type;
         public uint windowID;
-        [System.Runtime.CompilerServices.InlineArray(32)]
-        public struct _text_e__FixedBuffer
-        {
-            public byte e0;
-        }
     }
     public readonly struct SDL_Texture : System.IEquatable<SDL2.SDL_Texture>
     {
@@ -3226,12 +3188,12 @@ namespace SDL2
     }
     public struct SDL_VirtualJoystickDesc
     {
-        public method Rumble;
-        public method RumbleTriggers;
-        public method SendEffect;
-        public method SetLED;
-        public method SetPlayerIndex;
-        public method Update;
+        public SDL2.SDL_VirtualJoystickDesc_Rumble Rumble;
+        public SDL2.SDL_VirtualJoystickDesc_RumbleTriggers RumbleTriggers;
+        public SDL2.SDL_VirtualJoystickDesc_SendEffect SendEffect;
+        public SDL2.SDL_VirtualJoystickDesc_SetLED SetLED;
+        public SDL2.SDL_VirtualJoystickDesc_SetPlayerIndex SetPlayerIndex;
+        public SDL2.SDL_VirtualJoystickDesc_Update Update;
         public uint axis_mask;
         public uint button_mask;
         public unsafe byte* name;
@@ -3244,6 +3206,48 @@ namespace SDL2
         public System.IntPtr userdata;
         public ushort vendor_id;
         public ushort version;
+    }
+    public readonly struct SDL_VirtualJoystickDesc_Rumble
+    {
+        public SDL_VirtualJoystickDesc_Rumble(method value) { }
+        public method Value { get; }
+        public static method op_Implicit(SDL2.SDL_VirtualJoystickDesc_Rumble value) { }
+        public static SDL2.SDL_VirtualJoystickDesc_Rumble op_Implicit(method value) { }
+    }
+    public readonly struct SDL_VirtualJoystickDesc_RumbleTriggers
+    {
+        public SDL_VirtualJoystickDesc_RumbleTriggers(method value) { }
+        public method Value { get; }
+        public static method op_Implicit(SDL2.SDL_VirtualJoystickDesc_RumbleTriggers value) { }
+        public static SDL2.SDL_VirtualJoystickDesc_RumbleTriggers op_Implicit(method value) { }
+    }
+    public readonly struct SDL_VirtualJoystickDesc_SendEffect
+    {
+        public SDL_VirtualJoystickDesc_SendEffect(method value) { }
+        public method Value { get; }
+        public static method op_Implicit(SDL2.SDL_VirtualJoystickDesc_SendEffect value) { }
+        public static SDL2.SDL_VirtualJoystickDesc_SendEffect op_Implicit(method value) { }
+    }
+    public readonly struct SDL_VirtualJoystickDesc_SetLED
+    {
+        public SDL_VirtualJoystickDesc_SetLED(method value) { }
+        public method Value { get; }
+        public static method op_Implicit(SDL2.SDL_VirtualJoystickDesc_SetLED value) { }
+        public static SDL2.SDL_VirtualJoystickDesc_SetLED op_Implicit(method value) { }
+    }
+    public readonly struct SDL_VirtualJoystickDesc_SetPlayerIndex
+    {
+        public SDL_VirtualJoystickDesc_SetPlayerIndex(method value) { }
+        public method Value { get; }
+        public static method op_Implicit(SDL2.SDL_VirtualJoystickDesc_SetPlayerIndex value) { }
+        public static SDL2.SDL_VirtualJoystickDesc_SetPlayerIndex op_Implicit(method value) { }
+    }
+    public readonly struct SDL_VirtualJoystickDesc_Update
+    {
+        public SDL_VirtualJoystickDesc_Update(method value) { }
+        public method Value { get; }
+        public static method op_Implicit(SDL2.SDL_VirtualJoystickDesc_Update value) { }
+        public static SDL2.SDL_VirtualJoystickDesc_Update op_Implicit(method value) { }
     }
     public enum SDL_WinRT_DeviceFamily
     {
@@ -3484,23 +3488,6 @@ namespace SDL2
 }
 
 // Function-pointer signatures
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e0: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e1: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e2: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e3: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e4: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e5: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e6: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e7: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e8: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioCVT._filters_e__FixedBuffer.e9: delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
-field SDL2.SDL_AudioSpec.callback: delegate* unmanaged[Cdecl]<nint, byte*, int, void>
-field SDL2.SDL_VirtualJoystickDesc.Rumble: delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
-field SDL2.SDL_VirtualJoystickDesc.RumbleTriggers: delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
-field SDL2.SDL_VirtualJoystickDesc.SendEffect: delegate* unmanaged[Cdecl]<nint, nint, int, int>
-field SDL2.SDL_VirtualJoystickDesc.SetLED: delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>
-field SDL2.SDL_VirtualJoystickDesc.SetPlayerIndex: delegate* unmanaged[Cdecl]<nint, int, void>
-field SDL2.SDL_VirtualJoystickDesc.Update: delegate* unmanaged[Cdecl]<nint, void>
 method SDL2.SDL.SDL_AddEventWatch(delegate* unmanaged[Cdecl]<nint, SDL2.SDL_Event*, int> filter, nint userdata): void
 method SDL2.SDL.SDL_AddHintCallback(byte* name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata): void
 method SDL2.SDL.SDL_AddTimer(uint interval, delegate* unmanaged[Cdecl]<uint, nint, uint> callback, nint param2): int
@@ -3526,4 +3513,35 @@ method SDL2.SDL.SDL_WinRTRunApp(delegate* unmanaged[Cdecl]<int, byte**, int> mai
 method SDL2.SDL.SDL_bsearch(nint key, nint base, nuint nmemb, nuint size, delegate* unmanaged[Cdecl]<nint, nint, int> compare): nint
 method SDL2.SDL.SDL_iPhoneSetAnimationCallback(SDL2.SDL_Window window, int interval, delegate* unmanaged[Cdecl]<nint, void> callback, nint callbackParam): int
 method SDL2.SDL.SDL_qsort(nint base, nuint nmemb, nuint size, delegate* unmanaged[Cdecl]<nint, nint, int> compare): void
-method SDL2.SDL_AudioCVT._filters_e__FixedBuffer.get_Item(int index): ref delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+method SDL2.SDL_AudioCallback..ctor(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value): void
+method SDL2.SDL_AudioCallback.get_Value(): delegate* unmanaged[Cdecl]<nint, byte*, int, void>
+method SDL2.SDL_AudioCallback.op_Implicit(SDL2.SDL_AudioCallback value): delegate* unmanaged[Cdecl]<nint, byte*, int, void>
+method SDL2.SDL_AudioCallback.op_Implicit(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value): SDL2.SDL_AudioCallback
+method SDL2.SDL_AudioFilter..ctor(delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void> value): void
+method SDL2.SDL_AudioFilter.get_Value(): delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+method SDL2.SDL_AudioFilter.op_Implicit(SDL2.SDL_AudioFilter value): delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void>
+method SDL2.SDL_AudioFilter.op_Implicit(delegate* unmanaged[Cdecl]<SDL2.SDL_AudioCVT*, ushort, void> value): SDL2.SDL_AudioFilter
+method SDL2.SDL_VirtualJoystickDesc_Rumble..ctor(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value): void
+method SDL2.SDL_VirtualJoystickDesc_Rumble.get_Value(): delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
+method SDL2.SDL_VirtualJoystickDesc_Rumble.op_Implicit(SDL2.SDL_VirtualJoystickDesc_Rumble value): delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
+method SDL2.SDL_VirtualJoystickDesc_Rumble.op_Implicit(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value): SDL2.SDL_VirtualJoystickDesc_Rumble
+method SDL2.SDL_VirtualJoystickDesc_RumbleTriggers..ctor(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value): void
+method SDL2.SDL_VirtualJoystickDesc_RumbleTriggers.get_Value(): delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
+method SDL2.SDL_VirtualJoystickDesc_RumbleTriggers.op_Implicit(SDL2.SDL_VirtualJoystickDesc_RumbleTriggers value): delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
+method SDL2.SDL_VirtualJoystickDesc_RumbleTriggers.op_Implicit(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value): SDL2.SDL_VirtualJoystickDesc_RumbleTriggers
+method SDL2.SDL_VirtualJoystickDesc_SendEffect..ctor(delegate* unmanaged[Cdecl]<nint, nint, int, int> value): void
+method SDL2.SDL_VirtualJoystickDesc_SendEffect.get_Value(): delegate* unmanaged[Cdecl]<nint, nint, int, int>
+method SDL2.SDL_VirtualJoystickDesc_SendEffect.op_Implicit(SDL2.SDL_VirtualJoystickDesc_SendEffect value): delegate* unmanaged[Cdecl]<nint, nint, int, int>
+method SDL2.SDL_VirtualJoystickDesc_SendEffect.op_Implicit(delegate* unmanaged[Cdecl]<nint, nint, int, int> value): SDL2.SDL_VirtualJoystickDesc_SendEffect
+method SDL2.SDL_VirtualJoystickDesc_SetLED..ctor(delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> value): void
+method SDL2.SDL_VirtualJoystickDesc_SetLED.get_Value(): delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>
+method SDL2.SDL_VirtualJoystickDesc_SetLED.op_Implicit(SDL2.SDL_VirtualJoystickDesc_SetLED value): delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>
+method SDL2.SDL_VirtualJoystickDesc_SetLED.op_Implicit(delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> value): SDL2.SDL_VirtualJoystickDesc_SetLED
+method SDL2.SDL_VirtualJoystickDesc_SetPlayerIndex..ctor(delegate* unmanaged[Cdecl]<nint, int, void> value): void
+method SDL2.SDL_VirtualJoystickDesc_SetPlayerIndex.get_Value(): delegate* unmanaged[Cdecl]<nint, int, void>
+method SDL2.SDL_VirtualJoystickDesc_SetPlayerIndex.op_Implicit(SDL2.SDL_VirtualJoystickDesc_SetPlayerIndex value): delegate* unmanaged[Cdecl]<nint, int, void>
+method SDL2.SDL_VirtualJoystickDesc_SetPlayerIndex.op_Implicit(delegate* unmanaged[Cdecl]<nint, int, void> value): SDL2.SDL_VirtualJoystickDesc_SetPlayerIndex
+method SDL2.SDL_VirtualJoystickDesc_Update..ctor(delegate* unmanaged[Cdecl]<nint, void> value): void
+method SDL2.SDL_VirtualJoystickDesc_Update.get_Value(): delegate* unmanaged[Cdecl]<nint, void>
+method SDL2.SDL_VirtualJoystickDesc_Update.op_Implicit(SDL2.SDL_VirtualJoystickDesc_Update value): delegate* unmanaged[Cdecl]<nint, void>
+method SDL2.SDL_VirtualJoystickDesc_Update.op_Implicit(delegate* unmanaged[Cdecl]<nint, void> value): SDL2.SDL_VirtualJoystickDesc_Update

@@ -1,0 +1,17 @@
+public static unsafe partial class SDL
+{
+    public static extern void SDL_SetEventFilter([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, nint userdata);
+    public static extern int SDL_GetEventFilter(delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>* filter, nint* userdata);
+    public static extern delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> SDL_GetDefaultAssertionHandler();
+}
+public unsafe partial struct SDL_AudioSpec
+{
+    [NativeTypeName("SDL_AudioCallback")]
+    public delegate* unmanaged[Cdecl]<nint, byte*, int, void> callback;
+    public nint userdata;
+}
+public unsafe partial struct SDL_VirtualJoystickDesc
+{
+    [NativeTypeName("int (*)(void *, Uint16, Uint16) __attribute__((cdecl))")]
+    public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Rumble;
+}

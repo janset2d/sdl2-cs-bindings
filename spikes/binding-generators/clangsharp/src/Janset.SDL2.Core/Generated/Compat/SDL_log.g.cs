@@ -38,9 +38,6 @@ namespace SDL2
         SDL_NUM_LOG_PRIORITIES,
     }
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public unsafe delegate void SDL_LogOutputFunction([NativeTypeName("void*")] nint userdata, int category, SDL_LogPriority priority, [NativeTypeName("const char *")] byte* message);
-
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -184,10 +181,10 @@ namespace SDL2
         private static extern void SDL_LogMessage_FixedPrefix(int category, SDL_LogPriority priority, [NativeTypeName("const char *")] byte* fmt);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_LogGetOutputFunction([NativeTypeName("SDL_LogOutputFunction *")] IntPtr* callback, [NativeTypeName("void **")] nint* userdata);
+        public static extern void SDL_LogGetOutputFunction([NativeTypeName("SDL_LogOutputFunction *")] delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void>* callback, [NativeTypeName("void **")] nint* userdata);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_LogSetOutputFunction([NativeTypeName("SDL_LogOutputFunction")] IntPtr callback, [NativeTypeName("void*")] nint userdata);
+        public static extern void SDL_LogSetOutputFunction([NativeTypeName("SDL_LogOutputFunction")] delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
 
         [NativeTypeName("#define SDL_MAX_LOG_MESSAGE 4096")]
         public const int SDL_MAX_LOG_MESSAGE = 4096;

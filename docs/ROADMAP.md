@@ -26,9 +26,8 @@ are committed and release/pack validate freshness without regenerating. Source p
 
 ## Next
 
-1. **Binding surface:** each family is one public binding class. Remaining: typed callbacks on the
-   Compat backend, the naming policy, the in-place enum roster, macro helpers, runtime endian aliases
-   and Mixer callback lifetimes.
+1. **Binding surface:** each family is one public binding class. Remaining work includes the naming
+   policy, the in-place enum roster, macro helpers, runtime endian aliases and Mixer callback lifetimes.
 2. **Linux-canonical generation and generator image:** canonical headers come from the unchanged builder;
    separate the generator runtime from consumer natives and prove drift on every development OS.
 3. **Native pins and glibc research:** exercise the regenerate/classify maintenance loop on native
@@ -93,18 +92,10 @@ the existing family version set rather than waiting for a topology redesign.
 
 - **Public path:** PublishPublic is a stub; staging publishes to GitHub Packages only. The setup
   remote-nuget source also returns not implemented. Use local or remote-github setup meanwhile.
-- **Policy versus output:** generated output uses one public class per family with typed imports.
-  Typed callbacks are uniform only on modern frameworks; Compat still exposes `IntPtr`.
 - **API enforcement:** per-framework API snapshots cover the five generated families. Strict package
-  validation is measured, not gating: 249 diagnostics from Compat-only delegates, typed callback
-  signatures that differ between frameworks, fixed-buffer and callback-field struct shapes, and
-  `ISpanFormattable` on enums from the netstandard2.0 asset. The parity work types the Compat callbacks,
-  which removes the callback difference. Gating starts with it, with one named and tested exception for
-  that framework-inherited interface.
-  The .NET Framework shape is decided and fixture-proven, not generated yet: one public shape on every
-  framework, and Compat forwarding to `void*` for imports that reference structs with function-pointer
-  fields. A managed call through a field pointer whose signature takes such a struct pointer is a documented
-  .NET Framework limit with no test.
+  validation gates them with one permitted framework-inherited difference. Attribute comparison is
+  outside the gate's scope. Modern alone carries `SupportedOSPlatform` on platform-view functions
+  ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
 - **Audio layout:** `SDL_AudioCVT` is packed in the native headers on Linux and macOS but not in the
   generated struct; a fix needs a per-platform layout in the generator
   ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).

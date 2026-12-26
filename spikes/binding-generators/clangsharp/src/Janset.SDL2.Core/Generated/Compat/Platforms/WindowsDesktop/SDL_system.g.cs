@@ -6,8 +6,6 @@ using System.Runtime.Versioning;
 
 namespace SDL2
 {
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public delegate void SDL_WindowsMessageHook([NativeTypeName("void*")] nint userdata, [NativeTypeName("void*")] nint hWnd, [NativeTypeName("unsigned int")] uint message, [NativeTypeName("Uint64")] ulong wParam, [NativeTypeName("Sint64")] long lParam);
 
     public static unsafe partial class SDL
     {
@@ -15,7 +13,7 @@ namespace SDL2
         [SupportedOSPlatform("windows")]
         #endif
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_SetWindowsMessageHook([NativeTypeName("SDL_WindowsMessageHook")] IntPtr callback, [NativeTypeName("void*")] nint userdata);
+        public static extern void SDL_SetWindowsMessageHook([NativeTypeName("SDL_WindowsMessageHook")] delegate* unmanaged[Cdecl]<nint, nint, uint, ulong, long, void> callback, [NativeTypeName("void*")] nint userdata);
 
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]

@@ -181,7 +181,7 @@ framing or one of those accepted shapes: ClangSharp prints a deprecated-option w
 non-zero exit. Fix the input or translate/exclude the macro with a rationale; never widen the
 classifier to make an unknown diagnostic pass.
 
-Generation and all ten postprocess passes run in a temporary staging tree retaining each generation
+Generation and all postprocess passes run in a temporary staging tree retaining each generation
 project's directory name and `Generated/Compat` and `Generated/Modern` segments. Stage1 dynapi coherence
 is fatal on errors and reports warnings. Only after every selected family succeeds does publication
 replace the complete snapshots, including empty files. Paths are checked before cleanup; publication
@@ -205,6 +205,7 @@ The normalization sequence is:
 | Mode | Effect |
 |---|---|
 | platform-delta | Subtract neutral/earlier declarations and add guarded platform attribution |
+| fixed-buffer | Modern only. Replace InlineArray buffers with C# fixed buffers for primitive elements and explicit element wrappers otherwise |
 | strip-varargs | Map each variadic in the family's preformatted roster to a public preformatted UTF-8 method over a private fixed-prefix import; refuse any other variadic |
 | libraryimport | Modern-only DllImport to LibraryImport plus Cdecl call-convention attributes |
 | flags-detect | Apply the ABI policy's name/allow-list rule, not value heuristics |
@@ -212,12 +213,15 @@ The normalization sequence is:
 | bool-struct | Replace the native SDL_bool enum with the ABI-exact boolean struct; refuse any other shape of that enum |
 | clong-dispatch | Emit a public long/ulong method over private exact-width imports: Compat dispatches Windows and Unix imports, Modern uses CLong/CULong; refuse a Windows input outside 32 bits |
 | uniform-opaque | Emit handle structs and rewrite single-pointer parameters, returns and fields |
+| callback-typing | Compat only. Type each callback slot from the Modern declaration and remove the Compat delegates. Refuse a slot without a typed counterpart, a slot with two different Modern signatures and a buffer field whose Modern counterpart is missing or differs |
+| callback-field | Replace function-pointer fields with pointer-backed callback structs. Refuse a callback struct name with two signatures |
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
 
-Platform subtraction precedes all rewrites; varargs normalization precedes Modern import promotion.
-C-long rewrite precedes handle substitution. The boolean struct precedes struct-layout, which adds its
-sequential layout. Constant filtering runs last, on both backends and every family.
+Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
+import promotion. C-long rewrite precedes handle substitution, then callback typing and callback
+field replacement. Struct-layout runs after those passes and adds sequential layout to the boolean
+and callback structs. Constant filtering runs last, on both backends and every family.
 Keep syntax changes at Roslyn-node level so attributes,
 trivia and parameter shapes compose. Each transform owns one concept and has host tests for empty
 input, matching and nonmatching shapes, trivia, idempotence and config wiring. New transforms

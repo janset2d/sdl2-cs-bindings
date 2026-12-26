@@ -52,6 +52,10 @@ _Avoid_: Targeted release, brand version.
 The public, C-named, ABI-faithful typed binding surface of a family.
 _Avoid_: Layer 1, Layer 2, raw layer, L1, L2.
 
+**Callback struct**:
+A pointer-sized struct that carries one typed callback pointer in a native struct field.
+_Avoid_: PFN wrapper, delegate field.
+
 **Friendly tier**:
 The ergonomic overloads that adapt managed text, buffers and call shapes to the binding surface.
 _Avoid_: Layer 3, L3, wrapper layer.

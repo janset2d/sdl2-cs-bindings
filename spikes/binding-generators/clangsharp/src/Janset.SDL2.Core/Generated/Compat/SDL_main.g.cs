@@ -2,8 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    public unsafe delegate int SDL_main_func(int argc, [NativeTypeName("char *[]")] byte** argv);
 
     public static unsafe partial class SDL
     {

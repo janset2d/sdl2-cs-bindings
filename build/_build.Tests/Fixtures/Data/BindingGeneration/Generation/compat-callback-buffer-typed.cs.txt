@@ -1,0 +1,19 @@
+public unsafe partial struct SDL_AudioCVT
+{
+    public unsafe partial struct _filters_e__FixedBuffer
+    {
+        public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e0;
+        public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e1;
+        public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> e2;
+        public unsafe ref delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> this[int index]
+        {
+            get
+            {
+                fixed (delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void>* pThis = &e0)
+                {
+                    return ref pThis[index];
+                }
+            }
+        }
+    }
+}

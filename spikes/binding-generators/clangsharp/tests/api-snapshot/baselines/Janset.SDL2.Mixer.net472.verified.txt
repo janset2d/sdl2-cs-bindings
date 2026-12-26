@@ -13,8 +13,6 @@ namespace SDL2.Mixer
         MIX_INIT_OPUS = 64,
         MIX_INIT_WAVPACK = 128,
     }
-    [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
-    public delegate void Mix_ChannelFinishedCallback(int channel);
     public struct Mix_Chunk
     {
         public unsafe byte* abuf;
@@ -22,20 +20,12 @@ namespace SDL2.Mixer
         public int allocated;
         public byte volume;
     }
-    [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
-    public delegate int Mix_EachSoundFontCallback(byte* param0, nint param1);
-    [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
-    public delegate void Mix_EffectDone_t(int chan, nint udata);
-    [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
-    public delegate void Mix_EffectFunc_t(int chan, nint stream, int len, nint udata);
     public enum Mix_Fading
     {
         MIX_NO_FADING = 0,
         MIX_FADING_OUT = 1,
         MIX_FADING_IN = 2,
     }
-    [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
-    public delegate void Mix_MixCallback(nint udata, byte* stream, int len);
     public readonly struct Mix_Music : System.IEquatable<SDL2.Mixer.Mix_Music>
     {
         public Mix_Music(nint value) { }
@@ -52,8 +42,6 @@ namespace SDL2.Mixer
         public static bool operator !=(SDL2.Mixer.Mix_Music left, SDL2.Mixer.Mix_Music right) { }
         public static bool operator ==(SDL2.Mixer.Mix_Music left, SDL2.Mixer.Mix_Music right) { }
     }
-    [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
-    public delegate void Mix_MusicFinishedCallback();
     public enum Mix_MusicType
     {
         MUS_NONE = 0,
@@ -86,9 +74,9 @@ namespace SDL2.Mixer
         public const int SDL_MIXER_PATCHLEVEL = 1;
         public static System.ReadOnlySpan<byte> MIX_EFFECTSMAXSPEED { get; }
         public static int Mix_AllocateChannels(int numchans) { }
-        public static void Mix_ChannelFinished(nint channel_finished) { }
+        public static void Mix_ChannelFinished(method channel_finished) { }
         public static void Mix_CloseAudio() { }
-        public static int Mix_EachSoundFont(nint function, nint data) { }
+        public static int Mix_EachSoundFont(method function, nint data) { }
         public static int Mix_ExpireChannel(int channel, int ticks) { }
         public static unsafe int Mix_FadeInChannel(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops, int ms) { }
         public static unsafe int Mix_FadeInChannelTimed(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops, int ms, int ticks) { }
@@ -133,8 +121,8 @@ namespace SDL2.Mixer
         public static int Mix_HaltMusic() { }
         public static unsafe SDL2.SDL_bool Mix_HasChunkDecoder(byte* name) { }
         public static unsafe SDL2.SDL_bool Mix_HasMusicDecoder(byte* name) { }
-        public static void Mix_HookMusic(nint mix_func, nint arg) { }
-        public static void Mix_HookMusicFinished(nint music_finished) { }
+        public static void Mix_HookMusic(method mix_func, nint arg) { }
+        public static void Mix_HookMusicFinished(method music_finished) { }
         public static int Mix_Init(int flags) { }
         public static unsafe SDL2.SDL_version* Mix_Linked_Version() { }
         public static unsafe SDL2.Mixer.Mix_Music Mix_LoadMUS(byte* file) { }
@@ -161,7 +149,7 @@ namespace SDL2.Mixer
         public static unsafe SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_RAW(byte* mem, uint len) { }
         public static unsafe SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_WAV(byte* mem) { }
         public static void Mix_Quit() { }
-        public static int Mix_RegisterEffect(int chan, nint f, nint d, nint arg) { }
+        public static int Mix_RegisterEffect(int chan, method f, method d, nint arg) { }
         public static int Mix_ReserveChannels(int num) { }
         public static void Mix_Resume(int channel) { }
         public static void Mix_ResumeMusic() { }
@@ -171,18 +159,25 @@ namespace SDL2.Mixer
         public static int Mix_SetMusicPosition(double position) { }
         public static int Mix_SetPanning(int channel, byte left, byte right) { }
         public static int Mix_SetPosition(int channel, short angle, byte distance) { }
-        public static void Mix_SetPostMix(nint mix_func, nint arg) { }
+        public static void Mix_SetPostMix(method mix_func, nint arg) { }
         public static int Mix_SetReverseStereo(int channel, int flip) { }
         public static unsafe int Mix_SetSoundFonts(byte* paths) { }
         public static int Mix_SetSynchroValue(int value) { }
         public static unsafe int Mix_SetTimidityCfg(byte* path) { }
         public static int Mix_StartTrack(SDL2.Mixer.Mix_Music music, int track) { }
         public static int Mix_UnregisterAllEffects(int channel) { }
-        public static int Mix_UnregisterEffect(int channel, nint f) { }
+        public static int Mix_UnregisterEffect(int channel, method f) { }
         public static int Mix_Volume(int channel, int volume) { }
         public static unsafe int Mix_VolumeChunk(SDL2.Mixer.Mix_Chunk* chunk, int volume) { }
         public static int Mix_VolumeMusic(int volume) { }
     }
 }
 
-// Function-pointer signatures: none
+// Function-pointer signatures
+method SDL2.Mixer.SDL_mixer.Mix_ChannelFinished(delegate* unmanaged[Cdecl]<int, void> channel_finished): void
+method SDL2.Mixer.SDL_mixer.Mix_EachSoundFont(delegate* unmanaged[Cdecl]<byte*, nint, int> function, nint data): int
+method SDL2.Mixer.SDL_mixer.Mix_HookMusic(delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, nint arg): void
+method SDL2.Mixer.SDL_mixer.Mix_HookMusicFinished(delegate* unmanaged[Cdecl]<void> music_finished): void
+method SDL2.Mixer.SDL_mixer.Mix_RegisterEffect(int chan, delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f, delegate* unmanaged[Cdecl]<int, nint, void> d, nint arg): int
+method SDL2.Mixer.SDL_mixer.Mix_SetPostMix(delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, nint arg): void
+method SDL2.Mixer.SDL_mixer.Mix_UnregisterEffect(int channel, delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f): int
