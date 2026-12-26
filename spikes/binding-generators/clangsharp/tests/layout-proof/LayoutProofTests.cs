@@ -280,16 +280,7 @@ public sealed class LayoutProofTests
             ["processArchitecture"] = architecture,
             ["runtime"] = RuntimeInformation.FrameworkDescription,
             ["assets"] = assets,
-            ["nativeEnums"] = new JsonArray([.. receipt
-                .GetProperty("rows")
-                .EnumerateArray()
-                .Where(row => row.GetProperty("kind").GetString() is "enum" or "not-declared")
-                .Select(row => JsonNode.Parse(row.GetRawText()))]),
-            ["differences"] = new JsonArray([.. observed.Select(difference => new JsonObject
-            {
-                ["difference"] = difference,
-                ["classification"] = difference == GuidSubstitution ? "SDL_JoystickGUID to System.Guid" : "layout"
-            })]),
+            ["differences"] = new JsonArray([.. observed.Select(difference => JsonValue.Create(difference))]),
             ["cases"] = new JsonArray([.. cases.Select(entry => new JsonObject
             {
                 ["name"] = entry.Key,

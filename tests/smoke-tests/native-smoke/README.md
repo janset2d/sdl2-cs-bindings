@@ -213,11 +213,12 @@ A list that names every library once counts as a full run. A run with fewer libr
 writes the receipt, so an older one stays on disk. For fresh evidence run `NativeSmoke` without `--library`
 directly before the comparison.
 
-The receipt records whether the measured sources match the commit and hashes them. It also records
-the RID, triplet, measurement-unit compile command and target, installed header and configuration
-hashes, and the harvested binary hashes. The configuration hash covers the toolchain and both
-triplet files. Each family carries its installed package version, vcpkg ABI identity and SPDX
-verification status.
+Before it measures, a full run checks that the harvested payload is complete and has the bytes of the
+installation. Where vcpkg wrote an SPDX record, the installed libraries and headers must match it. A difference
+fails the target.
+
+The receipt holds the measured rows, the RID, the commit and whether the measured sources match it, the
+compiler with its version, target and compile command, and a hash over the installed headers.
 
 `binding_layout.inc` lists complete records and enums from the selected public C headers.
 The compiler measures record size, alignment and member paths, including union arms.

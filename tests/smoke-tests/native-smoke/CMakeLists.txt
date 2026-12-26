@@ -40,25 +40,11 @@ endforeach()
 string(SHA256 layout_headers_sha "${layout_header_hashes}")
 
 set(layout_root "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
-set(layout_config_hashes "")
-foreach(input IN ITEMS "vcpkg.json" "build/manifest.json" "vcpkg-overlay-triplets/${VCPKG_TARGET_TRIPLET}.cmake"
-    "vcpkg-overlay-triplets/_hybrid-common.cmake"
-    "tests/smoke-tests/native-smoke/CMakePresets.json" "tests/smoke-tests/native-smoke/CMakeLists.txt")
-    file(SHA256 "${layout_root}/${input}" digest)
-    string(APPEND layout_config_hashes "${input}:${digest}\n")
-endforeach()
-file(SHA256 "${CMAKE_TOOLCHAIN_FILE}" layout_toolchain_sha)
-string(APPEND layout_config_hashes "toolchain:${layout_toolchain_sha}\n")
-string(SHA256 layout_config_sha "${layout_config_hashes}")
-
 execute_process(COMMAND git rev-parse HEAD WORKING_DIRECTORY "${layout_root}"
     OUTPUT_VARIABLE layout_commit OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
-set(layout_sources "")
 set(layout_sources_match true)
 foreach(input IN ITEMS CMakeLists.txt CMakePresets.json binding_layout.c binding_layout.inc main.c)
     set(source "tests/smoke-tests/native-smoke/${input}")
-    file(SHA256 "${layout_root}/${source}" digest)
-    string(APPEND layout_sources "${input}:${digest}\n")
     execute_process(COMMAND git hash-object --no-filters "${source}" WORKING_DIRECTORY "${layout_root}"
         OUTPUT_VARIABLE source_blob OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
     execute_process(COMMAND git rev-parse --verify "${layout_commit}:${source}" WORKING_DIRECTORY "${layout_root}"
@@ -67,9 +53,8 @@ foreach(input IN ITEMS CMakeLists.txt CMakePresets.json binding_layout.c binding
         set(layout_sources_match false)
     endif()
 endforeach()
-string(SHA256 layout_sources_sha "${layout_sources}")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/binding-layout-profile.txt"
-    CONTENT "${CMAKE_C_COMPILER_ID}\n${CMAKE_C_COMPILER_VERSION}\n${CMAKE_C_COMPILER}\n${VCPKG_TARGET_TRIPLET}\n${layout_headers_sha}\n${layout_config_sha}\n${layout_commit}\n${layout_sources_sha}\n${layout_sources_match}\n")
+    CONTENT "${CMAKE_C_COMPILER_ID}\n${CMAKE_C_COMPILER_VERSION}\n${CMAKE_C_COMPILER}\n${layout_headers_sha}\n${layout_commit}\n${layout_sources_match}\n")
 
 target_link_libraries(native-smoke PRIVATE
     $<TARGET_NAME_IF_EXISTS:SDL2::SDL2main>
