@@ -152,7 +152,7 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, ICollecti
         catch (Exception error) when (error is not OperationCanceledException)
         {
             HasNativeFailure = true;
-            diagnostics.Add($"Native declaration read failed: {pass} {invocation.File.FullPath}: {error.Message}");
+            diagnostics.Add($"Native declaration read failed: {pass} {invocation.File.GetFilename()}: {error.Message}");
         }
 
     }
@@ -177,7 +177,7 @@ internal sealed class ClangSharpHeaderGeneration(BuildContext context, ICollecti
         catch (Exception error) when (error is not OperationCanceledException)
         {
             HasFailure = true;
-            diagnostics.Add($"ClangSharp process failure: {invocation.File.FullPath}: {error.Message}");
+            diagnostics.Add($"ClangSharp process failure: {invocation.File.GetFilename()}: {error.Message}");
             return;
         }
 

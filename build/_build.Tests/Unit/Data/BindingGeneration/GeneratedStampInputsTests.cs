@@ -40,7 +40,7 @@ public sealed class GeneratedStampInputsTests
         await Assert.That(first.GeneratedFiles["Z.g.cs"]).IsEqualTo("sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
         var headers = await inputs.CaptureHeadersAsync(first, family, "x64-linux-hybrid", CancellationToken.None);
         await Assert.That(headers!.HeaderCount).IsEqualTo(1);
-        await Assert.That(headers.HeaderInputCount).IsEqualTo(5);
+        await Assert.That(headers.HeaderInputCount).IsEqualTo(6);
         await Assert.That(headers.SelectedHeaders).IsEquivalentTo(["SDL_image.h"], CollectionOrdering.Matching);
         await Assert.That(world.ReadAllText("one/.generated-stamp")).DoesNotContain("\r");
         await Assert.That(world.ReadAllText("one/.generated-stamp")).EndsWith("}\n");
