@@ -576,8 +576,14 @@ namespace SDL2
         [NativeTypeName("float[3]")]
         public fixed float data[3];
 
+        private PointerAligned64 _timestamp_us;
+
         [NativeTypeName("Uint64")]
-        public ulong timestamp_us;
+        public ulong timestamp_us
+        {
+            readonly get => _timestamp_us.Value;
+            set => _timestamp_us.Value = value;
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -614,11 +620,23 @@ namespace SDL2
         [NativeTypeName("Uint32")]
         public uint timestamp;
 
+        private PointerAligned64 _touchId;
+
         [NativeTypeName("SDL_TouchID")]
-        public long touchId;
+        public long touchId
+        {
+            readonly get => (long)_touchId.Value;
+            set => _touchId.Value = (ulong)value;
+        }
+
+        private PointerAligned64 _fingerId;
 
         [NativeTypeName("SDL_FingerID")]
-        public long fingerId;
+        public long fingerId
+        {
+            readonly get => (long)_fingerId.Value;
+            set => _fingerId.Value = (ulong)value;
+        }
 
         public float x;
 
@@ -643,8 +661,14 @@ namespace SDL2
         [NativeTypeName("Uint32")]
         public uint timestamp;
 
+        private PointerAligned64 _touchId;
+
         [NativeTypeName("SDL_TouchID")]
-        public long touchId;
+        public long touchId
+        {
+            readonly get => (long)_touchId.Value;
+            set => _touchId.Value = (ulong)value;
+        }
 
         public float dTheta;
 
@@ -670,11 +694,23 @@ namespace SDL2
         [NativeTypeName("Uint32")]
         public uint timestamp;
 
+        private PointerAligned64 _touchId;
+
         [NativeTypeName("SDL_TouchID")]
-        public long touchId;
+        public long touchId
+        {
+            readonly get => (long)_touchId.Value;
+            set => _touchId.Value = (ulong)value;
+        }
+
+        private PointerAligned64 _gestureId;
 
         [NativeTypeName("SDL_GestureID")]
-        public long gestureId;
+        public long gestureId
+        {
+            readonly get => (long)_gestureId.Value;
+            set => _gestureId.Value = (ulong)value;
+        }
 
         [NativeTypeName("Uint32")]
         public uint numFingers;
@@ -717,8 +753,14 @@ namespace SDL2
         [NativeTypeName("float[6]")]
         public fixed float data[6];
 
+        private PointerAligned64 _timestamp_us;
+
         [NativeTypeName("Uint64")]
-        public ulong timestamp_us;
+        public ulong timestamp_us
+        {
+            readonly get => _timestamp_us.Value;
+            set => _timestamp_us.Value = value;
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]

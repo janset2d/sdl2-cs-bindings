@@ -11,12 +11,12 @@ namespace Build.Tests.Scenarios.ValidateBindingLayouts;
 public sealed class ValidateBindingLayoutsTaskTests
 {
     [Test]
-    [Arguments("win-x64", "qualify", "x64", new[] { "netstandard2.0", "net472", "net10.0", "net11.0" })]
-    [Arguments("win-arm64", "qualify", "arm64", new[] { "netstandard2.0", "net472", "net10.0", "net11.0" })]
-    [Arguments("win-x86", "characterize", "x86", new[] { "netstandard2.0", "net472", "net10.0", "net11.0" })]
-    [Arguments("linux-arm64", "qualify", "arm64", new[] { "netstandard2.0", "net10.0", "net11.0" })]
-    [Arguments("osx-x64", "qualify", "x64", new[] { "netstandard2.0", "net10.0", "net11.0" })]
-    public async Task RunAsync_Should_Compare_Every_Runnable_Asset_At_The_Stage_Of_The_Rid(string rid, string stage, string architecture, string[] frameworks)
+    [Arguments("win-x64", "x64", new[] { "netstandard2.0", "net472", "net10.0", "net11.0" })]
+    [Arguments("win-arm64", "arm64", new[] { "netstandard2.0", "net472", "net10.0", "net11.0" })]
+    [Arguments("win-x86", "x86", new[] { "netstandard2.0", "net472", "net10.0", "net11.0" })]
+    [Arguments("linux-arm64", "arm64", new[] { "netstandard2.0", "net10.0", "net11.0" })]
+    [Arguments("osx-x64", "x64", new[] { "netstandard2.0", "net10.0", "net11.0" })]
+    public async Task RunAsync_Should_Compare_Every_Runnable_Asset(string rid, string architecture, string[] frameworks)
     {
         var world = LayoutValidationData.World(rid);
 
@@ -24,7 +24,7 @@ public sealed class ValidateBindingLayoutsTaskTests
 
         await Assert.That(result.Exception).IsNull();
         await Assert.That(world.ProcessInvocations.Skip(1).Select(invocation => invocation.Arguments))
-            .IsEquivalentTo(frameworks.Select(framework => LayoutValidationData.Invocation(rid, framework, stage, architecture)), CollectionOrdering.Matching);
+            .IsEquivalentTo(frameworks.Select(framework => LayoutValidationData.Invocation(rid, framework, architecture)), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -62,14 +62,14 @@ public sealed class ValidateBindingLayoutsTaskTests
 
         foreach (var framework in new[] { "net472", "net11.0" })
         {
-            world.WithProcessResult("dotnet.exe", LayoutValidationData.Invocation("win-x64", framework, "qualify", "x64"), exitCode: 2, stdOut: string.Empty);
+            world.WithProcessResult("dotnet.exe", LayoutValidationData.Invocation("win-x64", framework, "x64"), exitCode: 2, stdOut: string.Empty);
         }
 
         var result = await CreateHost(world).RunAsync();
 
         await Assert.That(result.Exception).IsTypeOf<CakeException>();
         await Assert.That(result.Exception!.Message).IsEqualTo(
-            "win-x64 net472: the qualify comparison exited with code 2.\nwin-x64 net11.0: the qualify comparison exited with code 2.");
+            "win-x64 net472: the layout comparison exited with code 2.\nwin-x64 net11.0: the layout comparison exited with code 2.");
         await Assert.That(world.ProcessInvocations.Count).IsEqualTo(5);
     }
 
@@ -82,7 +82,7 @@ public sealed class ValidateBindingLayoutsTaskTests
 
         await Assert.That(result.Exception).IsTypeOf<CakeException>();
         await Assert.That(result.Exception!.Message)
-            .IsEqualTo("win-x64 net10.0: the qualify comparison wrote no result to artifacts/binding-layout/win-x64/net10.0.json.");
+            .IsEqualTo("win-x64 net10.0: the layout comparison wrote no result to artifacts/binding-layout/win-x64/net10.0.json.");
         await Assert.That(world.FileExists("artifacts/binding-layout/win-x64/net10.0.json")).IsFalse();
     }
 

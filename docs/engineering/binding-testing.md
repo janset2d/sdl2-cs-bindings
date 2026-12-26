@@ -165,13 +165,9 @@ The scan decodes method and field signatures in all five assemblies. It rejects 
 
 The test compares keyed measurements in both directions, including enum widths and enumerator
 bit patterns. It classifies the raw `SDL_JoystickGUID` alignment difference as the `System.Guid`
-substitution.
-`characterize` and `audio-repaired` require the audio layout to agree and check the exact
-remaining Windows x86 event and touch discrepancies. `qualify` requires producer inputs that match
-the receipt commit and agreement apart from the GUID substitution.
+substitution, the only accepted difference. It requires producer inputs that match the receipt commit.
 
-After `NativeSmoke`, one command compares every asset the RID can run. It qualifies each RID
-except win-x86, which it characterizes until its event and touch differences are repaired:
+After `NativeSmoke`, one command compares every asset the RID can run:
 
 ```pwsh
 dotnet run --file tools.cs -- build --target ValidateBindingLayouts --rid win-x64
@@ -184,20 +180,20 @@ right after `NativeSmoke`, so the measurements and the managed assets come from 
 run. The job keeps the receipt and the results as `binding-layout-<rid>`. A local run compares
 whatever receipt is on disk; read the commit in the result before citing it.
 
-To run one stage directly, pass an absolute native receipt path and the process architecture. Select
+To compare one asset directly, pass an absolute native receipt path and the process architecture. Select
 the asset with `LayoutAssetFramework`. The runner targets the selected executable framework and hosts
 `netstandard2.0` on `net11.0`.
 
 ```pwsh
 $receipt = (Resolve-Path artifacts/binding-layout/win-x64/native.json).Path
-dotnet test --project spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj -c Release -p:LayoutAssetFramework=net11.0 --test-parameter "native-receipt=$receipt" --test-parameter stage=characterize --test-parameter expected-architecture=x64
+dotnet test --project spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj -c Release -p:LayoutAssetFramework=net11.0 --test-parameter "native-receipt=$receipt" --test-parameter expected-architecture=x64
 ```
 
 The runner removes the previous `<asset-framework>.json` beside the receipt before reading input.
 It rejects duplicate member paths and publishes a complete result by renaming a temporary file.
-Save the result before running another stage for the same asset and directory. The result records
+Save the result before another run for the same asset and directory. The result records
 the receipt commit, producer match flag, receipt and loaded-asset SHA-256 digests, runtime identity,
-stage, observed differences and named case outcomes. A producer match refers to the receipt's own
+observed differences and named case outcomes. A producer match refers to the receipt's own
 commit. It does not prove the managed build came from the same commit or run.
 
 Restore the selected asset before cleaning and rebuilding when switching asset or process

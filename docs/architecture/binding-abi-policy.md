@@ -182,8 +182,10 @@ and string conversion separately; equal size alone does not prove semantic forma
 ## Structs, unions and callbacks
 
 Use sequential layout for honest POD structs and every otherwise layout-free struct, across all
-families. Verified unions use explicit layout, field offsets and size. Translate anonymous nesting
-from AST shape, not a name allow-list. Fixed primitive arrays use fixed buffers; other fixed arrays
+families. The SDL headers pack to four bytes on 32-bit Windows, where the CLR aligns a 64-bit field
+to eight. A 64-bit member is therefore a property over private storage with pointer alignment; it has
+no address and cannot be passed by `ref`. Verified unions use explicit layout, field offsets and size.
+Translate anonymous nesting from AST shape, not a name allow-list. Fixed primitive arrays use fixed buffers; other fixed arrays
 use deterministic wrapper structs, not InlineArray, across the compatibility matrix.
 Prove platform-conditioned size and offsets. Never undersize storage to make compilation pass.
 Full RWops and SysWM layouts require platform proof before replacing quarantine.

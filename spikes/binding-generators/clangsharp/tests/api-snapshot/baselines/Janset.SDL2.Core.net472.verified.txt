@@ -1397,9 +1397,9 @@ namespace SDL2
         public SDL2.SDL_ControllerSensorEvent.<data>e__FixedBuffer data;
         public SDL2.SDL_SensorType sensor;
         public uint timestamp;
-        public ulong timestamp_us;
         public uint type;
         public int which;
+        public ulong timestamp_us { get; set; }
     }
     public struct SDL_ControllerTouchpadEvent
     {
@@ -1466,13 +1466,13 @@ namespace SDL2
     public struct SDL_DollarGestureEvent
     {
         public float error;
-        public long gestureId;
         public uint numFingers;
         public uint timestamp;
-        public long touchId;
         public uint type;
         public float x;
         public float y;
+        public long gestureId { get; set; }
+        public long touchId { get; set; }
     }
     public struct SDL_DropEvent
     {
@@ -1595,10 +1595,10 @@ namespace SDL2
     }
     public struct SDL_Finger
     {
-        public long id;
         public float pressure;
         public float x;
         public float y;
+        public long id { get; set; }
     }
     public enum SDL_FlashOperation
     {
@@ -2460,10 +2460,10 @@ namespace SDL2
         public ushort numFingers;
         public ushort padding;
         public uint timestamp;
-        public long touchId;
         public uint type;
         public float x;
         public float y;
+        public long touchId { get; set; }
     }
     public enum SDL_PackedLayout
     {
@@ -2972,9 +2972,9 @@ namespace SDL2
         [System.Runtime.CompilerServices.FixedBuffer(typeof(float), 6)]
         public SDL2.SDL_SensorEvent.<data>e__FixedBuffer data;
         public uint timestamp;
-        public ulong timestamp_us;
         public uint type;
         public int which;
+        public ulong timestamp_us { get; set; }
     }
     public enum SDL_SensorType
     {
@@ -3146,14 +3146,14 @@ namespace SDL2
     {
         public float dx;
         public float dy;
-        public long fingerId;
         public float pressure;
         public uint timestamp;
-        public long touchId;
         public uint type;
         public uint windowID;
         public float x;
         public float y;
+        public long fingerId { get; set; }
+        public long touchId { get; set; }
     }
     public struct SDL_UserEvent
     {

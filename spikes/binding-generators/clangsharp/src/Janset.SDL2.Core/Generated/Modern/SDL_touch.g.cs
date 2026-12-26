@@ -14,8 +14,14 @@ namespace SDL2
     [StructLayout(LayoutKind.Sequential)]
     public partial struct SDL_Finger
     {
+        private PointerAligned64 _id;
+
         [NativeTypeName("SDL_FingerID")]
-        public long id;
+        public long id
+        {
+            readonly get => (long)_id.Value;
+            set => _id.Value = (ulong)value;
+        }
 
         public float x;
 

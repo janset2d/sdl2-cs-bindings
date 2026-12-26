@@ -248,6 +248,7 @@ The normalization sequence is:
 | callback-typing | Compat only. Type each callback slot from the Modern declaration and remove the Compat delegates. Refuse a slot without a typed counterpart, a slot with two different Modern signatures and a buffer field whose Modern counterpart is missing or differs |
 | callback-field | Replace function-pointer fields with pointer-backed callback structs. Refuse a callback struct name with two signatures |
 | audio-cvt | Core with `SDL_audio.h` only. Validate the ordered record and all ten typed slots, emit [storage and a borrowed view](binding-abi-policy.md#audio-conversion-records), and retarget imports and callbacks to the same native pointer marker |
+| pointer-aligned | Turn each public `long` or `ulong` field of a record into a property over private pointer-aligned storage |
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
 | enum-typing | Substitute existing enums for the scalar types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |

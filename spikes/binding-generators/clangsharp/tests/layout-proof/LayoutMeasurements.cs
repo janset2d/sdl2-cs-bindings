@@ -67,10 +67,10 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
         foreach (var (family, assembly) in assets)
         {
             var mapped = types.Keys.Where(type => type.Assembly == assembly).ToDictionary(type => type.MetadataToken);
-            var fixedBuffers = mapped.Values
+            var fieldStorage = mapped.Values
                 .SelectMany(type => types[type].Fields)
-                .Where(field => field.GetCustomAttribute<FixedBufferAttribute>() is not null &&
-                    field.FieldType.DeclaringType == field.DeclaringType && field.FieldType.IsDefined(typeof(CompilerGeneratedAttribute)))
+                .Where(field => LayoutMappings.IsPointerAligned(field) || (field.GetCustomAttribute<FixedBufferAttribute>() is not null &&
+                    field.FieldType.DeclaringType == field.DeclaringType && field.FieldType.IsDefined(typeof(CompilerGeneratedAttribute))))
                 .Select(field => field.FieldType.MetadataToken)
                 .ToHashSet();
             using var pe = new PEReader(ImmutableArray.Create(await File.ReadAllBytesAsync(assembly.Location)));
@@ -108,7 +108,7 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                 {
                     MeasureAudioCvt();
                 }
-                else if (!fixedBuffers.Contains(token) && !IsStaticData(metadata, type))
+                else if (!fieldStorage.Contains(token) && !IsStaticData(metadata, type))
                 {
                     var name = metadata.GetString(type.Name);
                     var parent = type.GetDeclaringType();
@@ -251,11 +251,12 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
 
         foreach (var field in storage.Fields)
         {
-            var key = $"{prefix}.{field.Name}";
+            var property = LayoutMappings.IsPointerAligned(field) ? storage.Properties.Single(property => "_" + property.Name == field.Name) : null;
+            var key = $"{prefix}.{property?.Name ?? field.Name}";
             var (relative, extent) = PhysicalLayout.Field(field);
             var offset = start + relative;
             var buffer = field.GetCustomAttribute<FixedBufferAttribute>();
-            var type = Normalize(buffer?.ElementType ?? field.FieldType);
+            var type = Normalize(property?.PropertyType ?? buffer?.ElementType ?? field.FieldType);
             var natural = types.TryGetValue(type, out var fieldStorage) ? fieldStorage.Alignment :
                 throw new InvalidDataException($"Unmapped managed storage {key}: {type}.");
             var address = rootAlignment | offset;
