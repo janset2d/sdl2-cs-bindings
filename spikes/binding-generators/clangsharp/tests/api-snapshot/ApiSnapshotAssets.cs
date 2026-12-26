@@ -10,13 +10,28 @@ internal static class ApiSnapshotAssets
 
     private static readonly ApiGeneratorOptions BaselineOptions = new()
     {
-        ExcludeAttributes = ["System.Runtime.InteropServices.LibraryImportAttribute", "System.Runtime.InteropServices.UnmanagedCallConvAttribute"],
+        ExcludeAttributes =
+        [
+            "System.Runtime.InteropServices.LibraryImportAttribute", "System.Runtime.InteropServices.UnmanagedCallConvAttribute",
+            "System.Runtime.Versioning.TargetFrameworkAttribute",
+        ],
     };
 
-    public static IReadOnlyList<string> Keys()
-    {
-        return [.. EmbeddedAssets().Select(asset => asset.Key).Order(StringComparer.Ordinal)];
-    }
+    /// <summary>Attributes that only modern .NET knows. Every other line of the API is the same on all frameworks.</summary>
+    private static readonly string[] ModernAttributes =
+    [
+        """[assembly: System.Reflection.AssemblyMetadata("IsAotCompatible",""",
+        """[assembly: System.Reflection.AssemblyMetadata("IsTrimmable",""",
+        "[assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]",
+        "[System.Runtime.Versioning.SupportedOSPlatform(",
+    ];
+
+    public static IEnumerable<(string Family, string TargetFramework)> Embedded() =>
+        EmbeddedAssets().Select(asset => asset.Key.Split('|')).Select(key => (key[1], key[2]));
+
+    public static string WithoutModernAttributes(string baseline) => string.Join('\n', baseline
+        .Split('\n')
+        .Where(line => !ModernAttributes.Any(attribute => line.TrimStart().StartsWith(attribute, StringComparison.Ordinal))));
 
     public static string PathOf(string family, string targetFramework)
     {

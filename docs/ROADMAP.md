@@ -104,7 +104,7 @@ the existing family version set rather than waiting for a topology redesign.
 
 - **Public path:** PublishPublic is a stub; staging publishes to GitHub Packages only. The setup
   remote-nuget source also returns not implemented. Use local or remote-github setup meanwhile.
-- **API enforcement:** per-framework API snapshots cover the five generated families. Strict package
+- **API enforcement:** one API text per generated family is compared with every framework. Strict package
   validation gates them with one permitted framework-inherited difference. Attribute comparison is
   outside the gate's scope. Modern alone carries `SupportedOSPlatform` on platform-view functions
   ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).

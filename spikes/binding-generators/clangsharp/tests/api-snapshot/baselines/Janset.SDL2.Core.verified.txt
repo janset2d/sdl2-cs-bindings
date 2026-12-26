@@ -1,5 +1,7 @@
-﻿[assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
-[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2", FrameworkDisplayName=".NET Framework 4.7.2")]
+﻿[assembly: System.Reflection.AssemblyMetadata("IsAotCompatible", "True")]
+[assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
+[assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
+[assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]
 namespace SDL2
 {
     public static class SDL
@@ -356,14 +358,23 @@ namespace SDL2
         public static unsafe SDL2.SDL_PixelFormat* SDL_AllocFormat(SDL2.SDL_PixelFormatEnum pixel_format) { }
         public static unsafe SDL2.SDL_Palette* SDL_AllocPalette(int ncolors) { }
         public static SDL2.SDL_RWops SDL_AllocRW() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static void SDL_AndroidBackButton() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static nint SDL_AndroidGetActivity() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static unsafe byte* SDL_AndroidGetExternalStoragePath() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static int SDL_AndroidGetExternalStorageState() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static unsafe byte* SDL_AndroidGetInternalStoragePath() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static nint SDL_AndroidGetJNIEnv() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static unsafe SDL2.SDL_bool SDL_AndroidRequestPermission(byte* permission) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static int SDL_AndroidSendMessage(uint command, int param1) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static unsafe int SDL_AndroidShowToast(byte* message, int duration, int gravity, int xoffset, int yoffset) { }
         public static unsafe int SDL_AtomicAdd(SDL2.SDL_atomic_t* a, int v) { }
         public static unsafe SDL2.SDL_bool SDL_AtomicCAS(SDL2.SDL_atomic_t* a, int oldval, int newval) { }
@@ -418,6 +429,7 @@ namespace SDL2
         public static unsafe SDL2.SDL_Window SDL_CreateWindow(byte* title, int x, int y, int w, int h, SDL2.SDL_WindowFlags flags) { }
         public static unsafe int SDL_CreateWindowAndRenderer(int width, int height, SDL2.SDL_WindowFlags window_flags, SDL2.SDL_Window** window, SDL2.SDL_Renderer** renderer) { }
         public static SDL2.SDL_Window SDL_CreateWindowFrom(nint data) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe SDL2.SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, int* adapterIndex, int* outputIndex) { }
         public static void SDL_DelEventWatch(method filter, nint userdata) { }
         public static unsafe void SDL_DelHintCallback(byte* name, method callback, nint userdata) { }
@@ -431,6 +443,7 @@ namespace SDL2
         public static void SDL_DestroyWindow(SDL2.SDL_Window window) { }
         public static int SDL_DestroyWindowSurface(SDL2.SDL_Window window) { }
         public static void SDL_DetachThread(SDL2.SDL_Thread thread) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static int SDL_Direct3D9GetAdapterIndex(int displayIndex) { }
         public static void SDL_DisableScreenSaver() { }
         public static unsafe SDL2.SDL_Surface* SDL_DuplicateSurface(SDL2.SDL_Surface* surface) { }
@@ -455,8 +468,11 @@ namespace SDL2
         public static void SDL_FreeRW(SDL2.SDL_RWops area) { }
         public static unsafe void SDL_FreeSurface(SDL2.SDL_Surface* surface) { }
         public static unsafe void SDL_FreeWAV(byte* audio_buf) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe int SDL_GDKGetDefaultUser(System.IntPtr* outUserHandle) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe int SDL_GDKGetTaskQueue(System.IntPtr* outTaskQueue) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static void SDL_GDKSuspendComplete() { }
         public static unsafe int SDL_GL_BindTexture(SDL2.SDL_Texture texture, float* texw, float* texh) { }
         public static SDL2.SDL_GLContext SDL_GL_CreateContext(SDL2.SDL_Window window) { }
@@ -535,6 +551,7 @@ namespace SDL2
         public static int SDL_GameControllerSetSensorEnabled(SDL2.SDL_GameController gamecontroller, SDL2.SDL_SensorType type, SDL2.SDL_bool enabled) { }
         public static SDL2.SDL_GameControllerType SDL_GameControllerTypeForIndex(int joystick_index) { }
         public static void SDL_GameControllerUpdate() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static int SDL_GetAndroidSDKVersion() { }
         public static unsafe method SDL_GetAssertionHandler(System.IntPtr* puserdata) { }
         public static unsafe SDL2.SDL_AssertData* SDL_GetAssertionReport() { }
@@ -724,8 +741,11 @@ namespace SDL2
         public static unsafe SDL2.SDL_bool SDL_IntersectFRectAndLine(SDL2.SDL_FRect* rect, float* X1, float* Y1, float* X2, float* Y2) { }
         public static unsafe SDL2.SDL_bool SDL_IntersectRect(SDL2.SDL_Rect* A, SDL2.SDL_Rect* B, SDL2.SDL_Rect* result) { }
         public static unsafe SDL2.SDL_bool SDL_IntersectRectAndLine(SDL2.SDL_Rect* rect, int* X1, int* Y1, int* X2, int* Y2) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static SDL2.SDL_bool SDL_IsAndroidTV() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static SDL2.SDL_bool SDL_IsChromebook() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static SDL2.SDL_bool SDL_IsDeXMode() { }
         public static SDL2.SDL_bool SDL_IsGameController(int joystick_index) { }
         public static SDL2.SDL_bool SDL_IsScreenKeyboardShown(SDL2.SDL_Window window) { }
@@ -789,7 +809,9 @@ namespace SDL2
         public static int SDL_JoystickSetVirtualButton(SDL2.SDL_Joystick joystick, int button, byte value) { }
         public static int SDL_JoystickSetVirtualHat(SDL2.SDL_Joystick joystick, int hat, byte value) { }
         public static void SDL_JoystickUpdate() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("linux")]
         public static int SDL_LinuxSetThreadPriority(long threadID, int priority) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("linux")]
         public static int SDL_LinuxSetThreadPriorityAndPolicy(long threadID, int sdlPriority, int schedPolicy) { }
         public static unsafe SDL2.SDL_Surface* SDL_LoadBMP_RW(SDL2.SDL_RWops src, int freesrc) { }
         public static int SDL_LoadDollarTemplates(long touchId, SDL2.SDL_RWops src) { }
@@ -841,6 +863,7 @@ namespace SDL2
         public static int SDL_NumJoysticks() { }
         public static int SDL_NumSensors() { }
         public static void SDL_OnApplicationDidBecomeActive() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("ios")]
         public static void SDL_OnApplicationDidChangeStatusBarOrientation() { }
         public static void SDL_OnApplicationDidEnterBackground() { }
         public static void SDL_OnApplicationDidReceiveMemoryWarning() { }
@@ -884,6 +907,7 @@ namespace SDL2
         public static int SDL_RecordGesture(long touchId) { }
         public static unsafe SDL2.SDL_bool SDL_RectEmpty(SDL2.SDL_Rect* r) { }
         public static unsafe SDL2.SDL_bool SDL_RectEquals(SDL2.SDL_Rect* a, SDL2.SDL_Rect* b) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe int SDL_RegisterApp(byte* name, uint style, nint hInst) { }
         public static uint SDL_RegisterEvents(int numevents) { }
         public static SDL2.SDL_bool SDL_RemoveTimer(int id) { }
@@ -912,8 +936,11 @@ namespace SDL2
         public static unsafe int SDL_RenderGeometry(SDL2.SDL_Renderer renderer, SDL2.SDL_Texture texture, SDL2.SDL_Vertex* vertices, int num_vertices, int* indices, int num_indices) { }
         public static unsafe int SDL_RenderGeometryRaw(SDL2.SDL_Renderer renderer, SDL2.SDL_Texture texture, float* xy, int xy_stride, SDL2.SDL_Color* color, int color_stride, float* uv, int uv_stride, int num_vertices, nint indices, int num_indices, int size_indices) { }
         public static unsafe void SDL_RenderGetClipRect(SDL2.SDL_Renderer renderer, SDL2.SDL_Rect* rect) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static nint SDL_RenderGetD3D11Device(SDL2.SDL_Renderer renderer) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static nint SDL_RenderGetD3D12Device(SDL2.SDL_Renderer renderer) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static nint SDL_RenderGetD3D9Device(SDL2.SDL_Renderer renderer) { }
         public static SDL2.SDL_bool SDL_RenderGetIntegerScale(SDL2.SDL_Renderer renderer) { }
         public static unsafe void SDL_RenderGetLogicalSize(SDL2.SDL_Renderer renderer, int* w, int* h) { }
@@ -1020,6 +1047,7 @@ namespace SDL2
         public static unsafe int SDL_SetWindowShape(SDL2.SDL_Window window, SDL2.SDL_Surface* shape, SDL2.SDL_WindowShapeMode* shape_mode) { }
         public static void SDL_SetWindowSize(SDL2.SDL_Window window, int w, int h) { }
         public static unsafe void SDL_SetWindowTitle(SDL2.SDL_Window window, byte* title) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static void SDL_SetWindowsMessageHook(method callback, nint userdata) { }
         public static void SDL_SetYUVConversionMode(SDL2.SDL_YUV_CONVERSION_MODE mode) { }
         public static int SDL_ShowCursor(int toggle) { }
@@ -1046,6 +1074,7 @@ namespace SDL2
         public static void SDL_UnlockSensors() { }
         public static unsafe void SDL_UnlockSurface(SDL2.SDL_Surface* surface) { }
         public static void SDL_UnlockTexture(SDL2.SDL_Texture texture) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static void SDL_UnregisterApp() { }
         public static unsafe int SDL_UpdateNVTexture(SDL2.SDL_Texture texture, SDL2.SDL_Rect* rect, byte* Yplane, int Ypitch, byte* UVplane, int UVpitch) { }
         public static unsafe int SDL_UpdateTexture(SDL2.SDL_Texture texture, SDL2.SDL_Rect* rect, nint pixels, int pitch) { }
@@ -1068,8 +1097,11 @@ namespace SDL2
         public static int SDL_WarpMouseGlobal(int x, int y) { }
         public static void SDL_WarpMouseInWindow(SDL2.SDL_Window window, int x, int y) { }
         public static uint SDL_WasInit(uint flags) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.10240.0")]
         public static SDL2.SDL_WinRT_DeviceFamily SDL_WinRTGetDeviceFamily() { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.10240.0")]
         public static nint SDL_WinRTGetFSPathUNICODE(SDL2.SDL_WinRT_Path pathType) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.10240.0")]
         public static unsafe byte* SDL_WinRTGetFSPathUTF8(SDL2.SDL_WinRT_Path pathType) { }
         public static nuint SDL_WriteBE16(SDL2.SDL_RWops dst, ushort value) { }
         public static nuint SDL_WriteBE32(SDL2.SDL_RWops dst, uint value) { }
@@ -1128,7 +1160,9 @@ namespace SDL2
         public static unsafe int SDL_hid_send_feature_report(SDL2.SDL_hid_device dev, byte* data, nuint length) { }
         public static int SDL_hid_set_nonblocking(SDL2.SDL_hid_device dev, int nonblock) { }
         public static unsafe int SDL_hid_write(SDL2.SDL_hid_device dev, byte* data, nuint length) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("ios")]
         public static int SDL_iPhoneSetAnimationCallback(SDL2.SDL_Window window, int interval, method callback, nint callbackParam) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("ios")]
         public static void SDL_iPhoneSetEventPump(SDL2.SDL_bool enabled) { }
         public static int SDL_isalnum(int x) { }
         public static int SDL_isalpha(int x) { }
