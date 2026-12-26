@@ -13,6 +13,7 @@ using Build.Targets.Package;
 using Build.Targets.PackageConsumerSmoke;
 using Build.Targets.PreFlightCheck;
 using Build.Targets.PublishStaging;
+using Build.Targets.VerifyClones;
 using Build.Validation;
 using Cake.Core.IO;
 using Microsoft.Extensions.DependencyInjection;
@@ -64,7 +65,8 @@ internal static class EntryPoint
             .AddConsolidateHarvest()
             .AddPackage()
             .AddPackageConsumerSmoke()
-            .AddPublishStaging();
+            .AddPublishStaging()
+            .AddVerifyClones();
     }
 
     internal static async Task<DirectoryPath> DetermineRepoRootAsync(DirectoryInfo? repoRootArg)

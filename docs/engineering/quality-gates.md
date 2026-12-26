@@ -188,7 +188,7 @@ violation keeps reappearing until it is fixed. Neither one blocks the edit or re
 
 ## Clone gate
 
-The jscpd runs are bounded to 5 minutes together and fail the gate if they exceed it.
+Each scope's jscpd run is bounded to 10 minutes and fails the gate naming the scope if exceeded.
 
 The detector ignores using directives and three anchored argument-guard lines: the one-field constructor
 assignment `_name = name ?? throw new ArgumentNullException(nameof(name));`,
@@ -198,27 +198,22 @@ an ignore pattern it cannot compile (it rejects backreferences) without failing,
 [a check](../../build/jscpd/check-patterns.mjs) proves that each pattern takes effect in a real run. A
 baseline entry that matches no clone fails the gate like a new clone does.
 
-The Lint job runs the pinned jscpd in [build/jscpd](../../build/jscpd/), installed with npm from its own
-lockfile, at a 50-token minimum over three scopes. Hand-written product code and tests are gated against the
-committed baselines there: a clone a baseline does not hold fails the job, product code also fails above 3%
-duplicated lines, and tests above 6%. The tests ceiling is the measurement plus 0.25 points, rounded up to the
-next 0.5%, and it only ever falls: a change that removes test clones lowers it to that value when it is lower
-than the current ceiling. Generated output is reported, not gated. The `Generated` folders decide which files
-are generated. A failure names each new clone with its two `file:line` ranges and its size in tokens in the
-log. Locally the same commands run from the repository root, and the local check above runs them:
+The Lint job runs the Cake target `VerifyClones`: the pinned jscpd in [build/jscpd](../../build/jscpd/),
+installed with npm from its own lockfile, at a 50-token minimum over three scopes; a clone in tests also has at least five
+lines. Hand-written product code and tests are gated against the committed baselines there: a clone a baseline does not hold fails the job,
+product code also fails above 3% duplicated lines, and tests above 6%. The tests ceiling is the measurement
+plus 0.25 points, rounded up to the next 0.5%, and it only ever falls: a change that removes test clones
+lowers it to that value when it is lower than the current ceiling. Generated output is reported, not gated.
+The `Generated` folders decide which files are generated. A failure names each new clone with its two
+`file:line` ranges and its size in tokens, and the job keeps the jscpd reports as an artifact. Locally the
+same command runs from the repository root once `npm ci --prefix build/jscpd` has run, and the local check
+above runs it: `dotnet run --file tools.cs -- build --target VerifyClones`.
 
-```pwsh
-npm ci --prefix build/jscpd
-node build/jscpd/check-patterns.mjs
-build/jscpd/node_modules/.bin/jscpd --config build/jscpd/product.json
-build/jscpd/node_modules/.bin/jscpd --config build/jscpd/tests.json
-```
-
-`--update-baseline` rewrites a baseline, mechanically. A pull request whose baseline gains a fingerprint or a
-higher count accounts for each gain in its body, the same way a new suppression is called out. A duplicate
-that existed before and that the change only moved, renamed or re-tokened maps to the old fingerprint it
-replaces, with the fragments' locations before and after. Any other gain is a new clone: the body names the
-reason it stays and the change that will remove it. A shrinking baseline needs no reason.
+The target `UpdateCloneBaselines` rewrites the baselines, mechanically. A pull request whose baseline gains a
+fingerprint or a higher count accounts for each gain in its body, the same way a new suppression is called
+out. A duplicate that existed before and that the change only moved, renamed or re-tokened maps to the old
+fingerprint it replaces, with the fragments' locations before and after. Any other gain is a new clone: the
+body names the reason it stays and the change that will remove it. A shrinking baseline needs no reason.
 
 ## Test source gate
 

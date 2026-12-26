@@ -105,20 +105,15 @@ jobs:
       - uses: ./.github/actions/dotnet-setup
       - run: dotnet tool restore
       - run: dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,**/bin/**,**/obj/**"
-      - name: Compare the clones with their baselines
-        timeout-minutes: 5
-        run: |
-          npm ci --prefix build/jscpd --no-audit --no-fund
-          node build/jscpd/check-patterns.mjs
-          for scope in product tests; do
-            # A new clone fails here and is marked NEW.
-            build/jscpd/node_modules/.bin/jscpd --config "build/jscpd/$scope.json"
-            build/jscpd/node_modules/.bin/jscpd --config "build/jscpd/$scope.json" --update-baseline > /dev/null
-          done
-          # A clone that is gone leaves a changed baseline.
-          git diff --exit-code -- build/jscpd
-          # Generated code repeats on purpose: reported, not gated.
-          build/jscpd/node_modules/.bin/jscpd --config build/jscpd/generated.json
+      - run: npm ci --prefix build/jscpd --no-audit --no-fund
+      - run: dotnet run --file tools.cs -- build --target VerifyClones
+      - name: Keep the clone reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: clone-reports
+          path: artifacts/clones
+          if-no-files-found: ignore
       - name: Restore, format check and build each project
         run: |
           read -r -a format_exclude <<< "$FORMAT_EXCLUDE"
