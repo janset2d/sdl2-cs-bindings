@@ -13,7 +13,7 @@ internal static class BindingPostProcess
         string[] modes =
             [
                 "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
-                "uniform-opaque", "callback-typing", "callback-field", "struct-layout", "constant-filter",
+                "uniform-opaque", "callback-typing", "callback-field", "struct-layout", "constant-filter", "enum-typing",
             ];
 
         foreach (var mode in modes)
@@ -99,6 +99,9 @@ internal static class BindingPostProcess
             case "constant-filter":
                 var constants = new ConstantFilterRewriter();
                 await files.RewriteAsync(directory, directory, constants, () => constants.AnyChanges, constants.Reset);
+                break;
+            case "enum-typing":
+                await EnumTyping.ApplyAsync(files, directory, profile);
                 break;
             default:
                 throw new InvalidOperationException($"Unknown postprocess mode '{mode}'.");

@@ -356,7 +356,7 @@ namespace SDL2
         public static void SDL_AddEventWatch(method filter, nint userdata) { }
         public static unsafe void SDL_AddHintCallback(byte* name, method callback, nint userdata) { }
         public static int SDL_AddTimer(uint interval, method callback, nint param2) { }
-        public static unsafe SDL2.SDL_PixelFormat* SDL_AllocFormat(uint pixel_format) { }
+        public static unsafe SDL2.SDL_PixelFormat* SDL_AllocFormat(SDL2.SDL_PixelFormatEnum pixel_format) { }
         public static unsafe SDL2.SDL_Palette* SDL_AllocPalette(int ncolors) { }
         public static SDL2.SDL_RWops SDL_AllocRW() { }
         [System.Runtime.Versioning.SupportedOSPlatform("android")]
@@ -409,26 +409,26 @@ namespace SDL2
         public static int SDL_CondWait(SDL2.SDL_cond cond, SDL2.SDL_mutex mutex) { }
         public static int SDL_CondWaitTimeout(SDL2.SDL_cond cond, SDL2.SDL_mutex mutex, uint ms) { }
         public static unsafe int SDL_ConvertAudio(SDL2.SDL_AudioCVT* cvt) { }
-        public static int SDL_ConvertPixels(int width, int height, uint src_format, nint src, int src_pitch, uint dst_format, nint dst, int dst_pitch) { }
+        public static int SDL_ConvertPixels(int width, int height, SDL2.SDL_PixelFormatEnum src_format, nint src, int src_pitch, SDL2.SDL_PixelFormatEnum dst_format, nint dst, int dst_pitch) { }
         public static unsafe SDL2.SDL_Surface* SDL_ConvertSurface(SDL2.SDL_Surface* src, SDL2.SDL_PixelFormat* fmt, uint flags) { }
-        public static unsafe SDL2.SDL_Surface* SDL_ConvertSurfaceFormat(SDL2.SDL_Surface* src, uint pixel_format, uint flags) { }
+        public static unsafe SDL2.SDL_Surface* SDL_ConvertSurfaceFormat(SDL2.SDL_Surface* src, SDL2.SDL_PixelFormatEnum pixel_format, uint flags) { }
         public static unsafe SDL2.SDL_Cursor SDL_CreateColorCursor(SDL2.SDL_Surface* surface, int hot_x, int hot_y) { }
         public static SDL2.SDL_cond SDL_CreateCond() { }
         public static unsafe SDL2.SDL_Cursor SDL_CreateCursor(byte* data, byte* mask, int w, int h, int hot_x, int hot_y) { }
         public static SDL2.SDL_mutex SDL_CreateMutex() { }
         public static unsafe SDL2.SDL_Surface* SDL_CreateRGBSurface(uint flags, int width, int height, int depth, uint Rmask, uint Gmask, uint Bmask, uint Amask) { }
         public static unsafe SDL2.SDL_Surface* SDL_CreateRGBSurfaceFrom(nint pixels, int width, int height, int depth, int pitch, uint Rmask, uint Gmask, uint Bmask, uint Amask) { }
-        public static unsafe SDL2.SDL_Surface* SDL_CreateRGBSurfaceWithFormat(uint flags, int width, int height, int depth, uint format) { }
-        public static unsafe SDL2.SDL_Surface* SDL_CreateRGBSurfaceWithFormatFrom(nint pixels, int width, int height, int depth, int pitch, uint format) { }
-        public static SDL2.SDL_Renderer SDL_CreateRenderer(SDL2.SDL_Window window, int index, uint flags) { }
+        public static unsafe SDL2.SDL_Surface* SDL_CreateRGBSurfaceWithFormat(uint flags, int width, int height, int depth, SDL2.SDL_PixelFormatEnum format) { }
+        public static unsafe SDL2.SDL_Surface* SDL_CreateRGBSurfaceWithFormatFrom(nint pixels, int width, int height, int depth, int pitch, SDL2.SDL_PixelFormatEnum format) { }
+        public static SDL2.SDL_Renderer SDL_CreateRenderer(SDL2.SDL_Window window, int index, SDL2.SDL_RendererFlags flags) { }
         public static SDL2.SDL_sem SDL_CreateSemaphore(uint initial_value) { }
-        public static unsafe SDL2.SDL_Window SDL_CreateShapedWindow(byte* title, uint x, uint y, uint w, uint h, uint flags) { }
+        public static unsafe SDL2.SDL_Window SDL_CreateShapedWindow(byte* title, uint x, uint y, uint w, uint h, SDL2.SDL_WindowFlags flags) { }
         public static unsafe SDL2.SDL_Renderer SDL_CreateSoftwareRenderer(SDL2.SDL_Surface* surface) { }
         public static SDL2.SDL_Cursor SDL_CreateSystemCursor(SDL2.SDL_SystemCursor id) { }
-        public static SDL2.SDL_Texture SDL_CreateTexture(SDL2.SDL_Renderer renderer, uint format, int access, int w, int h) { }
+        public static SDL2.SDL_Texture SDL_CreateTexture(SDL2.SDL_Renderer renderer, SDL2.SDL_PixelFormatEnum format, SDL2.SDL_TextureAccess access, int w, int h) { }
         public static unsafe SDL2.SDL_Texture SDL_CreateTextureFromSurface(SDL2.SDL_Renderer renderer, SDL2.SDL_Surface* surface) { }
-        public static unsafe SDL2.SDL_Window SDL_CreateWindow(byte* title, int x, int y, int w, int h, uint flags) { }
-        public static unsafe int SDL_CreateWindowAndRenderer(int width, int height, uint window_flags, SDL2.SDL_Window** window, SDL2.SDL_Renderer** renderer) { }
+        public static unsafe SDL2.SDL_Window SDL_CreateWindow(byte* title, int x, int y, int w, int h, SDL2.SDL_WindowFlags flags) { }
+        public static unsafe int SDL_CreateWindowAndRenderer(int width, int height, SDL2.SDL_WindowFlags window_flags, SDL2.SDL_Window** window, SDL2.SDL_Renderer** renderer) { }
         public static SDL2.SDL_Window SDL_CreateWindowFrom(nint data) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe SDL2.SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, int* adapterIndex, int* outputIndex) { }
@@ -592,9 +592,9 @@ namespace SDL2
         public static unsafe byte* SDL_GetHint(byte* name) { }
         public static unsafe SDL2.SDL_bool SDL_GetHintBoolean(byte* name, SDL2.SDL_bool default_value) { }
         public static unsafe void SDL_GetJoystickGUIDInfo(System.Guid guid, ushort* vendor, ushort* product, ushort* version, ushort* crc16) { }
-        public static unsafe int SDL_GetKeyFromName(byte* name) { }
-        public static int SDL_GetKeyFromScancode(SDL2.SDL_Scancode scancode) { }
-        public static unsafe byte* SDL_GetKeyName(int key) { }
+        public static unsafe SDL2.SDL_KeyCode SDL_GetKeyFromName(byte* name) { }
+        public static SDL2.SDL_KeyCode SDL_GetKeyFromScancode(SDL2.SDL_Scancode scancode) { }
+        public static unsafe byte* SDL_GetKeyName(SDL2.SDL_KeyCode key) { }
         public static SDL2.SDL_Window SDL_GetKeyboardFocus() { }
         public static unsafe byte* SDL_GetKeyboardState(int* numkeys) { }
         public static unsafe void SDL_GetMemoryFunctions(method* malloc_func, method* calloc_func, method* realloc_func, method* free_func) { }
@@ -613,7 +613,7 @@ namespace SDL2
         public static unsafe void SDL_GetOriginalMemoryFunctions(method* malloc_func, method* calloc_func, method* realloc_func, method* free_func) { }
         public static ulong SDL_GetPerformanceCounter() { }
         public static ulong SDL_GetPerformanceFrequency() { }
-        public static unsafe byte* SDL_GetPixelFormatName(uint format) { }
+        public static unsafe byte* SDL_GetPixelFormatName(SDL2.SDL_PixelFormatEnum format) { }
         public static unsafe byte* SDL_GetPlatform() { }
         public static unsafe int SDL_GetPointDisplayIndex(SDL2.SDL_Point* point) { }
         public static unsafe SDL2.SDL_PowerState SDL_GetPowerInfo(int* seconds, int* percent) { }
@@ -636,7 +636,7 @@ namespace SDL2
         public static unsafe byte* SDL_GetRevision() { }
         [System.Obsolete]
         public static int SDL_GetRevisionNumber() { }
-        public static SDL2.SDL_Scancode SDL_GetScancodeFromKey(int key) { }
+        public static SDL2.SDL_Scancode SDL_GetScancodeFromKey(SDL2.SDL_KeyCode key) { }
         public static unsafe SDL2.SDL_Scancode SDL_GetScancodeFromName(byte* name) { }
         public static unsafe byte* SDL_GetScancodeName(SDL2.SDL_Scancode scancode) { }
         public static unsafe int SDL_GetShapedWindowMode(SDL2.SDL_Window window, SDL2.SDL_WindowShapeMode* shape_mode) { }
@@ -664,7 +664,7 @@ namespace SDL2
         public static unsafe System.IntPtr SDL_GetWindowData(SDL2.SDL_Window window, byte* name) { }
         public static int SDL_GetWindowDisplayIndex(SDL2.SDL_Window window) { }
         public static unsafe int SDL_GetWindowDisplayMode(SDL2.SDL_Window window, SDL2.SDL_DisplayMode* mode) { }
-        public static uint SDL_GetWindowFlags(SDL2.SDL_Window window) { }
+        public static SDL2.SDL_WindowFlags SDL_GetWindowFlags(SDL2.SDL_Window window) { }
         public static SDL2.SDL_Window SDL_GetWindowFromID(uint id) { }
         public static unsafe int SDL_GetWindowGammaRamp(SDL2.SDL_Window window, ushort* red, ushort* green, ushort* blue) { }
         public static SDL2.SDL_bool SDL_GetWindowGrab(SDL2.SDL_Window window) { }
@@ -676,7 +676,7 @@ namespace SDL2
         public static SDL2.SDL_bool SDL_GetWindowMouseGrab(SDL2.SDL_Window window) { }
         public static unsafe SDL2.SDL_Rect* SDL_GetWindowMouseRect(SDL2.SDL_Window window) { }
         public static unsafe int SDL_GetWindowOpacity(SDL2.SDL_Window window, float* out_opacity) { }
-        public static uint SDL_GetWindowPixelFormat(SDL2.SDL_Window window) { }
+        public static SDL2.SDL_PixelFormatEnum SDL_GetWindowPixelFormat(SDL2.SDL_Window window) { }
         public static unsafe void SDL_GetWindowPosition(SDL2.SDL_Window window, int* x, int* y) { }
         public static unsafe void SDL_GetWindowSize(SDL2.SDL_Window window, int* w, int* h) { }
         public static unsafe void SDL_GetWindowSizeInPixels(SDL2.SDL_Window window, int* w, int* h) { }
@@ -849,7 +849,7 @@ namespace SDL2
         public static unsafe int SDL_LowerBlitScaled(SDL2.SDL_Surface* src, SDL2.SDL_Rect* srcrect, SDL2.SDL_Surface* dst, SDL2.SDL_Rect* dstrect) { }
         public static unsafe uint SDL_MapRGB(SDL2.SDL_PixelFormat* format, byte r, byte g, byte b) { }
         public static unsafe uint SDL_MapRGBA(SDL2.SDL_PixelFormat* format, byte r, byte g, byte b, byte a) { }
-        public static uint SDL_MasksToPixelFormatEnum(int bpp, uint Rmask, uint Gmask, uint Bmask, uint Amask) { }
+        public static SDL2.SDL_PixelFormatEnum SDL_MasksToPixelFormatEnum(int bpp, uint Rmask, uint Gmask, uint Bmask, uint Amask) { }
         public static void SDL_MaximizeWindow(SDL2.SDL_Window window) { }
         public static void SDL_MemoryBarrierAcquireFunction() { }
         public static void SDL_MemoryBarrierReleaseFunction() { }
@@ -879,11 +879,11 @@ namespace SDL2
         public static void SDL_PauseAudio(int pause_on) { }
         public static void SDL_PauseAudioDevice(uint dev, int pause_on) { }
         public static unsafe int SDL_PeepEvents(SDL2.SDL_Event* events, int numevents, SDL2.SDL_eventaction action, uint minType, uint maxType) { }
-        public static unsafe SDL2.SDL_bool SDL_PixelFormatEnumToMasks(uint format, int* bpp, uint* Rmask, uint* Gmask, uint* Bmask, uint* Amask) { }
+        public static unsafe SDL2.SDL_bool SDL_PixelFormatEnumToMasks(SDL2.SDL_PixelFormatEnum format, int* bpp, uint* Rmask, uint* Gmask, uint* Bmask, uint* Amask) { }
         public static unsafe SDL2.SDL_bool SDL_PointInFRect(SDL2.SDL_FPoint* p, SDL2.SDL_FRect* r) { }
         public static unsafe SDL2.SDL_bool SDL_PointInRect(SDL2.SDL_Point* p, SDL2.SDL_Rect* r) { }
         public static unsafe int SDL_PollEvent(SDL2.SDL_Event* @event) { }
-        public static int SDL_PremultiplyAlpha(int width, int height, uint src_format, nint src, int src_pitch, uint dst_format, nint dst, int dst_pitch) { }
+        public static int SDL_PremultiplyAlpha(int width, int height, SDL2.SDL_PixelFormatEnum src_format, nint src, int src_pitch, SDL2.SDL_PixelFormatEnum dst_format, nint dst, int dst_pitch) { }
         public static void SDL_PumpEvents() { }
         public static unsafe int SDL_PushEvent(SDL2.SDL_Event* @event) { }
         public static unsafe int SDL_QueryTexture(SDL2.SDL_Texture texture, uint* format, int* access, int* w, int* h) { }
@@ -955,7 +955,7 @@ namespace SDL2
         public static SDL2.SDL_bool SDL_RenderIsClipEnabled(SDL2.SDL_Renderer renderer) { }
         public static unsafe void SDL_RenderLogicalToWindow(SDL2.SDL_Renderer renderer, float logicalX, float logicalY, int* windowX, int* windowY) { }
         public static void SDL_RenderPresent(SDL2.SDL_Renderer renderer) { }
-        public static unsafe int SDL_RenderReadPixels(SDL2.SDL_Renderer renderer, SDL2.SDL_Rect* rect, uint format, nint pixels, int pitch) { }
+        public static unsafe int SDL_RenderReadPixels(SDL2.SDL_Renderer renderer, SDL2.SDL_Rect* rect, SDL2.SDL_PixelFormatEnum format, nint pixels, int pitch) { }
         public static unsafe int SDL_RenderSetClipRect(SDL2.SDL_Renderer renderer, SDL2.SDL_Rect* rect) { }
         public static int SDL_RenderSetIntegerScale(SDL2.SDL_Renderer renderer, SDL2.SDL_bool enable) { }
         public static int SDL_RenderSetLogicalSize(SDL2.SDL_Renderer renderer, int w, int h) { }
@@ -1032,7 +1032,7 @@ namespace SDL2
         public static int SDL_SetWindowBrightness(SDL2.SDL_Window window, float brightness) { }
         public static unsafe System.IntPtr SDL_SetWindowData(SDL2.SDL_Window window, byte* name, nint userdata) { }
         public static unsafe int SDL_SetWindowDisplayMode(SDL2.SDL_Window window, SDL2.SDL_DisplayMode* mode) { }
-        public static int SDL_SetWindowFullscreen(SDL2.SDL_Window window, uint flags) { }
+        public static int SDL_SetWindowFullscreen(SDL2.SDL_Window window, SDL2.SDL_WindowFlags flags) { }
         public static unsafe int SDL_SetWindowGammaRamp(SDL2.SDL_Window window, ushort* red, ushort* green, ushort* blue) { }
         public static void SDL_SetWindowGrab(SDL2.SDL_Window window, SDL2.SDL_bool grabbed) { }
         public static int SDL_SetWindowHitTest(SDL2.SDL_Window window, method callback, nint callback_data) { }
@@ -1055,7 +1055,7 @@ namespace SDL2
         public static void SDL_SetYUVConversionMode(SDL2.SDL_YUV_CONVERSION_MODE mode) { }
         public static int SDL_ShowCursor(int toggle) { }
         public static unsafe int SDL_ShowMessageBox(SDL2.SDL_MessageBoxData* messageboxdata, int* buttonid) { }
-        public static unsafe int SDL_ShowSimpleMessageBox(uint flags, byte* title, byte* message, SDL2.SDL_Window window) { }
+        public static unsafe int SDL_ShowSimpleMessageBox(SDL2.SDL_MessageBoxFlags flags, byte* title, byte* message, SDL2.SDL_Window window) { }
         public static void SDL_ShowWindow(SDL2.SDL_Window window) { }
         public static unsafe int SDL_SoftStretch(SDL2.SDL_Surface* src, SDL2.SDL_Rect* srcrect, SDL2.SDL_Surface* dst, SDL2.SDL_Rect* dstrect) { }
         public static unsafe int SDL_SoftStretchLinear(SDL2.SDL_Surface* src, SDL2.SDL_Rect* srcrect, SDL2.SDL_Surface* dst, SDL2.SDL_Rect* dstrect) { }
@@ -1443,7 +1443,7 @@ namespace SDL2
     {
         [System.Runtime.CompilerServices.FixedBuffer(typeof(float), 3)]
         public SDL2.SDL_ControllerSensorEvent.<data>e__FixedBuffer data;
-        public int sensor;
+        public SDL2.SDL_SensorType sensor;
         public uint timestamp;
         public ulong timestamp_us;
         public uint type;
@@ -2325,7 +2325,7 @@ namespace SDL2
     {
         public ushort mod;
         public SDL2.SDL_Scancode scancode;
-        public int sym;
+        public SDL2.SDL_KeyCode sym;
         public uint unused;
     }
     public struct SDL_Locale
@@ -2369,7 +2369,7 @@ namespace SDL2
     public struct SDL_MessageBoxButtonData
     {
         public int buttonid;
-        public uint flags;
+        public SDL2.SDL_MessageBoxButtonFlags flags;
         public unsafe byte* text;
     }
     [System.Flags]
@@ -2410,7 +2410,7 @@ namespace SDL2
     {
         public unsafe SDL2.SDL_MessageBoxButtonData* buttons;
         public unsafe SDL2.SDL_MessageBoxColorScheme* colorScheme;
-        public uint flags;
+        public SDL2.SDL_MessageBoxFlags flags;
         public unsafe byte* message;
         public int numbuttons;
         public unsafe byte* title;
@@ -2457,7 +2457,7 @@ namespace SDL2
     }
     public struct SDL_MouseWheelEvent
     {
-        public uint direction;
+        public SDL2.SDL_MouseWheelDirection direction;
         public int mouseX;
         public int mouseY;
         public float preciseX;
@@ -2684,7 +2684,7 @@ namespace SDL2
     }
     public struct SDL_RendererInfo
     {
-        public uint flags;
+        public SDL2.SDL_RendererFlags flags;
         public int max_texture_height;
         public int max_texture_width;
         public unsafe byte* name;

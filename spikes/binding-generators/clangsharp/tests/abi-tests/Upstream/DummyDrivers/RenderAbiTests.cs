@@ -118,7 +118,7 @@ public sealed class RenderAbiTests
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
         using PinnedUtf8 title = SdlUtf8.Pin("Janset SDL2 ABI dummy renderer");
 
-        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 64, 64, (uint)SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
         SDL_Renderer renderer = SDL_Renderer.Null;
         int setColorResult = -1;
         int clearResult = -1;
@@ -127,7 +127,7 @@ public sealed class RenderAbiTests
         {
             if (window.IsNotNull)
             {
-                renderer = SDL_CreateRenderer(window, -1, (uint)SDL_RendererFlags.SDL_RENDERER_SOFTWARE);
+                renderer = SDL_CreateRenderer(window, -1, SDL_RendererFlags.SDL_RENDERER_SOFTWARE);
 
                 if (renderer.IsNotNull)
                 {
@@ -159,7 +159,7 @@ public sealed class RenderAbiTests
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
         using PinnedUtf8 title = SdlUtf8.Pin("Janset SDL2 ABI dummy renderer primitives");
 
-        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 80, 60, (uint)SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
         SDL_Renderer renderer = SDL_Renderer.Null;
         int clearColorResult = -1;
         int clearResult = -1;
@@ -174,7 +174,7 @@ public sealed class RenderAbiTests
         {
             if (window.IsNotNull)
             {
-                renderer = SDL_CreateRenderer(window, -1, (uint)SDL_RendererFlags.SDL_RENDERER_SOFTWARE);
+                renderer = SDL_CreateRenderer(window, -1, SDL_RendererFlags.SDL_RENDERER_SOFTWARE);
 
                 if (renderer.IsNotNull)
                 {
@@ -224,7 +224,7 @@ public sealed class RenderAbiTests
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
         using PinnedUtf8 title = SdlUtf8.Pin("Janset SDL2 ABI dummy renderer texture");
 
-        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 64, 64, (uint)SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
         SDL_Renderer renderer = SDL_Renderer.Null;
         SDL_Surface* surface = null;
         SDL_Texture texture = SDL_Texture.Null;
@@ -241,8 +241,8 @@ public sealed class RenderAbiTests
         {
             if (window.IsNotNull)
             {
-                renderer = SDL_CreateRenderer(window, -1, (uint)SDL_RendererFlags.SDL_RENDERER_SOFTWARE);
-                surface = SDL_CreateRGBSurfaceWithFormat(0, 16, 16, 32, (uint)SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGBA8888);
+                renderer = SDL_CreateRenderer(window, -1, SDL_RendererFlags.SDL_RENDERER_SOFTWARE);
+                surface = SDL_CreateRGBSurfaceWithFormat(0, 16, 16, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGBA8888);
 
                 if (renderer.IsNotNull && surface is not null)
                 {

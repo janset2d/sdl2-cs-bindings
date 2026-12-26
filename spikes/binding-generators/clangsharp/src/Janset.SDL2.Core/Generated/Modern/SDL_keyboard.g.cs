@@ -9,7 +9,7 @@ namespace SDL2
         public SDL_Scancode scancode;
 
         [NativeTypeName("SDL_Keycode")]
-        public int sym;
+        public SDL_KeyCode sym;
 
         [NativeTypeName("Uint16")]
         public ushort mod;
@@ -44,11 +44,11 @@ namespace SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_Keycode")]
-        public static partial int SDL_GetKeyFromScancode(SDL_Scancode scancode);
+        public static partial SDL_KeyCode SDL_GetKeyFromScancode(SDL_Scancode scancode);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Scancode SDL_GetScancodeFromKey([NativeTypeName("SDL_Keycode")] int key);
+        public static partial SDL_Scancode SDL_GetScancodeFromKey([NativeTypeName("SDL_Keycode")] SDL_KeyCode key);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -62,12 +62,12 @@ namespace SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetKeyName([NativeTypeName("SDL_Keycode")] int key);
+        public static partial byte* SDL_GetKeyName([NativeTypeName("SDL_Keycode")] SDL_KeyCode key);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_Keycode")]
-        public static partial int SDL_GetKeyFromName([NativeTypeName("const char *")] byte* name);
+        public static partial SDL_KeyCode SDL_GetKeyFromName([NativeTypeName("const char *")] byte* name);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

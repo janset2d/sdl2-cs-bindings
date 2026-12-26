@@ -8,7 +8,7 @@ namespace SDL2
         public SDL_Scancode scancode;
 
         [NativeTypeName("SDL_Keycode")]
-        public int sym;
+        public SDL_KeyCode sym;
 
         [NativeTypeName("Uint16")]
         public ushort mod;
@@ -37,10 +37,10 @@ namespace SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("SDL_Keycode")]
-        public static extern int SDL_GetKeyFromScancode(SDL_Scancode scancode);
+        public static extern SDL_KeyCode SDL_GetKeyFromScancode(SDL_Scancode scancode);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Scancode SDL_GetScancodeFromKey([NativeTypeName("SDL_Keycode")] int key);
+        public static extern SDL_Scancode SDL_GetScancodeFromKey([NativeTypeName("SDL_Keycode")] SDL_KeyCode key);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const char *")]
@@ -51,11 +51,11 @@ namespace SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetKeyName([NativeTypeName("SDL_Keycode")] int key);
+        public static extern byte* SDL_GetKeyName([NativeTypeName("SDL_Keycode")] SDL_KeyCode key);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("SDL_Keycode")]
-        public static extern int SDL_GetKeyFromName([NativeTypeName("const char *")] byte* name);
+        public static extern SDL_KeyCode SDL_GetKeyFromName([NativeTypeName("const char *")] byte* name);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_StartTextInput();

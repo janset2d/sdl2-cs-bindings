@@ -198,6 +198,16 @@ Apply Flags when the name ends with case-sensitive `Flags` or appears in the fam
 allow-list. Powers-of-two values alone are not evidence of flags. Preserve KMOD_CTRL-style aliases;
 do not invent a flag enum from loose TTF_STYLE constants.
 
+Use a closed, C-header-cited roster to substitute existing enums into individual scalar import
+parameters, returns and struct fields. Each substitution preserves the native width and bit pattern,
+including when the enum and the original integer differ in signedness. Keep C names, native entry
+points and field layout. The [generation profile](binding-generation.md#configuration-owns-scope-code-owns-mechanism)
+owns the selected slots.
+
+This changes the managed signatures on the generated surface. Recompile existing managed callers and
+pass named enum values or convert explicitly at numeric boundaries. Use `default` for a zero-valued
+query when the enum has no named zero member. Native exports and their ABI stay compatible.
+
 Object-like public macros enter a source-first pipeline. Required constants seed intentionally
 unreachable declarations, not ordinary header coverage. Emit literal numeric/string/character
 values and only integer expressions the evaluator can prove from safe syntax.

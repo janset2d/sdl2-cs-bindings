@@ -311,7 +311,7 @@ namespace SDL2
         public int y;
 
         [NativeTypeName("Uint32")]
-        public uint direction;
+        public SDL_MouseWheelDirection direction;
 
         public float preciseX;
 
@@ -571,7 +571,7 @@ namespace SDL2
         public int which;
 
         [NativeTypeName("Sint32")]
-        public int sensor;
+        public SDL_SensorType sensor;
 
         [NativeTypeName("float[3]")]
         public fixed float data[3];

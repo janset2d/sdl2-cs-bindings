@@ -47,11 +47,12 @@ unit run require native setup. Add an opt-in lane only through an explicitly des
 ## ABI-suite boundary
 
 Keep one ABI runtime test project during the spike. The .NET Framework callback fixture is a separate
-mechanism fixture with its own net472 runner and explicit natives, not a second ABI suite. The ABI suite references the in-tree generated managed Core,
-Mixer and Ttf projects and restores their matching native packages from the local feed. This is generator evidence,
-not an alternative to the package-first consumer contract. Do not split by subsystem or move the
-suite into production test topology before promotion. Upstream clones are reference-only and never
-runtime test dependencies. Copy selected assets with provenance and license.
+mechanism fixture with its own net472 runner and explicit natives. The ABI suite references the
+in-tree generated managed Core, Image, Mixer and Ttf projects and restores their matching native
+packages from the local feed. The suite provides generator evidence alongside the package-first
+consumer checks. Do not split by subsystem or move the suite into production test topology before
+promotion. Upstream clones are reference-only and never runtime test dependencies. Copy selected
+assets with provenance and license.
 
 Default tests are deterministic and headless. Pure scalar/struct/string cases, tiny files, isolated
 temp files and capability-probed dummy video/audio/software rendering can qualify. Real display,
@@ -95,6 +96,13 @@ the C# name describes behavior idiomatically. Port headless-safe behavior only w
 managed risk and its fixture/license story is clean. Add header-owned coverage where upstream
 automation does not exercise generated names, widths, layouts, callback shapes or macro helpers.
 
+The Core dummy-video test passes a named window flag and checks it in the typed return.
+[TypedEnumAbiTests.cs](../../spikes/binding-generators/clangsharp/tests/abi-tests/TypedEnumAbiTests.cs)
+passes a pixel-format enum to Core and reads the renderer flags written by SDL into a struct field.
+It passes named codec flags to Image and Mixer and verifies their enum returns and zero-mask queries.
+The cases use headless software rendering and local codec libraries, the shared SDL state key, and
+the native destroy/free or init/quit pairs for cleanup.
+
 The tracked runtime suite layout is:
 
 ```text
@@ -105,6 +113,7 @@ abi-tests/
   SdlBoolAbiTests.cs
   ThreadIdAbiTests.cs
   TtfAbiTests.cs
+  TypedEnumAbiTests.cs
   Infrastructure/
     Assets/
     Classification/

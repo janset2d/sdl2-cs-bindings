@@ -27,7 +27,7 @@ namespace SDL2.Image
         public const int SDL_IMAGE_MINOR_VERSION = 8;
         public const int SDL_IMAGE_PATCHLEVEL = 8;
         public static unsafe void IMG_FreeAnimation(SDL2.Image.IMG_Animation* anim) { }
-        public static int IMG_Init(int flags) { }
+        public static SDL2.Image.IMG_InitFlags IMG_Init(SDL2.Image.IMG_InitFlags flags) { }
         public static unsafe SDL2.SDL_version* IMG_Linked_Version() { }
         public static unsafe SDL2.SDL_Surface* IMG_Load(byte* file) { }
         public static unsafe SDL2.SDL_Surface* IMG_LoadAVIF_RW(SDL2.SDL_RWops src) { }

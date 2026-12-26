@@ -61,7 +61,7 @@ namespace SDL2.Mixer
         public static extern SDL_version* Mix_Linked_Version();
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int Mix_Init(int flags);
+        public static extern MIX_InitFlags Mix_Init(MIX_InitFlags flags);
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void Mix_Quit();

@@ -1,0 +1,7 @@
+namespace SDL2
+{
+    public enum SDL_PixelFormatEnum : uint
+    {
+        SDL_PIXELFORMAT_UNKNOWN = 0,
+    }
+}

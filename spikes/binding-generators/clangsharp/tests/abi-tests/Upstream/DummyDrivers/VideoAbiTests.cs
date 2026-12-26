@@ -114,7 +114,7 @@ public sealed class VideoAbiTests
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
         using PinnedUtf8 title = SdlUtf8.Pin("Janset SDL2 ABI dummy window");
 
-        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 64, 64, (uint)SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
 
         if (window.IsNotNull)
         {
@@ -134,8 +134,8 @@ public sealed class VideoAbiTests
 
         try
         {
-            uint actualFlags = window.IsNotNull ? SDL_GetWindowFlags(window) : 0;
-            return new WindowFlagsResult(window.IsNotNull, (uint)expectedFlags, actualFlags);
+            SDL_WindowFlags actualFlags = window.IsNotNull ? SDL_GetWindowFlags(window) : default;
+            return new WindowFlagsResult(window.IsNotNull, expectedFlags, actualFlags);
         }
         finally
         {
@@ -172,7 +172,7 @@ public sealed class VideoAbiTests
 
         try
         {
-            uint pixelFormat = window.IsNotNull ? SDL_GetWindowPixelFormat(window) : 0;
+            uint pixelFormat = window.IsNotNull ? (uint)SDL_GetWindowPixelFormat(window) : 0;
             return new WindowPixelFormatResult(window.IsNotNull, pixelFormat);
         }
         finally
@@ -221,10 +221,10 @@ public sealed class VideoAbiTests
             SDL_Surface* surface = window.IsNotNull ? SDL_GetWindowSurface(window) : null;
             SDL_bool hasInitialSurface = window.IsNotNull ? SDL_HasWindowSurface(window) : SDL_bool.SDL_FALSE;
             int updateResult = window.IsNotNull ? SDL_UpdateWindowSurface(window) : -1;
-            blockedRenderer = window.IsNotNull ? SDL_CreateRenderer(window, -1, (uint)SDL_RendererFlags.SDL_RENDERER_SOFTWARE) : SDL_Renderer.Null;
+            blockedRenderer = window.IsNotNull ? SDL_CreateRenderer(window, -1, SDL_RendererFlags.SDL_RENDERER_SOFTWARE) : SDL_Renderer.Null;
             int destroySurfaceResult = window.IsNotNull ? SDL_DestroyWindowSurface(window) : -1;
             bool hasSurfaceAfterDestroy = window.IsNotNull && SDL_HasWindowSurface(window) == SDL_bool.SDL_TRUE;
-            renderer = window.IsNotNull ? SDL_CreateRenderer(window, -1, (uint)SDL_RendererFlags.SDL_RENDERER_SOFTWARE) : SDL_Renderer.Null;
+            renderer = window.IsNotNull ? SDL_CreateRenderer(window, -1, SDL_RendererFlags.SDL_RENDERER_SOFTWARE) : SDL_Renderer.Null;
             bool rendererCreatedAfterSurfaceDestroy = renderer.IsNotNull;
 
             if (renderer.IsNotNull)
@@ -264,7 +264,7 @@ public sealed class VideoAbiTests
     private static unsafe SDL_Window CreateDummyWindow(string title, int width, int height, SDL_WindowFlags flags)
     {
         using PinnedUtf8 pinnedTitle = SdlUtf8.Pin(title);
-        return SDL_CreateWindow(pinnedTitle.Pointer, 0, 0, width, height, (uint)flags);
+        return SDL_CreateWindow(pinnedTitle.Pointer, 0, 0, width, height, flags);
     }
 
     private static void DestroyWindowIfCreated(SDL_Window window)
@@ -277,7 +277,7 @@ public sealed class VideoAbiTests
 
     private sealed record WindowResult(bool Created);
 
-    private sealed record WindowFlagsResult(bool Created, uint ExpectedFlags, uint ActualFlags);
+    private sealed record WindowFlagsResult(bool Created, SDL_WindowFlags ExpectedFlags, SDL_WindowFlags ActualFlags);
 
     private sealed record WindowIdResult(bool WindowCreated, uint Id, bool FoundBeforeDestroy, bool FoundAfterDestroy);
 

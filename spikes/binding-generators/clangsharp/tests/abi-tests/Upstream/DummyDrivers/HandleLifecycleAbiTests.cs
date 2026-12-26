@@ -42,7 +42,7 @@ public sealed class HandleLifecycleAbiTests
         int createResult = SDL_CreateWindowAndRenderer(
             64,
             64,
-            (uint)SDL_WindowFlags.SDL_WINDOW_HIDDEN,
+            SDL_WindowFlags.SDL_WINDOW_HIDDEN,
             &windowPointer,
             &rendererPointer);
 
