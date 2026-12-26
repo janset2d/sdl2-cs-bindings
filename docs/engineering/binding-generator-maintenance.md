@@ -333,7 +333,7 @@ $testCommand = @(
     "-p:JansetSdl2MixerPackageVersion=$mixerVersion"
     "-p:JansetSdl2TtfPackageVersion=$ttfVersion"
 ) -join ' '
-$container = docker create --entrypoint sh janset-binding-generator:focal-latest -c $testCommand
+$container = docker create --entrypoint sh janset-binding-generator:latest -c $testCommand
 if ($LASTEXITCODE -ne 0) { throw 'Could not create ABI test container.' }
 try {
     docker cp "$feed/." "${container}:/feed"

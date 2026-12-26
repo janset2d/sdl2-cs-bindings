@@ -202,6 +202,12 @@ jobs:
           dotnet ./cake-host/Build.dll
           --target Harvest
           --rid ${{ matrix.rid }}
+      - name: Check the oldest glibc that the libraries load on
+        if: startsWith(matrix.rid, 'linux-')
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target VerifyGlibcFloor
+          --rid ${{ matrix.rid }}
       - name: Run NativeSmoke
         # Harvest output is already on disk, so NativeSmoke runs immediately after
         # Harvest without an artifact round-trip.

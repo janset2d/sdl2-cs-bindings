@@ -27,13 +27,13 @@
       "rid": "linux-x64",
       "triplet": "x64-linux-hybrid",
       "runner": "ubuntu-24.04",
-      "container_image": "ghcr.io/janset2d/sdl2-bindings-linux-builder:focal-latest"
+      "container_image": "ghcr.io/janset2d/sdl-bindings-linux-builder:almalinux8-latest"
     },
     {
       "rid": "linux-arm64",
       "triplet": "arm64-linux-hybrid",
       "runner": "ubuntu-24.04-arm",
-      "container_image": "ghcr.io/janset2d/sdl2-bindings-linux-builder:focal-latest"
+      "container_image": "ghcr.io/janset2d/sdl-bindings-linux-builder:almalinux8-latest"
     },
     {
       "rid": "osx-x64",

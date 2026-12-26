@@ -1,26 +1,17 @@
-# Build the Janset SDL2 Linux builder image and push to GHCR.
+# Build the Janset SDL Linux builder image and push it to GHCR.
 #
-# Produces one multi-arch manifest list (amd64 + arm64) from two native runners
-# — ubuntu-24.04 for amd64, ubuntu-24.04-arm for arm64 — merged via
-# `docker buildx imagetools create`. SkiaSharp-style single-tag multi-arch
-# output (one image points at two platform manifests via an OCI image index).
+# Two native runners build it, ubuntu-24.04 for amd64 and ubuntu-24.04-arm for arm64, and
+# `docker buildx imagetools create` joins both under one name.
 #
 # Two tags are published per run:
-#   - `focal-<yyyymmdd>-<short-sha>`  (immutable, audit trail)
-#   - `focal-latest`                  (mutable pointer; manifest.json uses this)
+#   - `almalinux8-<yyyymmdd>-<short-sha>`  (never moves)
+#   - `almalinux8-latest`                  (the newest one; manifest.json uses it)
 #
-# Trigger surface:
-#   - workflow_dispatch (manual) with optional `push: false` for dry-run builds
-#     that exercise the Dockerfile without touching GHCR.
-#   - schedule monthly (first of every month, 03:00 UTC) — takes the current
-#     packages of the archives that the Dockerfile uses. Ubuntu's own archive
-#     brings no new security updates for focal since 2025-05-31.
+# It runs by hand, with `push: false` for a build that publishes nothing, and on the first of every
+# month to take the security updates of the distribution.
 #
-# Retention: after a successful merge, `actions/delete-package-versions` keeps
-# the two most recent sha-tagged versions + the `focal-latest` pointer. Older
-# sha-tagged versions are pruned to stay inside GHCR's per-package storage
-# budget; the `focal-latest` pointer itself is never deleted (it retags onto
-# the newest digest each run via `imagetools create`).
+# The image has a package name of its own. The focal image before it stays under
+# `sdl2-bindings-linux-builder`, out of reach of the clean-up below.
 #
 name: Build Linux Container
 
@@ -41,7 +32,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository_owner }}/sdl2-bindings-linux-builder
+  IMAGE_NAME: ${{ github.repository_owner }}/sdl-bindings-linux-builder
 
 jobs:
   build:
@@ -141,8 +132,8 @@ jobs:
         run: |
           DATE="$(date -u +%Y%m%d)"
           SHA="${GITHUB_SHA::7}"
-          echo "immutable=focal-${DATE}-${SHA}" >> "$GITHUB_OUTPUT"
-          echo "latest=focal-latest" >> "$GITHUB_OUTPUT"
+          echo "immutable=almalinux8-${DATE}-${SHA}" >> "$GITHUB_OUTPUT"
+          echo "latest=almalinux8-latest" >> "$GITHUB_OUTPUT"
 
       - name: Create multi-arch manifest (amd64 + arm64)
         run: |
@@ -176,14 +167,9 @@ jobs:
       - name: Delete untagged package versions
         uses: actions/delete-package-versions@v5
         with:
-          package-name: sdl2-bindings-linux-builder
+          package-name: sdl-bindings-linux-builder
           package-type: container
-          # delete-only-untagged-versions: true constrains deletes to genuinely
-          # orphaned versions, never touching anything reachable via a tag pointer
-          # (focal-latest or focal-<date>-<sha>). With provenance/sbom attestation
-          # disabled in the build step above, a successful multi-arch push produces
-          # 1 tagged manifest-list pointing to 2 runtime manifests (both referenced,
-          # never pruned). Stale manifests from abandoned builds (e.g. arm64 pushed
-          # but amd64 failed) accumulate as untagged versions and this step cleans them.
-          min-versions-to-keep: 5
+          # GitHub counts the two per-processor images under a tag as untagged. Each run adds two, so
+          # this keeps the newest five runs whole; the tags of older ones point to deleted images.
+          min-versions-to-keep: 10
           delete-only-untagged-versions: true

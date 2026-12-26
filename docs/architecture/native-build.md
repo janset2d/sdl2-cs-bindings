@@ -60,7 +60,7 @@ Evidence: internal research, 2026-04-14, "Symbol Visibility in Hybrid Static Pac
 
 ## Builder and validation boundaries
 
-[ADR-0010](../adr/0010-linux-builder-glibc-floor.md) owns the immutable Linux builder floor.
+[ADR-0010](../adr/0010-linux-builder-glibc-floor.md) owns the Linux builder and its floor.
 Generator runtime requirements are separate from consumer-native requirements.
 Linux static dependencies linked into shared objects require position-independent code; vcpkg supplies it.
 

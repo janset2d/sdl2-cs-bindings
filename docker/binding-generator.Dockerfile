@@ -2,7 +2,7 @@
 #
 # Janset SDL2 — Linux x64 ABI-test image with baked vcpkg state.
 #
-# Derived from linux-builder:focal-latest (sourced via ARG BASE_IMAGE from
+# Derived from the Linux builder image (sourced via ARG BASE_IMAGE from
 # build/manifest.json runtimes[linux-x64].container_image). Bakes vcpkg state
 # at image build time so the container is a clean consumer at run time:
 #
@@ -39,7 +39,7 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 ENV DOTNET_NOLOGO=1
 
 # Preserve compiler and system include search paths for explicit header diagnostics.
-ENV CPATH="/usr/lib/gcc/x86_64-linux-gnu/11/include:/usr/include/x86_64-linux-gnu:/usr/include"
+ENV CPATH="/opt/rh/gcc-toolset-14/root/usr/lib/gcc/x86_64-redhat-linux/14/include:/usr/include"
 
 # Layer B — NuGet restore. Rebuilds only when csproj / CPM / lock / global.json change.
 WORKDIR /workspace

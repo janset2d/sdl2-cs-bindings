@@ -28,7 +28,7 @@ runs:
         done
 
     # Linux: no-op. The builder image already contains the native build toolchain.
-    - name: Linux prereqs (no-op, baked into ghcr.io/janset2d/sdl2-bindings-linux-builder)
+    - name: Linux prereqs (no-op, baked into ghcr.io/janset2d/sdl-bindings-linux-builder)
       if: runner.os == 'Linux'
       shell: bash
       run: 'echo "Linux prereqs are baked into the container image; nothing to install at job-time."'
