@@ -328,18 +328,26 @@ public sealed class PackageOutputValidatorTests
     }
 
     [Test]
-    public async Task Validate_Should_Fail_When_The_Harvest_Consolidated_No_License()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Validate_Should_Fail_When_The_Harvest_Lacks_The_License_Of_Its_Own_Library(bool hasLicenseOfADependency)
     {
         // G51: last line of defence against the H1 failure mode — if upstream invalidation + gate are
         // bypassed, this post-pack check catches a nupkg shipped without the harvested licenses.
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
         var artifacts = CreateArtifacts(world, family, "1.2.3", harvestHasLicenses: false);
+
+        if (hasLicenseOfADependency)
+        {
+            world.WithTextFile("artifacts/harvest_output/SDL2_image/licenses/_consolidated/timidity/copyright", "a license that the package has");
+        }
+
         var validator = CreateValidator(world);
 
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
-        await Assert.That(report.Errors.Single().Code).IsEqualTo("G51");
+        await Assert.That(report.Errors.Single().Message).StartsWith("G51: the harvest under");
     }
 
     [Test]
@@ -491,8 +499,9 @@ public sealed class PackageOutputValidatorTests
 
         if (harvestHasLicenses)
         {
-            world.WithTextFile($"artifacts/harvest_output/{family.LibraryRef}/licenses/_consolidated/{family.Name}/copyright", "zlib license text");
-            nativeEntries.Add(($"licenses/{family.Name}/copyright", "zlib license text"));
+            var port = ManifestFixture.CreateTestManifestConfig().LibraryManifests.Single(library => library.Name == family.LibraryRef).VcpkgName;
+            world.WithTextFile($"artifacts/harvest_output/{family.LibraryRef}/licenses/_consolidated/{port}/copyright", "zlib license text");
+            nativeEntries.Add(($"licenses/{port}/copyright", "zlib license text"));
         }
 
         if (nativeIncludeMetadataFile)

@@ -101,7 +101,7 @@ public sealed class PackageOutputValidator(
         }
 
         await EvaluateManagedSymbolsAsync(checks, artifacts.ManagedSymbolsPackage);
-        await EvaluateNativePackageLayoutAsync(checks, family, artifacts.NativePackage);
+        await EvaluateNativePackageLayoutAsync(checks, family, artifacts.NativePackage, manifestConfig);
         AddIfPresent(checks, await _nativePackageMetadataValidator.ValidateAsync(family, artifacts.NativePackage, expectedVersion, expectedCommitSha, manifestConfig));
         AddIfPresent(checks, _readmeMappingTableValidator.Validate(family, readmePath, manifestConfig));
 
@@ -677,7 +677,8 @@ public sealed class PackageOutputValidator(
     private async Task EvaluateNativePackageLayoutAsync(
         List<ValidationCheck> checks,
         PackageFamilyConfig family,
-        FilePath nativePackagePath)
+        FilePath nativePackagePath,
+        ManifestConfig manifestConfig)
     {
         var file = _fileSystem.GetFile(nativePackagePath);
 
@@ -705,12 +706,14 @@ public sealed class PackageOutputValidator(
 
         EvaluateBuildTransitiveContract(checks, family, nativePackagePath, entries);
         EvaluateNativePayloadShapePerRid(checks, family, nativePackagePath, entries);
-        EvaluateLicensePayload(checks, family, nativePackagePath, entries);
+        var library = manifestConfig.LibraryManifests.Single(item => item.Name == family.LibraryRef);
+        EvaluateLicensePayload(checks, library, nativePackagePath, entries);
     }
 
     /// <summary>
-    /// G51 — the native package must ship every license that the harvest consolidated for its library. The notices that a
-    /// native project keeps in the repository are packed in any case, so they prove nothing about the harvest.
+    /// G51 — the native package must ship every license that the harvest consolidated for its library, and the harvest must
+    /// have the library's own. The notices that a native project keeps in the repository are packed in any case, so they
+    /// prove nothing about the harvest.
     /// Last line of defence against the H1 failure mode: a Harvest run invalidates the
     /// consolidated license tree, the operator skips ConsolidateHarvest, the pack gate
     /// somehow passes anyway (future regression or CI-side bypass), and Pack produces a
@@ -720,18 +723,18 @@ public sealed class PackageOutputValidator(
     /// </summary>
     private void EvaluateLicensePayload(
         List<ValidationCheck> checks,
-        PackageFamilyConfig family,
+        LibraryManifest library,
         FilePath nativePackagePath,
         HashSet<string> entries)
     {
-        var licensesRoot = _pathService.GetHarvestLibraryConsolidatedLicensesDir(family.LibraryRef);
+        var licensesRoot = _pathService.GetHarvestLibraryConsolidatedLicensesDir(library.Name);
         var directory = _fileSystem.GetDirectory(licensesRoot);
         string[] expected = directory.Exists
             ? [.. directory.GetFiles("*", SearchScope.Recursive).Select(file => $"licenses/{licensesRoot.GetRelativePath(file.Path).FullPath}")]
             : [];
 
-        AddCheck(checks, isValid: expected.Length > 0, code: "G51", name: "License payload",
-            message: $"G51: no harvested license under '{licensesRoot.FullPath}' for native package '{nativePackagePath.GetFilename().FullPath}'. " +
+        AddCheck(checks, isValid: expected.Any(path => path.StartsWith($"licenses/{library.VcpkgName}/", StringComparison.Ordinal)), code: "G51", name: "License payload",
+            message: $"G51: the harvest under '{licensesRoot.FullPath}' has no license of '{library.VcpkgName}' for '{nativePackagePath.GetFilename().FullPath}'. " +
             "Run Harvest + ConsolidateHarvest before Package.");
 
         var missing = expected.Where(path => !entries.Contains(path)).Order(StringComparer.Ordinal).ToArray();
