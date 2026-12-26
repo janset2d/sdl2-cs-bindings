@@ -14,7 +14,7 @@ The [headless checks](main.c) use dummy video and audio drivers.
 | Image | Requested codec flags and a non-null surface from loading a PNG | Pixel values and decoding the other formats |
 | Mixer | Requested codec flags, dummy driver registration, audio open and music decoder names | Decoded samples and playback |
 | Ttf | Font library initialization | Font loading, shaping and glyph rendering |
-| Gfx | Hidden window, software renderer and a successful `filledCircleRGBA` return code | Whether the expected pixels changed |
+| Gfx | Hidden window and software renderer: `filledCircleRGBA` changes interior pixels, preserves exterior pixels and leaves a cleared target unchanged when drawn off-screen | Exact edge rasterization and hardware rendering |
 | Net (when `SMOKE_INCLUDE_NET` is enabled) | Network library initialization | Sending or receiving data |
 
 ## Two Modes
