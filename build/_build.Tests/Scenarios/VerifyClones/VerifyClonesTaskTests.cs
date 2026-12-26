@@ -1,0 +1,96 @@
+using Build.Targets.VerifyClones;
+using Build.Tests.Fixtures;
+using Cake.Frosting;
+using TUnit.Assertions.Enums;
+
+namespace Build.Tests.Scenarios.VerifyClones;
+
+public sealed class VerifyClonesTaskTests
+{
+    [Test]
+    public async Task RunAsync_Should_Prove_The_Patterns_And_Then_Compare_Every_Scope()
+    {
+        var world = CloneGateWorld.Create();
+
+        var result = await RunAsync<VerifyClonesTask>(world);
+
+        await Assert.That(result.Exception).IsNull();
+        await Assert.That(Commands(world)).IsEquivalentTo(
+        [
+            "\"build/jscpd/check-patterns.mjs\"",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/product.json\" --reporters json,sarif --output \"artifacts/clones/product\"",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/tests.json\" --reporters json,sarif --output \"artifacts/clones/tests\"",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/generated.json\" --reporters json,sarif --output \"artifacts/clones/generated\"",
+        ], CollectionOrdering.Matching);
+        await Assert.That(Messages(world)).Contains("generated: 4 clones, 1.25% of the lines, reported only");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Name_Both_Places_Of_A_New_Clone()
+    {
+        var world = CloneGateWorld.Create(newClone: true);
+
+        await RunAsync<VerifyClonesTask>(world);
+
+        await Assert.That(Messages(world)).Contains("212 tokens: Nested/A.cs:3-33 <-> Nested/B.cs:5-35");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Fail_On_A_Baseline_Entry_Whose_Clone_Is_Gone()
+    {
+        var world = CloneGateWorld.Create(baselineEntry: "0000000000000000");
+
+        var result = await RunAsync<VerifyClonesTask>(world);
+
+        await Assert.That(result.Exception?.Message).IsEqualTo("The clone gate failed for: tests.");
+        await Assert.That(Messages(world)).Contains("0000000000000000");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Not_Take_A_Missing_Report_For_A_Clean_Scope()
+    {
+        var result = await RunAsync<VerifyClonesTask>(CloneGateWorld.Create(writesReport: false));
+
+        await Assert.That(result.Exception?.Message).IsEqualTo("jscpd wrote no report for 'product' (exit code 0).");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Stop_When_A_Pattern_Hides_Nothing()
+    {
+        var result = await RunAsync<VerifyClonesTask>(CloneGateWorld.Create(exitCode: 1));
+
+        await Assert.That(result.Exception?.Message).IsEqualTo("An ignore pattern of the clone detector hides nothing. The output above names it.");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Give_The_Install_Command_When_The_Detector_Is_Missing()
+    {
+        var result = await RunAsync<VerifyClonesTask>(FakeCakeWorld.CreateLinux());
+
+        await Assert.That(result.Exception?.Message).IsEqualTo("The clone detector is not installed. Run once: npm ci --prefix build/jscpd");
+    }
+
+    [Test]
+    public async Task Update_Should_Rewrite_The_Gated_Scopes_Only()
+    {
+        var world = CloneGateWorld.Create(baselineEntry: "0000000000000000");
+
+        var result = await RunAsync<UpdateCloneBaselinesTask>(world);
+
+        await Assert.That(result.Exception).IsNull();
+        await Assert.That(Commands(world)).IsEquivalentTo(
+        [
+            "\"build/jscpd/check-patterns.mjs\"",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/product.json\" --reporters json,sarif --output \"artifacts/clones/product\" --update-baseline",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/tests.json\" --reporters json,sarif --output \"artifacts/clones/tests\" --update-baseline",
+        ], CollectionOrdering.Matching);
+    }
+
+    private static Task<TargetRunResult> RunAsync<TTask>(FakeCakeWorld world) where TTask : class, IFrostingTask =>
+        new TargetTestHost<TTask>(world).WithServices(services => services.AddVerifyClones()).RunAsync();
+
+    private static IEnumerable<string> Commands(FakeCakeWorld world) =>
+        world.ProcessInvocations.Select(call => call.Arguments.Replace(world.RepoRoot.FullPath + "/", string.Empty, StringComparison.Ordinal));
+
+    private static string Messages(FakeCakeWorld world) => string.Join('\n', world.Log.Entries.Select(entry => entry.Message));
+}
