@@ -32,7 +32,7 @@ Read current file paths from generation config and [maintenance](binding-generat
 ## Evidence collection and interpretation
 
 Automate narrow facts: compile results, effective accessibility, symbol names, file presence, schema
-shape and per-TFM snapshots. Public C-named imports form the binding tier; private imports appear
+shape and API snapshots. Public C-named imports form the binding tier; private imports appear
 only for per-member ABI demotion. Inspect their effective accessibility and public signatures.
 
 Check required surface, actual exports, explicit macro skips, consumed overrides and justified stale
@@ -107,7 +107,7 @@ action and the fixture/runtime proof needed. Do not recommend an API change sole
 ## Tools and commands
 
 Use source scans for a quick inventory, then Roslyn/reflection for effective public surface. Use
-PublicApiGenerator and Verify for reviewed per-TFM API snapshots. ApiCompat supplies compatibility
+PublicApiGenerator and Verify for reviewed API snapshots. ApiCompat supplies compatibility
 evidence when an approved baseline exists; it is not a substitute for ABI tests or policy review.
 Snapshot diffs are review inputs, not an invitation to approve received output blindly.
 
