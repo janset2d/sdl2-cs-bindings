@@ -1,0 +1,112 @@
+name: Bug report
+description: Something in the packages behaves differently than documented
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: these are the **.NET bindings**, not SDL. If SDL itself
+        misbehaves — a C program shows the same — report it at
+        [libsdl-org/SDL](https://github.com/libsdl-org/SDL/issues) instead.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: The smallest snippet that shows it. Redact credentials and project content.
+      render: csharp
+    validations:
+      required: true
+
+  - type: input
+    id: package-version
+    attributes:
+      label: Package version
+      description: The names and versions of the `Janset.SDL2` packages you are running.
+      placeholder: Janset.SDL2.Core 2.32.0-preview.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: package-source
+    attributes:
+      label: Where did the package come from?
+      options:
+        - NuGet.org
+        - GitHub Packages
+        - Built from source
+    validations:
+      required: true
+
+  - type: dropdown
+    id: native-source
+    attributes:
+      label: Which SDL library did the process load?
+      options:
+        - The one from the package
+        - Another one, such as a system library
+        - I do not know
+    validations:
+      required: true
+
+  - type: input
+    id: tfm
+    attributes:
+      label: Target framework
+      placeholder: net10.0
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and process architecture
+      placeholder: Windows 11 x64 / Ubuntu 24.04 arm64 / macOS 15 arm64
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options:
+        - A binding (function, struct, enum or constant)
+        - Text, spans or another friendly overload
+        - A callback
+        - Loading the native library
+        - The native library in the package (a missing codec, a missing dependency)
+        - Restore, build or publish
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: errors
+    attributes:
+      label: Error message or stack trace
+      render: text
+
+  - type: textarea
+    id: native
+    attributes:
+      label: SDL's own message (optional)
+      description: >
+        What `SDL_GetError()` returned after the failing call, and SDL's log output if there is any.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues for a duplicate
+          required: true
+        - label: As far as I can tell this is the behaviour of the bindings or the package, not SDL's
+          required: true

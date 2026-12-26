@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: SDL itself
+    url: https://github.com/libsdl-org/SDL/issues
+    about: Wrong behaviour that a C program shows too, a missing function — report it upstream, not here.
+  - name: How do I use this?
+    url: https://github.com/janset2d/sdl2-cs-bindings/blob/master/README.md
+    about: The README covers the packages, the platforms and the installation.

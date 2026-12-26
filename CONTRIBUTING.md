@@ -41,9 +41,8 @@ when there are any, are small, self-contained, and do not require reading the ge
 The issue list holds work that a person outside the project can act on or follow. The
 [roadmap](docs/ROADMAP.md) says what comes next.
 
-To ask a question, report a bug or propose a feature, open an
-[issue](https://github.com/janset2d/sdl2-cs-bindings/issues). A problem of SDL itself belongs to the
-[SDL project](https://github.com/libsdl-org/SDL).
+To ask a question, report a bug or propose a feature, see [SUPPORT.md](.github/SUPPORT.md). Never open a
+public issue for a vulnerability.
 
 ## Set up for a code change
 
