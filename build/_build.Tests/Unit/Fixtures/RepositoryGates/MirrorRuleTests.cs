@@ -1,18 +1,18 @@
 using Build.Tests.Fixtures.RepositoryGates;
 using TUnit.Assertions.Enums;
 
-namespace Build.Tests.Unit.RepositoryGates;
+namespace Build.Tests.Unit.Fixtures.RepositoryGates;
 
 public sealed class MirrorRuleTests
 {
     [Test]
     [Arguments("build/_build.Tests/Unit/", "build/_build/")]
     [Arguments("build/_build.Tests/Unit/Fixtures/", "build/_build.Tests/Fixtures/")]
-    public async Task Find_Should_Name_The_Folder_Of_The_Subject(string tests, string source)
+    public async Task Find_Should_Name_The_Folder_Of_The_Subject(string mirror, string source)
     {
-        var found = MirrorRule.Find([$"{tests}Wrong/XTests.cs", $"{source}Right/X.Part.cs", $"{source}Right/X.Other.cs"]);
+        var found = MirrorRule.Find(["build/_build.Tests/Unit/Wrong/XTests.cs", $"{source}Right/X.Part.cs", $"{source}Right/X.Other.cs"]);
 
-        await Assert.That(found).IsEquivalentTo([$"mirror {tests}Wrong/XTests.cs belongs in {tests}Right/"], CollectionOrdering.Matching);
+        await Assert.That(found).IsEquivalentTo([$"mirror build/_build.Tests/Unit/Wrong/XTests.cs belongs in {mirror}Right/"], CollectionOrdering.Matching);
     }
 
     [Test]

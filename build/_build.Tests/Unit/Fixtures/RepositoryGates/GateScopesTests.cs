@@ -1,6 +1,6 @@
 using Build.Tests.Fixtures.RepositoryGates;
 
-namespace Build.Tests.Unit.RepositoryGates;
+namespace Build.Tests.Unit.Fixtures.RepositoryGates;
 
 public sealed class GateScopesTests
 {
@@ -23,7 +23,7 @@ public sealed class GateScopesTests
             "build/_build.Tests/Fixtures/RepositoryGates/MarkdownLinks.cs"))
             .IsFalse();
         await Assert.That(GateScopes.IsCitationScanned(
-            "build/_build.Tests/Unit/RepositoryGates/MarkdownLinksTests.cs"))
+            "build/_build.Tests/Unit/Fixtures/RepositoryGates/MarkdownLinksTests.cs"))
             .IsFalse();
         await Assert.That(GateScopes.IsCitationScanned("a.verified.cs")).IsFalse();
     }

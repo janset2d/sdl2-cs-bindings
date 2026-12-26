@@ -19,7 +19,7 @@ internal static class GateScopes
     {
         if (IsLinkScanned(path) || path.Contains(".verified.", StringComparison.Ordinal)
             || path.StartsWith("build/_build.Tests/Integration/RepositoryGates/", StringComparison.Ordinal)
-            || path.StartsWith("build/_build.Tests/Unit/RepositoryGates/", StringComparison.Ordinal)
+            || path.StartsWith("build/_build.Tests/Unit/Fixtures/RepositoryGates/", StringComparison.Ordinal)
             || path.StartsWith("build/_build.Tests/Fixtures/RepositoryGates/", StringComparison.Ordinal))
         {
             return false;

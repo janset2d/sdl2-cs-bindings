@@ -1,6 +1,6 @@
 using Build.Tests.Fixtures;
 
-namespace Build.Tests.Unit.Data.BindingGeneration;
+namespace Build.Tests.Unit.Data.BindingGeneration.Models;
 
 public sealed class BindingGenerationConfigTests
 {

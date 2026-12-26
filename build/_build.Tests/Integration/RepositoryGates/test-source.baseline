@@ -4,9 +4,3 @@ clock spikes/binding-generators/clangsharp/tests/abi-tests/GraphicsHandleAbiTest
 collapsed build/_build.Tests/Unit/Data/Versions/PackageFamilyVersionSetTests.cs 2
 collapsed tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs 5
 long spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/Assets/RwopsAbiTests.cs 1
-mirror build/_build.Tests/Unit/Data/BindingGeneration/BindingGenerationConfigTests.cs belongs in build/_build.Tests/Unit/Data/BindingGeneration/Models/
-mirror build/_build.Tests/Unit/DependencyAnalysis/LinuxLddScannerTests.cs belongs in build/_build.Tests/Unit/Targets/Harvest/Services/
-mirror build/_build.Tests/Unit/DependencyAnalysis/MacOtoolScannerTests.cs belongs in build/_build.Tests/Unit/Targets/Harvest/Services/
-mirror build/_build.Tests/Unit/DependencyAnalysis/WindowsDumpbinScannerTests.cs belongs in build/_build.Tests/Unit/Targets/Harvest/Services/
-mirror build/_build.Tests/Unit/Host/Cli/GenerateBindingsOptionsTests.cs belongs in build/_build.Tests/Unit/Host/Cli/Options/
-mirror build/_build.Tests/Unit/Targets/OtoolAnalyze/LibraryClassifierTests.cs belongs in build/_build.Tests/Unit/Targets/OtoolAnalyze/Services/

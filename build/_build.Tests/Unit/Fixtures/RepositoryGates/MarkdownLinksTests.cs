@@ -1,7 +1,7 @@
 using Build.Tests.Fixtures.RepositoryGates;
 using TUnit.Assertions.Enums;
 
-namespace Build.Tests.Unit.RepositoryGates;
+namespace Build.Tests.Unit.Fixtures.RepositoryGates;
 
 public sealed class MarkdownLinksTests
 {

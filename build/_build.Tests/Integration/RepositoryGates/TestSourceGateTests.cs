@@ -30,11 +30,12 @@ public sealed partial class TestSourceGateTests
     [Test]
     public async Task TestInfrastructure_Should_Stay_Within_Its_Line_Budget()
     {
-        const int ceiling = 6_000;
+        const int ceiling = 5_400;
         const int slack = 200;
         var lines = RepositoryFiles.Tracked
-            .Where(path => GateScopes.IsTestSource(path) && path.Split('/').Any(folder => folder is "Fixtures" or "Infrastructure"))
-            .Sum(path => (RepositoryFiles.ReadText(path) ?? string.Empty).Split('\n').Length);
+            .Where(path => GateScopes.IsTestSource(path) && !path.EndsWith("Tests.cs", StringComparison.Ordinal)
+                && path.Split('/').Any(folder => folder is "Fixtures" or "Infrastructure"))
+            .Sum(path => (RepositoryFiles.ReadText(path) ?? string.Empty).Count('\n'));
 
         await Assert.That(lines).IsLessThanOrEqualTo(ceiling).Because(
             "test infrastructure grew: delete what no product test needs, or raise the ceiling and give the reason in the pull request");
