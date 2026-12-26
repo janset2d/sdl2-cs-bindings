@@ -95,8 +95,8 @@ sized to need:
 - A test mirrors its subject's source path under the folder of its kind: `Targets/Harvest/Services/X.cs` is
   tested in `Unit/Targets/Harvest/Services/XTests.cs`, and the task of `Targets/Harvest/` in
   `Scenarios/Harvest/`. Test namespaces follow test folders, so a test folder named like a BCL type shadows it
-  there. A [repository gate](quality-gates.md#test-source-gate) names a test in another folder than its
-  subject's.
+  there. A [repository gate](quality-gates.md#test-source-gate) names a build-host unit test in another folder
+  than its subject's.
 - Helpers and fixtures stay in the test project's root `Fixtures/`, in a folder of their area when one slice
   uses them. A file that another test project uses is compiled there through an explicit link. There is no
   separate test-support project.

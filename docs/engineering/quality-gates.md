@@ -2,7 +2,7 @@
 
 Date: 2026-12-26
 
-Assurance posture, Analyzer policy and Performance are the text of
+Assurance posture, Analyzer policy, Clone gate and Performance are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
 the paragraphs around the table of the completion gate. The commands, the table and the CI section are this repository's own.
 
@@ -231,7 +231,7 @@ two exceptions. Beside it, one test caps the size of the test infrastructure and
 
 The [suppression ledger](../../build/_build.Tests/Integration/QualityGates/SuppressionLedgerTests.cs) counts every suppression.
 It also refuses a rule that one file silences through two channels, and an `.editorconfig` section that is declared twice or
-matches no file.
+names a folder or a file that is gone. The files of a submodule are not tracked here, so a section below one is not judged.
 
 ## CI
 
