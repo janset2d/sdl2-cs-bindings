@@ -20,42 +20,22 @@ public sealed class ThreadIdAbiTests
     [Category(AbiCategories.Smoke)]
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.SdlThread)]
-    public async Task SDL_ThreadID_Returns_NonZero_On_Host_Platform()
+    public async Task SDLGetThreadID_Should_Return_Current_Thread_Id_When_Thread_Is_Null()
     {
-        ulong threadId = GetCurrentThreadId();
+        ulong currentThreadId = SDL.SDL_ThreadID();
+        ulong queriedThreadId = SDL.SDL_GetThreadID(SDL_Thread.Null);
 
-        await Assert.That(threadId).IsNotEqualTo(0UL);
+        await Assert.That(queriedThreadId).IsEqualTo(currentThreadId);
     }
 
     [Test]
     [Category(AbiCategories.Smoke)]
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.SdlThread)]
-    public async Task SDLGetThreadID_Should_Return_Current_Thread_Id_When_Thread_Is_Null()
-    {
-        ulong currentThreadId = GetCurrentThreadId();
-        ulong queriedThreadId = GetThreadId(SDL_Thread.Null);
-
-        await Assert.That(queriedThreadId).IsEqualTo(currentThreadId);
-    }
-
-    [Test]
-    [Category(AbiCategories.Mechanical)]
-    [Category(AbiCategories.SdlThread)]
     public async Task SDLThreadID_Should_Equal_The_Operating_System_Thread_Id()
     {
-        (ulong sdlThreadId, ulong operatingSystemThreadId) = (GetCurrentThreadId(), OperatingSystemThreadId.Current);
+        (ulong sdlThreadId, ulong operatingSystemThreadId) = (SDL.SDL_ThreadID(), OperatingSystemThreadId.Current);
 
         await Assert.That(sdlThreadId).IsEqualTo(operatingSystemThreadId);
-    }
-
-    private static ulong GetCurrentThreadId()
-    {
-        return SDL.SDL_ThreadID();
-    }
-
-    private static ulong GetThreadId(SDL_Thread thread)
-    {
-        return SDL.SDL_GetThreadID(thread);
     }
 }
