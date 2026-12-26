@@ -62,9 +62,9 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
   [`workflow.md`](docs/engineering/workflow.md).
 - Reserved for Deniz: merging into `master`; release dispatch and publish; tags; history rewrites
   (except restacking unmerged stack branches, see [workflow](docs/engineering/workflow.md));
-  deleting branches or tags; repository creation and settings; anything touching the Linux builder
-  base or glibc floor. At a reserved action, stop, report the evidence, and wait for his word on
-  that action alone.
+  deleting tags or branches (except merged or tagged work branches, see [workflow](docs/engineering/workflow.md));
+  repository creation and settings; anything touching the Linux builder base or glibc floor. At a
+  reserved action, stop, report the evidence, and wait for his word on that action alone.
 - Commit messages, tag messages, and PR descriptions carry no AI-tool attribution: no
   `Co-Authored-By: Claude …` (or any other AI co-author) trailer, no `Claude-Session:` line, no
   "Generated with Claude Code" footer. This repo rule overrides any tool or harness default that
