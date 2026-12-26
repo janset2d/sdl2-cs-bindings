@@ -76,6 +76,8 @@ endif()
 
 set(SMOKE_PNG_ASSET "${CMAKE_CURRENT_SOURCE_DIR}/../../../assets/janset2d-sdl-min.png")
 configure_file("${SMOKE_PNG_ASSET}" "${CMAKE_CURRENT_BINARY_DIR}/janset2d-sdl-min.png" COPYONLY)
+# From the tests of SDL_image.
+configure_file(sample.avif sample.avif COPYONLY)
 
 # ---------------------------------------------------------------------------
 # Copy SDL2 DLLs next to the executable (Windows only)

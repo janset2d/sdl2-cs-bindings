@@ -53,11 +53,7 @@ if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Linux" OR VCPKG_CMAKE_SYSTEM_NAME STREQUAL 
     if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Linux")
         set(VCPKG_FIXUP_ELF_RPATH ON)
 
-        # SDL 2.32.10 declares ALSA's snd_pcm_info_free with a wrong return type. Older compilers warn, GCC 14 stops.
-        # SDL has corrected it on its SDL2 branch; this line goes with the release that carries it.
         if(PORT STREQUAL "sdl2")
-            string(APPEND VCPKG_C_FLAGS " -Wno-error=incompatible-pointer-types")
-
             # ALSA and D-Bus are the system's, like X11 and PulseAudio: SDL opens them at run time. The vcpkg ports are
             # static libraries, so ALSA, which is LGPL, would be linked into SDL and could not load its own plugins.
             set(VCPKG_CMAKE_CONFIGURE_OPTIONS -DSDL_ALSA=ON -DSDL_DBUS=ON)

@@ -20,8 +20,8 @@ This keeps the native payload small without embedding a separate SDL core in eve
 
 On Linux SDL opens the desktop libraries of the user's system at run time: X11, Wayland, PulseAudio, ALSA and D-Bus.
 Their headers come from the builder image. A static copy is wrong for ALSA above all: it is LGPL, and it loads plugins
-that must match it. SDL's build drops a driver without an error when its headers are missing, so the native smoke test
-asks SDL for each one.
+that must match it. SDL's build only warns when their headers are missing, so the native smoke test refuses to
+compile against an SDL that does not open each of them.
 
 The [hybrid triplets](../../vcpkg-overlay-triplets/) encode the model in their names.
 Their [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) owns linkage and visibility
@@ -58,6 +58,9 @@ The stock port would take mpg123, libflac and FluidSynth for some of these. Our
 [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) switches the bundled decoders on.
 Evidence: internal research, 2026-04-14, "LGPL-Free Codec Migration — SDL2_mixer";
 internal research, 2026-04-13, "SDL2 Native Dependency License Inventory".
+
+SDL2_image decodes AVIF with libavif and dav1d (BSD-2-Clause). The manifest asks for dav1d itself, because vcpkg's
+libavif has no decoder by default.
 
 Native MIDI uses the OS on Windows and macOS. Linux Timidity needs a configuration and GUS patches
 on the consuming machine. Use MP3 or OGG when that user-side MIDI setup is not appropriate.

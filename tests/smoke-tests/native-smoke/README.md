@@ -45,6 +45,9 @@ and [tracked presets](CMakePresets.json).
 - GCC or Clang: `sudo apt install build-essential`
 - CMake: `sudo apt install cmake`
 - Ninja: `sudo apt install ninja-build`
+- The headers of the desktop libraries that SDL opens at run time. The [builder image](../../../docker/linux-builder.Dockerfile)
+  has the complete list; on Ubuntu it starts with `libasound2-dev libpulse-dev libdbus-1-dev libibus-1.0-dev libx11-dev
+  libxext-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev`.
 
 ### macOS
 

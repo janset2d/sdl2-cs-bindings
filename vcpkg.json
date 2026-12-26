@@ -28,6 +28,12 @@
       ]
     },
     {
+      "$comment": "SDL2_image reads AVIF through libavif, which has no decoder unless it is asked for one.",
+      "name": "libavif",
+      "default-features": false,
+      "features": ["dav1d"]
+    },
+    {
       "name": "sdl2-image",
       "features": ["avif", "libjpeg-turbo", "libwebp", "tiff"]
     },
