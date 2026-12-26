@@ -1,6 +1,6 @@
 # Quality Gates
 
-Date: 2026-12-22
+Date: 2026-12-26
 
 ## Commands
 
@@ -44,20 +44,54 @@ Use `--treenode-filter`, not VSTest `--filter`, for a focused run:
 dotnet test --project build/_build.Tests/Build.Tests.csproj -c Release --treenode-filter "/*/Build.Tests.Integration.RepositoryGates/*/*"
 ```
 
-Replace the namespace, class or method segments to focus further. Run the full suite before handover.
+Replace the namespace, class or method segments to focus further.
 
 ## Completion gate
 
-After the last edit, run the checks for the changed behaviour and inspect their actual output.
-Record commands, exit codes and test totals. A successful build is not runtime evidence.
-Documentation-only changes run the repository gates. Build-host changes run the full build-host suite.
-Changes to the native declaration reader also run its separate Windows x64 suite with the restored
-tool root. See the [native-reader command](binding-generator-maintenance.md#configuration-audit).
-Native, packaging and interop changes also require the affected RID/TFM runtime checks, across Windows,
-Linux and macOS where their contracts apply. Read the supported matrices from the [manifest](../../build/manifest.json)
+After the last edit, run the checks for the changed area and inspect their actual output:
+
+| Changed | Run |
+|---|---|
+| Any C# source, project or test | Slopwatch, a Release build with analyzers, both [format passes](#analyzers) |
+| Only documentation | The repository gates |
+| [build](../../build/), shared build properties, package pins, `global.json` | The full build-host suite |
+| The native declaration reader | Its separate Windows x64 suite with the restored tool root ([command](binding-generator-maintenance.md#configuration-audit)) |
+| Generator, its configuration or generated sources | Regeneration and the stamp check; then the API, ABI, layout and .NET Framework callback tests ([binding testing](binding-testing.md)) |
+| Native build, packaging, interop | The affected RID/TFM runtime checks, on Windows, Linux and macOS where their contracts apply |
+
+Read the supported matrices from the [manifest](../../build/manifest.json)
 and [build properties](../../Directory.Build.props), not a copied list.
+Run the checks on a machine that does nothing else: several tests start real processes and have time limits.
+Record commands, exit codes and test totals; a run without a total, or with a total of zero, is no result.
+Record a red result before any rerun, and report a failed, skipped, weakened or unrun check as what it is.
+A successful build is not runtime evidence.
 Confirm CI is green on all required platforms before claiming integration readiness. If a platform
 cannot be checked locally, state the missing evidence; never imply that an unrun check passed.
+
+Every additional check, tool or test names a consumer or a concrete failure that it prevents.
+
+## Analyzers
+
+The analyzer wall is closed by default. The build owns compiler, SDK, third-party and build-enforceable
+style diagnostics; `dotnet format style` owns the style rules that no build reports. Do not weaken either
+to get a change through. When two rules contradict each other, or a rule is wrong for valid code, the order is
+the fix, a narrow exception that names the winning rule, and only then a [suppression](slop-review.md#suppressions).
+
+Shipped libraries await with `ConfigureAwait(false)`; tests and console hosts are exempt. The packages of the
+analyzers are updated by hand: compare the pinned .NET analyzers with the SDK at each [refresh](workflow.md#dependency-refresh).
+
+```pwsh
+dotnet format whitespace <project> --verify-no-changes --no-restore --exclude external
+dotnet format style <project> --verify-no-changes --no-restore --severity warn --exclude external
+```
+
+Run a command without `--verify-no-changes` to apply its fixes.
+
+## Performance
+
+Shipped calls aim for speed and no avoidable allocation; the build host avoids obvious repeated parsing and
+copying. A claim is settled by a measurement before and after, with exact bytes and not rounded kilobytes.
+A cost that the contract asks for is named, not hidden as an optimization to come.
 
 ## Slopwatch
 

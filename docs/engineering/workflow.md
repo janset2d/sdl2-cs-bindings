@@ -1,6 +1,6 @@
 # Repository Workflow
 
-Date: 2026-11-14
+Date: 2026-12-26
 
 ## Branches and changesets
 
@@ -10,15 +10,19 @@ A changeset that moves files and then splits or edits them in later commits is r
 the pure move commit stays in the history of `master` and `git log --follow` keeps working.
 Merge current `origin/master` into a branch that
 falls behind. Rewriting a pushed branch's history is a reserved action, except the restack below.
-Stack related pull requests when they build on each other. Each has its own squash changeset.
+A pull request does one thing. Stack related pull requests when they build on each other. Each has its
+own squash changeset.
 Restacking unmerged stack branches with `gh stack` and `git push --force-with-lease` is authorized;
 this exception does not permit rewriting `master`.
 
 ## Commits and pull requests
 
 Use Conventional Commits. When a change relates to an issue, reference it with `refs #N` or `closes #N`.
-Use `wip:` for checkpoints. A PR names its proposed squash title and message, changed files and
-verification commands with results.
+Use `wip:` for checkpoints. `perf` is not `refactor`: it carries the measurement before and after the change.
+A PR says what changed and why, and names its proposed squash title and message, the linked issue, and
+the verification commands with results. A new suppression, a new exception of a gate and a declined review
+finding each get a line there.
+Never put `[skip ci]` in a commit or a PR.
 Commit messages, tag messages and PR descriptions carry no AI-tool co-author trailer, session link
 or generated-with footer, regardless of harness defaults.
 
@@ -34,16 +38,39 @@ as required reading. Workers started at the repository root may not load those s
 
 ## Findings
 
+A finding that the change at hand does not fix gets its record before the work moves on. Notes, chat and
+review reports are evidence, not records.
+
 Product, test and documentation findings become GitHub issues. Capture current reality, why it
 matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
 an optional `platform:*` label, and an existing milestone. Search for duplicates first.
-Keep roadmap-worthy work in issues, not only in chat or commits. Deferred work has an explicit
-backlog issue or operational-state entry. Close declined findings as not planned, with the reason.
+Deferred work has an explicit backlog issue or operational-state entry. Close a declined issue as not
+planned, with the reason. A finding that a pull request declines gets one line with its reason in that
+pull request, when a later reader would find the same thing again.
 Process findings belong in the companion repository.
+
+## Claims that something is missing
+
+This covers every new claim that SDL, a satellite library, ClangSharp or vcpkg cannot do something, in any
+text: a design, an issue, a pull request, a review, a message. What one part does not offer, another part
+often does. Look in all of these places at the pinned version:
+
+1. the public headers, and the whole family of functions around the subject;
+2. the source, with its hints, environment variables, compile-time options and vcpkg features;
+3. the project's own tests, examples and tools: how they meet the same need;
+4. the documentation, the change log and the issue tracker, closed issues included;
+5. a peer binding: SDL3-CS, Silk.NET, TerraFX or the bindings of another language;
+6. a run against the real library or tool. If the other places gave nothing to try, say so.
+
+Write the result of each place where the claim is first made; later text links to it. Until every place is
+checked, write only where you looked, and rest no decision on it.
 
 ## Deviation
 
-Classify before acting; when two levels fit, take the higher.
+Classify before acting; when two levels fit, take the higher. A departure from what SDL does at the pin is
+never level 0, also where the canon is silent: bring it as level 2. A design, plan or brief that silently
+leaves out something that the [purpose](../../AGENTS.md#purpose) covers is level 3; one that names what it
+leaves for later is not a deviation.
 
 | Level | Situation | Action |
 |---|---|---|
@@ -68,8 +95,19 @@ The [development guide](developing.md) owns the local procedures.
 
 ## Dependency refresh
 
-Refresh CPM packages, the SDK, dotnet tools, vcpkg pins and GitHub Action versions to latest when
-the work touches them. Keep `rollForward: latestFeature` in [global.json](../../global.json).
+Refresh CPM packages, the SDK, dotnet tools, vcpkg pins and GitHub Action versions to the latest stable
+version when the work touches them; a prerelease arrives only with the work that needs it.
+Keep `rollForward: latestFeature` in [global.json](../../global.json).
+A refresh of several kinds is one pull request with one commit for each kind, so that one can be reverted
+alone, in this order:
+
+1. the SDK, runtime packages, Polyfill and other dependencies of shipped code. Read the `#if` blocks that
+   name a framework gap again: one may close now;
+2. the generator and its tools, with the [declaration review](binding-generator-maintenance.md);
+3. analyzers. Decide each new diagnostic by its rule under the [analyzer policy](quality-gates.md#analyzers);
+4. the test stack last, so that a fault of the test host is the last commit. Review a changed snapshot format
+   as a complete difference.
+
 This policy never upgrades OS or container base images. The Linux builder floor remains reserved.
 Read pins from [central package management](../../Directory.Packages.props), the SDK file and the
 [vcpkg manifest](../../vcpkg.json); do not maintain a second version table.

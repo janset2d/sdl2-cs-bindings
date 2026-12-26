@@ -91,8 +91,7 @@ vcpkg, Cake Frosting, and the SkiaSharp/LibGit2Sharp packaging precedents.
 
 ## Contributing
 
-Start with [AGENTS.md](https://github.com/janset2d/sdl2-cs-bindings/blob/master/AGENTS.md)
-and the [development guide](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/developing.md).
+See [CONTRIBUTING.md](https://github.com/janset2d/sdl2-cs-bindings/blob/master/CONTRIBUTING.md).
 
 ## Version mapping
 

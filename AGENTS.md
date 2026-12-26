@@ -10,11 +10,13 @@ Janset.SDL2, and later Janset.SDL3, ships modular C# bindings for SDL and its sa
 with native libraries built from source through vcpkg, as NuGet packages. It is the foundation of
 the Janset2D game framework and an independent open-source project. North star: the best, most
 modern, most .NET-friendly SDL binding library; design questions are settled with peer evidence.
+Every design, plan and brief starts from this purpose. Only Deniz changes it.
 
 ## Universal Rules
 
-- Repository artifacts are written in English. Scratch work lives under the gitignored `/temp/`;
-  validated outcomes move into code or canonical documentation.
+- Repository artifacts are written in English. Scratch work lives under the gitignored `/temp/`, and
+  nothing permanent refers to it; validated outcomes move into code or canonical documentation.
+- Be direct. Challenge a decision with mechanisms and sources, not with convention.
 - Every change is correct on Windows, Linux and macOS. vcpkg and Cake Frosting are the build
   backbone; proposals work inside them.
 - The Linux builder base (Ubuntu 20.04 focal, glibc 2.31) is a constitutional floor: it is never
@@ -28,12 +30,16 @@ modern, most .NET-friendly SDL binding library; design questions are settled wit
 - Before expanding the agreed scope materially or changing the architecture, show Deniz the
   problem, evidence, options and recommendation. Wait for his decision on that change.
 - Read the canon and the code a change touches before writing. Take the shape the surrounding code
-  already uses and prefer the smallest correct change.
+  already uses, name it in your summary, and prefer the smallest correct change.
+- Write nothing that a reviewer could not vouch for: no unrequested code, no parallel abstraction, no
+  masked error, no unproven test ([slop review](docs/engineering/slop-review.md)).
+- Say that SDL, a native library or a tool cannot do something only after the
+  [checks for such a claim](docs/engineering/workflow.md#claims-that-something-is-missing).
 - When code and canon disagree, classify it under Deviation in
   [workflow](docs/engineering/workflow.md#deviation); levels 2 and 3 stop the affected work.
 - Write engineered-enough code: explicit over clever; handle every edge case the change can meet,
-  and add nothing the change does not need. Flag repetition; use no workaround that hides an error.
-  Design tests with each behaviour change. Verify the result a caller can observe.
+  and add nothing the change does not need. Prove each behaviour change by the result a caller can
+  observe; [testing style](docs/engineering/testing-style.md) says when the proof stays as a test.
 - Comments in code, project files and workflows explain local logic; they cite no documentation
   path, plan, phase or ADR number.
 - Documentation changes in the same change as the behaviour it describes. Every current fact has
@@ -74,6 +80,8 @@ exists; dated research is evidence and may hold superseded positions.
 | Binding tests, coverage, headless native and package smoke | [`binding-testing.md`](docs/engineering/binding-testing.md) |
 | Generated-output review | [`binding-output-review.md`](docs/engineering/binding-output-review.md), [`binding-testing.md`](docs/engineering/binding-testing.md) |
 | Code structure and test design | [Coding style](docs/engineering/coding-style.md), [testing style](docs/engineering/testing-style.md) |
+| Reviewing a change, recognizing slop, suppressions | [`slop-review.md`](docs/engineering/slop-review.md) |
+| Analyzer, formatting and performance questions; refresh of packages, SDK, tools or pins | [`quality-gates.md`](docs/engineering/quality-gates.md), [workflow](docs/engineering/workflow.md#dependency-refresh) |
 | Documentation, ADRs, repository workflow | [`documentation.md`](docs/engineering/documentation.md), [`workflow.md`](docs/engineering/workflow.md), [Decision records](docs/adr/README.md) |
 | Consumer documentation, [`README.md`](README.md) | [`documentation.md`](docs/engineering/documentation.md) (Consumer documentation) |
 | Domain terms | [`GLOSSARY.md`](GLOSSARY.md) |

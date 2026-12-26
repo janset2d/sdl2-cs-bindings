@@ -1,196 +1,85 @@
-# Extraction Guidelines — Private Methods and Collaborator Design
+# Coding style
 
-Guidance for deciding when a private method should stay private and when it should become a named collaborator. This knowledge-base copy is the durable home for the rule set that survived the ADR-002 refactor; it applies project-wide even though the initial pressure came from the build host.
+Date: 2026-12-26
 
-## The rule in one sentence
+How handwritten code is decomposed, composed and shaped, tests included. Generated bindings change only
+through the generator. [.editorconfig](../../.editorconfig) and the analyzers own everything mechanical;
+this page adds what they cannot see. Code written before these rules moves to them when a change touches it.
 
-Private methods are for **local mechanics and narrative flow**. Extract when code carries **behavior, policy, algorithm, or a concept that deserves a name**.
+## The central rule
 
-## Private methods are good when
+**Private methods are for local mechanics and narrative flow. Code that carries behaviour, policy, an
+algorithm or a concept that deserves a name is extracted into a named collaborator class.**
 
-### 1. Narrative helpers — making a public method read like a story
+Private methods are right for narrative helpers that keep a public method readable as a short story, for
+local invariants that no other class needs, and for small repeated mechanics without a domain meaning.
 
-```csharp
-public async Task SyncAsync()
-{
-    var customers = await FetchCustomersAsync();
-    var eligible = FilterEligible(customers);
-    await PublishChangesAsync(eligible);
-}
-```
+Red flags that demand extraction:
 
-The private methods are chapter headings. The orchestration story is clear without jumping to other files.
+1. Private methods that call each other in chains: a workflow engine hides in a class.
+2. A private method that contains a business rule, a policy or a branching algorithm.
+3. Five or more parameters: the parameter list is a class asking to exist.
+4. Mutating three or more fields: temporal coupling.
+5. The urge to test a private method on its own: extract it and test the class.
+6. Generic names on private methods: `Process`, `Handle`, `Do`, `Execute`, `Run`.
 
-### 2. Local invariants — internal hygiene that no other class should care about
+Name the extracted class for the concept: a rule becomes a `*Policy` or `*Validator`, an algorithm a
+`*Classifier` or `*Calculator`, a traversal a `*Walker`, a syntax change a `*Rewriter`, an assembly job a
+`*Builder` or `*Composer`. A class is a unit of meaning with a testable contract, not a namespace for a
+pile of static steps.
 
-```csharp
-private void EnsureNotDisposed()
-{
-    if (_disposed)
-        throw new ObjectDisposedException(nameof(Connection));
-}
-```
+## Interfaces, sealing and composition
 
-This belongs to the class. Extracting it would spread internal state knowledge.
+- **Interfaces exist at seams:** a process, the network, the clock, the environment, an expensive native
+  tool. These are the places that a test substitutes. The build host keeps two more kinds behind interfaces
+  [by decision](../adr/0002-target-centric-build-host.md#25-interfaces-and-dependency-injection): validators
+  that several tasks share, and data adapters. Its file system is Cake's own abstraction; no second one comes.
+- **Everything else is a `sealed class`.** Pure logic that a test can construct directly gets no interface.
+- **A stateless policy is a `static class`:** a pure function over its input, without I/O, a collaborator
+  or mutable state. The moment it needs one of them, it becomes a sealed class that receives its
+  collaborators through its constructor.
+- **Two other homes are static because the language puts them there:** native import holders and
+  extension methods, Cake aliases included. They declare and forward. A static class that performs I/O or
+  takes a collaborator elsewhere is a defect to fix, not a pattern to follow.
+- **One composition root.** The build host registers its collaborators in one `ServiceCollection`; tasks
+  and services receive them through constructors. [Build-host architecture](../architecture/build-host.md#rules)
+  owns the registration and the exceptions.
 
-### 3. Small technical details — repeated mechanics with no domain meaning
+## Signatures
 
-```csharp
-private static string NormalizePath(string path)
-{
-    return path.Replace('\\', '/').TrimEnd('/');
-}
-```
+- **No tuple returns across class boundaries.** A result worth returning is worth a named record. Tuples
+  stay inside a method body.
+- **No concrete collection parameters** (`List<T>`, `Dictionary<K,V>`, `HashSet<T>`) on non-private members.
+  Accept `IReadOnlyList<T>`, `IReadOnlyDictionary<K,V>`, `IReadOnlySet<T>`, `IEnumerable<T>` or a domain type.
+- **Parameters that travel together are a record asking to exist.**
+- **Guard public inputs** with the BCL throw helpers, and refuse a value that the native type cannot hold.
+  Inside, trust the nullable annotations and assert an invariant with `Debug.Assert`. Do not repeat a check
+  that SDL makes itself.
+- **Immutable by default:** records with `required` and `init`. Say who owns a mutable collection.
+- **A nested or awaited argument gets its own variable** when the reader would have to evaluate it to
+  follow the call. Use a `using` directive, not a fully qualified name, unless two names collide.
+- **A regular expression over pinned or test-local input** that matches in linear time passes
+  `Timeout.Infinite`. One over other input keeps a finite timeout with its reason beside it.
 
-But watch the threshold: if this becomes a domain concept (e.g., `RepositoryPath` value object), extract it.
+## Cake tasks
 
-### 4. Public API hygiene — not everything should be a promise
+The task owns the order of the work, input validation and the translation into `CakeException`. A step
+that branches, or grows past about fifteen lines, is a decision or an operation with its own contract:
+extract it. A task with five private methods that carry logic is asking for collaborators. No generic
+pipeline wrapper, and no forwarding class without a policy of its own.
 
-`private` means "I make no backwards-compatibility guarantees about this." That is valuable. Not every extracted class needs to be `public`.
+[Build-host architecture](../architecture/build-host.md) owns the folders, the promotion of shared code and
+the Cake-first rule. **Split before it hurts:** a class that approaches a few hundred lines is a slice asking
+to be split at the moment of pressure, not by a rewrite after the pain.
 
-## Private methods are a smell when
+## Simplicity, calibrated
 
-### 1. They call each other in chains
+Small surface, few concepts, no speculative abstraction. Two failure modes have names, so that neither wins:
 
-```csharp
-public Task Handle() => ProcessAsync();
-private async Task ProcessAsync() { var data = await LoadDataAsync(); await ProcessDataAsync(data); }
-private Task ProcessDataAsync(Data data) { var enriched = Enrich(data); return SaveAsync(enriched); }
-```
+- **Private-method soup:** one giant class, dozens of private or static steps, lists as parameters and
+  tuples that thread state through a hidden workflow. Review rejects it on sight.
+- **Enterprise cosplay:** interfaces, factories and layers around code with one caller and one shape. An
+  extraction needs a red flag from above; a seam needs a substitution that someone performs.
 
-This is a call-stack labyrinth. The class has become a workflow engine. Extract the workflow steps into named collaborators or explicit stages; do not introduce a generic `Pipeline` wrapper.
-
-### 2. They contain business rules, build policy, or branching algorithms
-
-```csharp
-private bool IsEligibleForLicenseSkip(string libraryName)
-{
-    return libraryName.StartsWith("sdl") &&
-           !libraryName.Contains("gfx") &&
-           _manifest.Exclusions.Contains(libraryName);
-}
-```
-
-This is build-domain policy hiding in a private method. It cannot be tested independently, reused, or discovered. Extract to a named policy class.
-
-### 3. They take many parameters
-
-```csharp
-private Price CalculatePrice(Customer c, Product p, Coupon co, Region r, DateTime now, bool includeTax)
-```
-
-This is a class asking to be born. The parameter list IS the constructor.
-
-### 4. They touch too much internal state
-
-```csharp
-private void ApplyDiscount()
-{
-    _total -= _discount;
-    _discountApplied = true;
-    _events.Add(...);
-    _auditLog.Add(...);
-}
-```
-
-Temporal coupling: "call this before that, then that." The class is a state machine without explicit states.
-
-### 5. You want to test them separately
-
-If you think "this algorithm is important enough to deserve its own tests," it is not a private method. Extract it.
-
-The test is not "can I test it through the public API?" The test is "do I feel the urge to test this independently?" If yes, extract.
-
-### 6. They have generic, meaningless names
-
-`Process`, `Handle`, `Do`, `Execute`, `Manage`, `Prepare`, `Build`, `Run`, `Validate` (without a noun) — these are folding regions, not abstractions. They hide code without naming a concept.
-
-Good names name a concept: `CollectLicenses`, `NormalizeDependencyRange`, `ResolveBinaryClosure`.
-
-## Decision tree
-
-The numeric thresholds below are smell thresholds, not hard rules. They are prompts to stop and think, not automatic extraction commands.
-
-```text
-Private method:
-|
-+- Contains business rule / build policy / branching algorithm?
-|  -> Extract to named class (policy, validator, service)
-|
-+- Takes 5+ parameters?
-|  -> Extract to class; parameters are the constructor
-|
-+- Mutates 3+ fields?
-|  -> Suspicious. Consider extracting a state object or collaborator
-|
-+- Called from multiple public methods in the same class?
-|  -> Fine if pure mechanics. Suspicious if it carries behavior.
-|
-+- Would I write independent tests for this?
-|  -> Extract. Private methods are tested through their public caller.
-|
-+- Generic name (Process, Handle, Do, Execute)?
-|  -> Rename or extract. Names should earn their place.
-|
-+- Under ~15 lines, no branching, no dependencies?
-|  -> Fine as private. It is local mechanics.
-|
-+- Makes the public method read like a story outline?
-   -> Fine as private. It is a narrative helper.
-```
-
-## What to extract to
-
-| What it is | Extract to |
-|---|---|
-| Build-domain rule or decision | `*Policy` or `*Validator` |
-| Algorithm with branching | `*Calculator`, `*Normalizer`, `*Resolver` |
-| IO or tool boundary | `*Adapter`, `*Invoker`, `*Client` |
-| File-backed state | `*Repository` |
-| Multi-step workflow within a task | Named collaborator(s), not a chain of private methods |
-| Data shape with validation | `record` or `readonly record struct` |
-
-## Anti-pattern: enterprise cosplay
-
-Not every extracted class needs an interface. Not every helper needs to be a class.
-
-Do not create:
-
-```text
-IEmailNormalizer
-EmailNormalizer
-IEmailNormalizationStrategy
-DefaultEmailNormalizationStrategy
-EmailNormalizationOptions
-EmailNormalizationResultFactory
-```
-
-This is a one-liner (`Trim().ToLowerInvariant()`) cosplaying as a NATO mission. A private method or at most a concrete `sealed class` is fine.
-
-## Interface rule (restated from ADR-002)
-
-Create an interface when:
-
-- Multiple production implementations exist
-- The seam is expensive or process/tool-backed
-- The contract is important enough that tests and tasks should depend on it
-- The interface expresses a real axis of change
-
-Otherwise, `sealed class` without an interface is the default.
-
-## LLM-specific note
-
-LLMs tend to generate "private method soup" — many small private methods with generic names that act as folding regions rather than abstractions. This creates classes that look clean on first read but hide behavior in un-testable, un-discoverable private call chains.
-
-Prompt guidance for LLMs working in this repo:
-
-> Prefer small appropriately scoped sealed classes with explicit collaborators over large classes with many private helper methods. Use private methods only for local implementation details or to improve readability of a single public operation. If a private method contains business rules, branching-heavy logic, algorithmic behavior, or needs separate tests, extract it into a named class, policy, or service instead. Do not create interfaces unless there are multiple implementations, external boundaries, decorators, or clear testability benefits.
-
-## Task-specific default
-
-For build-host task classes specifically:
-
-- Task classes own orchestration. They should read like a build story.
-- Private methods inside a task are acceptable for narrative flow and local mechanics.
-- When orchestration steps grow beyond ~15 lines or contain branching, extract them.
-- A task with 5+ private methods that each contain logic is a signal the task body should be collaborating with named services.
+Violations are defects, not style preferences. [Slop review](slop-review.md) is the rubric that every change
+and every review applies.

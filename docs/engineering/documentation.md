@@ -1,6 +1,6 @@
 # Documentation
 
-Date: 2026-11-06
+Date: 2026-12-26
 
 Current rules for documentation ownership, authority, references and lossless maintenance.
 
@@ -15,7 +15,12 @@ Current rules for documentation ownership, authority, references and lossless ma
 | Domain vocabulary | [GLOSSARY.md](../../GLOSSARY.md) | Terms and meanings |
 | Operational state | [Roadmap](../ROADMAP.md) | Now, next, open questions and known gaps |
 | Consumer documentation | [README](../../README.md) | How to use the shipped packages |
+| Contributor entry point | [CONTRIBUTING.md](../../CONTRIBUTING.md) | How a person outside the project changes something |
 | Research and session operations | Private companion repository | Non-normative evidence and handoffs |
+
+Audience decides the place. What a user of the packages needs goes into consumer documentation, what
+maintainers and agents share into architecture, engineering, decisions or the glossary, and what only a
+coding agent needs into [AGENTS.md](../../AGENTS.md) or the companion repository.
 
 ## Companion repository
 
@@ -52,7 +57,9 @@ Per-slice specs and plans live temporarily in `docs/superpowers/specs/` and `doc
 When the slice ships, move durable insight to canon or an ADR, copy the temporary files
 byte-identically to `docs/archive/superpowers/` in the companion repository, then delete the public copies.
 Sentences that change when work completes belong in the operational-state document, not evergreen canon.
-Keep documentation current in the same change as the behaviour it describes.
+Keep documentation current in the same change as the behaviour it describes. A current document states how
+things are, not how they came to be; dated research and decision records keep the history. Check a handoff
+against live Git and GitHub before you act on it.
 
 ## References
 

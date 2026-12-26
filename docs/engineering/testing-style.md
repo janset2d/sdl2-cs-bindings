@@ -1,253 +1,128 @@
-# Testing Guidelines — Build-Host Tests
+# Testing style
 
-Date: 2026-11-06
+Date: 2026-12-26
 
-Rules for writing and maintaining [build-host tests](../../build/_build.Tests/).
-[Quality gates](quality-gates.md) owns test commands; [developing](developing.md) owns local and cross-OS validation.
+How tests are written in this repository. [Coding style](coding-style.md) applies to test code too.
+[Quality gates](quality-gates.md) owns the commands and the completion gate, [binding testing](binding-testing.md)
+the evidence for the native boundary.
 
-## The rule in one sentence
+## A test protects the product
 
-Build-host tests use **Cake `FakeFileSystem`** and the **canonical test infrastructure** by default.
-Test data lives in [embedded fixtures](../../build/_build.Tests/Fixtures/Data/).
-New or touched tests stay on the canonical harness.
+A test protects product behaviour or a failure that happened. If nobody can name what would break unnoticed
+without it, do not write it, and delete it where it exists.
 
-## Filesystem rule
+**Prove every change, but do not keep every proof as a test.** A new test stays only when it catches a real
+defect that nothing else catches: not the compiler, an analyzer, a gate, the reviewed API text or another
+test. "No new test" is a valid result when the pull request says how the change was proven. When a test is
+needed, extend an existing one or add a case to it first, and test the behaviour at one layer, the cheapest
+one that shows the defect.
 
-Cake `FakeFileSystem` is the standard. Do not use `System.IO` in unit or scenario tests.
+The last test for a distinct failure in one of these always stays, unless another enforced check shows the
+same failure:
 
-**Allowed real filesystem only when:**
+- the public API, record layout, calling convention and entry point of a binding;
+- ownership, lifetime and release of native memory, handles and callbacks;
+- process behaviour and cancellation;
+- a refusal of the generator, because the stamp check accepts whatever today's generator wrote;
+- a rare value that a consumer can receive, such as an event type that the bindings do not name;
+- a package that would land without its native library or a framework.
 
-- The system under test bypasses Cake abstractions (e.g., NuGet.Protocol reads real disk).
-- The test is explicitly an [integration test](../../build/_build.Tests/Integration/) and the real FS boundary is the point.
-- `TempDirectory` fixture is available for integration tests that need real temp directories.
+**Before a test goes, break what it protects** in the real code and see another check turn red. The pull
+request shows the break and the red check. If nothing turns red, the test stays or moves
+([proof by a planted fault](#proof-by-a-planted-fault)).
 
-**Never:**
+Test a helper directly only if it can silently give a wrong result, such as a gate that could pass without
+checking anything, or has done so before. Otherwise the tests that use the helper fail when it breaks.
 
-- `System.IO.Abstractions` (do not introduce).
-- `AppContext.BaseDirectory` traversal to find repo files (brittle — use `FixtureLoader`).
-- Real `File.ReadAllText` / `File.WriteAllText` from fixture helpers or seeders.
+Test our rules at our boundaries, not the inside of a library: ClangSharp, TUnit and the BCL have their own
+tests. Do not assert how many functions or files one upstream version has; every refresh would break it.
 
-## Test data policy
+A flaky test is fixed at its cause: no retry, no wider limit, no quarantine.
 
-Test data is either **embedded** or **centralized inline** — never raw-string-literal in a test method.
+## Proof by a planted fault
 
-### Embedded fixtures (`Fixtures/Data/`)
+A change to a rule about record layout, calling convention, native memory, loss of data, or work that never
+ends or ends with a wrong result carries one such proof. So does the removal of a test. Break or remove the
+rule in the product code, see a named check fail for the expected reason, and restore it. It counts when:
 
-Use for **critical, reusable, or large** test data. Follow the homeruntech pattern:
+1. the change is committed or saved first, and the restored file is identical byte for byte;
+2. the broken tree builds. If the compiler or an analyzer refuses it, record that as the check that catches it,
+   and say when the fault built only with `RunAnalyzers=false`;
+3. every binary that the check loads was built again;
+4. the check fails on every framework and architecture that the rule covers;
+5. the run printed a total above zero, or the process ended with an error code. No total is no result.
 
-```text
-Fixtures/Data/
-  Manifest/
-    manifest-win-x64.json
-    manifest-linux-x64.json
-    manifest-minimal.json
-  Versions/
-    versions-valid.json
-    versions-empty.json
-    versions-invalid-semver.json
-    versions-single-family.json
-```
+## Where a build-host test lives
 
-- File names describe the scenario and format: `versions-valid.json`, `versions-invalid-semver.json`, `manifest-minimal.json`.
-- Include both valid and invalid variants for every domain object.
-- Load via `FixtureLoader.Load("Domain/file.json")` or another embedded fixture path — uses `Assembly.GetManifestResourceStream`.
-- The `.csproj` embeds supported JSON fixtures explicitly: `<EmbeddedResource Include="Fixtures\Data\**\*.json" />`.
-
-### Centralized inline data
-
-Use for **small, test-class-local** data that isn't worth a separate file. Centralize in a `static class`:
-
-```csharp
-internal static class VersionsData
-{
-    public const string Valid = """{"sdl2-core":"2.32.0","sdl2-image":"2.8.0"}""";
-    public const string Empty = """{}""";
-    public const string InvalidSemVer = """{"sdl2-core":"not-a-version"}""";
-}
-```
-
-- The class lives near the tests that use it (same file or same namespace).
-- Name pattern: `<Domain>Data`.
-- Never scatter the same string literal across multiple test methods.
-
-**Decision trigger:** If the same data appears in >=3 test methods or >=2 test files → embedded fixture. If it's a single-test detail → centralized inline. If it's version/manifest/harvest data (build-domain critical) → embedded fixture regardless of count.
-
-## Current test infrastructure
-
-| Concern | Current fixture |
+| Folder | Use |
 |---|---|
-| Fake Cake world + filesystem | `FakeCakeWorld` |
-| Target scenario host | `TargetTestHost<TTask>` |
-| ServiceCollection smoke host | `ServiceCollectionTestHost` |
-| Log capture | `TestLog` |
-| UTF-8/cancellable host processes | `FakeCakeWorld.HostProcessRunner` with `WithProcessResult` |
-| Injected clock | `FakeCakeWorld.Clock` |
+| [Unit](../../build/_build.Tests/Unit/) | A policy, validator or algorithm, constructed directly |
+| [Scenarios](../../build/_build.Tests/Scenarios/) | The real task in process, with `FakeCakeWorld` and `TargetTestHost<TTask>` |
+| [Integration](../../build/_build.Tests/Integration/) | A boundary that only the real tool, archive or disk can show, and the repository gates |
 
-**Rules:**
+A test mirrors the folder of its subject: `Unit/Targets/<Target>/` or `Scenarios/<Target>/`.
 
-- **Touching a test?** Keep it on canonical infrastructure. New tests use `FakeCakeWorld`, `TargetTestHost<TTask>`, or `ServiceCollectionTestHost` as appropriate.
-- **Retired legacy fixtures stay retired.** Do not reintroduce `FakeRepoBuilder`, `TestHostFixture`, `FakeCakeToolContextBuilder`, or legacy context shims.
-- **Target-centric location rule:** New tests go under `Unit/Targets/<CakeTargetName>/` or `Scenarios/<CakeTargetName>/`; avoid resurrecting `Unit/Features/<OldFeature>/`.
+Unit and scenario tests use Cake's `FakeFileSystem`; raw `System.IO` and `System.IO.Abstractions` do not
+appear in them. Real disk needs a reason: the code bypasses Cake, or the boundary is the subject.
+`TempDirectory` owns such a folder. `FixtureLoader` finds test data; no test walks up from
+`AppContext.BaseDirectory`.
 
-## Test taxonomy
+## Test data
 
-| Folder | When | Fake or real? |
-|---|---|---|
-| [Unit](../../build/_build.Tests/Unit/) | Pure policies, validators, small algorithms | No FS dependency; just instantiate and assert |
-| [Scenarios](../../build/_build.Tests/Scenarios/) | Real task orchestration, in-process | Cake `FakeFileSystem`, fake env, fake log, fake tools |
-| [Integration](../../build/_build.Tests/Integration/) | Mission-critical external boundaries only | Real `dotnet`, real archives, real FS if Cake can't model it |
-| `Characterization/` | Temporary safety net during migration | Graduate to `Scenarios` or delete before the migration closes |
-| `Fixtures/Data/` | Reusable fake data files | Embedded resources, loaded via `FixtureLoader` |
+A test body states intent. Its data lives in one of three homes:
 
-## TUnit rules
+1. **An embedded file** under [Fixtures/Data](../../build/_build.Tests/Fixtures/Data/), for source text, JSON
+   and logs that span lines. One small file for one quirk, named for it. Load it with `FixtureLoader`.
+2. **A builder**, for families of variations: `FakeCakeWorld` with its `With…` methods, or a manifest changed
+   with `with`. A test composes a valid base and one offending part.
+3. **A named constant**, for a small value. One class uses it: a private constant. Several use it: a static
+   `<Domain>Data` class.
 
-- Use TUnit on Microsoft.Testing.Platform. [global.json](../../global.json) selects the command mode.
-- Pin existing behavior with characterization tests before a behavior-preserving refactor.
-- New test class instance per test — no shared state between tests.
-- Constructor for simple setup, `[Before(Test)]` / `[After(Test)]` for async lifecycle.
-- `ClassDataSource<T>` only for expensive shared resources.
-- Always `await` assertions.
-- Naming: `<MethodName>_Should_<Verb>_<optional When/If/Given>`. Underscores between word segments, `Should` always present.
+A short literal is right when the literal is the subject. A variation of one line earns no class and no file.
+A second copy of the same arrangement is the signal for a builder; nothing is built ahead of it.
 
-## Scenario test structure
+Construct records and pure classes; substitute only an interface at a seam. When a substitute is painful to
+set up, the seam is wrong: fix it there and not with a helper over the test.
 
-```csharp
-[Test]
-public async Task RunAsync_Should_Write_Versions_When_Valid_Input()
-{
-    // 1. Build the fake world with fixture data
-    var world = FakeCakeWorld.CreateWindows()
-        .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
-        .WithTextFile("artifacts/resolve-versions/versions.json",
-            VersionsData.Valid)  // <- centralized inline OR fixture file content
-        .WithVersionsFile("artifacts/resolve-versions/versions.json")
-        .WithSuffix("ci.12345");
+## Task scenarios
 
-    // 2. Run the task
-    var result = await CreateHost(world).RunAsync();
+- Set the world up, run the host, assert the result, the exception, the log, the files or the commands.
+- Every command needs a configured result; one without fails the test. On Windows the key is the file name
+  with its extension, such as `dumpbin.exe`.
+- Give each tool its own path with `WithToolPath(name, path)` when a scenario starts more than one.
+- A tool that writes files does so through `WithProcessSideEffect`. Files seeded earlier disappear when the
+  task cleans its folder first.
+- The host constructs the task. Do not register the task type as a service. `ServiceCollectionTestHost` checks
+  the registration itself.
+- The world carries the log (`TestLog`), the clock (`Clock`) and the host processes (`HostProcessRunner`).
+  Assert on `ProcessInvocations` when the command is part of the contract.
 
-    // 3. Assert on result, log, process invocations
-    await Assert.That(result.Success).IsTrue();
-    await Assert.That(result.Exception).IsNull();
+## TUnit
 
-    // 4. Assert on filesystem output
-    var json = world.ReadAllText("artifacts/resolve-versions/versions.json");
-    await Assert.That(json).Contains("\"sdl2-core\": \"2.32.0-ci.12345\"");
-}
+- Name a test `<Subject>_Should_<Expected_Behaviour>[_When_<Condition>]`. A test class is `<Subject>Tests`,
+  one class for one file.
+- Setup belongs in the constructor or in `[Before(Test)]`. No state passes between tests, and there is no
+  shared `TestBase`. Shared behaviour lives in small helpers with one job. `ClassDataSource<T>` shares only
+  what is expensive to make.
+- Await every assertion. An assertion prints what it saw: compare the collection, not
+  `Any(…)` with `IsTrue()`. State the order: `IsEquivalentTo(…, CollectionOrdering.Matching)`, or say why the
+  order does not matter.
+- A snapshot locks a text that a person reviews line by line: the public API and the suppression ledger. The
+  behaviour of code is asserted, never recorded.
+- A cleanup that can fail stands in a hook, a fixture or a `using`, not in `Dispose` of the test class, where
+  TUnit drops the exception.
+- **The event decides, never the clock.** An upper time limit in a test is a guard against a hang and decides
+  no verdict. The limit of a helper stays above the limit of the operation that it wraps, so the named failure
+  is the one that the run reports.
+- **A process that a test starts never outlives it.** Teardown ends it and waits until it has closed its
+  handles, before it removes the folder.
+- A test leaves the machine as it was: no user or system environment variable, registry value, global tool or
+  certificate changes.
+- Zero tests is a failure. Fail with an instruction when something is missing; a skip needs a capability that
+  the host cannot have.
+- `[NotInParallel]` orders tests in one process only. Processes for other frameworks run at the same time.
 
-private static TargetTestHost<MyTask> CreateHost(FakeCakeWorld world)
-{
-    return new TargetTestHost<MyTask>(world)
-        .WithServices(services =>
-        {
-            services.AddData();
-        });
-}
-```
+## Closed questions
 
-Scenario host rules:
-
-- Process commands: `WithProcessResult(cmd, exitCode, stdOut)` or `WithDefaultProcessResult(...)` — **unconfigured commands fail fast**. The `cmd` key is matched against the executable filename including extension on Windows (e.g. `dumpbin.exe`, not `dumpbin`); Unix tools have no extension (`tar`, `ldd`, `otool`).
-- Tool paths: `WithToolPath(path)` (legacy global default), `WithToolPath(toolName, path)` (per-tool — required when a scenario invokes multiple `Tool<TSettings>` wrappers and each must resolve to a distinct executable so process invocations get distinct filename keys), or `WithDefaultToolPath(path)`.
-- Process side effects: `WithProcessSideEffect(cmd, world => ...)` — fires before the process result is returned and lets the test mutate the fake world, typically seeding files into the fake filesystem to simulate the side effects of a real tool. Required for happy-path scenarios that invoke tools that produce filesystem output (e.g. `tar` extraction populating a destination directory) — pre-seeding via `WithTextFile` alone gets wiped by `DeleteDirectory` calls inside the workflow.
-- Assert on `world.ProcessInvocations` when process behavior matters.
-- `TargetTestHost<TTask>` constraint is `IFrostingTask` — both sync and async supported.
-- Tests instantiate task classes from the service provider without registering the task type as a service.
-- `TargetTestHost<TTask>.RunAsync()` returns `TargetRunResult` with `.Success`, `.Exception`, `.Log`.
-
-## Filesystem seeding in FakeCakeWorld
-
-```csharp
-// Single file from fixture content
-var content = FixtureLoader.Load("Versions/versions-valid.json");
-world.WithTextFile("artifacts/versions.json", content);
-
-// Minimal inline (when really needed)
-world.WithTextFile("artifacts/empty.json", "{}");
-
-// Manifest from object (not JSON string)
-world.WithManifestObject(ManifestFixture.CreateTestManifestConfig());
-```
-
-`WithTextFile` writes into the fake filesystem, not real disk. `ReadAllText` reads from the fake filesystem. Both operate against `_repoRoot`.
-
-## Anti-patterns
-
-### Real filesystem in tests
-
-```csharp
-// BAD — real file I/O in unit/scenario tests
-var json = File.ReadAllText("/some/real/path.json");
-
-// BAD — brittle AppContext traversal
-var dir = Path.Combine(AppContext.BaseDirectory, "../../../../../");
-var manifest = File.ReadAllText(Path.Combine(dir, "build/manifest.json"));
-
-// GOOD — embedded fixture via FixtureLoader
-var json = FixtureLoader.Load("Versions/versions-valid.json");
-world.WithTextFile("artifacts/versions.json", json);
-
-// GOOD — Cake FakeFileSystem
-var path = world.RepoRoot.CombineWithFilePath("artifacts/versions.json");
-var repo = new VersionFileRepository(world.CakeContext);
-```
-
-### Inline JSON in test methods
-
-```csharp
-// BAD — inline string literal, repeated across tests
-var world = FakeCakeWorld.CreateWindows()
-    .WithTextFile("versions.json", """
-    {
-      "sdl2-core": "2.32.0",
-      "sdl2-image": "2.8.0"
-    }
-    """);
-
-// GOOD — embedded fixture (critical/reusable)
-var content = FixtureLoader.Load("Versions/versions-valid.json");
-world.WithTextFile("artifacts/versions.json", content);
-
-// OK — centralized static class (small, single-test-scope)
-world.WithTextFile("versions.json", VersionsData.Valid);
-```
-
-### Reintroducing retired infrastructure
-
-```csharp
-// BAD — bringing back retired fixture shapes
-public FakeRepoBuilder WithNewFeature(...) { ... }
-
-// BAD — adding legacy context shims
-public static BuildContext ToLegacyBuildContext(this FakeCakeWorld world, ...) { ... }
-
-// GOOD — use current fixtures for new work
-var world = FakeCakeWorld.CreateWindows().With...;
-```
-
-### TestBase
-
-```csharp
-// BAD — large abstract TestBase with shared state
-public abstract class TestBase { protected FakeCakeWorld World; ... }
-
-// GOOD — composable builders, narrow base only if it earns a domain name
-var world = FakeCakeWorld.CreateWindows().With...;
-```
-
-## Non-actions (do not reopen without explicit approval)
-
-- Do not split `FakeRepoPlatform.Unix` into Linux and macOS.
-- Do not add unnecessary test helpers (e.g., `HasMessageExact` on `TestLog`).
-- Do not introduce `System.IO.Abstractions`.
-- Do not introduce a giant abstract `TestBase`.
-- Do not use `Spectre.Console.Testing.TestConsole` outside `FakeCakeWorld`.
-- Do not add reflection-based shim usage trackers or architecture-police tests.
-- Retired legacy fixtures stay retired — do not recreate or extend them.
-
-## References
-
-- [ADR-0002 — Testing model](../adr/0002-target-centric-build-host.md#27-testing-model) — taxonomy and FakeFileSystem rule
-- [Coding style](coding-style.md) — private method extraction and collaborator design (sister document)
-- [Quality gates](quality-gates.md) — slopwatch and verification commands
-- [Homeruntech reference](https://github.com/homeruntech/dotnet-backend-monorepo-tool/tree/master/tests/Homerun.Dotnet.MonoRepoTools.Tests) — embedded fixture pattern inspiration
+`FakeRepoPlatform.Unix` stays one platform. `TestConsole` stays inside `FakeCakeWorld`. The retired builders,
+context shims and shim trackers of the earlier test harness do not come back.
