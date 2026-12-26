@@ -51,7 +51,8 @@ internal sealed record ClangSharpFrontend(
 
                 var affectsFrontend = current is "--language" or "--std" or "--include-directory" or "--define-macro" or "--additional"
                     or "--resource-directory" or "--include" or "--exclude" or "--remap" or "--traverse";
-                var emissionOnly = current is "--with-type" or "--with-constant-folded-value";
+                // This reader never looks for a resource directory on its own.
+                var emissionOnly = current is "--with-type" or "--with-constant-folded-value" or "--no-resource-directory-detection";
 
                 if ((!affectsFrontend && !emissionOnly) || row.StartsWith('@', StringComparison.Ordinal))
                 {
