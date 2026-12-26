@@ -1,4 +1,5 @@
-# Shrinks only: rule, file, number of places. Remove or lower an entry in the change that fixes it.
+# Shrinks only: rule, file, number of places or the right folder. Remove or lower an entry in the change that fixes it.
+cli-home build/_build.Tests/Fixtures/RepositoryGates/TestSourceRules.cs 1
 clock spikes/binding-generators/clangsharp/tests/abi-tests/GraphicsHandleAbiTests.cs 1
 collapsed build/_build.Tests/Integration/PublishStaging/NuGetProtocolFeedClientTests.cs 1
 collapsed build/_build.Tests/Scenarios/PackageConsumerSmoke/PackageConsumerSmokeTaskScenarioTests.cs 2
@@ -18,6 +19,12 @@ collapsed spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/Assets/S
 collapsed spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProofTests.cs 1
 collapsed tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs 5
 long spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/Assets/RwopsAbiTests.cs 1
+mirror build/_build.Tests/Unit/Data/BindingGeneration/BindingGenerationConfigTests.cs belongs in build/_build.Tests/Unit/Data/BindingGeneration/Models/
+mirror build/_build.Tests/Unit/DependencyAnalysis/LinuxLddScannerTests.cs belongs in build/_build.Tests/Unit/Targets/Harvest/Services/
+mirror build/_build.Tests/Unit/DependencyAnalysis/MacOtoolScannerTests.cs belongs in build/_build.Tests/Unit/Targets/Harvest/Services/
+mirror build/_build.Tests/Unit/DependencyAnalysis/WindowsDumpbinScannerTests.cs belongs in build/_build.Tests/Unit/Targets/Harvest/Services/
+mirror build/_build.Tests/Unit/Host/Cli/GenerateBindingsOptionsTests.cs belongs in build/_build.Tests/Unit/Host/Cli/Options/
+mirror build/_build.Tests/Unit/Targets/OtoolAnalyze/LibraryClassifierTests.cs belongs in build/_build.Tests/Unit/Targets/OtoolAnalyze/Services/
 order-blind build/_build.Tests/Unit/Data/BindingGeneration/DynapiManifestRepositoryTests.cs 3
 order-blind build/_build.Tests/Unit/Data/Versions/PackageFamilyVersionSetTests.cs 1
 order-blind build/_build.Tests/Unit/Host/BuildContextResolveVersionsTests.cs 2

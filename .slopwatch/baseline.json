@@ -5,15 +5,6 @@
   "description": "Initial baseline created by 'slopwatch init' on 2026-11-06 19:51:59 UTC",
   "entries": [
     {
-      "hash": "5ccd2abc5efc8bc9",
-      "ruleId": "SW003",
-      "filePath": "build/_build.Tests/Fixtures/TempDirectory.cs",
-      "lineNumber": 34,
-      "codeSnippet": "catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)\n        {\n            // OS will reclaim; teardown failures must not fail green tests.\n        }",
-      "message": "Empty catch block swallows exceptions without handling",
-      "baselinedAt": "2026-11-06T19:51:59.9881267+00:00"
-    },
-    {
       "hash": "2f79f8ef4f31ea60",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",

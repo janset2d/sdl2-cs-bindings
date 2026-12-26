@@ -128,7 +128,7 @@ A change to either updates the README in the same change.
 ## Repository gates
 
 The [repository gates](../../build/_build.Tests/Integration/RepositoryGates/) check tracked Markdown
-links with exact case, date lines, private companion paths, and documentation citations in non-Markdown files.
+links with exact case, date lines, private companion paths, and documentation citations, decision numbers and plan numbers in non-Markdown files.
 Baselines shrink only: remove fixed or deleted entries in the same change.
 The sole growth exception is a pure move into a gate's scope: add only the moved paths for existing debt.
 Commands and completion evidence belong in [quality gates](quality-gates.md).

@@ -33,12 +33,14 @@ internal static partial class SuppressionLedger
         "EnableAotAnalyzer", "EnableSingleFileAnalyzer", "EnableSourceControlManagerQueries", "EnableSourceLink",
     ];
 
-    public static IReadOnlyList<string> ReadTracked()
-    {
-        return Read(RepositoryFiles.Tracked
+    public static IReadOnlyList<string> ReadTracked() => Read(ScannedFiles());
+
+    public static IReadOnlyList<(string Path, string Content)> ScannedFiles() =>
+    [
+        .. RepositoryFiles.Tracked
             .Where(path => !RepositoryFiles.Submodules.Contains(path) && IsScanned(path))
-            .Select(path => (path, RepositoryFiles.ReadText(path) ?? throw new FileNotFoundException(path))));
-    }
+            .Select(path => (path, RepositoryFiles.ReadText(path) ?? throw new FileNotFoundException(path))),
+    ];
 
     public static IReadOnlyList<string> Read(IEnumerable<(string Path, string Content)> files)
     {

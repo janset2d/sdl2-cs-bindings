@@ -89,7 +89,7 @@ public sealed class ServiceCollectionExtensionsSmokeTests
     [Test]
     public async Task AddNativeSmoke_Should_Register_All_Collaborator_Types()
     {
-        // AddNativeSmoke registers IMsvcDevEnvironment only after Phase 5 inline. Task pulls
+        // AddNativeSmoke registers IMsvcDevEnvironment only. The task pulls
         // INativeSmokePreconditionsValidator from AddValidators(); AddData closes validators
         // that read file-backed contracts, matching Program.cs composition order.
         await AssertAllRegisteredTypesResolve(services =>

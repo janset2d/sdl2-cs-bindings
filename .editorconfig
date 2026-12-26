@@ -484,7 +484,7 @@ dotnet_diagnostic.CS1574.severity = error
 dotnet_diagnostic.CS1587.severity = error
 
 # Hand-written shipped library code documents every public member.
-[src/SDL2.*/**.cs]
+[spikes/binding-generators/clangsharp/src/*/{*,Support/*}.cs]
 dotnet_diagnostic.CS1591.severity = error
 
 # SECTION 14: GENERATED CODE

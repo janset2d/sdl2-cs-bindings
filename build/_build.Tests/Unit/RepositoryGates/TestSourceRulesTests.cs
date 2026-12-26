@@ -73,6 +73,14 @@ public sealed class TestSourceRulesTests
     }
 
     [Test]
+    [Arguments("environment[\"dotnet_cli_home\"] = home;", "cli-home a.cs 1")]
+    [Arguments("// DOTNET_CLI_HOME", "")]
+    public async Task Find_Should_Report_A_Test_That_Moves_The_Dotnet_Home(string source, string expected)
+    {
+        await Assert.That(Found(source)).IsEqualTo(expected);
+    }
+
+    [Test]
     [Arguments(801, "\n", true, "long a.cs 1")]
     [Arguments(801, "\n", false, "long a.cs 1")]
     [Arguments(801, "\r\n", true, "long a.cs 1")]

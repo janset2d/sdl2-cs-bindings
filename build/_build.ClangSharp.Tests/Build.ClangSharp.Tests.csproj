@@ -9,6 +9,7 @@
     <AssemblyMetadata Include="RepositoryRoot" Value="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))" />
     <ProjectReference Include="../_build/Build.csproj" />
     <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
     <PackageReference Include="TUnit" />
   </ItemGroup>
 </Project>
