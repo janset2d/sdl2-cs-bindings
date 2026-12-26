@@ -99,11 +99,13 @@ Each pack of a generated family runs the .NET SDK's package validation in strict
 asset is compared in both directions with its nearest compatible asset: netstandard2.0 with net472 and
 net10.0, net10.0 with net11.0. A difference fails the pack with the member and both assets.
 A [test](../../build/_build.Tests/Integration/PackageValidation/PackageValidationTests.cs) packs a small library
-with the same file, because a setting that stopped working would pass in silence.
+with the same file and reads the setting back from every family project, because a setting that stopped
+working would pass in silence. The pull request check also compares the assemblies in each package with the
+framework list: one of the family for each framework, and no other.
 
 One rule is off: `CP0008`, interfaces that a type has on one framework only. Every enum has
-`System.ISpanFormattable` on .NET 6 and later, through `System.Enum`. The reviewed API text shows the
-interfaces of all other types and is compared with every framework.
+`System.ISpanFormattable` on .NET 6 and later, through `System.Enum`; C# cannot give an enum another one. The
+reviewed API text shows the interfaces of records, handles and classes and is compared with every framework.
 
 ## Operational principles
 

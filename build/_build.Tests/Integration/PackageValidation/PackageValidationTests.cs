@@ -28,11 +28,36 @@ public sealed class PackageValidationTests
         await Assert.That(output).Contains("error CP0002").And.Contains(member);
     }
 
+    [Test]
+    public async Task Every_Generated_Family_Should_Turn_Strict_Validation_On()
+    {
+        var projects = ManifestFixture.RealManifest.LibraryManifests
+            .Where(library => library.BindingGeneration.Enabled)
+            .Select(library => library.BindingGeneration.GenerationProject)
+            .ToArray();
+
+        await Assert.That(projects).IsNotEmpty();
+
+        foreach (var project in projects)
+        {
+            var (exitCode, output) = await DotNetAsync(["msbuild", Path.Combine(RepositoryFiles.Root, project),
+                "-getProperty:EnablePackageValidation", "-getProperty:EnableStrictModeForCompatibleFrameworksInPackage"]);
+
+            await Assert.That(exitCode).IsEqualTo(0).Because(output);
+            await Assert.That(output).Contains("\"EnablePackageValidation\": \"true\"").Because(project);
+            await Assert.That(output).Contains("\"EnableStrictModeForCompatibleFrameworksInPackage\": \"true\"").Because(project);
+        }
+    }
+
     private static async Task<(int ExitCode, string Output)> PackAsync(string variant)
     {
         using var directory = new TempDirectory("janset-package-validation-");
         var project = Path.Combine(RepositoryFiles.Root, "build", "_build.Tests", "Fixtures", "Data", "PackageValidation", "PackageValidationFixture.csproj");
-        string[] arguments = ["pack", project, "-c", "Release", "--artifacts-path", directory.Path, $"-p:PackageValidationFixtureVariant={variant}"];
+        return await DotNetAsync(["pack", project, "-c", "Release", "--artifacts-path", directory.Path, $"-p:PackageValidationFixtureVariant={variant}"]);
+    }
+
+    private static async Task<(int ExitCode, string Output)> DotNetAsync(IReadOnlyList<string> arguments)
+    {
         var result = await new HostProcessRunner().RunAsync(new HostProcessRequest("dotnet", arguments), CancellationToken.None);
 
         return (result.ExitCode, string.Concat(result.StandardOutput, result.StandardError));

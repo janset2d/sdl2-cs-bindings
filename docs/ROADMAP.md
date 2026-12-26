@@ -105,7 +105,7 @@ the existing family version set rather than waiting for a topology redesign.
 - **Public path:** PublishPublic is a stub; staging publishes to GitHub Packages only. The setup
   remote-nuget source also returns not implemented. Use local or remote-github setup meanwhile.
 - **API enforcement:** one API text per generated family is compared with every framework, and every pack
-  compares the framework assets with each other. Neither compares attributes. Modern alone carries `SupportedOSPlatform` on platform-view functions
+  compares the framework assets with each other. The text leaves out the attributes that only modern .NET knows. Modern alone carries `SupportedOSPlatform` on platform-view functions
   ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
 - **Native layouts:** qualify the [borrowed audio record](architecture/binding-abi-policy.md#audio-conversion-records)
   across the release matrix ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).
