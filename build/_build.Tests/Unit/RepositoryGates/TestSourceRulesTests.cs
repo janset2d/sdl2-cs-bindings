@@ -10,6 +10,7 @@ public sealed class TestSourceRulesTests
     [Arguments("await Assert.That(xs).IsEquivalentTo(\"CollectionOrdering\");", "order-blind a.cs 1")]
     [Arguments("await Assert.That(xs.Any(x => x > 1)).IsTrue();", "collapsed a.cs 1")]
     [Arguments("await Assert.That(xs.SequenceEqual(ys)).IsFalse();", "collapsed a.cs 1")]
+    [Arguments("#if NET11_0\nawait Assert.That(xs).IsEquivalentTo(ys);\n#elif NETFRAMEWORK\nawait Assert.That(xs).IsEquivalentTo(zs);\n#endif", "order-blind a.cs 2")]
     [Arguments("await Assert.That(xs).IsEquivalentTo(ys, CollectionOrdering.Matching);", "")]
     [Arguments("await Assert.That(File.Exists(path)).IsTrue();", "")]
     [Arguments("// await Assert.That(xs).IsEquivalentTo(ys);", "")]

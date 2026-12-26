@@ -12,13 +12,25 @@ internal static class TestSourceRules
 
     private const int MaximumLines = 800;
 
+    /// <summary>The parser sees code under an <c>#if</c> only with the symbols of a framework that compiles it.</summary>
+    private static readonly CSharpParseOptions[] Frameworks =
+    [
+        CSharpParseOptions.Default.WithPreprocessorSymbols(
+            "NET", "NET5_0_OR_GREATER", "NET6_0_OR_GREATER", "NET10_0", "NET10_0_OR_GREATER", "NET11_0", "NET11_0_OR_GREATER"),
+        CSharpParseOptions.Default.WithPreprocessorSymbols("NETFRAMEWORK", "NET472"),
+    ];
+
     private static readonly string[] CollectionQuestions =
         ["All", "Any", "Contains", "ContainsKey", "SequenceEqual", "SetEquals", "TrueForAll"];
 
     /// <summary>One entry for each broken rule and file, with the number of places: <c>rule path count</c>.</summary>
     public static IEnumerable<string> Find(string path, string source)
     {
-        var calls = SyntaxFactory.ParseCompilationUnit(source).DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+        var calls = Frameworks
+            .SelectMany(options => SyntaxFactory.ParseCompilationUnit(source, options: options).DescendantNodes())
+            .OfType<InvocationExpressionSyntax>()
+            .DistinctBy(call => call.Span)
+            .ToArray();
         (string Rule, int Count)[] findings =
         [
             (OrderBlind, calls.Count(IsOrderBlind)),

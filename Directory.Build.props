@@ -124,11 +124,10 @@
 
   <ItemGroup>
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
-    <!-- Product and test code takes the time from an injected clock. The ABI tests are absent: a child process there
-         needs a real time limit against a hang. -->
+    <!-- Product and test code takes the time from an injected clock. Two projects read the real one: a child process of
+         the ABI tests needs a time limit against a hang, and tools.cs prints how long a command took. -->
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Clock.txt"
-                     Condition=" $(MSBuildProjectName.StartsWith('SDL2.')) Or $(MSBuildProjectName.StartsWith('Janset.SDL2.'))
-                       Or $([System.String]::new(';Build;Build.Tests;Build.ClangSharp.Tests;ApiSnapshot;LayoutProof;').Contains(';$(MSBuildProjectName);')) " />
+                     Condition=" '$(MSBuildProjectName)' != 'AbiTests' And '$(FileBasedProgram)' != 'true' " />
     <ProjectReference Include="$(MSBuildThisFileDirectory)build/analyzers/Janset.CodeStyle.Analyzers/Janset.CodeStyle.Analyzers.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
                       GlobalPropertiesToRemove="Platform;PlatformTarget"

@@ -454,7 +454,7 @@
     "Modern/SDL_mixer.g.cs": "git-sha1:cf06d91bcf90c85caf367e7fbf28b13ff6a91110"
   },
   "generator_inputs": {
-    "Directory.Build.props": "sha256:7827cf61e02a1a101cc0912e3ebd6fdd7f02b5935d3fd2278b800e0787a2d48e",
+    "Directory.Build.props": "sha256:df7dcba1459b51568effe0eff1f125d5dc78dba3b74f14cc9af580b0a6d80897",
     "build/_build/Build.csproj": "sha256:96a659444ac8039b28bfbd4a6380ac9637ebd6cc26c9667c57da5803b28bfe5f",
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
@@ -618,7 +618,7 @@
     "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
     "spikes/binding-generators/clangsharp/src/Janset.SDL2.Mixer/Janset.SDL2.Mixer.csproj": "sha256:d4fa5f434f9b2a61cc2af479f301540fb95eb8772e479f86cab087f579a1b0f7"
   },
-  "generator_source_fingerprint": "sha256:489e9708f203b8b1393af56183056fb421a98d9b0e308abeb059f3aa979af523",
+  "generator_source_fingerprint": "sha256:3da5fbeaadfed005a846961632c2f851b484ca525713f447bea13d6a75476386",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

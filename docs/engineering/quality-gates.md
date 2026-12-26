@@ -187,9 +187,9 @@ replace the gate.
 
 ## Clones
 
-The Lint job runs the pinned [jscpd](../../build/jscpd/) over handwritten C#. In product code a clone of 50 tokens
-that the [baseline](../../build/jscpd/product.baseline.json) does not hold fails. In test code the share of
-duplicated lines has a ceiling just above the last measurement. Lower the ceiling when a change removes clones.
+The Lint job runs the pinned [jscpd](../../build/jscpd/) over handwritten C#, product and test code apart. A clone
+of 50 tokens that the baseline does not hold fails, and so does an entry whose clone is gone. Using directives and
+argument guards do not count.
 
 ```pwsh
 npm ci --prefix build/jscpd
@@ -197,14 +197,14 @@ build/jscpd/node_modules/.bin/jscpd --config build/jscpd/product.json
 build/jscpd/node_modules/.bin/jscpd --config build/jscpd/tests.json
 ```
 
-`--update-baseline` rewrites the product baseline. The pull request explains each fingerprint that it adds.
+`--update-baseline` rewrites a baseline. The pull request gives the reason for each fingerprint that it adds.
 
 ## Test source gate
 
 A [repository gate](../../build/_build.Tests/Integration/RepositoryGates/TestSourceGateTests.cs) refuses a new
 assertion that ignores the order of a collection without saying so, one that reduces a collection to true or
-false, and a test file over 800 lines. Its baseline shrinks only. The analyzer bans the real clock in product and
-test projects; [Directory.Build.props](../../Directory.Build.props) has the list and its one exception.
+false, and a test file over 800 lines. Its baseline shrinks only. The analyzer bans the real clock in every project;
+[Directory.Build.props](../../Directory.Build.props) names the two exceptions.
 
 ## CI
 
@@ -214,7 +214,7 @@ and [spike checks](../../.github/workflows/spike-checks.yml); workflow lint runs
 The spike checks refuse stale generation stamps and gate on strict package validation. They publish the
 validation report to the job summary and as an artifact even when validation fails.
 The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
-Every job in these workflows has a time limit, and so have the steps that run tests, so a hanging test fails its step. A test run
+Every job in these workflows has a time limit, and so has every step that runs tests, so a hanging test fails its step. A test run
 that executes no test fails by itself.
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.

@@ -105,12 +105,17 @@ jobs:
       - uses: ./.github/actions/dotnet-setup
       - run: dotnet tool restore
       - run: dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,**/bin/**,**/obj/**"
-      - name: Find new clones
+      - name: Compare the clones with their baselines
+        timeout-minutes: 5
         run: |
           npm ci --prefix build/jscpd --no-audit --no-fund
           for scope in product tests; do
+            # A new clone fails here and is marked NEW.
             build/jscpd/node_modules/.bin/jscpd --config "build/jscpd/$scope.json"
+            build/jscpd/node_modules/.bin/jscpd --config "build/jscpd/$scope.json" --update-baseline > /dev/null
           done
+          # A clone that is gone leaves a changed baseline.
+          git diff --exit-code -- build/jscpd
       - name: Restore, format check and build each project
         run: |
           read -r -a format_exclude <<< "$FORMAT_EXCLUDE"
@@ -122,3 +127,4 @@ jobs:
           done
       - run: dotnet build tools.cs -c Release
       - run: dotnet test --project build/analyzers/Janset.CodeStyle.Analyzers.Tests/Janset.CodeStyle.Analyzers.Tests.csproj -c Release
+        timeout-minutes: 10
