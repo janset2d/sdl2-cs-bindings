@@ -1,0 +1,9 @@
+<Project>
+  <!-- Every pack compares the public API of a library's framework assets with each other, in both directions. -->
+  <PropertyGroup>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <EnableStrictModeForCompatibleFrameworksInPackage>true</EnableStrictModeForCompatibleFrameworksInPackage>
+    <!-- slopwatch-ignore: SW005 On .NET 6 and later every enum inherits ISpanFormattable from System.Enum, and the rule reports each one. The reviewed API text compares the interfaces of all other types on every framework. -->
+    <NoWarn>$(NoWarn);CP0008</NoWarn>
+  </PropertyGroup>
+</Project>

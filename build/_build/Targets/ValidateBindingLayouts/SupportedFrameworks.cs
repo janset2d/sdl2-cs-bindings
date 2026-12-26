@@ -3,7 +3,7 @@ using Cake.Common.Tools.DotNet;
 using Cake.Common.Tools.DotNet.MSBuild;
 using Cake.Core;
 
-namespace Build.Data.ProjectMetadata;
+namespace Build.Targets.ValidateBindingLayouts;
 
 /// <summary>The library target frameworks declared by the repository's build properties.</summary>
 internal static class SupportedFrameworks

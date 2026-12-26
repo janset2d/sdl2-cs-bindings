@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(MSBuildThisFileDirectory)../../../../msbuild/Janset.PackageValidation.props" />
   <PropertyGroup>
     <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
     <DefineConstants>$(DefineConstants);$(PackageValidationFixtureVariant)</DefineConstants>

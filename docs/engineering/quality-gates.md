@@ -84,8 +84,8 @@ dotnet run --file tools.cs -- ci-sim
 dotnet run --file tools.cs -- generate-bindings --check
 dotnet run --file tools.cs -- build-binding-generator-image
 
-# Strict package validation of the generated families (fails on any difference outside the permitted one):
-dotnet run --file tools.cs -- build --target ValidateBindingPackages
+# Pack one generated family; the pack compares the API of its framework assets and fails on a difference:
+dotnet pack spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Janset.SDL2.Core.csproj -c Release -o artifacts/generated-packages
 
 # Generated storage against the native layout receipt of a RID (run NativeSmoke without --library first):
 dotnet run --file tools.cs -- build --target ValidateBindingLayouts --rid win-x64
@@ -233,8 +233,7 @@ every project; [Directory.Build.props](../../Directory.Build.props) names the tw
 [ci.yml](../../.github/workflows/ci.yml) runs light managed checks on pushes to `master` and every pull request, including
 Markdown-only changes. It calls the reusable [build-host workflow](../../.github/workflows/build-cake-host.yml)
 and [spike checks](../../.github/workflows/spike-checks.yml); workflow lint runs alongside them.
-The spike checks refuse stale generation stamps and gate on strict package validation. They publish the
-validation report to the job summary and as an artifact even when validation fails.
+The spike checks refuse stale generation stamps and pack each generated family with package validation.
 The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
 Every job in these workflows has a time limit, and so has every step that runs tests, so a hanging test fails its step. A test run
 that executes no test fails by itself.

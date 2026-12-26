@@ -50,14 +50,18 @@ jobs:
           DiffEngine_Disabled: 'true'
       - name: Check the generation stamps
         run: dotnet run --project build/_build/Build.csproj -c Release -- --target GenerateBindings --check
-      - name: Binding package validation
-        run: dotnet run --project build/_build/Build.csproj -c Release -- --target ValidateBindingPackages
-      - name: Publish the validation report
-        if: always()
-        run: cat artifacts/binding-package-validation/report.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload the validation report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: binding-package-validation-${{ inputs.runner }}
-          path: artifacts/binding-package-validation/
+      - name: Pack each family, which compares its framework assets
+        shell: pwsh
+        run: |
+          $frameworks = (dotnet msbuild Directory.Build.props -getProperty:AllTargetFrameworks) -split ';'
+          foreach ($family in 'Core', 'Image', 'Gfx', 'Ttf', 'Mixer') {
+            $output = "artifacts/generated-packages/$family"
+            dotnet pack "spikes/binding-generators/clangsharp/src/Janset.SDL2.$family/Janset.SDL2.$family.csproj" -c Release --no-build -o $output
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            # One package, with the family's assembly once for each framework and no other one.
+            $package = [IO.Compression.ZipFile]::OpenRead((Get-ChildItem "$output/*.nupkg").FullName)
+            $actual = $package.Entries.FullName -like 'lib/*.dll' | Sort-Object
+            $package.Dispose()
+            $expected = $frameworks | ForEach-Object { "lib/$_/Janset.SDL2.$family.dll" } | Sort-Object
+            if ("$actual" -cne "$expected") { throw "Janset.SDL2.$family holds '$actual', expected '$expected'." }
+          }
