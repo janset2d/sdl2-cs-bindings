@@ -1,3 +1,4 @@
+using TUnit.Assertions.Enums;
 namespace Janset.SDL2.ApiSnapshot;
 
 public sealed class FamilyApiSnapshotTests
@@ -51,6 +52,6 @@ public sealed class FamilyApiSnapshotTests
     [Test]
     public async Task SnapshotAssets_Should_Cover_Every_Family_And_Framework()
     {
-        await Assert.That(ApiSnapshotAssets.Embedded()).IsEquivalentTo(Assets());
+        await Assert.That(ApiSnapshotAssets.Embedded()).IsEquivalentTo(Assets(), CollectionOrdering.Any);
     }
 }

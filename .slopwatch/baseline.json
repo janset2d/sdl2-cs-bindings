@@ -1,125 +1,125 @@
 {
-  "version": 1,
-  "createdAt": "2026-11-06T19:51:59.9780052+00:00",
-  "updatedAt": "2026-11-06T19:51:59.9882358+00:00",
-  "description": "Initial baseline created by 'slopwatch init' on 2026-11-06 19:51:59 UTC",
+  "version": 2,
+  "createdAt": "2026-12-26T01:26:01.3131663+00:00",
+  "updatedAt": "2026-12-26T01:26:01.3143257+00:00",
+  "description": "Initial baseline created by 'slopwatch init' on 2026-12-26 01:26:01 UTC",
   "entries": [
     {
-      "hash": "5ccd2abc5efc8bc9",
-      "ruleId": "SW003",
-      "filePath": "build/_build.Tests/Fixtures/TempDirectory.cs",
-      "lineNumber": 34,
-      "codeSnippet": "catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)\n        {\n            // OS will reclaim; teardown failures must not fail green tests.\n        }",
-      "message": "Empty catch block swallows exceptions without handling",
-      "baselinedAt": "2026-11-06T19:51:59.9881267+00:00"
-    },
-    {
-      "hash": "2f79f8ef4f31ea60",
+      "hash": "ae23cd718b16d699",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 25,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL2.Core\" VersionOverride=\"[$(JansetSdl2CorePackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL2.Core' (version: [$(JansetSdl2CorePackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882012+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.314244+00:00"
     },
     {
-      "hash": "de08ba0197cdea4e",
+      "hash": "9d5282e535bfa9b9",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 28,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL2.Image\" VersionOverride=\"[$(JansetSdl2ImagePackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL2.Image' (version: [$(JansetSdl2ImagePackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882065+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143016+00:00"
     },
     {
-      "hash": "a48cc078114bab4e",
+      "hash": "d6598aee46d77ef7",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 31,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL2.Mixer\" VersionOverride=\"[$(JansetSdl2MixerPackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL2.Mixer' (version: [$(JansetSdl2MixerPackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882095+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143049+00:00"
     },
     {
-      "hash": "7ebcd48a18760e14",
+      "hash": "f6751915d3c970c1",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 34,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL2.Ttf\" VersionOverride=\"[$(JansetSdl2TtfPackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL2.Ttf' (version: [$(JansetSdl2TtfPackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882151+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.314307+00:00"
     },
     {
-      "hash": "94ff501af69e1e7c",
+      "hash": "a6cde8ad868c6ac5",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 37,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL2.Gfx\" VersionOverride=\"[$(JansetSdl2GfxPackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL2.Gfx' (version: [$(JansetSdl2GfxPackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882189+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143107+00:00"
     },
     {
-      "hash": "950e7df61977fa05",
+      "hash": "d1c2307ea4802fd9",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 40,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL2.Net\" VersionOverride=\"[$(JansetSdl2NetPackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL2.Net' (version: [$(JansetSdl2NetPackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882211+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143125+00:00"
     },
     {
-      "hash": "f7114e38b2afe118",
+      "hash": "94982d33f2178d85",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 45,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL3.Core\" VersionOverride=\"[$(JansetSdl3CorePackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL3.Core' (version: [$(JansetSdl3CorePackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882237+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143142+00:00"
     },
     {
-      "hash": "5fd54881b35294e7",
+      "hash": "a12c1f8ee87704e3",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 48,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL3.Image\" VersionOverride=\"[$(JansetSdl3ImagePackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL3.Image' (version: [$(JansetSdl3ImagePackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882261+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143156+00:00"
     },
     {
-      "hash": "ee119cb8d2752ffd",
+      "hash": "21d8ea2a829caacd",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 51,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL3.Mixer\" VersionOverride=\"[$(JansetSdl3MixerPackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL3.Mixer' (version: [$(JansetSdl3MixerPackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882285+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143175+00:00"
     },
     {
-      "hash": "e7df10e555ef0a54",
+      "hash": "b0086583bb4bd1b9",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 54,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL3.Ttf\" VersionOverride=\"[$(JansetSdl3TtfPackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL3.Ttf' (version: [$(JansetSdl3TtfPackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882308+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143194+00:00"
     },
     {
-      "hash": "929ffbc460182bbf",
+      "hash": "e5fa47164c42f2fc",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 57,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL3.Gfx\" VersionOverride=\"[$(JansetSdl3GfxPackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL3.Gfx' (version: [$(JansetSdl3GfxPackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882336+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143208+00:00"
     },
     {
-      "hash": "ad5d445b27227140",
+      "hash": "8ef26ceef9d9369e",
       "ruleId": "SW006",
       "filePath": "build/msbuild/Janset.Smoke.targets",
       "lineNumber": 60,
       "codeSnippet": "<PackageReference Include=\"Janset.SDL3.Net\" VersionOverride=\"[$(JansetSdl3NetPackageVersion)]\" />",
       "message": "VersionOverride explicitly bypasses Central Package Management for 'Janset.SDL3.Net' (version: [$(JansetSdl3NetPackageVersion)])",
-      "baselinedAt": "2026-11-06T19:51:59.9882358+00:00"
+      "baselinedAt": "2026-12-26T01:26:01.3143222+00:00"
+    },
+    {
+      "hash": "ab1b995a903b5262",
+      "ruleId": "SW003",
+      "filePath": "build/_build.Tests/Fixtures/TempDirectory.cs",
+      "lineNumber": 34,
+      "codeSnippet": "catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)\n        {\n            // OS will reclaim; teardown failures must not fail green tests.\n        }",
+      "message": "Empty catch block swallows exceptions without handling",
+      "baselinedAt": "2026-12-26T01:26:01.3143256+00:00"
     }
   ]
 }

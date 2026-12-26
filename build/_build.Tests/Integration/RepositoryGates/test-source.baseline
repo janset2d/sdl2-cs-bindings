@@ -1,0 +1,21 @@
+# Shrinks only: rule, file, number of places. Remove or lower an entry in the change that fixes it.
+collapsed build/_build.Tests/Scenarios/PackageConsumerSmoke/PackageConsumerSmokeTaskScenarioTests.cs 2
+collapsed build/_build.Tests/Unit/Data/Versions/PackageFamilyVersionSetTests.cs 5
+collapsed build/_build.Tests/Unit/Manifest/RealManifestContractTests.cs 1
+collapsed build/_build.Tests/Unit/Targets/Harvest/Services/BinaryClosureWalkerTests.cs 1
+collapsed build/_build.Tests/Unit/Targets/ResolveVersionsFromExplicit/Services/ExplicitVersionParserTests.cs 7
+collapsed build/_build.Tests/Unit/Tools/Vcpkg/VcpkgPackageInfoToolTests.cs 1
+collapsed build/_build.Tests/Unit/Validation/Harvesting/HybridStaticLeakValidatorTests.cs 2
+collapsed build/_build.Tests/Unit/Validation/NativeSmoke/NativeSmokePreconditionsValidatorTests.cs 2
+collapsed build/_build.Tests/Unit/Validation/Packaging/HybridStaticOverlayValidatorTests.cs 1
+collapsed build/_build.Tests/Unit/Validation/Packaging/PackageConsumerSmokePreconditionsValidatorTests.cs 6
+collapsed build/_build.Tests/Unit/Validation/Packaging/PackageOutputValidatorTests.cs 14
+collapsed build/_build.Tests/Unit/Validation/Versioning/UpstreamVersionAlignmentValidatorTests.cs 1
+collapsed tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs 5
+long spikes/binding-generators/clangsharp/tests/abi-tests/Upstream/Assets/RwopsAbiTests.cs 1
+order-blind build/_build.Tests/Unit/Data/BindingGeneration/DynapiManifestRepositoryTests.cs 3
+order-blind build/_build.Tests/Unit/Data/Versions/PackageFamilyVersionSetTests.cs 1
+order-blind build/_build.Tests/Unit/Host/BuildContextResolveVersionsTests.cs 2
+order-blind build/_build.Tests/Unit/Host/Processes/DotNetRuntimeEnvironmentTests.cs 1
+order-blind build/_build.Tests/Unit/Targets/Package/Services/FamilyTopologyHelpersTests.cs 1
+order-blind build/_build.Tests/Unit/Targets/PackageConsumerSmoke/Services/SmokeScopeComparatorTests.cs 5

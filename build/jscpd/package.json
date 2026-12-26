@@ -1,0 +1,8 @@
+{
+  "name": "janset-sdl2-clone-detector",
+  "private": true,
+  "description": "The pinned clone detector of the lint job.",
+  "dependencies": {
+    "jscpd": "5.4.1"
+  }
+}

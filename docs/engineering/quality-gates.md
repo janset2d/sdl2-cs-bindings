@@ -180,6 +180,32 @@ dotnet tool run slopwatch init -f --exclude "artifacts/**,external/**,vcpkg_inst
 
 Review the baseline diff: it must not conceal a new finding.
 
+Coding agents get the verdict while they work: Claude Code through [its settings](../../.claude/settings.json) and
+OpenCode through [a plugin](../../.opencode/plugins/slopwatch-gate.ts) run Slopwatch after each file edit and show
+its report to the model. The report covers every uncommitted change. It does not block the edit and does not
+replace the gate.
+
+## Clones
+
+The Lint job runs the pinned [jscpd](../../build/jscpd/) over handwritten C#. In product code a clone of 50 tokens
+that the [baseline](../../build/jscpd/product.baseline.json) does not hold fails. In test code the share of
+duplicated lines has a ceiling just above the last measurement. Lower the ceiling when a change removes clones.
+
+```pwsh
+npm ci --prefix build/jscpd
+build/jscpd/node_modules/.bin/jscpd --config build/jscpd/product.json
+build/jscpd/node_modules/.bin/jscpd --config build/jscpd/tests.json
+```
+
+`--update-baseline` rewrites the product baseline. The pull request explains each fingerprint that it adds.
+
+## Test source gate
+
+A [repository gate](../../build/_build.Tests/Integration/RepositoryGates/TestSourceGateTests.cs) refuses a new
+assertion that ignores the order of a collection without saying so, one that reduces a collection to true or
+false, and a test file over 800 lines. Its baseline shrinks only. The analyzer bans the real clock in product and
+test projects; [Directory.Build.props](../../Directory.Build.props) has the list and its one exception.
+
 ## CI
 
 [ci.yml](../../.github/workflows/ci.yml) runs light managed checks on pushes to `master` and every pull request, including
@@ -187,7 +213,9 @@ Markdown-only changes. It calls the reusable [build-host workflow](../../.github
 and [spike checks](../../.github/workflows/spike-checks.yml); workflow lint runs alongside them.
 The spike checks refuse stale generation stamps and gate on strict package validation. They publish the
 validation report to the job summary and as an artifact even when validation fails.
-The Lint job format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
+The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
+Every job in these workflows has a time limit, and so have the steps that run tests, so a hanging test fails its step. A test run
+that executes no test fails by itself.
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.
 The ordinary host suite follows the build-host workflow's analyzer switch. CI disables analyzers for that suite

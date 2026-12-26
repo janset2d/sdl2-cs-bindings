@@ -4,6 +4,7 @@ using Janset.SDL2.AbiTests.Infrastructure.Assets;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using SDL2;
+using TUnit.Assertions.Enums;
 using static SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests.Upstream.Assets;
@@ -25,7 +26,7 @@ public sealed class OwnershipFreeAbiTests
 
         await Assert.That(result.PointerIsNotNull).IsTrue();
         await Assert.That(result.Size).IsEqualTo((ulong)expected.Length);
-        await Assert.That(result.Bytes.SequenceEqual(expected)).IsTrue();
+        await Assert.That(result.Bytes).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
     [Test]

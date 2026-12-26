@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using SDL2;
+using TUnit.Assertions.Enums;
 using static SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests;
@@ -48,7 +49,7 @@ public sealed class AudioCvtAbiTests
 
         await Assert.That(result.Status).IsEqualTo(-1);
         await Assert.That(result.Error).Contains("Source rate");
-        await Assert.That(result.Record).IsEquivalentTo(new byte[SDL_AudioCVT.NativeSize]);
+        await Assert.That(result.Record).IsEquivalentTo(new byte[SDL_AudioCVT.NativeSize], CollectionOrdering.Matching);
     }
 
     [Test]

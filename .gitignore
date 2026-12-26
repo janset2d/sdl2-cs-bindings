@@ -450,7 +450,9 @@ build/_build/.cake/
 /.logs/
 
 .DS_Store
-.claude/
+# Only the shared hook settings of coding agents are tracked.
+.claude/*
+!.claude/settings.json
 
 # CMake user-local presets (developer-specific overrides for native-smoke).
 # CMakePresets.json ships canonical Release/Debug variants per RID; per-developer

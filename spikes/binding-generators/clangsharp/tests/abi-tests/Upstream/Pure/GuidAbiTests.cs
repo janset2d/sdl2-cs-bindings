@@ -47,7 +47,7 @@ public sealed class GuidAbiTests
         GuidConversionSnapshot snapshot = ConvertGuidFromString(guidString);
 
         await Assert.That(snapshot.RoundTrippedString).IsEqualTo(guidString);
-        await Assert.That(snapshot.RawBytes.SequenceEqual(ParseSdlGuidBytes(guidString))).IsTrue();
+        await Assert.That(snapshot.RawBytes).IsEquivalentTo(ParseSdlGuidBytes(guidString), CollectionOrdering.Matching);
     }
 
     [Test]

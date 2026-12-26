@@ -27,6 +27,8 @@ jobs:
   build:
     name: Build + Test Cake Host
     runs-on: ${{ inputs.runner }}
+    # The Windows lane builds the native libraries when the vcpkg cache is cold.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,6 +42,7 @@ jobs:
         # The ordinary test project's restore graph covers the Cake host.
         run: dotnet restore build/_build.Tests/Build.Tests.csproj -p:RunAnalyzers=${{ inputs.run-analyzers }}
       - name: Test Cake host
+        timeout-minutes: 15
         run: >
           dotnet test --project build/_build.Tests/Build.Tests.csproj
           --configuration Release
@@ -54,6 +57,7 @@ jobs:
           vcpkg-feature-flags: binarycaching
       - name: Test the pinned ClangSharp native reader
         if: runner.os == 'Windows' && runner.arch == 'X64'
+        timeout-minutes: 15
         shell: pwsh
         run: |
           dotnet tool restore

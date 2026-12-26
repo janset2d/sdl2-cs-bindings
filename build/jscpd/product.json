@@ -1,0 +1,24 @@
+{
+  "path": [
+    "../../build/_build",
+    "../../build/analyzers/Janset.CodeStyle.Analyzers",
+    "../../src",
+    "../../spikes/binding-generators/clangsharp/src",
+    "../../tools.cs"
+  ],
+  "format": [
+    "csharp"
+  ],
+  "ignore": [
+    "**/Generated/**",
+    "**/bin/**",
+    "**/obj/**"
+  ],
+  "minTokens": 50,
+  "reporters": [
+    "console"
+  ],
+  "baseline": "product.baseline.json",
+  "failOnNewClones": 0,
+  "failOnEmpty": true
+}

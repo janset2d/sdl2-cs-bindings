@@ -16,6 +16,7 @@ jobs:
   workflow-lint:
     name: Workflow lint
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
@@ -48,6 +49,7 @@ jobs:
   x86-build:
     name: Build for x86
     runs-on: windows-2025-vs2026
+    timeout-minutes: 15
     env:
       # Libraries with a .NET Framework target. The release consumer smoke builds net4x with -p:Platform=<arch>,
       # and that global property reaches every project reference.
@@ -76,6 +78,7 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       # Every project that restores without the local package feed and is not frozen generator tooling.
       LINT_PROJECTS: >-
@@ -102,6 +105,12 @@ jobs:
       - uses: ./.github/actions/dotnet-setup
       - run: dotnet tool restore
       - run: dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,**/bin/**,**/obj/**"
+      - name: Find new clones
+        run: |
+          npm ci --prefix build/jscpd --no-audit --no-fund
+          for scope in product tests; do
+            build/jscpd/node_modules/.bin/jscpd --config "build/jscpd/$scope.json"
+          done
       - name: Restore, format check and build each project
         run: |
           read -r -a format_exclude <<< "$FORMAT_EXCLUDE"
