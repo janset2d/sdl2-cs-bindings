@@ -54,6 +54,9 @@ app.Configure(config =>
     config.AddCommand<SetupCommand>("setup");
     config.AddCommand<CiSimCommand>("ci-sim");
     config
+        .AddCommand<HarvestLinuxCommand>("harvest-linux")
+        .WithDescription("Builds and checks the Linux libraries in the builder image and puts them into artifacts/harvest_output.");
+    config
         .AddCommand<BuildBindingGeneratorImageCommand>("build-binding-generator-image")
         .WithDescription("Builds the Linux x64 ABI-test image with manifest-pinned vcpkg state.");
 });
@@ -643,6 +646,88 @@ namespace Tools
     }
 
     // ──────────────────────────────────────────────────────────────────
+    // Linux libraries from any machine
+    // ──────────────────────────────────────────────────────────────────
+
+    public sealed class HarvestLinuxSettings : CommandSettings
+    {
+        [CommandOption("--rid")]
+        [Description("linux-x64 or linux-arm64. Default: the one that Docker runs here without emulation.")]
+        public string? Rid { get; init; }
+    }
+
+    public sealed class HarvestLinuxCommand : AsyncCommand<HarvestLinuxSettings>
+    {
+        /// <summary>The container starts without a checkout, so Git reads the script from the commit.</summary>
+        private const string StartScript = "git --git-dir=/source.git show \"$1:docker/harvest-linux.sh\" > /tmp/harvest-linux.sh && exec bash /tmp/harvest-linux.sh \"$@\"";
+
+        public override async Task<int> ExecuteAsync(CommandContext context, HarvestLinuxSettings settings, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(settings);
+            var repoRoot = await Shared.ResolveRepoRootAsync();
+
+            if (!await Shared.CheckDockerDaemonAsync(cancellationToken))
+            {
+                return 66;
+            }
+
+            var rid = settings.Rid ?? await ReadAsync("docker", ["version", "--format", "{{if eq .Server.Arch \"arm64\"}}linux-arm64{{else}}linux-x64{{end}}"]);
+            var image = await Shared.ReadContainerImageAsync(repoRoot, rid);
+
+            if (string.IsNullOrWhiteSpace(image))
+            {
+                AnsiConsole.MarkupLine($"[red]build/manifest.json names no container_image for '{Markup.Escape(rid)}'. Expected: linux-x64 or linux-arm64.[/]");
+                return 64;
+            }
+
+            if (!Path.Exists(Path.Combine(repoRoot, "external", "vcpkg", ".git")))
+            {
+                AnsiConsole.MarkupLine("[red]The vcpkg submodule is missing.[/] Run: git submodule update --init external/vcpkg");
+                return 66;
+            }
+
+            var platform = rid == "linux-arm64" ? "linux/arm64" : "linux/amd64";
+            var pullExit = await Shared.StreamRunAsync("docker", ["pull", "--platform", platform, image], cancellationToken);
+
+            if (pullExit != 0)
+            {
+                return pullExit;
+            }
+
+            var imageId = await ReadAsync("docker", ["image", "inspect", "--format", "{{.Id}}", image]);
+            var gitDirectory = await ReadAsync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+            var vcpkgGitDirectory = await ReadAsync("git", ["-C", "external/vcpkg", "rev-parse", "--absolute-git-dir"]);
+            var commit = await ReadAsync("git", ["stash", "create"]);
+            commit = commit.Length > 0 ? commit : await ReadAsync("git", ["rev-parse", "HEAD"]);
+            var untracked = await ReadAsync("git", ["ls-files", "--others", "--exclude-standard"]);
+
+            if (untracked.Length > 0)
+            {
+                AnsiConsole.MarkupLine($"[yellow]Not in the build, because Git does not track them:[/]\n{Markup.Escape(untracked)}");
+            }
+
+            var output = Path.Combine(repoRoot, "artifacts", "harvest_output");
+            Directory.CreateDirectory(output);
+            return await Shared.StreamRunAsync("docker",
+                [
+                    "run", "--rm", "--init", "--platform", platform,
+                    "--volume", $"{gitDirectory}:/source.git:ro",
+                    "--volume", $"{vcpkgGitDirectory}:/vcpkg.git:ro",
+                    "--volume", $"{output}:/out",
+                    "--volume", $"janset-harvest-{rid}:/cache",
+                    image, "bash", "-c", StartScript, "harvest-linux", commit, rid, imageId.Replace(':', '-'),
+                ],
+                cancellationToken);
+
+            async Task<string> ReadAsync(string executable, string[] command)
+            {
+                var (exitCode, text, error) = await Shared.CaptureRunAsync(executable, command, cancellationToken, repoRoot);
+                return exitCode == 0 ? text.Trim() : throw new InvalidOperationException($"{executable} {string.Join(' ', command)}: {error.Trim()}");
+            }
+        }
+    }
+
+    // ──────────────────────────────────────────────────────────────────
     // Linux x64 ABI-test image build
     // ──────────────────────────────────────────────────────────────────
 
@@ -666,12 +751,12 @@ namespace Tools
 
             var repoRoot = await Shared.ResolveRepoRootAsync();
 
-            if (!await CheckDockerDaemonAsync(cancellationToken))
+            if (!await Shared.CheckDockerDaemonAsync(cancellationToken))
             {
                 return 66;
             }
 
-            var baseImage = await ReadLinuxBaseImageAsync(repoRoot);
+            var baseImage = await Shared.ReadContainerImageAsync(repoRoot, "linux-x64");
 
             if (string.IsNullOrWhiteSpace(baseImage))
             {
@@ -689,7 +774,7 @@ namespace Tools
             }
 
             // Pin the submodule commit to preserve the image cache across unrelated edits.
-            var vcpkgCommitProbe = await CaptureRunAsync("git", ["rev-parse", "HEAD:external/vcpkg"], cancellationToken, workingDirectory: repoRoot);
+            var vcpkgCommitProbe = await Shared.CaptureRunAsync("git", ["rev-parse", "HEAD:external/vcpkg"], cancellationToken, workingDirectory: repoRoot);
 
             if (vcpkgCommitProbe.ExitCode != 0 || string.IsNullOrWhiteSpace(vcpkgCommitProbe.StdOut))
             {
@@ -718,24 +803,10 @@ namespace Tools
             return await BuildImageAsync(repoRoot, baseImage, vcpkgCommit, vcpkgCacheKey, sdl2Version, settings.RebuildImage, cancellationToken);
         }
 
-        private static async Task<bool> CheckDockerDaemonAsync(CancellationToken cancellationToken)
-        {
-            var dockerProbe = await CaptureRunAsync("docker", ["version", "--format", "{{.Server.Version}}"], cancellationToken);
-
-            if (dockerProbe.ExitCode != 0)
-            {
-                AnsiConsole.MarkupLine("[red]Docker daemon not reachable.[/] Start Docker Desktop / dockerd, then retry.");
-                return false;
-            }
-
-            AnsiConsole.MarkupLine($"[green]Docker daemon ready[/] (server {Markup.Escape(dockerProbe.StdOut.Trim())}).");
-            return true;
-        }
-
         private static async Task<int> PullBaseImageAsync(string baseImage, CancellationToken cancellationToken)
         {
             AnsiConsole.MarkupLine("[blue]Pulling base image...[/]");
-            var pullExit = await StreamRunAsync("docker", ["pull", baseImage], cancellationToken);
+            var pullExit = await Shared.StreamRunAsync("docker", ["pull", baseImage], cancellationToken);
 
             if (pullExit != 0)
             {
@@ -743,7 +814,7 @@ namespace Tools
                 return pullExit;
             }
 
-            var inspect = await CaptureRunAsync("docker", ["inspect", "--format={{index .RepoDigests 0}}", baseImage], cancellationToken);
+            var inspect = await Shared.CaptureRunAsync("docker", ["inspect", "--format={{index .RepoDigests 0}}", baseImage], cancellationToken);
             var containerDigest = inspect.StdOut.Trim();
 
             if (string.IsNullOrWhiteSpace(containerDigest))
@@ -780,7 +851,7 @@ namespace Tools
             }
 
             buildArgs.Add(".");
-            var buildExit = await StreamRunAsync("docker", buildArgs, cancellationToken, workingDirectory: repoRoot);
+            var buildExit = await Shared.StreamRunAsync("docker", buildArgs, cancellationToken, workingDirectory: repoRoot);
 
             if (buildExit != 0)
             {
@@ -790,43 +861,6 @@ namespace Tools
 
             AnsiConsole.MarkupLine($"[green]Image build complete:[/] [cyan]{ImageTag}[/]");
             return 0;
-        }
-
-        private static async Task<string?> ReadLinuxBaseImageAsync(string repoRoot)
-        {
-            var manifestPath = Path.Combine(repoRoot, "build", "manifest.json");
-
-            if (!File.Exists(manifestPath))
-            {
-                return null;
-            }
-
-            try
-            {
-                await using var stream = File.OpenRead(manifestPath);
-                using var doc = await JsonDocument.ParseAsync(stream);
-
-                if (!doc.RootElement.TryGetProperty("runtimes", out var runtimes))
-                {
-                    return null;
-                }
-
-                foreach (var runtime in runtimes.EnumerateArray())
-                {
-                    if (runtime.TryGetProperty("rid", out var rid) &&
-                        rid.GetString() == "linux-x64" &&
-                        runtime.TryGetProperty("container_image", out var image))
-                    {
-                        return image.GetString();
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                AnsiConsole.MarkupLine($"[red]Manifest parse error:[/] {Markup.Escape(ex.Message)}");
-            }
-
-            return null;
         }
 
         private static async Task<string?> ReadSdl2VcpkgVersionAsync(string repoRoot)
@@ -914,44 +948,6 @@ namespace Tools
                 await AppendFileToStreamAsync(output, Path.Combine(repoRoot, rel), rel);
             }
         }
-
-        private static async Task<(int ExitCode, string StdOut, string StdErr)> CaptureRunAsync(
-            string executable, IEnumerable<string> args, CancellationToken cancellationToken, string? workingDirectory = null)
-        {
-            var stdOut = new StringBuilder();
-            var stdErr = new StringBuilder();
-            var cmd = Cli.Wrap(executable)
-                .WithArguments(args)
-                .WithValidation(CommandResultValidation.None)
-                .WithStandardOutputPipe(PipeTarget.ToStringBuilder(stdOut))
-                .WithStandardErrorPipe(PipeTarget.ToStringBuilder(stdErr));
-
-            if (workingDirectory is not null)
-            {
-                cmd = cmd.WithWorkingDirectory(workingDirectory);
-            }
-
-            var result = await cmd.ExecuteAsync(cancellationToken);
-            return (result.ExitCode, stdOut.ToString(), stdErr.ToString());
-        }
-
-        private static async Task<int> StreamRunAsync(
-            string executable, IEnumerable<string> args, CancellationToken cancellationToken, string? workingDirectory = null)
-        {
-            var cmd = Cli.Wrap(executable)
-                .WithArguments(args)
-                .WithValidation(CommandResultValidation.None)
-                .WithStandardOutputPipe(PipeTarget.ToDelegate(AnsiConsole.WriteLine))
-                .WithStandardErrorPipe(PipeTarget.ToDelegate(AnsiConsole.WriteLine));
-
-            if (workingDirectory is not null)
-            {
-                cmd = cmd.WithWorkingDirectory(workingDirectory);
-            }
-
-            var result = await cmd.ExecuteAsync(cancellationToken);
-            return result.ExitCode;
-        }
     }
 
     // ──────────────────────────────────────────────────────────────────
@@ -995,6 +991,97 @@ namespace Tools
             }
 
             return [.. arguments];
+        }
+
+        // ── processes and Docker ──
+
+        public static async Task<bool> CheckDockerDaemonAsync(CancellationToken cancellationToken)
+        {
+            var dockerProbe = await CaptureRunAsync("docker", ["version", "--format", "{{.Server.Version}}"], cancellationToken);
+
+            if (dockerProbe.ExitCode != 0)
+            {
+                AnsiConsole.MarkupLine("[red]Docker daemon not reachable.[/] Start Docker Desktop / dockerd, then retry.");
+                return false;
+            }
+
+            AnsiConsole.MarkupLine($"[green]Docker daemon ready[/] (server {Markup.Escape(dockerProbe.StdOut.Trim())}).");
+            return true;
+        }
+
+        public static async Task<string?> ReadContainerImageAsync(string repoRoot, string linuxRid)
+        {
+            var manifestPath = Path.Combine(repoRoot, "build", "manifest.json");
+
+            if (!File.Exists(manifestPath))
+            {
+                return null;
+            }
+
+            try
+            {
+                await using var stream = File.OpenRead(manifestPath);
+                using var doc = await JsonDocument.ParseAsync(stream);
+
+                if (!doc.RootElement.TryGetProperty("runtimes", out var runtimes))
+                {
+                    return null;
+                }
+
+                foreach (var runtime in runtimes.EnumerateArray())
+                {
+                    if (runtime.TryGetProperty("rid", out var rid) &&
+                        rid.GetString() == linuxRid &&
+                        runtime.TryGetProperty("container_image", out var image))
+                    {
+                        return image.GetString();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AnsiConsole.MarkupLine($"[red]Manifest parse error:[/] {Markup.Escape(ex.Message)}");
+            }
+
+            return null;
+        }
+
+        public static async Task<(int ExitCode, string StdOut, string StdErr)> CaptureRunAsync(
+            string executable, IEnumerable<string> args, CancellationToken cancellationToken, string? workingDirectory = null)
+        {
+            var stdOut = new StringBuilder();
+            var stdErr = new StringBuilder();
+            var cmd = Cli.Wrap(executable)
+                .WithArguments(args)
+                .WithValidation(CommandResultValidation.None)
+                .WithStandardOutputPipe(PipeTarget.ToStringBuilder(stdOut))
+                .WithStandardErrorPipe(PipeTarget.ToStringBuilder(stdErr));
+
+            if (workingDirectory is not null)
+            {
+                cmd = cmd.WithWorkingDirectory(workingDirectory);
+            }
+
+            var result = await cmd.ExecuteAsync(cancellationToken);
+            return (result.ExitCode, stdOut.ToString(), stdErr.ToString());
+        }
+
+        public static async Task<int> StreamRunAsync(
+            string executable, IEnumerable<string> args, CancellationToken cancellationToken, string? workingDirectory = null)
+        {
+            var cmd = Cli.Wrap(executable)
+                .WithArguments(args)
+                .WithValidation(CommandResultValidation.None)
+                .WithStandardOutputPipe(PipeTarget.ToDelegate(AnsiConsole.WriteLine))
+                .WithStandardErrorPipe(PipeTarget.ToDelegate(AnsiConsole.WriteLine));
+
+            if (workingDirectory is not null)
+            {
+                cmd = cmd.WithWorkingDirectory(workingDirectory);
+            }
+
+            var result = await cmd.ExecuteAsync(cancellationToken);
+            return result.ExitCode;
         }
 
         /// <summary>Pure Cake passthrough — forwards output directly to the console, no log capture.</summary>
