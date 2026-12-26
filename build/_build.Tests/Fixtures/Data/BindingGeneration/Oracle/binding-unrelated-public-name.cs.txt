@@ -1,0 +1,12 @@
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    public static partial class SDL
+    {
+        public static int SDL_SetIndex(int index) => index;
+
+        [DllImport("SDL2", EntryPoint = "SDL_SetIndex")]
+        private static extern int SDL_SetIndex_Win32([NativeTypeName("long")] int index);
+    }
+}

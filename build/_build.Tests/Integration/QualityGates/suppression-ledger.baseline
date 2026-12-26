@@ -4,9 +4,9 @@ Scans tracked C#, project XML, analyzer configs, Slopwatch files and workflows.
 Does not scan rsp files, Dockerfiles or analyzer-config items.
 
 build-switch: 45
-editorconfig: 125
+editorconfig: 131
 generated-code-attribute: 0
-generated-code-header: 16
+generated-code-header: 15
 globalconfig: 0
 msbuild-warnings-as-messages: 0
 no-error: 0
@@ -15,7 +15,7 @@ nullable: 0
 pragma: 0
 slopwatch: 14
 slopwatch-baseline: 13
-slopwatch-ignore: 3
+slopwatch-ignore: 4
 slopwatch-suppress: 0
 staging-marker: 0
 suppress-message: 0
@@ -166,6 +166,12 @@ editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snaps
 editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.CA1815.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native struct layout; CA1815 remains enabled for every other file.
 editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.S1104.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native struct layout; S1104 remains enabled for every other file.
 editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/CallbackShape*.cs] dotnet_diagnostic.S6640.severity = none | # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show. # Winner: native memory visibility; S6640 remains enabled for every other file.
+editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.CA1051.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; CA1051 remains enabled for every other file.
+editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.CA1401.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: generated binding-tier shape; CA1401 remains enabled for every other file.
+editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.CA1815.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; CA1815 remains enabled for every other file.
+editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S1104.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; S1104 remains enabled for every other file.
+editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S4200.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: generated binding-tier shape; S4200 remains enabled for every other file.
+editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S6640.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native memory visibility; S6640 remains enabled for every other file.
 editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/framework-callbacks/**.cs] dotnet_diagnostic.S6640.severity = none | # Raw native memory and typed function pointers are the subject of the .NET Framework callback fixture. # Winner: native memory visibility; S6640 remains enabled for every other file.
 editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Asset/**.cs] dotnet_diagnostic.CA1051.severity = none | # The fixture asset mirrors the generated public binding tier: public imports, native-layout public fields, # no search-path attribute and no equality members, as the generated Compat sources have. # Winner: native struct layout; CA1051 remains enabled for every other file.
 editorconfig .editorconfig [spikes/binding-generators/clangsharp/tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Asset/**.cs] dotnet_diagnostic.CA1401.severity = none | # The fixture asset mirrors the generated public binding tier: public imports, native-layout public fields, # no search-path attribute and no equality members, as the generated Compat sources have. # Winner: generated binding-tier shape; CA1401 remains enabled for every other file.
@@ -192,7 +198,6 @@ editorconfig .editorconfig [{build/_build/**.cs,tools.cs}] dotnet_diagnostic.MA0
 editorconfig .editorconfig [{build/_build/**.cs,tools.cs}] dotnet_diagnostic.VSTHRD111.severity = none | # Console hosts have no SynchronizationContext to preserve. # Winner: console hosts with no SynchronizationContext; VSTHRD111 remains enabled for every other non-test file.
 generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Compat [] <auto-generated>
 generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Modern [] <auto-generated>
-generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Generated/Public [] <auto-generated>
 generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Core/Support/NativeTypeNameAttribute.cs [] <auto-generated>
 generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Generated/Compat [] <auto-generated>
 generated-code-header spikes/binding-generators/clangsharp/src/Janset.SDL2.Gfx/Generated/Modern [] <auto-generated>
@@ -234,5 +239,5 @@ slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets]
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = e7df10e555ef0a54
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = ee119cb8d2752ffd
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = f7114e38b2afe118
-slopwatch-ignore spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj [] SW006 | Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. x2
+slopwatch-ignore spikes/binding-generators/clangsharp/tests/abi-tests/AbiTests.csproj [] SW006 | Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. x3
 slopwatch-ignore src/native/Directory.Build.props [] SW005 | Native payload packages intentionally have no lib/ref assemblies.

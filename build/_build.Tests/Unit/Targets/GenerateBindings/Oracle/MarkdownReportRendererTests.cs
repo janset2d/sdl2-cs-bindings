@@ -54,7 +54,7 @@ public sealed class MarkdownReportRendererTests
                 new HashSet<string>(["SDL_MISSING_CONSTANT"], StringComparer.Ordinal)),
             new DynapiEvidence(SourceStatus.Present, new HashSet<string>(["SDL_Init"], StringComparer.Ordinal)),
             [
-                new RawAbiCheck("raw-abi-public-import", "error", "Hard Bug", "SDL_Init", "Raw native import method is public.", corePath),
+                new RawAbiCheck("binding-import-outside-class", "error", "Hard Bug", "SDL_Init", "Native import is declared in SDLNative; imports belong to SDL.", corePath),
                 new RawAbiCheck("required-function-missing", "error", "Evidence Missing", "SDL_MissingFunction", "Required function is missing.", "manifest")
             ]);
 

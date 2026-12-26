@@ -92,7 +92,7 @@ public sealed class OracleEvidenceCollectorTests
         await Assert.That(core.Dynapi.Status).IsEqualTo(SourceStatus.Missing);
         await Assert.That(core.Sdl2Cs.Status).IsEqualTo(SourceStatus.Missing);
         await Assert.That(core.RawAbiChecks.Select(check => check.CheckId))
-            .IsEquivalentTo(["required-function-missing", "required-constant-missing"], CollectionOrdering.Matching);
+            .IsEquivalentTo(["binding-demotion-without-public-member", "required-constant-missing"], CollectionOrdering.Matching);
 
         foreach (var satellite in report.Families.Where(family => family.Config.FamilyId != "sdl2-core"))
         {

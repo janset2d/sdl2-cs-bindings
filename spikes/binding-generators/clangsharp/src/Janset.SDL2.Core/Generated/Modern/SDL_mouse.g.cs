@@ -27,7 +27,7 @@ namespace SDL2
         SDL_MOUSEWHEEL_FLIPPED,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

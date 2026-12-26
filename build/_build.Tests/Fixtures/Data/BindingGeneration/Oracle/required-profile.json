@@ -1,6 +1,5 @@
 {
   "enabled": true,
-  "public_typed_projection": true,
   "required_surface_header": "SDL.h",
   "peer_evidence": {
     "display_name": "SDL2 Core",

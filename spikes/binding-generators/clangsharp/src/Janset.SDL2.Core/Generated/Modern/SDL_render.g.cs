@@ -79,7 +79,7 @@ namespace SDL2
         SDL_FLIP_VERTICAL = 0x00000002,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

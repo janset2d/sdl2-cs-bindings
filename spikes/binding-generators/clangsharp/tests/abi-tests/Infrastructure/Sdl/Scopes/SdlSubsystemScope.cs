@@ -10,7 +10,7 @@ internal sealed class SdlSubsystemScope : IDisposable
     {
         _flags = flags;
 
-        if (SDLNative.SDL_InitSubSystem(flags) != 0)
+        if (SDL.SDL_InitSubSystem(flags) != 0)
         {
             throw new InvalidOperationException($"SDL_InitSubSystem failed: {SdlError.Current}");
         }
@@ -18,6 +18,6 @@ internal sealed class SdlSubsystemScope : IDisposable
 
     public void Dispose()
     {
-        SDLNative.SDL_QuitSubSystem(_flags);
+        SDL.SDL_QuitSubSystem(_flags);
     }
 }

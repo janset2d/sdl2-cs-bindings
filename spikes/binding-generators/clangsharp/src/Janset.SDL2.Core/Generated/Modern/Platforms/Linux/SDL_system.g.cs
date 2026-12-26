@@ -6,7 +6,7 @@ using System.Runtime.Versioning;
 
 namespace SDL2
 {
-    internal static partial class SDLNative
+    public static partial class SDL
     {
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("linux")]

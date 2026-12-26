@@ -13,7 +13,7 @@ This spike report is evidence, not a correctness certificate. Raw ABI constituti
 
 - Display name: SDL2 Core
 - Expected namespace: `SDL2`
-- Expected raw class: `SDLNative`
+- Expected class: `SDL`
 
 ### Source Status
 
@@ -41,10 +41,10 @@ This spike report is evidence, not a correctness certificate. Raw ABI constituti
 
 #### Hard Bug
 
-- Public raw ABI leak (`raw-abi-public-import`): 1 finding(s), 1 symbol(s).
+- Binding tier shape (`binding-import-outside-class`): 1 finding(s), 1 symbol(s).
   - Symbols:
   - `SDL_Init`
-  - Example: `SDL_Init` - Raw native import method is public. (`src/core.g.cs`)
+  - Example: `SDL_Init` - Native import is declared in SDLNative; imports belong to SDL. (`src/core.g.cs`)
 
 ### Function Matrix
 
@@ -71,7 +71,7 @@ This spike report is evidence, not a correctness certificate. Raw ABI constituti
 
 - Display name: SDL2 Image
 - Expected namespace: `SDL2.Image`
-- Expected raw class: `SDL_imageNative`
+- Expected class: `SDL_image`
 
 ### Source Status
 

@@ -1,0 +1,20 @@
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    public static unsafe partial class SDL
+    {
+        [DllImport("SDL2")]
+        public static extern int SDL_Init(uint flags);
+
+        [DllImport("SDL2")]
+        [return: NativeTypeName("long")]
+        public static extern int SDL_LongReturn();
+
+        public static ulong SDL_ThreadID() => SDL_ThreadID_Win32();
+
+        [DllImport("SDL2", EntryPoint = "SDL_ThreadID")]
+        [return: NativeTypeName("unsigned long")]
+        private static extern uint SDL_ThreadID_Win32();
+    }
+}

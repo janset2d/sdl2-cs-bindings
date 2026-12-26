@@ -26,9 +26,9 @@ are committed and release/pack validate freshness without regenerating. Source p
 
 ## Next
 
-1. **Binding surface collapse:** implement the decided one-class binding/friendly tiers, per-member
-   ABI demotion, typed callbacks and naming policy. Complete macro helpers,
-   runtime endian aliases and Mixer callback lifetimes. Core public support precedes satellites.
+1. **Binding surface:** each family is one public binding class. Remaining: typed callbacks on the
+   Compat backend, the naming policy, the in-place enum roster, macro helpers, runtime endian aliases
+   and Mixer callback lifetimes.
 2. **Linux-canonical generation and generator image:** canonical headers come from the unchanged builder;
    separate the generator runtime from consumer natives and prove drift on every development OS.
 3. **Native pins and glibc research:** exercise the regenerate/classify maintenance loop on native
@@ -93,14 +93,14 @@ the existing family version set rather than waiting for a topology redesign.
 
 - **Public path:** PublishPublic is a stub; staging publishes to GitHub Packages only. The setup
   remote-nuget source also returns not implemented. Use local or remote-github setup meanwhile.
-- **Policy versus output:** spike output still uses an internal raw container and public forwarders.
-  The new binding/friendly policy and uniform typed callbacks are not yet implemented throughout;
-  generated output already uses the ABI-exact boolean struct. The oracle's public-import checks
-  still reflect the old container policy.
+- **Policy versus output:** generated output uses one public class per family with typed imports.
+  Typed callbacks are uniform only on modern frameworks; Compat still exposes `IntPtr`.
 - **API enforcement:** per-framework API snapshots cover the five generated families. Strict package
-  validation is measured, not gating: 185 diagnostics from Compat-only delegates, fixed-buffer and
-  callback-field struct shapes, and `ISpanFormattable` on enums from the netstandard2.0 asset. Gating
-  starts with the parity work, with one named and tested exception for that framework-inherited interface.
+  validation is measured, not gating: 249 diagnostics from Compat-only delegates, typed callback
+  signatures that differ between frameworks, fixed-buffer and callback-field struct shapes, and
+  `ISpanFormattable` on enums from the netstandard2.0 asset. The parity work types the Compat callbacks,
+  which removes the callback difference. Gating starts with it, with one named and tested exception for
+  that framework-inherited interface.
   The .NET Framework shape is decided and fixture-proven, not generated yet: one public shape on every
   framework, and Compat forwarding to `void*` for imports that reference structs with function-pointer
   fields. A managed call through a field pointer whose signature takes such a struct pointer is a documented
@@ -110,11 +110,8 @@ the existing family version set rather than waiting for a topology redesign.
   ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).
 - **Tooling:** `tools.cs generate-bindings` reaches the complete Cake generator, including header/config
   resolution, output safeguards, dynapi validation and committed stamps with release/pack checks.
-  Linux-canonical generation and the generator image remain open, as does the
-  binding surface collapse. The integrated pack symbol check still needs a consumer; stamp freshness
-  is not native symbol validation.
-- **Compiler:** the earlier projection hit CS9363 and retained one output delta. Revalidate that
-  hazard under the SDK selected by [global.json](../global.json) before further projection work.
+  Linux-canonical generation and the generator image remain open. The integrated pack symbol check
+  still needs a consumer; stamp freshness is not native symbol validation.
 - **Scope:** G58 requires Core in the same version invocation; feed-probe relaxation must query the
   actual destination feed. A CI prerelease does not satisfy a stable lower bound. Partial-scope
   consumer smoke remains an open relaxation; evaluate file count, manifest drift, scope isolation

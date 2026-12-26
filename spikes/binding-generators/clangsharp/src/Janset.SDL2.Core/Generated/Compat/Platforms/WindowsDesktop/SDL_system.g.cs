@@ -9,7 +9,7 @@ namespace SDL2
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void SDL_WindowsMessageHook([NativeTypeName("void*")] nint userdata, [NativeTypeName("void*")] nint hWnd, [NativeTypeName("unsigned int")] uint message, [NativeTypeName("Uint64")] ulong wParam, [NativeTypeName("Sint64")] long lParam);
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]

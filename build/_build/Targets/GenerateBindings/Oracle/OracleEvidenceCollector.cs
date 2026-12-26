@@ -77,8 +77,7 @@ internal sealed class OracleEvidenceCollector(ICakeContext context, IPathService
             }
         }
 
-        var generatedEvidence = CSharpEvidenceLoader.Combine(compat.Evidence, modern.Evidence);
-        var checks = RawAbiChecks.Run(config, generatedEvidence, required);
+        var checks = RawAbiChecks.Run(config, required, compat.Evidence, modern.Evidence);
         var owned = await CSharpEvidenceLoader.LoadPathAsync(context, repoRoot, config.Profile.GeneratedRoot);
 
         return Result<FamilyReport, ManifestResolutionError>.Success(new FamilyReport(

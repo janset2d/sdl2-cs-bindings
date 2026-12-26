@@ -1,5 +1,4 @@
 ﻿[assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
-[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Janset.SDL2.AbiTests")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2", FrameworkDisplayName=".NET Framework 4.7.2")]
 namespace SDL2.Mixer
 {
@@ -70,6 +69,119 @@ namespace SDL2.Mixer
         MUS_OPUS = 10,
         MUS_WAVPACK = 11,
         MUS_GME = 12,
+    }
+    public static class SDL_mixer
+    {
+        public const int MIX_CHANNELS = 8;
+        public const int MIX_CHANNEL_POST = -2;
+        public const int MIX_DEFAULT_CHANNELS = 2;
+        public const int MIX_DEFAULT_FREQUENCY = 44100;
+        public const int MIX_MAJOR_VERSION = 2;
+        public const int MIX_MAX_VOLUME = 128;
+        public const int MIX_MINOR_VERSION = 8;
+        public const int MIX_PATCHLEVEL = 1;
+        public const int SDL_MIXER_COMPILEDVERSION = 2801;
+        public const int SDL_MIXER_MAJOR_VERSION = 2;
+        public const int SDL_MIXER_MINOR_VERSION = 8;
+        public const int SDL_MIXER_PATCHLEVEL = 1;
+        public static System.ReadOnlySpan<byte> MIX_EFFECTSMAXSPEED { get; }
+        public static int Mix_AllocateChannels(int numchans) { }
+        public static void Mix_ChannelFinished(nint channel_finished) { }
+        public static void Mix_CloseAudio() { }
+        public static int Mix_EachSoundFont(nint function, nint data) { }
+        public static int Mix_ExpireChannel(int channel, int ticks) { }
+        public static unsafe int Mix_FadeInChannel(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops, int ms) { }
+        public static unsafe int Mix_FadeInChannelTimed(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops, int ms, int ticks) { }
+        public static int Mix_FadeInMusic(SDL2.Mixer.Mix_Music music, int loops, int ms) { }
+        public static int Mix_FadeInMusicPos(SDL2.Mixer.Mix_Music music, int loops, int ms, double position) { }
+        public static int Mix_FadeOutChannel(int which, int ms) { }
+        public static int Mix_FadeOutGroup(int tag, int ms) { }
+        public static int Mix_FadeOutMusic(int ms) { }
+        public static SDL2.Mixer.Mix_Fading Mix_FadingChannel(int which) { }
+        public static SDL2.Mixer.Mix_Fading Mix_FadingMusic() { }
+        public static unsafe void Mix_FreeChunk(SDL2.Mixer.Mix_Chunk* chunk) { }
+        public static void Mix_FreeMusic(SDL2.Mixer.Mix_Music music) { }
+        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_GetChunk(int channel) { }
+        public static unsafe byte* Mix_GetChunkDecoder(int index) { }
+        public static unsafe byte* Mix_GetMusicAlbumTag(SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicArtistTag(SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicCopyrightTag(SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicDecoder(int index) { }
+        public static nint Mix_GetMusicHookData() { }
+        public static double Mix_GetMusicLoopEndTime(SDL2.Mixer.Mix_Music music) { }
+        public static double Mix_GetMusicLoopLengthTime(SDL2.Mixer.Mix_Music music) { }
+        public static double Mix_GetMusicLoopStartTime(SDL2.Mixer.Mix_Music music) { }
+        public static double Mix_GetMusicPosition(SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicTitle(SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicTitleTag(SDL2.Mixer.Mix_Music music) { }
+        public static SDL2.Mixer.Mix_MusicType Mix_GetMusicType(SDL2.Mixer.Mix_Music music) { }
+        public static int Mix_GetMusicVolume(SDL2.Mixer.Mix_Music music) { }
+        public static int Mix_GetNumChunkDecoders() { }
+        public static int Mix_GetNumMusicDecoders() { }
+        public static int Mix_GetNumTracks(SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetSoundFonts() { }
+        public static int Mix_GetSynchroValue() { }
+        public static unsafe byte* Mix_GetTimidityCfg() { }
+        public static int Mix_GroupAvailable(int tag) { }
+        public static int Mix_GroupChannel(int which, int tag) { }
+        public static int Mix_GroupChannels(int from, int to, int tag) { }
+        public static int Mix_GroupCount(int tag) { }
+        public static int Mix_GroupNewer(int tag) { }
+        public static int Mix_GroupOldest(int tag) { }
+        public static int Mix_HaltChannel(int channel) { }
+        public static int Mix_HaltGroup(int tag) { }
+        public static int Mix_HaltMusic() { }
+        public static unsafe SDL2.SDL_bool Mix_HasChunkDecoder(byte* name) { }
+        public static unsafe SDL2.SDL_bool Mix_HasMusicDecoder(byte* name) { }
+        public static void Mix_HookMusic(nint mix_func, nint arg) { }
+        public static void Mix_HookMusicFinished(nint music_finished) { }
+        public static int Mix_Init(int flags) { }
+        public static unsafe SDL2.SDL_version* Mix_Linked_Version() { }
+        public static unsafe SDL2.Mixer.Mix_Music Mix_LoadMUS(byte* file) { }
+        public static SDL2.Mixer.Mix_Music Mix_LoadMUSType_RW(SDL2.SDL_RWops src, SDL2.Mixer.Mix_MusicType type, int freesrc) { }
+        public static SDL2.Mixer.Mix_Music Mix_LoadMUS_RW(SDL2.SDL_RWops src, int freesrc) { }
+        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_LoadWAV(byte* file) { }
+        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_LoadWAV_RW(SDL2.SDL_RWops src, int freesrc) { }
+        public static int Mix_MasterVolume(int volume) { }
+        public static int Mix_ModMusicJumpToOrder(int order) { }
+        public static double Mix_MusicDuration(SDL2.Mixer.Mix_Music music) { }
+        public static int Mix_OpenAudio(int frequency, ushort format, int channels, int chunksize) { }
+        public static unsafe int Mix_OpenAudioDevice(int frequency, ushort format, int channels, int chunksize, byte* device, int allowed_changes) { }
+        public static void Mix_Pause(int channel) { }
+        public static void Mix_PauseAudio(int pause_on) { }
+        public static void Mix_PauseMusic() { }
+        public static int Mix_Paused(int channel) { }
+        public static int Mix_PausedMusic() { }
+        public static unsafe int Mix_PlayChannel(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops) { }
+        public static unsafe int Mix_PlayChannelTimed(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops, int ticks) { }
+        public static int Mix_PlayMusic(SDL2.Mixer.Mix_Music music, int loops) { }
+        public static int Mix_Playing(int channel) { }
+        public static int Mix_PlayingMusic() { }
+        public static unsafe int Mix_QuerySpec(int* frequency, ushort* format, int* channels) { }
+        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_RAW(byte* mem, uint len) { }
+        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_WAV(byte* mem) { }
+        public static void Mix_Quit() { }
+        public static int Mix_RegisterEffect(int chan, nint f, nint d, nint arg) { }
+        public static int Mix_ReserveChannels(int num) { }
+        public static void Mix_Resume(int channel) { }
+        public static void Mix_ResumeMusic() { }
+        public static void Mix_RewindMusic() { }
+        public static int Mix_SetDistance(int channel, byte distance) { }
+        public static unsafe int Mix_SetMusicCMD(byte* command) { }
+        public static int Mix_SetMusicPosition(double position) { }
+        public static int Mix_SetPanning(int channel, byte left, byte right) { }
+        public static int Mix_SetPosition(int channel, short angle, byte distance) { }
+        public static void Mix_SetPostMix(nint mix_func, nint arg) { }
+        public static int Mix_SetReverseStereo(int channel, int flip) { }
+        public static unsafe int Mix_SetSoundFonts(byte* paths) { }
+        public static int Mix_SetSynchroValue(int value) { }
+        public static unsafe int Mix_SetTimidityCfg(byte* path) { }
+        public static int Mix_StartTrack(SDL2.Mixer.Mix_Music music, int track) { }
+        public static int Mix_UnregisterAllEffects(int channel) { }
+        public static int Mix_UnregisterEffect(int channel, nint f) { }
+        public static int Mix_Volume(int channel, int volume) { }
+        public static unsafe int Mix_VolumeChunk(SDL2.Mixer.Mix_Chunk* chunk, int volume) { }
+        public static int Mix_VolumeMusic(int volume) { }
     }
 }
 

@@ -235,7 +235,6 @@
       ],
       "binding_generation": {
         "enabled": true,
-        "public_typed_projection": true,
         "required_surface_header": "SDL.h",
         "peer_evidence": {
           "display_name": "SDL2 Core",
@@ -834,6 +833,17 @@
             }
           ]
         },
+        "preformatted_functions": [
+          "SDL_SetError",
+          "SDL_Log",
+          "SDL_LogVerbose",
+          "SDL_LogDebug",
+          "SDL_LogInfo",
+          "SDL_LogWarn",
+          "SDL_LogError",
+          "SDL_LogCritical",
+          "SDL_LogMessage"
+        ],
         "clong_methods": [
           "SDL_ThreadID",
           "SDL_GetThreadID"
@@ -869,7 +879,6 @@
       ],
       "binding_generation": {
         "enabled": true,
-        "public_typed_projection": false,
         "peer_evidence": {
           "display_name": "SDL2 Image",
           "sdl2_cs_file": "SDL2_image.cs"
@@ -943,7 +952,6 @@
       ],
       "binding_generation": {
         "enabled": true,
-        "public_typed_projection": false,
         "peer_evidence": {
           "display_name": "SDL2 Mixer",
           "sdl2_cs_file": "SDL2_mixer.cs"
@@ -1026,7 +1034,6 @@
       ],
       "binding_generation": {
         "enabled": true,
-        "public_typed_projection": false,
         "peer_evidence": {
           "display_name": "SDL2 TTF",
           "sdl2_cs_file": "SDL2_ttf.cs"
@@ -1108,7 +1115,6 @@
       ],
       "binding_generation": {
         "enabled": true,
-        "public_typed_projection": false,
         "peer_evidence": {
           "display_name": "SDL2 GFX",
           "sdl2_cs_file": "SDL2_gfx.cs"

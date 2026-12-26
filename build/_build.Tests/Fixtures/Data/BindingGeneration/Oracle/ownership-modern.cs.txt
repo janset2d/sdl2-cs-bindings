@@ -1,5 +1,5 @@
 namespace SDL2;
-public static partial class SDLNative
+public static partial class SDL
 {
     [LibraryImport("SDL2")]
     public static partial int AlienModernOnly();

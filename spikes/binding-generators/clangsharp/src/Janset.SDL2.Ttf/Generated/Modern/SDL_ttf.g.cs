@@ -12,7 +12,7 @@ namespace SDL2.Ttf
         TTF_DIRECTION_BTT,
     }
 
-    internal static unsafe partial class SDL_ttfNative
+    public static unsafe partial class SDL_ttf
     {
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -39,33 +39,61 @@ namespace SDL2.Ttf
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial TTF_Font TTF_OpenFont([NativeTypeName("const char *")] byte* file, int ptsize);
 
+        public static TTF_Font TTF_OpenFontIndex([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] long index)
+        {
+            if (System.OperatingSystem.IsWindows() && (index < int.MinValue || index > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(index), index, "C long is 32 bits on Windows.");
+            return TTF_OpenFontIndex_CLong(file, ptsize, new CLong((nint)index));
+        }
+
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_OpenFontIndex")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial TTF_Font TTF_OpenFontIndex([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] CLong index);
+        private static partial TTF_Font TTF_OpenFontIndex_CLong([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] CLong index);
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial TTF_Font TTF_OpenFontRW(SDL_RWops src, int freesrc, int ptsize);
 
+        public static TTF_Font TTF_OpenFontIndexRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] long index)
+        {
+            if (System.OperatingSystem.IsWindows() && (index < int.MinValue || index > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(index), index, "C long is 32 bits on Windows.");
+            return TTF_OpenFontIndexRW_CLong(src, freesrc, ptsize, new CLong((nint)index));
+        }
+
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_OpenFontIndexRW")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial TTF_Font TTF_OpenFontIndexRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] CLong index);
+        private static partial TTF_Font TTF_OpenFontIndexRW_CLong(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] CLong index);
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial TTF_Font TTF_OpenFontDPI([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi);
 
+        public static TTF_Font TTF_OpenFontIndexDPI([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] long index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi)
+        {
+            if (System.OperatingSystem.IsWindows() && (index < int.MinValue || index > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(index), index, "C long is 32 bits on Windows.");
+            return TTF_OpenFontIndexDPI_CLong(file, ptsize, new CLong((nint)index), hdpi, vdpi);
+        }
+
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_OpenFontIndexDPI")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial TTF_Font TTF_OpenFontIndexDPI([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] CLong index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi);
+        private static partial TTF_Font TTF_OpenFontIndexDPI_CLong([NativeTypeName("const char *")] byte* file, int ptsize, [NativeTypeName("long")] CLong index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi);
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial TTF_Font TTF_OpenFontDPIRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi);
 
+        public static TTF_Font TTF_OpenFontIndexDPIRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] long index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi)
+        {
+            if (System.OperatingSystem.IsWindows() && (index < int.MinValue || index > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(index), index, "C long is 32 bits on Windows.");
+            return TTF_OpenFontIndexDPIRW_CLong(src, freesrc, ptsize, new CLong((nint)index), hdpi, vdpi);
+        }
+
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_OpenFontIndexDPIRW")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial TTF_Font TTF_OpenFontIndexDPIRW(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] CLong index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi);
+        private static partial TTF_Font TTF_OpenFontIndexDPIRW_CLong(SDL_RWops src, int freesrc, int ptsize, [NativeTypeName("long")] CLong index, [NativeTypeName("unsigned int")] uint hdpi, [NativeTypeName("unsigned int")] uint vdpi);
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -135,10 +163,16 @@ namespace SDL2.Ttf
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void TTF_SetFontKerning(TTF_Font font, int allowed);
 
+        [return: NativeTypeName("long")]
+        public static long TTF_FontFaces([NativeTypeName("const TTF_Font *")] TTF_Font font)
+        {
+            return TTF_FontFaces_CLong(font).Value;
+        }
+
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_FontFaces")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("long")]
-        public static partial CLong TTF_FontFaces([NativeTypeName("const TTF_Font *")] TTF_Font font);
+        private static partial CLong TTF_FontFaces_CLong([NativeTypeName("const TTF_Font *")] TTF_Font font);
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

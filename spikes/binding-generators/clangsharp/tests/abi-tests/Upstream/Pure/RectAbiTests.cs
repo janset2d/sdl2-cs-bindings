@@ -4,7 +4,7 @@ using Janset.SDL2.AbiTests.Infrastructure;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using SDL2;
 using static Janset.SDL2.AbiTests.Infrastructure.SdlHelpers;
-using static SDL2.SDLNative;
+using static SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests.Upstream.Pure;
 

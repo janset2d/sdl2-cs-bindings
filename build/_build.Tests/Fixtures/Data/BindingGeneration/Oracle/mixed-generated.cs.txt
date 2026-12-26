@@ -15,7 +15,7 @@ namespace SDL2
         public delegate* unmanaged[Cdecl]<SDL_RWops*, long> size;
     }
 
-    public static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [NativeTypeName("#define SDL_INIT_TIMER 0x00000001u")]
         public const uint SDL_INIT_TIMER = 0x00000001u;
@@ -39,7 +39,7 @@ namespace SDL2
 
 namespace SDL2.Image
 {
-    public static unsafe partial class SDL_imageNative
+    public static unsafe partial class SDL_image
     {
         [LibraryImport("SDL2_image", EntryPoint = "IMG_Init")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

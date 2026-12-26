@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Nodes;
 using Build.Data.BindingGeneration;
 using Build.Data.BindingGeneration.Models;
 using Build.Data.Manifest;
@@ -15,19 +16,18 @@ namespace Build.Tests.Unit.Data.BindingGeneration;
 public sealed class BindingGenerationConfigRepositoryRoundTripTests
 {
     [Test]
-    [Arguments("sdl2-core", "SDL2", "SDL", "SDLNative", "SDL2", "Janset.SDL2.Core", true, "2.32.10")]
-    [Arguments("sdl2-image", "SDL2.Image", "SDL_image", "SDL_imageNative", "SDL2_image", "Janset.SDL2.Image", false, "2.8.8")]
-    [Arguments("sdl2-gfx", "SDL2.Gfx", "SDL2_gfx", "SDL2_gfxNative", "SDL2_gfx", "Janset.SDL2.Gfx", false, "1.0.4")]
-    [Arguments("sdl2-ttf", "SDL2.Ttf", "SDL_ttf", "SDL_ttfNative", "SDL2_ttf", "Janset.SDL2.Ttf", true, "2.24.0")]
-    [Arguments("sdl2-mixer", "SDL2.Mixer", "SDL_mixer", "SDL_mixerNative", "SDL2_mixer", "Janset.SDL2.Mixer", true, "2.8.1")]
+    [Arguments("sdl2-core", "SDL2", "SDL", "SDL2", "Janset.SDL2.Core", true, "2.32.10")]
+    [Arguments("sdl2-image", "SDL2.Image", "SDL_image", "SDL2_image", "Janset.SDL2.Image", false, "2.8.8")]
+    [Arguments("sdl2-gfx", "SDL2.Gfx", "SDL2_gfx", "SDL2_gfx", "Janset.SDL2.Gfx", false, "1.0.4")]
+    [Arguments("sdl2-ttf", "SDL2.Ttf", "SDL_ttf", "SDL2_ttf", "Janset.SDL2.Ttf", true, "2.24.0")]
+    [Arguments("sdl2-mixer", "SDL2.Mixer", "SDL_mixer", "SDL2_mixer", "Janset.SDL2.Mixer", true, "2.8.1")]
     public async Task Load_Should_Resolve_And_Derive_The_Family_Identity(
-        string family, string ns, string primary, string raw, string library, string project, bool owner, string version)
+        string family, string ns, string primary, string library, string project, bool owner, string version)
     {
         var profile = BuildRepo("Manifest/manifest-real.json").Load(family).Value;
         await Assert.That(profile.FamilyId).IsEqualTo(family);
         await Assert.That(profile.ManagedNamespace).IsEqualTo(ns);
         await Assert.That(profile.PrimaryClassName).IsEqualTo(primary);
-        await Assert.That(profile.RawClassName).IsEqualTo(raw);
         await Assert.That(profile.LibraryName).IsEqualTo(library);
         await Assert.That(profile.LibraryVersion).IsEqualTo(version);
         await Assert.That(profile.GeneratedRoot).IsEqualTo($"spikes/binding-generators/clangsharp/src/{project}/Generated");
@@ -185,6 +185,18 @@ public sealed class BindingGenerationConfigRepositoryRoundTripTests
         var enabled = repo.EnumerateEnabledFamilies();
 
         await Assert.That(enabled.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Load_Should_Refuse_The_Removed_Public_Typed_Projection_Key()
+    {
+        var json = JsonNode.Parse(FixtureLoader.Load("Manifest/manifest-real.json"))!;
+        json["library_manifests"]![0]!["binding_generation"]!["public_typed_projection"] = true;
+        var world = FakeCakeWorld.CreateWindows().WithManifestFile(json.ToJsonString());
+        var repo = new BindingGenerationConfigRepository(new ManifestRepository(world.CakeContext, world.RepoRoot.CombineWithFilePath("build/manifest.json")));
+        var error = Assert.Throws<Cake.Core.CakeException>(() => repo.Load("sdl2-core"));
+        await Assert.That(error.Message).Contains(
+            "The JSON property 'public_typed_projection' could not be mapped to any .NET member contained in type 'Build.Data.BindingGeneration.Models.BindingGenerationConfig'.");
     }
 
     [Test]

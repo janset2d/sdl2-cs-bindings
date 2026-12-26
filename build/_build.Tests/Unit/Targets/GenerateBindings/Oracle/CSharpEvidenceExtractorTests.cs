@@ -33,7 +33,7 @@ public sealed class CSharpEvidenceExtractorTests
             ], CollectionOrdering.Matching);
         await Assert.That(evidence.Types.Select(type => (type.Name, type.Kind)))
             .IsEquivalentTo([
-                ("SDL_bool", "Enum"), ("SDL_RWops", "Struct"), ("SDLNative", "Class"), ("SDL_imageNative", "Class"),
+                ("SDL_bool", "Enum"), ("SDL_RWops", "Struct"), ("SDL", "Class"), ("SDL_image", "Class"),
                 ("NestedNamespaceNative", "Class"), ("NestedImageNative", "Class")
             ], CollectionOrdering.Matching);
     }

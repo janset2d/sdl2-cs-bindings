@@ -25,7 +25,7 @@ namespace SDL2
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate void SDL_TLSDestructorCallback([NativeTypeName("void*")] nint param0);
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const char *")]
@@ -40,10 +40,12 @@ namespace SDL2
         }
 
         [DllImport("SDL2", EntryPoint = "SDL_ThreadID", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("SDL_threadID")]
         private static extern uint SDL_ThreadID_Win32();
 
         [DllImport("SDL2", EntryPoint = "SDL_ThreadID", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        private static extern nint SDL_ThreadID_Unix64();
+        [return: NativeTypeName("SDL_threadID")]
+        private static extern nuint SDL_ThreadID_Unix64();
 
         [return: NativeTypeName("SDL_threadID")]
         public static ulong SDL_GetThreadID(SDL_Thread thread)
@@ -54,10 +56,12 @@ namespace SDL2
         }
 
         [DllImport("SDL2", EntryPoint = "SDL_GetThreadID", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("SDL_threadID")]
         private static extern uint SDL_GetThreadID_Win32(SDL_Thread thread);
 
         [DllImport("SDL2", EntryPoint = "SDL_GetThreadID", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        private static extern nint SDL_GetThreadID_Unix64(SDL_Thread thread);
+        [return: NativeTypeName("SDL_threadID")]
+        private static extern nuint SDL_GetThreadID_Unix64(SDL_Thread thread);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetThreadPriority(SDL_ThreadPriority priority);

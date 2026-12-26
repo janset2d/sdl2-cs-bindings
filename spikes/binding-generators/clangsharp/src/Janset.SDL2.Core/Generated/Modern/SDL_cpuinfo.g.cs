@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace SDL2
 {
-    internal static partial class SDLNative
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -99,5 +99,8 @@ namespace SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_SIMDFree([NativeTypeName("void*")] nint ptr);
+
+        [NativeTypeName("#define SDL_CACHELINE_SIZE 128")]
+        public const int SDL_CACHELINE_SIZE = 128;
     }
 }

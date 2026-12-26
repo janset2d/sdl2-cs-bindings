@@ -91,7 +91,7 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
 
     private bool IsAffectedMethod(MethodDeclarationSyntax method)
     {
-        if (_mode == Mode.Compat && method.Body is not null)
+        if (method.Body is not null)
         {
             return false;
         }
@@ -117,17 +117,26 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
         var name = method.Identifier.ValueText;
         var returnNativeType = ExtractReturnNativeTypeName(method);
         var clongReturnType = GetClongManagedTypeName(returnNativeType);
-
-        var newParams = method.ParameterList.Parameters.Select(p =>
-            GetNativeTypeName(p) is { } nativeType && GetClongManagedTypeName(nativeType) is { } parameterType
+        var importParameters = SyntaxFactory.ParameterList(SyntaxFactory.SeparatedList(method.ParameterList.Parameters.Select(p =>
+            GetClongManagedTypeName(GetNativeTypeName(p)) is { } parameterType
                 ? p.WithType(SyntaxFactory.IdentifierName(parameterType))
-                : p);
+                : p)));
+        var importReturnType = clongReturnType is null ? method.ReturnType : SyntaxFactory.IdentifierName(clongReturnType);
+        var arguments = string.Join(", ", method.ParameterList.Parameters.Select(p => GetNativeTypeName(p) switch
+        {
+            "SDL_threadID" or "unsigned long" => $"new CULong((nuint){p.Identifier.ValueText})",
+            "long" => $"new CLong((nint){p.Identifier.ValueText})",
+            _ => p.Identifier.ValueText,
+        }));
+        var call = $"{name}_CLong({arguments})";
+        var returnStatement = (IsVoid(method.ReturnType), clongReturnType) switch
+        {
+            (true, _) => $"{call};",
+            (false, null) => $"return {call};",
+            _ => $"return {call}.Value;",
+        };
 
-        var returnType = clongReturnType is null
-            ? method.ReturnType
-            : SyntaxFactory.IdentifierName(clongReturnType);
-
-        var attributes = SyntaxFactory.List(
+        var importAttributes = SyntaxFactory.List(
         [
             SyntaxFactory.AttributeList(SyntaxFactory.SingletonSeparatedList(
                 SyntaxFactory.Attribute(SyntaxFactory.ParseName("LibraryImport"))
@@ -138,25 +147,21 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
                     .WithArgumentList(SyntaxFactory.ParseAttributeArgumentList(
                         "(CallConvs = new[] { typeof(CallConvCdecl) })")))),
         ]);
+        importAttributes = importAttributes.AddRange(BuildReturnAttributeList(returnNativeType));
 
-        if (returnNativeType is { Length: > 0 })
-        {
-            attributes = attributes.Add(SyntaxFactory.AttributeList(
-                    SyntaxFactory.SingletonSeparatedList(
-                        SyntaxFactory.Attribute(SyntaxFactory.ParseName("NativeTypeName"))
-                            .WithArgumentList(SyntaxFactory.ParseAttributeArgumentList($"(\"{returnNativeType}\")"))))
-                .WithTarget(SyntaxFactory.AttributeTargetSpecifier(SyntaxFactory.Token(SyntaxKind.ReturnKeyword))));
-        }
-
-        var modifiers = method.Modifiers.Any(SyntaxKind.PartialKeyword)
-            ? method.Modifiers
-            : method.Modifiers.Add(SyntaxFactory.Token(SyntaxKind.PartialKeyword));
-        modifiers = SyntaxFactory.TokenList(modifiers.Where(m => !m.IsKind(SyntaxKind.ExternKeyword)));
-
-        yield return SyntaxFactory.MethodDeclaration(returnType, name)
-            .WithAttributeLists(attributes)
-            .WithModifiers(modifiers)
-            .WithParameterList(SyntaxFactory.ParameterList(SyntaxFactory.SeparatedList(newParams)))
+        yield return BuildManagedMethod(method, $$"""
+            {
+            {{string.Join('\n', BuildWindowsRangeGuards(method, "System.OperatingSystem.IsWindows()"))}}
+                {{returnStatement}}
+            }
+            """);
+        yield return SyntaxFactory.MethodDeclaration(importReturnType, $"{name}_CLong")
+            .WithAttributeLists(importAttributes)
+            .WithModifiers(SyntaxFactory.TokenList(
+                SyntaxFactory.Token(SyntaxKind.PrivateKeyword),
+                SyntaxFactory.Token(SyntaxKind.StaticKeyword),
+                SyntaxFactory.Token(SyntaxKind.PartialKeyword)))
+            .WithParameterList(importParameters)
             .WithSemicolonToken(SyntaxFactory.Token(SyntaxKind.SemicolonToken))
             .NormalizeWhitespace();
     }
@@ -168,15 +173,11 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
         var returnNativeType = ExtractReturnNativeTypeName(method);
         var returnIsUnsignedLong = returnNativeType is "SDL_threadID" or "unsigned long";
         var returnIsClong = returnIsUnsignedLong || returnNativeType is "long";
-        var managedReturnType = returnIsUnsignedLong ? "ulong" : "long";
-        var nativeWinReturnType = returnIsUnsignedLong ? "uint" : "int";
-        var dispatcherReturnType = returnIsClong
-            ? SyntaxFactory.IdentifierName(managedReturnType)
-            : method.ReturnType;
-        var winReturnType = returnIsClong
-            ? nativeWinReturnType
-            : method.ReturnType.ToString();
-        var unixReturnType = returnIsClong ? "nint" : method.ReturnType.ToString();
+        var originalReturnType = method.ReturnType.ToString();
+        var winReturnType = ClongWidthType(returnIsClong, returnIsUnsignedLong, "int", "uint", originalReturnType);
+        var unixReturnType = ClongWidthType(returnIsClong, returnIsUnsignedLong, "nint", "nuint", originalReturnType);
+        var managedReturnType = ClongWidthType(returnIsClong, returnIsUnsignedLong, "long", "ulong", originalReturnType);
+        var returnCast = returnIsClong ? $"({managedReturnType})" : string.Empty;
 
         ParameterListSyntax BuildHelperParams(string signedLongType, string unsignedLongType) =>
             SyntaxFactory.ParameterList(SyntaxFactory.SeparatedList(
@@ -187,32 +188,20 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
                     _ => p,
                 })));
 
-        var winArgList = BuildCallArgumentList("int", "uint");
-        var unixArgList = BuildCallArgumentList("nint", "nint");
-        var dispatcherReturnTypeText = dispatcherReturnType.ToString();
-        var unixCall = returnIsClong
-            ? $"return ({dispatcherReturnTypeText}){name}_Unix64({unixArgList});"
-            : $"return {name}_Unix64({unixArgList});";
-        var dispatcherBody = SyntaxFactory.ParseStatement($$"""
+        var winCall = $"{name}_Win32({BuildCallArgumentList("int", "uint")})";
+        var unixCall = $"{name}_Unix64({BuildCallArgumentList("nint", "nuint")})";
+        var dispatch = IsVoid(method.ReturnType)
+            ? $"if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))\n        {winCall};\n    else\n        {unixCall};"
+            : $"if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))\n        return {winCall};\n    return {returnCast}{unixCall};";
+
+        yield return BuildManagedMethod(method, $$"""
             {
-                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-                    return {{name}}_Win32({{winArgList}});
-                {{unixCall}}
+            {{string.Join('\n', BuildWindowsRangeGuards(method, "RuntimeInformation.IsOSPlatform(OSPlatform.Windows)"))}}
+                {{dispatch}}
             }
-            """);
-
-        var dispatcherModifiers = SyntaxFactory.TokenList(method.Modifiers.Where(m =>
-            !m.IsKind(SyntaxKind.ExternKeyword) &&
-            !m.IsKind(SyntaxKind.PartialKeyword)));
-        var dispatcher = SyntaxFactory.MethodDeclaration(dispatcherReturnType, name)
-            .WithAttributeLists(BuildReturnAttributeList(returnNativeType))
-            .WithModifiers(dispatcherModifiers)
-            .WithParameterList(method.ParameterList)
-            .WithBody((BlockSyntax)dispatcherBody);
-
-        yield return dispatcher.NormalizeWhitespace();
+            """, managedReturnType);
         yield return BuildHelperDllImport("Win32", winReturnType, BuildHelperParams("int", "uint"));
-        yield return BuildHelperDllImport("Unix64", unixReturnType, BuildHelperParams("nint", "nint"));
+        yield return BuildHelperDllImport("Unix64", unixReturnType, BuildHelperParams("nint", "nuint"));
 
         string BuildCallArgumentList(string signedLongType, string unsignedLongType) =>
             string.Join(", ", method.ParameterList.Parameters.Select(p => GetNativeTypeName(p) switch
@@ -230,7 +219,7 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
                         $"(\"{libPath}\", EntryPoint = \"{name}\", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)"))));
 
             return SyntaxFactory.MethodDeclaration(SyntaxFactory.ParseTypeName(ridReturnType), $"{name}_{suffix}")
-                .WithAttributeLists(SyntaxFactory.SingletonList(dllImportAttr))
+                .WithAttributeLists(SyntaxFactory.SingletonList(dllImportAttr).AddRange(BuildReturnAttributeList(returnNativeType)))
                 .WithModifiers(SyntaxFactory.TokenList(
                     SyntaxFactory.Token(SyntaxKind.PrivateKeyword),
                     SyntaxFactory.Token(SyntaxKind.StaticKeyword),
@@ -240,6 +229,65 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
                 .NormalizeWhitespace();
         }
     }
+
+    private static MethodDeclarationSyntax BuildManagedMethod(MethodDeclarationSyntax method, string body, string? managedReturnType = null)
+    {
+        var returnNativeType = ExtractReturnNativeTypeName(method);
+        var publicReturn = GetClongPublicTypeName(returnNativeType) ?? managedReturnType;
+        var returnType = publicReturn is null ? method.ReturnType : SyntaxFactory.ParseTypeName(publicReturn);
+        var parameters = SyntaxFactory.ParameterList(SyntaxFactory.SeparatedList(method.ParameterList.Parameters.Select(p =>
+            GetClongPublicTypeName(GetNativeTypeName(p)) is { } publicType
+                ? p.WithType(SyntaxFactory.IdentifierName(publicType))
+                : p)));
+        var modifiers = SyntaxFactory.TokenList(method.Modifiers.Where(m =>
+            !m.IsKind(SyntaxKind.ExternKeyword) && !m.IsKind(SyntaxKind.PartialKeyword)));
+
+        return SyntaxFactory.MethodDeclaration(returnType, method.Identifier.ValueText)
+            .WithAttributeLists(BuildReturnAttributeList(returnNativeType))
+            .WithModifiers(modifiers)
+            .WithParameterList(parameters)
+            .WithBody((BlockSyntax)SyntaxFactory.ParseStatement(body))
+            .NormalizeWhitespace();
+    }
+
+    private static IEnumerable<string> BuildWindowsRangeGuards(MethodDeclarationSyntax method, string isWindows)
+    {
+        foreach (var parameter in method.ParameterList.Parameters)
+        {
+            var value = parameter.Identifier.ValueText;
+            var outOfRange = GetNativeTypeName(parameter) switch
+            {
+                "SDL_threadID" or "unsigned long" => $"{value} > uint.MaxValue",
+                "long" => $"({value} < int.MinValue || {value} > int.MaxValue)",
+                _ => null,
+            };
+
+            if (outOfRange is not null)
+            {
+                yield return $"    if ({isWindows} && {outOfRange})\n" +
+                    $"        throw new System.ArgumentOutOfRangeException(nameof({value}), {value}, \"C long is 32 bits on Windows.\");";
+            }
+        }
+    }
+
+    private static string ClongWidthType(bool isClong, bool isUnsigned, string signedType, string unsignedType, string originalType)
+    {
+        if (!isClong)
+        {
+            return originalType;
+        }
+
+        return isUnsigned ? unsignedType : signedType;
+    }
+
+    private static bool IsVoid(TypeSyntax type) => type is PredefinedTypeSyntax predefined && predefined.Keyword.IsKind(SyntaxKind.VoidKeyword);
+
+    private static string? GetClongPublicTypeName(string? nativeType) => nativeType switch
+    {
+        "SDL_threadID" or "unsigned long" => "ulong",
+        "long" => "long",
+        _ => null,
+    };
 
     private static SyntaxList<AttributeListSyntax> BuildReturnAttributeList(string? returnNativeType)
     {
@@ -255,7 +303,7 @@ internal sealed class ClongDualDispatchRewriter : CSharpSyntaxRewriter
             .WithTarget(SyntaxFactory.AttributeTargetSpecifier(SyntaxFactory.Token(SyntaxKind.ReturnKeyword))));
     }
 
-    private static IEnumerable<MemberDeclarationSyntax> AttachReplacementTrivia(
+    internal static IEnumerable<MemberDeclarationSyntax> AttachReplacementTrivia(
         MethodDeclarationSyntax originalMethod,
         IEnumerable<MemberDeclarationSyntax> replacementMembers)
     {

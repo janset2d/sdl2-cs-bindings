@@ -5,6 +5,116 @@
 [assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0", FrameworkDisplayName=".NET 10.0")]
 namespace SDL2.Ttf
 {
+    public static class SDL_ttf
+    {
+        public const int SDL_TTF_COMPILEDVERSION = 4400;
+        public const int SDL_TTF_MAJOR_VERSION = 2;
+        public const int SDL_TTF_MINOR_VERSION = 24;
+        public const int SDL_TTF_PATCHLEVEL = 0;
+        public const int TTF_HINTING_LIGHT = 1;
+        public const int TTF_HINTING_LIGHT_SUBPIXEL = 4;
+        public const int TTF_HINTING_MONO = 2;
+        public const int TTF_HINTING_NONE = 3;
+        public const int TTF_HINTING_NORMAL = 0;
+        public const int TTF_MAJOR_VERSION = 2;
+        public const int TTF_MINOR_VERSION = 24;
+        public const int TTF_PATCHLEVEL = 0;
+        public const int TTF_STYLE_BOLD = 1;
+        public const int TTF_STYLE_ITALIC = 2;
+        public const int TTF_STYLE_NORMAL = 0;
+        public const int TTF_STYLE_STRIKETHROUGH = 8;
+        public const int TTF_STYLE_UNDERLINE = 4;
+        public const int TTF_WRAPPED_ALIGN_CENTER = 1;
+        public const int TTF_WRAPPED_ALIGN_LEFT = 0;
+        public const int TTF_WRAPPED_ALIGN_RIGHT = 2;
+        public const int UNICODE_BOM_NATIVE = 65279;
+        public const int UNICODE_BOM_SWAPPED = 65534;
+        public static void TTF_ByteSwappedUNICODE(SDL2.SDL_bool swapped) { }
+        public static void TTF_CloseFont(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_FontAscent(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_FontDescent(SDL2.Ttf.TTF_Font font) { }
+        public static unsafe byte* TTF_FontFaceFamilyName(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_FontFaceIsFixedWidth(SDL2.Ttf.TTF_Font font) { }
+        public static unsafe byte* TTF_FontFaceStyleName(SDL2.Ttf.TTF_Font font) { }
+        public static long TTF_FontFaces(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_FontHeight(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_FontLineSkip(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_GetFontHinting(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_GetFontKerning(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_GetFontKerningSizeGlyphs(SDL2.Ttf.TTF_Font font, ushort previous_ch, ushort ch) { }
+        public static int TTF_GetFontKerningSizeGlyphs32(SDL2.Ttf.TTF_Font font, uint previous_ch, uint ch) { }
+        public static int TTF_GetFontOutline(SDL2.Ttf.TTF_Font font) { }
+        public static SDL2.SDL_bool TTF_GetFontSDF(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_GetFontStyle(SDL2.Ttf.TTF_Font font) { }
+        public static int TTF_GetFontWrappedAlign(SDL2.Ttf.TTF_Font font) { }
+        public static unsafe void TTF_GetFreeTypeVersion(int* major, int* minor, int* patch) { }
+        public static unsafe void TTF_GetHarfBuzzVersion(int* major, int* minor, int* patch) { }
+        public static int TTF_GlyphIsProvided(SDL2.Ttf.TTF_Font font, ushort ch) { }
+        public static int TTF_GlyphIsProvided32(SDL2.Ttf.TTF_Font font, uint ch) { }
+        public static unsafe int TTF_GlyphMetrics(SDL2.Ttf.TTF_Font font, ushort ch, int* minx, int* maxx, int* miny, int* maxy, int* advance) { }
+        public static unsafe int TTF_GlyphMetrics32(SDL2.Ttf.TTF_Font font, uint ch, int* minx, int* maxx, int* miny, int* maxy, int* advance) { }
+        public static int TTF_Init() { }
+        public static unsafe SDL2.SDL_version* TTF_Linked_Version() { }
+        public static unsafe int TTF_MeasureText(SDL2.Ttf.TTF_Font font, byte* text, int measure_width, int* extent, int* count) { }
+        public static unsafe int TTF_MeasureUNICODE(SDL2.Ttf.TTF_Font font, ushort* text, int measure_width, int* extent, int* count) { }
+        public static unsafe int TTF_MeasureUTF8(SDL2.Ttf.TTF_Font font, byte* text, int measure_width, int* extent, int* count) { }
+        public static unsafe SDL2.Ttf.TTF_Font TTF_OpenFont(byte* file, int ptsize) { }
+        public static unsafe SDL2.Ttf.TTF_Font TTF_OpenFontDPI(byte* file, int ptsize, uint hdpi, uint vdpi) { }
+        public static SDL2.Ttf.TTF_Font TTF_OpenFontDPIRW(SDL2.SDL_RWops src, int freesrc, int ptsize, uint hdpi, uint vdpi) { }
+        public static unsafe SDL2.Ttf.TTF_Font TTF_OpenFontIndex(byte* file, int ptsize, long index) { }
+        public static unsafe SDL2.Ttf.TTF_Font TTF_OpenFontIndexDPI(byte* file, int ptsize, long index, uint hdpi, uint vdpi) { }
+        public static SDL2.Ttf.TTF_Font TTF_OpenFontIndexDPIRW(SDL2.SDL_RWops src, int freesrc, int ptsize, long index, uint hdpi, uint vdpi) { }
+        public static SDL2.Ttf.TTF_Font TTF_OpenFontIndexRW(SDL2.SDL_RWops src, int freesrc, int ptsize, long index) { }
+        public static SDL2.Ttf.TTF_Font TTF_OpenFontRW(SDL2.SDL_RWops src, int freesrc, int ptsize) { }
+        public static void TTF_Quit() { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderGlyph32_Blended(SDL2.Ttf.TTF_Font font, uint ch, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderGlyph32_LCD(SDL2.Ttf.TTF_Font font, uint ch, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderGlyph32_Shaded(SDL2.Ttf.TTF_Font font, uint ch, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderGlyph32_Solid(SDL2.Ttf.TTF_Font font, uint ch, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderGlyph_Blended(SDL2.Ttf.TTF_Font font, ushort ch, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderGlyph_LCD(SDL2.Ttf.TTF_Font font, ushort ch, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderGlyph_Shaded(SDL2.Ttf.TTF_Font font, ushort ch, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderGlyph_Solid(SDL2.Ttf.TTF_Font font, ushort ch, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderText_Blended(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderText_Blended_Wrapped(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderText_LCD(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderText_LCD_Wrapped(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderText_Shaded(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderText_Shaded_Wrapped(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderText_Solid(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderText_Solid_Wrapped(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUNICODE_Blended(SDL2.Ttf.TTF_Font font, ushort* text, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUNICODE_Blended_Wrapped(SDL2.Ttf.TTF_Font font, ushort* text, SDL2.SDL_Color fg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUNICODE_LCD(SDL2.Ttf.TTF_Font font, ushort* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUNICODE_LCD_Wrapped(SDL2.Ttf.TTF_Font font, ushort* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUNICODE_Shaded(SDL2.Ttf.TTF_Font font, ushort* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUNICODE_Shaded_Wrapped(SDL2.Ttf.TTF_Font font, ushort* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUNICODE_Solid(SDL2.Ttf.TTF_Font font, ushort* text, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUNICODE_Solid_Wrapped(SDL2.Ttf.TTF_Font font, ushort* text, SDL2.SDL_Color fg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUTF8_Blended(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUTF8_Blended_Wrapped(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUTF8_LCD(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUTF8_LCD_Wrapped(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUTF8_Shaded(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUTF8_Shaded_Wrapped(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUTF8_Solid(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg) { }
+        public static unsafe SDL2.SDL_Surface* TTF_RenderUTF8_Solid_Wrapped(SDL2.Ttf.TTF_Font font, byte* text, SDL2.SDL_Color fg, uint wrapLength) { }
+        public static int TTF_SetFontDirection(SDL2.Ttf.TTF_Font font, SDL2.Ttf.TTF_Direction direction) { }
+        public static void TTF_SetFontHinting(SDL2.Ttf.TTF_Font font, int hinting) { }
+        public static void TTF_SetFontKerning(SDL2.Ttf.TTF_Font font, int allowed) { }
+        public static void TTF_SetFontLineSkip(SDL2.Ttf.TTF_Font font, int lineskip) { }
+        public static void TTF_SetFontOutline(SDL2.Ttf.TTF_Font font, int outline) { }
+        public static int TTF_SetFontSDF(SDL2.Ttf.TTF_Font font, SDL2.SDL_bool on_off) { }
+        public static unsafe int TTF_SetFontScriptName(SDL2.Ttf.TTF_Font font, byte* script) { }
+        public static int TTF_SetFontSize(SDL2.Ttf.TTF_Font font, int ptsize) { }
+        public static int TTF_SetFontSizeDPI(SDL2.Ttf.TTF_Font font, int ptsize, uint hdpi, uint vdpi) { }
+        public static void TTF_SetFontStyle(SDL2.Ttf.TTF_Font font, int style) { }
+        public static void TTF_SetFontWrappedAlign(SDL2.Ttf.TTF_Font font, int align) { }
+        public static unsafe int TTF_SizeText(SDL2.Ttf.TTF_Font font, byte* text, int* w, int* h) { }
+        public static unsafe int TTF_SizeUNICODE(SDL2.Ttf.TTF_Font font, ushort* text, int* w, int* h) { }
+        public static unsafe int TTF_SizeUTF8(SDL2.Ttf.TTF_Font font, byte* text, int* w, int* h) { }
+        public static int TTF_WasInit() { }
+    }
     public enum TTF_Direction
     {
         TTF_DIRECTION_LTR = 0,

@@ -1,0 +1,17 @@
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    public static partial class SDL
+    {
+        public static long SDL_OpenIndex(long index) => RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? SDL_OpenIndex_Win32((nint)index) : SDL_OpenIndex_Unix64((int)index);
+
+        [DllImport("SDL2", EntryPoint = "SDL_OpenIndex")]
+        [return: NativeTypeName("long")]
+        private static extern int SDL_OpenIndex_Win32([NativeTypeName("long")] nint index);
+
+        [DllImport("SDL2", EntryPoint = "SDL_OpenIndex")]
+        [return: NativeTypeName("long")]
+        private static extern nint SDL_OpenIndex_Unix64([NativeTypeName("long")] int index);
+    }
+}

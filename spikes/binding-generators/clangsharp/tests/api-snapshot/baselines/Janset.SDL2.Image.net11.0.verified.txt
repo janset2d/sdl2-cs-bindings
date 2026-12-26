@@ -23,6 +23,72 @@ namespace SDL2.Image
         IMG_INIT_JXL = 16,
         IMG_INIT_AVIF = 32,
     }
+    public static class SDL_image
+    {
+        public const int SDL_IMAGE_COMPILEDVERSION = 2808;
+        public const int SDL_IMAGE_MAJOR_VERSION = 2;
+        public const int SDL_IMAGE_MINOR_VERSION = 8;
+        public const int SDL_IMAGE_PATCHLEVEL = 8;
+        public static unsafe void IMG_FreeAnimation(SDL2.Image.IMG_Animation* anim) { }
+        public static int IMG_Init(int flags) { }
+        public static unsafe SDL2.SDL_version* IMG_Linked_Version() { }
+        public static unsafe SDL2.SDL_Surface* IMG_Load(byte* file) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadAVIF_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadAnimation(byte* file) { }
+        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadAnimationTyped_RW(SDL2.SDL_RWops src, int freesrc, byte* type) { }
+        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadAnimation_RW(SDL2.SDL_RWops src, int freesrc) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadBMP_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadCUR_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadGIFAnimation_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadGIF_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadICO_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadJPG_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadJXL_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadLBM_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadPCX_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadPNG_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadPNM_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadQOI_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadSVG_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadSizedSVG_RW(SDL2.SDL_RWops src, int width, int height) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadTGA_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadTIF_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Texture IMG_LoadTexture(SDL2.SDL_Renderer renderer, byte* file) { }
+        public static unsafe SDL2.SDL_Texture IMG_LoadTextureTyped_RW(SDL2.SDL_Renderer renderer, SDL2.SDL_RWops src, int freesrc, byte* type) { }
+        public static SDL2.SDL_Texture IMG_LoadTexture_RW(SDL2.SDL_Renderer renderer, SDL2.SDL_RWops src, int freesrc) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadTyped_RW(SDL2.SDL_RWops src, int freesrc, byte* type) { }
+        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadWEBPAnimation_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadWEBP_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadXCF_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadXPM_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_LoadXV_RW(SDL2.SDL_RWops src) { }
+        public static unsafe SDL2.SDL_Surface* IMG_Load_RW(SDL2.SDL_RWops src, int freesrc) { }
+        public static void IMG_Quit() { }
+        public static unsafe SDL2.SDL_Surface* IMG_ReadXPMFromArray(byte** xpm) { }
+        public static unsafe SDL2.SDL_Surface* IMG_ReadXPMFromArrayToRGB888(byte** xpm) { }
+        public static unsafe int IMG_SaveJPG(SDL2.SDL_Surface* surface, byte* file, int quality) { }
+        public static unsafe int IMG_SaveJPG_RW(SDL2.SDL_Surface* surface, SDL2.SDL_RWops dst, int freedst, int quality) { }
+        public static unsafe int IMG_SavePNG(SDL2.SDL_Surface* surface, byte* file) { }
+        public static unsafe int IMG_SavePNG_RW(SDL2.SDL_Surface* surface, SDL2.SDL_RWops dst, int freedst) { }
+        public static int IMG_isAVIF(SDL2.SDL_RWops src) { }
+        public static int IMG_isBMP(SDL2.SDL_RWops src) { }
+        public static int IMG_isCUR(SDL2.SDL_RWops src) { }
+        public static int IMG_isGIF(SDL2.SDL_RWops src) { }
+        public static int IMG_isICO(SDL2.SDL_RWops src) { }
+        public static int IMG_isJPG(SDL2.SDL_RWops src) { }
+        public static int IMG_isJXL(SDL2.SDL_RWops src) { }
+        public static int IMG_isLBM(SDL2.SDL_RWops src) { }
+        public static int IMG_isPCX(SDL2.SDL_RWops src) { }
+        public static int IMG_isPNG(SDL2.SDL_RWops src) { }
+        public static int IMG_isPNM(SDL2.SDL_RWops src) { }
+        public static int IMG_isQOI(SDL2.SDL_RWops src) { }
+        public static int IMG_isSVG(SDL2.SDL_RWops src) { }
+        public static int IMG_isTIF(SDL2.SDL_RWops src) { }
+        public static int IMG_isWEBP(SDL2.SDL_RWops src) { }
+        public static int IMG_isXCF(SDL2.SDL_RWops src) { }
+        public static int IMG_isXPM(SDL2.SDL_RWops src) { }
+        public static int IMG_isXV(SDL2.SDL_RWops src) { }
+    }
 }
 
 // Function-pointer signatures: none

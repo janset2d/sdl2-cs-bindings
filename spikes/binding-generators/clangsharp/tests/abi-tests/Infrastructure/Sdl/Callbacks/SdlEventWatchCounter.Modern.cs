@@ -14,7 +14,7 @@ internal sealed unsafe class SdlEventWatchCounter : IDisposable
     {
         _countAddress = Marshal.AllocHGlobal(sizeof(int));
         Marshal.WriteInt32(_countAddress, 0);
-        SDLNative.SDL_AddEventWatch(&EventWatchCallback, _countAddress);
+        SDL.SDL_AddEventWatch(&EventWatchCallback, _countAddress);
     }
 
     public static SdlEventWatchCounter ForUserEvents() => new();
@@ -28,7 +28,7 @@ internal sealed unsafe class SdlEventWatchCounter : IDisposable
             return;
         }
 
-        SDLNative.SDL_DelEventWatch(&EventWatchCallback, _countAddress);
+        SDL.SDL_DelEventWatch(&EventWatchCallback, _countAddress);
         Marshal.FreeHGlobal(_countAddress);
         _disposed = true;
     }

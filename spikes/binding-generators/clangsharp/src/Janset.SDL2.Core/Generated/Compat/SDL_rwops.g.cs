@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace SDL2
 {
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_RWops SDL_RWFromFile([NativeTypeName("const char *")] byte* file, [NativeTypeName("const char *")] byte* mode);

@@ -69,17 +69,17 @@ public sealed class ClongDualDispatchRewriterTests
         await Assert.That(modern).Contains("[LibraryImport(\"SDL2\", EntryPoint = \"SDL_ThreadID\")]");
         await Assert.That(modern).Contains("[return: NativeTypeName(\"SDL_threadID\")]");
         await Assert.That(modern).Contains("\n        [UnmanagedCallConv");
-        await Assert.That(modern).Contains("\n        public static partial CULong SDL_ThreadID");
+        await Assert.That(modern).Contains("\n        private static partial CULong SDL_ThreadID_CLong");
         await Assert.That(compat).Contains("ulong SDL_ThreadID");
         await Assert.That(compat).Contains("\n        public static ulong SDL_ThreadID");
         await Assert.That(compat).Contains("\n        private static extern uint SDL_ThreadID_Win32");
-        await Assert.That(compat).Contains("\n        private static extern nint SDL_ThreadID_Unix64");
+        await Assert.That(compat).Contains("\n        private static extern nuint SDL_ThreadID_Unix64");
         await Assert.That(modern).DoesNotContain("();[LibraryImport");
         await Assert.That(compat).DoesNotContain("();[DllImport");
         await Assert.That(compat).DoesNotContain("();[return:");
         await Assert.That(compat).DoesNotContain("}[DllImport");
-        await Assert.That(modern).Contains("public static partial CULong SDL_ThreadID();\n\n        [LibraryImport(\"SDL2\", EntryPoint = \"SDL_GetThreadID\")]");
-        await Assert.That(compat).Contains("private static extern nint SDL_ThreadID_Unix64();\n\n        [return: NativeTypeName(\"SDL_threadID\")]");
+        await Assert.That(modern).Contains("private static partial CULong SDL_ThreadID_CLong();\n\n        [return: NativeTypeName(\"SDL_threadID\")]");
+        await Assert.That(compat).Contains("private static extern nuint SDL_ThreadID_Unix64();\n\n        [return: NativeTypeName(\"SDL_threadID\")]");
     }
 
     [Test]
@@ -127,6 +127,34 @@ public sealed class ClongDualDispatchRewriterTests
         }
     }
 
+    [Test]
+    [Arguments("Compat")]
+    [Arguments("Modern")]
+    public async Task VisitClassDeclaration_Should_Guard_Windows_Input_Before_Narrowing(string backend)
+    {
+        var output = RewriteToLf("clongFixture", Enum.Parse<ClongDualDispatchRewriter.Mode>(backend), ["TTF_OpenFontIndex"]);
+        await Assert.That(output).IsEqualTo(PostProcessFixture.Source("clongGuard" + backend));
+    }
+
+    [Test]
+    [Arguments("Compat")]
+    [Arguments("Modern")]
+    public async Task VisitClassDeclaration_Should_Guard_Unsigned_Windows_Input_Against_UInt32(string backend)
+    {
+        var output = RewriteToLf("unsignedClongFixture", Enum.Parse<ClongDualDispatchRewriter.Mode>(backend), ["SDL_SetValue"]);
+        await Assert.That(output).IsEqualTo(PostProcessFixture.Source("unsignedClong" + backend));
+    }
+
+    [Test]
+    public async Task VisitClassDeclaration_Should_Expose_Long_Over_A_Private_CLong_Import_On_Modern()
+    {
+        var output = RewriteToLf("signedReturnFixture", ClongDualDispatchRewriter.Mode.Modern, ["TTF_FontFaces"]);
+        await Assert.That(output).IsEqualTo(PostProcessFixture.Source("signedReturnModern"));
+    }
+
     private static string Rewrite(string fixture, ClongDualDispatchRewriter.Mode mode, string[] methods)
         => PostProcessFixture.Rewrite(PostProcessFixture.Source(fixture), new ClongDualDispatchRewriter(mode, methods));
+
+    private static string RewriteToLf(string fixture, ClongDualDispatchRewriter.Mode mode, string[] methods)
+        => PostProcessFixture.RewriteToLf(PostProcessFixture.Source(fixture), new ClongDualDispatchRewriter(mode, methods));
 }

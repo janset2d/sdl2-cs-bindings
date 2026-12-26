@@ -3,7 +3,7 @@ using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Requirements;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 using SDL2;
-using static SDL2.SDLNative;
+using static SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests.Upstream.DummyDrivers;
 
@@ -185,7 +185,7 @@ public sealed class AudioAbiTests
         return new SDL_AudioSpec
         {
             freq = 22050,
-            format = AUDIO_S16SYS,
+            format = (ushort)(BitConverter.IsLittleEndian ? AUDIO_S16LSB : AUDIO_S16MSB),
             channels = 2,
             samples = 4096,
         };

@@ -26,7 +26,7 @@ namespace SDL2
         SDL_MOUSEWHEEL_FLIPPED,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Window SDL_GetMouseFocus();

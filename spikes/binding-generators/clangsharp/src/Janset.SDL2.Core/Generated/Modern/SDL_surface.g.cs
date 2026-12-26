@@ -44,7 +44,7 @@ namespace SDL2
         SDL_YUV_CONVERSION_AUTOMATIC,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

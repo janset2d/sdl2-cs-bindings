@@ -52,7 +52,7 @@ internal static partial class RequiredSdlHeader
         var lines = new List<string>
         {
             "using System.Runtime.InteropServices;", "", "namespace " + family.ManagedNamespace, "{",
-            "    internal static unsafe partial class " + family.RawClassName, "    {",
+            "    public static unsafe partial class " + family.PrimaryClassName, "    {",
         };
 
         foreach (var name in constantNames)

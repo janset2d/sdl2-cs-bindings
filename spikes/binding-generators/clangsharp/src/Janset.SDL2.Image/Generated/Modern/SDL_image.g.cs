@@ -28,7 +28,7 @@ namespace SDL2.Image
         public int* delays;
     }
 
-    internal static unsafe partial class SDL_imageNative
+    public static unsafe partial class SDL_image
     {
         [LibraryImport("SDL2_image")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

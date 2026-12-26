@@ -95,7 +95,6 @@ public static class ManifestFixture
         string ownedPrefix) => new()
         {
             Enabled = false,
-            PublicTypedProjection = false,
             PeerEvidence = RealSatelliteLibrary.BindingGeneration.PeerEvidence,
             ManagedNamespace = managedNamespace,
             PrimaryClassName = primaryClassName,

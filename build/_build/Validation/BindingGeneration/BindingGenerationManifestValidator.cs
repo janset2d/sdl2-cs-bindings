@@ -75,6 +75,7 @@ public sealed class BindingGenerationManifestValidator(ICakeContext context, IEn
             CheckHeaders(profile, field, errors);
             CheckUnique(profile.RequiredFunctions.Select(function => function.Name), field + ".required_functions.name", errors);
             CheckUnique(profile.RequiredConstants.Select(constant => constant.Name), field + ".required_constants.name", errors);
+            CheckUnique(profile.PreformattedFunctions, field + ".preformatted_functions", errors);
 
             foreach (var family in manifest.PackageFamilies.Where(family => family.LibraryRef == library.Name))
             {

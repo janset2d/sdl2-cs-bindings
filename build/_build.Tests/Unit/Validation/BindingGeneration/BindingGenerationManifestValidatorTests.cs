@@ -203,6 +203,14 @@ public sealed class BindingGenerationManifestValidatorTests
     }
 
     [Test]
+    public async Task Validate_Should_Refuse_Duplicate_Preformatted_Functions()
+    {
+        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration;
+        profile = profile with { PreformattedFunctions = profile.PreformattedFunctions.Add("SDL_Log") };
+        await AssertErrors(WithCore(profile), "library_manifests[SDL2].binding_generation.preformatted_functions contains duplicate 'SDL_Log'.");
+    }
+
+    [Test]
     public async Task Validate_Should_Refuse_Unknown_Enabled_Validator_Ids_In_Ordinal_Order()
     {
         var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with

@@ -11,7 +11,7 @@ internal sealed record FamilyConfig(
 {
     public string FamilyId => Profile.FamilyId;
     public string ExpectedNamespace => Profile.ManagedNamespace;
-    public string ExpectedRawClassName => Profile.RawClassName;
+    public string ExpectedClassName => Profile.PrimaryClassName;
     public string ClangSharpCompatRelativePath => new DirectoryPath(Profile.GeneratedRoot).Combine("Compat").FullPath;
     public string ClangSharpModernRelativePath => new DirectoryPath(Profile.GeneratedRoot).Combine("Modern").FullPath;
     public bool UsesSdl2Dynapi => Profile.Dynapi is not null;

@@ -71,7 +71,7 @@ namespace SDL2
         SDL_FLIP_VERTICAL = 0x00000002,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetNumRenderDrivers();

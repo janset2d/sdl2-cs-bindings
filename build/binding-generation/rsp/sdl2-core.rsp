@@ -67,10 +67,10 @@ SDL_SwapFloat
 SDL_MostSignificantBitIndex32
 SDL_HasExactlyOneBitSet32
 
-# SDL_cpuinfo.h — SDL_CACHELINE_SIZE is a fixed 128-byte padding guess for C
-# struct layout, not the host's cache line size, which SDL_GetCPUCacheLineSize
-# returns at runtime.
-SDL_CACHELINE_SIZE
+# SDL_revision.h — build-revision macros frozen at native build time;
+# SDL_GetRevision reports the loaded library's revision at runtime.
+SDL_REVISION
+SDL_REVISION_NUMBER
 
 # SDL_thread.h — SDL_CreateThread and SDL_CreateThreadWithStackSize have
 # platform-divergent signatures: Windows and GDK exports take the caller's

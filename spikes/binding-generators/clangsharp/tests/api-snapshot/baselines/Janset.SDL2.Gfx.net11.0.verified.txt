@@ -13,6 +13,119 @@ namespace SDL2.Gfx
         public uint rate;
         public float rateticks;
     }
+    public static class SDL2_gfx
+    {
+        public const int FPS_DEFAULT = 30;
+        public const int FPS_LOWER_LIMIT = 1;
+        public const int FPS_UPPER_LIMIT = 200;
+        public const int SDL2_GFXPRIMITIVES_MAJOR = 1;
+        public const int SDL2_GFXPRIMITIVES_MICRO = 4;
+        public const int SDL2_GFXPRIMITIVES_MINOR = 0;
+        public const int SMOOTHING_OFF = 0;
+        public const int SMOOTHING_ON = 1;
+        public static unsafe uint SDL_framerateDelay(SDL2.Gfx.FPSmanager* manager) { }
+        public static unsafe int SDL_getFramecount(SDL2.Gfx.FPSmanager* manager) { }
+        public static unsafe int SDL_getFramerate(SDL2.Gfx.FPSmanager* manager) { }
+        public static unsafe int SDL_imageFilterAbsDiff(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterAdd(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterAddByte(byte* Src1, byte* Dest, uint length, byte C) { }
+        public static unsafe int SDL_imageFilterAddByteToHalf(byte* Src1, byte* Dest, uint length, byte C) { }
+        public static unsafe int SDL_imageFilterAddUint(byte* Src1, byte* Dest, uint length, uint C) { }
+        public static unsafe int SDL_imageFilterBinarizeUsingThreshold(byte* Src1, byte* Dest, uint length, byte T) { }
+        public static unsafe int SDL_imageFilterBitAnd(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterBitNegation(byte* Src1, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterBitOr(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterClipToRange(byte* Src1, byte* Dest, uint length, byte Tmin, byte Tmax) { }
+        public static unsafe int SDL_imageFilterDiv(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterMMXdetect() { }
+        public static void SDL_imageFilterMMXoff() { }
+        public static void SDL_imageFilterMMXon() { }
+        public static unsafe int SDL_imageFilterMean(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterMult(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterMultByByte(byte* Src1, byte* Dest, uint length, byte C) { }
+        public static unsafe int SDL_imageFilterMultDivby2(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterMultDivby4(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterMultNor(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterNormalizeLinear(byte* Src, byte* Dest, uint length, int Cmin, int Cmax, int Nmin, int Nmax) { }
+        public static unsafe int SDL_imageFilterShiftLeft(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static unsafe int SDL_imageFilterShiftLeftByte(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static unsafe int SDL_imageFilterShiftLeftUint(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static unsafe int SDL_imageFilterShiftRight(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static unsafe int SDL_imageFilterShiftRightAndMultByByte(byte* Src1, byte* Dest, uint length, byte N, byte C) { }
+        public static unsafe int SDL_imageFilterShiftRightUint(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static unsafe int SDL_imageFilterSub(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static unsafe int SDL_imageFilterSubByte(byte* Src1, byte* Dest, uint length, byte C) { }
+        public static unsafe int SDL_imageFilterSubUint(byte* Src1, byte* Dest, uint length, uint C) { }
+        public static unsafe void SDL_initFramerate(SDL2.Gfx.FPSmanager* manager) { }
+        public static unsafe int SDL_setFramerate(SDL2.Gfx.FPSmanager* manager, uint rate) { }
+        public static int aacircleColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, uint color) { }
+        public static int aacircleRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
+        public static int aaellipseColor(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, uint color) { }
+        public static int aaellipseRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
+        public static int aalineColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
+        public static int aalineRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
+        public static unsafe int aapolygonColor(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
+        public static unsafe int aapolygonRGBA(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
+        public static int aatrigonColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
+        public static int aatrigonRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
+        public static int arcColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
+        public static int arcRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
+        public static unsafe int bezierColor(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, int s, uint color) { }
+        public static unsafe int bezierRGBA(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, int s, byte r, byte g, byte b, byte a) { }
+        public static int boxColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
+        public static int boxRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
+        public static int characterColor(SDL2.SDL_Renderer renderer, short x, short y, byte c, uint color) { }
+        public static int characterRGBA(SDL2.SDL_Renderer renderer, short x, short y, byte c, byte r, byte g, byte b, byte a) { }
+        public static int circleColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, uint color) { }
+        public static int circleRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
+        public static int ellipseColor(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, uint color) { }
+        public static int ellipseRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
+        public static int filledCircleColor(SDL2.SDL_Renderer renderer, short x, short y, short r, uint color) { }
+        public static int filledCircleRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
+        public static int filledEllipseColor(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, uint color) { }
+        public static int filledEllipseRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
+        public static int filledPieColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
+        public static int filledPieRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
+        public static unsafe int filledPolygonColor(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
+        public static unsafe int filledPolygonRGBA(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
+        public static int filledTrigonColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
+        public static int filledTrigonRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
+        public static void gfxPrimitivesSetFont(nint fontdata, uint cw, uint ch) { }
+        public static void gfxPrimitivesSetFontRotation(uint rotation) { }
+        public static int hlineColor(SDL2.SDL_Renderer renderer, short x1, short x2, short y, uint color) { }
+        public static int hlineRGBA(SDL2.SDL_Renderer renderer, short x1, short x2, short y, byte r, byte g, byte b, byte a) { }
+        public static int lineColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
+        public static int lineRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
+        public static int pieColor(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
+        public static int pieRGBA(SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
+        public static int pixelColor(SDL2.SDL_Renderer renderer, short x, short y, uint color) { }
+        public static int pixelRGBA(SDL2.SDL_Renderer renderer, short x, short y, byte r, byte g, byte b, byte a) { }
+        public static unsafe int polygonColor(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
+        public static unsafe int polygonRGBA(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
+        public static int rectangleColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
+        public static int rectangleRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
+        public static unsafe SDL2.SDL_Surface* rotateSurface90Degrees(SDL2.SDL_Surface* src, int numClockwiseTurns) { }
+        public static unsafe SDL2.SDL_Surface* rotozoomSurface(SDL2.SDL_Surface* src, double angle, double zoom, int smooth) { }
+        public static unsafe void rotozoomSurfaceSize(int width, int height, double angle, double zoom, int* dstwidth, int* dstheight) { }
+        public static unsafe void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, double zoomy, int* dstwidth, int* dstheight) { }
+        public static unsafe SDL2.SDL_Surface* rotozoomSurfaceXY(SDL2.SDL_Surface* src, double angle, double zoomx, double zoomy, int smooth) { }
+        public static int roundedBoxColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, uint color) { }
+        public static int roundedBoxRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, byte r, byte g, byte b, byte a) { }
+        public static int roundedRectangleColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, uint color) { }
+        public static int roundedRectangleRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, byte r, byte g, byte b, byte a) { }
+        public static unsafe SDL2.SDL_Surface* shrinkSurface(SDL2.SDL_Surface* src, int factorx, int factory) { }
+        public static unsafe int stringColor(SDL2.SDL_Renderer renderer, short x, short y, byte* s, uint color) { }
+        public static unsafe int stringRGBA(SDL2.SDL_Renderer renderer, short x, short y, byte* s, byte r, byte g, byte b, byte a) { }
+        public static unsafe int texturedPolygon(SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, SDL2.SDL_Surface* texture, int texture_dx, int texture_dy) { }
+        public static int thickLineColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte width, uint color) { }
+        public static int thickLineRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte width, byte r, byte g, byte b, byte a) { }
+        public static int trigonColor(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
+        public static int trigonRGBA(SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
+        public static int vlineColor(SDL2.SDL_Renderer renderer, short x, short y1, short y2, uint color) { }
+        public static int vlineRGBA(SDL2.SDL_Renderer renderer, short x, short y1, short y2, byte r, byte g, byte b, byte a) { }
+        public static unsafe SDL2.SDL_Surface* zoomSurface(SDL2.SDL_Surface* src, double zoomx, double zoomy, int smooth) { }
+        public static unsafe void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int* dstwidth, int* dstheight) { }
+    }
 }
 
 // Function-pointer signatures: none

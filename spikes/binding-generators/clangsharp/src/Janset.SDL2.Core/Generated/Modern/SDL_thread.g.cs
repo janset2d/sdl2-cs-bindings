@@ -12,22 +12,34 @@ namespace SDL2
         SDL_THREAD_PRIORITY_TIME_CRITICAL,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* SDL_GetThreadName(SDL_Thread thread);
 
+        [return: NativeTypeName("SDL_threadID")]
+        public static ulong SDL_ThreadID()
+        {
+            return SDL_ThreadID_CLong().Value;
+        }
+
         [LibraryImport("SDL2", EntryPoint = "SDL_ThreadID")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_threadID")]
-        public static partial CULong SDL_ThreadID();
+        private static partial CULong SDL_ThreadID_CLong();
+
+        [return: NativeTypeName("SDL_threadID")]
+        public static ulong SDL_GetThreadID(SDL_Thread thread)
+        {
+            return SDL_GetThreadID_CLong(thread).Value;
+        }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GetThreadID")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_threadID")]
-        public static partial CULong SDL_GetThreadID(SDL_Thread thread);
+        private static partial CULong SDL_GetThreadID_CLong(SDL_Thread thread);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

@@ -1,0 +1,12 @@
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    public static partial class SDL
+    {
+        public static int SDL_Bar() => SDL_Foo_Win32();
+
+        [DllImport("SDL2", EntryPoint = "SDL_Foo")]
+        private static extern int SDL_Foo_Win32();
+    }
+}

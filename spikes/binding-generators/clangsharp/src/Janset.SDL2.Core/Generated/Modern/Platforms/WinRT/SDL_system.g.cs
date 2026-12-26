@@ -22,7 +22,7 @@ namespace SDL2
         SDL_WINRT_DEVICEFAMILY_XBOX,
     }
 
-    internal static unsafe partial class SDLNative
+    public static unsafe partial class SDL
     {
 
         #if NET5_0_OR_GREATER

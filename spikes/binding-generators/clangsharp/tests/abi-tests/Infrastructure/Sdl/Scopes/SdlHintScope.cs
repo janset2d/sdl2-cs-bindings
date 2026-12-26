@@ -30,7 +30,7 @@ internal sealed class SdlHintScope : IDisposable
     private static unsafe string? GetValue(string name)
     {
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
-        byte* value = SDLNative.SDL_GetHint(pinnedName.Pointer);
+        byte* value = SDL.SDL_GetHint(pinnedName.Pointer);
 
         return value is null ? null : SdlUtf8.FromNullTerminated(value);
     }
@@ -40,7 +40,7 @@ internal sealed class SdlHintScope : IDisposable
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
         using PinnedUtf8 pinnedValue = SdlUtf8.Pin(value);
 
-        SDL_bool result = SDLNative.SDL_SetHint(pinnedName.Pointer, pinnedValue.Pointer);
+        SDL_bool result = SDL.SDL_SetHint(pinnedName.Pointer, pinnedValue.Pointer);
 
         if (result != SDL_bool.SDL_TRUE)
         {
@@ -51,6 +51,6 @@ internal sealed class SdlHintScope : IDisposable
     private static unsafe void ResetValue(string name)
     {
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
-        SDLNative.SDL_ResetHint(pinnedName.Pointer);
+        SDL.SDL_ResetHint(pinnedName.Pointer);
     }
 }

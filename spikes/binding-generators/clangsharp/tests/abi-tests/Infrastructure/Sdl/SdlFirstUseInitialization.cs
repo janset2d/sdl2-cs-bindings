@@ -8,7 +8,7 @@ public static class SdlFirstUseInitialization
     [Before(Assembly)]
     public static void InitializeLazyProcessState()
     {
-        _ = SDLNative.SDL_GetTicks64();
-        SDLNative.SDL_ClearError();
+        _ = SDL.SDL_GetTicks64();
+        SDL.SDL_ClearError();
     }
 }
