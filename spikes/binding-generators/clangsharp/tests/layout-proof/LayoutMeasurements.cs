@@ -111,12 +111,6 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                 else if (!fieldStorage.Contains(token) && !IsStaticData(metadata, type))
                 {
                     var name = metadata.GetString(type.Name);
-
-                    if (LayoutMappings.ManagedOnly.Contains(name, StringComparer.Ordinal))
-                    {
-                        continue;
-                    }
-
                     var parent = type.GetDeclaringType();
 
                     while (!parent.IsNil)
@@ -126,7 +120,10 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                         parent = owner.GetDeclaringType();
                     }
 
-                    Rows.Add(new($"{family}/{name}.unmapped", 1));
+                    if (!LayoutMappings.ManagedOnly.Contains($"{family}/{name}", StringComparer.Ordinal))
+                    {
+                        Rows.Add(new($"{family}/{name}.unmapped", 1));
+                    }
                 }
             }
         }
