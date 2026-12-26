@@ -202,10 +202,9 @@ public sealed class GraphicsHandleAbiTests
 
             try
             {
-                if (!child.HasExited)
-                {
-                    child.Kill();
-                }
+                child.Kill();
+                // The deadline has passed, and the test still owns the process until it is gone.
+                await child.WaitForExitAsync(CancellationToken.None);
             }
             catch (Exception killError) when (killError is InvalidOperationException or System.ComponentModel.Win32Exception)
             {
