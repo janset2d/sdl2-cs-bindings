@@ -614,7 +614,7 @@
     "build/_build/Targets/GenerateBindings/GeneratedFamilyPublisher.cs": "sha256:2e34e5984c024e14852a5116bbd515b11cebd5fa1518d3b9bf70da838a660c01",
     "build/_build/Targets/GenerateBindings/GenerationPlan.cs": "sha256:909705920591da60bdcd6db7be701444f698923c71450f6fe646cf2e847b3749",
     "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetFingerprint.cs": "sha256:3b0440724def9356e249e24729cef85ae8b72bfe536da687965677032cbdfaac",
-    "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetFingerprintCalculator.cs": "sha256:4e5747e13d4cdc4bb5fc2e0555c8da4043f4eca375975539942222bbc231f664",
+    "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetFingerprintCalculator.cs": "sha256:a7e91b10cf965e89bb32d788a4673e8ba987012320b0afa9cbf833abe65273a2",
     "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetResolver.cs": "sha256:46f8eedf4b9f112ce3bd2fbfb5a6a585fbf7177862064d7bcf370d9d96e10fa3",
     "build/_build/Targets/GenerateBindings/HeaderSet/ResolvedHeaderSet.cs": "sha256:63b6b3d6d936c1b8523d3e3da1df4cc23e4d304809526fed6f50b48b75628be7",
     "build/_build/Targets/GenerateBindings/NeutralSymbolExclusions.cs": "sha256:26da07279fa754ce77c48ab9999cad80a2a3a28f7a781e45dedc2029f34c1d00",
@@ -691,7 +691,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Ttf/SDL2.Ttf.csproj": "sha256:88719929b9933cd54286f4f30507c02c9f7ff21c4a3b944f8b88e3663ed7553f"
   },
-  "generator_source_fingerprint": "sha256:1d6a1ea53b484d5e64e1c7437f05a0f31cadd1b4400729c28813121abab0cd3c",
+  "generator_source_fingerprint": "sha256:f97aa32591101a3d7072654e163c5bfb00cc7870e2a7fb445d249a30c0589d52",
   "header_count": 1,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,

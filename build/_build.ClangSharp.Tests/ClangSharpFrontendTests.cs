@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Build.Data.BindingGeneration;
@@ -33,8 +34,14 @@ internal sealed class ClangSharpFrontendTests
     private static readonly string[] FixtureNames =
         ["array", "by_value", "callback", "convention", "first_include", "opaque", "pointee", "qualifiers", "resource_only", "swapped"];
 
+    private static readonly string ExecutableName = "ClangSharpPInvokeGenerator" + (OperatingSystem.IsWindows() ? ".exe" : "");
+    private static readonly DirectoryPath StagedHeaders = new(Directory.CreateTempSubdirectory("janset-headers-").FullName);
+
     [Before(Class)]
     public static void SetRepositoryWorkingDirectory() => Directory.SetCurrentDirectory(RepositoryRoot);
+
+    [After(Class)]
+    public static void DeleteStagedHeaders() => Directory.Delete(StagedHeaders.FullPath, recursive: true);
 
     [Test]
     public async Task Read_Should_Match_The_Pinned_ClangSharp_Frontend(CancellationToken ct)
@@ -149,13 +156,16 @@ internal sealed class ClangSharpFrontendTests
             var rootPath = TestContext.Parameters["binding-tool-root"][0];
             var libraries = new List<string>();
 
-            foreach (var library in new[] { "libclang.dll", "libClangSharp.dll" })
+            var unixExtension = OperatingSystem.IsMacOS() ? ".dylib" : ".so";
+            var extension = OperatingSystem.IsWindows() ? ".dll" : unixExtension;
+
+            foreach (var library in new[] { "libclang" + extension, "libClangSharp" + extension })
             {
                 var path = System.IO.Path.GetFullPath(System.IO.Path.Combine(rootPath, library));
                 var file = File.OpenRead(path);
                 await using var disposal = file.ConfigureAwait(false);
                 var hash = await SHA256.HashDataAsync(file, ct).ConfigureAwait(false);
-                libraries.Add($"Native library: {path}; win-x64; SHA-256 {Convert.ToHexString(hash)}");
+                libraries.Add($"Native library: {path}; {RuntimeInformation.RuntimeIdentifier}; SHA-256 {Convert.ToHexString(hash)}");
             }
 
             await Assert.That(receipt.Where(line => line.StartsWith("Native library:", StringComparison.Ordinal)))
@@ -182,9 +192,9 @@ internal sealed class ClangSharpFrontendTests
     public async Task Verify_Should_Refuse_A_Stale_Launcher_Or_Wrong_Generator(bool wrongVersion, CancellationToken ct)
     {
         var root = TestContext.Parameters["binding-tool-root"][0];
-        var executable = System.IO.Path.GetFullPath(System.IO.Path.Combine(root, "ClangSharpPInvokeGenerator.exe"));
+        var executable = System.IO.Path.GetFullPath(System.IO.Path.Combine(root, ExecutableName));
         var cwd = Directory.GetCurrentDirectory();
-        var otherExecutable = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "stale tools", "ClangSharpPInvokeGenerator.exe");
+        var otherExecutable = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "stale tools", ExecutableName);
         var processes = Substitute.For<IHostProcessRunner>();
         var started = new List<string>();
         var reportedVersion = wrongVersion ? "22.1.8" : "23.1.5";
@@ -542,13 +552,20 @@ internal sealed class ClangSharpFrontendTests
 
         var cake = Substitute.For<ICakeContext>();
         cake.FileSystem.Returns(new FileSystem());
-        var arguments = new ParsedArguments(null, "Release", null, null, [], "win-x64", [], null, [], [], null, null);
+        var environment = Substitute.For<ICakeEnvironment>();
+        environment.WorkingDirectory = root;
+        cake.Environment.Returns(environment);
+        var rid = RuntimeInformation.RuntimeIdentifier;
+        var arguments = new ParsedArguments(null, "Release", null, null, [], rid, [], null, [], [], null, null);
         var paths = new PathService(root, arguments, Substitute.For<ICakeLog>());
         var runtime = Substitute.For<IRuntimeProfile>();
-        runtime.Triplet.Returns("x64-windows-hybrid");
+        var manifest = new ManifestRepository(cake, paths.GetManifestFile());
+        var triplet = manifest.Load().Runtimes.Single(item => item.Rid == rid).Triplet;
+        runtime.Triplet.Returns(triplet);
         var context = new BuildContext(cake, paths, runtime, arguments, ct);
-        var config = new BindingGenerationConfigRepository(new ManifestRepository(cake, paths.GetManifestFile()));
+        var config = new BindingGenerationConfigRepository(manifest);
         var plan = new GenerationPlan(context, config.LoadGlobalSettings(), [.. config.EnumerateEnabledFamilies().Select(family => config.Load(family).Value)]);
+        plan.StageHeaders(StagedHeaders.Combine(Guid.NewGuid().ToString("N")));
         var processes = new HostProcessRunner();
         return (plan, processes, new ClangSharpNativeReader(cake, processes, roots[0]));
     }

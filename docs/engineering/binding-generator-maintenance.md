@@ -51,18 +51,20 @@ of APIs available only at the generator's latest target level. Read the exact ar
 [wrapper](../../build/_build/Tools/ClangSharp/ClangSharpTool.cs) and its
 [ordered test](../../build/_build.Tests/Unit/Tools/ClangSharp/ClangSharpToolTests.cs).
 
-Execution needs a provisioned Windows x64 host; every other host refuses it. Planning and the stamp check
-run everywhere. The RID selects the header triplet, not the host.
+Generation runs on every system that has a ClangSharp tool package and gives the same bytes on each. CI generates on
+Linux and compares. The host needs the SDL headers that vcpkg installs for it (`setup` or `ci-sim` does that), and
+nothing else from its system: [generation canon](../architecture/binding-generation.md#generation-determinism-contract)
+says why.
 
 The local `generate-bindings` command forwards arguments unchanged to the `GenerateBindings` Cake
 target, which owns the options. Use `dotnet run --file tools.cs -- generate-bindings --help` for the
 option summary:
 
 ```pwsh
-# Full generation on the provisioned Windows checkout:
-dotnet run --file tools.cs -- generate-bindings --execute --rid win-x64 --platform-header-shims
+# Full generation:
+dotnet run --file tools.cs -- generate-bindings --execute
 # One complete family; other generated roots stay byte-untouched:
-dotnet run --file tools.cs -- generate-bindings --execute --rid win-x64 --platform-header-shims --scope sdl2-image
+dotnet run --file tools.cs -- generate-bindings --execute --scope sdl2-image
 # Read-only plan, including on a checkout without installed headers:
 dotnet run --file tools.cs -- generate-bindings
 ```
@@ -88,8 +90,9 @@ to collect evidence from newly published output. Strict, ownership and required-
 nonfatal evidence; Stage1 dynapi errors reject generation. The former tracked reports are archived
 byte-identically in the private companion repository.
 
-A config entry alone does not activate a family. Platform-header shims are a Windows-local iteration
-aid, never production evidence. Use the installed header triplet for the actual target.
+A config entry alone does not activate a family. When a new SDL header asks for a system header that
+[the shims](../../build/binding-generation/shims/platform-headers/) do not have, the run fails and names it. Add a file with
+only the declarations that SDL uses.
 
 ## Check and repair generation stamps
 
@@ -97,22 +100,21 @@ Check committed output without regenerating, restoring tools or installing vcpkg
 
 ```pwsh
 dotnet run --file tools.cs -- generate-bindings --check
-# Provisioned checkout: require the recorded triplet's complete header evidence.
+# Provisioned checkout: require the installed SDL headers as well.
 dotnet run --file tools.cs -- generate-bindings --check --require-headers
 # Optional exact family selection:
 dotnet run --file tools.cs -- generate-bindings --check --scope sdl2-image
 ```
 
-The check reads provenance from each stamp. `--rid` and `--platform-header-shims` do not override it.
-Without the recorded include tree it reports `header content not checked`; all other checks still run.
+`--rid` selects the triplet whose installed headers the check reads; the stamp is the same for all of them.
+Without that include tree it reports `header content not checked`; all other checks still run.
 Do not combine `--check` with `--execute` or `--evidence`. A fresh stamp does not establish ABI or
 native-platform correctness; [generation canon](../architecture/binding-generation.md#generation-stamp-contract)
 owns the field and evidence contract.
 
 For legitimate input changes, run `dotnet run --file tools.cs -- setup --source=local` on the provisioned
 main checkout. PreFlight and EnsureVcpkgDependencies can run with stale stamps; Package refuses them.
-Regenerate the complete affected family with the execute command above and its recorded RID/shim mode,
-then run the required-header check. Review the complete generated-source and stamp diff, repeat generation
+Regenerate the complete affected family with the execute command above, then run the required-header check. Review the complete generated-source and stamp diff, repeat generation
 to prove byte identity, and commit both together. Never hand-edit a stamp to make a check pass. Release and
 pack only validate; they never regenerate. Re-run setup after repair if the local package feed is needed.
 
@@ -162,13 +164,13 @@ conditionals with the config undefine catalog. Add a parse view only when public
 attribution change, not merely because a driver-internal macro exists. SDL3's SDL_PLATFORM_* catalog
 is separate and must be audited from its own pinned headers.
 
-Run the separate native-reader suite on Windows x64 with the pinned headers installed. Restore the
+Run the separate native-reader suite with the pinned headers installed. Restore the
 tool first and pass the absolute tool directory from the manifest-selected package. The generation
 run report records library hashes, architecture, compiler version, effective arguments, target
 triple and resource mode.
 
 The reader checks the managed interop pin and tool settings, then checks the generator executable
-and both native DLLs against the restored package archive. It runs the verified executable to check
+and both native libraries against the restored package archive. It runs the verified executable to check
 its version before checking the launcher used for generation. With stale launcher resolution, the
 launcher runs the other restored tool's version command once before generation refuses it.
 
@@ -304,9 +306,6 @@ manifest-pinned vcpkg state. It does not generate bindings or start a container.
 The [Dockerfile](../../docker/binding-generator.Dockerfile) copies source into the image and preserves
 native/header/dynapi inputs. Rebuild it after a source edit. Do not bind-mount a Windows checkout
 into a Linux C/C++ or vcpkg operation; use COPY-into-image and isolated cache volumes.
-
-The prepared image does not run the generator yet; Windows x64 is the only generation host today
-([#187](https://github.com/janset2d/sdl2-cs-bindings/issues/187)).
 
 For ABI tests, provision the linux-x64 assets from `Janset.SDL2.Core.Native`, `Janset.SDL2.Image.Native`,
 `Janset.SDL2.Mixer.Native` and `Janset.SDL2.Ttf.Native` in the local feed first. Read the feed and

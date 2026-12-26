@@ -29,7 +29,7 @@ special cases. A family routing key selects code-owned policy; it does not turn 
 ## Generation determinism contract
 
 The [stamp contract](#generation-stamp-contract) defines the deterministic input and output inventories.
-Its declared tool pins identify the toolchain; they do not measure the loaded native runtime or system SDK headers.
+Its declared tool pins identify the toolchain; they do not measure the loaded native runtime.
 Read library pins from [the manifest](../../build/manifest.json), vcpkg state from
 [vcpkg.json](../../vcpkg.json) and [the submodule](../../external/vcpkg/), and the actual ClangSharp
 tool version from [the root tool manifest](../../dotnet-tools.json).
@@ -38,8 +38,16 @@ Do not infer the parser's native runtime from unrelated central package pins.
 The determinism unit is the **complete family artifact**, including every backend and postprocess
 output. Do not write bootstrap/header subsets into a committed Generated root. Committed source
 and stamps have no clocks, usernames, machine paths, build IDs or other ambient values. No network
-access occurs during generation. Host differences are explicit parse-view inputs, not hidden OS branches.
-Use stable ordering and LF output; ignore checkout CRLF only when comparing semantic regeneration drift.
+access occurs during generation. Use stable ordering and LF output; ignore checkout CRLF only when comparing
+semantic regeneration drift.
+
+**The host has no part in the output.** Clang takes two things from the machine it runs on: the system that it
+acts for, and the system headers. [The base response file](../../build/binding-generation/rsp/base.rsp) fixes the first to one
+Windows x64 compiler and switches the second off. SDL needs little from a C library, so a few small files of our own
+stand in for it ([shims](../../build/binding-generation/shims/platform-headers/)). One of them is `SDL_config.h`: vcpkg writes it
+for each system, and it is the only SDL header that differs, so the run parses a copy of the installed headers with ours
+in its place. Differences between systems are explicit parse views, and the
+[layout comparison](../engineering/binding-testing.md) checks the result with each system's own C compiler.
 
 The generator must provide all of these guarantees:
 
@@ -67,19 +75,19 @@ its verification in the same change.
 Each complete generated family has one committed `Generated/.generated-stamp`. The schema and field
 names are owned by [GeneratedStamp](../../build/_build/Data/BindingGeneration/Models/GeneratedStamp.cs);
 [input capture](../../build/_build/Data/BindingGeneration/GeneratedStampInputs.cs) owns their sources.
-Schema 2 records these groups:
+Schema 3 records these groups:
 
 | Fields | Source and meaning |
 |---|---|
 | `schema_version`, `family`, `library_name`, `library_version`, `library_port_version` | Format and resolved manifest family/library identity |
 | `generator_inputs`, `generator_source_fingerprint` | LF-normalized source inventory for generation, ClangSharp, generation/manifest data, Host and build inputs. Includes the family generation project and shared build props that supply Release framework and symbol settings. The combined fingerprint also covers effective config, RSPs, enabled shims and declared toolchain. |
-| `toolchain` | Declared SDK policy, ClangSharp tool and interop pins, native frontend profile, and central Roslyn version. Run receipts hold measured library identities and paths. System SDK headers are outside the fingerprint. |
+| `toolchain` | Declared SDK policy, ClangSharp tool and interop pins, native frontend profile, and central Roslyn version. Run receipts hold measured library identities and paths. |
 | `config_inputs`, `config_fingerprint` | Canonical global and family generation facts, library identity and Core's opaque-handle roster, including when only a satellite is selected |
-| `rsp_inputs`, `shim_inputs` | Base/family/applicable per-header RSP content and membership; recursive shim inventory when opted in |
-| `vcpkg_manifest_hash`, `vcpkg_baseline`, `vcpkg_inputs`, `vcpkg_triplet` | Root manifest content, baseline, family overlay recipe/patch files, recorded triplet file and the fragment that it includes; no installed ABI metadata or Git subprocess |
-| `use_platform_header_shims`, `codegen_passes`, `parse_views` | Recorded shim mode, backend/postprocess order and neutral/platform view definitions; not native-platform evidence |
+| `rsp_inputs`, `shim_inputs` | Base/family/applicable per-header RSP content and membership; recursive shim inventory |
+| `vcpkg_manifest_hash`, `vcpkg_baseline`, `vcpkg_inputs` | Root manifest content, baseline and family overlay recipe/patch files; no triplet, because the headers are the same for each, and no installed ABI metadata or Git subprocess |
+| `codegen_passes`, `parse_views` | Backend/postprocess order and neutral/platform view definitions; not native-platform evidence |
 | `selected_headers`, `header_count` | Ordered direct parse inventory; excludes supplemental SDL.h and shims |
-| `header_inputs`, `header_fingerprint`, `header_input_count` | Conservative recursive inventory of every file in the family's installed include directory, including SDL.h/transitive files, plus enabled shims; the count includes supplemental inputs |
+| `header_inputs`, `header_fingerprint`, `header_input_count` | Conservative recursive inventory of every file in the family's installed include directory, including SDL.h/transitive files, without `SDL_config.h`, plus the shims; the count includes supplemental inputs |
 | `generated_files`, `generated_file_count` | Complete relative `*.g.cs` inventory, including empty files and both backends, with a hash of each file |
 
 Every hash is labelled `sha256:` and covers LF-normalized UTF-8 content. JSON object keys and path
@@ -93,12 +101,11 @@ restores every original selected source and stamp. Planning, failed generation a
 do not write stamps.
 
 `GenerateBindings --check` only reads. After target entry it starts no process and writes no file;
-it cannot be combined with `--execute` or `--evidence`. It compares recomputable fields against the
-stamp's recorded triplet and shim mode, not the current host RID or generation flags. Missing stamps,
+it cannot be combined with `--execute` or `--evidence`. It recomputes every field. Missing stamps,
 unsupported schemas, stale fields, and edited/missing/extra generated files are distinct failures.
 Every failure names the family, field and regeneration/commit remediation.
 
-If that triplet's include tree is absent, the check reports **header content not checked** for the
+If the include tree of the runtime's triplet is absent, the check reports **header content not checked** for the
 header content fields and still checks all other fields. `--require-headers` makes that absence fatal;
 a missing selected header is a failure, not successful header validation. Another host's triplet is
 never substituted. Release preflight runs the default check as a separate workflow step; the win-x64
@@ -185,7 +192,7 @@ Core's required SDL.h declarations are parsed separately in manifest order. Gene
 selected manifest profile that lists a function as both required and excluded before parsing.
 Both backends belong to the same family run.
 
-On Windows x64, generation reads native declarations from the ordered neutral and platform inputs
+Generation reads native declarations from the ordered neutral and platform inputs
 before either duplicate-removal step. Generation verifies the restored tool once before parsing.
 The reader uses the verified native libraries and the same C++ frontend inputs as the generator.
 It compares declarations across headers within each family by native entry point and managed collision

@@ -131,7 +131,7 @@ changed area and inspect their actual output:
 | A test, a fixture or a file that a test project links | The suite of each project that compiles it |
 | [build](../../build/) | The full build-host suite |
 | `Directory.Build.*`, package pins, `global.json`, `dotnet-tools.json` | Every row of this table that the host can run |
-| The native declaration reader | Its separate Windows x64 suite with the restored tool root ([command](binding-generator-maintenance.md#configuration-audit)) |
+| The native declaration reader | Its separate suite with the restored tool root ([command](binding-generator-maintenance.md#configuration-audit)) |
 | Generator, its configuration or generated sources | Regeneration and the stamp check; then the API, ABI, layout and .NET Framework callback tests ([binding testing](binding-testing.md)) |
 | Native build, packaging, interop | The affected RID/TFM runtime checks, on Windows, Linux and macOS where their contracts apply |
 
@@ -252,12 +252,12 @@ the time limit of their job only.
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.
 The ordinary host suite follows the build-host workflow's analyzer switch. CI disables analyzers for that suite
-and runs them in Lint. Release retains analysis by default. The native-reader suite always builds with analysis
-enabled on the Windows x64 runner.
+and runs them in Lint. Release retains analysis by default. The generation job installs the SDL headers on Linux,
+generates every family, compares the result with the committed files and runs the native-reader suite.
 Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool run slopwatch analyze` with the exclusions above.
 [release.yml](../../.github/workflows/release.yml) owns the heavy native and package matrix. It runs
 by manual dispatch or the explicitly enabled schedule and reuses the same build-host workflow.
-It checks committed generation stamps before the matrix, requires the recorded headers on win-x64,
+It checks committed generation stamps before the matrix, requires the installed headers on every RID,
 compares the generated bindings with each RID's native layout after NativeSmoke,
 and repeats freshness validation at Package; [generation canon](../architecture/binding-generation.md#generation-stamp-contract)
 owns the check contract.

@@ -36,6 +36,52 @@ jobs:
       # The lint job runs the analyzer wall once.
       run-analyzers: false
 
+  generation:
+    # Linux is the reference. The output is the same on Windows and macOS, so one system is enough here.
+    name: Generate the bindings and compare
+    runs-on: ubuntu-24.04
+    # A cold vcpkg cache builds the SDL libraries, whose headers the generator reads.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/dotnet-setup
+      - name: Install what the SDL libraries need to build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends autoconf automake autoconf-archive libtool nasm python3-jinja2 \
+            libasound2-dev libpulse-dev libdbus-1-dev libibus-1.0-dev libudev-dev \
+            libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev \
+            libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgl-dev libgles-dev libdrm-dev libgbm-dev
+      - uses: ./.github/actions/vcpkg-setup
+        with:
+          platform-identity: ubuntu-24.04
+          triplet: x64-linux-hybrid
+          vcpkg-cache-path: .vcpkg-cache
+          vcpkg-feature-flags: binarycaching
+      - run: dotnet tool restore
+      - name: Generate every family
+        run: dotnet run --file tools.cs -- generate-bindings --execute
+      - name: Compare with the committed files
+        run: |
+          git add --intent-to-add src
+          git diff --exit-code --stat -p -- src
+      - name: Test the ClangSharp native reader
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          pin=$(jq -r '.tools.clangsharppinvokegenerator.version' dotnet-tools.json)
+          packages=$(dotnet nuget locals global-packages --list | sed 's/^[^:]*: //; s#/$##')
+          dotnet test --project build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj -c Release --test-parameter "binding-tool-root=$packages/clangsharppinvokegenerator.linux-x64/$pin/tools/any/linux-x64" --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
+      - name: Keep the generation report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: generation-report
+          path: artifacts/binding-generation
+          if-no-files-found: ignore
+
   bindings:
     name: Bindings (${{ matrix.runner }})
     strategy:
