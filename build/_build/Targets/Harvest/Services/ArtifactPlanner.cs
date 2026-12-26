@@ -208,6 +208,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             _pathService.GetVcpkgInstalledDir,
             new VcpkgPackageInfoSettings(_pathService.VcpkgRoot)
             {
+                InstallRoot = _pathService.GetVcpkgInstalledDir,
                 Installed = true,
                 JsonOutput = true,
             });
