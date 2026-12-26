@@ -22,42 +22,54 @@
 
   <!-- SDL2 family auto-references. Exact-pin brackets = orchestrator-owned version. -->
   <ItemGroup Condition="$(_JansetSmokeSdl2FamilySet.Contains(';Core;'))">
-    <PackageReference Include="Janset.SDL2.Core" VersionOverride="[$(JansetSdl2CorePackageVersion)]" />
+    <PackageVersion Include="Janset.SDL2.Core" Version="[$(JansetSdl2CorePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Core" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl2FamilySet.Contains(';Image;'))">
-    <PackageReference Include="Janset.SDL2.Image" VersionOverride="[$(JansetSdl2ImagePackageVersion)]" />
+    <PackageVersion Include="Janset.SDL2.Image" Version="[$(JansetSdl2ImagePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Image" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl2FamilySet.Contains(';Mixer;'))">
-    <PackageReference Include="Janset.SDL2.Mixer" VersionOverride="[$(JansetSdl2MixerPackageVersion)]" />
+    <PackageVersion Include="Janset.SDL2.Mixer" Version="[$(JansetSdl2MixerPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Mixer" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl2FamilySet.Contains(';Ttf;'))">
-    <PackageReference Include="Janset.SDL2.Ttf" VersionOverride="[$(JansetSdl2TtfPackageVersion)]" />
+    <PackageVersion Include="Janset.SDL2.Ttf" Version="[$(JansetSdl2TtfPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Ttf" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl2FamilySet.Contains(';Gfx;'))">
-    <PackageReference Include="Janset.SDL2.Gfx" VersionOverride="[$(JansetSdl2GfxPackageVersion)]" />
+    <PackageVersion Include="Janset.SDL2.Gfx" Version="[$(JansetSdl2GfxPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Gfx" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl2FamilySet.Contains(';Net;'))">
-    <PackageReference Include="Janset.SDL2.Net" VersionOverride="[$(JansetSdl2NetPackageVersion)]" />
+    <PackageVersion Include="Janset.SDL2.Net" Version="[$(JansetSdl2NetPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Net" />
   </ItemGroup>
 
   <!-- SDL3 family auto-references (mirror of SDL2; active once SDL3 packages ship). -->
   <ItemGroup Condition="$(_JansetSmokeSdl3FamilySet.Contains(';Core;'))">
-    <PackageReference Include="Janset.SDL3.Core" VersionOverride="[$(JansetSdl3CorePackageVersion)]" />
+    <PackageVersion Include="Janset.SDL3.Core" Version="[$(JansetSdl3CorePackageVersion)]" />
+    <PackageReference Include="Janset.SDL3.Core" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl3FamilySet.Contains(';Image;'))">
-    <PackageReference Include="Janset.SDL3.Image" VersionOverride="[$(JansetSdl3ImagePackageVersion)]" />
+    <PackageVersion Include="Janset.SDL3.Image" Version="[$(JansetSdl3ImagePackageVersion)]" />
+    <PackageReference Include="Janset.SDL3.Image" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl3FamilySet.Contains(';Mixer;'))">
-    <PackageReference Include="Janset.SDL3.Mixer" VersionOverride="[$(JansetSdl3MixerPackageVersion)]" />
+    <PackageVersion Include="Janset.SDL3.Mixer" Version="[$(JansetSdl3MixerPackageVersion)]" />
+    <PackageReference Include="Janset.SDL3.Mixer" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl3FamilySet.Contains(';Ttf;'))">
-    <PackageReference Include="Janset.SDL3.Ttf" VersionOverride="[$(JansetSdl3TtfPackageVersion)]" />
+    <PackageVersion Include="Janset.SDL3.Ttf" Version="[$(JansetSdl3TtfPackageVersion)]" />
+    <PackageReference Include="Janset.SDL3.Ttf" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl3FamilySet.Contains(';Gfx;'))">
-    <PackageReference Include="Janset.SDL3.Gfx" VersionOverride="[$(JansetSdl3GfxPackageVersion)]" />
+    <PackageVersion Include="Janset.SDL3.Gfx" Version="[$(JansetSdl3GfxPackageVersion)]" />
+    <PackageReference Include="Janset.SDL3.Gfx" />
   </ItemGroup>
   <ItemGroup Condition="$(_JansetSmokeSdl3FamilySet.Contains(';Net;'))">
-    <PackageReference Include="Janset.SDL3.Net" VersionOverride="[$(JansetSdl3NetPackageVersion)]" />
+    <PackageVersion Include="Janset.SDL3.Net" Version="[$(JansetSdl3NetPackageVersion)]" />
+    <PackageReference Include="Janset.SDL3.Net" />
   </ItemGroup>
 
   <Target Name="_GuardSmokeLocalFeed" BeforeTargets="Restore;Build">
