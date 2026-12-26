@@ -7,11 +7,12 @@
 # 2022-Aug and was moved to archive.debian.org in 2024-03, so `apt-get update`
 # started returning 404s on Release files and `apt-get upgrade -y` became a
 # no-op (no upstream security patches). Switched to ubuntu:20.04 focal on
-# 2026-04-22: standard LTS support through 2030 (Pro ESM 2035), active apt
-# mirrors, glibc 2.31 — same baseline as Ubuntu 20.04 / Debian 11 bullseye,
-# which covers the bulk of the modern Linux ecosystem. The marginal consumer
-# reach delta (RHEL 8 / AlmaLinux 8 / Debian 10 users on glibc 2.28) is
-# accepted in exchange for live security patches on monthly rebuild.
+# 2026-04-22: active apt mirrors, glibc 2.31 — same baseline as Debian 11
+# bullseye, which covers the bulk of the modern Linux ecosystem. The marginal
+# consumer reach delta (RHEL 8 / AlmaLinux 8 / Debian 10 users on glibc 2.28)
+# is accepted for that. Standard support of focal ended on 2025-05-31; later
+# security updates need Ubuntu Pro, which this image does not use, so a monthly
+# rebuild brings none.
 #
 # Slice E E2, per Deniz direction 2026-04-22: one image, multi-arch manifest
 # list (amd64 + arm64 merged), built by
@@ -60,7 +61,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # bisect across surfaces.
 #
 # `apt-get upgrade -y` is an image-only addition (not in prepare-*): the
-# monthly rebuild cron absorbs upstream security patches without changing
+# rebuild takes the last packages that the focal archive holds without changing
 # focal's glibc major (2.31.X → 2.31.Y patch bumps only; minor versions
 # never leave the release suite per Ubuntu LTS policy). Same reason we
 # stay on focal as base — consumer-side glibc 2.31 floor stays stable.

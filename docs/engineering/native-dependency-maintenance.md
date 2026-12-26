@@ -44,9 +44,9 @@ Use this single procedure for a security fix, upstream library release or vcpkg 
    byte-identically. Reapply intentional portfile and feature changes. Update overlay version,
    port-version, source hash and CMake options to match upstream. G60 rejects overlay version drift;
    a successful install alone is not proof of version coherence.
-5. If source changed, regenerate patches from pristine source with the
-   [patch procedure](../../vcpkg-overlay-ports/README.md#creating-or-updating-a-patch).
-   Test `git apply --check` against that source. Never hand-write patch hunks.
+5. If source changed, regenerate patches with the
+   [patch procedure](../../vcpkg-overlay-ports/README.md#creating-or-updating-a-patch) and
+   apply the whole series to pristine source. Never hand-write patch hunks.
 6. Compare the hybrid triplets with stock triplets. Preserve the dynamic SDL override, Unix visibility,
    position-independent code and platform identity settings. Never change the builder floor as part
    of an update.
@@ -80,7 +80,7 @@ On preflight failure, reconcile the named manifest, overlay or project; do not b
 1. Start from the closest stock triplet in the vcpkg submodule's triplet directories.
 2. Add the architecture/system settings in [overlay triplets](../../vcpkg-overlay-triplets/) and include
    [the shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake). Keep build logic out of triplets.
-3. Add the manifest runtime mapping and update the [triplet README](../../vcpkg-overlay-triplets/README.md).
+3. Add the manifest runtime mapping. The [triplet README](../../vcpkg-overlay-triplets/README.md) changes only with the mechanics.
 4. Install with both overlays. Verify closure, payload and public exports below on the actual target.
 
 ## Add or retire an overlay port
@@ -101,7 +101,8 @@ Upstream prefers external codec dependencies, so bundled-codec changes may not b
    policy in [native build](../architecture/native-build.md#codecs-and-attribution).
 2. Add its library metadata and primary-binary patterns to the build manifest. Copy an existing
    `package_families` entry and adapt every field, including its same-major core dependency.
-   Extend the shared hybrid port matcher when a new SDL port needs dynamic linkage.
+   Extend the port matcher in [the shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) when a new
+   SDL port needs dynamic linkage.
 3. Create managed and native projects following existing siblings under [src](../../src/) and
    [native](../../src/native/). Use the shared native packaging properties and consumer targets.
    The extraction/copy targets are required package assets, not an optional .NET Framework feature.

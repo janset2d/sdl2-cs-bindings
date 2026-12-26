@@ -20,7 +20,7 @@ the managed-to-native dependency, including for .NET Framework consumers.
 
 Fail early and explicitly. Run cross-cutting input checks before the matrix, package checks at pack,
 and consumer checks against actual packages. Critical invariants have independent checks at more
-than one boundary. Report the offending input and value; never silently skip a failed check.
+than one boundary; name the different failure that each one detects. Report the offending input and value; never silently skip a failed check.
 New executable invariants ship with tests that prove refusal at the owning boundary.
 
 ### Stage routing

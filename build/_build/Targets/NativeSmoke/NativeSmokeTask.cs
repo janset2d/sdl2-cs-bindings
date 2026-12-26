@@ -19,9 +19,9 @@ using Cake.Frosting;
 namespace Build.Targets.NativeSmoke;
 
 /// <summary>
-/// Cake target that runs the native C smoke harness against the harvested per-RID payload to
-/// prove the runtime closure is loadable + the satellite ABI matches expectations. Owns
-/// orchestration directly: rid + cohort precondition validation, library-set resolution,
+/// Cake target that runs the native C smoke harness against the vcpkg installation of one RID to
+/// prove that the libraries load and do their work. A full run also compares the installed files with
+/// the harvested ones; the harvested copy itself is not loaded. Owns orchestration directly: rid + cohort precondition validation, library-set resolution,
 /// per-library harvest-payload readiness check, then cmake configure → build → smoke-binary
 /// execute. Configure + Build merge the MSVC env delta on Windows (cl.exe + Ninja inheritance);
 /// Execute lets the binary inherit the parent shell's PATH. The MSVC probe is triggered on
@@ -29,7 +29,7 @@ namespace Build.Targets.NativeSmoke;
 /// any toolchain failure surfaces before cmake.exe is invoked.
 /// </summary>
 [TaskName("NativeSmoke")]
-[TaskDescription("Runs native C smoke harness against harvested runtime payload")]
+[TaskDescription("Runs the native C smoke harness against the vcpkg installation of one RID")]
 public sealed class NativeSmokeTask(
     INativeSmokePreconditionsValidator preconditions,
     IMsvcDevEnvironment msvcDevEnvironment,

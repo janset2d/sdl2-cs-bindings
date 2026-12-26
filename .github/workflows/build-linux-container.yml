@@ -12,8 +12,9 @@
 # Trigger surface:
 #   - workflow_dispatch (manual) with optional `push: false` for dry-run builds
 #     that exercise the Dockerfile without touching GHCR.
-#   - schedule monthly (first of every month, 03:00 UTC) — apt index refresh
-#     captures upstream security-patch drift without requiring manual ops.
+#   - schedule monthly (first of every month, 03:00 UTC) — takes the current
+#     packages of the archives that the Dockerfile uses. Ubuntu's own archive
+#     brings no new security updates for focal since 2025-05-31.
 #
 # Retention: after a successful merge, `actions/delete-package-versions` keeps
 # the two most recent sha-tagged versions + the `focal-latest` pointer. Older

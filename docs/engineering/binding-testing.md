@@ -30,10 +30,10 @@ shape. Test totals come from the run, not a copied baseline count. Record all ac
 
 ## Coverage and consumer behavior
 
-Design the tests with each binding change. Use fast unit tests for translation rules, integration
+Prove each binding change; [testing style](testing-style.md#a-test-protects-the-product) says which proof stays. Use fast unit tests for translation rules, integration
 tests for real tool and library boundaries, and headless functional tests for what callers observe.
-Test the checks themselves: a missing declaration, a wrong offset or a bad input must fail for
-the expected reason. Derive expected values independently of the generator under test.
+A check that could pass without checking needs its own negative control: a missing declaration, a wrong
+offset or a bad input must fail for the expected reason. Derive expected values independently of the generator under test.
 
 Report coverage against the question it answers:
 
@@ -84,7 +84,8 @@ assets with provenance and license.
 
 Default tests are deterministic and headless. Pure scalar/struct/string cases, tiny files, isolated
 temp files and capability-probed dummy video/audio/software rendering can qualify. Real display,
-speakers, hardware input/haptics/sensors, external network and real graphics backends do not.
+speakers, hardware input/haptics/sensors, external network and real graphics backends do not. A default run
+may try a graphics backend in a child process; its success never depends on one.
 Clipboard/focus/backend-sensitive tests need an explicitly proven capability lane, not a default
 failure on a host without the feature. Reusable skip attributes make absence visible; early return
 does not count as passing evidence.

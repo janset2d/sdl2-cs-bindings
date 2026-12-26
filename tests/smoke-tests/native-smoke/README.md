@@ -209,7 +209,9 @@ the summary: writing requested layout measurements can fail after `Result: ALL P
 The Cake `NativeSmoke` target runs the preset executable it built with the resolved vcpkg
 installation. A full run clears the previous `artifacts/binding-layout/<rid>/native.json` and
 publishes schema 2 after the smoke checks and verification of the complete family set and closure.
-A scoped run leaves the full receipt in place.
+A list that names every library once counts as a full run. A run with fewer libraries neither clears nor
+writes the receipt, so an older one stays on disk. For fresh evidence run `NativeSmoke` without `--library`
+directly before the comparison.
 
 The receipt records whether the measured sources match the commit and hashes them. It also records
 the RID, triplet, measurement-unit compile command and target, installed header and configuration

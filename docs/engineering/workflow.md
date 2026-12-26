@@ -15,8 +15,8 @@ A changeset that moves files and then splits or edits them in later commits is r
 the pure move commit stays in the history of `master` and `git log --follow` keeps working.
 Merge current `origin/master` into a branch that
 falls behind. Rewriting a pushed branch's history is a reserved action, except the restack below.
-A pull request does one thing. Stack related pull requests when they build on each other. Each has its
-own squash changeset.
+A pull request does one thing. Stack related pull requests when they build on each other. Each lands as its
+own squash commit, except a move with edits as above.
 Restacking unmerged stack branches with `gh stack` and `git push --force-with-lease` is authorized;
 this exception does not permit rewriting `master`.
 

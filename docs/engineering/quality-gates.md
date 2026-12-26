@@ -87,7 +87,7 @@ dotnet run --file tools.cs -- build-binding-generator-image
 # Strict package validation of the generated families (fails on any difference outside the permitted one):
 dotnet run --file tools.cs -- build --target ValidateBindingPackages
 
-# Generated storage against the native layout receipt of a RID (run NativeSmoke for it first):
+# Generated storage against the native layout receipt of a RID (run NativeSmoke without --library first):
 dotnet run --file tools.cs -- build --target ValidateBindingLayouts --rid win-x64
 
 # CI debugging and target discovery only:
