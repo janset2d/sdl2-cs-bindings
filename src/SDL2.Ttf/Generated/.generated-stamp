@@ -688,10 +688,10 @@
     "build/_build/Tools/ClangSharp/IClangSharpNativeReader.cs": "sha256:b4bae52c818c6e265b485478d3631c5013113daf67fd938ab53d0bfa0b887766",
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
-    "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
+    "build/_build/packages.lock.json": "sha256:1d20146769761daa2c546c8c123a811ab58b4d61023ed2d7f974604fcb8bdc13",
     "src/SDL2.Ttf/SDL2.Ttf.csproj": "sha256:88719929b9933cd54286f4f30507c02c9f7ff21c4a3b944f8b88e3663ed7553f"
   },
-  "generator_source_fingerprint": "sha256:f76a73544c726da30a103452efa0e6befcf8dcf985a5b1cbd8e82a747c548fea",
+  "generator_source_fingerprint": "sha256:1313add02c97dfb9e7fbf72f5f76b8f9617c58a4d2c37c78795feaae07d0deaf",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,
@@ -923,7 +923,7 @@
     "dotnet_sdk": {
       "allowPrerelease": false,
       "rollForward": "latestFeature",
-      "version": "11.0.100"
+      "version": "11.0.101"
     },
     "native_runtime": "Generation verifies native files from the declared ClangSharp package. System SDK headers are not fingerprinted.",
     "roslyn": "5.9.0"
