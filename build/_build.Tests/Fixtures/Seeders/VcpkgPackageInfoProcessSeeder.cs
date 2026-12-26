@@ -43,7 +43,7 @@ public static class VcpkgPackageInfoProcessSeeder
 
         return world.WithProcessResult(
             GetVcpkgToolName(world),
-            BuildPackageInfoArguments(packageKey, transitive),
+            BuildPackageInfoArguments(world, packageKey, transitive),
             exitCode: 0,
             stdOut: world.CakeContext.SerializeJson(payload));
     }
@@ -56,7 +56,7 @@ public static class VcpkgPackageInfoProcessSeeder
 
         return world.WithProcessResult(
             GetVcpkgToolName(world),
-            BuildPackageInfoArguments($"{packageName}:{triplet}", transitive: false),
+            BuildPackageInfoArguments(world, $"{packageName}:{triplet}", transitive: false),
             exitCode: 0,
             stdOut: "");
     }
@@ -66,9 +66,10 @@ public static class VcpkgPackageInfoProcessSeeder
         return world.Environment.Platform.Family == PlatformFamily.Windows ? "vcpkg.exe" : "vcpkg";
     }
 
-    private static string BuildPackageInfoArguments(string packageKey, bool transitive)
+    private static string BuildPackageInfoArguments(FakeCakeWorld world, string packageKey, bool transitive)
     {
         var transitiveArgument = transitive ? " --x-transitive" : "";
-        return $"x-package-info \"{packageKey}\" --x-installed{transitiveArgument} --x-json";
+        var installRoot = world.RepoRoot.Combine("vcpkg_installed").FullPath;
+        return $"x-package-info \"{packageKey}\" --x-install-root {installRoot} --x-installed{transitiveArgument} --x-json";
     }
 }

@@ -64,9 +64,10 @@ internal static class GraphicsLifecycle
             return (current, PthreadMain() != 0 ? current : null);
         }
 
-        // On Linux the thread-group leader has the process ID as its thread ID.
+        // On Linux the thread-group leader has the process ID as its thread ID. The number is the kernel's gettid; glibc
+        // has a function of that name only since 2.30.
         using var process = Process.GetCurrentProcess();
-        return ((ulong)LinuxThreadId(), (ulong)process.Id);
+        return ((ulong)LinuxSystemCall(RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? 178 : 186), (ulong)process.Id);
     }
 
     [SupportedOSPlatform("windows")]
@@ -94,9 +95,9 @@ internal static class GraphicsLifecycle
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     private static extern int PthreadMain();
 
-    [DllImport("libc", EntryPoint = "gettid", ExactSpelling = true, CallingConvention = CallingConvention.Cdecl)]
+    [DllImport("libc", EntryPoint = "syscall", ExactSpelling = true, CallingConvention = CallingConvention.Cdecl)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
-    private static extern int LinuxThreadId();
+    private static extern nint LinuxSystemCall(nint number);
 
     private static (object? Values, string? SkipReason) CreateGlContext(SDL_Window window)
     {

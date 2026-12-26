@@ -249,6 +249,7 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
             _pathService.GetVcpkgInstalledDir,
             new VcpkgPackageInfoSettings(_pathService.VcpkgRoot)
             {
+                InstallRoot = _pathService.GetVcpkgInstalledDir,
                 Installed = true,
                 JsonOutput = true,
             });
