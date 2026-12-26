@@ -665,10 +665,10 @@
     "build/_build/Tools/ClangSharp/IClangSharpNativeReader.cs": "sha256:b4bae52c818c6e265b485478d3631c5013113daf67fd938ab53d0bfa0b887766",
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
-    "build/_build/packages.lock.json": "sha256:4163a7511261eba848bdb2f4fd83c5cecc6e1b2791532002a8f1e2629ca07464",
+    "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Mixer/SDL2.Mixer.csproj": "sha256:17feeedd1a175dc4733ec69037d51f05f2bf7a066a105ae56dad3e2d64e75ae5"
   },
-  "generator_source_fingerprint": "sha256:54567dcc7d205ea526b1d5e863f054ea86251da46cf93b31ef9b37cafafe6aa1",
+  "generator_source_fingerprint": "sha256:c8ab29d884d8475873d2bb3a927ea5302a83f363cff13df4416a86674596e0b7",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

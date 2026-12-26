@@ -8,7 +8,8 @@
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
     <RootNamespace>Janset.SDL2.LayoutProof</RootNamespace>
-    <!-- The assets are always AnyCPU. A solution build passes AnyCPU itself; dropping it there compiles each asset twice into one folder. -->
+    <!-- The assets are always AnyCPU. A solution build passes that platform itself; dropping it there compiles each asset twice into one folder. -->
+    <_LayoutPlatformProperties>PlatformTarget</_LayoutPlatformProperties>
     <_LayoutPlatformProperties Condition="'$(Platform)' != 'AnyCPU'">Platform;PlatformTarget</_LayoutPlatformProperties>
   </PropertyGroup>
 

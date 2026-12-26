@@ -1,6 +1,6 @@
 # Binding Generation
 
-Date: 2026-12-13
+Date: 2026-12-26
 
 [ABI policy](binding-abi-policy.md) owns translation and public shape. This document owns generator
 inputs, isolation, configuration, mechanism and promotion evidence.
