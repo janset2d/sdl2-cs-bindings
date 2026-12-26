@@ -1,0 +1,59 @@
+name: Missing or wrong binding
+description: Something that a C header declares is absent, mis-shaped, or mis-typed in the bindings
+labels: ["type:bug", "area:bindings"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The callable surface is generated from the C headers of a pinned SDL version, never from a live
+        branch, so a function can be absent for three different reasons: the pinned version
+        predates it, it is declined by a recorded decision, or generation has a defect. This form
+        asks for the two facts that tell those apart.
+
+  - type: input
+    id: symbol
+    attributes:
+      label: C name
+      description: The function, struct, enum or macro as the header spells it.
+      placeholder: SDL_CreateWindowAndRenderer
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong with it?
+      options:
+        - It is missing from the bindings entirely
+        - It exists, but a parameter, a result or a field has the wrong .NET type
+        - It exists, but a struct has the wrong layout
+        - It exists, but a value of an enum or a constant is missing or wrong
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the header declares
+      description: >
+        The declaration from the C header, with the SDL version, or the upstream source that
+        contradicts the binding. This is what turns a report into a fix.
+    validations:
+      required: true
+
+  - type: input
+    id: package-version
+    attributes:
+      label: Package version
+      placeholder: Janset.SDL2.Core 2.32.0-preview.1
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues for a duplicate
+          required: true

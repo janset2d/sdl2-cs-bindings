@@ -1,0 +1,59 @@
+name: Feature idea
+description: An idea for making the packages more useful
+labels: ["type:enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: these are the **.NET bindings**, not SDL. If SDL itself
+        lacks a capability, request it at
+        [libsdl-org/SDL](https://github.com/libsdl-org/SDL/issues) instead.
+        The bindings expose what the C headers declare.
+
+        If a header declares something but the bindings lack it, use the
+        [binding-gap form](https://github.com/janset2d/sdl2-cs-bindings/issues/new?template=binding_gap.yml) instead.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem or use case
+      description: What you are trying to do matters more than a proposed API.
+    validations:
+      required: true
+
+  - type: textarea
+    id: shape
+    attributes:
+      label: The shape you have in mind
+      render: csharp
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What you do today instead
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options:
+        - A binding (function, struct, enum or constant)
+        - Text, spans or another friendly overload
+        - A callback
+        - Loading the native library
+        - The native library in the package (a codec, a platform)
+        - Restore, build or publish
+        - Something else
+        - Something that is not there yet
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues for a duplicate
+          required: true
+        - label: As far as I can tell this needs the bindings or the package, not a new SDL capability
+          required: true
