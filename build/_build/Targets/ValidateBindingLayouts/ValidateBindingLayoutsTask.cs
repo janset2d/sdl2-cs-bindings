@@ -1,5 +1,4 @@
 using System.Globalization;
-using Build.Data.ProjectMetadata;
 using Build.Host;
 using Build.Host.Paths;
 using Build.Host.Processes;

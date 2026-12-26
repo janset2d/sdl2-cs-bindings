@@ -4,6 +4,9 @@ namespace Build.Tests.Fixtures;
 
 internal static class LayoutValidationData
 {
+    private static readonly string[] SupportedFrameworks = ["netstandard2.0", "net472", "net10.0", "net11.0"];
+
+    private const string FrameworkPolicyInvocation = "msbuild /getProperty:AllTargetFrameworks /nologo \"C:/repo/Directory.Build.props\"";
     private const string Project = "C:/repo/spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj";
 
     /// <summary>A world whose comparisons succeed and write their result, except for the <paramref name="silent"/> framework.</summary>
@@ -13,10 +16,10 @@ internal static class LayoutValidationData
         .WithToolPath(new FilePath("C:/tools/dotnet.exe"))
         .WithTextFile($"artifacts/binding-layout/{rid}/native.json", "{}")
         .WithProcessResult("dotnet.exe", exitCode: 0, stdOut: string.Empty)
-        .WithProcessResult("dotnet.exe", PackageValidationLogData.FrameworkPolicyInvocation, exitCode: 0, stdOut: string.Join(';', PackageAssemblyFixture.SupportedFrameworks))
+        .WithProcessResult("dotnet.exe", FrameworkPolicyInvocation, exitCode: 0, stdOut: string.Join(';', SupportedFrameworks))
         .WithProcessSideEffect("dotnet.exe", world =>
         {
-            foreach (var framework in PackageAssemblyFixture.SupportedFrameworks.Where(framework => framework != silent))
+            foreach (var framework in SupportedFrameworks.Where(framework => framework != silent))
             {
                 if (world.ProcessInvocations[^1].Arguments.Contains($"LayoutAssetFramework={framework} ", StringComparison.Ordinal))
                 {

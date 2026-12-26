@@ -3,7 +3,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Build.Targets.ValidateBindingPackages;
 using Build.Tests.Fixtures.RepositoryGates;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -24,7 +23,7 @@ internal static partial class SuppressionLedger
     [
         "pragma", "nullable", "suppress-message", "slopwatch-suppress", "slopwatch-ignore", "slopwatch-baseline", "editorconfig", "globalconfig",
         "no-warn", "warnings-not-as-errors", "msbuild-warnings-as-messages", "generated-code-header", "generated-code-attribute", "build-switch",
-        "no-error", "staging-marker", "slopwatch", "package-validation-exception",
+        "no-error", "staging-marker", "slopwatch",
     ];
 
     private static readonly string[] BuildSwitches =
@@ -36,13 +35,9 @@ internal static partial class SuppressionLedger
 
     public static IReadOnlyList<string> ReadTracked()
     {
-        var rule = PackageValidationGate.FrameworkInheritedEnumInterface;
-        var exception = Entry("package-validation-exception", "build/_build/Targets/ValidateBindingPackages/PackageValidationGate.cs",
-            $"lib/{rule.Left} -> lib/{rule.Right}", rule.Id, $"{rule.Interface} on every public enum | {rule.Reason}");
-        var tracked = Read(RepositoryFiles.Tracked
+        return Read(RepositoryFiles.Tracked
             .Where(path => !RepositoryFiles.Submodules.Contains(path) && IsScanned(path))
             .Select(path => (path, RepositoryFiles.ReadText(path) ?? throw new FileNotFoundException(path))));
-        return [.. tracked.Append(exception).Order(StringComparer.Ordinal)];
     }
 
     public static IReadOnlyList<string> Read(IEnumerable<(string Path, string Content)> files)
@@ -87,7 +82,7 @@ internal static partial class SuppressionLedger
         ArgumentNullException.ThrowIfNull(entries);
         var text = new StringBuilder("Suppression ledger: every diagnostic escape is counted.\n" +
             "Every conditional import and explicit Slopwatch severity assignment is inventoried.\n" +
-            "Scans tracked C#, project XML, analyzer configs, Slopwatch files and workflows, and the permitted package validation difference.\n" +
+            "Scans tracked C#, project XML, analyzer configs, Slopwatch files and workflows.\n" +
             "Does not scan rsp files, Dockerfiles or analyzer-config items.\n\n");
 
         foreach (var channel in Channels.Order(StringComparer.Ordinal))
