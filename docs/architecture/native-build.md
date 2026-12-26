@@ -64,7 +64,7 @@ Evidence: internal research, 2026-04-14, "Symbol Visibility in Hybrid Static Pac
 Generator runtime requirements are separate from consumer-native requirements.
 Linux static dependencies linked into shared objects require position-independent code; vcpkg supplies it.
 
-The [C++ native smoke harness](../../tests/smoke-tests/native-smoke/) uses CMake and vcpkg to prove
+The [C smoke harness](../../tests/smoke-tests/native-smoke/) uses CMake and vcpkg to prove
 OS-level loading and initialization without managed interop. It remains IDE-debuggable.
 Package consumer smoke then checks the actual NuGet restore, native extraction and P/Invoke path.
 [Maintenance](../engineering/native-dependency-maintenance.md) owns update procedures and platform checks;

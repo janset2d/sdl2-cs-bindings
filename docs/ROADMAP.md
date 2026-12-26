@@ -28,7 +28,7 @@ are committed and release/pack validate freshness without regenerating. Source p
 
 1. **Binding correctness and tests:** resolve the layout and runtime evidence gaps below before
    building friendly overloads on the affected types. Extend [headless tests](engineering/binding-testing.md#native-and-package-smoke)
-   with each change, starting with observable drawing and decoding results
+   where a caller's outcome has no proof, starting with observable drawing and decoding results
    ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)). Track [coverage by boundary](engineering/binding-testing.md#coverage-and-consumer-behavior);
    automated reporting is proposed in [#122](https://github.com/janset2d/sdl2-cs-bindings/issues/122).
 2. **Friendly API:** reconcile overload selection with the null-literal policy and address UTF-8

@@ -51,6 +51,9 @@ of APIs available only at the generator's latest target level. Read the exact ar
 [wrapper](../../build/_build/Tools/ClangSharp/ClangSharpTool.cs) and its
 [ordered test](../../build/_build.Tests/Unit/Tools/ClangSharp/ClangSharpToolTests.cs).
 
+Execution needs a provisioned Windows x64 host; every other host refuses it. Planning and the stamp check
+run everywhere. The RID selects the header triplet, not the host.
+
 The local `generate-bindings` command forwards arguments unchanged to the `GenerateBindings` Cake
 target, which owns the options. Use `dotnet run --file tools.cs -- generate-bindings --help` for the
 option summary:
@@ -86,7 +89,7 @@ nonfatal evidence; Stage1 dynapi errors reject generation. The former tracked re
 byte-identically in the private companion repository.
 
 A config entry alone does not activate a family. Platform-header shims are a Windows-local iteration
-aid, never production evidence. Use the installed header triplet for the actual target; Linux generation omits shims.
+aid, never production evidence. Use the installed header triplet for the actual target.
 
 ## Check and repair generation stamps
 

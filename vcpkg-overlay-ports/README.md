@@ -32,7 +32,7 @@ This directory contains local overrides for vcpkg ports that have upstream bugs 
 
 ### sdl2-gfx
 
-- **Why:** SDL2_gfx's public headers only define `__declspec(dllexport)` on MSVC and fall back to bare `extern` on every other compiler. Combined with our hybrid overlay triplets' `-fvisibility=hidden` (set in `vcpkg-overlay-triplets/_hybrid-common.cmake` for both Linux and Darwin), every SDL2_gfx public API symbol is emitted as hidden on `libSDL2_gfx*.so` / `*.dylib`. This breaks the C++ native-smoke link step (`filledCircleRGBA` unresolved) and, more importantly, breaks C# P/Invoke at runtime on Unix — `dlsym` cannot resolve hidden symbols.
+- **Why:** SDL2_gfx's public headers only define `__declspec(dllexport)` on MSVC and fall back to bare `extern` on every other compiler. Combined with our hybrid overlay triplets' `-fvisibility=hidden` (set in `vcpkg-overlay-triplets/_hybrid-common.cmake` for both Linux and Darwin), every SDL2_gfx public API symbol is emitted as hidden on `libSDL2_gfx*.so` / `*.dylib`. This breaks the link step of the native smoke harness (`filledCircleRGBA` unresolved) and, more importantly, breaks C# P/Invoke at runtime on Unix — `dlsym` cannot resolve hidden symbols.
 - **Upstream issue:** None. SDL2_gfx 1.0.4 shipped in 2018 and has had no releases since; upstream is effectively abandoned.
 - **Upstream version:** read the [overlay manifest](sdl2-gfx/vcpkg.json) and [root baseline](../vcpkg.json).
 - **Files changed from upstream:** Only `003-fix-unix-visibility.patch` (new) and `portfile.cmake` (adds the new patch to the `PATCHES` list + Janset overlay comment header). All other files (`vcpkg.json`, `CMakeLists.txt`, `001-lrint-arm64.patch`, `002-use-the-lrintf-intrinsic.patch`) are byte-identical copies of the upstream port.
@@ -74,7 +74,7 @@ git checkout -- .
 git apply --check /path/to/vcpkg-overlay-ports/{library}/your-patch.diff
 ```
 
-**Important:** If the upstream port already has patches (like `have-fpu.diff` or `pkgconfig.diff`), your overlay patch replaces the upstream one entirely. Generate your patch against the **unpatched** source, including both the upstream fix and your additional changes.
+**Important:** If the upstream port already has patches (like `have-fpu.diff` or `pkgconfig.diff`), keep them and their order, and generate your patch against the source **with those patches applied**. When your patch replaces an upstream one, remove that one from the list and carry its change in yours. Check the resulting series from pristine source.
 
 ## Maintenance Rules
 

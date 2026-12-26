@@ -35,7 +35,9 @@ they must not fake a platform-sensitive ABI primitive.
 
 ## Names and UTF-8 conveniences
 
-1. The managed `string?` form owns the C name. A `byte*` parameter or return form uses `<CName>Ptr`.
+1. Where a managed text form exists, it owns the C name and its raw `byte*` sibling is `<CName>Ptr`. A
+   function gets that form only when encoding, null, ownership and aliasing of the text are known. Until
+   then, and for bytes that are not text, the raw form keeps the C name.
 2. No two overloads with the same name and arity may both accept the `null` literal at the same position.
 3. Generation fails when an emitted name collides with a native symbol. Otherwise preserve C names,
    including gfx's mixed prefixed and unprefixed functions; do not derive names from the class prefix.
@@ -197,7 +199,8 @@ Callback parameters, pointer-to-callback slots and returns use typed `delegate* 
 signatures on every TFM. Callback fields use the same pointer-sized callback struct on every TFM.
 Its name comes from the C typedef or takes the form `<Struct>_<field>` for an inline callback type.
 It stores the pointer as `void*` to preserve sequential layout on .NET Framework and converts
-implicitly to and from the typed function pointer. Assign a method address with the constructor,
+implicitly to and from the typed function pointer;
+[ADR-0011](../adr/0011-callback-fields-as-pointer-structs.md) has the evidence. Assign a method address with the constructor,
 as in `spec.callback = new SDL_AudioCallback(&MyCallback)`, because C# requires a function-pointer
 target type for `&MyCallback`. Call through the field with `spec.callback.Value(userdata, stream, len)`.
 

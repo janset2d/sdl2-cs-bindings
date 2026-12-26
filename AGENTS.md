@@ -22,7 +22,8 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
   raised and raising it is never proposed. Going lower is welcome when it needs no bad toolchain
   ([ADR-0010](docs/adr/0010-linux-builder-glibc-floor.md)).
 - Generated binding sources change only by running the generator; review the complete diff.
-- [`external/`](external/) submodules are read-only upstream evidence. [`external/sdl2-cs`](external/sdl2-cs) is transitional and
+- [`external/`](external/) submodules are read-only upstream evidence; their pins move only through
+  [native maintenance](docs/engineering/native-dependency-maintenance.md). [`external/sdl2-cs`](external/sdl2-cs) is transitional and
   untrusted for production testing.
 - Be direct, practical, and clear. Challenge decisions with mechanisms and sources rather than convention; do
   not agree your way into a weaker architecture.
