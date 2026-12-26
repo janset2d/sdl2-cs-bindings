@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using SDL2;
 
 namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
 

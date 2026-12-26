@@ -7,7 +7,6 @@ using System.Reflection.PortableExecutable;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
-using SDL2;
 
 namespace Janset.SDL2.LayoutProof;
 

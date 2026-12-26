@@ -1,4 +1,4 @@
-namespace SDL2
+namespace Janset.SDL2
 {
     public static partial class SDL
     {

@@ -23,7 +23,8 @@ alternative or a written reason why it cannot have one. A public preview may shi
 SDL2-CS compatibility is best-effort evidence, not the API target. Never emit a declaration that
 misrepresents the ABI merely to claim coverage.
 
-Public namespace and class identity come from family configuration. Parse views are attribution
+Public namespace and class identity come from family configuration. The namespace is the package name, and Core drops its
+last part: `Janset.SDL2`, `Janset.SDL2.Image`. Parse views are attribution
 metadata, not public class names. Every function has one public signature across TFMs; import
 attributes and implementation details may differ.
 One reviewed API text per family, compared with the asset of every TFM, and package validation in strict

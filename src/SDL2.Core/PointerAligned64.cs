@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace SDL2;
+namespace Janset.SDL2;
 
 /// <summary>Eight bytes with the alignment of a pointer, which is how the SDL headers pack a 64-bit member on Windows.</summary>
 [StructLayout(LayoutKind.Explicit, Size = 8)]

@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace SDL2
+namespace Janset.SDL2
 {
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_bool : System.IEquatable<SDL_bool>

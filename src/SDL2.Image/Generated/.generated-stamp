@@ -36,7 +36,7 @@
     "text-forms:Compat",
     "text-forms:Modern"
   ],
-  "config_fingerprint": "sha256:c175307c27393ee2efa4bdafd4baf54131247c5e24117e3a719a188fbacd8445",
+  "config_fingerprint": "sha256:e5bf14cd3977989eef9cd84fefcd5378e94bce4a92bb83b9da2b9b6dee6adeee",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -409,7 +409,7 @@
         ],
         "include_dir": "include/SDL2"
       },
-      "managed_namespace": "SDL2.Image",
+      "managed_namespace": "Janset.SDL2.Image",
       "opaque_handles": {
         "auto_detect_well_known": [],
         "excluded_candidates": [
@@ -467,8 +467,8 @@
   "family": "sdl2-image",
   "generated_file_count": 2,
   "generated_files": {
-    "Compat/SDL_image.g.cs": "git-sha1:16c9dc4885d54c1fcbfb993f0559bccfc525fd76",
-    "Modern/SDL_image.g.cs": "git-sha1:9ab5fb1fa45fe10f2636d8c053dde5fab83b1699"
+    "Compat/SDL_image.g.cs": "git-sha1:d7862bfaa8217c6b1b317026ac24b0c8f26a29b2",
+    "Modern/SDL_image.g.cs": "git-sha1:9dae605ae3da74165cba731b97888f126eabf39c"
   },
   "generator_inputs": {
     "Directory.Build.props": "sha256:df7dcba1459b51568effe0eff1f125d5dc78dba3b74f14cc9af580b0a6d80897",
@@ -640,9 +640,9 @@
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
     "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
-    "src/SDL2.Image/SDL2.Image.csproj": "sha256:d9f5bcef43538d048009c9af4d688f94b7c5dbc9f304ff758f05c653da0a95c1"
+    "src/SDL2.Image/SDL2.Image.csproj": "sha256:b9f48d58c9fa935b0cdd109349f8f0264f71dc190d873718693eb645cc24b07d"
   },
-  "generator_source_fingerprint": "sha256:53fbf50d69b45387a32631337c60889359a8829af6049023ae76e6856972baec",
+  "generator_source_fingerprint": "sha256:6790f8ee79eea7be3ebf5935ef1a441f1afb80b41304ec548950f54016a661f6",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

@@ -3,9 +3,8 @@ using Janset.SDL2.AbiTests.Infrastructure;
 using Janset.SDL2.AbiTests.Infrastructure.Assets;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
-using SDL2;
 using TUnit.Assertions.Enums;
-using static SDL2.SDL;
+using static Janset.SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests.Upstream.Assets;
 

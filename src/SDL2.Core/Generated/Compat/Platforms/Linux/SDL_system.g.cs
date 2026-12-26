@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 #endif
 
-namespace SDL2
+namespace Janset.SDL2
 {
     public static partial class SDL
     {

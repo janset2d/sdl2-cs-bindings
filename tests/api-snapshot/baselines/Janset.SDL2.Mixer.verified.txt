@@ -2,7 +2,7 @@
 [assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
 [assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
 [assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]
-namespace SDL2.Mixer
+namespace Janset.SDL2.Mixer
 {
     [System.Flags]
     public enum MIX_InitFlags
@@ -28,21 +28,21 @@ namespace SDL2.Mixer
         MIX_FADING_OUT = 1,
         MIX_FADING_IN = 2,
     }
-    public readonly struct Mix_Music : System.IEquatable<SDL2.Mixer.Mix_Music>
+    public readonly struct Mix_Music : System.IEquatable<Janset.SDL2.Mixer.Mix_Music>
     {
         public Mix_Music(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
         public System.IntPtr Value { get; }
-        public static SDL2.Mixer.Mix_Music Null { get; }
+        public static Janset.SDL2.Mixer.Mix_Music Null { get; }
         public nint DangerousGetHandle() { }
-        public bool Equals(SDL2.Mixer.Mix_Music other) { }
+        public bool Equals(Janset.SDL2.Mixer.Mix_Music other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
-        public static nint op_Explicit(SDL2.Mixer.Mix_Music value) { }
-        public static SDL2.Mixer.Mix_Music op_Explicit(nint value) { }
-        public static bool operator !=(SDL2.Mixer.Mix_Music left, SDL2.Mixer.Mix_Music right) { }
-        public static bool operator ==(SDL2.Mixer.Mix_Music left, SDL2.Mixer.Mix_Music right) { }
+        public static nint op_Explicit(Janset.SDL2.Mixer.Mix_Music value) { }
+        public static Janset.SDL2.Mixer.Mix_Music op_Explicit(nint value) { }
+        public static bool operator !=(Janset.SDL2.Mixer.Mix_Music left, Janset.SDL2.Mixer.Mix_Music right) { }
+        public static bool operator ==(Janset.SDL2.Mixer.Mix_Music left, Janset.SDL2.Mixer.Mix_Music right) { }
     }
     public enum Mix_MusicType
     {
@@ -80,37 +80,37 @@ namespace SDL2.Mixer
         public static void Mix_CloseAudio() { }
         public static int Mix_EachSoundFont(method function, nint data) { }
         public static int Mix_ExpireChannel(int channel, int ticks) { }
-        public static unsafe int Mix_FadeInChannel(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops, int ms) { }
-        public static unsafe int Mix_FadeInChannelTimed(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops, int ms, int ticks) { }
-        public static int Mix_FadeInMusic(SDL2.Mixer.Mix_Music music, int loops, int ms) { }
-        public static int Mix_FadeInMusicPos(SDL2.Mixer.Mix_Music music, int loops, int ms, double position) { }
+        public static unsafe int Mix_FadeInChannel(int channel, Janset.SDL2.Mixer.Mix_Chunk* chunk, int loops, int ms) { }
+        public static unsafe int Mix_FadeInChannelTimed(int channel, Janset.SDL2.Mixer.Mix_Chunk* chunk, int loops, int ms, int ticks) { }
+        public static int Mix_FadeInMusic(Janset.SDL2.Mixer.Mix_Music music, int loops, int ms) { }
+        public static int Mix_FadeInMusicPos(Janset.SDL2.Mixer.Mix_Music music, int loops, int ms, double position) { }
         public static int Mix_FadeOutChannel(int which, int ms) { }
         public static int Mix_FadeOutGroup(int tag, int ms) { }
         public static int Mix_FadeOutMusic(int ms) { }
-        public static SDL2.Mixer.Mix_Fading Mix_FadingChannel(int which) { }
-        public static SDL2.Mixer.Mix_Fading Mix_FadingMusic() { }
-        public static unsafe void Mix_FreeChunk(SDL2.Mixer.Mix_Chunk* chunk) { }
-        public static void Mix_FreeMusic(SDL2.Mixer.Mix_Music music) { }
-        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_GetChunk(int channel) { }
+        public static Janset.SDL2.Mixer.Mix_Fading Mix_FadingChannel(int which) { }
+        public static Janset.SDL2.Mixer.Mix_Fading Mix_FadingMusic() { }
+        public static unsafe void Mix_FreeChunk(Janset.SDL2.Mixer.Mix_Chunk* chunk) { }
+        public static void Mix_FreeMusic(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static unsafe Janset.SDL2.Mixer.Mix_Chunk* Mix_GetChunk(int channel) { }
         public static string? Mix_GetChunkDecoder(int index) { }
         public static unsafe byte* Mix_GetChunkDecoderPtr(int index) { }
-        public static unsafe byte* Mix_GetMusicAlbumTag(SDL2.Mixer.Mix_Music music) { }
-        public static unsafe byte* Mix_GetMusicArtistTag(SDL2.Mixer.Mix_Music music) { }
-        public static unsafe byte* Mix_GetMusicCopyrightTag(SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicAlbumTag(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicArtistTag(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicCopyrightTag(Janset.SDL2.Mixer.Mix_Music music) { }
         public static string? Mix_GetMusicDecoder(int index) { }
         public static unsafe byte* Mix_GetMusicDecoderPtr(int index) { }
         public static nint Mix_GetMusicHookData() { }
-        public static double Mix_GetMusicLoopEndTime(SDL2.Mixer.Mix_Music music) { }
-        public static double Mix_GetMusicLoopLengthTime(SDL2.Mixer.Mix_Music music) { }
-        public static double Mix_GetMusicLoopStartTime(SDL2.Mixer.Mix_Music music) { }
-        public static double Mix_GetMusicPosition(SDL2.Mixer.Mix_Music music) { }
-        public static unsafe byte* Mix_GetMusicTitle(SDL2.Mixer.Mix_Music music) { }
-        public static unsafe byte* Mix_GetMusicTitleTag(SDL2.Mixer.Mix_Music music) { }
-        public static SDL2.Mixer.Mix_MusicType Mix_GetMusicType(SDL2.Mixer.Mix_Music music) { }
-        public static int Mix_GetMusicVolume(SDL2.Mixer.Mix_Music music) { }
+        public static double Mix_GetMusicLoopEndTime(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static double Mix_GetMusicLoopLengthTime(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static double Mix_GetMusicLoopStartTime(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static double Mix_GetMusicPosition(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicTitle(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static unsafe byte* Mix_GetMusicTitleTag(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static Janset.SDL2.Mixer.Mix_MusicType Mix_GetMusicType(Janset.SDL2.Mixer.Mix_Music music) { }
+        public static int Mix_GetMusicVolume(Janset.SDL2.Mixer.Mix_Music music) { }
         public static int Mix_GetNumChunkDecoders() { }
         public static int Mix_GetNumMusicDecoders() { }
-        public static int Mix_GetNumTracks(SDL2.Mixer.Mix_Music music) { }
+        public static int Mix_GetNumTracks(Janset.SDL2.Mixer.Mix_Music music) { }
         public static unsafe byte* Mix_GetSoundFonts() { }
         public static int Mix_GetSynchroValue() { }
         public static string? Mix_GetTimidityCfg() { }
@@ -124,32 +124,32 @@ namespace SDL2.Mixer
         public static int Mix_HaltChannel(int channel) { }
         public static int Mix_HaltGroup(int tag) { }
         public static int Mix_HaltMusic() { }
-        public static SDL2.SDL_bool Mix_HasChunkDecoder(System.ReadOnlySpan<byte> name) { }
+        public static Janset.SDL2.SDL_bool Mix_HasChunkDecoder(System.ReadOnlySpan<byte> name) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL2.SDL_bool Mix_HasChunkDecoder(string name) { }
-        public static unsafe SDL2.SDL_bool Mix_HasChunkDecoderPtr(byte* name) { }
-        public static SDL2.SDL_bool Mix_HasMusicDecoder(System.ReadOnlySpan<byte> name) { }
+        public static Janset.SDL2.SDL_bool Mix_HasChunkDecoder(string name) { }
+        public static unsafe Janset.SDL2.SDL_bool Mix_HasChunkDecoderPtr(byte* name) { }
+        public static Janset.SDL2.SDL_bool Mix_HasMusicDecoder(System.ReadOnlySpan<byte> name) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL2.SDL_bool Mix_HasMusicDecoder(string name) { }
-        public static unsafe SDL2.SDL_bool Mix_HasMusicDecoderPtr(byte* name) { }
+        public static Janset.SDL2.SDL_bool Mix_HasMusicDecoder(string name) { }
+        public static unsafe Janset.SDL2.SDL_bool Mix_HasMusicDecoderPtr(byte* name) { }
         public static void Mix_HookMusic(method mix_func, nint arg) { }
         public static void Mix_HookMusicFinished(method music_finished) { }
-        public static SDL2.Mixer.MIX_InitFlags Mix_Init(SDL2.Mixer.MIX_InitFlags flags) { }
-        public static unsafe SDL2.SDL_version* Mix_Linked_Version() { }
-        public static SDL2.Mixer.Mix_Music Mix_LoadMUS(System.ReadOnlySpan<byte> file) { }
+        public static Janset.SDL2.Mixer.MIX_InitFlags Mix_Init(Janset.SDL2.Mixer.MIX_InitFlags flags) { }
+        public static unsafe Janset.SDL2.SDL_version* Mix_Linked_Version() { }
+        public static Janset.SDL2.Mixer.Mix_Music Mix_LoadMUS(System.ReadOnlySpan<byte> file) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL2.Mixer.Mix_Music Mix_LoadMUS(string file) { }
-        public static unsafe SDL2.Mixer.Mix_Music Mix_LoadMUSPtr(byte* file) { }
-        public static SDL2.Mixer.Mix_Music Mix_LoadMUSType_RW(SDL2.SDL_RWops src, SDL2.Mixer.Mix_MusicType type, int freesrc) { }
-        public static SDL2.Mixer.Mix_Music Mix_LoadMUS_RW(SDL2.SDL_RWops src, int freesrc) { }
-        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_LoadWAV(System.ReadOnlySpan<byte> file) { }
+        public static Janset.SDL2.Mixer.Mix_Music Mix_LoadMUS(string file) { }
+        public static unsafe Janset.SDL2.Mixer.Mix_Music Mix_LoadMUSPtr(byte* file) { }
+        public static Janset.SDL2.Mixer.Mix_Music Mix_LoadMUSType_RW(Janset.SDL2.SDL_RWops src, Janset.SDL2.Mixer.Mix_MusicType type, int freesrc) { }
+        public static Janset.SDL2.Mixer.Mix_Music Mix_LoadMUS_RW(Janset.SDL2.SDL_RWops src, int freesrc) { }
+        public static unsafe Janset.SDL2.Mixer.Mix_Chunk* Mix_LoadWAV(System.ReadOnlySpan<byte> file) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_LoadWAV(string file) { }
-        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_LoadWAVPtr(byte* file) { }
-        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_LoadWAV_RW(SDL2.SDL_RWops src, int freesrc) { }
+        public static unsafe Janset.SDL2.Mixer.Mix_Chunk* Mix_LoadWAV(string file) { }
+        public static unsafe Janset.SDL2.Mixer.Mix_Chunk* Mix_LoadWAVPtr(byte* file) { }
+        public static unsafe Janset.SDL2.Mixer.Mix_Chunk* Mix_LoadWAV_RW(Janset.SDL2.SDL_RWops src, int freesrc) { }
         public static int Mix_MasterVolume(int volume) { }
         public static int Mix_ModMusicJumpToOrder(int order) { }
-        public static double Mix_MusicDuration(SDL2.Mixer.Mix_Music music) { }
+        public static double Mix_MusicDuration(Janset.SDL2.Mixer.Mix_Music music) { }
         public static int Mix_OpenAudio(int frequency, ushort format, int channels, int chunksize) { }
         public static int Mix_OpenAudioDevice(int frequency, ushort format, int channels, int chunksize, string? device, int allowed_changes) { }
         public static unsafe int Mix_OpenAudioDevicePtr(int frequency, ushort format, int channels, int chunksize, byte* device, int allowed_changes) { }
@@ -158,14 +158,14 @@ namespace SDL2.Mixer
         public static void Mix_PauseMusic() { }
         public static int Mix_Paused(int channel) { }
         public static int Mix_PausedMusic() { }
-        public static unsafe int Mix_PlayChannel(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops) { }
-        public static unsafe int Mix_PlayChannelTimed(int channel, SDL2.Mixer.Mix_Chunk* chunk, int loops, int ticks) { }
-        public static int Mix_PlayMusic(SDL2.Mixer.Mix_Music music, int loops) { }
+        public static unsafe int Mix_PlayChannel(int channel, Janset.SDL2.Mixer.Mix_Chunk* chunk, int loops) { }
+        public static unsafe int Mix_PlayChannelTimed(int channel, Janset.SDL2.Mixer.Mix_Chunk* chunk, int loops, int ticks) { }
+        public static int Mix_PlayMusic(Janset.SDL2.Mixer.Mix_Music music, int loops) { }
         public static int Mix_Playing(int channel) { }
         public static int Mix_PlayingMusic() { }
         public static unsafe int Mix_QuerySpec(int* frequency, ushort* format, int* channels) { }
-        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_RAW(byte* mem, uint len) { }
-        public static unsafe SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_WAV(byte* mem) { }
+        public static unsafe Janset.SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_RAW(byte* mem, uint len) { }
+        public static unsafe Janset.SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_WAV(byte* mem) { }
         public static void Mix_Quit() { }
         public static int Mix_RegisterEffect(int chan, method f, method d, nint arg) { }
         public static int Mix_ReserveChannels(int num) { }
@@ -183,20 +183,20 @@ namespace SDL2.Mixer
         public static int Mix_SetSynchroValue(int value) { }
         public static int Mix_SetTimidityCfg(string? path) { }
         public static unsafe int Mix_SetTimidityCfgPtr(byte* path) { }
-        public static int Mix_StartTrack(SDL2.Mixer.Mix_Music music, int track) { }
+        public static int Mix_StartTrack(Janset.SDL2.Mixer.Mix_Music music, int track) { }
         public static int Mix_UnregisterAllEffects(int channel) { }
         public static int Mix_UnregisterEffect(int channel, method f) { }
         public static int Mix_Volume(int channel, int volume) { }
-        public static unsafe int Mix_VolumeChunk(SDL2.Mixer.Mix_Chunk* chunk, int volume) { }
+        public static unsafe int Mix_VolumeChunk(Janset.SDL2.Mixer.Mix_Chunk* chunk, int volume) { }
         public static int Mix_VolumeMusic(int volume) { }
     }
 }
 
 // Function-pointer signatures
-method SDL2.Mixer.SDL_mixer.Mix_ChannelFinished(delegate* unmanaged[Cdecl]<int, void> channel_finished): void
-method SDL2.Mixer.SDL_mixer.Mix_EachSoundFont(delegate* unmanaged[Cdecl]<byte*, nint, int> function, nint data): int
-method SDL2.Mixer.SDL_mixer.Mix_HookMusic(delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, nint arg): void
-method SDL2.Mixer.SDL_mixer.Mix_HookMusicFinished(delegate* unmanaged[Cdecl]<void> music_finished): void
-method SDL2.Mixer.SDL_mixer.Mix_RegisterEffect(int chan, delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f, delegate* unmanaged[Cdecl]<int, nint, void> d, nint arg): int
-method SDL2.Mixer.SDL_mixer.Mix_SetPostMix(delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, nint arg): void
-method SDL2.Mixer.SDL_mixer.Mix_UnregisterEffect(int channel, delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f): int
+method Janset.SDL2.Mixer.SDL_mixer.Mix_ChannelFinished(delegate* unmanaged[Cdecl]<int, void> channel_finished): void
+method Janset.SDL2.Mixer.SDL_mixer.Mix_EachSoundFont(delegate* unmanaged[Cdecl]<byte*, nint, int> function, nint data): int
+method Janset.SDL2.Mixer.SDL_mixer.Mix_HookMusic(delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, nint arg): void
+method Janset.SDL2.Mixer.SDL_mixer.Mix_HookMusicFinished(delegate* unmanaged[Cdecl]<void> music_finished): void
+method Janset.SDL2.Mixer.SDL_mixer.Mix_RegisterEffect(int chan, delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f, delegate* unmanaged[Cdecl]<int, nint, void> d, nint arg): int
+method Janset.SDL2.Mixer.SDL_mixer.Mix_SetPostMix(delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, nint arg): void
+method Janset.SDL2.Mixer.SDL_mixer.Mix_UnregisterEffect(int channel, delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f): int

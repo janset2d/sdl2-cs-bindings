@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace SDL2.Ttf
+namespace Janset.SDL2.Ttf
 {
 
     public enum TTF_Direction : int

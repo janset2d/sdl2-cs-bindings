@@ -1,11 +1,11 @@
 using System.Runtime.InteropServices;
-using static SDL2.SDL_ArrayOrder;
-using static SDL2.SDL_BitmapOrder;
-using static SDL2.SDL_PackedLayout;
-using static SDL2.SDL_PackedOrder;
-using static SDL2.SDL_PixelType;
+using static Janset.SDL2.SDL_ArrayOrder;
+using static Janset.SDL2.SDL_BitmapOrder;
+using static Janset.SDL2.SDL_PackedLayout;
+using static Janset.SDL2.SDL_PackedOrder;
+using static Janset.SDL2.SDL_PixelType;
 
-namespace SDL2
+namespace Janset.SDL2
 {
     public enum SDL_PixelType : int
     {

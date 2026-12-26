@@ -6,7 +6,7 @@
     <AssemblyName>Janset.SDL2.Ttf</AssemblyName>
     <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <RootNamespace>SDL2</RootNamespace>
+    <RootNamespace>Janset.SDL2.Ttf</RootNamespace>
   </PropertyGroup>
 
   <!-- Core-owned SDL types (SDL_Surface*, SDL_RWops*, SDL_Color, etc.) come

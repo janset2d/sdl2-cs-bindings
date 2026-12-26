@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 
-namespace SDL2
+namespace Janset.SDL2
 {
     [System.Flags]
     public enum SDL_BlendMode : int

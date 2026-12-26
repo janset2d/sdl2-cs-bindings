@@ -1,5 +1,3 @@
-using SDL2;
-
 namespace Janset.SDL2.AbiTests.Infrastructure.Sdl;
 
 /// <summary>Discover byte ranges through the compiled accessors, independently of the C compiler receipt.</summary>

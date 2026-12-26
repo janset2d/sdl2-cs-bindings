@@ -2,13 +2,13 @@
 [assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
 [assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
 [assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]
-namespace SDL2.Image
+namespace Janset.SDL2.Image
 {
     public struct IMG_Animation
     {
         public int count;
         public unsafe int* delays;
-        public unsafe SDL2.SDL_Surface** frames;
+        public unsafe Janset.SDL2.SDL_Surface** frames;
         public int h;
         public int w;
     }
@@ -28,83 +28,83 @@ namespace SDL2.Image
         public const int SDL_IMAGE_MAJOR_VERSION = 2;
         public const int SDL_IMAGE_MINOR_VERSION = 8;
         public const int SDL_IMAGE_PATCHLEVEL = 8;
-        public static unsafe void IMG_FreeAnimation(SDL2.Image.IMG_Animation* anim) { }
-        public static SDL2.Image.IMG_InitFlags IMG_Init(SDL2.Image.IMG_InitFlags flags) { }
-        public static unsafe SDL2.SDL_version* IMG_Linked_Version() { }
-        public static unsafe SDL2.SDL_Surface* IMG_Load(System.ReadOnlySpan<byte> file) { }
+        public static unsafe void IMG_FreeAnimation(Janset.SDL2.Image.IMG_Animation* anim) { }
+        public static Janset.SDL2.Image.IMG_InitFlags IMG_Init(Janset.SDL2.Image.IMG_InitFlags flags) { }
+        public static unsafe Janset.SDL2.SDL_version* IMG_Linked_Version() { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_Load(System.ReadOnlySpan<byte> file) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static unsafe SDL2.SDL_Surface* IMG_Load(string file) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadAVIF_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadAnimation(System.ReadOnlySpan<byte> file) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_Load(string file) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadAVIF_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.Image.IMG_Animation* IMG_LoadAnimation(System.ReadOnlySpan<byte> file) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadAnimation(string file) { }
-        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadAnimationPtr(byte* file) { }
-        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadAnimationTyped_RW(SDL2.SDL_RWops src, int freesrc, string? type) { }
-        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadAnimationTyped_RWPtr(SDL2.SDL_RWops src, int freesrc, byte* type) { }
-        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadAnimation_RW(SDL2.SDL_RWops src, int freesrc) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadBMP_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadCUR_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadGIFAnimation_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadGIF_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadICO_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadJPG_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadJXL_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadLBM_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadPCX_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadPNG_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadPNM_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadPtr(byte* file) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadQOI_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadSVG_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadSizedSVG_RW(SDL2.SDL_RWops src, int width, int height) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadTGA_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadTIF_RW(SDL2.SDL_RWops src) { }
-        public static SDL2.SDL_Texture IMG_LoadTexture(SDL2.SDL_Renderer renderer, System.ReadOnlySpan<byte> file) { }
+        public static unsafe Janset.SDL2.Image.IMG_Animation* IMG_LoadAnimation(string file) { }
+        public static unsafe Janset.SDL2.Image.IMG_Animation* IMG_LoadAnimationPtr(byte* file) { }
+        public static unsafe Janset.SDL2.Image.IMG_Animation* IMG_LoadAnimationTyped_RW(Janset.SDL2.SDL_RWops src, int freesrc, string? type) { }
+        public static unsafe Janset.SDL2.Image.IMG_Animation* IMG_LoadAnimationTyped_RWPtr(Janset.SDL2.SDL_RWops src, int freesrc, byte* type) { }
+        public static unsafe Janset.SDL2.Image.IMG_Animation* IMG_LoadAnimation_RW(Janset.SDL2.SDL_RWops src, int freesrc) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadBMP_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadCUR_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.Image.IMG_Animation* IMG_LoadGIFAnimation_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadGIF_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadICO_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadJPG_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadJXL_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadLBM_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadPCX_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadPNG_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadPNM_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadPtr(byte* file) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadQOI_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadSVG_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadSizedSVG_RW(Janset.SDL2.SDL_RWops src, int width, int height) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadTGA_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadTIF_RW(Janset.SDL2.SDL_RWops src) { }
+        public static Janset.SDL2.SDL_Texture IMG_LoadTexture(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<byte> file) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL2.SDL_Texture IMG_LoadTexture(SDL2.SDL_Renderer renderer, string file) { }
-        public static unsafe SDL2.SDL_Texture IMG_LoadTexturePtr(SDL2.SDL_Renderer renderer, byte* file) { }
-        public static SDL2.SDL_Texture IMG_LoadTextureTyped_RW(SDL2.SDL_Renderer renderer, SDL2.SDL_RWops src, int freesrc, string? type) { }
-        public static unsafe SDL2.SDL_Texture IMG_LoadTextureTyped_RWPtr(SDL2.SDL_Renderer renderer, SDL2.SDL_RWops src, int freesrc, byte* type) { }
-        public static SDL2.SDL_Texture IMG_LoadTexture_RW(SDL2.SDL_Renderer renderer, SDL2.SDL_RWops src, int freesrc) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadTyped_RW(SDL2.SDL_RWops src, int freesrc, string? type) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadTyped_RWPtr(SDL2.SDL_RWops src, int freesrc, byte* type) { }
-        public static unsafe SDL2.Image.IMG_Animation* IMG_LoadWEBPAnimation_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadWEBP_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadXCF_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadXPM_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_LoadXV_RW(SDL2.SDL_RWops src) { }
-        public static unsafe SDL2.SDL_Surface* IMG_Load_RW(SDL2.SDL_RWops src, int freesrc) { }
+        public static Janset.SDL2.SDL_Texture IMG_LoadTexture(Janset.SDL2.SDL_Renderer renderer, string file) { }
+        public static unsafe Janset.SDL2.SDL_Texture IMG_LoadTexturePtr(Janset.SDL2.SDL_Renderer renderer, byte* file) { }
+        public static Janset.SDL2.SDL_Texture IMG_LoadTextureTyped_RW(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_RWops src, int freesrc, string? type) { }
+        public static unsafe Janset.SDL2.SDL_Texture IMG_LoadTextureTyped_RWPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_RWops src, int freesrc, byte* type) { }
+        public static Janset.SDL2.SDL_Texture IMG_LoadTexture_RW(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_RWops src, int freesrc) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadTyped_RW(Janset.SDL2.SDL_RWops src, int freesrc, string? type) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadTyped_RWPtr(Janset.SDL2.SDL_RWops src, int freesrc, byte* type) { }
+        public static unsafe Janset.SDL2.Image.IMG_Animation* IMG_LoadWEBPAnimation_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadWEBP_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadXCF_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadXPM_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_LoadXV_RW(Janset.SDL2.SDL_RWops src) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_Load_RW(Janset.SDL2.SDL_RWops src, int freesrc) { }
         public static void IMG_Quit() { }
-        public static unsafe SDL2.SDL_Surface* IMG_ReadXPMFromArray(byte** xpm) { }
-        public static unsafe SDL2.SDL_Surface* IMG_ReadXPMFromArrayToRGB888(byte** xpm) { }
-        public static unsafe int IMG_SaveJPG(SDL2.SDL_Surface* surface, System.ReadOnlySpan<byte> file, int quality) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_ReadXPMFromArray(byte** xpm) { }
+        public static unsafe Janset.SDL2.SDL_Surface* IMG_ReadXPMFromArrayToRGB888(byte** xpm) { }
+        public static unsafe int IMG_SaveJPG(Janset.SDL2.SDL_Surface* surface, System.ReadOnlySpan<byte> file, int quality) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static unsafe int IMG_SaveJPG(SDL2.SDL_Surface* surface, string file, int quality) { }
-        public static unsafe int IMG_SaveJPGPtr(SDL2.SDL_Surface* surface, byte* file, int quality) { }
-        public static unsafe int IMG_SaveJPG_RW(SDL2.SDL_Surface* surface, SDL2.SDL_RWops dst, int freedst, int quality) { }
-        public static unsafe int IMG_SavePNG(SDL2.SDL_Surface* surface, System.ReadOnlySpan<byte> file) { }
+        public static unsafe int IMG_SaveJPG(Janset.SDL2.SDL_Surface* surface, string file, int quality) { }
+        public static unsafe int IMG_SaveJPGPtr(Janset.SDL2.SDL_Surface* surface, byte* file, int quality) { }
+        public static unsafe int IMG_SaveJPG_RW(Janset.SDL2.SDL_Surface* surface, Janset.SDL2.SDL_RWops dst, int freedst, int quality) { }
+        public static unsafe int IMG_SavePNG(Janset.SDL2.SDL_Surface* surface, System.ReadOnlySpan<byte> file) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static unsafe int IMG_SavePNG(SDL2.SDL_Surface* surface, string file) { }
-        public static unsafe int IMG_SavePNGPtr(SDL2.SDL_Surface* surface, byte* file) { }
-        public static unsafe int IMG_SavePNG_RW(SDL2.SDL_Surface* surface, SDL2.SDL_RWops dst, int freedst) { }
-        public static int IMG_isAVIF(SDL2.SDL_RWops src) { }
-        public static int IMG_isBMP(SDL2.SDL_RWops src) { }
-        public static int IMG_isCUR(SDL2.SDL_RWops src) { }
-        public static int IMG_isGIF(SDL2.SDL_RWops src) { }
-        public static int IMG_isICO(SDL2.SDL_RWops src) { }
-        public static int IMG_isJPG(SDL2.SDL_RWops src) { }
-        public static int IMG_isJXL(SDL2.SDL_RWops src) { }
-        public static int IMG_isLBM(SDL2.SDL_RWops src) { }
-        public static int IMG_isPCX(SDL2.SDL_RWops src) { }
-        public static int IMG_isPNG(SDL2.SDL_RWops src) { }
-        public static int IMG_isPNM(SDL2.SDL_RWops src) { }
-        public static int IMG_isQOI(SDL2.SDL_RWops src) { }
-        public static int IMG_isSVG(SDL2.SDL_RWops src) { }
-        public static int IMG_isTIF(SDL2.SDL_RWops src) { }
-        public static int IMG_isWEBP(SDL2.SDL_RWops src) { }
-        public static int IMG_isXCF(SDL2.SDL_RWops src) { }
-        public static int IMG_isXPM(SDL2.SDL_RWops src) { }
-        public static int IMG_isXV(SDL2.SDL_RWops src) { }
+        public static unsafe int IMG_SavePNG(Janset.SDL2.SDL_Surface* surface, string file) { }
+        public static unsafe int IMG_SavePNGPtr(Janset.SDL2.SDL_Surface* surface, byte* file) { }
+        public static unsafe int IMG_SavePNG_RW(Janset.SDL2.SDL_Surface* surface, Janset.SDL2.SDL_RWops dst, int freedst) { }
+        public static int IMG_isAVIF(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isBMP(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isCUR(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isGIF(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isICO(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isJPG(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isJXL(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isLBM(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isPCX(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isPNG(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isPNM(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isQOI(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isSVG(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isTIF(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isWEBP(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isXCF(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isXPM(Janset.SDL2.SDL_RWops src) { }
+        public static int IMG_isXV(Janset.SDL2.SDL_RWops src) { }
     }
 }
 

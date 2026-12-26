@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace SDL2;
+namespace Janset.SDL2;
 
 /// <summary>
 /// A message as the format of a C printf without arguments: UTF-8, every percent sign doubled, NUL at the end.

@@ -1,5 +1,4 @@
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
-using SDL2;
 
 namespace Janset.SDL2.AbiTests;
 

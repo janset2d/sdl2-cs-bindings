@@ -7,7 +7,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace SDL2.Ttf
+namespace Janset.SDL2.Ttf
 {
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct TTF_Font : IEquatable<TTF_Font>

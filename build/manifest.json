@@ -240,7 +240,7 @@
           "display_name": "SDL2 Core",
           "sdl2_cs_file": "SDL2.cs"
         },
-        "managed_namespace": "SDL2",
+        "managed_namespace": "Janset.SDL2",
         "primary_class_name": "SDL",
         "owned_prefixes": [
           "SDL_",
@@ -1366,7 +1366,7 @@
           "display_name": "SDL2 Image",
           "sdl2_cs_file": "SDL2_image.cs"
         },
-        "managed_namespace": "SDL2.Image",
+        "managed_namespace": "Janset.SDL2.Image",
         "primary_class_name": "SDL_image",
         "owned_prefixes": [
           "IMG_"
@@ -1467,7 +1467,7 @@
           "display_name": "SDL2 Mixer",
           "sdl2_cs_file": "SDL2_mixer.cs"
         },
-        "managed_namespace": "SDL2.Mixer",
+        "managed_namespace": "Janset.SDL2.Mixer",
         "primary_class_name": "SDL_mixer",
         "owned_prefixes": [
           "Mix_"
@@ -1513,7 +1513,7 @@
               "header_decl": "typedef struct Mix_Music Mix_Music;",
               "wiki_url": "https://wiki.libsdl.org/SDL2_mixer/Mix_Music",
               "wiki_evidence": "The internal format for a music chunk interpreted via codecs",
-              "header_note": "Satellite-owned Pattern B handle. Emitted into namespace SDL2.Mixer by uniform-opaque owner mode."
+              "header_note": "Satellite-owned Pattern B handle. Emitted into namespace Janset.SDL2.Mixer by uniform-opaque owner mode."
             }
           ],
           "force_opaque_exceptions": [],
@@ -1590,7 +1590,7 @@
           "display_name": "SDL2 TTF",
           "sdl2_cs_file": "SDL2_ttf.cs"
         },
-        "managed_namespace": "SDL2.Ttf",
+        "managed_namespace": "Janset.SDL2.Ttf",
         "primary_class_name": "SDL_ttf",
         "owned_prefixes": [
           "TTF_"
@@ -1618,7 +1618,7 @@
               "header_decl": "typedef struct TTF_Font TTF_Font;",
               "wiki_url": "https://wiki.libsdl.org/SDL2_ttf/TTF_Font",
               "wiki_evidence": "The internal structure containing font information. Remarks: Opaque data!",
-              "header_note": "Satellite-owned Pattern B handle. Emitted into namespace SDL2.Ttf by uniform-opaque owner mode."
+              "header_note": "Satellite-owned Pattern B handle. Emitted into namespace Janset.SDL2.Ttf by uniform-opaque owner mode."
             }
           ],
           "force_opaque_exceptions": [],
@@ -1700,7 +1700,7 @@
           "display_name": "SDL2 GFX",
           "sdl2_cs_file": "SDL2_gfx.cs"
         },
-        "managed_namespace": "SDL2.Gfx",
+        "managed_namespace": "Janset.SDL2.Gfx",
         "primary_class_name": "SDL2_gfx",
         "owned_prefixes": [
           "SDL2_gfx",

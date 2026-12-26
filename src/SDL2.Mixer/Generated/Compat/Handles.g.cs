@@ -7,7 +7,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace SDL2.Mixer
+namespace Janset.SDL2.Mixer
 {
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct Mix_Music : IEquatable<Mix_Music>

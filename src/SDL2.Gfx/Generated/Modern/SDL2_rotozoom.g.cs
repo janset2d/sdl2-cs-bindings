@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 
-namespace SDL2.Gfx
+namespace Janset.SDL2.Gfx
 {
     public static unsafe partial class SDL2_gfx
     {

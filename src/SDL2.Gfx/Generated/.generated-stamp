@@ -36,7 +36,7 @@
     "text-forms:Compat",
     "text-forms:Modern"
   ],
-  "config_fingerprint": "sha256:743f542c01715fe8fe9d1839444e42c96f3cf1e3ca1dc6de60b7f492ed008ceb",
+  "config_fingerprint": "sha256:c76014fc2c3ea0aafd67cc68475141671c3ec03c385b336924e1b04cad4a1bdd",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -403,7 +403,7 @@
         ],
         "include_dir": "include/SDL2"
       },
-      "managed_namespace": "SDL2.Gfx",
+      "managed_namespace": "Janset.SDL2.Gfx",
       "opaque_handles": {
         "auto_detect_well_known": [],
         "excluded_candidates": [
@@ -450,14 +450,14 @@
   "family": "sdl2-gfx",
   "generated_file_count": 8,
   "generated_files": {
-    "Compat/SDL2_framerate.g.cs": "git-sha1:5364bc3ad4a38c6c41e214f34a95b69ef3b014e4",
-    "Compat/SDL2_gfxPrimitives.g.cs": "git-sha1:3ed55a4a5d50d4e4c152beeb4b0989799bedad8f",
-    "Compat/SDL2_imageFilter.g.cs": "git-sha1:9747e9b2b821cb4addcd4d5f2ea22575f518470c",
-    "Compat/SDL2_rotozoom.g.cs": "git-sha1:f5f81f9eb461e30b71f4232912ae0b2fe64224b3",
-    "Modern/SDL2_framerate.g.cs": "git-sha1:34842a9d84e3cf7047c5199c45e861c961dc3f2a",
-    "Modern/SDL2_gfxPrimitives.g.cs": "git-sha1:acad6f3507c8fb5fc6ee306d675660c18e7b6f3f",
-    "Modern/SDL2_imageFilter.g.cs": "git-sha1:74482b59189f4bff72563cba6719131e2d97f865",
-    "Modern/SDL2_rotozoom.g.cs": "git-sha1:b67c1309921257dc2024c29c434021220daf3752"
+    "Compat/SDL2_framerate.g.cs": "git-sha1:52ddd6a81b447b535a2a658eae27d85ef14f09cd",
+    "Compat/SDL2_gfxPrimitives.g.cs": "git-sha1:cc980b60d7d56284267ec7437a9acaa0389fb7af",
+    "Compat/SDL2_imageFilter.g.cs": "git-sha1:9f2ac9265be430b2d34d73509e01c4123250b92a",
+    "Compat/SDL2_rotozoom.g.cs": "git-sha1:1dc81f04fcc5e8d764497b69d2085cc7813776e1",
+    "Modern/SDL2_framerate.g.cs": "git-sha1:82b0abb54975f0f15a0a93b469f85151f1f371f6",
+    "Modern/SDL2_gfxPrimitives.g.cs": "git-sha1:01917af92205ba0673da1d9e4bb5e7d7a36789f0",
+    "Modern/SDL2_imageFilter.g.cs": "git-sha1:4f266af41891151f15acefe915d87a1eadc1c6cd",
+    "Modern/SDL2_rotozoom.g.cs": "git-sha1:0bde68976139b97bf9a050326656b4476a94aad8"
   },
   "generator_inputs": {
     "Directory.Build.props": "sha256:df7dcba1459b51568effe0eff1f125d5dc78dba3b74f14cc9af580b0a6d80897",
@@ -629,9 +629,9 @@
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
     "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
-    "src/SDL2.Gfx/SDL2.Gfx.csproj": "sha256:4a8afdca91235083de9f717e1b446c51c507b3f4db90d5a9c73d693fca8f9cc1"
+    "src/SDL2.Gfx/SDL2.Gfx.csproj": "sha256:6a69092ef67700bfddb2f39a91a1d56ce93d31c7f5352c51b2be86830d5940a9"
   },
-  "generator_source_fingerprint": "sha256:223160599961ac17cbab1d3f1e169e0122eb7f2fd89b43eaa4be0893a4b397f7",
+  "generator_source_fingerprint": "sha256:c35b21b7909a94e1611c230faa6dd21af54d496184c781c9e50b1f53037e48f9",
   "header_count": 4,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,
