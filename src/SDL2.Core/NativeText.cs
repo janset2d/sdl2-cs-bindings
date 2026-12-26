@@ -77,17 +77,12 @@ internal readonly ref struct NativeText
         _bytes = target;
     }
 
-    /// <summary>Copies text that native code owns. NULL stays <see langword="null"/>.</summary>
-    public static string? Read(nint text)
+    /// <summary>Copies text that native code owns. The caller has ruled out NULL.</summary>
+    public static string Read(nint text)
     {
 #if NET
-        return Marshal.PtrToStringUTF8(text);
+        return Marshal.PtrToStringUTF8(text) ?? string.Empty;
 #else
-        if (text == 0)
-        {
-            return null;
-        }
-
         var length = 0;
 
         while (Marshal.ReadByte(text, length) != 0)
@@ -102,9 +97,6 @@ internal readonly ref struct NativeText
         return result;
 #endif
     }
-
-    /// <summary>Copies text that the header describes as never NULL.</summary>
-    public static string ReadRequired(nint text) => Read(text) ?? string.Empty;
 
     /// <summary>Lets <see langword="fixed"/> take the address. No text gives a null pointer.</summary>
     public ref readonly byte GetPinnableReference() => ref MemoryMarshal.GetReference(_bytes);

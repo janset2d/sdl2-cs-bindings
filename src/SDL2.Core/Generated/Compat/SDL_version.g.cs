@@ -28,7 +28,8 @@ namespace Janset.SDL2
 
         public static string SDL_GetRevision()
         {
-            return NativeText.ReadRequired((nint)SDL_GetRevisionPtr());
+            var result = (nint)SDL_GetRevisionPtr();
+            return result == 0 ? string.Empty : NativeText.Read(result);
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

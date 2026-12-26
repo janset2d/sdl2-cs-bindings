@@ -254,7 +254,8 @@ namespace Janset.SDL2.Ttf
 
         public static string? TTF_FontFaceFamilyName(TTF_Font font)
         {
-            return NativeText.Read((nint)TTF_FontFaceFamilyNamePtr(font));
+            var result = (nint)TTF_FontFaceFamilyNamePtr(font);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_FontFaceStyleName")]
@@ -263,7 +264,8 @@ namespace Janset.SDL2.Ttf
 
         public static string? TTF_FontFaceStyleName(TTF_Font font)
         {
-            return NativeText.Read((nint)TTF_FontFaceStyleNamePtr(font));
+            var result = (nint)TTF_FontFaceStyleNamePtr(font);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

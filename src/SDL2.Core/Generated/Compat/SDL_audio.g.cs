@@ -202,7 +202,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GetAudioDriver(int index)
         {
-            return NativeText.Read((nint)SDL_GetAudioDriverPtr(index));
+            var result = (nint)SDL_GetAudioDriverPtr(index);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_AudioInit")]
@@ -226,7 +227,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GetCurrentAudioDriver()
         {
-            return NativeText.Read((nint)SDL_GetCurrentAudioDriverPtr());
+            var result = (nint)SDL_GetCurrentAudioDriverPtr();
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -241,7 +243,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GetAudioDeviceName(int index, int iscapture)
         {
-            return NativeText.Read((nint)SDL_GetAudioDeviceNamePtr(index, iscapture));
+            var result = (nint)SDL_GetAudioDeviceNamePtr(index, iscapture);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

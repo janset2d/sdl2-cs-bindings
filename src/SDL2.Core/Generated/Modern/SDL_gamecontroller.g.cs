@@ -284,7 +284,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerGetStringForAxis(SDL_GameControllerAxis axis)
         {
-            return NativeText.Read((nint)SDL_GameControllerGetStringForAxisPtr(axis));
+            var result = (nint)SDL_GameControllerGetStringForAxisPtr(axis);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2")]
@@ -330,7 +331,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerGetStringForButton(SDL_GameControllerButton button)
         {
-            return NativeText.Read((nint)SDL_GameControllerGetStringForButtonPtr(button));
+            var result = (nint)SDL_GameControllerGetStringForButtonPtr(button);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2")]
@@ -421,7 +423,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerGetAppleSFSymbolsNameForButton(SDL_GameController gamecontroller, SDL_GameControllerButton button)
         {
-            return NativeText.Read((nint)SDL_GameControllerGetAppleSFSymbolsNameForButtonPtr(gamecontroller, button));
+            var result = (nint)SDL_GameControllerGetAppleSFSymbolsNameForButtonPtr(gamecontroller, button);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerGetAppleSFSymbolsNameForAxis")]
@@ -431,7 +434,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerGetAppleSFSymbolsNameForAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis)
         {
-            return NativeText.Read((nint)SDL_GameControllerGetAppleSFSymbolsNameForAxisPtr(gamecontroller, axis));
+            var result = (nint)SDL_GameControllerGetAppleSFSymbolsNameForAxisPtr(gamecontroller, axis);
+            return result == 0 ? null : NativeText.Read(result);
         }
     }
     #nullable restore

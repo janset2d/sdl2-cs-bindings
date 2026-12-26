@@ -209,14 +209,16 @@ internal sealed class TextFormsRewriter(BindingGenerationConfig profile) : Gener
 
         var call = $"{name}Ptr({string.Join(", ", arguments)})";
         var returnType = method.ReturnType.ToString();
+        var statement = returnType == "void" ? $"{call};" : $"return {call};";
 
         if (form.TryGetValue(Result, out var resultKind))
         {
+            // The test for null stands here and not in the helper. On x86, .NET 11.0.0 and 11.0.1 pass the argument of the
+            // native call on instead of its result when nothing else uses the result (dotnet/runtime#137821).
             returnType = ManagedType(resultKind, isSpan: false);
-            call = resultKind == Utf8 ? $"NativeText.ReadRequired((nint){call})" : $"NativeText.Read((nint){call})";
+            statement = $"var result = (nint){call};\nreturn result == 0 ? {(resultKind == Utf8 ? "string.Empty" : "null")} : NativeText.Read(result);";
         }
 
-        var statement = returnType == "void" ? $"{call};" : $"return {call};";
         var body = pins.Length == 0 ? statement : $"{locals}{pins}{{\n{statement}\n}}";
         return (MethodDeclarationSyntax)SyntaxFactory
             .ParseMemberDeclaration($"public static {returnType} {name}({string.Join(", ", signature)})\n{{\n{body}\n}}")!;

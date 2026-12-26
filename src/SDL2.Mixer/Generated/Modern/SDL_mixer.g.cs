@@ -185,7 +185,8 @@ namespace Janset.SDL2.Mixer
 
         public static string? Mix_GetChunkDecoder(int index)
         {
-            return NativeText.Read((nint)Mix_GetChunkDecoderPtr(index));
+            var result = (nint)Mix_GetChunkDecoderPtr(index);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_HasChunkDecoder")]
@@ -222,7 +223,8 @@ namespace Janset.SDL2.Mixer
 
         public static string? Mix_GetMusicDecoder(int index)
         {
-            return NativeText.Read((nint)Mix_GetMusicDecoderPtr(index));
+            var result = (nint)Mix_GetMusicDecoderPtr(index);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_HasMusicDecoder")]
@@ -555,7 +557,8 @@ namespace Janset.SDL2.Mixer
 
         public static string? Mix_GetTimidityCfg()
         {
-            return NativeText.Read((nint)Mix_GetTimidityCfgPtr());
+            var result = (nint)Mix_GetTimidityCfgPtr();
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2_mixer")]
