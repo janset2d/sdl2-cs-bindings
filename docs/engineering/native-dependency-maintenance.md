@@ -44,9 +44,9 @@ Use this single procedure for a security fix, upstream library release or vcpkg 
    byte-identically. Reapply intentional portfile and feature changes. Update overlay version,
    port-version, source hash and CMake options to match upstream. G60 rejects overlay version drift;
    a successful install alone is not proof of version coherence.
-5. If source changed, regenerate patches from pristine source with the
-   [patch procedure](../../vcpkg-overlay-ports/README.md#creating-or-updating-a-patch).
-   Test `git apply --check` against that source. Never hand-write patch hunks.
+5. If source changed, regenerate patches with the
+   [patch procedure](../../vcpkg-overlay-ports/README.md#creating-or-updating-a-patch) and
+   apply the whole series to pristine source. Never hand-write patch hunks.
 6. Compare the hybrid triplets with stock triplets. Preserve the dynamic SDL override, Unix visibility,
    position-independent code and platform identity settings. Never change the builder floor as part
    of an update.

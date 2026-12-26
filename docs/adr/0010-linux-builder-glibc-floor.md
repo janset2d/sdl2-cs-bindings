@@ -14,8 +14,8 @@ loss for RHEL 8, AlmaLinux 8 and Debian 10 consumers on glibc 2.28 was accepted 
 
 Corrected on 2026-12-26: this record had counted on standard support through 2030. That support
 [ended on 31 May 2025](https://ubuntu.com/20-04); until May 2030 security updates come only with Ubuntu Pro, which
-the image does not use. A monthly rebuild therefore brings no new security fixes to the build tools and system
-packages. This changes nothing about the floor. The SDL family and its codecs do not depend on it: vcpkg builds
+the image does not use. A monthly rebuild therefore brings no new security fixes to the packages from Ubuntu's
+archive. CMake and the compilers come from other archives. This changes nothing about the floor. The SDL family and its codecs do not depend on it: vcpkg builds
 them from source at our pinned baseline.
 
 ## Consequences

@@ -64,17 +64,21 @@ cd {library}-{version}
 # 3. Initialize a git repo on the pristine source
 git init && git add -A && git commit -m "pristine"
 
-# 4. Make your changes (edit files directly)
+# 4. Apply the patches that the port keeps, in the order of its PATCHES list, and commit them
+git apply /path/to/vcpkg-overlay-ports/{library}/001-kept.patch && git commit -am "kept patches"
 
-# 5. Generate the patch
+# 5. Make your changes (edit files directly)
+
+# 6. Generate the patch
 git diff > /path/to/vcpkg-overlay-ports/{library}/your-patch.diff
 
-# 6. Validate: reset and test apply
-git checkout -- .
+# 7. Validate the whole series from pristine source, in the order of the PATCHES list
+git stash && git checkout "$(git rev-list --max-parents=0 HEAD)"
+git apply /path/to/vcpkg-overlay-ports/{library}/001-kept.patch
 git apply --check /path/to/vcpkg-overlay-ports/{library}/your-patch.diff
 ```
 
-**Important:** If the upstream port already has patches (like `have-fpu.diff` or `pkgconfig.diff`), keep them and their order, and generate your patch against the source **with those patches applied**. When your patch replaces an upstream one, remove that one from the list and carry its change in yours. Check the resulting series from pristine source.
+**Important:** If the upstream port already has patches (like `have-fpu.diff` or `pkgconfig.diff`), keep them and their order, and generate your patch against the source **with those patches applied**. When your patch replaces an upstream one, remove that one from the list and carry its change in yours.
 
 ## Maintenance Rules
 
@@ -96,8 +100,8 @@ If the parent library (e.g. `sdl2-mixer`) bumps its dependency version (e.g. mpg
 Use this when adding or updating an overlay:
 
 - [ ] All unchanged files are byte-identical to upstream (`diff` against `external/vcpkg/ports/{port}/`)
-- [ ] Patches generated via `git diff` from pristine source (never hand-written)
-- [ ] `git apply --check` passes against the pristine source tarball
+- [ ] Patches generated via `git diff` (never hand-written), on top of the patches that the port keeps
+- [ ] The whole series applies in order to the pristine source
 - [ ] This README updated with: why, upstream issue link, tracking issue, dependency chain
 - [ ] CI passes on all affected platforms
 
