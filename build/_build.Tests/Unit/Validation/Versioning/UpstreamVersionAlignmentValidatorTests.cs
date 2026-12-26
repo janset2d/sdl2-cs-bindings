@@ -3,6 +3,7 @@ using Build.Tests.Fixtures;
 using Build.Validation.Models;
 using Build.Validation.Versioning;
 using NuGet.Versioning;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Validation.Versioning;
 
@@ -92,10 +93,8 @@ public sealed class UpstreamVersionAlignmentValidatorTests
         var result = validator.Validate(manifest, versions);
 
         await Assert.That(result.HasErrors).IsTrue();
-        await Assert.That(result.Checks.Count).IsEqualTo(2);
-        await Assert.That(result.Checks.All(check =>
-            check.Status == UpstreamVersionAlignmentCheckStatus.VersionMismatch))
-            .IsTrue();
+        await Assert.That(result.Checks.Select(check => check.Status)).IsEquivalentTo(
+            [UpstreamVersionAlignmentCheckStatus.VersionMismatch, UpstreamVersionAlignmentCheckStatus.VersionMismatch], CollectionOrdering.Matching);
     }
 
     [Test]

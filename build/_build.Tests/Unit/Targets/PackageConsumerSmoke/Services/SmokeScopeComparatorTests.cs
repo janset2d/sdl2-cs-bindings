@@ -1,4 +1,5 @@
 using Build.Targets.PackageConsumerSmoke.Services;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Targets.PackageConsumerSmoke.Services;
 
@@ -36,7 +37,7 @@ public sealed class SmokeScopeComparatorTests
             ["Janset.SDL2.Core", "Janset.SDL2.Image", "Janset.SDL2.Mixer", "Janset.SDL2.Ttf", "Janset.SDL2.Gfx", "Janset.SDL2.Net"]);
 
         await Assert.That(result.IsMatch).IsFalse();
-        await Assert.That(result.Missing).IsEquivalentTo(["Janset.SDL2.Net"]);
+        await Assert.That(result.Missing).IsEquivalentTo(["Janset.SDL2.Net"], CollectionOrdering.Matching);
         await Assert.That(result.Unexpected.Count).IsEqualTo(0);
     }
 
@@ -52,7 +53,7 @@ public sealed class SmokeScopeComparatorTests
 
         await Assert.That(result.IsMatch).IsFalse();
         await Assert.That(result.Missing.Count).IsEqualTo(0);
-        await Assert.That(result.Unexpected).IsEquivalentTo(["Janset.SDL3.Core"]);
+        await Assert.That(result.Unexpected).IsEquivalentTo(["Janset.SDL3.Core"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -68,8 +69,8 @@ public sealed class SmokeScopeComparatorTests
             ["Janset.SDL2.Core", "Janset.SDL2.Mixer"]);
 
         await Assert.That(result.IsMatch).IsFalse();
-        await Assert.That(result.Missing).IsEquivalentTo(["Janset.SDL2.Mixer"]);
-        await Assert.That(result.Unexpected).IsEquivalentTo(["Janset.SDL2.Image", "Janset.SDL3.Gfx"]);
+        await Assert.That(result.Missing).IsEquivalentTo(["Janset.SDL2.Mixer"], CollectionOrdering.Matching);
+        await Assert.That(result.Unexpected).IsEquivalentTo(["Janset.SDL2.Image", "Janset.SDL3.Gfx"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -113,7 +114,7 @@ public sealed class SmokeScopeComparatorTests
         var result = SmokeScopeComparator.Compare(csproj, ["Janset.SDL2.Core", "Janset.SDL2.Image"]);
 
         await Assert.That(result.IsMatch).IsFalse();
-        await Assert.That(result.Missing).IsEquivalentTo(["Janset.SDL2.Core", "Janset.SDL2.Image"]);
+        await Assert.That(result.Missing).IsEquivalentTo(["Janset.SDL2.Core", "Janset.SDL2.Image"], CollectionOrdering.Matching);
     }
 
     [Test]

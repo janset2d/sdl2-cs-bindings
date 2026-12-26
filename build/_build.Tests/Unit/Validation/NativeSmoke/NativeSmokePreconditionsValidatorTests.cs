@@ -89,7 +89,7 @@ public sealed class NativeSmokePreconditionsValidatorTests
 
         await Assert.That(report.IsValid).IsFalse();
         await Assert.That(report.Errors.Count).IsEqualTo(2);
-        await Assert.That(report.Errors.Any(e => e.Message.Contains("CMakeLists.txt", StringComparison.Ordinal))).IsTrue();
-        await Assert.That(report.Errors.Any(e => e.Message.Contains("CMakePresets.json", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(e => e.Message))).Contains("CMakeLists.txt");
+        await Assert.That(string.Join('\n', report.Errors.Select(e => e.Message))).Contains("CMakePresets.json");
     }
 }

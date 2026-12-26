@@ -60,7 +60,7 @@ public sealed class FamilyTopologyHelpersTests
 
         await Assert.That(ordered).IsTrue();
         await Assert.That(error).IsEmpty();
-        await Assert.That(result.Select(f => f.Name)).IsEquivalentTo(["sdl2-image"]);
+        await Assert.That(result.Select(f => f.Name)).IsEquivalentTo(["sdl2-image"], CollectionOrdering.Matching);
     }
 
     [Test]

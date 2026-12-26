@@ -95,12 +95,11 @@ public sealed class RealManifestContractTests
     {
         var config = ManifestFixture.RealManifest;
 
-        var knownLibraries = config.LibraryManifests.Select(m => m.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var unknownLibraries = config.PackageFamilies
+            .Select(family => family.LibraryRef)
+            .Except(config.LibraryManifests.Select(library => library.Name), StringComparer.OrdinalIgnoreCase);
 
-        foreach (var family in config.PackageFamilies)
-        {
-            await Assert.That(knownLibraries.Contains(family.LibraryRef)).IsTrue();
-        }
+        await Assert.That(unknownLibraries).IsEmpty();
     }
 
     [Test]

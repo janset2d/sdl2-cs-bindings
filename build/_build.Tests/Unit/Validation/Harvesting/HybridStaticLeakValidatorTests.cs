@@ -152,7 +152,7 @@ public sealed class HybridStaticLeakValidatorTests
 
         await Assert.That(report.IsValid).IsFalse();
         await Assert.That(report.Errors.Count).IsEqualTo(2);
-        await Assert.That(report.Errors.Any(c => c.Message.Contains("zlib1.dll", StringComparison.Ordinal))).IsTrue();
-        await Assert.That(report.Errors.Any(c => c.Message.Contains("libpng16.dll", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(c => c.Message))).Contains("zlib1.dll");
+        await Assert.That(string.Join('\n', report.Errors.Select(c => c.Message))).Contains("libpng16.dll");
     }
 }

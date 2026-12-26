@@ -64,7 +64,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G21")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G21");
     }
 
     [Test]
@@ -78,7 +78,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G56")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G56");
     }
 
     [Test]
@@ -107,7 +107,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G21")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G21");
     }
 
     [Test]
@@ -123,7 +123,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G23")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G23");
     }
 
     [Test]
@@ -151,7 +151,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G22")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G22");
     }
 
     [Test]
@@ -165,7 +165,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G25")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G25");
     }
 
     [Test]
@@ -179,7 +179,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G26")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G26");
     }
 
     [Test]
@@ -193,7 +193,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G27")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G27");
     }
 
     [Test]
@@ -227,7 +227,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", metadataMissingNet462);
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G22")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G22");
     }
 
     [Test]
@@ -241,7 +241,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G47")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G47");
     }
 
     [Test]
@@ -255,7 +255,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G47")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G47");
     }
 
     [Test]
@@ -273,7 +273,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G51")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G51");
     }
 
     [Test]
@@ -289,7 +289,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Code == "G48")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G48");
     }
 
     [Test]
@@ -309,7 +309,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", metadata);
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(check => check.Name == "Project metadata completeness")).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Name))).Contains("Project metadata completeness");
     }
 
     private static EvaluatedProjectMetadata DefaultMetadata(

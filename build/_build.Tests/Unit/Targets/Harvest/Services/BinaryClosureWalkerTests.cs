@@ -70,9 +70,7 @@ public sealed class BinaryClosureWalkerTests
         await Assert.That(result.Value.Packages).Contains("sdl2-image");
         await Assert.That(result.Value.Packages).Contains("sdl2");
         await Assert.That(result.Value.Packages).Contains("zlib");
-        await Assert.That(_world.ProcessInvocations.Any(invocation =>
-            invocation.Arguments.Contains("zlib:x64-windows-hybrid", StringComparison.Ordinal)))
-            .IsTrue();
+        await Assert.That(string.Join('\n', _world.ProcessInvocations.Select(invocation => invocation.Arguments))).Contains("zlib:x64-windows-hybrid");
     }
 
     [Test]

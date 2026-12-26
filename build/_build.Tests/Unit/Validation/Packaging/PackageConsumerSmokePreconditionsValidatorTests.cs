@@ -39,8 +39,8 @@ public sealed class PackageConsumerSmokePreconditionsValidatorTests
             world.RepoRoot.Combine("artifacts/packages"));
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(e => e.Code == "PCSP-01")).IsTrue();
-        await Assert.That(report.Errors.Any(e => e.Message.Contains("smoke project", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(e => e.Code))).Contains("PCSP-01");
+        await Assert.That(string.Join('\n', report.Errors.Select(e => e.Message))).Contains("smoke project");
     }
 
     [Test]
@@ -58,8 +58,8 @@ public sealed class PackageConsumerSmokePreconditionsValidatorTests
             world.RepoRoot.Combine("artifacts/packages"));
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(e => e.Code == "PCSP-02")).IsTrue();
-        await Assert.That(report.Errors.Any(e => e.Message.Contains("compile-sanity", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(e => e.Code))).Contains("PCSP-02");
+        await Assert.That(string.Join('\n', report.Errors.Select(e => e.Message))).Contains("compile-sanity");
     }
 
     [Test]
@@ -77,8 +77,8 @@ public sealed class PackageConsumerSmokePreconditionsValidatorTests
             world.RepoRoot.Combine("artifacts/packages"));
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Any(e => e.Code == "PCSP-03")).IsTrue();
-        await Assert.That(report.Errors.Any(e => e.Message.Contains("local feed", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(string.Join('\n', report.Errors.Select(e => e.Code))).Contains("PCSP-03");
+        await Assert.That(string.Join('\n', report.Errors.Select(e => e.Message))).Contains("local feed");
     }
 
     [Test]

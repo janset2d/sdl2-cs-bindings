@@ -1,5 +1,6 @@
 using Build.Host;
 using Build.Tests.Fixtures;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Host;
 
@@ -25,7 +26,7 @@ public sealed class BuildContextResolveVersionsTests
             .WithScope("sdl2-core", "sdl2-image");
         var context = world.CreateBuildContext();
 
-        await Assert.That(context.ResolveVersionsScope).IsEquivalentTo(ExpectedScope);
+        await Assert.That(context.ResolveVersionsScope).IsEquivalentTo(ExpectedScope, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -35,7 +36,7 @@ public sealed class BuildContextResolveVersionsTests
             .WithExplicitVersion("sdl2-core=2.32.0", "sdl2-image=2.8.0");
         var context = world.CreateBuildContext();
 
-        await Assert.That(context.ExplicitVersionEntries).IsEquivalentTo(ExpectedExplicitVersionEntries);
+        await Assert.That(context.ExplicitVersionEntries).IsEquivalentTo(ExpectedExplicitVersionEntries, CollectionOrdering.Matching);
     }
 
     [Test]

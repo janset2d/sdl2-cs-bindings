@@ -146,7 +146,6 @@ public sealed class RwopsAbiTests
         string path = temp.GetFilePath("rwops.bin");
         RwopsResult result = WriteAndReadFile(path);
 
-        await Assert.That(File.Exists(path)).IsTrue();
         await Assert.That(result.Written).IsEqualTo(10UL);
         await Assert.That(result.SeekPosition).IsEqualTo(0L);
         await Assert.That(result.Read).IsEqualTo(10UL);

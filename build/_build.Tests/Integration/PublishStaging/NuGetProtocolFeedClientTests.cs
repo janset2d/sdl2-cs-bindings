@@ -78,7 +78,6 @@ public sealed class NuGetProtocolFeedClientTests
             new DirectoryPath(targetDir.Path));
 
         await Assert.That(resolved.GetFilename().FullPath).IsEqualTo("Test.Pkg.1.0.0.nupkg");
-        await Assert.That(File.Exists(resolved.FullPath)).IsTrue();
 
         var downloadedBytes = await File.ReadAllBytesAsync(resolved.FullPath);
         await Assert.That(downloadedBytes.Length).IsEqualTo(sourceBytes.Length);
