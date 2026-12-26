@@ -33,6 +33,7 @@ internal static class PostProcessFixture
         [DllImport("SDL2")]
         [return: NativeTypeName("SDL_MetalView")] public static extern nint SDL_Metal_CreateView(SDL_Window window);
         public static extern void SetCallback(delegate* unmanaged[Cdecl]<SDL_Window*, void> callback);
+        public static extern int CreateWindow(SDL_Window** window);
         """;
     public const string MakeHandle = """
         [DllImport("SDL2")]

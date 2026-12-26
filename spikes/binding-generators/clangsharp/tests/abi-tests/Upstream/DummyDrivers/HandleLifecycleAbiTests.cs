@@ -34,8 +34,6 @@ public sealed class HandleLifecycleAbiTests
         using SdlHintScope renderDriverHint = new("SDL_RENDER_DRIVER", "software");
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
 
-        SDL_Window* windowPointer = null;
-        SDL_Renderer* rendererPointer = null;
         SDL_Window window = SDL_Window.Null;
         SDL_Renderer renderer = SDL_Renderer.Null;
 
@@ -43,14 +41,11 @@ public sealed class HandleLifecycleAbiTests
             64,
             64,
             SDL_WindowFlags.SDL_WINDOW_HIDDEN,
-            &windowPointer,
-            &rendererPointer);
+            &window,
+            &renderer);
 
         try
         {
-            window = (SDL_Window)(nint)windowPointer;
-            renderer = (SDL_Renderer)(nint)rendererPointer;
-
             SDL_Renderer roundTripRenderer = window.IsNotNull ? SDL_GetRenderer(window) : SDL_Renderer.Null;
             SDL_Window roundTripWindow = renderer.IsNotNull ? SDL_RenderGetWindow(renderer) : SDL_Window.Null;
 

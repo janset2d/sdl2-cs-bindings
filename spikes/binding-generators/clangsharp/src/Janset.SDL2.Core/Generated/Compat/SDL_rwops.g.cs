@@ -35,22 +35,22 @@ namespace SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_RWread(SDL_RWops context, [NativeTypeName("void*")] nint ptr, [NativeTypeName("size_t")] UIntPtr size, [NativeTypeName("size_t")] UIntPtr maxnum);
+        public static extern nuint SDL_RWread(SDL_RWops context, [NativeTypeName("void*")] nint ptr, [NativeTypeName("size_t")] nuint size, [NativeTypeName("size_t")] nuint maxnum);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_RWwrite(SDL_RWops context, [NativeTypeName("const void *")] nint ptr, [NativeTypeName("size_t")] UIntPtr size, [NativeTypeName("size_t")] UIntPtr num);
+        public static extern nuint SDL_RWwrite(SDL_RWops context, [NativeTypeName("const void *")] nint ptr, [NativeTypeName("size_t")] nuint size, [NativeTypeName("size_t")] nuint num);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RWclose(SDL_RWops context);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
-        public static extern nint SDL_LoadFile_RW(SDL_RWops src, [NativeTypeName("size_t *")] UIntPtr* datasize, int freesrc);
+        public static extern nint SDL_LoadFile_RW(SDL_RWops src, [NativeTypeName("size_t *")] nuint* datasize, int freesrc);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
-        public static extern nint SDL_LoadFile([NativeTypeName("const char *")] byte* file, [NativeTypeName("size_t *")] UIntPtr* datasize);
+        public static extern nint SDL_LoadFile([NativeTypeName("const char *")] byte* file, [NativeTypeName("size_t *")] nuint* datasize);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint8")]
@@ -82,31 +82,31 @@ namespace SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_WriteU8(SDL_RWops dst, [NativeTypeName("Uint8")] byte value);
+        public static extern nuint SDL_WriteU8(SDL_RWops dst, [NativeTypeName("Uint8")] byte value);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_WriteLE16(SDL_RWops dst, [NativeTypeName("Uint16")] ushort value);
+        public static extern nuint SDL_WriteLE16(SDL_RWops dst, [NativeTypeName("Uint16")] ushort value);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_WriteBE16(SDL_RWops dst, [NativeTypeName("Uint16")] ushort value);
+        public static extern nuint SDL_WriteBE16(SDL_RWops dst, [NativeTypeName("Uint16")] ushort value);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_WriteLE32(SDL_RWops dst, [NativeTypeName("Uint32")] uint value);
+        public static extern nuint SDL_WriteLE32(SDL_RWops dst, [NativeTypeName("Uint32")] uint value);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_WriteBE32(SDL_RWops dst, [NativeTypeName("Uint32")] uint value);
+        public static extern nuint SDL_WriteBE32(SDL_RWops dst, [NativeTypeName("Uint32")] uint value);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_WriteLE64(SDL_RWops dst, [NativeTypeName("Uint64")] ulong value);
+        public static extern nuint SDL_WriteLE64(SDL_RWops dst, [NativeTypeName("Uint64")] ulong value);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_WriteBE64(SDL_RWops dst, [NativeTypeName("Uint64")] ulong value);
+        public static extern nuint SDL_WriteBE64(SDL_RWops dst, [NativeTypeName("Uint64")] ulong value);
 
         [NativeTypeName("#define SDL_RWOPS_UNKNOWN 0U")]
         public const uint SDL_RWOPS_UNKNOWN = 0U;

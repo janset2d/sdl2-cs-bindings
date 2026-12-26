@@ -83,7 +83,9 @@ A mapped variadic keeps the C name and takes its fixed prefix without the format
 The message is encoded as UTF-8, every `%` is doubled and a NUL terminator is appended; the result is
 the native format, with no variable arguments. SDL's formatter recovers the text exactly and
 reads no variable argument. A null message or one with an embedded NUL is refused before SDL is
-called.
+called. The bytes are borrowed from the shared array pool, so an ordinary call allocates nothing once the
+pool is warm. A message with an unpaired surrogate still allocates, and on .NET Framework one of more than
+about 350,000 characters, because that pool keeps no larger array.
 
 As with every SDL log message, the logger removes one trailing LF and the CR immediately before it,
 if present.

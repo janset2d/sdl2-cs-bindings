@@ -63,7 +63,7 @@ public sealed class FrameworkCallbackTests
 
         fixed (int* first = values)
         {
-            SDL_qsort((nint)first, (nuint)values.Length, (nuint)sizeof(int), pointer);
+            SDL_qsort((nint)first, (nuint)values.Length, sizeof(int), pointer);
         }
 
         GC.KeepAlive(compare);

@@ -232,6 +232,9 @@ internal static class LayoutMappings
 
     internal static readonly string[] Quarantined = ["SDL_RWops", "SDL_SysWMinfo", "SDL_SysWMmsg"];
 
+    /// <summary>Value types that only managed code sees; no record, parameter or return value uses them.</summary>
+    internal static readonly string[] ManagedOnly = ["SDL2/PreformattedText"];
+
     internal static readonly string[] ConditionalEnums = ["SDL_WinRT_DeviceFamily", "SDL_WinRT_Path"];
 
     internal static readonly Dictionary<Type, Type> WrapperElements = new()

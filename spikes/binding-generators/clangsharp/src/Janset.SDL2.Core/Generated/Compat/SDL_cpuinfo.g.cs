@@ -1,4 +1,3 @@
-using System;
 using System.Runtime.InteropServices;
 
 namespace SDL2
@@ -64,15 +63,15 @@ namespace SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("size_t")]
-        public static extern UIntPtr SDL_SIMDGetAlignment();
+        public static extern nuint SDL_SIMDGetAlignment();
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
-        public static extern nint SDL_SIMDAlloc([NativeTypeName("const size_t")] UIntPtr len);
+        public static extern nint SDL_SIMDAlloc([NativeTypeName("const size_t")] nuint len);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
-        public static extern nint SDL_SIMDRealloc([NativeTypeName("void*")] nint mem, [NativeTypeName("const size_t")] UIntPtr len);
+        public static extern nint SDL_SIMDRealloc([NativeTypeName("void*")] nint mem, [NativeTypeName("const size_t")] nuint len);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SIMDFree([NativeTypeName("void*")] nint ptr);

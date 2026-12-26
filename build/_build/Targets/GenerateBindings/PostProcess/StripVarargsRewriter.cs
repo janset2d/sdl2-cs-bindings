@@ -83,12 +83,8 @@ internal sealed class StripVarargsRewriter(IEnumerable<string> preformattedFunct
         yield return SyntaxFactory.ParseMemberDeclaration($$"""
             public static {{returnType}} {{name}}({{managedParameters}})
             {
-                if (message is null)
-                    throw new System.ArgumentNullException(nameof(message));
-                if (message.IndexOf('\0') >= 0)
-                    throw new System.ArgumentException("The message contains an embedded NUL character.", nameof(message));
-                byte[] text = System.Text.Encoding.UTF8.GetBytes(message.Replace("%", "%%") + "\0");
-                fixed (byte* {{format}} = text)
+                using var text = new PreformattedText(message);
+                fixed (byte* {{format}} = text.Format)
                 {
                     {{call}}
                 }

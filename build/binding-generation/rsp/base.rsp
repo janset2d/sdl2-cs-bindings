@@ -5,10 +5,12 @@ __PRFCHWINTRIN_H
 # __has_feature reports it. ClangSharp rejects that attribute, so report no features.
 __has_feature(x)=0
 
-# Untyped pointers bind as nint and C char as byte (UTF-8 code units). wchar_t is
+# Untyped pointers bind as nint, C char as byte (UTF-8 code units) and size_t as nuint on every
+# framework; the compatible code generation would spell it UIntPtr. wchar_t is
 # two bytes on Windows and four on most Unix targets, so wchar_t pointers stay
 # opaque nint. The space before `*` is part of libclang's spelling.
 --remap
 void*=nint
 char=byte
+size_t=nuint
 wchar_t *=nint

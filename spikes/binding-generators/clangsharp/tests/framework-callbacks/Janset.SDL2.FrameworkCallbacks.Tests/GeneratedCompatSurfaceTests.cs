@@ -125,7 +125,7 @@ public sealed class GeneratedCompatSurfaceTests
             var memory = SDL_RWFromMem((nint)source, 12);
             var size = SDL_RWsize(memory);
             var position = SDL_RWseek(memory, 6, RW_SEEK_SET);
-            var read = SDL_RWread(memory, (nint)buffer, (nuint)1, (nuint)5);
+            var read = SDL_RWread(memory, (nint)buffer, 1, 5);
             return (size, position, read, Marshal.PtrToStringAnsi((nint)buffer, 5), SDL_RWclose(memory));
         }
     }

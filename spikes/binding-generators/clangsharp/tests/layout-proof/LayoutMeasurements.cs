@@ -120,7 +120,10 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                         parent = owner.GetDeclaringType();
                     }
 
-                    Rows.Add(new($"{family}/{name}.unmapped", 1));
+                    if (!LayoutMappings.ManagedOnly.Contains($"{family}/{name}", StringComparer.Ordinal))
+                    {
+                        Rows.Add(new($"{family}/{name}.unmapped", 1));
+                    }
                 }
             }
         }

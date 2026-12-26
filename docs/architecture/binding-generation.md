@@ -264,9 +264,13 @@ and callback structs. Enum typing follows constant filtering on both backends, w
 staged family available for cross-header lookup. Explicit enum bases runs next for every active
 family, including families with an empty enum-typing roster.
 Keep syntax changes at Roslyn-node level so attributes,
-trivia and parameter shapes compose. Each transform owns one concept and has host tests for empty
-input, matching and nonmatching shapes, trivia, idempotence and config wiring. New transforms
+trivia and parameter shapes compose. Each transform owns one concept and has host tests for the shapes
+it can meet: empty input, matching and nonmatching shapes, trivia and config wiring. New transforms
 document placement and dependency; do not bolt unrelated rules onto another rewriter.
+
+The passes run once, on raw generator output; some cannot be repeated. A pass whose roster names exact slots
+refuses a slot that is already converted, because that means a header has changed and the roster is stale.
+The handle pass would take a second pointer off an output slot.
 
 Postprocess is not a Roslyn source generator: it must mutate existing
 files and commit reproducible output before consumer compilation. A source generator can add
@@ -279,7 +283,8 @@ combines syntactic empty-struct/pointer discovery with force-opaque config. Disc
 on SDL_ prefixes or NativeTypeName presence. Owner mode emits `Handles.g.cs` only when the family
 owns at least one handle. The config loader merges satellite-owned names with Core's audited and
 force-opaque names for pointer rewriting. Successful publication removes a stale handle file when
-the staged family produces none. Double pointers/out positions survive unchanged.
+the staged family produces none. The handle already is the pointer, so a parameter `X**` becomes `X*`:
+one slot that holds a handle.
 
 Each owned pointer typedef can list `typedef_positions` under its source header in the family
 configuration. The emitter matches annotated parameter and return slots on imports in the family's
