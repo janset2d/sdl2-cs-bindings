@@ -39,9 +39,9 @@ for product, test and documentation findings. Reserved for Deniz: merging into `
 history rewrites, deleting tags or branches (except as below), repository creation and settings, anything
 touching the Linux builder base or glibc floor. At a reserved action, stop that action and report the evidence.
 
-Agents may delete a branch without asking once its content is verified on `master` or a tag keeps its tip.
-Record its name and tip SHA in the companion repository first. A branch with unmerged content or of
-unknown origin needs Deniz's word.
+Agents may delete a work branch without asking once its content is verified on `master` or a tag keeps
+its tip. Record its name and tip SHA in the companion repository first, and delete it only while it still
+points to that SHA. Any other branch, and any branch of unknown origin, needs Deniz's word.
 
 A brief for delegated work under [build](../../build/) names [build/AGENTS.md](../../build/AGENTS.md)
 as required reading. Workers started at the repository root may not load those scoped rules.
