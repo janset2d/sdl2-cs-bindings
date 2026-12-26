@@ -18,7 +18,7 @@ find_package(SDL2       CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PAT
 find_package(SDL2_image CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 find_package(SDL2_mixer CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 find_package(SDL2_ttf   CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
-find_package(sdl2-gfx   CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
+find_package(SDL2_gfx   CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 if(SMOKE_INCLUDE_NET)
     find_package(SDL2_net CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 endif()
@@ -62,7 +62,7 @@ target_link_libraries(native-smoke PRIVATE
     SDL2_image::SDL2_image
     SDL2_mixer::SDL2_mixer
     SDL2_ttf::SDL2_ttf
-    SDL2::SDL2_gfx
+    SDL2_gfx::SDL2_gfx
 )
 
 if(SMOKE_INCLUDE_NET)

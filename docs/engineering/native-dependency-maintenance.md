@@ -48,7 +48,9 @@ Use this single procedure for a security fix, upstream library release or vcpkg 
    [patch procedure](../../vcpkg-overlay-ports/README.md#creating-or-updating-a-patch) and
    apply the whole series to pristine source. Never hand-write patch hunks.
 6. Compare the hybrid triplets with stock triplets. Preserve the dynamic SDL override, Unix visibility,
-   position-independent code and platform identity settings. Never change the builder floor as part
+   position-independent code and platform identity settings. Read the portfile of each port that
+   [the shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) gives CMake options to: a renamed option
+   is silently ignored. Never change the builder floor as part
    of an update.
 7. Reinstall for each affected triplet with both overlays. If an investigation needs a clean rebuild,
    remove only the affected port's build/package cache and installed triplet after reviewing the paths.
@@ -93,7 +95,7 @@ registry of why an overlay exists and what differs; update it in the same change
 If upstream removes the need for an overlay, delete that overlay and validate the upstream port with
 the same native and package checks. The setup action supplies each overlay flag while its directory
 exists, even when empty. Remove an empty overlay directory to stop supplying its flag.
-Upstream prefers external codec dependencies, so bundled-codec changes may not be upstreamable.
+A port that only needs other CMake options needs no overlay: the shared fragment gives them to it.
 
 ## Add a satellite family
 
@@ -141,7 +143,7 @@ nm -D vcpkg_installed/x64-linux-hybrid/lib/libSDL2_image.so
 nm -gU vcpkg_installed/x64-osx-hybrid/lib/libSDL2_image.dylib
 ```
 
-Verify public satellite entry points remain visible, particularly gfx after patch updates. Inspect
+Verify public satellite entry points remain visible, particularly gfx after a new version. Inspect
 unexpected `deflate`, `png_read`, `FT_`, `WebP_` and `op_` exports separately from closure leaks.
 [Native build](../architecture/native-build.md#unix-identity-and-visibility) owns the platform risk
 distinction. Preserve Unix symlink chains and core install-name/rpath references through packaging.

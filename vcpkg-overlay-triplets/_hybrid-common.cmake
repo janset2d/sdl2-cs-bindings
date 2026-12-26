@@ -17,16 +17,28 @@
 #     leakage through satellite export tables.
 #   - Linux-only: VCPKG_FIXUP_ELF_RPATH so the satellite .so files resolve libSDL2.so
 #     at runtime via the packaged rpath layout.
-#   - Windows-only: VCPKG_BUILD_TYPE=release (skips debug builds we don't ship).
+#   - VCPKG_BUILD_TYPE=release: we ship no debug builds.
 
 set(VCPKG_CRT_LINKAGE dynamic)
 set(VCPKG_LIBRARY_LINKAGE static)
+set(VCPKG_BUILD_TYPE release)
 
 # SDL family: these are the dynamic shared libraries we ship. Extend this regex when
 # a new SDL port enters scope (e.g. SDL3 bring-up) so the hybrid model covers it
 # automatically across every triplet.
 if(PORT MATCHES "^(sdl2|sdl2-image|sdl2-mixer|sdl2-ttf|sdl2-gfx|sdl2-net)$")
     set(VCPKG_LIBRARY_LINKAGE dynamic)
+endif()
+
+# SDL2_mixer: the decoders that come with its source instead of codec libraries. The stock port switches them off
+# when it gets no codec feature. These options follow the port's own ones, and CMake takes the last.
+if(PORT STREQUAL "sdl2-mixer")
+    set(VCPKG_CMAKE_CONFIGURE_OPTIONS
+        -DSDL2MIXER_MP3=ON
+        -DSDL2MIXER_FLAC=ON
+        -DSDL2MIXER_FLAC_DRFLAC=ON
+        -DSDL2MIXER_MIDI_NATIVE=ON
+        -DSDL2MIXER_MOD_XMP=OFF)
 endif()
 
 if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Linux" OR VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Darwin")
@@ -43,7 +55,4 @@ if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Linux" OR VCPKG_CMAKE_SYSTEM_NAME STREQUAL 
             string(APPEND VCPKG_C_FLAGS " -Wno-error=incompatible-pointer-types")
         endif()
     endif()
-else()
-    # Windows triplets ship only release-configured artifacts.
-    set(VCPKG_BUILD_TYPE release)
 endif()
