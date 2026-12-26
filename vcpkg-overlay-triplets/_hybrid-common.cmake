@@ -19,6 +19,10 @@
 #     at runtime via the packaged rpath layout.
 #   - VCPKG_BUILD_TYPE=release: we ship no debug builds.
 
+# vcpkg puts only the triplet file itself into the key of its binary cache. Without this line it reuses a package that
+# was built with other settings of this file.
+set(VCPKG_HASH_ADDITIONAL_FILES "${CMAKE_CURRENT_LIST_FILE}")
+
 set(VCPKG_CRT_LINKAGE dynamic)
 set(VCPKG_LIBRARY_LINKAGE static)
 set(VCPKG_BUILD_TYPE release)

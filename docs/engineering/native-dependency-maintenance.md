@@ -1,6 +1,6 @@
 # Native Dependency Maintenance
 
-Date: 2026-11-06
+Date: 2026-12-26
 
 [Native build](../architecture/native-build.md) owns linkage, codecs, Unix identity and builder policy.
 This guide owns dependency and overlay procedures. Run native work in a provisioned checkout under

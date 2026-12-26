@@ -133,6 +133,7 @@ public sealed class StampCheckTests
     [Arguments("build/binding-generation/shims/platform-headers/nested/b.h", "generator_source_fingerprint,header_fingerprint,header_inputs,shim_inputs")]
     [Arguments("vcpkg-overlay-ports/sdl2-image/patch.diff", "vcpkg_inputs")]
     [Arguments("vcpkg-overlay-triplets/x64-windows-hybrid.cmake", "vcpkg_inputs")]
+    [Arguments("vcpkg-overlay-triplets/_hybrid-common.cmake", "vcpkg_inputs")]
     [Arguments("vcpkg.json", "vcpkg_inputs,vcpkg_manifest_hash")]
     [Arguments(Include + "SDL.h", "header_fingerprint,header_inputs")]
     [Arguments(Include + "nested/transitive.h", "header_fingerprint,header_inputs")]

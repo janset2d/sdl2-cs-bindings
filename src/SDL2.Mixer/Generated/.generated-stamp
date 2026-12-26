@@ -502,7 +502,7 @@
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
     "build/_build/Data/BindingGeneration/GeneratedOutputWriter.cs": "sha256:c0f8403f820f82401698684711ebf093e0f5ba2478ae3ea5cec34f0cf2574c11",
-    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:c7e88ea81d89c16e878ccd2cb8e3c67bd59a549890e0367209131d507fb72816",
+    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:6c066d50d74c26bd07205a8821eef0fde56fceda30fc272652f21938fd2546b3",
     "build/_build/Data/BindingGeneration/GeneratedStampRepository.cs": "sha256:65bf73f0d8dec641799d68090786dd62211cabc550ac5d4a8ae3f0dc31e1f7fa",
     "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
     "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
@@ -668,7 +668,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Mixer/SDL2.Mixer.csproj": "sha256:17feeedd1a175dc4733ec69037d51f05f2bf7a066a105ae56dad3e2d64e75ae5"
   },
-  "generator_source_fingerprint": "sha256:6fd44cec6d14403c318aa15b531d133f576fa5a1a020dfe044836371236ecb82",
+  "generator_source_fingerprint": "sha256:6eb2f2c9fbad4d5e858f738e0a08bc9da9b6b5a136ab8a8ab643f9d456a9ecab",
   "header_count": 1,
   "header_fingerprint": "sha256:6e8516999f6b23b659ed68158c3f78b34b6ad33bf48045740df7c8943e521509",
   "header_input_count": 90,
@@ -907,6 +907,7 @@
   "use_platform_header_shims": true,
   "vcpkg_baseline": "41536654189961b6bf8ff603207f7efc2cf98ca3",
   "vcpkg_inputs": {
+    "vcpkg-overlay-triplets/_hybrid-common.cmake": "sha256:c203b0fdf27b3e9188ec91c0bd3c1cde968abd3c422d2f664e482697aad83d21",
     "vcpkg-overlay-triplets/x64-windows-hybrid.cmake": "sha256:2eb846e0df8abd1c9e0a3021b4d2633b539efb54f5e232292961df062faec5eb",
     "vcpkg.json": "sha256:1b2e7ae23656b31e7f08e7dd17028f76d8297a23550f6ef16051ff4e1402ec2e"
   },

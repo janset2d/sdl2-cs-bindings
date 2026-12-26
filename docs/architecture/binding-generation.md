@@ -76,7 +76,7 @@ Schema 2 records these groups:
 | `toolchain` | Declared SDK policy, ClangSharp tool and interop pins, native frontend profile, and central Roslyn version. Run receipts hold measured library identities and paths. System SDK headers are outside the fingerprint. |
 | `config_inputs`, `config_fingerprint` | Canonical global and family generation facts, library identity and Core's opaque-handle roster, including when only a satellite is selected |
 | `rsp_inputs`, `shim_inputs` | Base/family/applicable per-header RSP content and membership; recursive shim inventory when opted in |
-| `vcpkg_manifest_hash`, `vcpkg_baseline`, `vcpkg_inputs`, `vcpkg_triplet` | Root manifest content, baseline, family overlay recipe/patch files and recorded triplet file; no installed ABI metadata or Git subprocess |
+| `vcpkg_manifest_hash`, `vcpkg_baseline`, `vcpkg_inputs`, `vcpkg_triplet` | Root manifest content, baseline, family overlay recipe/patch files, recorded triplet file and the fragment that it includes; no installed ABI metadata or Git subprocess |
 | `use_platform_header_shims`, `codegen_passes`, `parse_views` | Recorded shim mode, backend/postprocess order and neutral/platform view definitions; not native-platform evidence |
 | `selected_headers`, `header_count` | Ordered direct parse inventory; excludes supplemental SDL.h and shims |
 | `header_inputs`, `header_fingerprint`, `header_input_count` | Conservative recursive inventory of every file in the family's installed include directory, including SDL.h/transitive files, plus enabled shims; the count includes supplemental inputs |
