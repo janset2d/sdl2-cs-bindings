@@ -20,7 +20,7 @@ internal static class NativeLayoutReceipt
     /// The harness links the installed libraries and headers. They must be the ones that vcpkg recorded, and the
     /// harvested copy must be complete and have the same bytes; otherwise the package would ship something else.
     /// </summary>
-    internal static Task VerifyLibrariesAsync(BuildContext context, List<LibraryManifest> libraries) =>
+    internal static Task VerifyLibrariesAsync(BuildContext context, IReadOnlyList<LibraryManifest> libraries) =>
         Task.WhenAll(libraries.Select(library => VerifyInstalledPackageAsync(context, library)));
 
     internal static async Task WriteAsync(BuildContext context, string rid, FilePath measurements)

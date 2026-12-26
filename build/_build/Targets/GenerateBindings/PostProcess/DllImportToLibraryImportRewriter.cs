@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Build.Targets.GenerateBindings.PostProcess;
 
 /// <summary>Converts Modern DllImport methods to LibraryImport partial methods, preserving their containing class.</summary>
-internal sealed class DllImportToLibraryImportRewriter : CSharpSyntaxRewriter
+internal sealed class DllImportToLibraryImportRewriter : GeneratedCodeRewriter
 {
     public static string? ValidateInput(DirectoryPath directory)
     {
@@ -18,12 +18,10 @@ internal sealed class DllImportToLibraryImportRewriter : CSharpSyntaxRewriter
 
     private bool _needsCompilerServicesUsing;
 
-    public bool AnyChanges { get; private set; }
-
-    public void Reset()
+    public override void Reset()
     {
+        base.Reset();
         _needsCompilerServicesUsing = false;
-        AnyChanges = false;
     }
 
     public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)

@@ -4,18 +4,16 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Build.Targets.GenerateBindings.PostProcess;
 
-internal sealed class StructLayoutSequentialRewriter : CSharpSyntaxRewriter
+internal sealed class StructLayoutSequentialRewriter : GeneratedCodeRewriter
 {
     private readonly HashSet<string> _structsWithLayout = new([], StringComparer.Ordinal);
     private bool _needsInteropUsing;
 
-    public bool AnyChanges { get; private set; }
-
-    public void Reset()
+    public override void Reset()
     {
+        base.Reset();
         _structsWithLayout.Clear();
         _needsInteropUsing = false;
-        AnyChanges = false;
     }
 
     public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)

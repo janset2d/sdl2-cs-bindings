@@ -8,12 +8,8 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// The SDL headers pack to the pointer size on Windows. The CLR aligns a 64-bit field to eight bytes,
 /// so on win-x86 the field moves. Private pointer-aligned storage behind a property keeps the native offset.
 /// </summary>
-internal sealed class PointerAlignedFieldRewriter : CSharpSyntaxRewriter
+internal sealed class PointerAlignedFieldRewriter : GeneratedCodeRewriter
 {
-    public bool AnyChanges { get; private set; }
-
-    public void Reset() => AnyChanges = false;
-
     public override SyntaxNode? VisitStructDeclaration(StructDeclarationSyntax node)
     {
         var visited = (StructDeclarationSyntax)base.VisitStructDeclaration(node)!;

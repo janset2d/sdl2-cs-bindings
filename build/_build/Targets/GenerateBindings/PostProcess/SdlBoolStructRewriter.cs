@@ -10,7 +10,7 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// The emitted Equals(object obj) deliberately has no nullable annotation: generated files have no nullable
 /// directive, and adding the annotation would produce CS8669.
 /// </summary>
-internal sealed class SdlBoolStructRewriter : CSharpSyntaxRewriter
+internal sealed class SdlBoolStructRewriter : GeneratedCodeRewriter
 {
     private const string NativeName = "SDL_bool";
 
@@ -30,10 +30,6 @@ internal sealed class SdlBoolStructRewriter : CSharpSyntaxRewriter
                 public static implicit operator SDL_bool(bool value) => value ? SDL_TRUE : SDL_FALSE;
             }
         """;
-
-    public bool AnyChanges { get; private set; }
-
-    public void Reset() => AnyChanges = false;
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node)
     {

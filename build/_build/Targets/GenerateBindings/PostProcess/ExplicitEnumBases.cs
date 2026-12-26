@@ -4,12 +4,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Build.Targets.GenerateBindings.PostProcess;
 
-internal sealed class ExplicitEnumBases : CSharpSyntaxRewriter
+internal sealed class ExplicitEnumBases : GeneratedCodeRewriter
 {
-    public bool AnyChanges { get; private set; }
-
-    public void Reset() => AnyChanges = false;
-
     public override SyntaxNode VisitEnumDeclaration(EnumDeclarationSyntax node)
     {
         if (node.BaseList is not null)

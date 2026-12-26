@@ -7,9 +7,9 @@ namespace Build.Tools.ClangSharp;
 
 internal static class ClangSharpNativeSignature
 {
-    public static IEnumerable<(string, string)> Describe(CXType type) => Signature(type, "", topParameter: false, pointer: false);
+    public static IEnumerable<NativeSignaturePart> Describe(CXType type) => Signature(type, "", topParameter: false, pointer: false);
 
-    private static IEnumerable<(string, string)> Signature(CXType input, string path, bool topParameter, bool pointer)
+    private static IEnumerable<NativeSignaturePart> Signature(CXType input, string path, bool topParameter, bool pointer)
     {
         var type = input.CanonicalType;
         var kind = type.kind;
@@ -26,7 +26,7 @@ internal static class ClangSharpNativeSignature
 
         if (!topParameter)
         {
-            yield return (path + "qualifiers", $"{type.IsConstQualified}/{type.IsVolatileQualified}/{type.IsRestrictQualified}");
+            yield return new(path + "qualifiers", $"{type.IsConstQualified}/{type.IsVolatileQualified}/{type.IsRestrictQualified}");
         }
 
         if (kind == CXType_Pointer || (topParameter && kind is CXType_ConstantArray or CXType_IncompleteArray))
@@ -39,7 +39,7 @@ internal static class ClangSharpNativeSignature
                 depth++;
             }
 
-            yield return (path + "pointer depth", depth.ToString(CultureInfo.InvariantCulture));
+            yield return new(path + "pointer depth", depth.ToString(CultureInfo.InvariantCulture));
 
             foreach (var part in Signature(pointee, path + (pointee.CanonicalType.kind == CXType_FunctionProto ? "callback " : "pointee "), false, true))
             {
@@ -49,12 +49,12 @@ internal static class ClangSharpNativeSignature
             yield break;
         }
 
-        yield return (path + "type", kind.ToString()["CXType_".Length..]);
+        yield return new(path + "type", kind.ToString()["CXType_".Length..]);
 
         if (kind is CXType_Record or CXType_Enum)
         {
             using var identity = clang.getCursorUSR(type.Declaration);
-            yield return (path + "tag", identity.ToString());
+            yield return new(path + "tag", identity.ToString());
 
             if (pointer)
             {
@@ -68,7 +68,7 @@ internal static class ClangSharpNativeSignature
             throw new InvalidDataException($"Unsupported native type {kind} at {path.TrimEnd()}.");
         }
 
-        yield return (path + "size/alignment", string.Create(CultureInfo.InvariantCulture, $"{type.SizeOf}/{type.AlignOf}"));
+        yield return new(path + "size/alignment", string.Create(CultureInfo.InvariantCulture, $"{type.SizeOf}/{type.AlignOf}"));
 
         foreach (var part in Layout(type, path))
         {
@@ -76,7 +76,7 @@ internal static class ClangSharpNativeSignature
         }
     }
 
-    private static IEnumerable<(string, string)> Layout(CXType type, string path)
+    private static IEnumerable<NativeSignaturePart> Layout(CXType type, string path)
     {
         switch (type.kind)
         {
@@ -84,16 +84,16 @@ internal static class ClangSharpNativeSignature
                 var fields = ClangSharpNativeReader.Children(clang.getCursorDefinition(type.Declaration))
                     .Where(field => field.Kind == CXCursor_FieldDecl)
                     .ToArray();
-                yield return (path + "record kind", type.Declaration.Kind.ToString());
-                yield return (path + "field count", fields.Length.ToString(CultureInfo.InvariantCulture));
+                yield return new(path + "record kind", type.Declaration.Kind.ToString());
+                yield return new(path + "field count", fields.Length.ToString(CultureInfo.InvariantCulture));
 
                 for (var i = 0; i < fields.Length; i++)
                 {
                     var field = fields[i];
                     var fieldPath = string.Create(CultureInfo.InvariantCulture, $"{path}field {i + 1} ");
                     using var name = field.Spelling;
-                    yield return (fieldPath + "name", name.ToString());
-                    yield return (fieldPath + "offset/width", string.Create(CultureInfo.InvariantCulture, $"{field.OffsetOfField}/{field.FieldDeclBitWidth}"));
+                    yield return new(fieldPath + "name", name.ToString());
+                    yield return new(fieldPath + "offset/width", string.Create(CultureInfo.InvariantCulture, $"{field.OffsetOfField}/{field.FieldDeclBitWidth}"));
 
                     foreach (var part in Signature(field.Type, fieldPath, false, false))
                     {
@@ -110,7 +110,7 @@ internal static class ClangSharpNativeSignature
 
                 break;
             case CXType_ConstantArray:
-                yield return (path + "array length", type.ArraySize.ToString(CultureInfo.InvariantCulture));
+                yield return new(path + "array length", type.ArraySize.ToString(CultureInfo.InvariantCulture));
 
                 foreach (var part in Signature(type.ArrayElementType, path + "element ", false, false))
                 {
@@ -121,11 +121,11 @@ internal static class ClangSharpNativeSignature
         }
     }
 
-    private static IEnumerable<(string, string)> Function(CXType type, string path)
+    private static IEnumerable<NativeSignaturePart> Function(CXType type, string path)
     {
-        yield return (path + "convention", clang.getFunctionTypeCallingConv(type).ToString()["CXCallingConv_".Length..]);
-        yield return (path + "variadic", type.IsFunctionTypeVariadic.ToString(CultureInfo.InvariantCulture));
-        yield return (path + "parameter count", type.NumArgTypes.ToString(CultureInfo.InvariantCulture));
+        yield return new(path + "convention", clang.getFunctionTypeCallingConv(type).ToString()["CXCallingConv_".Length..]);
+        yield return new(path + "variadic", type.IsFunctionTypeVariadic.ToString(CultureInfo.InvariantCulture));
+        yield return new(path + "parameter count", type.NumArgTypes.ToString(CultureInfo.InvariantCulture));
 
         foreach (var part in Signature(type.ResultType, path + "return ", false, false))
         {

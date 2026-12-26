@@ -6,12 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Build.Targets.GenerateBindings.PostProcess;
 
 /// <summary>An array wrapper reads and writes whole elements. A returned reference would skip the bounds check and could outlive the record.</summary>
-internal sealed class ElementIndexerRewriter : CSharpSyntaxRewriter
+internal sealed class ElementIndexerRewriter : GeneratedCodeRewriter
 {
-    public bool AnyChanges { get; private set; }
-
-    public void Reset() => AnyChanges = false;
-
     public override SyntaxNode? VisitIndexerDeclaration(IndexerDeclarationSyntax node)
     {
         if (node.Type is not RefTypeSyntax reference || node.Parent is not StructDeclarationSyntax wrapper)

@@ -8,7 +8,7 @@ namespace Build.Targets.GenerateBindings;
 
 internal static class BindingPostProcess
 {
-    public static IEnumerable<(string Mode, string Codegen, BindingGenerationConfig Family)> Invocations(IReadOnlyList<BindingGenerationConfig> families)
+    public static IEnumerable<PostProcessPass> Invocations(IReadOnlyList<BindingGenerationConfig> families)
     {
         string[] modes =
             [
@@ -33,7 +33,7 @@ internal static class BindingPostProcess
                         continue;
                     }
 
-                    yield return (mode, codegen, family);
+                    yield return new PostProcessPass(mode, codegen, family);
                 }
             }
         }
@@ -56,31 +56,26 @@ internal static class BindingPostProcess
                 await new PlatformDeltaPostProcessor(config.PlatformViews()).ProcessAsync(files, directory, directory);
                 break;
             case "fixed-buffer":
-                var buffers = new FixedBufferRewriter();
-                await files.RewriteAsync(directory, directory, buffers, () => buffers.AnyChanges, buffers.Reset);
+                await files.RewriteAsync(directory, directory, new FixedBufferRewriter());
                 break;
             case "strip-varargs":
                 await StripVarargsRewriter.ApplyAsync(files, directory, config.PreformattedFunctions(family));
                 break;
             case "libraryimport":
-                var imports = new DllImportToLibraryImportRewriter();
-                await files.RewriteAsync(directory, directory, imports, () => imports.AnyChanges, imports.Reset);
+                await files.RewriteAsync(directory, directory, new DllImportToLibraryImportRewriter());
                 break;
             case "flags-detect":
-                var flags = new FlagsAttributeRewriter(config.FlagsAllowList(family));
-                await files.RewriteAsync(directory, directory, flags, () => flags.AnyChanges, flags.Reset);
+                await files.RewriteAsync(directory, directory, new FlagsAttributeRewriter(config.FlagsAllowList(family)));
                 break;
             case "guid-substitute":
-                var guid = new GuidSubstitutionRewriter();
-                await files.RewriteAsync(directory, directory, guid, () => guid.AnyChanges, guid.Reset);
+                await files.RewriteAsync(directory, directory, new GuidSubstitutionRewriter());
                 break;
             case "bool-struct":
-                var boolStruct = new SdlBoolStructRewriter();
-                await files.RewriteAsync(directory, directory, boolStruct, () => boolStruct.AnyChanges, boolStruct.Reset);
+                await files.RewriteAsync(directory, directory, new SdlBoolStructRewriter());
                 break;
             case "clong-dispatch":
-                var clong = new ClongDualDispatchRewriter(ClongDualDispatchRewriter.DetectMode(directory.FullPath), config.ClongMethods(family));
-                await files.RewriteAsync(directory, directory, clong, () => clong.AnyChanges, clong.Reset);
+                var backend = ClongDualDispatchRewriter.DetectMode(directory.FullPath);
+                await files.RewriteAsync(directory, directory, new ClongDualDispatchRewriter(backend, config.ClongMethods(family)));
                 break;
             case "uniform-opaque":
                 await UniformOpaqueHandles.ApplyAsync(context, directory, directory, config, profile.OwnerMode, profile.ManagedNamespace);
@@ -95,27 +90,22 @@ internal static class BindingPostProcess
                 await AudioCvtRewriter.ApplyAsync(files, directory);
                 break;
             case "element-indexer":
-                var indexers = new ElementIndexerRewriter();
-                await files.RewriteAsync(directory, directory, indexers, () => indexers.AnyChanges, indexers.Reset);
+                await files.RewriteAsync(directory, directory, new ElementIndexerRewriter());
                 break;
             case "pointer-aligned":
-                var aligned = new PointerAlignedFieldRewriter();
-                await files.RewriteAsync(directory, directory, aligned, () => aligned.AnyChanges, aligned.Reset);
+                await files.RewriteAsync(directory, directory, new PointerAlignedFieldRewriter());
                 break;
             case "struct-layout":
-                var layout = new StructLayoutSequentialRewriter();
-                await files.RewriteAsync(directory, directory, layout, () => layout.AnyChanges, layout.Reset);
+                await files.RewriteAsync(directory, directory, new StructLayoutSequentialRewriter());
                 break;
             case "constant-filter":
-                var constants = new ConstantFilterRewriter();
-                await files.RewriteAsync(directory, directory, constants, () => constants.AnyChanges, constants.Reset);
+                await files.RewriteAsync(directory, directory, new ConstantFilterRewriter());
                 break;
             case "enum-typing":
                 await EnumTyping.ApplyAsync(files, directory, profile);
                 break;
             case "explicit-enum-bases":
-                var enumBases = new ExplicitEnumBases();
-                await files.RewriteAsync(directory, directory, enumBases, () => enumBases.AnyChanges, enumBases.Reset);
+                await files.RewriteAsync(directory, directory, new ExplicitEnumBases());
                 break;
             default:
                 throw new InvalidOperationException($"Unknown postprocess mode '{mode}'.");

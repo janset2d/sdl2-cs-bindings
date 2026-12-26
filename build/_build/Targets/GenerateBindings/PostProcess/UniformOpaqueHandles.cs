@@ -23,11 +23,11 @@ internal static class UniformOpaqueHandles
         var discovered = await OpaqueHandleEmitRewriter.DiscoverAutoDetectedHandlesAsync(files, inputDirectory);
         OpaqueHandleEmitRewriter.ReportDrift(discovered, ownedAutoDetect, handleNames, config.PackageFamilyId(family), context.Log);
         var isOwner = ownerMode ?? config.OwnerMode(family);
-        var (typedefHandles, knownTypedefNames) = config.TypedefHandles(family, isOwner);
-        var rewriter = new OpaqueHandleEmitRewriter(handleNames, knownTypedefNames, config.PublicClass(family), config.Namespace(family));
-        await files.RewriteAsync(inputDirectory, outputDirectory, rewriter, () => rewriter.AnyChanges, rewriter.Reset);
+        var typedefs = config.TypedefHandles(family, isOwner);
+        var rewriter = new OpaqueHandleEmitRewriter(handleNames, typedefs.KnownNames, config.PublicClass(family), config.Namespace(family));
+        await files.RewriteAsync(inputDirectory, outputDirectory, rewriter);
         ownedAutoDetect.UnionWith(ownedForceOpaque);
-        rewriter.ValidateTypedefPositions(typedefHandles);
+        rewriter.ValidateTypedefPositions(typedefs.Owned);
         await UniformOpaqueOwnerMode.EmitConsolidatedHandlesFileIfOwnerAsync(
             files, outputDirectory, ownedAutoDetect, isOwner, handlesNamespace);
     }

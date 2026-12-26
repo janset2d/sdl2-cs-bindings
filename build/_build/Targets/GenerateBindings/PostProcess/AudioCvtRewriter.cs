@@ -7,19 +7,18 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Build.Targets.GenerateBindings.PostProcess;
 
 /// <summary>Keep the native pointer distinct from both caller storage and a borrowed view.</summary>
-internal sealed class AudioCvtRewriter(bool modern) : CSharpSyntaxRewriter
+internal sealed class AudioCvtRewriter(bool modern) : GeneratedCodeRewriter
 {
     private const string ModernCheck = "System.OperatingSystem.IsWindows()";
     private const string CompatCheck = "RuntimeInformation.IsOSPlatform(OSPlatform.Windows)";
     private readonly SyntaxList<MemberDeclarationSyntax> _declarations = SyntaxFactory.ParseCompilationUnit(
         Representation.Replace("WINDOWS_CHECK", modern ? ModernCheck : CompatCheck, StringComparison.Ordinal)).Members;
-    private bool _changed;
     private bool _found;
 
     public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory)
     {
         var rewriter = new AudioCvtRewriter(directory.GetDirectoryName() == "Modern");
-        await files.RewriteAsync(directory, directory, rewriter, () => rewriter._changed, () => rewriter._changed = false);
+        await files.RewriteAsync(directory, directory, rewriter);
 
         if (!rewriter._found)
         {
@@ -50,7 +49,7 @@ internal sealed class AudioCvtRewriter(bool modern) : CSharpSyntaxRewriter
         }
 
         ValidateRecord(records[0]);
-        _changed = true;
+        AnyChanges = true;
         root = root.ReplaceNode(records[0], _declarations);
 
         if (root.Usings.All(directive => directive.Name?.ToString() != "System.Runtime.CompilerServices"))
@@ -108,7 +107,7 @@ internal sealed class AudioCvtRewriter(bool modern) : CSharpSyntaxRewriter
             throw new InvalidOperationException($"audio-cvt: unexpected SDL_AudioCVT use in {node.Parent}.");
         }
 
-        _changed = true;
+        AnyChanges = true;
         return SyntaxFactory.IdentifierName("SDL_AudioCVTNative").WithTriviaFrom(node);
     }
 

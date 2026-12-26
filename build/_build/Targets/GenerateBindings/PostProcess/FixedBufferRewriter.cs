@@ -5,12 +5,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Build.Targets.GenerateBindings.PostProcess;
 
-internal sealed class FixedBufferRewriter : CSharpSyntaxRewriter
+internal sealed class FixedBufferRewriter : GeneratedCodeRewriter
 {
-    public bool AnyChanges { get; private set; }
-
-    public void Reset() => AnyChanges = false;
-
     public override SyntaxNode? VisitStructDeclaration(StructDeclarationSyntax node)
     {
         var visited = (StructDeclarationSyntax)base.VisitStructDeclaration(node)!;
