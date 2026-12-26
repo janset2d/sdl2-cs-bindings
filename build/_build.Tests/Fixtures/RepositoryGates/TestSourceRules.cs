@@ -11,6 +11,7 @@ internal static class TestSourceRules
     public const string OrderBlind = "order-blind";
     public const string Collapsed = "collapsed";
     public const string Clock = "clock";
+    public const string CliHome = "cli-home";
     public const string Long = "long";
 
     private const int MaximumLines = 800;
@@ -29,6 +30,7 @@ internal static class TestSourceRules
             (OrderBlind, nodes.OfType<InvocationExpressionSyntax>().Count(IsOrderBlind)),
             (Collapsed, nodes.OfType<InvocationExpressionSyntax>().Count(IsCollapsed)),
             (Clock, nodes.Count(ReadsTheClock)),
+            (CliHome, nodes.OfType<LiteralExpressionSyntax>().Count(literal => string.Equals(literal.Token.ValueText, "DOTNET_CLI_HOME", StringComparison.OrdinalIgnoreCase))),
             (Long, lines > MaximumLines ? 1 : 0),
         ];
 

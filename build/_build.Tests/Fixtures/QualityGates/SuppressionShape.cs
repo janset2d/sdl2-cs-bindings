@@ -13,6 +13,7 @@ internal static partial class SuppressionShape
 {
     private const string Root = "/repo/";
     private const string EditorConfig = "editorconfig";
+    private const string GlobalConfig = "globalconfig";
     private static readonly char[] Wildcards = ['*', '?', '[', '{'];
 
     public static IReadOnlyList<string> FindOverlaps(IReadOnlyCollection<(string Path, string Content)> files)
@@ -26,10 +27,19 @@ internal static partial class SuppressionShape
 
         foreach (var (file, rule) in channels.Select(use => (use.File, use.Rule)).ToHashSet())
         {
-            if (configs.GetOptionsForSourcePath(Root + file).TreeOptions.TryGetValue(rule, out var severity)
-                && severity is ReportDiagnostic.Suppress or ReportDiagnostic.Hidden or ReportDiagnostic.Info)
+            if (!configs.GetOptionsForSourcePath(Root + file).TreeOptions.TryGetValue(rule, out var severity))
+            {
+                continue;
+            }
+
+            if (severity is ReportDiagnostic.Suppress or ReportDiagnostic.Hidden or ReportDiagnostic.Info)
             {
                 channels.Add((file, rule, EditorConfig));
+            }
+            else
+            {
+                // The setting of a file wins over a global one.
+                channels.Remove((file, rule, GlobalConfig));
             }
         }
 
@@ -105,6 +115,7 @@ internal static partial class SuppressionShape
         {
             "pragma" or "suppress-message" or "slopwatch-suppress" or "slopwatch-ignore" => [path],
             "slopwatch-baseline" => [entry.Groups["scope"].Value],
+            GlobalConfig => sources,
             "no-warn" or "no-error" or "warnings-not-as-errors" or "msbuild-warnings-as-messages" => path.EndsWith(".cs", StringComparison.Ordinal)
                 ? [path]
                 : sources.Where(file => file.StartsWith(WarningListFolder(path, files), StringComparison.Ordinal)),
@@ -122,7 +133,13 @@ internal static partial class SuppressionShape
         return staysInFolder ? path[..^name.Length] : string.Empty;
     }
 
-    private static string Normalize(string rule) => rule.All(char.IsAsciiDigit) ? "CS" + rule.PadLeft(4, '0') : rule;
+    /// <summary>A pragma may leave out the prefix of a compiler rule, and an analyzer configuration names the rule inside its key.</summary>
+    private static string Normalize(string rule)
+    {
+        var name = rule.Split('.') is ["dotnet_diagnostic", var id, "severity"] ? id.ToUpperInvariant() : rule;
+
+        return name.All(char.IsAsciiDigit) ? "CS" + name.PadLeft(4, '0') : name;
+    }
 
     [GeneratedRegex(@"^(?<channel>\S+) (?<path>.+?) \[(?<scope>.*?)\] (?<rule>\S+)", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex LedgerEntry();

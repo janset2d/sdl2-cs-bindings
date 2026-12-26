@@ -223,9 +223,9 @@ reason it stays and the change that will remove it. A shrinking baseline needs n
 ## Test source gate
 
 A [repository gate](../../build/_build.Tests/Integration/RepositoryGates/TestSourceGateTests.cs) with the rules of the
-same gate in [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) counts five things in test code:
+same gate in [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) counts six things in test code:
 an `IsEquivalentTo` that does not name its `CollectionOrdering`, an `Assert.That(…)` that reduces a collection to true or false,
-a use of the real clock, a file over 800 lines, and a unit test in another folder than its subject's. Its baseline shrinks
+a use of the real clock, a new `DOTNET_CLI_HOME`, a file over 800 lines, and a unit test in another folder than its subject's. Its baseline shrinks
 only. The analyzer also bans the real clock in every project; [Directory.Build.props](../../Directory.Build.props) names the
 two exceptions. Beside it, one test caps the size of the test infrastructure and one refuses a merge marker in any tracked text.
 

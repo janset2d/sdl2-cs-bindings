@@ -25,6 +25,18 @@ public sealed class SuppressionShapeTests
     }
 
     [Test]
+    [Arguments("", Pragma, $"{Source}: CA1000 is suppressed through globalconfig, pragma")]
+    [Arguments("[*.cs]\n" + Lowered, "internal sealed class A;", $"{Source}: CA1000 is suppressed through editorconfig, globalconfig")]
+    [Arguments("[*.cs]\n" + Raised, Pragma, "")]
+    public async Task FindOverlaps_Should_Let_The_Setting_Of_A_File_Win_Over_A_Global_One(string config, string source, string expected)
+    {
+        var overlaps = SuppressionShape.FindOverlaps(
+            [(".globalconfig", "is_global = true\ndotnet_diagnostic.ca1000.severity = none"), (".editorconfig", config), (Source, source)]);
+
+        await Assert.That(string.Join('\n', overlaps)).IsEqualTo(expected);
+    }
+
+    [Test]
     [Arguments("src/P/P.csproj", Source)]
     [Arguments("src/P/P.csproj", "src/P/Nested/A.cs")]
     [Arguments("src/Directory.Build.props", Source)]

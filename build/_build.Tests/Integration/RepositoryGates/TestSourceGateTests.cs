@@ -23,7 +23,7 @@ public sealed partial class TestSourceGateTests
         await Assert.That(added).IsEmpty().Because(
             "order-blind: pass CollectionOrdering. collapsed: assert on the collection, not on true or false. " +
             "clock: run the bound on a manual TimeProvider. long: split the file before 800 lines. " +
-            "mirror: move the test beside its subject's mirror.\n" + string.Join('\n', added));
+            "mirror: move the test beside its subject's mirror. cli-home: a new .NET home needs a review of its isolation.\n" + string.Join('\n', added));
         await Assert.That(stale).IsEmpty().Because("Fixed, so remove or lower the entry:\n" + string.Join('\n', stale));
     }
 

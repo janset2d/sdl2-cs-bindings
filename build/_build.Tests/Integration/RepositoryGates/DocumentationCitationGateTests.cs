@@ -25,6 +25,18 @@ public sealed partial class DocumentationCitationGateTests
         await Assert.That(stale).IsEmpty().Because("Stale baseline entries:\n" + string.Join('\n', stale));
     }
 
+    /// <summary>What a reader of the code cannot follow: a plan's task, a design section, a decision or research number. Also a switch that accepts snapshots unread.</summary>
+    [Test]
+    public async Task NonMarkdownFiles_Should_Carry_No_Residue_Of_A_Plan()
+    {
+        var residue = RepositoryFiles.Tracked
+            .Where(path => GateScopes.IsCitationScanned(path) && !path.Contains("/Generated/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .SelectMany(path => Residue().Matches(RepositoryFiles.ReadText(path) ?? string.Empty).Select(match => $"{path}|{match.Value}"));
+
+        await Assert.That(residue).IsEmpty();
+    }
+
     private static string[] Citations() => [.. RepositoryFiles.Tracked
         .Where(GateScopes.IsCitationScanned)
         .SelectMany(path => Citation().Matches(RepositoryFiles.ReadText(path) ?? string.Empty).Select(match => $"{path}|{match.Value}"))
@@ -33,4 +45,7 @@ public sealed partial class DocumentationCitationGateTests
 
     [GeneratedRegex("(?<![\\w./\\\\-])(?:docs[/\\\\][^\\s\"'<>)\\]]+|AGENTS\\.md|GLOSSARY\\.md)", RegexOptions.None, 1000)]
     private static partial Regex Citation();
+
+    [GeneratedRegex(@"\bTask [0-9]+\b|\bdesign §|\bADR-[0-9]{3,4}\b|\bQ[0-9]{3}\b|(?<![A-Za-z])[Aa]uto_?[Vv]erify(?![A-Za-z])", RegexOptions.None, Timeout.Infinite)]
+    private static partial Regex Residue();
 }

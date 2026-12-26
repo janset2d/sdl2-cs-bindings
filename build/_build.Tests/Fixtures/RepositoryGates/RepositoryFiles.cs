@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 
@@ -28,11 +27,8 @@ internal static class RepositoryFiles
             {
                 return Git("rev-parse", "--is-inside-work-tree").Trim() == "true";
             }
+            // Git says that there is no work tree. A missing git is an error that the caller sees.
             catch (InvalidOperationException)
-            {
-                return false;
-            }
-            catch (Win32Exception)
             {
                 return false;
             }
