@@ -1,0 +1,33 @@
+﻿[assembly: System.Reflection.AssemblyMetadata("IsAotCompatible", "True")]
+[assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
+[assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
+[assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v10.0", FrameworkDisplayName=".NET 10.0")]
+namespace SDL2.Ttf
+{
+    public enum TTF_Direction
+    {
+        TTF_DIRECTION_LTR = 0,
+        TTF_DIRECTION_RTL = 1,
+        TTF_DIRECTION_TTB = 2,
+        TTF_DIRECTION_BTT = 3,
+    }
+    public readonly struct TTF_Font : System.IEquatable<SDL2.Ttf.TTF_Font>
+    {
+        public TTF_Font(nint value) { }
+        public bool IsNotNull { get; }
+        public bool IsNull { get; }
+        public System.IntPtr Value { get; }
+        public static SDL2.Ttf.TTF_Font Null { get; }
+        public nint DangerousGetHandle() { }
+        public bool Equals(SDL2.Ttf.TTF_Font other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static nint op_Explicit(SDL2.Ttf.TTF_Font value) { }
+        public static SDL2.Ttf.TTF_Font op_Explicit(nint value) { }
+        public static bool operator !=(SDL2.Ttf.TTF_Font left, SDL2.Ttf.TTF_Font right) { }
+        public static bool operator ==(SDL2.Ttf.TTF_Font left, SDL2.Ttf.TTF_Font right) { }
+    }
+}
+
+// Function-pointer signatures: none

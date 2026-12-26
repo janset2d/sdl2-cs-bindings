@@ -18,6 +18,8 @@ public interface IPathService
     public FilePath GetGenerationRunReportFile();
     /// <summary>artifacts/binding-generation/oracle-evidence.md</summary>
     public FilePath GetOracleEvidenceFile();
+    /// <summary>artifacts/binding-package-validation</summary>
+    public DirectoryPath BindingPackageValidationOutput { get; }
     /// <summary>external/sdl2-cs/src</summary>
     public DirectoryPath Sdl2CsSourceDir { get; }
     public DirectoryPath HarvestOutput { get; }

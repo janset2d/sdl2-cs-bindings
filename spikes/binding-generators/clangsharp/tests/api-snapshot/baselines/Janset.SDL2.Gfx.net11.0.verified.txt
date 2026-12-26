@@ -1,0 +1,18 @@
+﻿[assembly: System.Reflection.AssemblyMetadata("IsAotCompatible", "True")]
+[assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
+[assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
+[assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETCoreApp,Version=v11.0", FrameworkDisplayName=".NET 11.0")]
+namespace SDL2.Gfx
+{
+    public struct FPSmanager
+    {
+        public uint baseticks;
+        public uint framecount;
+        public uint lastticks;
+        public uint rate;
+        public float rateticks;
+    }
+}
+
+// Function-pointer signatures: none

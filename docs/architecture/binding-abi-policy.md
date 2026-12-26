@@ -1,6 +1,6 @@
 # Binding ABI and API Policy
 
-Date: 2026-11-06
+Date: 2026-11-30
 
 This document owns native-to-managed translation and public API shape.
 [Generation](binding-generation.md) owns input authority, determinism, configuration and promotion
@@ -162,7 +162,11 @@ Full RWops and SysWM layouts require platform proof before replacing quarantine.
 
 Callback parameters, pointer-to-callback slots, returns and fields use typed
 `delegate* unmanaged[Cdecl]<…>` signatures on **every TFM**. One public signature per function is
-the contract; only import implementation differs. Callback identity does not prove rooting or
+the contract; only import implementation differs. On .NET Framework, an import whose signature references
+a struct with function-pointer fields, directly or nested, is a typed public method over a private import
+that takes that struct pointer as `void*`, because the .NET Framework marshaller rejects such structs.
+There, managed code calling a native function pointer stored in such a field is unsupported when that
+pointer's signature takes such a struct pointer. Callback identity does not prove rooting or
 registration lifetime. Managed callback helpers need explicit registration/unregistration, lifetime,
 thread and null-to-disable policy. Mixer persistent background callbacks and synchronous
 call-scoped callbacks are separate lifetime classes; do not silently unify them.

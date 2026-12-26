@@ -1,0 +1,25 @@
+﻿[assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETStandard,Version=v2.0", FrameworkDisplayName=".NET Standard 2.0")]
+namespace SDL2.Image
+{
+    public struct IMG_Animation
+    {
+        public int count;
+        public unsafe int* delays;
+        public unsafe SDL2.SDL_Surface** frames;
+        public int h;
+        public int w;
+    }
+    [System.Flags]
+    public enum IMG_InitFlags
+    {
+        IMG_INIT_JPG = 1,
+        IMG_INIT_PNG = 2,
+        IMG_INIT_TIF = 4,
+        IMG_INIT_WEBP = 8,
+        IMG_INIT_JXL = 16,
+        IMG_INIT_AVIF = 32,
+    }
+}
+
+// Function-pointer signatures: none
