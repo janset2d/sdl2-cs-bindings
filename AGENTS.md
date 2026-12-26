@@ -16,7 +16,6 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
 
 - Repository artifacts are written in English. Scratch work lives under the gitignored `/temp/`, and
   nothing permanent refers to it; validated outcomes move into code or canonical documentation.
-- Be direct. Challenge a decision with mechanisms and sources, not with convention.
 - Every change is correct on Windows, Linux and macOS. vcpkg and Cake Frosting are the build
   backbone; proposals work inside them.
 - The Linux builder base (Ubuntu 20.04 focal, glibc 2.31) is a constitutional floor: it is never
@@ -25,18 +24,25 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
 - Generated binding sources change only by running the generator; review the complete diff.
 - [`external/`](external/) submodules are read-only upstream evidence. [`external/sdl2-cs`](external/sdl2-cs) is transitional and
   untrusted for production testing.
-- A question asks for an answer, not an unrequested change. When intent is ambiguous, present the
+- Be direct, practical, and clear. Challenge decisions with mechanisms and sources rather than convention; do
+  not agree your way into a weaker architecture.
+- A question asks for an answer, not an unrequested mutation. When a request is ambiguous, present the
   options, recommend one, and ask.
+- Read the canon and the code a change touches before writing. When the request leaves the structure open,
+  take the shape the surrounding code already uses and name it in your summary. Prefer the smallest correct
+  change over a broad refactor.
+- When implementation contradicts current canon, stop the affected work and follow
+  [Deviation](docs/engineering/workflow.md#deviation); never silently code around the contradiction.
 - Before expanding the agreed scope materially or changing the architecture, show Deniz the
   problem, evidence, options and recommendation. Wait for his decision on that change.
-- Read the canon and the code a change touches before writing. Take the shape the surrounding code
-  already uses, name it in your summary, and prefer the smallest correct change.
-- Write nothing that a reviewer could not vouch for: no unrequested code, no parallel abstraction, no
+- Hand-written behaviour follows upstream's first-party behaviour at the pin. Any divergence from it is the
+  maintainer's decision, recorded with its reason in the canon it concerns; propose one, never ship one on
+  your own judgement.
+- Claim that SDL, a native library or a tool cannot do something only after the
+  [checks for such a claim](docs/engineering/workflow.md#claims-about-sdl-and-the-tools). Until then, say
+  where you looked and rest no decision on it.
+- Write nothing a reviewer could not vouch for: no unrequested code, no parallel abstraction, no
   masked error, no unproven test ([slop review](docs/engineering/slop-review.md)).
-- Say that SDL, a native library or a tool cannot do something only after the
-  [checks for such a claim](docs/engineering/workflow.md#claims-that-something-is-missing).
-- When code and canon disagree, classify it under Deviation in
-  [workflow](docs/engineering/workflow.md#deviation); levels 2 and 3 stop the affected work.
 - Write engineered-enough code: explicit over clever; handle every edge case the change can meet,
   and add nothing the change does not need. Prove each behaviour change by the result a caller can
   observe; [testing style](docs/engineering/testing-style.md) says when the proof stays as a test.

@@ -1,161 +1,243 @@
-# Slop review
+# Slop Review
 
 Date: 2026-12-26
 
-What slop means here, how to recognize it, and the rubric that every change and every review applies.
-[Coding style](coding-style.md) and [testing style](testing-style.md) say how to write code and tests; this
-page says how to recognize text that should not have been written.
+What slop means in this repository, how to recognize it, and the rubric that every change and every review
+applies. It complements [coding style](coding-style.md) and [testing style](testing-style.md): they say how to write code and tests, and
+this file says how to recognize text that should not have been written. The evidence from this repository is
+in internal research, 2026-12-26, "Whole-stack review".
+
+Everything up to Gardening is the text of
+[opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet), changed only where a name, a
+missing counterpart or a decision of this repository asks for it. The IDs and numbers are the same in both
+repositories. The last section holds what exists only here; where it names an exception, the exception
+applies.
 
 ## Definition
 
-**Slop** is code, a test, configuration or prose whose cost to verify and maintain exceeds the value it adds.
-It compiles, passes the gate and looks plausible, yet it has at least one of these properties:
+**Slop** is code, a test, configuration or prose whose cost to verify and maintain exceeds the
+value it adds. It compiles, passes the gate and looks plausible, yet it has at least one of these
+properties:
 
 - **removable:** deleting or simplifying it loses no behaviour and no information;
 - **unrequested:** no stated purpose of the change needs it;
-- **out of place:** it ignores an existing API, seam, convention or rule;
+- **out of place:** it ignores an existing API, seam, convention or canon rule;
 - **unproven:** no check would fail if it were wrong, or its author cannot explain it.
 
-Every line that reaches `master` needs someone who can vouch for it. Slop differs from technical debt: debt is
-a deliberate, priced trade-off. Slop is usually nobody's decision, and it grows with volume and with parallel
-work that cannot see its own prior art.
+Every line that reaches `master` needs someone who can vouch for it.
+
+Slop differs from technical debt. Debt is a deliberate, priced trade-off that announces itself
+through friction. Slop is usually nobody's decision. It looks clean and green, and it grows with
+volume and with parallel work that cannot see its own prior art. It is prevented at the gate and
+swept continuously; it is not paid down later.
 
 ## Not slop here
 
-- Low-level evidence: the comparison with the C compiler, calls into the real SDL, a real .NET Framework
-  process. Two of these checks may fail on one fault and still catch different ones.
-- The shape of generated output. It is judged as shipped product and fixed in the generator.
-- `ConfigureAwait(false)` in shipped libraries, and an `#if` that an analyzer or a framework forces.
-- An internal interface with one implementation that tests substitute.
-- A suppression that follows the policy below.
+These look like slop to a generic pass and are not:
+
+- `ConfigureAwait(false)` in product code: the analyzer policy requires it.
+- A one-implementation internal interface that tests substitute. It is a seam ([coding style](coding-style.md) §2), though
+  R2 below still applies when it duplicates a BCL abstraction.
+- Generated output's own shape. It is judged as shipped product, and fixed in the generator or its
+  configuration, never by hand ([binding generation](../architecture/binding-generation.md)).
+- A faithful port of upstream behaviour that canon records
+  ([ABI policy](../architecture/binding-abi-policy.md)).
+- An `#if` that an analyzer rule forces on one target framework.
+- A suppression that follows the suppression policy below.
 
 ## Catalog
 
-A finding cites the ID. **H** hides wrong behaviour or makes a gate lie, **M** costs maintainability, **L** is noise.
+Each pattern has an ID that reviews and findings cite. Severity follows impact: **H** hides wrong
+behaviour or makes a gate lie, **M** costs maintainability or consistency across slices, and **L**
+is noise.
 
-| ID | In code | Sev |
+### Production code
+
+| ID | Pattern | Sev |
 |---|---|---|
-| SLOP-01 | A parallel abstraction for a concern that Cake, the BCL, Polyfill, MSBuild, the .NET SDK or an existing seam already covers | M |
+| SLOP-01 | A parallel abstraction for a concern that an existing API, Polyfill or seam already covers | M |
 | SLOP-02 | A near-duplicate helper or idiom in another slice | M |
-| SLOP-03 | An interface, factory or options type with no named reason | M |
-| SLOP-04 | A wrapper with one caller that adds no policy | L–M |
-| SLOP-05 | Guards on internal invariants, missing guards at real boundaries | L / H |
-| SLOP-06 | A failure that is caught and continued, or turned into a default | H |
-| SLOP-07 | A silent fallback that turns a failure into a valid-looking result | H |
+| SLOP-03 | A speculative abstraction: an interface, factory or options type with no named reason | M |
+| SLOP-04 | A one-call wrapper that adds no policy, or a half-applied abstraction | L–M |
+| SLOP-05 | Misplaced defence: guards on internal invariants, missing guards at real boundaries | L / H |
+| SLOP-06 | Error masking: catch and continue, catch and return a default, a comment-only catch | H |
+| SLOP-07 | A silent fallback chain that turns a failure into a valid-looking result | H |
 | SLOP-08 | A null-forgiving `!` with no stated guarantee | M |
-| SLOP-09 | A comment that restates, narrates history or no longer holds | L / M |
-| SLOP-10 | Dead code and leftovers of an abandoned approach | M |
-| SLOP-11 | An unrequested option, feature or rewrite | M |
+| SLOP-09 | Comment slop: restating, history narration, plan residue, a stale rationale | L / M when stale |
+| SLOP-10 | Dead code and leftovers from an abandoned approach | M |
+| SLOP-11 | Scope creep: a drive-by rewrite, an unrequested option or feature | M |
 | SLOP-12 | `CancellationToken.None` or `default` passed to get past a rule | M |
 | SLOP-13 | Background work with no owner and no fault path | M–H |
-| SLOP-14 | A policy value repeated instead of one named constant | L–M |
-| SLOP-15 | Private-method soup | M |
-| SLOP-16 | Thresholds raised, or one rule silenced through several channels | H |
-| SLOP-17 | A number, flag, rule ID or knob that nobody checked | M–H |
-| SLOP-18 | Generic names and boolean parameters that hide intent | L |
-| SLOP-19 | A native handle, buffer, process or disposable with no named owner | H |
-| SLOP-20 | An exemption that no longer exempts anything, or whose reason is false | M |
-| SLOP-21 | An `#if` for a framework or system that repeats what a helper already decides | M |
+| SLOP-14 | A policy literal repeated instead of one named constant | L–M |
+| SLOP-15 | Private-method soup: stateful chains spread over many small members | M |
+| SLOP-16 | Suppression sprawl: thresholds raised, one rule silenced through several channels | H |
+| SLOP-17 | An unverified claim: a knob, flag, rule ID or number nobody checked | M–H |
+| SLOP-18 | Generic naming and boolean parameters that hide intent | L |
+| SLOP-19 | Reinventing what the BCL or Polyfill already provides | L–M |
+| SLOP-20 | Async elision applied inconsistently | L |
+| SLOP-21 | A target-framework or OS `#if` that duplicates a platform helper | M |
+| SLOP-22 | A process, handle or disposable with no named owner | H |
+| SLOP-23 | Suppression rot: an exemption that no longer suppresses anything, or whose reason is false | M |
 
-| ID | In tests | Sev |
+### Tests
+
+| ID | Pattern | Sev |
 |---|---|---|
-| SLOP-T01 | An expected value copied from our own output | H |
-| SLOP-T02 | A test weakened to go green, or product code special-cased for a test | H |
-| SLOP-T03 | An assertion collapsed to a boolean, or blind to order | M–H |
-| SLOP-T04 | A copied arrangement in place of a builder | M |
-| SLOP-T05 | A test that another enforced check makes redundant | M |
-| SLOP-T06 | Asserting the implementation in place of the contract | L–M |
+| SLOP-T01 | An expected value taken from running our own implementation | H |
+| SLOP-T02 | A test weakened or edited to go green, or production code special-cased for a test | H |
+| SLOP-T03 | A hollow or boolean-collapsed assertion, or a branch whose defect no check would catch | M–H |
+| SLOP-T04 | Copy-pasted arrange instead of a builder | M |
+| SLOP-T05 | Redundant tests and oversized test classes | M |
+| SLOP-T06 | Asserting implementation detail instead of the contract | L–M |
 | SLOP-T07 | A verdict decided by the clock | M–H |
-| SLOP-T08 | A case that no caller can produce | L |
-| SLOP-T09 | An API text accepted without reading it | H |
+| SLOP-T08 | A test for a case the public contract cannot produce | L |
+| SLOP-T09 | Snapshot auto-accept | H |
 | SLOP-T10 | A test of a test helper that could not silently give a wrong result | M |
-| SLOP-T11 | A test of an imitation in place of the product | H |
 
-| ID | In prose, configuration and the generator | Sev |
+### Prose, configuration and generator
+
+| ID | Pattern | Sev |
 |---|---|---|
-| SLOP-P01 | A copied rule that drifts from its owner | M |
-| SLOP-P02 | Configuration appended in place of merged | L |
+| SLOP-P01 | A copied canon rule that drifts from its owner | M |
+| SLOP-P02 | Configuration appended instead of merged: duplicate globs, repeated reasons | L |
 | SLOP-P03 | Filler in commits, pull requests and ADRs | L |
-| SLOP-P04 | Evidence that no program reads and no reader needs | M |
-| SLOP-G1 | Manifest rows that repeat one rule, or a value that the generator can derive | M |
-| SLOP-G2 | One marker or emitted text written in several generator files in place of one owner | L–M |
+| SLOP-P04 | An XML summary that only restates the member name | L |
+| SLOP-P05 | Mechanism narrated in a public `<summary>`, where it reads as contract | M |
+| SLOP-G1 | Configuration rows that apply one rule over and over instead of a mechanical rule | M |
+| SLOP-G2 | A configuration row whose value the generator can already derive | M |
+| SLOP-G3 | A magic marker written in several generator files instead of one owner | L–M |
+| SLOP-G4 | A fixed per-function template that a shared base could carry | M |
+| SLOP-G5 | Placeholder XML summaries in generated output | M |
 
 ## Rubric
 
-Apply it for each file or slice after the gate is green. Do not flag what the gate already catches.
+Apply the rubric per file or per slice, after the gate is green. Do not flag what the gate already
+catches. Each item is pass, fail or not applicable, and a fail names its reason.
 
-**Code**
+### Production code
 
-- **R1. It earns its place.** Deleting or simplifying it would lose behaviour or information.
-- **R2. One abstraction for one concern.** Look in Cake, the BCL, Polyfill and the existing seams first.
-- **R3. Every interface names its reason:** a seam that tests substitute, an extension point, or in the build host
-  one of the [reasons of its decision](../adr/0002-target-centric-build-host.md#25-interfaces-and-dependency-injection).
-- **R4. Guard at boundaries, trust nullable annotations inside.**
-- **R5. No masked errors.** A catch rethrows, filters or converts into an outcome that the caller sees.
+- **R1. It earns its place.** Deleting or simplifying the construct would lose behaviour or information. A
+  wrapper exists because it adds policy, such as error mapping that callers rely on.
+- **R2. One abstraction per concern.** Look in the BCL, Polyfill and the existing seams first. A substituted
+  seam that duplicates `TimeProvider`, for example, fails this item even though it passes R3.
+- **R3. Every interface names its reason:** a seam that tests substitute, a public extension point, or DI
+  composition.
+- **R4. Guard at boundaries, trust nullable annotations inside.** Public entry points guard their arguments.
+  Internal code does not re-check what the annotations prove.
+- **R5. No masked errors.** A catch rethrows, filters, or converts the error into a typed outcome the caller
+  sees. It never returns a default. A best-effort swallow follows the suppression policy below.
 - **R6. No silent fallback.** A degraded path is visible to the caller or in the result.
 - **R7. Every `!` states its guarantee** in one sentence, or it goes.
-- **R8. Cancellation flows.** `CancellationToken.None` appears only with its reason.
-- **R9. Comments say why, in the present tense.**
-- **R10. One source for each policy value.**
-- **R11. Every hunk traces to the stated purpose of the change.**
-- **R12. Every native handle, buffer, callback, process and disposable has a named owner.**
-- **R13. An `#if` names the gap** that Polyfill does not cover, or the rule that forces it.
+- **R8. Cancellation flows.** `CancellationToken.None` appears only with a stated reason, for example a
+  shutdown that must finish after the caller cancelled.
+- **R9. Comments say why, in the present tense.** No restating, no plan numbers, no history, no documentation
+  paths ([documentation](documentation.md#references), References). A rationale stays true for the code beside it.
+- **R10. One source per policy constant,** including values that upstream parity fixes.
+- **R11. Scope.** Every hunk traces to the stated purpose of the change.
+- **R12. Suppressions follow the policy below.**
+- **R13. Background work has an owner and a fault path.** A task that is started and not awaited is either
+  stored and observed by its owner, or its comment states what owns it and where its faults go, and the code
+  backs that claim.
+- **R14. A multi-target fork earns its place.** Each `#if` names the API gap that Polyfill and the platform
+  helpers do not cover, or the analyzer rule that forces it. A gap that stays open is written beside the
+  `#if`, with what was tried.
+- **R15. Every process, handle and disposable has a named owner.** No disposable is captured by a discarded
+  task.
 
-**Tests**
+### Tests
 
-- **T1. The expected value comes from outside:** the C header or compiler, SDL's source or tests, or an
-  observed native result. It is never pasted from our own output.
-- **T2. The test fails when the change is reverted.** A fix shows red, then green. A test that pins behaviour for a
-  rewrite is proven by a [planted fault](testing-style.md#proof-by-a-planted-fault).
-- **T3. The assertion prints a useful failure.**
-- **T4. Existing assertions are not weakened** without a recorded decision and evidence that the old
-  expectation was wrong.
-- **T5. It earns its place:** deleting it would let a named defect through ([testing style](testing-style.md#a-test-protects-the-product)).
-- **T6. A test of code that shapes text covers its edges:** empty text, a separator at both ends, an escape
-  character beside a quote, a character of more than one byte.
+- **T1. The oracle comes from upstream evidence:** the C header or its compiler, upstream source, or an
+  observed native result kept as test data. It is never pasted from our own output.
+- **T2. The test fails if the change is reverted.** A fix shows red, then green. Characterization tests that
+  pin behaviour a rewrite keeps are proven by a named mutant instead of T2's red-then-green.
+- **T3. Assertions state intent and print a useful failure.** A collection assertion reports the elements it
+  saw; `Assert.That(x.Any(…)).IsTrue()` reports only `false`.
+- **T4. Arrange goes through builders.**
+- **T5. Existing assertions are not weakened** in a fix without a recorded decision and the upstream evidence
+  that the old expectation was wrong.
+- **T6. Assert the contract,** not implementation detail.
+- **T7. The event decides, never the clock** ([testing style](testing-style.md) §6).
+- **T8. The case is reachable** through the public contract or the native library.
+- **T9. Tests of string-shaping code cover the boundaries:** separators at both ends, and escape characters
+  next to quotes.
+- **T10. It earns its place.** Deleting the test would let a named defect through unnoticed
+  ([testing style](testing-style.md#1-a-test-protects-the-product) §1).
 
-**Prose**
+### Prose and configuration
 
-- **P1. One home for each fact,** with short relays elsewhere.
-- **P2. A `<summary>` says what the member is for,** in more than its name. Mechanism goes into `<remarks>`.
+- **P1.** One canonical home, with relays elsewhere. No duplicated globs or conditions, and one shared reason
+  instead of copies.
+- **P2.** A `<summary>` says what the member is for, in more than its name, in about 40 words or fewer.
+  Mechanism detail goes in `<remarks>`.
+- **P3.** A new claim that SDL, a native library or a tool cannot do something gives or links the result of
+  each check ([workflow](workflow.md#claims-about-sdl-and-the-tools), Claims about SDL and the tools).
 
-## Suppressions
+## Suppression policy
 
-The order is: fix the code; then one narrow [.editorconfig](../../.editorconfig) entry whose comment names the
-rule that wins and says that the other stays on elsewhere; then a suppression.
+A suppression silences a gate, so it is rare, visible and counted:
 
-- It names the rule and a reason that is true for the code beside it. "Waiting for a decision" is a dated
-  exception with its issue, not a winning rule.
-- It has Deniz's approval. A new one is called out in the pull request.
-- One channel for each rule and file. The ledger test fails on any change that the ledger does not show.
-- One that no longer suppresses anything is removed.
-- A swallowed failure is one that the caller cannot act on, such as a cleanup after the result is known. Its
-  suppression says where the failure is observed.
+- **It names the rule and its reason,** and the reason is true for the code beside it.
+- **It has the maintainer's approval.** A new suppression is called out in the pull request body.
+- **One channel per rule per file.** The channels are:
+  - `[SlopwatchSuppress]` and `slopwatch-ignore`;
+  - `#pragma warning disable`;
+  - `[SuppressMessage]`;
+  - `.editorconfig` severities, `.globalconfig` and `<NoWarn>`.
+- **It is counted.** The suppression ledger test fails on any change the ledger does not show, so
+  the ledger moves in the same pull request as the suppression.
+- **A best-effort swallow** is a failure the caller cannot act on, such as cleanup after the
+  outcome is already decided. It uses a reason-bearing `[SlopwatchSuppress("SW003", "...")]` that
+  says where the failure is observed. A discarded `Try…` result is not a substitute.
+- **A suppression that no longer suppresses anything is removed,** and so is one whose reason is
+  no longer true.
 
-## In a review
+The preferred order is the code fix, then a narrow per-rule arbitration that names the winning rule
+([quality gates](quality-gates.md#analyzer-policy), Analyzer policy), then a suppression.
 
-- A design or a plan is compared with the [purpose](../../AGENTS.md#purpose) first: what it serves, and what it
-  leaves out without saying so.
-- The review names the total since `master`: product, tests, tools and documents apart.
-- It answers "what can be deleted?". A finding that asks for one more guard, test or tool names the failure
-  that it prevents, says whether that failure happened here, and shows the plain alternative beside the price:
-  a sentence, or a setting that the .NET SDK, Cake or the compiler already has.
-- The reviewer judges before reading the pull request text, and comes from another model family than the author
-  when a model wrote the change.
-- Every finding that the change does not fix gets a record under [Findings](workflow.md#findings).
+## How review uses this
+
+- A review of a design, a plan or a feature first compares it with the [purpose](../../AGENTS.md#purpose):
+  which functions or upstream behaviour it serves, and what it leaves out without saying so.
+- Every review also answers "what can be deleted?". A finding that asks for one more guard or test names the
+  realistic failure it prevents.
+- A reviewer judges independently before reading the pull request description, cites catalog IDs and rubric
+  items, and flags only what is above a confidence bar.
+- A reviewer from a different model family than the author's reviews every change that a model drafted.
+- Every finding the change does not fix gets a record ([workflow](workflow.md#findings), Findings).
 
 ## Gardening
 
 After a wave of work, one pass over the commits, reverts and review findings:
 
-1. A mistake that happened twice is a class. Fix the class.
-2. Take the highest level that works: remove the second way of doing it, then a type or an analyzer, then a
-   gate whose message names the fix, then a test of behaviour. Prose comes last, **and only for a judgement
-   call**, because nothing fails when a contributor skips it.
-3. Show that a new gate fails on the real mistake.
-4. Delete the prose that a gate now enforces.
-5. When a kind of slop keeps coming back, find the instruction that asks for it and fix that too.
+1. A mistake that happened twice is a class. Fix the class, not the instance.
+2. Take the highest level that works: remove the second way of doing it, then a type or analyzer,
+   then a guard whose message names the fix, then a test of behaviour. Prose comes last, and only
+   for a judgement call, because nothing fails when a contributor skips it.
+3. Show that a new guard fails on the real mistake.
+4. Delete the prose that a guard now enforces.
+5. When a kind of slop keeps coming back, find the instruction that asks for it (a template, a brief,
+   a rule here) and fix that too. Deletion alone does not last.
 
-After every release, prune the tests once. Before tests are deleted in bulk, two readers from different model
-families judge each one, and the fault that a test covers is planted with all the proposed deletions applied.
-When no other check fails, the test stays.
+After every release, prune the tests once. Count the tests and lines added since the last release,
+find out why they were added, and delete those that protect nothing [testing style](testing-style.md#1-a-test-protects-the-product) §1 names.
+
+Before tests are deleted in bulk, two independent readers judge each one, agents from two different
+model families. Only a test that both would delete is a candidate. If it covers something that §1
+protects, break that with all the proposed deletions applied: when no other check fails, the test
+stays.
+
+## Only in this repository
+
+| ID | Pattern | Sev |
+|---|---|---|
+| SLOP-J1 | A test of an imitation of the product in place of the product | H |
+| SLOP-J2 | Recorded evidence that no program reads and no reader needs | M |
+
+- **Low-level evidence is not slop:** the comparison with the C compiler, calls into the real SDL, a real .NET
+  Framework process. Two of these checks may fail on one fault and still catch different ones.
+- **SLOP-01 and R2 also cover Cake, MSBuild and the .NET SDK.** Look there before you write an abstraction.
+- **R3 has more reasons in the build host:** those of its
+  [decision](../adr/0002-target-centric-build-host.md#25-interfaces-and-dependency-injection).
+- **R15 and SLOP-22 cover native handles, buffers and callbacks too.**
+- **An `.editorconfig` entry** names the rule that wins and says that the other one stays on elsewhere. "Waiting for a
+  decision" is a dated exception with its issue, not a winning rule.

@@ -18,9 +18,10 @@ Current rules for documentation ownership, authority, references and lossless ma
 | Contributor entry point | [CONTRIBUTING.md](../../CONTRIBUTING.md) | How a person outside the project changes something |
 | Research and session operations | Private companion repository | Non-normative evidence and handoffs |
 
-Audience decides the place. What a user of the packages needs goes into consumer documentation, what
-maintainers and agents share into architecture, engineering, decisions or the glossary, and what only a
-coding agent needs into [AGENTS.md](../../AGENTS.md) or the companion repository.
+Audience decides placement. Knowledge for consumers of the packages belongs in the consumer documentation;
+knowledge shared by maintainers and agents belongs in architecture, engineering, ADR, domain, or operational
+documents; guidance needed only by coding agents belongs in [AGENTS.md](../../AGENTS.md) or the private
+companion repository.
 
 ## Companion repository
 
@@ -57,9 +58,15 @@ Per-slice specs and plans live temporarily in `docs/superpowers/specs/` and `doc
 When the slice ships, move durable insight to canon or an ADR, copy the temporary files
 byte-identically to `docs/archive/superpowers/` in the companion repository, then delete the public copies.
 Sentences that change when work completes belong in the operational-state document, not evergreen canon.
-Keep documentation current in the same change as the behaviour it describes. A current document states how
-things are, not how they came to be; dated research and decision records keep the history. Check a handoff
-against live Git and GitHub before you act on it.
+Keep documentation current in the same change as the behaviour it describes.
+
+Current-state documents describe the status quo rather than narrating their amendment history.
+Dated research preserves the history and may state decisions later superseded; it must never be
+used as current policy without following its links to current canon. ADRs record decision rationale,
+not work-queue state.
+
+Handovers are consumed against
+live Git and GitHub, then deleted when the follow-up ships or a newer handoff supersedes them.
 
 ## References
 

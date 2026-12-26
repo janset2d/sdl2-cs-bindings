@@ -54,7 +54,7 @@ the Cake wrapper, runs postprocess in-process and validates before transactional
 - [tools.cs](../../tools.cs) stays standalone. It may parse the [manifest](../../build/manifest.json)
   itself but references no build-host internals.
 - Prefer immutable records, value objects and pattern matching when they clarify the domain.
-- Warning suppressions follow [slop review](../engineering/slop-review.md#suppressions).
+- Warning suppressions follow [slop review](../engineering/slop-review.md#suppression-policy).
 - Expected failures use `Result<T, TError>`. Multi-check validation uses `ValidationReport` and `ValidationCheck`.
   Avoid OneOf-style result hierarchies.
 - Enforce design through review and current canon, not architecture-police tests.

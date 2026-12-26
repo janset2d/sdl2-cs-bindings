@@ -2,6 +2,66 @@
 
 Date: 2026-12-26
 
+## Assurance posture
+
+The repository is defensive and fail-closed by default. Guard public preconditions and local representability,
+assert internal invariants, and fail loudly rather than guess. Do not turn that posture into a second
+validator for what SDL checks itself.
+
+Assurance intensity follows blast radius:
+
+1. Shipped bindings and native libraries receive the strongest layout, conversion, ownership, multi-TFM, and
+   behavioral evidence.
+2. Committed generated output is protected by reviewed diffs, the analyzer wall, regeneration, public-API
+   locks, and ABI tests.
+3. Repository tooling internals receive targeted evidence for their actual consumers and known lossy seams.
+   Every additional mechanism must name a consumer or a concrete failure it prevents.
+
+The testing posture is deliberately strict: observation-based gates, deterministic tests, fakes only for
+published contracts, TUnit on Microsoft.Testing.Platform, real-native integration where the native boundary is
+the product, and three-OS runtime acceptance. A flaky test is fixed at its root cause. It is never retried,
+given a wider bound, or quarantined.
+
+## Analyzer policy
+
+The analyzer wall is fail-closed and final. Build owns compiler, SDK CA, third-party analyzer,
+source-generator, and build-enforceable IDE diagnostics; the warning-level style formatter owns
+Roslyn rules classified `EnforceOnBuild.Never` plus deterministic import organization. Do not
+relitigate or broadly weaken either side to make a change pass. Redundant rules are deliberate where
+their coverage differs or supplies defense in depth. When a rule misfires on valid code, use a
+narrowly scoped per-rule arbitration comment that names the winning rule or contract; never roll
+back the policy globally. [.editorconfig](../../.editorconfig) contains the established pattern. A suppression of any
+kind follows the suppression policy in [slop review](slop-review.md#suppression-policy).
+
+- `LangVersion=15.0` and `AnalysisLevel=11.0` are deliberate numeric pins. Never replace either with `latest`.
+- C# 15 on net472 is unsupported by the platform documentation but deliberate repository practice, enabled in
+  the tests by source polyfills. Future language changes move the numeric pin intentionally.
+- `GenerateDocumentationFile=true` is load-bearing because CLI builds do not report IDE0005 consistently
+  without it. Keep the adjacent guard comment in `Directory.Build.props`.
+- Analyzer package currency is manual. Since SDK 9, the build does not warn reliably when the pinned
+  NetAnalyzers package falls behind the SDK; deliberate analyzer-package updates own that comparison
+  explicitly.
+- Repository-wide analyzer packages inherit into every project, and global warning escalation has no
+  `WarningsNotAsErrors` escape. The few project `NoWarn` rows apply equally to build and format, so build
+  mechanically owns enabled warning/error diagnostics from every third-party analyzer.
+- MSBuild task warnings escalate too (`MSBuildTreatWarningsAsErrors`): `TreatWarningsAsErrors` reaches only
+  the compiler, so a warning a target or task raises, such as SourceLink's missing commit, would otherwise
+  pass.
+- Product code uses `ConfigureAwait(false)`, triple-enforced by CA2007, MA0004 in `Always` mode, and
+  VSTHRD111. Tests and console hosts are exempt from all three rules.
+- `CA1502` attributes local functions declared in top-level statements to the compiler-generated `Main`, so a
+  top-level `Program.cs` accumulates every mode's dispatch complexity onto one method. Split the dispatch into
+  a named class instead of arbitrating the rule.
+
+The two format passes:
+
+```pwsh
+dotnet format whitespace <project> --verify-no-changes --no-restore --exclude external
+dotnet format style <project> --verify-no-changes --no-restore --severity warn --exclude external
+```
+
+Run a command without `--verify-no-changes` to apply its fixes.
+
 ## Commands
 
 [tools.cs](../../tools.cs) owns local orchestration. Use its Cake forwarder for ordinary target calls.
@@ -52,7 +112,7 @@ After the last edit, run the checks for the changed area and inspect their actua
 
 | Changed | Run |
 |---|---|
-| Any C# source, project or test | Slopwatch, a Release build with analyzers, both [format passes](#analyzers) |
+| Any C# source, project or test | Slopwatch, a Release build with analyzers, both [format passes](#analyzer-policy) |
 | Only documentation | The repository gates |
 | [build](../../build/), shared build properties, package pins, `global.json` | The full build-host suite |
 | The native declaration reader | Its separate Windows x64 suite with the restored tool root ([command](binding-generator-maintenance.md#configuration-audit)) |
@@ -61,38 +121,27 @@ After the last edit, run the checks for the changed area and inspect their actua
 
 Read the supported matrices from the [manifest](../../build/manifest.json)
 and [build properties](../../Directory.Build.props), not a copied list.
-Run the checks on a machine that does nothing else: several tests start real processes and have time limits.
-Record commands, exit codes and test totals; a run without a total, or with a total of zero, is no result.
-Record a red result before any rerun, and report a failed, skipped, weakened or unrun check as what it is.
-A successful build is not runtime evidence.
+Any local test run, check or gate, runs on an otherwise idle machine: several real-process tests have
+wall-clock bounds, and a concurrent build, package install or second gate on the same machine can
+turn them red without any change to the code. A red result is recorded before any rerun.
+A verdict never rides the clock ([testing style](testing-style.md)); a test whose hang guard a loaded host can still reach —
+a real tool's own bound, a `[Timeout]` measured in seconds — carries the keyless `[NotInParallel]`.
+
+Record commands, exit codes and test totals.
+A failed, skipped, weakened, or unrun gate must be reported
+honestly.
+"Builds" and "works" are different claims.
 Confirm CI is green on all required platforms before claiming integration readiness. If a platform
 cannot be checked locally, state the missing evidence; never imply that an unrun check passed.
 
-Every additional check, tool or test names a consumer or a concrete failure that it prevents.
-
-## Analyzers
-
-The analyzer wall is closed by default. The build owns compiler, SDK, third-party and build-enforceable
-style diagnostics; `dotnet format style` owns the style rules that no build reports. Do not weaken either
-to get a change through. When two rules contradict each other, or a rule is wrong for valid code, the order is
-the fix, a narrow exception that names the winning rule, and only then a [suppression](slop-review.md#suppressions).
-
-Shipped libraries await with `ConfigureAwait(false)`. [.editorconfig](../../.editorconfig) names the test folders and
-hosts that are exempt; any other project follows the rule. The packages of the
-analyzers are updated by hand: compare the pinned .NET analyzers with the SDK at each [refresh](workflow.md#dependency-refresh).
-
-```pwsh
-dotnet format whitespace <project> --verify-no-changes --no-restore --exclude external
-dotnet format style <project> --verify-no-changes --no-restore --severity warn --exclude external
-```
-
-Run a command without `--verify-no-changes` to apply its fixes.
-
 ## Performance
 
-Shipped calls aim for speed and no avoidable allocation; the build host avoids obvious repeated parsing and
-copying. A claim is settled by a measurement before and after, with exact bytes and not rounded kilobytes.
-A cost that the contract asks for is named, not hidden as an optimization to come.
+Performance is a standing concern weighted by artifact. Shipped hot paths target speed and zero avoidable
+allocation; tooling also avoids obvious redundant parsing, copying, buffering, and enumeration. Do not
+speculate: performance claims are settled by benchmarks with `MemoryDiagnoser` enabled.
+
+Performance changes carry exact before/after evidence. Intentional contract costs, such as the copy of a
+string that SDL owns, are not disguised as optimization opportunities.
 
 ## Slopwatch
 
