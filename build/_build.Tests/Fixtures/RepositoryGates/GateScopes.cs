@@ -8,6 +8,10 @@ internal static class GateScopes
         && path.StartsWith("docs/", StringComparison.Ordinal)
         && !path.StartsWith("docs/superpowers/", StringComparison.Ordinal);
 
+    public static bool IsTestSource(string path) => path.EndsWith(".cs", StringComparison.Ordinal)
+        && (path.StartsWith("tests/", StringComparison.Ordinal) || path.StartsWith("spikes/binding-generators/clangsharp/tests/", StringComparison.Ordinal)
+            || (path.StartsWith("build/", StringComparison.Ordinal) && path.Contains(".Tests/", StringComparison.Ordinal)));
+
     public static bool IsCompanionPathScanned(string path) => RequiresDate(path)
         || path is "AGENTS.md" or "CLAUDE.md" or "README.md" or "GLOSSARY.md" or "build/AGENTS.md" or "build/CLAUDE.md";
 

@@ -61,10 +61,11 @@ clone:
 git clone --recurse-submodules https://github.com/YOUR-USERNAME/sdl2-cs-bindings.git
 cd sdl2-cs-bindings
 dotnet tool restore
+npm ci --prefix build/jscpd
 ```
 
-`dotnet tool restore` installs the repository's local tools. If you cloned without `--recurse-submodules`, run
-`git submodule update --init` before the build.
+`dotnet tool restore` installs the repository's local tools. `npm ci` installs the clone detector. If you
+cloned without `--recurse-submodules`, run `git submodule update --init` before the build.
 
 `external/` holds read-only upstream checkouts. Never edit them by hand.
 

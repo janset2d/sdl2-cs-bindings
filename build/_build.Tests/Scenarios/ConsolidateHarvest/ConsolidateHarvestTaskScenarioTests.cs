@@ -183,7 +183,7 @@ public sealed class ConsolidateHarvestTaskScenarioTests
             Triplet = triplet,
             Success = true,
             ErrorMessage = null,
-            Timestamp = DateTimeOffset.UtcNow,
+            Timestamp = ClockData.Timestamp,
             Statistics = new HarvestStatistics
             {
                 PrimaryFilesCount = 1,

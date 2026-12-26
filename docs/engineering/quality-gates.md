@@ -125,7 +125,7 @@ changed area and inspect their actual output:
 
 | Changed | Run |
 |---|---|
-| Any C# source, project or test | Slopwatch, a Release build with analyzers, both [format passes](#analyzer-policy) |
+| Any C# source, project or test | Slopwatch, a Release build with analyzers, both [format passes](#analyzer-policy) and the [clone gate](#clone-gate) |
 | Only documentation | The repository gates |
 | [build](../../build/) | The full build-host suite |
 | `Directory.Build.*`, package pins, `global.json`, `dotnet-tools.json` | Every row of this table that the host can run |
@@ -180,6 +180,54 @@ dotnet tool run slopwatch init -f --exclude "artifacts/**,external/**,vcpkg_inst
 
 Review the baseline diff: it must not conceal a new finding.
 
+Agent sessions also get Slopwatch's verdict while they edit. A Claude Code `PostToolUse` hook in
+[its settings](../../.claude/settings.json) and an opencode
+[plugin](../../.opencode/plugins/slopwatch-gate.ts) both run the manifest's Slopwatch in `--hook` mode after
+every file edit, and hand its report to the model. That report covers every uncommitted change, so an earlier
+violation keeps reappearing until it is fixed. Neither one blocks the edit or replaces the gate above.
+
+## Clone gate
+
+The jscpd runs are bounded to 5 minutes together and fail the gate if they exceed it.
+
+The detector ignores using directives and three anchored argument-guard lines: the one-field constructor
+assignment `_name = name ?? throw new ArgumentNullException(nameof(name));`,
+`ArgumentNullException.ThrowIfNull(name);` and `ArgumentException.ThrowIfNullOrWhiteSpace(name);`. They carry
+no logic, so a guard prelude alone is never a clone, while a duplicated body around it still is. jscpd skips
+an ignore pattern it cannot compile (it rejects backreferences) without failing, so
+[a check](../../build/jscpd/check-patterns.mjs) proves that each pattern takes effect in a real run. A
+baseline entry that matches no clone fails the gate like a new clone does.
+
+The Lint job runs the pinned jscpd in [build/jscpd](../../build/jscpd/), installed with npm from its own
+lockfile, at a 50-token minimum over three scopes. Hand-written product code and tests are gated against the
+committed baselines there: a clone a baseline does not hold fails the job, product code also fails above 3%
+duplicated lines, and tests above 6%. The tests ceiling is the measurement plus 0.25 points, rounded up to the
+next 0.5%, and it only ever falls: a change that removes test clones lowers it to that value when it is lower
+than the current ceiling. Generated output is reported, not gated. The `Generated` folders decide which files
+are generated. A failure names each new clone with its two `file:line` ranges and its size in tokens in the
+log. Locally the same commands run from the repository root, and the local check above runs them:
+
+```pwsh
+npm ci --prefix build/jscpd
+node build/jscpd/check-patterns.mjs
+build/jscpd/node_modules/.bin/jscpd --config build/jscpd/product.json
+build/jscpd/node_modules/.bin/jscpd --config build/jscpd/tests.json
+```
+
+`--update-baseline` rewrites a baseline, mechanically. A pull request whose baseline gains a fingerprint or a
+higher count accounts for each gain in its body, the same way a new suppression is called out. A duplicate
+that existed before and that the change only moved, renamed or re-tokened maps to the old fingerprint it
+replaces, with the fragments' locations before and after. Any other gain is a new clone: the body names the
+reason it stays and the change that will remove it. A shrinking baseline needs no reason.
+
+## Test source gate
+
+A [repository gate](../../build/_build.Tests/Integration/RepositoryGates/TestSourceGateTests.cs) with the rules of the
+same gate in [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) counts four things in test code:
+an `IsEquivalentTo` that does not name its `CollectionOrdering`, an `Assert.That(…)` that reduces a collection to true or false,
+a use of the real clock, and a file over 800 lines. Its baseline shrinks only. The analyzer also bans the real clock in
+every project; [Directory.Build.props](../../Directory.Build.props) names the two exceptions.
+
 ## CI
 
 [ci.yml](../../.github/workflows/ci.yml) runs light managed checks on pushes to `master` and every pull request, including
@@ -187,7 +235,9 @@ Markdown-only changes. It calls the reusable [build-host workflow](../../.github
 and [spike checks](../../.github/workflows/spike-checks.yml); workflow lint runs alongside them.
 The spike checks refuse stale generation stamps and gate on strict package validation. They publish the
 validation report to the job summary and as an artifact even when validation fails.
-The Lint job format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
+The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
+Every job in these workflows has a time limit, and so has every step that runs tests, so a hanging test fails its step. A test run
+that executes no test fails by itself.
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.
 The ordinary host suite follows the build-host workflow's analyzer switch. CI disables analyzers for that suite
