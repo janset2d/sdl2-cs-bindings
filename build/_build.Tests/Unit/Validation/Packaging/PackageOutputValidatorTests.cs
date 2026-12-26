@@ -38,6 +38,7 @@ public sealed class PackageOutputValidatorTests
     private static PackageOutputValidator CreateValidator(FakeCakeWorld world)
         => new(
             world.CakeContext.FileSystem,
+            world.CreateBuildContext().Paths,
             new NativePackageMetadataValidator(new NativePackageMetadataRepository(world.CakeContext)),
             new ReadmeMappingTableValidator(world.FileSystem),
             new SatelliteUpperBoundValidator());
@@ -312,19 +313,33 @@ public sealed class PackageOutputValidatorTests
     }
 
     [Test]
-    public async Task Validate_Should_Fail_When_Native_Package_Has_No_License_Payload()
+    public async Task Validate_Should_Name_The_Harvested_License_That_The_Native_Package_Lacks()
+    {
+        var world = FakeCakeWorld.CreateWindows();
+        var family = GetFamily("sdl2-image");
+        var artifacts = CreateArtifacts(world, family, "1.2.3");
+        world.WithTextFile("artifacts/harvest_output/SDL2_image/licenses/_consolidated/zlib/copyright", "a license that was not packed");
+        var validator = CreateValidator(world);
+
+        var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
+
+        await Assert.That(report.Errors.Single().Message).IsEqualTo(
+            "G51: native package 'Janset.SDL2.Image.Native.1.2.3.nupkg' lacks harvested licenses: licenses/zlib/copyright.");
+    }
+
+    [Test]
+    public async Task Validate_Should_Fail_When_The_Harvest_Consolidated_No_License()
     {
         // G51: last line of defence against the H1 failure mode — if upstream invalidation + gate are
         // bypassed, this post-pack check catches a nupkg shipped without the harvested licenses.
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
-        var artifacts = CreateArtifacts(world, family, "1.2.3", nativeIncludeLicensePayload: false);
+        var artifacts = CreateArtifacts(world, family, "1.2.3", harvestHasLicenses: false);
         var validator = CreateValidator(world);
 
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
-        await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G51");
+        await Assert.That(report.Errors.Single().Code).IsEqualTo("G51");
     }
 
     [Test]
@@ -422,7 +437,7 @@ public sealed class PackageOutputValidatorTests
         bool includeSymbols = true,
         bool nativeIncludeBuildTransitiveWrapper = true,
         bool nativeIncludeSharedCommonTargets = true,
-        bool nativeIncludeLicensePayload = true,
+        bool harvestHasLicenses = true,
         bool nativeIncludeMetadataFile = true,
         string? nativeLinuxTarballFileName = null)
     {
@@ -474,11 +489,10 @@ public sealed class PackageOutputValidatorTests
 
         nativeEntries.Add(("licenses/timidity/copyright", "a notice that the native project keeps in the repository"));
 
-        if (nativeIncludeLicensePayload)
+        if (harvestHasLicenses)
         {
-            // G51: the harvested license of the family's own library. Default on
-            // so existing "happy-path" tests stay green; negative tests opt out explicitly.
-            nativeEntries.Add(($"licenses/{(family.Name == "sdl2-core" ? "sdl2" : family.Name)}/copyright", "zlib license text"));
+            world.WithTextFile($"artifacts/harvest_output/{family.LibraryRef}/licenses/_consolidated/{family.Name}/copyright", "zlib license text");
+            nativeEntries.Add(($"licenses/{family.Name}/copyright", "zlib license text"));
         }
 
         if (nativeIncludeMetadataFile)

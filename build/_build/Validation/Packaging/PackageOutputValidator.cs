@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using Build.Data.Manifest.Models;
 using Build.Data.ProjectMetadata;
 using Build.Data.Versions;
+using Build.Host.Paths;
 using Build.Results;
 using Build.Targets.Package.Models;
 using Build.Validation.Conventions;
@@ -16,6 +17,7 @@ namespace Build.Validation.Packaging;
 /// <inheritdoc />
 public sealed class PackageOutputValidator(
     IFileSystem fileSystem,
+    IPathService pathService,
     INativePackageMetadataValidator nativePackageMetadataValidator,
     IReadmeMappingTableValidator readmeMappingTableValidator,
     ISatelliteUpperBoundValidator satelliteUpperBoundValidator) : IPackageOutputValidator
@@ -23,6 +25,7 @@ public sealed class PackageOutputValidator(
     private static readonly string[] SpanPackages = ["System.Memory", "System.Runtime.CompilerServices.Unsafe"];
 
     private readonly IFileSystem _fileSystem = fileSystem ?? throw new ArgumentNullException(nameof(fileSystem));
+    private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
     private readonly INativePackageMetadataValidator _nativePackageMetadataValidator = nativePackageMetadataValidator
         ?? throw new ArgumentNullException(nameof(nativePackageMetadataValidator));
     private readonly IReadmeMappingTableValidator _readmeMappingTableValidator = readmeMappingTableValidator
@@ -98,7 +101,7 @@ public sealed class PackageOutputValidator(
         }
 
         await EvaluateManagedSymbolsAsync(checks, artifacts.ManagedSymbolsPackage);
-        await EvaluateNativePackageLayoutAsync(checks, family, artifacts.NativePackage, manifestConfig);
+        await EvaluateNativePackageLayoutAsync(checks, family, artifacts.NativePackage);
         AddIfPresent(checks, await _nativePackageMetadataValidator.ValidateAsync(family, artifacts.NativePackage, expectedVersion, expectedCommitSha, manifestConfig));
         AddIfPresent(checks, _readmeMappingTableValidator.Validate(family, readmePath, manifestConfig));
 
@@ -674,8 +677,7 @@ public sealed class PackageOutputValidator(
     private async Task EvaluateNativePackageLayoutAsync(
         List<ValidationCheck> checks,
         PackageFamilyConfig family,
-        FilePath nativePackagePath,
-        ManifestConfig manifestConfig)
+        FilePath nativePackagePath)
     {
         var file = _fileSystem.GetFile(nativePackagePath);
 
@@ -703,13 +705,12 @@ public sealed class PackageOutputValidator(
 
         EvaluateBuildTransitiveContract(checks, family, nativePackagePath, entries);
         EvaluateNativePayloadShapePerRid(checks, family, nativePackagePath, entries);
-        var library = manifestConfig.LibraryManifests.Single(item => item.Name == family.LibraryRef);
-        EvaluateLicensePayloadPresence(checks, nativePackagePath, library.VcpkgName, entries);
+        EvaluateLicensePayload(checks, family, nativePackagePath, entries);
     }
 
     /// <summary>
-    /// G51 — the native package must ship the harvested license of its own library. The notices that a native project
-    /// keeps in the repository are packed in any case, so they prove nothing about the harvest.
+    /// G51 — the native package must ship every license that the harvest consolidated for its library. The notices that a
+    /// native project keeps in the repository are packed in any case, so they prove nothing about the harvest.
     /// Last line of defence against the H1 failure mode: a Harvest run invalidates the
     /// consolidated license tree, the operator skips ConsolidateHarvest, the pack gate
     /// somehow passes anyway (future regression or CI-side bypass), and Pack produces a
@@ -717,18 +718,26 @@ public sealed class PackageOutputValidator(
     /// (Harvest invalidation + HarvestReadinessValidator receipt gate) should catch this first;
     /// G51 catches it if they don't.
     /// </summary>
-    private static void EvaluateLicensePayloadPresence(
+    private void EvaluateLicensePayload(
         List<ValidationCheck> checks,
+        PackageFamilyConfig family,
         FilePath nativePackagePath,
-        string vcpkgName,
         HashSet<string> entries)
     {
-        var hasLicenseEntry = entries.Any(entry => entry.StartsWith($"licenses/{vcpkgName}/", StringComparison.OrdinalIgnoreCase));
+        var licensesRoot = _pathService.GetHarvestLibraryConsolidatedLicensesDir(family.LibraryRef);
+        var directory = _fileSystem.GetDirectory(licensesRoot);
+        string[] expected = directory.Exists
+            ? [.. directory.GetFiles("*", SearchScope.Recursive).Select(file => $"licenses/{licensesRoot.GetRelativePath(file.Path).FullPath}")]
+            : [];
 
-        AddCheck(checks, isValid: hasLicenseEntry, code: "G51", name: "License payload",
-            message: $"G51: native package '{nativePackagePath.GetFilename().FullPath}' contains no entries under 'licenses/{vcpkgName}/'. Third-party license " +
-            "attribution missing — consumer-side compliance surface is broken. Ensure Harvest + ConsolidateHarvest populated licenses/_consolidated/ " +
-            "before Package.");
+        AddCheck(checks, isValid: expected.Length > 0, code: "G51", name: "License payload",
+            message: $"G51: no harvested license under '{licensesRoot.FullPath}' for native package '{nativePackagePath.GetFilename().FullPath}'. " +
+            "Run Harvest + ConsolidateHarvest before Package.");
+
+        var missing = expected.Where(path => !entries.Contains(path)).Order(StringComparer.Ordinal).ToArray();
+
+        AddCheck(checks, isValid: missing.Length == 0, code: "G51", name: "License payload",
+            message: $"G51: native package '{nativePackagePath.GetFilename().FullPath}' lacks harvested licenses: {string.Join(", ", missing)}.");
     }
 
     private static void EvaluateBuildTransitiveContract(

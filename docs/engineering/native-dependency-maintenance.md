@@ -50,7 +50,7 @@ Use this single procedure for a security fix, upstream library release or vcpkg 
    [patch procedure](../../vcpkg-overlay-ports/README.md#creating-or-updating-a-patch) and
    apply the whole series to pristine source. Never hand-write patch hunks.
    Compare the notices of code that a library bundles in its source with the `licenses` folder of its
-   [native project](../../src/native/).
+   [native project](../../src/native/). The TiMidity README there names the SDL2_mixer release.
 6. Compare the hybrid triplets with stock triplets. Preserve the dynamic SDL override, Unix visibility,
    position-independent code and platform identity settings. Read the portfile of each port that
    [the shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) gives CMake options to: a renamed option
