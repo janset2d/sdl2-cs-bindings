@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 namespace SDL2
 {
 
-    public enum SDL_SensorType
+    public enum SDL_SensorType : int
     {
         SDL_SENSOR_INVALID = -1,
         SDL_SENSOR_UNKNOWN,

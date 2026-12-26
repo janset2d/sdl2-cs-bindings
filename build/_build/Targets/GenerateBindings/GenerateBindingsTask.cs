@@ -4,6 +4,7 @@ using Build.Data.BindingGeneration.Models;
 using Build.Host;
 using Build.Host.Cake;
 using Build.Host.Paths;
+using Build.Host.Processes;
 using Build.Targets.GenerateBindings.HeaderSet;
 using Build.Targets.GenerateBindings.Oracle;
 using Build.Validation.BindingGeneration;
@@ -12,6 +13,7 @@ using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.IO;
 using Cake.Frosting;
+using NuGet.Frameworks;
 
 namespace Build.Targets.GenerateBindings;
 
@@ -20,7 +22,8 @@ namespace Build.Targets.GenerateBindings;
 public sealed class GenerateBindingsTask(
     IBindingGenerationConfigRepository configurations,
     IDynapiManifestRepository dynapiRepository,
-    IEnumerable<IBindingFamilyValidator> validators) : AsyncFrostingTask<BuildContext>
+    IEnumerable<IBindingFamilyValidator> validators,
+    IHostProcessRunner processRunner) : AsyncFrostingTask<BuildContext>
 {
     public override async Task RunAsync(BuildContext context)
     {
@@ -50,6 +53,7 @@ public sealed class GenerateBindingsTask(
         }
 
         var selected = enabled.Where(profiles.ContainsKey).Select(family => profiles[family]).ToArray();
+        ValidateRequiredFunctionExclusions(selected);
 
         foreach (var family in selected)
         {
@@ -102,6 +106,22 @@ public sealed class GenerateBindingsTask(
         }
 
         context.Information("Report: {0}", context.Paths.GetRepoRelativePath(context.Paths.GetOracleEvidenceFile()));
+    }
+
+    private static void ValidateRequiredFunctionExclusions(IEnumerable<BindingGenerationConfig> families)
+    {
+        var conflicts = families
+            .SelectMany(family => family.RequiredFunctions
+                .Select(function => function.Name)
+                .Intersect(family.ExcludedFunctions, StringComparer.Ordinal)
+                .Order(StringComparer.Ordinal)
+                .Select(name => $"library_manifests[{family.LibraryName}].binding_generation lists '{name}' as both required and excluded."))
+            .ToArray();
+
+        if (conflicts.Length > 0)
+        {
+            throw new CakeException(string.Join('\n', conflicts));
+        }
     }
 
     private async Task GenerateAsync(BuildContext context, GenerationPlan plan, List<string> diagnostics)
@@ -256,9 +276,43 @@ public sealed class GenerateBindingsTask(
         foreach (var family in plan.Families)
         {
             var root = GenerationPlan.StagedRoot(staging, family);
-            var source = await CSharpEvidenceLoader.LoadPathAsync(context, staging, staging.GetRelativePath(root).FullPath);
+            var evidence = new CSharpEvidence([], [], []);
+            var symbols = await ReadFrameworkSymbolsAsync(context, family);
 
-            foreach (var macro in source.Evidence.Constants.Where(constant => constant.NativeTypeName.StartsWith("#define ", StringComparison.Ordinal)))
+            foreach (var backend in GenerationPlan.Codegens)
+            {
+                var backendRoot = root.Combine(backend);
+                var invalidImports = new SortedSet<string>(StringComparer.Ordinal);
+                var source = await CSharpEvidenceLoader.LoadPathAsync(context, root, backend, symbols[backend == "Modern"], (path, method, expression) =>
+                {
+                    var location = $"{family.FamilyId} {backend} {backendRoot.GetRelativePath(new FilePath(path)).FullPath}; managed: {method}";
+                    invalidImports.Add(expression is null
+                        ? $"Unclassified native declaration: {location}"
+                        : $"Unreadable entry point: {location}; expression: {expression}");
+                });
+                diagnostics.AddRange(invalidImports);
+                failed |= invalidImports.Count > 0;
+                evidence = CSharpEvidenceLoader.Combine(evidence, source.Evidence);
+                var exclusions = family.ExcludedFunctions;
+                var offenders = source.Evidence.Functions
+                    .Where(function => function.IsNativeImportDeclaration
+                        ? exclusions.Contains(function.NativeEntryPoint) || exclusions.Contains(function.ManagedName)
+                        : function.Accessibility == "public" && exclusions.Contains(function.ManagedName))
+                    .Select(function => (function.SourcePath, function.NativeEntryPoint, function.ManagedName))
+                    .Distinct()
+                    .OrderBy(function => function.SourcePath, StringComparer.Ordinal)
+                    .ThenBy(function => function.NativeEntryPoint, StringComparer.Ordinal)
+                    .ThenBy(function => function.ManagedName, StringComparer.Ordinal);
+
+                foreach (var (path, entryPoint, managedName) in offenders)
+                {
+                    failed = true;
+                    var relative = backendRoot.GetRelativePath(new FilePath(path)).FullPath;
+                    diagnostics.Add($"Excluded function: {family.FamilyId} {backend} {relative}; native: {entryPoint}; managed: {managedName}");
+                }
+            }
+
+            foreach (var macro in evidence.Constants.Distinct().Where(constant => constant.NativeTypeName.StartsWith("#define ", StringComparison.Ordinal)))
             {
                 diagnostics.Add($"Emitted macro: {family.FamilyId} {macro.Name} = {macro.Initializer}; {macro.SourcePath}");
             }
@@ -267,8 +321,8 @@ public sealed class GenerateBindingsTask(
             {
                 try
                 {
-                    var entryPoints = source.Evidence.Functions
-                        .Where(function => function.IsNativeImportDeclaration)
+                    var entryPoints = evidence.Functions
+                        .Where(function => function.IsNativeImportDeclaration && function.NativeEntryPoint.Length > 0)
                         .Select(function => function.NativeEntryPoint)
                         .ToHashSet(StringComparer.Ordinal);
                     var report = await validator.ValidateAsync(entryPoints, family, context.CancellationToken);
@@ -293,4 +347,32 @@ public sealed class GenerateBindingsTask(
         return failed;
     }
 
+    private async Task<ILookup<bool, string[]>> ReadFrameworkSymbolsAsync(BuildContext context, BindingGenerationConfig family)
+    {
+        var project = context.Paths.RepoRoot.CombineWithFilePath(family.GenerationProject);
+        var frameworks = await QueryAsync("-getProperty:TargetFrameworks");
+        var symbols = new List<(bool Modern, string[] Symbols)>();
+
+        foreach (var framework in frameworks)
+        {
+            var constants = await QueryAsync("-t:AddImplicitDefineConstants", "-getProperty:DefineConstants", $"-p:TargetFramework={framework}");
+            symbols.Add((NuGetFramework.ParseFolder(framework).Framework == FrameworkConstants.FrameworkIdentifiers.NetCoreApp, constants));
+        }
+
+        if (symbols.All(item => item.Modern) || symbols.All(item => !item.Modern))
+        {
+            throw new CakeException($"Both staged backends require target frameworks in {family.GenerationProject}.");
+        }
+
+        return symbols.ToLookup(item => item.Modern, item => item.Symbols);
+
+        async Task<string[]> QueryAsync(params string[] arguments)
+        {
+            var result = await processRunner.RunAsync(new HostProcessRequest("dotnet",
+                ["msbuild", project.FullPath, "-nologo", "-p:Configuration=Release", .. arguments], context.Paths.RepoRoot.FullPath), context.CancellationToken);
+            return result.ExitCode == 0 && !string.IsNullOrWhiteSpace(result.StandardOutput)
+                ? result.StandardOutput.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                : throw new CakeException($"Could not read framework symbols for {family.GenerationProject}: {result.StandardOutput}{result.StandardError}");
+        }
+    }
 }

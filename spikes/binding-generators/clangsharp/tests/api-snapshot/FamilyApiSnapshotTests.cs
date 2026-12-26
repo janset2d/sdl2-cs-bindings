@@ -1,3 +1,6 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+
 namespace Janset.SDL2.ApiSnapshot;
 
 public sealed class FamilyApiSnapshotTests
@@ -44,6 +47,22 @@ public sealed class FamilyApiSnapshotTests
         await Verify(baseline)
             .UseDirectory("baselines")
             .UseFileName($"Janset.SDL2.{family}.{targetFramework}");
+    }
+
+    [Test]
+    [MethodDataSource(nameof(Assets))]
+    public async Task EnumUnderlyingTypes_Should_Match_The_Compiled_Asset_Baseline(string family, string targetFramework)
+    {
+        var count = family switch { "Core" => 56, "Image" => 1, "Mixer" => 3, "Ttf" => 1, "Gfx" => 0, _ => throw new ArgumentOutOfRangeException(nameof(family)) };
+        using var metadata = new MetadataLoadContext(new PathAssemblyResolver(Directory.GetFiles(RuntimeEnvironment.GetRuntimeDirectory(), "*.dll")));
+        var enums = metadata.LoadFromAssemblyPath(ApiSnapshotAssets.PathOf(family, targetFramework)).GetTypes().Where(type => type.IsEnum).ToArray();
+        await Assert.That(enums.Length).IsEqualTo(count);
+
+        foreach (var type in enums)
+        {
+            var expected = type.FullName == "SDL2.SDL_PixelFormatEnum" ? "System.UInt32" : "System.Int32";
+            await Assert.That(type.GetEnumUnderlyingType().FullName).IsEqualTo(expected).Because(type.Name);
+        }
     }
 
     [Test]

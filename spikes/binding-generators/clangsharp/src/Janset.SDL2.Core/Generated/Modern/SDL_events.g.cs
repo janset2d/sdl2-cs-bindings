@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
-    public enum SDL_EventType
+    public enum SDL_EventType : int
     {
         SDL_FIRSTEVENT = 0,
         SDL_QUIT = 0x100,
@@ -867,7 +867,7 @@ namespace SDL2
         public fixed byte padding[56];
     }
 
-    public enum SDL_eventaction
+    public enum SDL_eventaction : int
     {
         SDL_ADDEVENT,
         SDL_PEEKEVENT,

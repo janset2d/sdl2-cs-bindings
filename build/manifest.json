@@ -459,6 +459,9 @@
         },
         "excluded_functions": [
           "SDL_main",
+          "SDL_WinRTRunApp",
+          "SDL_UIKitRunApp",
+          "SDL_GDKRunApp",
           "SDL_DYNAPI_entry"
         ],
         "required_functions": [
@@ -1041,6 +1044,29 @@
           ],
           "force_opaque_exceptions": [
             {
+              "name": "SDL_GLContext",
+              "header": "SDL_video.h",
+              "header_decl": "typedef void *SDL_GLContext;",
+              "typedef_positions": [
+                "SDL_GL_CreateContext.$return",
+                "SDL_GL_DeleteContext.context",
+                "SDL_GL_GetCurrentContext.$return",
+                "SDL_GL_MakeCurrent.context"
+              ],
+              "reason": "SDL creates and deletes the OpenGL context."
+            },
+            {
+              "name": "SDL_MetalView",
+              "header": "SDL_metal.h",
+              "header_decl": "typedef void *SDL_MetalView;",
+              "typedef_positions": [
+                "SDL_Metal_CreateView.$return",
+                "SDL_Metal_DestroyView.view",
+                "SDL_Metal_GetLayer.view"
+              ],
+              "reason": "SDL creates and destroys the view. Explicit pointer conversion preserves native view interoperability."
+            },
+            {
               "name": "SDL_RWops",
               "header": "SDL_rwops.h",
               "reason": "Header declares full struct body with function-pointer fields (size/seek/read/write/close) plus subclass state (FileRWops, MemoryRWops, custom user implementations). Field offsets are unsafe to expose because the actual layout depends on the runtime subclass. Constitution L293-302 mandates opaque emit.",
@@ -1070,18 +1096,6 @@
             {
               "name": "SDL_iconv_t",
               "reason": "BCL-Replaceable Helper Exclusion Policy (Constitution §\"BCL-Replaceable Helper Exclusion Policy\"): SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
-            },
-            {
-              "name": "SDL_GLContext",
-              "header": "SDL_video.h",
-              "header_decl": "typedef void *SDL_GLContext;",
-              "reason": "Pointer typedef (typedef void* SDL_GLContext). ClangSharp emits this as void*/nint, not as a struct type. Pattern B does not apply — it is already a by-value pointer at the C# level."
-            },
-            {
-              "name": "SDL_MetalView",
-              "header": "SDL_metal.h",
-              "header_decl": "typedef void *SDL_MetalView;",
-              "reason": "Pointer typedef (typedef void* SDL_MetalView). ClangSharp emits this as void*/nint, not as a struct type. Pattern B does not apply."
             },
             {
               "name": "SDL_TimerID",

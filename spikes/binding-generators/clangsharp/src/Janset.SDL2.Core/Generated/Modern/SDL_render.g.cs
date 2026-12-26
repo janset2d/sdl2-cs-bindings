@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace SDL2
 {
     [System.Flags]
-    public enum SDL_RendererFlags
+    public enum SDL_RendererFlags : int
     {
         SDL_RENDERER_SOFTWARE = 0x00000001,
         SDL_RENDERER_ACCELERATED = 0x00000002,
@@ -42,14 +42,14 @@ namespace SDL2
         public SDL_FPoint tex_coord;
     }
 
-    public enum SDL_ScaleMode
+    public enum SDL_ScaleMode : int
     {
         SDL_ScaleModeNearest,
         SDL_ScaleModeLinear,
         SDL_ScaleModeBest,
     }
 
-    public enum SDL_TextureAccess
+    public enum SDL_TextureAccess : int
     {
         SDL_TEXTUREACCESS_STATIC,
         SDL_TEXTUREACCESS_STREAMING,
@@ -57,7 +57,7 @@ namespace SDL2
     }
 
     [System.Flags]
-    public enum SDL_TextureModulate
+    public enum SDL_TextureModulate : int
     {
         SDL_TEXTUREMODULATE_NONE = 0x00000000,
         SDL_TEXTUREMODULATE_COLOR = 0x00000001,
@@ -65,7 +65,7 @@ namespace SDL2
     }
 
     [System.Flags]
-    public enum SDL_RendererFlip
+    public enum SDL_RendererFlip : int
     {
         SDL_FLIP_NONE = 0x00000000,
         SDL_FLIP_HORIZONTAL = 0x00000001,

@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace SDL2.Mixer
 {
     [System.Flags]
-    public enum MIX_InitFlags
+    public enum MIX_InitFlags : int
     {
         MIX_INIT_FLAC = 0x00000001,
         MIX_INIT_MOD = 0x00000002,
@@ -30,14 +30,14 @@ namespace SDL2.Mixer
         public byte volume;
     }
 
-    public enum Mix_Fading
+    public enum Mix_Fading : int
     {
         MIX_NO_FADING,
         MIX_FADING_OUT,
         MIX_FADING_IN,
     }
 
-    public enum Mix_MusicType
+    public enum Mix_MusicType : int
     {
         MUS_NONE,
         MUS_CMD,

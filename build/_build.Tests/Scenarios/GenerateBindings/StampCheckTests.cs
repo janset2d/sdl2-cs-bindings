@@ -111,6 +111,7 @@ public sealed class StampCheckTests
     [Arguments("build/_build/Host/Cake/CakeFileSystemExtensions.cs", "generator_inputs,generator_source_fingerprint")]
     [Arguments("build/_build/Build.csproj", "generator_inputs,generator_source_fingerprint")]
     [Arguments("build/_build/packages.lock.json", "generator_inputs,generator_source_fingerprint")]
+    [Arguments("spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj", "generator_inputs,generator_source_fingerprint")]
     [Arguments("build/binding-generation/rsp/sdl2-image.rsp", "generator_source_fingerprint,rsp_inputs")]
     [Arguments("build/binding-generation/shims/platform-headers/a.h", "generator_source_fingerprint,header_fingerprint,header_inputs,shim_inputs")]
     [Arguments("build/binding-generation/shims/platform-headers/nested/b.h", "generator_source_fingerprint,header_fingerprint,header_inputs,shim_inputs")]

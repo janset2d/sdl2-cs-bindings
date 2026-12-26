@@ -175,13 +175,13 @@ public sealed class GenerationPolicyTests
         await Assert.That(platform.Generate).IsEquivalentTo(["macro-bindings"], CollectionOrdering.Matching);
         await Assert.That(platform.Defines).IsEquivalentTo(["LINUX=1"], CollectionOrdering.Matching);
         await Assert.That(platform.Undefines).IsEquivalentTo(["ZETA", "ALPHA"], CollectionOrdering.Matching);
-        await Assert.That(platform.Exclusions).IsEquivalentTo(["SDL_Z", "SDL_A"], CollectionOrdering.Matching);
+        await Assert.That(platform.Exclusions).IsEquivalentTo(["SDL_DYNAPI_entry", "SDL_main", "SDL_Z", "SDL_A"], CollectionOrdering.Matching);
         await Assert.That(platform.IncludeDirectories.Select(path => path.FullPath)).IsEquivalentTo([
             "/repo/vcpkg_installed/x64-linux-hybrid/include/SDL2", "/repo/build/binding-generation/shims/platform-headers"], CollectionOrdering.Matching);
         var neutral = plan.Invocation(family, "Compat", "SDL_system.h", new DirectoryPath("/staging/Generated"));
         await Assert.That(neutral.Undefines).IsEquivalentTo(["ZETA", "LINUX", "ALPHA"], CollectionOrdering.Matching);
         await Assert.That(neutral.Defines).IsEmpty();
-        await Assert.That(neutral.Exclusions).IsEmpty();
+        await Assert.That(neutral.Exclusions).IsEquivalentTo(["SDL_DYNAPI_entry", "SDL_main"], CollectionOrdering.Matching);
         await Assert.That(plan.Invocation(family, "Compat", "SDL_audio.h", new DirectoryPath("/staging/Generated")).IncludeDirectories.Select(path => path.FullPath))
             .IsEquivalentTo(["/repo/vcpkg_installed/x64-linux-hybrid/include/SDL2"], CollectionOrdering.Matching);
     }

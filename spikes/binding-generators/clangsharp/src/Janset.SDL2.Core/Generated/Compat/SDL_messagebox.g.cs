@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace SDL2
 {
     [System.Flags]
-    public enum SDL_MessageBoxFlags
+    public enum SDL_MessageBoxFlags : int
     {
         SDL_MESSAGEBOX_ERROR = 0x00000010,
         SDL_MESSAGEBOX_WARNING = 0x00000020,
@@ -13,7 +13,7 @@ namespace SDL2
     }
 
     [System.Flags]
-    public enum SDL_MessageBoxButtonFlags
+    public enum SDL_MessageBoxButtonFlags : int
     {
         SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT = 0x00000001,
         SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT = 0x00000002,
@@ -44,7 +44,7 @@ namespace SDL2
         public byte b;
     }
 
-    public enum SDL_MessageBoxColorType
+    public enum SDL_MessageBoxColorType : int
     {
         SDL_MESSAGEBOX_COLOR_BACKGROUND,
         SDL_MESSAGEBOX_COLOR_TEXT,

@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace SDL2
 {
-    public enum SDL_HintPriority
+    public enum SDL_HintPriority : int
     {
         SDL_HINT_DEFAULT,
         SDL_HINT_NORMAL,

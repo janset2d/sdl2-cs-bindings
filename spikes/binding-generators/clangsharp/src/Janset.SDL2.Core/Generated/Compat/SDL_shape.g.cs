@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
-    public enum WindowShapeMode
+    public enum WindowShapeMode : int
     {
         ShapeModeDefault,
         ShapeModeBinarizeAlpha,

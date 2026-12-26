@@ -128,7 +128,8 @@ its shape checks do not require installed headers, but the other checks require 
   assuming one macro per platform.
 - **Identity:** existing managed namespace, primary class and library metadata; generation project,
   include directory, family RSP and owner mode. The generated root is derived, not a new knob.
-  Owner families may also consume Core handles. Update versions only in their existing library entries.
+  Owner families may also consume Core handles. An empty local ownership roster emits no handle file,
+  even when inherited Core names are used for rewriting. Update versions only in existing library entries.
 - **Headers:** dependency-ordered entries and platform-sensitive header selection. Required surface
   covers intentionally unreachable umbrella declarations; it is not the ordinary header inventory.
 - **Handles:** audited discovered names, force-opaque exceptions and excluded candidates. Record

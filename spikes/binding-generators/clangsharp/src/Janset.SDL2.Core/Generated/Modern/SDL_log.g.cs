@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace SDL2
 {
-    public enum SDL_LogCategory
+    public enum SDL_LogCategory : int
     {
         SDL_LOG_CATEGORY_APPLICATION,
         SDL_LOG_CATEGORY_ERROR,
@@ -27,7 +27,7 @@ namespace SDL2
         SDL_LOG_CATEGORY_CUSTOM,
     }
 
-    public enum SDL_LogPriority
+    public enum SDL_LogPriority : int
     {
         SDL_LOG_PRIORITY_VERBOSE = 1,
         SDL_LOG_PRIORITY_DEBUG,

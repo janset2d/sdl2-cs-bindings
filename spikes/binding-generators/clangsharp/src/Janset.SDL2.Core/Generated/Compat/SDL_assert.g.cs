@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
-    public enum SDL_AssertState
+    public enum SDL_AssertState : int
     {
         SDL_ASSERTION_RETRY,
         SDL_ASSERTION_BREAK,

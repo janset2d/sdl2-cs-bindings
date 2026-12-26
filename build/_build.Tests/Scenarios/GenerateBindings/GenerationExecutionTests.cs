@@ -154,6 +154,7 @@ public sealed class GenerationExecutionTests
 
     internal static TargetTestHost<GenerateBindingsTask> CreateHost(FakeCakeWorld world)
     {
+        GenerationScenarioData.SeedFrameworkSymbols(world);
         return new TargetTestHost<GenerateBindingsTask>(world).WithServices(services => services.AddData().AddValidators());
     }
 

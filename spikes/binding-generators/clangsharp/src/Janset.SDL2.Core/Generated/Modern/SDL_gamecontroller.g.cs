@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 namespace SDL2
 {
 
-    public enum SDL_GameControllerType
+    public enum SDL_GameControllerType : int
     {
         SDL_CONTROLLER_TYPE_UNKNOWN = 0,
         SDL_CONTROLLER_TYPE_XBOX360,
@@ -24,7 +24,7 @@ namespace SDL2
         SDL_CONTROLLER_TYPE_MAX,
     }
 
-    public enum SDL_GameControllerBindType
+    public enum SDL_GameControllerBindType : int
     {
         SDL_CONTROLLER_BINDTYPE_NONE = 0,
         SDL_CONTROLLER_BINDTYPE_BUTTON,
@@ -63,7 +63,7 @@ namespace SDL2
         }
     }
 
-    public enum SDL_GameControllerAxis
+    public enum SDL_GameControllerAxis : int
     {
         SDL_CONTROLLER_AXIS_INVALID = -1,
         SDL_CONTROLLER_AXIS_LEFTX,
@@ -75,7 +75,7 @@ namespace SDL2
         SDL_CONTROLLER_AXIS_MAX,
     }
 
-    public enum SDL_GameControllerButton
+    public enum SDL_GameControllerButton : int
     {
         SDL_CONTROLLER_BUTTON_INVALID = -1,
         SDL_CONTROLLER_BUTTON_A,

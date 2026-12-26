@@ -26,9 +26,11 @@
     "constant-filter:Compat",
     "constant-filter:Modern",
     "enum-typing:Compat",
-    "enum-typing:Modern"
+    "enum-typing:Modern",
+    "explicit-enum-bases:Compat",
+    "explicit-enum-bases:Modern"
   ],
-  "config_fingerprint": "sha256:03232ce2872f49ace7784de7f467d25bf6a054e6d2a7e172f6dd6b80693b5e5e",
+  "config_fingerprint": "sha256:7eeb7cb636746b2e40404e7a8abc95ebac9b0262afcc43f09534500f456d59ac",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -145,18 +147,6 @@
           "reason": "BCL-Replaceable Helper Exclusion Policy (Constitution \u00A7\u0022BCL-Replaceable Helper Exclusion Policy\u0022): SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
         },
         {
-          "header": "SDL_video.h",
-          "header_decl": "typedef void *SDL_GLContext;",
-          "name": "SDL_GLContext",
-          "reason": "Pointer typedef (typedef void* SDL_GLContext). ClangSharp emits this as void*/nint, not as a struct type. Pattern B does not apply \u2014 it is already a by-value pointer at the C# level."
-        },
-        {
-          "header": "SDL_metal.h",
-          "header_decl": "typedef void *SDL_MetalView;",
-          "name": "SDL_MetalView",
-          "reason": "Pointer typedef (typedef void* SDL_MetalView). ClangSharp emits this as void*/nint, not as a struct type. Pattern B does not apply."
-        },
-        {
           "header": "SDL_timer.h",
           "header_decl": "typedef int SDL_TimerID;",
           "name": "SDL_TimerID",
@@ -212,6 +202,29 @@
         }
       ],
       "force_opaque_exceptions": [
+        {
+          "header": "SDL_video.h",
+          "header_decl": "typedef void *SDL_GLContext;",
+          "name": "SDL_GLContext",
+          "reason": "SDL creates and deletes the OpenGL context.",
+          "typedef_positions": [
+            "SDL_GL_CreateContext.$return",
+            "SDL_GL_DeleteContext.context",
+            "SDL_GL_GetCurrentContext.$return",
+            "SDL_GL_MakeCurrent.context"
+          ]
+        },
+        {
+          "header": "SDL_metal.h",
+          "header_decl": "typedef void *SDL_MetalView;",
+          "name": "SDL_MetalView",
+          "reason": "SDL creates and destroys the view. Explicit pointer conversion preserves native view interoperability.",
+          "typedef_positions": [
+            "SDL_Metal_CreateView.$return",
+            "SDL_Metal_DestroyView.view",
+            "SDL_Metal_GetLayer.view"
+          ]
+        },
         {
           "header": "SDL_rwops.h",
           "name": "SDL_RWops",
@@ -422,8 +435,8 @@
   "family": "sdl2-image",
   "generated_file_count": 2,
   "generated_files": {
-    "Compat/SDL_image.g.cs": "git-sha1:3d66f12f031747dbe4049492e6217e89d08ae7e5",
-    "Modern/SDL_image.g.cs": "git-sha1:83e25720b0310d6b61e77b6cbc0029861d838215"
+    "Compat/SDL_image.g.cs": "git-sha1:5c10a40d310ee3bc15866c252b02d314bee2c657",
+    "Modern/SDL_image.g.cs": "git-sha1:e72d802451ea2b728a4941be0e3e2cf007c20088"
   },
   "generator_inputs": {
     "Directory.Build.props": "sha256:8f616cbfa8685f574ca84a2b7a70dd7b6ea6c8d5dcbe94ae983d0fff5255c555",
@@ -431,7 +444,7 @@
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
     "build/_build/Data/BindingGeneration/GeneratedOutputWriter.cs": "sha256:c0f8403f820f82401698684711ebf093e0f5ba2478ae3ea5cec34f0cf2574c11",
-    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:60a80654806f83d7d5bdee6daf2047458f453d846c605f2d9aadce7b51f981f1",
+    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:9a4809364f4405056deba2e98419f16b03127abe2b16384a210e9b9c121c99ba",
     "build/_build/Data/BindingGeneration/GeneratedStampRepository.cs": "sha256:65bf73f0d8dec641799d68090786dd62211cabc550ac5d4a8ae3f0dc31e1f7fa",
     "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
     "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
@@ -455,7 +468,7 @@
     "build/_build/Data/BindingGeneration/Models/HeaderSetConfig.cs": "sha256:c0efed67bb85e14540898dca04c40f5cf61a789eb1cadec449b815cff1071e72",
     "build/_build/Data/BindingGeneration/Models/ManifestResolutionError.cs": "sha256:3703a4a2fa6e0036c21caea375aab604e5a324369d73a7478e903e177930db86",
     "build/_build/Data/BindingGeneration/Models/ManifestResolutionErrorKind.cs": "sha256:6b23cfd1884a59c97cea547148370ef383f57233e99784ad53a750bdaf1a2bba",
-    "build/_build/Data/BindingGeneration/Models/OpaqueHandleEntry.cs": "sha256:93b3f1bf2253a2a6503369386c96fea72d6331a93e56a13d34122f012745a516",
+    "build/_build/Data/BindingGeneration/Models/OpaqueHandleEntry.cs": "sha256:a4b2700c107f30fc426b2e70ad88f2c9ef31851755d0b612d2e75e9ed2bfd5ba",
     "build/_build/Data/BindingGeneration/Models/OpaqueHandlesConfig.cs": "sha256:7a245efadc471ffa26bf2f7090d74b18c2f6f1b87a1b663e65128a9945570bcc",
     "build/_build/Data/BindingGeneration/Models/PeerEvidenceConfig.cs": "sha256:123fdc6e7c40451db3fe8480eaa9c8bf2ea78d2cbb5811970523c3bc79d4dfc1",
     "build/_build/Data/BindingGeneration/Models/PlatformViewConfig.cs": "sha256:31de84db480b76f02c5e648a93217a50c6e0135f45b93aad91197caffb457467",
@@ -509,22 +522,22 @@
     "build/_build/Host/ServiceCollectionExtensions.cs": "sha256:5e94f5493426403f34fddca07cfba06cbd82b3f88f8839511b1643b3efd8ecca",
     "build/_build/Host/Text/LfStringBuilderExtensions.cs": "sha256:615e7e1fd988852ae38360fd3bf72b65dba5d7681da841e7049a6c956e66185f",
     "build/_build/ParsedArguments.cs": "sha256:1aeb8432096e67b66e1f465a955b4bde27153c4187ce82228cd031c944ac1d44",
-    "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:6869756cd5a5501628a975928e7b6d59ef5a4bf8b981bfaa1744f9e0e69258f6",
+    "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:d8d18b0e49549e2981a1820fa38899cdd7fefb4e9aa3237f48b0c7961427bdd0",
     "build/_build/Targets/GenerateBindings/ClangSharpHeaderGeneration.cs": "sha256:613c139ca05862c81e316928339ff348be2205a09fd10441a04404d84d03f92d",
     "build/_build/Targets/GenerateBindings/ClangSharpInvocationCapture.cs": "sha256:050670000fecd89e2c35075409352c115d434da44cf79c1a90cd1d6a26ca978e",
     "build/_build/Targets/GenerateBindings/ClangSharpOutput.cs": "sha256:f9ab60b223f1611426696f75b267da5a2111a31c67c58bda73c071d03d75459c",
     "build/_build/Targets/GenerateBindings/ClangSharpOutputClassifier.cs": "sha256:7afd5348d23fd7507e7c23a01887f9ba23b5f92f24852b9312d960a82261f6a1",
-    "build/_build/Targets/GenerateBindings/GenerateBindingsTask.cs": "sha256:fd63dedfdbcf6ff261bdb075931a40028d0fb42db67a11e6602b8aed91f51aa2",
+    "build/_build/Targets/GenerateBindings/GenerateBindingsTask.cs": "sha256:560457306dac414bfde14797856cf36cbb3290ebfacd709889a9c779e0e74c46",
     "build/_build/Targets/GenerateBindings/GeneratedFamilyPublisher.cs": "sha256:2e34e5984c024e14852a5116bbd515b11cebd5fa1518d3b9bf70da838a660c01",
-    "build/_build/Targets/GenerateBindings/GenerationPlan.cs": "sha256:022aac9b4af019fe1d741f8fd8e4bb77d9caad0fdd6c57e23680a4a902bb0885",
+    "build/_build/Targets/GenerateBindings/GenerationPlan.cs": "sha256:c5210979f0667472cb0a439f384dac22c352c1c4607dc2bf1c777985ef66da78",
     "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetFingerprint.cs": "sha256:3b0440724def9356e249e24729cef85ae8b72bfe536da687965677032cbdfaac",
     "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetFingerprintCalculator.cs": "sha256:4e5747e13d4cdc4bb5fc2e0555c8da4043f4eca375975539942222bbc231f664",
     "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetResolver.cs": "sha256:46f8eedf4b9f112ce3bd2fbfb5a6a585fbf7177862064d7bcf370d9d96e10fa3",
     "build/_build/Targets/GenerateBindings/HeaderSet/ResolvedHeaderSet.cs": "sha256:63b6b3d6d936c1b8523d3e3da1df4cc23e4d304809526fed6f50b48b75628be7",
     "build/_build/Targets/GenerateBindings/NeutralSymbolExclusions.cs": "sha256:26da07279fa754ce77c48ab9999cad80a2a3a28f7a781e45dedc2029f34c1d00",
     "build/_build/Targets/GenerateBindings/Oracle/CSharpEvidence.cs": "sha256:1d626005dd8ca79345c9fe89065ff2292031ae042e4cdd538d1c3edd7f3ff7dd",
-    "build/_build/Targets/GenerateBindings/Oracle/CSharpEvidenceExtractor.cs": "sha256:1b95e13f653bf00c19f0dc5be7d7b38f6502eb1095e10c238690cf6f3c8ec0f2",
-    "build/_build/Targets/GenerateBindings/Oracle/CSharpEvidenceLoader.cs": "sha256:afbc1a3cf345adf1e4da8b2a27377e7a8a9973eaf68763136a06df46b901c475",
+    "build/_build/Targets/GenerateBindings/Oracle/CSharpEvidenceExtractor.cs": "sha256:e76483879f64de97cbcfe0046ac55d1529c5aac3169050e16cb2ebdaad8f5d5d",
+    "build/_build/Targets/GenerateBindings/Oracle/CSharpEvidenceLoader.cs": "sha256:463f908074aac9131ea213a5b4a369af0f0f90003e4bc342aeafa9af2c89fe37",
     "build/_build/Targets/GenerateBindings/Oracle/ConstantEvidence.cs": "sha256:defa60bcecf9a34acacd9f531850beb177352a006d9c1853db4b79772f885427",
     "build/_build/Targets/GenerateBindings/Oracle/DynapiEvidence.cs": "sha256:1ea68a320f7d3bf285b5d77abcf91444282b6a23a4345a062078cde30b25773d",
     "build/_build/Targets/GenerateBindings/Oracle/FamilyConfig.cs": "sha256:05749361e95379b4a58f25c74cbe95688ab628c51f2b3ad5e69b213baa4e1024",
@@ -550,18 +563,19 @@
     "build/_build/Targets/GenerateBindings/PostProcess/ClongDualDispatchRewriter.cs": "sha256:83b172a84bd6ff81b2c140205329291fc2dd021e5f2e1f99c6903ff80881b3fe",
     "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTyping.cs": "sha256:4b2393310601444c9abf21f0328d0369c87709834caff626aecfb756c78cb183",
     "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTypingRewriter.cs": "sha256:16da67af0874edc81d33361bcca916f764ffde92aaf4020e58833a2c5c4e1018",
-    "build/_build/Targets/GenerateBindings/PostProcess/Config/FamilyConfig.cs": "sha256:c84616611174ba177875b74ce34da566c5af9991e5d51e7b090e74d667407096",
+    "build/_build/Targets/GenerateBindings/PostProcess/Config/FamilyConfig.cs": "sha256:aadaf397a4970a616d3846d2320cb7674d18d26a96b0ec1aa43d915d35157be8",
     "build/_build/Targets/GenerateBindings/PostProcess/Config/PlatformView.cs": "sha256:6aa1ad8a4f66a4be76b8f6e9cf458fb936c9393a5356c7eca72b6ea08eb764e1",
     "build/_build/Targets/GenerateBindings/PostProcess/ConstantFilterRewriter.cs": "sha256:ad923e84bac656ff699b03431a222dd77f57aca7d950564abce35fa18d07f975",
     "build/_build/Targets/GenerateBindings/PostProcess/DeclarationCollector.cs": "sha256:fdf78f16de183ece145f5923e34afc3379790504a4d3bacd4a51ab091790aaa9",
     "build/_build/Targets/GenerateBindings/PostProcess/DeclarationKey.cs": "sha256:ba2b788bc5a3156ff5b0e5f47c68d0c840de373c5432d659ce506cdb897e223e",
     "build/_build/Targets/GenerateBindings/PostProcess/DllImportToLibraryImportRewriter.cs": "sha256:8db1084482b2aa9694bde60d30f85e73911214cc1a5fd471723a03592ce995de",
-    "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:3ee680e24176bcc0e3e1543360ab2fe54980de182409d022139c8bda2766223c",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:64e888057c62bb2069929056ac05d0c5915547c770ef311041b9206ca768ddb9",
+    "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:7b822501af4eb2963060f59ad6e235532f40d68e478b2cc1c113dd85f9d68267",
     "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:2498a5a001c496bcf377b922aea8ba89cf6e6612f2505cfd3fdd807d5c621287",
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:081551133bb0795878f8d51c5bbc1920d2a31ebde5c23c6ab6aaf8eb541607b5",
-    "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:122d481a48db7adf2ac7f1210af121af24f9d8f40d76f78d40324c42612d4719",
+    "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:ce9b890aee8b8c5f027953c089c64bf9262b8ca782040a24883231ada43fee4c",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:e117830ff7f35a19daa22aeedcc6a26090670104803aa9d2753c6bc7467724db",
-    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:b21554b6ea53410f032032d1bc7d69265edaaf088bdc0c6192342f16f610c39c",
+    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:e09d050d99be042ff07baff912bc29ba920c88b0224b5f731405a1091db6f743",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaFileRewriter.cs": "sha256:9a3cb916e57f56c96f2887c0fb898beca9e328d21234ef87488133e0102c21b9",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaPostProcessor.cs": "sha256:994e509c28005282631d2388e951093b1bb14f75204e7ffca80f46257c96197e",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaResult.cs": "sha256:23f02e03a8940e3c9532c7b5bd50290dc5c79bba7ffee3d635a9982204d269be",
@@ -569,15 +583,16 @@
     "build/_build/Targets/GenerateBindings/PostProcess/StripVarargsRewriter.cs": "sha256:1fa008de64876ff3b1006d40e64e9384121fa4d456b1ffce95ac63aea9d9c87f",
     "build/_build/Targets/GenerateBindings/PostProcess/StructLayoutSequentialRewriter.cs": "sha256:20650b84238bff5cce51cd8afdca62c7326124eea163476a408c0a33d81dbf25",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueFamilyIdentity.cs": "sha256:9fc4fb12389222fc5472fa848e4f91d686fe3c9b66f14636150dd4be21318f82",
-    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:ebaf2bc5815727f64409579f2b08c336d908667f9c255575651a5de6b0a69e4e",
-    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueOwnerMode.cs": "sha256:5cab5673411be6f36c8e00ea2cbd597d6cde5ba94a99f8499b3359e0c562267f",
+    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:20f04c4aa1d48cd1812f509e4b6deb8567bbd3736a972ed3002659d9cbb38cf9",
+    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueOwnerMode.cs": "sha256:611b9c4fa035f8d731a2678b0180dd3dbf8732f718b4b3c490858590035a3c5c",
     "build/_build/Targets/GenerateBindings/RequiredSdlHeader.cs": "sha256:20995a78479cf855313157005449e1f536f2977bb93bd262ce1e90b686320172",
     "build/_build/Tools/ClangSharp/ClangSharpResult.cs": "sha256:27bee2a6f8794d9815d70f30bc19d759ee5aef1cf162ffdfe53c0e4e7462ec9c",
     "build/_build/Tools/ClangSharp/ClangSharpSettings.cs": "sha256:5177ea0ac443e0383d6be2596e3e5c5366adbd7ebed9101687e391357e4fdfad",
     "build/_build/Tools/ClangSharp/ClangSharpTool.cs": "sha256:176ddf677bf476c997939fc58514419374ad07d34758d7c425c87de62bcf3c73",
-    "build/_build/packages.lock.json": "sha256:c9eb5761a0d0db405676fda021b72020e4bce68d9a08e70934bb4a3c66dd1a98"
+    "build/_build/packages.lock.json": "sha256:c9eb5761a0d0db405676fda021b72020e4bce68d9a08e70934bb4a3c66dd1a98",
+    "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj": "sha256:c48e2e0b05cd59124408976ff8a0546988214b822d9e325fd7b4d5e4ee6d0a3f"
   },
-  "generator_source_fingerprint": "sha256:d3a4a74d0a437281f7fcde64c51b4ade7410aedda73b6fefafe85a28f496e461",
+  "generator_source_fingerprint": "sha256:810a4d49a5de23e893de889d16976824ed7c2b181d09e3a1443876f3724ac084",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

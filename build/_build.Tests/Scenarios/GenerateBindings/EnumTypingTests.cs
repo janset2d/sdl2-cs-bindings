@@ -20,6 +20,27 @@ public sealed class EnumTypingTests
     private const string PixelFixture = "BindingGeneration/Generation/enum-typing-pixels.cs.txt";
 
     [Test]
+    [Arguments("Compat"), Arguments("Modern")]
+    public async Task EnumTyping_Should_Spell_Base_Types_Without_Changing_Members(string codegen)
+    {
+        var path = $"Janset.SDL2.Image/Generated/{codegen}/SDL_image.g.cs";
+        var world = PostProcessFixture.World().WithTextFile(path, EnumBasisInput);
+        var config = await PostProcessFixture.ConfigAsync(world);
+        var profile = ManifestFixture.RealSatelliteLibrary.BindingGeneration with { FamilyId = "sdl2-image" };
+        var directory = world.RepoRoot.CombineWithFilePath(path).GetDirectory();
+
+        foreach (var pass in BindingPostProcess.Invocations([profile]).Where(pass => pass.Codegen == codegen && pass.Mode is "enum-typing" or "explicit-enum-bases"))
+        {
+            await BindingPostProcess.ApplyAsync(world.CakeContext, config, profile, directory, pass.Mode);
+        }
+
+        await Assert.That(world.ReadAllText(path)).IsEqualTo(EnumBasisExpected);
+
+        await BindingPostProcess.ApplyAsync(world.CakeContext, config, profile, directory, "explicit-enum-bases");
+        await Assert.That(world.ReadAllText(path)).IsEqualTo(EnumBasisExpected);
+    }
+
+    [Test]
     [Arguments("Compat", "compat")]
     [Arguments("Modern", "modern")]
     public async Task ApplyAsync_Should_Change_Only_Rostered_Types(string codegen, string fixture)
@@ -257,4 +278,16 @@ public sealed class EnumTypingTests
         SourceHeader = RendererHeader,
         Slots = [.. slots],
     };
+
+    private const string EnumBasisInput = """
+        namespace SDL2.Image;
+        public enum IMG_InitFlags /* flag bits */ { One = 1 << 0, Two = 1 << 1, Both = One | Two }
+        public enum Wide : uint { High = 0x80000000u }
+        """;
+
+    private const string EnumBasisExpected = """
+        namespace SDL2.Image;
+        public enum IMG_InitFlags : int /* flag bits */ { One = 1 << 0, Two = 1 << 1, Both = One | Two }
+        public enum Wide : uint { High = 0x80000000u }
+        """;
 }
