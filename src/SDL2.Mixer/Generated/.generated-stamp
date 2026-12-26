@@ -491,10 +491,10 @@
   "family": "sdl2-mixer",
   "generated_file_count": 4,
   "generated_files": {
-    "Compat/Handles.g.cs": "git-sha1:987bfa64dce796cf7f0394ad9097762d6f52184c",
-    "Compat/SDL_mixer.g.cs": "git-sha1:8aca7c7c2a0106717c9e48ddb23f11c1b5acc70b",
-    "Modern/Handles.g.cs": "git-sha1:987bfa64dce796cf7f0394ad9097762d6f52184c",
-    "Modern/SDL_mixer.g.cs": "git-sha1:0c26b837262e05a08cc90743bbf2559bca36707e"
+    "Compat/Handles.g.cs": "sha256:b85c56ee09223b18755038b4ff135351d59476a32ffb367347360b79ba2c79ec",
+    "Compat/SDL_mixer.g.cs": "sha256:1f966224b9c2ad463b801fd652dcd48ed6b835128e4f7066e9fd23837db984f0",
+    "Modern/Handles.g.cs": "sha256:b85c56ee09223b18755038b4ff135351d59476a32ffb367347360b79ba2c79ec",
+    "Modern/SDL_mixer.g.cs": "sha256:6bf8d0e859b6e46ecf2a494abab173de6ad895924a3cbcc1362cf2d4e808be5e"
   },
   "generator_inputs": {
     "Directory.Build.props": "sha256:df7dcba1459b51568effe0eff1f125d5dc78dba3b74f14cc9af580b0a6d80897",
@@ -502,7 +502,7 @@
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
     "build/_build/Data/BindingGeneration/GeneratedOutputWriter.cs": "sha256:c0f8403f820f82401698684711ebf093e0f5ba2478ae3ea5cec34f0cf2574c11",
-    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:4b5effc3c5c69a5b8e86f1ed935d7d43ececa79de6b80a18b63782531c9ad4eb",
+    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:c7e88ea81d89c16e878ccd2cb8e3c67bd59a549890e0367209131d507fb72816",
     "build/_build/Data/BindingGeneration/GeneratedStampRepository.cs": "sha256:65bf73f0d8dec641799d68090786dd62211cabc550ac5d4a8ae3f0dc31e1f7fa",
     "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
     "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
@@ -533,7 +533,7 @@
     "build/_build/Data/BindingGeneration/Models/RequiredConstantConfig.cs": "sha256:63901191fa34404dee180a2f422d7b4e1ae81cf2ec70a497d674ca32ed4c2c71",
     "build/_build/Data/BindingGeneration/Models/RequiredFunctionConfig.cs": "sha256:26edbf55cbd02906e1518b3d3ac82bfc5d172e77da0a17c4aa4a4235c9fc2696",
     "build/_build/Data/BindingGeneration/Models/RequiredFunctionParameter.cs": "sha256:59972241a1b6017ffae6a5f40d1cfc5479f667a8ec055c66abd66924fb83aaf9",
-    "build/_build/Data/BindingGeneration/StampContent.cs": "sha256:9f787e827a1efa7f998141322d2efbc16b145a777ab7316de007281c6b74f1a1",
+    "build/_build/Data/BindingGeneration/StampContent.cs": "sha256:4be1031000699e2f2e179fc2c04c33f25712a4d6daef9a9f5de9cb77799d90c8",
     "build/_build/Data/Manifest/IManifestRepository.cs": "sha256:847ff857bfe8b3779fbafabc44e4e987f944768a248623c2aa55ec047074f0e1",
     "build/_build/Data/Manifest/IVcpkgManifestRepository.cs": "sha256:cd2c7b21ea3f9b3e1ce4325cc1e094a7f64e0786993b03c87afa77b53581c99f",
     "build/_build/Data/Manifest/ManifestRepository.cs": "sha256:c1aba491e58ee39a2636df94b61e32d54efac9b7d7033cf85434b7d9f1d8613b",
@@ -665,10 +665,10 @@
     "build/_build/Tools/ClangSharp/IClangSharpNativeReader.cs": "sha256:b4bae52c818c6e265b485478d3631c5013113daf67fd938ab53d0bfa0b887766",
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
-    "build/_build/packages.lock.json": "sha256:5bab4cec9a951303aa48d36e170aa55946ac1ffe0193a363ed246cfb3fbb5514",
+    "build/_build/packages.lock.json": "sha256:4163a7511261eba848bdb2f4fd83c5cecc6e1b2791532002a8f1e2629ca07464",
     "src/SDL2.Mixer/SDL2.Mixer.csproj": "sha256:17feeedd1a175dc4733ec69037d51f05f2bf7a066a105ae56dad3e2d64e75ae5"
   },
-  "generator_source_fingerprint": "sha256:a18adf38c47c131f4a3fb198c37e9d05703de06c5a5f6fa3c471f058dbd961c7",
+  "generator_source_fingerprint": "sha256:33429cfb97c3e39d2dbf3ec8f72129a3ec2ce9e4539b84ea982c34c0c59239c4",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,
