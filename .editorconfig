@@ -590,33 +590,33 @@ dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.MA0004.severity = none
 dotnet_diagnostic.VSTHRD111.severity = none
 
-# CreatePlanAsync holds one policy whose split into a named collaborator is a design change tracked in #87.
-# Winner: collaborator design is settled in #87 before extraction; MA0051 remains enabled for every other file.
+# CreatePlanAsync holds one policy. Splitting it into collaborators is a design change, not a reaction to its length.
+# Winner: one readable policy; MA0051 remains enabled for every other file.
 [build/_build/Targets/Harvest/Services/ArtifactPlanner.cs]
 dotnet_diagnostic.MA0051.severity = none
 
-# BuildClosureAsync holds one policy whose split into a named collaborator is a design change tracked in #87.
-# Winner: collaborator design is settled in #87 before extraction; MA0051 remains enabled for every other file.
+# BuildClosureAsync holds one policy. Splitting it into collaborators is a design change, not a reaction to its length.
+# Winner: one readable policy; MA0051 remains enabled for every other file.
 [build/_build/Targets/Harvest/Services/BinaryClosureWalker.cs]
 dotnet_diagnostic.MA0051.severity = none
 
-# RunAsync holds one policy whose split into a named collaborator is a design change tracked in #101.
-# Winner: collaborator design is settled in #101 before extraction; MA0051 remains enabled for every other file.
+# RunAsync holds one policy. Splitting it into collaborators is a design change, not a reaction to its length.
+# Winner: one readable policy; MA0051 remains enabled for every other file.
 [build/_build/Targets/PackageConsumerSmoke/PackageConsumerSmokeTask.cs]
 dotnet_diagnostic.MA0051.severity = none
 
-# NormalizeAsync holds one policy whose split into a named collaborator is a design change tracked in #114.
-# Winner: collaborator design is settled in #114 before extraction; MA0051 remains enabled for every other file.
+# NormalizeAsync holds one policy. Splitting it into collaborators is a design change, not a reaction to its length.
+# Winner: one readable policy; MA0051 remains enabled for every other file.
 [build/_build/Targets/Package/Services/DependencyRangeNormalizer.cs]
 dotnet_diagnostic.MA0051.severity = none
 
-# ValidateAsync holds one policy whose split into a named collaborator is a design change tracked in #114.
-# Winner: collaborator design is settled in #114 before extraction; MA0051 remains enabled for every other file.
+# ValidateAsync holds one policy. Splitting it into collaborators is a design change, not a reaction to its length.
+# Winner: one readable policy; MA0051 remains enabled for every other file.
 [build/_build/Validation/Packaging/NativePackageMetadataValidator.cs]
 dotnet_diagnostic.MA0051.severity = none
 
-# EvaluateDependencyGroups holds one policy whose split into a named collaborator is a design change tracked in #114.
-# Winner: collaborator design is settled in #114 before extraction; MA0051 remains enabled for every other file.
+# EvaluateDependencyGroups holds one policy. Splitting it into collaborators is a design change, not a reaction to its length.
+# Winner: one readable policy; MA0051 remains enabled for every other file.
 [build/_build/Validation/Packaging/PackageOutputValidator.cs]
 dotnet_diagnostic.MA0051.severity = none
 

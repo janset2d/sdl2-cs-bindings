@@ -151,7 +151,7 @@ are expected to work even though their API may still move. Never promote merely 
 | Promotion | Required evidence |
 |---|---|
 | Internal to public preview | AST-generated coverage for the promoted family; learning-sdl2 or equivalent real downstream runs without breakage; every supported RID green; at least one green internal wave through native and consumer smoke |
-| Preview to release candidate | Every in-scope family has a public preview; no consumer-reported preview defect remains open for two weeks; one upstream-bump regeneration validated |
+| Preview to release candidate | Every in-scope family has a public preview; every public function has a safe form or a written reason; no consumer-reported preview defect remains open for two weeks; one upstream-bump regeneration validated |
 | Release candidate to stable | Brand launch artifacts ready (blog, documentation site, samples); real downstream production-scenario validation; explicit maintainer commitment to maintenance |
 
 Each public wave has at least two weeks of consumer dwell time. Wave counts do not replace evidence.

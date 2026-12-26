@@ -8,8 +8,13 @@ open questions and known gaps live in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 Janset.SDL2, and later Janset.SDL3, ships modular C# bindings for SDL and its satellite libraries,
 with native libraries built from source through vcpkg, as NuGet packages. It is the foundation of
-the Janset2D game framework and an independent open-source project. North star: the best, most
-modern, most .NET-friendly SDL binding library; design questions are settled with peer evidence.
+the Janset2D game framework and an independent open-source project.
+
+North star: the best SDL binding library for .NET, for SDL2 and SDL3 side by side. It runs on every
+system .NET itself supports, as far down as we can reach, on the widest set of frameworks. Each
+framework gets its fastest code with the least allocation behind one public API. We follow our peers
+and take what they do better; peer evidence settles design questions.
+
 Every design, plan and brief starts from this purpose. Only Deniz changes it.
 
 ## Universal Rules
