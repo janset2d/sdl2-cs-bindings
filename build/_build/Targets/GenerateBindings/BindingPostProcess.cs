@@ -11,7 +11,10 @@ internal static class BindingPostProcess
     public static IEnumerable<(string Mode, string Codegen, BindingGenerationConfig Family)> Invocations(IReadOnlyList<BindingGenerationConfig> families)
     {
         string[] modes =
-            ["platform-delta", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "clong-dispatch", "uniform-opaque", "struct-layout", "public-typed"];
+            [
+                "platform-delta", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
+                "uniform-opaque", "struct-layout", "public-typed",
+            ];
 
         foreach (var mode in modes)
         {
@@ -64,6 +67,10 @@ internal static class BindingPostProcess
             case "guid-substitute":
                 var guid = new GuidSubstitutionRewriter();
                 await files.RewriteAsync(directory, directory, guid, () => guid.AnyChanges, guid.Reset);
+                break;
+            case "bool-struct":
+                var boolStruct = new SdlBoolStructRewriter();
+                await files.RewriteAsync(directory, directory, boolStruct, () => boolStruct.AnyChanges, boolStruct.Reset);
                 break;
             case "clong-dispatch":
                 var clong = new ClongDualDispatchRewriter(ClongDualDispatchRewriter.DetectMode(directory.FullPath), config.ClongMethods(family));

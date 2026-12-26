@@ -1,6 +1,6 @@
 # Binding Generation
 
-Date: 2026-11-16
+Date: 2026-11-30
 
 [ABI policy](binding-abi-policy.md) owns translation and public shape. This document owns generator
 inputs, isolation, configuration, mechanism and promotion evidence.
@@ -182,7 +182,7 @@ framing or one of those accepted shapes: ClangSharp prints a deprecated-option w
 non-zero exit. Fix the input or translate/exclude the macro with a rationale; never widen the
 classifier to make an unknown diagnostic pass.
 
-Generation and all nine postprocess passes run in a temporary staging tree retaining each generation
+Generation and all ten postprocess passes run in a temporary staging tree retaining each generation
 project's directory name and `Generated/Compat` and `Generated/Modern` segments. Stage1 dynapi coherence
 is fatal on errors and reports warnings. Only after every selected family succeeds does publication
 replace the complete snapshots, including empty files. Paths are checked before cleanup; publication
@@ -210,13 +210,15 @@ The normalization sequence is:
 | libraryimport | Modern-only DllImport to LibraryImport plus Cdecl call-convention attributes |
 | flags-detect | Apply the ABI policy's name/allow-list rule, not value heuristics |
 | guid-substitute | Replace SDL_GUID declarations/references with the proven Guid representation |
+| bool-struct | Replace the native SDL_bool enum with the ABI-exact boolean struct; refuse any other shape of that enum |
 | clong-dispatch | Emit backend-specific C-long handling from native annotations and config function names |
 | uniform-opaque | Emit handle structs and rewrite single-pointer parameters, returns and fields |
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | public-typed | Discover the final Core Modern surface and emit its TFM-shared public projection |
 
 Platform subtraction precedes all rewrites; varargs normalization precedes Modern import promotion.
-C-long rewrite precedes handle substitution. Keep syntax changes at Roslyn-node level so attributes,
+C-long rewrite precedes handle substitution. The boolean struct precedes struct-layout, which adds its
+sequential layout. Keep syntax changes at Roslyn-node level so attributes,
 trivia and parameter shapes compose. Each transform owns one concept and has host tests for empty
 input, matching and nonmatching shapes, trivia, idempotence and config wiring. New transforms
 document placement and dependency; do not bolt unrelated rules onto another rewriter.

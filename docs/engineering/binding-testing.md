@@ -48,7 +48,7 @@ unit run require native setup. Add an opt-in lane only through an explicitly des
 
 Keep one ABI runtime test project during the spike. The .NET Framework callback fixture is a separate
 mechanism fixture with its own net472 runner and explicit natives, not a second ABI suite. The ABI suite references the in-tree generated managed Core
-project and restores the matching native package from the local feed. This is generator evidence,
+and Mixer projects and restores their matching native packages from the local feed. This is generator evidence,
 not an alternative to the package-first consumer contract. Do not split by subsystem or move the
 suite into production test topology before promotion. Upstream clones are reference-only and never
 runtime test dependencies. Copy selected assets with provenance and license.
@@ -100,6 +100,7 @@ The tracked runtime suite layout is:
 abi-tests/
   AbiTests.csproj
   PublicLayerAbiTests.cs
+  SdlBoolAbiTests.cs
   ThreadIdAbiTests.cs
   Infrastructure/
     Assets/
@@ -110,6 +111,7 @@ abi-tests/
       Callbacks/
       Requirements/
       Scopes/
+      SdlBoolStorage.cs
       SdlError.cs
       SdlFirstUseInitialization.cs
       SdlMacro.cs

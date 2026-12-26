@@ -3296,10 +3296,18 @@ namespace SDL2
     }
     [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
     public delegate int SDL_blit(SDL2.SDL_Surface* src, SDL2.SDL_Rect* srcrect, SDL2.SDL_Surface* dst, SDL2.SDL_Rect* dstrect);
-    public enum SDL_bool
+    public readonly struct SDL_bool : System.IEquatable<SDL2.SDL_bool>
     {
-        SDL_FALSE = 0,
-        SDL_TRUE = 1,
+        public SDL_bool(int value) { }
+        public static SDL2.SDL_bool SDL_FALSE { get; }
+        public static SDL2.SDL_bool SDL_TRUE { get; }
+        public bool Equals(SDL2.SDL_bool other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static bool op_Implicit(SDL2.SDL_bool value) { }
+        public static SDL2.SDL_bool op_Implicit(bool value) { }
+        public static bool operator !=(SDL2.SDL_bool left, SDL2.SDL_bool right) { }
+        public static bool operator ==(SDL2.SDL_bool left, SDL2.SDL_bool right) { }
     }
     [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)]
     public delegate nint SDL_calloc_func(nuint nmemb, nuint size);

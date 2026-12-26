@@ -168,7 +168,7 @@ public sealed class PlatformAbiTests
 
         foreach (SDL_bool result in results)
         {
-            await Assert.That(result is SDL_bool.SDL_FALSE or SDL_bool.SDL_TRUE).IsTrue();
+            await Assert.That(SdlBoolStorage.Raw(result) is 0 or 1).IsTrue();
         }
     }
 
