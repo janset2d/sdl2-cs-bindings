@@ -228,7 +228,8 @@ namespace Janset.SDL2
 
         public static string SDL_GetPixelFormatName(SDL_PixelFormatEnum format)
         {
-            return NativeText.ReadRequired((nint)SDL_GetPixelFormatNamePtr(format));
+            var result = (nint)SDL_GetPixelFormatNamePtr(format);
+            return result == 0 ? string.Empty : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2")]

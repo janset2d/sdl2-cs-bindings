@@ -184,7 +184,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GetVideoDriver(int index)
         {
-            return NativeText.Read((nint)SDL_GetVideoDriverPtr(index));
+            var result = (nint)SDL_GetVideoDriverPtr(index);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_VideoInit")]
@@ -211,7 +212,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GetCurrentVideoDriver()
         {
-            return NativeText.Read((nint)SDL_GetCurrentVideoDriverPtr());
+            var result = (nint)SDL_GetCurrentVideoDriverPtr();
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2")]
@@ -225,7 +227,8 @@ namespace Janset.SDL2
 
         public static string? SDL_GetDisplayName(int displayIndex)
         {
-            return NativeText.Read((nint)SDL_GetDisplayNamePtr(displayIndex));
+            var result = (nint)SDL_GetDisplayNamePtr(displayIndex);
+            return result == 0 ? null : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2")]
@@ -345,7 +348,8 @@ namespace Janset.SDL2
 
         public static string SDL_GetWindowTitle(SDL_Window window)
         {
-            return NativeText.ReadRequired((nint)SDL_GetWindowTitlePtr(window));
+            var result = (nint)SDL_GetWindowTitlePtr(window);
+            return result == 0 ? string.Empty : NativeText.Read(result);
         }
 
         [LibraryImport("SDL2")]

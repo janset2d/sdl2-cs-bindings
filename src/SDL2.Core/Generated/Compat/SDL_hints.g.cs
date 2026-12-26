@@ -100,7 +100,8 @@ namespace Janset.SDL2
             using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* namePointer = nameText)
             {
-                return NativeText.Read((nint)SDL_GetHintPtr(namePointer));
+                var result = (nint)SDL_GetHintPtr(namePointer);
+                return result == 0 ? null : NativeText.Read(result);
             }
         }
 
@@ -109,7 +110,8 @@ namespace Janset.SDL2
             using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
             fixed (byte* namePointer = nameText)
             {
-                return NativeText.Read((nint)SDL_GetHintPtr(namePointer));
+                var result = (nint)SDL_GetHintPtr(namePointer);
+                return result == 0 ? null : NativeText.Read(result);
             }
         }
 

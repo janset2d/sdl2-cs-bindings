@@ -11,7 +11,8 @@ namespace Janset.SDL2
 
         public static string SDL_GetPlatform()
         {
-            return NativeText.ReadRequired((nint)SDL_GetPlatformPtr());
+            var result = (nint)SDL_GetPlatformPtr();
+            return result == 0 ? string.Empty : NativeText.Read(result);
         }
     }
     #nullable restore

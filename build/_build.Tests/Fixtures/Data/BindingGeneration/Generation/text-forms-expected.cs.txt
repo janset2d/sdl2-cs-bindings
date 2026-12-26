@@ -15,7 +15,8 @@ namespace SDL2
             fixed (byte* namePointer = nameText)
             fixed (byte* defaultPointer = defaultText)
             {
-                return NativeText.Read((nint)SDL_FindPtr(namePointer, defaultPointer, window));
+                var result = (nint)SDL_FindPtr(namePointer, defaultPointer, window);
+                return result == 0 ? null : NativeText.Read(result);
             }
         }
 
@@ -26,7 +27,8 @@ namespace SDL2
             fixed (byte* namePointer = nameText)
             fixed (byte* defaultPointer = defaultText)
             {
-                return NativeText.Read((nint)SDL_FindPtr(namePointer, defaultPointer, window));
+                var result = (nint)SDL_FindPtr(namePointer, defaultPointer, window);
+                return result == 0 ? null : NativeText.Read(result);
             }
         }
 

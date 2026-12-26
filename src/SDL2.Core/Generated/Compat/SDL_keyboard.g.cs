@@ -49,7 +49,8 @@ namespace Janset.SDL2
 
         public static string SDL_GetScancodeName(SDL_Scancode scancode)
         {
-            return NativeText.ReadRequired((nint)SDL_GetScancodeNamePtr(scancode));
+            var result = (nint)SDL_GetScancodeNamePtr(scancode);
+            return result == 0 ? string.Empty : NativeText.Read(result);
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetScancodeFromName")]
@@ -80,7 +81,8 @@ namespace Janset.SDL2
 
         public static string SDL_GetKeyName(SDL_KeyCode key)
         {
-            return NativeText.ReadRequired((nint)SDL_GetKeyNamePtr(key));
+            var result = (nint)SDL_GetKeyNamePtr(key);
+            return result == 0 ? string.Empty : NativeText.Read(result);
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetKeyFromName")]
