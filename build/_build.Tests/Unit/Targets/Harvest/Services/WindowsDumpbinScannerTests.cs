@@ -2,7 +2,7 @@ using Build.Targets.Harvest.Services;
 using Build.Tests.Fixtures;
 using Cake.Core.IO;
 
-namespace Build.Tests.Unit.DependencyAnalysis;
+namespace Build.Tests.Unit.Targets.Harvest.Services;
 
 public sealed class WindowsDumpbinScannerTests
 {

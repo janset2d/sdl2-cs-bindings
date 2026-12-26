@@ -1,6 +1,6 @@
 using Build.Host.Cli;
 
-namespace Build.Tests.Unit.Host.Cli;
+namespace Build.Tests.Unit.Host.Cli.Options;
 
 public sealed class GenerateBindingsOptionsTests
 {

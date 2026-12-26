@@ -1,6 +1,6 @@
 using Build.Targets.OtoolAnalyze.Services;
 
-namespace Build.Tests.Unit.Targets.OtoolAnalyze;
+namespace Build.Tests.Unit.Targets.OtoolAnalyze.Services;
 
 public sealed class LibraryClassifierTests
 {

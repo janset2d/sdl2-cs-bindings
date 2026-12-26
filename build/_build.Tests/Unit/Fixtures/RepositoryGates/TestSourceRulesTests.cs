@@ -1,6 +1,6 @@
 using Build.Tests.Fixtures.RepositoryGates;
 
-namespace Build.Tests.Unit.RepositoryGates;
+namespace Build.Tests.Unit.Fixtures.RepositoryGates;
 
 public sealed class TestSourceRulesTests
 {

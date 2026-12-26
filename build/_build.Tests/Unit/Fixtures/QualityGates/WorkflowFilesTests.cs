@@ -1,6 +1,6 @@
 using Build.Tests.Fixtures.QualityGates;
 
-namespace Build.Tests.Unit.QualityGates;
+namespace Build.Tests.Unit.Fixtures.QualityGates;
 
 public sealed class WorkflowFilesTests
 {
