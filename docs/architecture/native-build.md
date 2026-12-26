@@ -18,6 +18,11 @@ Each SDL library remains dynamic. Its non-system transitive dependencies are lin
 Satellites may depend dynamically on SDL core and permitted OS libraries, not separate codec DLLs or SOs.
 This keeps the native payload small without embedding a separate SDL core in every satellite.
 
+On Linux SDL opens the desktop libraries of the user's system at run time: X11, Wayland, PulseAudio, ALSA and D-Bus.
+Their headers come from the builder image. A static copy is wrong for ALSA above all: it is LGPL, and it loads plugins
+that must match it. SDL's build drops a driver without an error when its headers are missing, so the native smoke test
+asks SDL for each one.
+
 The [hybrid triplets](../../vcpkg-overlay-triplets/) encode the model in their names.
 Their [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) owns linkage and visibility
 settings: default static linkage, dynamic CRT, and a dynamic override for SDL ports.

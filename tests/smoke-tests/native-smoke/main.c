@@ -148,6 +148,21 @@ static SDL_Surface *load_png_fixture_surface(void)
 /* SDL2 Core                                                           */
 /* ------------------------------------------------------------------ */
 
+static int has_driver(int driver_count, const char *(SDLCALL *get_name)(int), const char *expected)
+{
+    int index = 0;
+    for (index = 0; index < driver_count; index++)
+    {
+        const char *name = get_name(index);
+        if (name != NULL && SDL_strcasecmp(name, expected) == 0)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
 static void test_sdl2_core(void)
 {
     printf("\n=== SDL2 Core ===\n");
@@ -159,6 +174,14 @@ static void test_sdl2_core(void)
 
     int rc = SDL_Init(SDL_INIT_AUDIO | SDL_INIT_TIMER | SDL_INIT_VIDEO);
     CHECK("SDL_Init(AUDIO|TIMER|VIDEO)", rc == 0);
+
+#ifdef __linux__
+    /* SDL's build leaves a driver out, with no more than a warning, when the system has no headers for it. */
+    CHECK_REASON("Audio driver: alsa",       has_driver(SDL_GetNumAudioDrivers(), SDL_GetAudioDriver, "alsa"),       "not built in");
+    CHECK_REASON("Audio driver: pulseaudio", has_driver(SDL_GetNumAudioDrivers(), SDL_GetAudioDriver, "pulseaudio"), "not built in");
+    CHECK_REASON("Video driver: x11",        has_driver(SDL_GetNumVideoDrivers(), SDL_GetVideoDriver, "x11"),        "not built in");
+    CHECK_REASON("Video driver: wayland",    has_driver(SDL_GetNumVideoDrivers(), SDL_GetVideoDriver, "wayland"),    "not built in");
+#endif
 
     SDL_version ver;
     SDL_GetVersion(&ver);
@@ -199,22 +222,6 @@ static void test_sdl2_image(void)
 /* SDL2_mixer — codec bitmask validation                               */
 /* ------------------------------------------------------------------ */
 
-static int dummy_audio_driver_present(void)
-{
-    int driver_count = SDL_GetNumAudioDrivers();
-    int index = 0;
-    for (index = 0; index < driver_count; index++)
-    {
-        const char *name = SDL_GetAudioDriver(index);
-        if (name != NULL && SDL_strcasecmp(name, "dummy") == 0)
-        {
-            return 1;
-        }
-    }
-
-    return 0;
-}
-
 static void test_sdl2_mixer(void)
 {
     printf("\n=== SDL2_mixer ===\n");
@@ -236,7 +243,7 @@ static void test_sdl2_mixer(void)
        "No such audio device" error. Assert the driver is present explicitly so the
        failure mode is diagnosable when it happens on a new triplet. */
     CHECK_REASON("SDL audio dummy driver registered",
-                 dummy_audio_driver_present(),
+                 has_driver(SDL_GetNumAudioDrivers(), SDL_GetAudioDriver, "dummy"),
                  "SDL2 was built without the dummy audio backend; Mix_OpenAudio will fail on this RID.");
 
     {

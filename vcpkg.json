@@ -5,17 +5,10 @@
   "dependencies": [
     {
       "name": "sdl2",
+      "default-features": false,
       "features": [
         {
           "name": "vulkan"
-        },
-        {
-          "name": "alsa",
-          "platform": "linux"
-        },
-        {
-          "name": "dbus",
-          "platform": "linux"
         },
         {
           "name": "ibus",
