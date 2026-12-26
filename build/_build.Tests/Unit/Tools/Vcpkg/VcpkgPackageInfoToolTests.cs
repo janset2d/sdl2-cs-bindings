@@ -84,7 +84,6 @@ public sealed class VcpkgPackageInfoToolTests
         var output = tool.GetPackageInfoJson(settings, "sdl2:x64-windows-hybrid");
 
         await Assert.That(output).IsNotNull();
-        await Assert.That(output!.Contains('\r', StringComparison.Ordinal)).IsFalse();
         await Assert.That(output).IsEqualTo(VcpkgPackageInfoToolData.MultiLineEmptyResults);
     }
 

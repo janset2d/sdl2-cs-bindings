@@ -28,8 +28,7 @@ public sealed class ExplicitVersionParserTests
     {
         var result = ExplicitVersionParser.ParseCliEntries(["sdl2-core=2.32.0"]);
 
-        await Assert.That(result.Count).IsEqualTo(1);
-        await Assert.That(result.Contains(new PackageFamilyId("sdl2-core"))).IsTrue();
+        await Assert.That(string.Join(' ', result.Families)).IsEqualTo("sdl2-core");
         await Assert.That(result.RequireVersion(new PackageFamilyId("sdl2-core"))).IsEqualTo(NuGetVersion.Parse("2.32.0"));
     }
 
@@ -54,8 +53,7 @@ public sealed class ExplicitVersionParserTests
     {
         var result = ExplicitVersionParser.ParseCliEntries(["SDL2-Core=2.32.0"]);
 
-        await Assert.That(result.Contains(new PackageFamilyId("SDL2-Core"))).IsTrue();
-        await Assert.That(result.Contains(new PackageFamilyId("sdl2-core"))).IsFalse();
+        await Assert.That(string.Join(' ', result.Families)).IsEqualTo("SDL2-Core");
     }
 
     [Test]
@@ -99,8 +97,7 @@ public sealed class ExplicitVersionParserTests
     {
         var result = ExplicitVersionParser.ParseCliEntries(["", "  ", "sdl2-core=2.32.0", ""]);
 
-        await Assert.That(result.Count).IsEqualTo(1);
-        await Assert.That(result.Contains(new PackageFamilyId("sdl2-core"))).IsTrue();
+        await Assert.That(string.Join(' ', result.Families)).IsEqualTo("sdl2-core");
     }
 
     // ───────────────────────────────────────────────────────────────────────
@@ -128,8 +125,7 @@ public sealed class ExplicitVersionParserTests
     {
         var result = ExplicitVersionParser.ParseCommaSeparated("sdl2-core=2.32.0");
 
-        await Assert.That(result.Count).IsEqualTo(1);
-        await Assert.That(result.Contains(new PackageFamilyId("sdl2-core"))).IsTrue();
+        await Assert.That(string.Join(' ', result.Families)).IsEqualTo("sdl2-core");
         await Assert.That(result.RequireVersion(new PackageFamilyId("sdl2-core"))).IsEqualTo(NuGetVersion.Parse("2.32.0"));
     }
 
@@ -162,9 +158,7 @@ public sealed class ExplicitVersionParserTests
         var result = ExplicitVersionParser.ParseCommaSeparated(
             "sdl2-core=2.32.0,,sdl2-image=2.8.0,,");
 
-        await Assert.That(result.Count).IsEqualTo(2);
-        await Assert.That(result.Contains(new PackageFamilyId("sdl2-core"))).IsTrue();
-        await Assert.That(result.Contains(new PackageFamilyId("sdl2-image"))).IsTrue();
+        await Assert.That(string.Join(' ', result.Families)).IsEqualTo("sdl2-core sdl2-image");
     }
 
     [Test]

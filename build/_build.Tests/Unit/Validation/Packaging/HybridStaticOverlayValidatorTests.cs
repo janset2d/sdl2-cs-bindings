@@ -79,8 +79,7 @@ public sealed class HybridStaticOverlayValidatorTests
         var report = validator.Validate(runtimes);
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(report.Errors.Count).IsEqualTo(2);
-        await Assert.That(report.Errors.All(e => string.Equals(e.Code, "G16", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(string.Join(' ', report.Errors.Select(e => e.Code))).IsEqualTo("G16 G16");
     }
 
     [Test]

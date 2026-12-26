@@ -28,7 +28,6 @@ public sealed class SurfaceAbiTests
         await Assert.That(result.Height).IsGreaterThan(0);
         await Assert.That(result.Pitch).IsGreaterThan(0);
         await SdlAssert.Success(result.SaveResult, "SDL_SaveBMP_RW");
-        await Assert.That(File.Exists(savedPath)).IsTrue();
         await Assert.That(new FileInfo(savedPath).Length).IsGreaterThan(0L);
         await Assert.That(result.ReloadedWidth).IsEqualTo(result.Width);
         await Assert.That(result.ReloadedHeight).IsEqualTo(result.Height);

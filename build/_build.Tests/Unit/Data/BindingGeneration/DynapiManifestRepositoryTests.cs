@@ -1,6 +1,7 @@
 using Build.Data.BindingGeneration;
 using Build.Data.BindingGeneration.Models;
 using Build.Tests.Fixtures;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Data.BindingGeneration;
 
@@ -8,6 +9,7 @@ public sealed class DynapiManifestRepositoryTests
 {
     private const string SamplePath = "/workspace/external/vcpkg/buildtrees/sdl2/src/se-2.32.10-3b143ac573.clean/src/dynapi/SDL2.exports";
 
+    /// <summary>The symbols are a set, so the tests compare them without an order.</summary>
     private static readonly string[] ThreeSymbolsExpected = ["SDL_Init", "SDL_Quit", "SDL_GetError"];
     private static readonly string[] OneSymbolExpected = ["SDL_Init"];
 
@@ -88,7 +90,7 @@ public sealed class DynapiManifestRepositoryTests
 
         var manifest = DynapiManifestRepository.Parse(content, SamplePath);
 
-        await Assert.That(manifest.PublicSymbols).IsEquivalentTo(ThreeSymbolsExpected);
+        await Assert.That(manifest.PublicSymbols).IsEquivalentTo(ThreeSymbolsExpected, CollectionOrdering.Any);
         await Assert.That(manifest.Origin).IsEqualTo(DynapiManifestOrigin.VcpkgBuildtree);
         await Assert.That(manifest.SourcePath).IsEqualTo(SamplePath);
     }
@@ -130,7 +132,7 @@ public sealed class DynapiManifestRepositoryTests
 
         var manifest = DynapiManifestRepository.Parse(content, SamplePath);
 
-        await Assert.That(manifest.PublicSymbols).IsEquivalentTo(OneSymbolExpected);
+        await Assert.That(manifest.PublicSymbols).IsEquivalentTo(OneSymbolExpected, CollectionOrdering.Any);
     }
 
     [Test]
@@ -140,7 +142,7 @@ public sealed class DynapiManifestRepositoryTests
 
         var manifest = DynapiManifestRepository.Parse(content, SamplePath);
 
-        await Assert.That(manifest.PublicSymbols).IsEquivalentTo(OneSymbolExpected);
+        await Assert.That(manifest.PublicSymbols).IsEquivalentTo(OneSymbolExpected, CollectionOrdering.Any);
     }
 
     [Test]

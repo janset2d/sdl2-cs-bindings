@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Build.Data.Versions;
 using NuGet.Versioning;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Data.Versions;
 
@@ -30,8 +31,7 @@ public sealed class PackageFamilyVersionSetTests
     {
         var set = new PackageFamilyVersionSet([new PackageFamilyVersion(Sdl2Core, V232)]);
 
-        await Assert.That(set.Count).IsEqualTo(1);
-        await Assert.That(set.Contains(Sdl2Core)).IsTrue();
+        await Assert.That(set.Families).IsEquivalentTo([Sdl2Core], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -43,9 +43,7 @@ public sealed class PackageFamilyVersionSetTests
             new PackageFamilyVersion(Sdl2Image, V280),
         ]);
 
-        await Assert.That(set.Count).IsEqualTo(2);
-        await Assert.That(set.Contains(Sdl2Core)).IsTrue();
-        await Assert.That(set.Contains(Sdl2Image)).IsTrue();
+        await Assert.That(set.Families).IsEquivalentTo([Sdl2Core, Sdl2Image], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -131,7 +129,7 @@ public sealed class PackageFamilyVersionSetTests
         ]);
 
         PackageFamilyId[] expected = [Sdl2Core, Sdl2Image];
-        await Assert.That(set.Families).IsEquivalentTo(expected);
+        await Assert.That(set.Families).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
     [Test]

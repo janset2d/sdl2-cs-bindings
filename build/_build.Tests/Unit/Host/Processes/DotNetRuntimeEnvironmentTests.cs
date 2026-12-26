@@ -80,7 +80,7 @@ public sealed class DotNetRuntimeEnvironmentTests
         var channels = DotNetRuntimeEnvironment.ResolveRuntimeChannels(
             ["net10.0", "net9.0", "net8.0", "net462", "netstandard2.0", "net10.0-windows"]);
 
-        await Assert.That(channels).IsEquivalentTo(["8.0", "9.0", "10.0"]);
+        await Assert.That(channels).IsEquivalentTo(["8.0", "9.0", "10.0"], CollectionOrdering.Matching);
     }
 
     [Test]

@@ -73,7 +73,7 @@ public sealed class LayoutProofTests
             var error = await Assert.ThrowsAsync<InvalidDataException>(() => ProveAsync(path, architecture));
 
             await Assert.That(error?.Message).IsEqualTo("Duplicate native member: SDL2/SDL_Event.common.");
-            await Assert.That(File.Exists(result)).IsFalse();
+            await Assert.That(directory.GetFiles().Select(file => file.FullName)).DoesNotContain(result);
         }
         finally
         {
