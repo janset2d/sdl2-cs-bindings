@@ -31,6 +31,7 @@ public sealed class BindingPolicyTests
     {
         string[] expected =
         [
+            $"explicit-layout-without-union {ViolationsNamespace}.Shape",
             "frozen-constant AUDIO_S16SYS",
             "frozen-constant MIX_DEFAULT_FORMAT",
             "frozen-constant SDL_BYTEORDER",

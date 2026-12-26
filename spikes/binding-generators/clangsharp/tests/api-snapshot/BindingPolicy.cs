@@ -35,6 +35,7 @@ internal static class BindingPolicy
 
             violations.AddRange(ImportsOutsideFamilyClass(reader, type, typeName, isFamily));
             violations.AddRange(FunctionPointerFields(reader, provider, type, typeName));
+            violations.AddRange(ExplicitLayoutWithoutUnion(reader, type, typeName));
 
             if (FunctionPointerSignatures.IsVisible(reader, type))
             {
@@ -122,6 +123,20 @@ internal static class BindingPolicy
             .Select(field => (field.Name, Signature: field.DecodeSignature(provider, genericContext: null)))
             .Where(field => field.Signature.Contains("delegate*", StringComparison.Ordinal))
             .Select(field => $"function-pointer-field {typeName}.{reader.GetString(field.Name)}: {field.Signature}");
+    }
+
+    /// <summary>Explicit layout is for unions, where at least two fields share an offset. Everything else is sequential.</summary>
+    private static IEnumerable<string> ExplicitLayoutWithoutUnion(MetadataReader reader, TypeDefinition type, string typeName)
+    {
+        var offsets = type
+            .GetFields()
+            .Select(reader.GetFieldDefinition)
+            .Where(field => (field.Attributes & FieldAttributes.Static) != FieldAttributes.Static)
+            .Select(field => field.GetOffset())
+            .ToArray();
+        var isExplicit = (type.Attributes & TypeAttributes.LayoutMask) == TypeAttributes.ExplicitLayout;
+
+        return isExplicit && offsets.Distinct().Count() == offsets.Length ? [$"explicit-layout-without-union {typeName}"] : [];
     }
 
     private static bool IsImport(MethodDefinition method) => (method.Attributes & MethodAttributes.PinvokeImpl) == MethodAttributes.PinvokeImpl;
