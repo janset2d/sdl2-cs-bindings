@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Runs the netstandard2.0 asset in a real .NET Framework process; the operator passes the native file per architecture. -->
+  <!-- Runs the generated bindings in a real .NET Framework process; the operator passes the native file per architecture. -->
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <TargetFrameworks></TargetFrameworks>
@@ -10,7 +10,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Janset.SDL2.FrameworkCallbacks.Asset\Janset.SDL2.FrameworkCallbacks.Asset.csproj" />
     <ProjectReference Include="..\..\..\src\Janset.SDL2.Core\Janset.SDL2.Core.csproj" />
   </ItemGroup>
 

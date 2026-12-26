@@ -9,37 +9,31 @@ namespace Janset.SDL2.FrameworkCallbacks.Tests;
 /// Loads the operator's SDL2 file once per process, so every <c>DllImport("SDL2")</c> binds to that module. The module
 /// is never freed: the runtime keeps the entry points it bound, and unloading would leave them dangling.
 /// </summary>
-internal sealed class ProcessNativeLibrary
+internal static class ProcessNativeLibrary
 {
     private const int MaxPathLength = 32768;
     private static readonly Lazy<string> LoadedModulePath = new(LoadOnce);
 
-    private ProcessNativeLibrary(string modulePath, string sha256)
+    public static async Task LoadAsync()
     {
-        ModulePath = modulePath;
-        Sha256 = sha256;
-    }
+        var architecture = RuntimeInformation.ProcessArchitecture.ToString();
 
-    public string ModulePath { get; }
-
-    public string Sha256 { get; }
-
-    public static async Task<ProcessNativeLibrary> LoadAsync()
-    {
-        var modulePath = LoadedModulePath.Value;
-        var library = new ProcessNativeLibrary(modulePath, ComputeSha256(await File.ReadAllBytesAsync(modulePath)));
-        await TestContext.Current!.Output.StandardOutput.WriteLineAsync(
-            $"module={library.ModulePath} sha256={library.Sha256} architecture={RuntimeInformation.ProcessArchitecture}");
-
-        if (!string.Equals(library.ModulePath, FrameworkCallbackParameters.NativePath, StringComparison.Ordinal) ||
-            !string.Equals(library.Sha256, FrameworkCallbackParameters.NativeSha256, StringComparison.Ordinal))
+        if (!string.Equals(architecture, FrameworkCallbackParameters.ExpectedArchitecture, StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException(
-                $"The loaded SDL2 is '{library.ModulePath}' ({library.Sha256}), not the requested " +
-                $"'{FrameworkCallbackParameters.NativePath}' ({FrameworkCallbackParameters.NativeSha256}).");
+            throw new InvalidOperationException($"This process is {architecture}, not the requested {FrameworkCallbackParameters.ExpectedArchitecture}.");
         }
 
-        return library;
+        var modulePath = LoadedModulePath.Value;
+        var sha256 = ComputeSha256(await File.ReadAllBytesAsync(modulePath));
+        await TestContext.Current!.Output.StandardOutput.WriteLineAsync($"module={modulePath} sha256={sha256} architecture={architecture}");
+
+        if (!string.Equals(modulePath, FrameworkCallbackParameters.NativePath, StringComparison.Ordinal) ||
+            !string.Equals(sha256, FrameworkCallbackParameters.NativeSha256, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"The loaded SDL2 is '{modulePath}' ({sha256}), not the requested " +
+                $"'{FrameworkCallbackParameters.NativePath}' ({FrameworkCallbackParameters.NativeSha256}).");
+        }
     }
 
     private static string LoadOnce()
