@@ -150,8 +150,8 @@ suppression, so it needs the maintainer's approval like any other.
 
 - **Generated code changes through the generator.** A file under a `Generated` folder is never edited by hand.
   Change the generator or its configuration, then run it
-  ([generator maintenance](docs/engineering/binding-generator-maintenance.md)). It needs Windows x64 today:
-  without such a machine, say so in the pull request.
+  ([generator maintenance](docs/engineering/binding-generator-maintenance.md)). It gives the same files on
+  Windows, Linux and macOS.
 - **A behaviour change is proven.**
   [Testing style](docs/engineering/testing-style.md#1-a-test-protects-the-product) says when the proof stays
   as a test, and has the conventions. No test is skipped, weakened or deleted to make the tests pass.

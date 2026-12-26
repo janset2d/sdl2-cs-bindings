@@ -19,18 +19,16 @@ internal sealed class HeaderSetFingerprintCalculator(ICakeContext context)
 
     private readonly ICakeContext _context = context ?? throw new ArgumentNullException(nameof(context));
 
-    public Task<HeaderSetFingerprint> ComputeAsync(ResolvedHeaderSet headerSet, CancellationToken ct = default)
-        => ComputeAsync(headerSet, null, ct);
-
-    public async Task<HeaderSetFingerprint> ComputeAsync(ResolvedHeaderSet headerSet, IEnumerable<FilePath>? supplementalHeaders, CancellationToken ct = default)
+    public async Task<HeaderSetFingerprint> ComputeAsync(ResolvedHeaderSet headerSet, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(headerSet);
 
         var builder = new StringBuilder();
 
-        // Caller-supplied supplemental headers are inputs too: changing one must
-        // invalidate the fingerprint even when selected family headers are unchanged.
-        var syntheticHeaders = (supplementalHeaders ?? _context.GetFiles($"{headerSet.SyntheticIncludeRoot.FullPath}/**/*.h"))
+        // The shims are inputs too: changing one must invalidate the fingerprint
+        // even when the family headers are unchanged.
+        var syntheticHeaders = _context
+            .GetFiles($"{headerSet.SyntheticIncludeRoot.FullPath}/**/*.h")
             .OrderBy(file => file.FullPath, StringComparer.Ordinal)
             .ToList();
 

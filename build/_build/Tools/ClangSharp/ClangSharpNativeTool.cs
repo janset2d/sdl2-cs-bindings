@@ -1,11 +1,11 @@
 using System.IO.Compression;
-using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Xml.Linq;
 using Build.Host.Cake;
 using Build.Host.Processes;
+using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.IO;
 using ClangSharp.Interop;
@@ -21,17 +21,18 @@ internal sealed class ClangSharpNativeTool(ICakeContext context, IHostProcessRun
 
     public async Task VerifyAsync(string directory, ICollection<string> receipt, CancellationToken ct)
     {
-        if (!OperatingSystem.IsWindows() || RuntimeInformation.ProcessArchitecture != Architecture.X64)
-        {
-            throw new PlatformNotSupportedException("Native declaration generation requires Windows x64.");
-        }
-
         var manifest = CakeJsonExtensions.DeserializeJson<JsonElement>(await context.ReadAllTextAsync(new FilePath(Path.Combine(directory, "dotnet-tools.json"))));
         const string package = "clangsharppinvokegenerator";
         var pin = manifest.GetProperty("tools").GetProperty(package).GetProperty("version").GetString();
-        var installed = Path.Combine(SettingsUtility.GetGlobalPackagesFolder(Settings.LoadDefaultSettings(directory)), package + ".win-x64", pin!);
-        const string assets = "tools/any/win-x64";
+        var rid = RuntimeInformation.RuntimeIdentifier;
+        var installed = Path.Combine(SettingsUtility.GetGlobalPackagesFolder(Settings.LoadDefaultSettings(directory)), $"{package}.{rid}", pin!);
+        var assets = $"tools/any/{rid}";
         var root = Path.Combine(installed, assets);
+
+        if (!context.DirectoryExists(root))
+        {
+            throw new PlatformNotSupportedException($"ClangSharp {pin} for {rid} is not at {root}. Run 'dotnet tool restore'; ClangSharp has no package for an Intel Mac.");
+        }
 
         if (requiredToolRoot is not null && !string.Equals(Path.GetFullPath(requiredToolRoot), Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
         {
@@ -41,7 +42,9 @@ internal sealed class ClangSharpNativeTool(ICakeContext context, IHostProcessRun
         await using var settings = context.FileSystem.GetFile(Path.Combine(root, "DotnetToolSettings.xml")).OpenRead();
         var command = (await XDocument.LoadAsync(settings, LoadOptions.None, ct)).Descendants("Command").Single();
         const string commandName = "ClangSharpPInvokeGenerator";
-        const string executableName = commandName + ".exe";
+        var executableName = OperatingSystem.IsWindows() ? commandName + ".exe" : commandName;
+        var unixExtension = OperatingSystem.IsMacOS() ? ".dylib" : ".so";
+        var libraryExtension = OperatingSystem.IsWindows() ? ".dll" : unixExtension;
         var exe = Path.GetFullPath(Path.Combine(root, executableName));
 
         if ((string?)command.Attribute("Name") != commandName || (string?)command.Attribute("Runner") != "executable"
@@ -50,11 +53,11 @@ internal sealed class ClangSharpNativeTool(ICakeContext context, IHostProcessRun
             throw new InvalidDataException($"Could not verify manifest-selected ClangSharp {pin} at {exe}.");
         }
 
-        await using var packageStream = context.FileSystem.GetFile(Path.Combine(installed, $"{package}.win-x64.{pin}.nupkg")).OpenRead();
+        await using var packageStream = context.FileSystem.GetFile(Path.Combine(installed, $"{package}.{rid}.{pin}.nupkg")).OpenRead();
         await using var archive = await ZipArchive.CreateAsync(packageStream, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, ct);
         var libraries = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        foreach (var file in new[] { executableName, "libclang.dll", "libClangSharp.dll" })
+        foreach (var file in new[] { executableName, "libclang" + libraryExtension, "libClangSharp" + libraryExtension })
         {
             var path = Path.GetFullPath(Path.Combine(root, file));
             var entry = archive.GetEntry($"{assets}/{file}") ?? throw new InvalidDataException($"Missing archived {file}.");
@@ -63,19 +66,17 @@ internal sealed class ClangSharpNativeTool(ICakeContext context, IHostProcessRun
             await using var payload = context.FileSystem.GetFile(path).OpenRead();
             var hash = await SHA256.HashDataAsync(payload, ct);
             var expected = await SHA256.HashDataAsync(original, ct);
-            payload.Position = 0;
-            using var image = new PEReader(payload);
 
-            if (!hash.AsSpan().SequenceEqual(expected) || image.PEHeaders.CoffHeader.Machine != Machine.Amd64)
+            if (!hash.AsSpan().SequenceEqual(expected))
             {
                 var kind = isGenerator ? "Generator executable" : "Native library";
-                throw new InvalidDataException($"{kind} hash or architecture mismatch: {path}.");
+                throw new InvalidDataException($"{kind} differs from its package: {path}.");
             }
 
             if (!isGenerator)
             {
                 libraries.Add(Path.GetFileNameWithoutExtension(file), path);
-                receipt.Add($"Native library: {path}; win-x64; SHA-256 {Convert.ToHexString(hash)}");
+                receipt.Add($"Native library: {path}; {rid}; SHA-256 {Convert.ToHexString(hash)}");
             }
         }
 

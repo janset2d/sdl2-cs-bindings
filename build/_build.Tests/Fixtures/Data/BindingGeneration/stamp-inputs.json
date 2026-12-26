@@ -23,10 +23,8 @@
   "build/binding-generation/rsp/sdl2-ttf.rsp": "--exclude\n",
   "build/binding-generation/rsp/sdl2-mixer.rsp": "--exclude\n",
   "build/binding-generation/shims/platform-headers/a.h": "shim\n",
+  "build/binding-generation/shims/platform-headers/SDL_config.h": "ours\n",
   "build/binding-generation/shims/platform-headers/nested/b.h": "nested shim\n",
   "vcpkg.json": "{\"builtin-baseline\":\"0123456789\",\"overrides\":[]}",
-  "vcpkg-overlay-triplets/x64-linux-hybrid.cmake": "triplet\n",
-  "vcpkg-overlay-triplets/x64-windows-hybrid.cmake": "triplet\n",
-  "vcpkg-overlay-triplets/_hybrid-common.cmake": "shared\n",
   "vcpkg-overlay-ports/sdl2-image/patch.diff": "patch\n"
 }

@@ -18,20 +18,17 @@ without regenerating. No published package carries the generated bindings yet.
 
 In this order:
 
-1. **Generation on every system** ([#187](https://github.com/janset2d/sdl2-cs-bindings/issues/187)): the same output on Windows, Linux and macOS. It runs on Windows x64 only,
-   because it reads the headers of the Windows SDK. The first try is a small set of our own system headers; if the
-   output is not byte-identical with it, generation runs in a Linux container.
-2. **Linux libraries with one command:** `tools.cs` builds them in the release builder image on any system and puts
+1. **Linux libraries with one command:** `tools.cs` builds them in the release builder image on any system and puts
    them in the local folders.
-3. **Everyday calls without `unsafe`:** `out` and `ref` forms, buffers, text that the caller frees such as the clipboard,
+2. **Everyday calls without `unsafe`:** `out` and `ref` forms, buffers, text that the caller frees such as the clipboard,
    the error macros of the satellites, macro helpers, runtime endian aliases and Mixer callback lifetimes. An event loop
    needs a pointer today. The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
    are a preview. Benchmarks measure speed and garbage ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)).
-4. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
+3. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
-5. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
+4. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
    keeps the older frameworks.
-6. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
+5. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
    ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), duplicate Core-type diagnostics and pack symbol checks.
 
 New platforms follow with SDL3. Android serves a game library first; Alpine's musl ([#82](https://github.com/janset2d/sdl2-cs-bindings/issues/82)) comes after it.
@@ -81,7 +78,7 @@ research, 2026-05-12, "Package Topology Refactor Research - DEFERRED".
 - **win-x86 on .NET 11:** .NET 11.0.0 and 11.0.1 can pass a native call's argument on instead of its
   result. The full ABI suite cannot pass there until the first runtime with the upstream fix
   ([#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229)).
-- **Tooling:** the generator runs on Windows x64 only. The integrated pack symbol check still needs a consumer; stamp
+- **Tooling:** the integrated pack symbol check still needs a consumer; stamp
   freshness is not native symbol validation.
 - **Scope:** G58 requires Core in the same version invocation; feed-probe relaxation must query the
   actual destination feed. A CI prerelease does not satisfy a stable lower bound. Partial-scope

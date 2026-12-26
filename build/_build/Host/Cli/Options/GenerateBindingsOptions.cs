@@ -11,17 +11,12 @@ public static class GenerateBindingsOptions
 
     public static readonly Option<bool> RequireHeadersOption = new("--require-headers")
     {
-        Description = "Require the recorded triplet's installed headers during the stamp check.",
+        Description = "Require the installed headers of the runtime's triplet during the stamp check.",
     };
 
     public static readonly Option<bool> ExecuteOption = new("--execute")
     {
         Description = "Generate complete binding families with GenerateBindings; absent means read-only planning.",
-    };
-
-    public static readonly Option<bool> PlatformHeaderShimsOption = new("--platform-header-shims")
-    {
-        Description = "Use synthetic platform-header shims for Windows-local binding-generation iteration.",
     };
 
     public static readonly Option<bool> EvidenceOption = new("--evidence")
