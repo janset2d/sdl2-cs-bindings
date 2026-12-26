@@ -45,9 +45,16 @@ jobs:
           dotnet build spikes/binding-generators/clangsharp/tests/layout-proof/LayoutProof.csproj -c Release
       - name: API snapshot tests
         timeout-minutes: 10
-        run: dotnet test --project spikes/binding-generators/clangsharp/tests/api-snapshot/ApiSnapshot.csproj -c Release --no-build
+        run: dotnet test --project spikes/binding-generators/clangsharp/tests/api-snapshot/ApiSnapshot.csproj -c Release --no-build --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
         env:
           DiffEngine_Disabled: 'true'
+      - name: Keep the dump of a test host that hung
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hang-spike-${{ inputs.runner }}
+          path: '**/TestResults/*_hang.*'
+          if-no-files-found: ignore
       - name: Check the generation stamps
         run: dotnet run --project build/_build/Build.csproj -c Release -- --target GenerateBindings --check
       - name: Pack each family, which compares its framework assets

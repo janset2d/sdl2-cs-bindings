@@ -129,5 +129,12 @@ jobs:
             dotnet build "$p" -c Release --no-restore
           done
       - run: dotnet build tools.cs -c Release
-      - run: dotnet test --project build/analyzers/Janset.CodeStyle.Analyzers.Tests/Janset.CodeStyle.Analyzers.Tests.csproj -c Release
+      - run: dotnet test --project build/analyzers/Janset.CodeStyle.Analyzers.Tests/Janset.CodeStyle.Analyzers.Tests.csproj -c Release --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
         timeout-minutes: 10
+      - name: Keep the dump of a test host that hung
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hang-lint
+          path: '**/TestResults/*_hang.*'
+          if-no-files-found: ignore

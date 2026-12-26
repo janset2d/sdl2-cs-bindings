@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 
 namespace Build.Tests.Fixtures;
@@ -6,10 +7,13 @@ namespace Build.Tests.Fixtures;
 /// Ephemeral real-disk temp directory rooted under <see cref="Path.GetTempPath"/>.
 /// Used by integration tests where the system under test bypasses
 /// <c>ICakeContext.FileSystem</c> (e.g. NuGet.Protocol's local folder feed scanner)
-/// and needs real files on disk.
+/// and needs real files on disk. One that is still in use when its test disposes it goes at the end of the session,
+/// and one that cannot go then fails the run.
 /// </summary>
 public sealed class TempDirectory : IDisposable
 {
+    private static readonly ConcurrentBag<string> InUse = [];
+
     public TempDirectory(string prefix = "janset-temp-")
     {
         Path = System.IO.Path.Combine(
@@ -22,18 +26,30 @@ public sealed class TempDirectory : IDisposable
 
     public void Dispose()
     {
-        if (!Directory.Exists(Path))
-        {
-            return;
-        }
-
         try
         {
-            Directory.Delete(Path, recursive: true);
+            Delete(Path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // OS will reclaim; teardown failures must not fail green tests.
+            InUse.Add(Path);
+        }
+    }
+
+    [After(TestSession)]
+    public static void DeleteThoseStillInUse()
+    {
+        foreach (var path in InUse)
+        {
+            Delete(path);
+        }
+    }
+
+    private static void Delete(string path)
+    {
+        if (Directory.Exists(path))
+        {
+            Directory.Delete(path, recursive: true);
         }
     }
 }

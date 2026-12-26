@@ -37,7 +37,9 @@ the same failure:
 
 Keep a test that alone catches a product regression, whichever folder it lives in. Test a helper directly only
 if it can silently give a wrong result, such as a gate that could pass without checking anything, or has done
-so before. Otherwise the tests that use the helper fail when it breaks.
+so before. Otherwise the tests that use the helper fail when it breaks. A
+[repository gate](quality-gates.md#test-source-gate) caps the lines under `Fixtures/` and `Infrastructure/`. A
+pull request that raises the ceiling gives the reason.
 
 Tests must not persist changes to user or machine environment variables, registry settings,
 global tools or user certificates. Keep the existing .NET CLI home. A fresh profile can make
@@ -93,7 +95,8 @@ sized to need:
 - A test mirrors its subject's source path under the folder of its kind: `Targets/Harvest/Services/X.cs` is
   tested in `Unit/Targets/Harvest/Services/XTests.cs`, and the task of `Targets/Harvest/` in
   `Scenarios/Harvest/`. Test namespaces follow test folders, so a test folder named like a BCL type shadows it
-  there.
+  there. A [repository gate](quality-gates.md#test-source-gate) names a test in another folder than its
+  subject's.
 - Helpers and fixtures stay in the test project's root `Fixtures/`, in a folder of their area when one slice
   uses them. A file that another test project uses is compiled there through an explicit link. There is no
   separate test-support project.
@@ -188,7 +191,8 @@ A test that starts a process owns it.
 
 - **A cleanup that can fail stands in a fixture, an `[After]` hook or a `using`,** not in `Dispose` or
   `DisposeAsync` of the test class: TUnit drops an exception from there without a word, and the run stays
-  green.
+  green. A run root that is still in use when its test disposes it is deleted at the end of the session; one
+  that cannot be deleted then fails the run.
 - **An owned process never outlives its fixture.** Teardown ends every process its test started and waits for
   each to be finished before it removes the run root: a process still running under a removed root recreates
   it and keeps running unowned. Finished means the process has closed its handles. On Windows the exit code is

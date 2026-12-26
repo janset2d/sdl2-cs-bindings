@@ -223,10 +223,15 @@ reason it stays and the change that will remove it. A shrinking baseline needs n
 ## Test source gate
 
 A [repository gate](../../build/_build.Tests/Integration/RepositoryGates/TestSourceGateTests.cs) with the rules of the
-same gate in [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) counts four things in test code:
+same gate in [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) counts five things in test code:
 an `IsEquivalentTo` that does not name its `CollectionOrdering`, an `Assert.That(…)` that reduces a collection to true or false,
-a use of the real clock, and a file over 800 lines. Its baseline shrinks only. The analyzer also bans the real clock in
-every project; [Directory.Build.props](../../Directory.Build.props) names the two exceptions.
+a use of the real clock, a file over 800 lines, and a unit test in another folder than its subject's. Its baseline shrinks
+only. The analyzer also bans the real clock in every project; [Directory.Build.props](../../Directory.Build.props) names the
+two exceptions. Beside it, one test caps the size of the test infrastructure and one refuses a merge marker in any tracked text.
+
+The [suppression ledger](../../build/_build.Tests/Integration/QualityGates/SuppressionLedgerTests.cs) counts every suppression.
+It also refuses a rule that one file silences through two channels, and an `.editorconfig` section that is declared twice or
+matches no file.
 
 ## CI
 
@@ -235,8 +240,18 @@ Markdown-only changes. It calls the reusable [build-host workflow](../../.github
 and [spike checks](../../.github/workflows/spike-checks.yml); workflow lint runs alongside them.
 The spike checks refuse stale generation stamps and pack each generated family with package validation.
 The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
-Every job in these workflows has a time limit, and so has every step that runs tests, so a hanging test fails its step. A test run
-that executes no test fails by itself.
+Every job in these workflows has a time limit. A test run that executes no test fails by itself.
+
+Every CI test pass runs under an 8-minute session `--timeout`, about four times the slowest measured module
+(the native reader on Windows, under two minutes), so a hung module fails inside its step instead of at the
+job timeout. That timeout runs inside the test host, and a hang that stops the host's own timer stops it too.
+So each test step also carries `timeout-minutes`, which the runner enforces from outside the host.
+
+A test host that runs for 5 minutes is taken as hung. Microsoft.Testing.Platform's hang-dump extension
+(`--hangdump --hangdump-timeout 5m --hangdump-type Mini`), whose controller is a process of its own, then
+lists the tests still running, writes a mini dump of the host into the pass's results directory, which the job
+uploads, and ends the host. A normal module takes under two minutes.
+
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.
 The ordinary host suite follows the build-host workflow's analyzer switch. CI disables analyzers for that suite

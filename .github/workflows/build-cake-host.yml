@@ -41,6 +41,8 @@ jobs:
       - name: Restore Build.Tests (transitive covers Build.csproj)
         # The ordinary test project's restore graph covers the Cake host.
         run: dotnet restore build/_build.Tests/Build.Tests.csproj -p:RunAnalyzers=${{ inputs.run-analyzers }}
+      # A test host that runs for five minutes hangs: its tests take about one. The extension names the tests still
+      # running, writes a dump and ends the host; the session limit and the step limit catch a hang that stops it too.
       - name: Test Cake host
         timeout-minutes: 15
         run: >
@@ -48,6 +50,7 @@ jobs:
           --configuration Release
           --no-restore
           -p:RunAnalyzers=${{ inputs.run-analyzers }}
+          --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
       - uses: ./.github/actions/vcpkg-setup
         if: runner.os == 'Windows' && runner.arch == 'X64'
         with:
@@ -65,7 +68,14 @@ jobs:
           $pin = (Get-Content -Raw dotnet-tools.json | ConvertFrom-Json).tools.clangsharppinvokegenerator.version
           $packages = (dotnet nuget locals global-packages --list) -split ': ', 2
           $toolRoot = Join-Path $packages[1] "clangsharppinvokegenerator.win-x64/$pin/tools/any/win-x64"
-          dotnet test --project build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj -c Release --test-parameter "binding-tool-root=$toolRoot"
+          dotnet test --project build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj -c Release --test-parameter "binding-tool-root=$toolRoot" --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
+      - name: Keep the dump of a test host that hung
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hang-cake-host-${{ inputs.runner }}
+          path: '**/TestResults/*_hang.*'
+          if-no-files-found: ignore
       - name: Publish Cake host (FDD, cross-OS)
         if: inputs.publish-artifact
         run: >

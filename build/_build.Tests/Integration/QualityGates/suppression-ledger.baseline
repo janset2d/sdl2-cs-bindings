@@ -14,7 +14,7 @@ no-warn: 2
 nullable: 0
 pragma: 0
 slopwatch: 14
-slopwatch-baseline: 13
+slopwatch-baseline: 12
 slopwatch-ignore: 6
 slopwatch-suppress: 0
 staging-marker: 0
@@ -221,7 +221,6 @@ slopwatch .slopwatch/slopwatch.json [] exclude = external/**
 slopwatch .slopwatch/slopwatch.json [] exclude = spikes/binding-generators/references/**
 slopwatch .slopwatch/slopwatch.json [] exclude = vcpkg_installed/**
 slopwatch .slopwatch/slopwatch.json [] minSeverity = warning
-slopwatch-baseline .slopwatch/baseline.json [build/_build.Tests/Fixtures/TempDirectory.cs] SW003 = 5ccd2abc5efc8bc9
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 2f79f8ef4f31ea60
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 5fd54881b35294e7
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 7ebcd48a18760e14
