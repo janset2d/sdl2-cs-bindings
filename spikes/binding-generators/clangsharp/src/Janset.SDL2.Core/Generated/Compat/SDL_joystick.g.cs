@@ -171,6 +171,7 @@ namespace SDL2
         public SDL_VirtualJoystickDesc_SendEffect SendEffect;
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -290,9 +291,28 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_JoystickGetGUIDString([NativeTypeName("SDL_JoystickGUID")] Guid guid, [NativeTypeName("char *")] byte* pszGUID, int cbGUID);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_JoystickGetGUIDFromString")]
         [return: NativeTypeName("SDL_JoystickGUID")]
-        public static extern Guid SDL_JoystickGetGUIDFromString([NativeTypeName("const char *")] byte* pchGUID);
+        public static extern Guid SDL_JoystickGetGUIDFromStringPtr([NativeTypeName("const char *")] byte* pchGUID);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static Guid SDL_JoystickGetGUIDFromString(string pchGUID)
+        {
+            using var pchGUIDText = new NativeText(pchGUID ?? throw new ArgumentNullException(nameof(pchGUID)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* pchGUIDPointer = pchGUIDText)
+            {
+                return SDL_JoystickGetGUIDFromStringPtr(pchGUIDPointer);
+            }
+        }
+
+        public static Guid SDL_JoystickGetGUIDFromString(ReadOnlySpan<byte> pchGUID)
+        {
+            using var pchGUIDText = new NativeText(pchGUID, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* pchGUIDPointer = pchGUIDText)
+            {
+                return SDL_JoystickGetGUIDFromStringPtr(pchGUIDPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetJoystickGUIDInfo([NativeTypeName("SDL_JoystickGUID")] Guid guid, [NativeTypeName("Uint16 *")] ushort* vendor, [NativeTypeName("Uint16 *")] ushort* product, [NativeTypeName("Uint16 *")] ushort* version, [NativeTypeName("Uint16 *")] ushort* crc16);
@@ -406,4 +426,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_HAT_LEFTDOWN (SDL_HAT_LEFT|SDL_HAT_DOWN)")]
         public const int SDL_HAT_LEFTDOWN = (0x08 | 0x04);
     }
+    #nullable restore
 }

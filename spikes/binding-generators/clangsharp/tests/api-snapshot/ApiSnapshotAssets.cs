@@ -18,13 +18,17 @@ internal static class ApiSnapshotAssets
         ],
     };
 
-    /// <summary>Attributes that only modern .NET knows. Every other line of the API is the same on all frameworks.</summary>
+    /// <summary>
+    /// Attributes that only modern .NET knows. The older frameworks carry the last one too, as an internal copy that the text leaves out.
+    /// Every other line of the API is the same on all frameworks.
+    /// </summary>
     private static readonly string[] ModernAttributes =
     [
         """[assembly: System.Reflection.AssemblyMetadata("IsAotCompatible",""",
         """[assembly: System.Reflection.AssemblyMetadata("IsTrimmable",""",
         "[assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]",
         "[System.Runtime.Versioning.SupportedOSPlatform(",
+        "[System.Runtime.CompilerServices.OverloadResolutionPriority(",
     ];
 
     public static IEnumerable<(string Family, string TargetFramework)> Embedded() =>

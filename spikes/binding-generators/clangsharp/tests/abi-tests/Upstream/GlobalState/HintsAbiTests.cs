@@ -159,7 +159,7 @@ public sealed class HintsAbiTests
     private static unsafe string? GetHint(string name)
     {
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
-        byte* value = SDL_GetHint(pinnedName.Pointer);
+        byte* value = SDL_GetHintPtr(pinnedName.Pointer);
 
         return value is null ? null : SdlUtf8.FromNullTerminated(value);
     }
@@ -169,7 +169,7 @@ public sealed class HintsAbiTests
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
         using PinnedUtf8 pinnedValue = SdlUtf8.Pin(value);
 
-        SDL_SetHint(pinnedName.Pointer, pinnedValue.Pointer);
+        SDL_SetHintPtr(pinnedName.Pointer, pinnedValue.Pointer);
     }
 
     private static unsafe void SetHintWithPriority(string name, string? value, SDL_HintPriority priority)
@@ -178,13 +178,13 @@ public sealed class HintsAbiTests
         using PinnedUtf8? pinnedValue = value is null ? null : SdlUtf8.Pin(value);
 
         byte* valuePointer = pinnedValue is null ? null : pinnedValue.Pointer;
-        SDL_SetHintWithPriority(pinnedName.Pointer, valuePointer, priority);
+        SDL_SetHintWithPriorityPtr(pinnedName.Pointer, valuePointer, priority);
     }
 
     private static unsafe void ResetHint(string name)
     {
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
-        SDL_ResetHint(pinnedName.Pointer);
+        SDL_ResetHintPtr(pinnedName.Pointer);
     }
 
     private static unsafe void AddHintCallback(string name, nint userdata)
@@ -192,9 +192,9 @@ public sealed class HintsAbiTests
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
 
 #if NETFRAMEWORK
-        SDL_AddHintCallback(pinnedName.Pointer, (delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void>)HintChangedCallbackPointer, userdata);
+        SDL_AddHintCallbackPtr(pinnedName.Pointer, (delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void>)HintChangedCallbackPointer, userdata);
 #else
-        SDL_AddHintCallback(pinnedName.Pointer, &HintChanged, userdata);
+        SDL_AddHintCallbackPtr(pinnedName.Pointer, &HintChanged, userdata);
 #endif
     }
 
@@ -203,10 +203,10 @@ public sealed class HintsAbiTests
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
 
 #if NETFRAMEWORK
-        SDL_DelHintCallback(pinnedName.Pointer, (delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void>)HintChangedCallbackPointer, userdata);
+        SDL_DelHintCallbackPtr(pinnedName.Pointer, (delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void>)HintChangedCallbackPointer, userdata);
         GC.KeepAlive(HintChangedCallback);
 #else
-        SDL_DelHintCallback(pinnedName.Pointer, &HintChanged, userdata);
+        SDL_DelHintCallbackPtr(pinnedName.Pointer, &HintChanged, userdata);
 #endif
     }
 

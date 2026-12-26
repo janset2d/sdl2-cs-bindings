@@ -141,7 +141,7 @@ public sealed class SurfaceAbiTests
 
         SdlError.Clear();
 
-        SDL_RWops source = SDL_RWFromFile(pinnedPath.Pointer, readMode.Pointer);
+        SDL_RWops source = SDL_RWFromFilePtr(pinnedPath.Pointer, readMode.Pointer);
         string fileOpenError = SdlError.Current;
 
         SDL_Surface* surface = SDL_LoadBMP_RW(source, 1);

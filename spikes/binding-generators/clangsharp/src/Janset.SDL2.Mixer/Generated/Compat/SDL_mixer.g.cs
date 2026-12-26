@@ -54,6 +54,7 @@ namespace SDL2.Mixer
         MUS_GME,
     }
 
+    #nullable enable
     public static unsafe partial class SDL_mixer
     {
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -69,8 +70,17 @@ namespace SDL2.Mixer
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_OpenAudio(int frequency, [NativeTypeName("Uint16")] ushort format, int channels, int chunksize);
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int Mix_OpenAudioDevice(int frequency, [NativeTypeName("Uint16")] ushort format, int channels, int chunksize, [NativeTypeName("const char *")] byte* device, int allowed_changes);
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_OpenAudioDevice")]
+        public static extern int Mix_OpenAudioDevicePtr(int frequency, [NativeTypeName("Uint16")] ushort format, int channels, int chunksize, [NativeTypeName("const char *")] byte* device, int allowed_changes);
+
+        public static int Mix_OpenAudioDevice(int frequency, ushort format, int channels, int chunksize, string? device, int allowed_changes)
+        {
+            using var deviceText = new NativeText(device, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* devicePointer = deviceText)
+            {
+                return Mix_OpenAudioDevicePtr(frequency, format, channels, chunksize, devicePointer, allowed_changes);
+            }
+        }
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void Mix_PauseAudio(int pause_on);
@@ -84,11 +94,49 @@ namespace SDL2.Mixer
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern Mix_Chunk* Mix_LoadWAV_RW(SDL_RWops src, int freesrc);
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern Mix_Chunk* Mix_LoadWAV([NativeTypeName("const char *")] byte* file);
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_LoadWAV")]
+        public static extern Mix_Chunk* Mix_LoadWAVPtr([NativeTypeName("const char *")] byte* file);
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern Mix_Music Mix_LoadMUS([NativeTypeName("const char *")] byte* file);
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static Mix_Chunk* Mix_LoadWAV(string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return Mix_LoadWAVPtr(filePointer);
+            }
+        }
+
+        public static Mix_Chunk* Mix_LoadWAV(ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return Mix_LoadWAVPtr(filePointer);
+            }
+        }
+
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_LoadMUS")]
+        public static extern Mix_Music Mix_LoadMUSPtr([NativeTypeName("const char *")] byte* file);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static Mix_Music Mix_LoadMUS(string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return Mix_LoadMUSPtr(filePointer);
+            }
+        }
+
+        public static Mix_Music Mix_LoadMUS(ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return Mix_LoadMUSPtr(filePointer);
+            }
+        }
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern Mix_Music Mix_LoadMUS_RW(SDL_RWops src, int freesrc);
@@ -111,22 +159,70 @@ namespace SDL2.Mixer
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_GetNumChunkDecoders();
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_GetChunkDecoder")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* Mix_GetChunkDecoder(int index);
+        public static extern byte* Mix_GetChunkDecoderPtr(int index);
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_bool Mix_HasChunkDecoder([NativeTypeName("const char *")] byte* name);
+        public static string? Mix_GetChunkDecoder(int index)
+        {
+            return NativeText.Read((nint)Mix_GetChunkDecoderPtr(index));
+        }
+
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_HasChunkDecoder")]
+        public static extern SDL_bool Mix_HasChunkDecoderPtr([NativeTypeName("const char *")] byte* name);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool Mix_HasChunkDecoder(string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return Mix_HasChunkDecoderPtr(namePointer);
+            }
+        }
+
+        public static SDL_bool Mix_HasChunkDecoder(ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return Mix_HasChunkDecoderPtr(namePointer);
+            }
+        }
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_GetNumMusicDecoders();
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_GetMusicDecoder")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* Mix_GetMusicDecoder(int index);
+        public static extern byte* Mix_GetMusicDecoderPtr(int index);
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_bool Mix_HasMusicDecoder([NativeTypeName("const char *")] byte* name);
+        public static string? Mix_GetMusicDecoder(int index)
+        {
+            return NativeText.Read((nint)Mix_GetMusicDecoderPtr(index));
+        }
+
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_HasMusicDecoder")]
+        public static extern SDL_bool Mix_HasMusicDecoderPtr([NativeTypeName("const char *")] byte* name);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool Mix_HasMusicDecoder(string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return Mix_HasMusicDecoderPtr(namePointer);
+            }
+        }
+
+        public static SDL_bool Mix_HasMusicDecoder(ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return Mix_HasMusicDecoderPtr(namePointer);
+            }
+        }
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern Mix_MusicType Mix_GetMusicType([NativeTypeName("const Mix_Music *")] Mix_Music music);
@@ -345,12 +441,26 @@ namespace SDL2.Mixer
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_EachSoundFont([NativeTypeName("Mix_EachSoundFontCallback")] delegate* unmanaged[Cdecl]<byte*, nint, int> function, [NativeTypeName("void*")] nint data);
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int Mix_SetTimidityCfg([NativeTypeName("const char *")] byte* path);
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_SetTimidityCfg")]
+        public static extern int Mix_SetTimidityCfgPtr([NativeTypeName("const char *")] byte* path);
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static int Mix_SetTimidityCfg(string? path)
+        {
+            using var pathText = new NativeText(path, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* pathPointer = pathText)
+            {
+                return Mix_SetTimidityCfgPtr(pathPointer);
+            }
+        }
+
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_GetTimidityCfg")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* Mix_GetTimidityCfg();
+        public static extern byte* Mix_GetTimidityCfgPtr();
+
+        public static string? Mix_GetTimidityCfg()
+        {
+            return NativeText.Read((nint)Mix_GetTimidityCfgPtr());
+        }
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern Mix_Chunk* Mix_GetChunk(int channel);
@@ -395,6 +505,7 @@ namespace SDL2.Mixer
         public const int MIX_CHANNEL_POST = (-2);
 
         [NativeTypeName("#define MIX_EFFECTSMAXSPEED \"MIX_EFFECTSMAXSPEED\"")]
-        public static ReadOnlySpan<byte> MIX_EFFECTSMAXSPEED => new byte[] { 0x4D, 0x49, 0x58, 0x5F, 0x45, 0x46, 0x46, 0x45, 0x43, 0x54, 0x53, 0x4D, 0x41, 0x58, 0x53, 0x50, 0x45, 0x45, 0x44, 0x00 };
+        public static ReadOnlySpan<byte> MIX_EFFECTSMAXSPEED => "MIX_EFFECTSMAXSPEED"u8;
     }
+    #nullable restore
 }

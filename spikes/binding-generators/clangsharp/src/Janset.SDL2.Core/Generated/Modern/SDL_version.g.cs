@@ -17,16 +17,22 @@ namespace SDL2
         public byte patch;
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_GetVersion(SDL_version* ver);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetRevision")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetRevision();
+        public static partial byte* SDL_GetRevisionPtr();
+
+        public static string SDL_GetRevision()
+        {
+            return NativeText.ReadRequired((nint)SDL_GetRevisionPtr());
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -45,4 +51,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_COMPILEDVERSION SDL_VERSIONNUM(SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_PATCHLEVEL)")]
         public const int SDL_COMPILEDVERSION = ((2) * 1000 + (32) * 100 + (10));
     }
+    #nullable restore
 }

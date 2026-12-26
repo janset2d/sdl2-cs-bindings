@@ -156,7 +156,7 @@ internal static class GraphicsLifecycle
 
         try
         {
-            var window = SDL_CreateWindow(null, 0, 0, 64, 64, flags | SDL_WINDOW_HIDDEN);
+            var window = SDL_CreateWindowPtr(null, 0, 0, 64, 64, flags | SDL_WINDOW_HIDDEN);
 
             if (window.IsNull)
             {

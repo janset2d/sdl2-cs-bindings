@@ -33,7 +33,7 @@ public sealed class AnimationAbiTests
         ReadAnimation(string path)
     {
         using PinnedUtf8 input = SdlUtf8.Pin(path);
-        IMG_Animation* animation = IMG_LoadAnimation(input.Pointer);
+        IMG_Animation* animation = IMG_LoadAnimationPtr(input.Pointer);
 
         if (animation is null)
         {

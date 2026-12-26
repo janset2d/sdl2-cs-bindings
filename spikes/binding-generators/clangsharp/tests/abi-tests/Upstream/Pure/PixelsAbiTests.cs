@@ -301,7 +301,7 @@ public sealed class PixelsAbiTests
 
     private static unsafe string GetPixelFormatName(uint format)
     {
-        return SdlUtf8.FromNullTerminated(SDL_GetPixelFormatName((SDL_PixelFormatEnum)format));
+        return SdlUtf8.FromNullTerminated(SDL_GetPixelFormatNamePtr((SDL_PixelFormatEnum)format));
     }
 
     private static unsafe PaletteSnapshot AllocatePalette(int colorCount)

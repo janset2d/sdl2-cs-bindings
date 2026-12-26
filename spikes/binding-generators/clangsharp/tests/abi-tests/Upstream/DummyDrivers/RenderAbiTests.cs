@@ -118,7 +118,7 @@ public sealed class RenderAbiTests
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
         using PinnedUtf8 title = SdlUtf8.Pin("Janset SDL2 ABI dummy renderer");
 
-        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+        SDL_Window window = SDL_CreateWindowPtr(title.Pointer, 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
         SDL_Renderer renderer = SDL_Renderer.Null;
         int setColorResult = -1;
         int clearResult = -1;
@@ -159,7 +159,7 @@ public sealed class RenderAbiTests
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
         using PinnedUtf8 title = SdlUtf8.Pin("Janset SDL2 ABI dummy renderer primitives");
 
-        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+        SDL_Window window = SDL_CreateWindowPtr(title.Pointer, 0, 0, 80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
         SDL_Renderer renderer = SDL_Renderer.Null;
         int clearColorResult = -1;
         int clearResult = -1;
@@ -224,7 +224,7 @@ public sealed class RenderAbiTests
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
         using PinnedUtf8 title = SdlUtf8.Pin("Janset SDL2 ABI dummy renderer texture");
 
-        SDL_Window window = SDL_CreateWindow(title.Pointer, 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+        SDL_Window window = SDL_CreateWindowPtr(title.Pointer, 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
         SDL_Renderer renderer = SDL_Renderer.Null;
         SDL_Surface* surface = null;
         SDL_Texture texture = SDL_Texture.Null;

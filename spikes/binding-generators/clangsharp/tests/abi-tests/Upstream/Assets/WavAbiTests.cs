@@ -123,7 +123,7 @@ public sealed class WavAbiTests
             using PinnedUtf8 pinnedSamplePath = SdlUtf8.Pin(samplePath);
             using PinnedUtf8 readMode = SdlUtf8.Pin("rb");
 
-            SDL_RWops source = SDL_RWFromFile(pinnedSamplePath.Pointer, readMode.Pointer);
+            SDL_RWops source = SDL_RWFromFilePtr(pinnedSamplePath.Pointer, readMode.Pointer);
 
             if (source.IsNull)
             {

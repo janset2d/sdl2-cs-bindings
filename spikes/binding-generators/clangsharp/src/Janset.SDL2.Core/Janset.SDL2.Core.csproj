@@ -18,9 +18,12 @@
     <Compile Include="*.cs;Support/**/*.cs" />
   </ItemGroup>
 
-  <!-- System.Memory polyfill for ReadOnlySpan<T> on legacy TFMs (Constitution L46). -->
+  <!-- System.Memory polyfill for ReadOnlySpan<T> on legacy TFMs. -->
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
     <PackageReference Include="System.Memory" />
+    <!-- One attribute that these frameworks do not have. The assembly takes this file, not the whole package. -->
+    <PackageReference Include="Polyfill" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+    <Compile Include="$(PkgPolyfill)/contentFiles/cs/netstandard2.0/OverloadResolutionPriorityAttribute.cs" LinkBase="Shared" />
   </ItemGroup>
 
 </Project>

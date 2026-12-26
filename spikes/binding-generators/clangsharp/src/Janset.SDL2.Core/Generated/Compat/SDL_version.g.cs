@@ -16,14 +16,20 @@ namespace SDL2
         public byte patch;
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetVersion(SDL_version* ver);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetRevision")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_GetRevision();
+        public static extern byte* SDL_GetRevisionPtr();
+
+        public static string SDL_GetRevision()
+        {
+            return NativeText.ReadRequired((nint)SDL_GetRevisionPtr());
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [Obsolete]
@@ -41,4 +47,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_COMPILEDVERSION SDL_VERSIONNUM(SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_PATCHLEVEL)")]
         public const int SDL_COMPILEDVERSION = ((2) * 1000 + (32) * 100 + (10));
     }
+    #nullable restore
 }

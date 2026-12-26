@@ -89,7 +89,7 @@ public sealed class AudioAbiTests
         using PinnedUtf8 driverName = SdlUtf8.Pin("dummy");
 
         SDL_QuitSubSystem(SDL_INIT_AUDIO);
-        int result = SDL_AudioInit(driverName.Pointer);
+        int result = SDL_AudioInitPtr(driverName.Pointer);
         SDL_AudioQuit();
 
         return result;
@@ -109,7 +109,7 @@ public sealed class AudioAbiTests
         };
 
         SDL_AudioSpec obtained = default;
-        uint deviceId = SDL_OpenAudioDevice(null, 0, &desired, &obtained, 0);
+        uint deviceId = SDL_OpenAudioDevicePtr(null, 0, &desired, &obtained, 0);
 
         if (deviceId != 0)
         {
@@ -139,10 +139,10 @@ public sealed class AudioAbiTests
             return new AudioDeviceStatusResult(count, 0, SDL_AudioStatus.SDL_AUDIO_STOPPED);
         }
 
-        byte* deviceName = SDL_GetAudioDeviceName(0, 0);
+        byte* deviceName = SDL_GetAudioDeviceNamePtr(0, 0);
         SDL_AudioSpec desired = CreateStandardDesiredSpec();
         SDL_AudioSpec obtained = default;
-        uint deviceId = SDL_OpenAudioDevice(deviceName, 0, &desired, &obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);
+        uint deviceId = SDL_OpenAudioDevicePtr(deviceName, 0, &desired, &obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);
         SDL_AudioStatus status = deviceId == 0 ? SDL_AudioStatus.SDL_AUDIO_STOPPED : SDL_GetAudioDeviceStatus(deviceId);
 
         if (deviceId != 0)
@@ -165,10 +165,10 @@ public sealed class AudioAbiTests
             return new AudioDeviceLockResult(count, 0);
         }
 
-        byte* deviceName = SDL_GetAudioDeviceName(0, 0);
+        byte* deviceName = SDL_GetAudioDeviceNamePtr(0, 0);
         SDL_AudioSpec desired = CreateStandardDesiredSpec();
         SDL_AudioSpec obtained = default;
-        uint deviceId = SDL_OpenAudioDevice(deviceName, 0, &desired, &obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);
+        uint deviceId = SDL_OpenAudioDevicePtr(deviceName, 0, &desired, &obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);
 
         if (deviceId != 0)
         {

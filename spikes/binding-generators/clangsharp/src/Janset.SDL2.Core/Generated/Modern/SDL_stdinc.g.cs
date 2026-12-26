@@ -25,6 +25,7 @@ namespace SDL2
     {
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -275,10 +276,29 @@ namespace SDL2
         [return: NativeTypeName("char *")]
         public static partial byte* SDL_strtokr([NativeTypeName("char *")] byte* s1, [NativeTypeName("const char *")] byte* s2, [NativeTypeName("char **")] byte** saveptr);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_utf8strlen")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("size_t")]
-        public static partial nuint SDL_utf8strlen([NativeTypeName("const char *")] byte* str);
+        public static partial nuint SDL_utf8strlenPtr([NativeTypeName("const char *")] byte* str);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nuint SDL_utf8strlen(string str)
+        {
+            using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_utf8strlenPtr(strPointer);
+            }
+        }
+
+        public static nuint SDL_utf8strlen(ReadOnlySpan<byte> str)
+        {
+            using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_utf8strlenPtr(strPointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -305,9 +325,28 @@ namespace SDL2
         [return: NativeTypeName("char *")]
         public static partial byte* SDL_ulltoa([NativeTypeName("Uint64")] ulong value, [NativeTypeName("char *")] byte* str, int radix);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_atoi")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_atoi([NativeTypeName("const char *")] byte* str);
+        public static partial int SDL_atoiPtr([NativeTypeName("const char *")] byte* str);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static int SDL_atoi(string str)
+        {
+            using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_atoiPtr(strPointer);
+            }
+        }
+
+        public static int SDL_atoi(ReadOnlySpan<byte> str)
+        {
+            using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* strPointer = strText)
+            {
+                return SDL_atoiPtr(strPointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -566,4 +605,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_PRIX32 \"X\"")]
         public static ReadOnlySpan<byte> SDL_PRIX32 => "X"u8;
     }
+    #nullable restore
 }

@@ -77,7 +77,7 @@ public sealed class SdlBoolAbiTests
     private static unsafe SDL_bool GetHintBoolean(string name, SDL_bool defaultValue)
     {
         using PinnedUtf8 pinnedName = SdlUtf8.Pin(name);
-        return SDL_GetHintBoolean(pinnedName.Pointer, defaultValue);
+        return SDL_GetHintBooleanPtr(pinnedName.Pointer, defaultValue);
     }
 
     private static unsafe (SDL_bool Wave, SDL_bool Missing) QueryChunkDecoders()
@@ -94,7 +94,7 @@ public sealed class SdlBoolAbiTests
         {
             using PinnedUtf8 wave = SdlUtf8.Pin("WAVE");
             using PinnedUtf8 missing = SdlUtf8.Pin("JANSET_NO_SUCH_DECODER");
-            return (SDL_mixer.Mix_HasChunkDecoder(wave.Pointer), SDL_mixer.Mix_HasChunkDecoder(missing.Pointer));
+            return (SDL_mixer.Mix_HasChunkDecoderPtr(wave.Pointer), SDL_mixer.Mix_HasChunkDecoderPtr(missing.Pointer));
         }
         finally
         {

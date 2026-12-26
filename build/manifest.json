@@ -1069,21 +1069,21 @@
             {
               "name": "SDL_RWops",
               "header": "SDL_rwops.h",
-              "reason": "Header declares full struct body with function-pointer fields (size/seek/read/write/close) plus subclass state (FileRWops, MemoryRWops, custom user implementations). Field offsets are unsafe to expose because the actual layout depends on the runtime subclass. Constitution L293-302 mandates opaque emit.",
+              "reason": "Header declares full struct body with function-pointer fields (size/seek/read/write/close) plus subclass state (FileRWops, MemoryRWops, custom user implementations). Field offsets are unsafe to expose because the actual layout depends on the runtime subclass.",
               "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_RWops",
               "wiki_evidence": "This is the read/write operation structure -- very basic."
             },
             {
               "name": "SDL_SysWMinfo",
               "header": "SDL_syswm.h",
-              "reason": "Platform-dependent union (X11, Wayland, Cocoa, Win32, KMSDRM, ...). The union layout varies by build platform via #if defined(SDL_VIDEO_DRIVER_*) and is unsafe to expose in a cross-platform binding because the active member depends on runtime platform, not on the .NET caller's compile-time selection. Constitution L293-302 mandates opaque emit.",
+              "reason": "Platform-dependent union (X11, Wayland, Cocoa, Win32, KMSDRM, ...). The union layout varies by build platform via #if defined(SDL_VIDEO_DRIVER_*) and is unsafe to expose in a cross-platform binding because the active member depends on runtime platform, not on the .NET caller's compile-time selection.",
               "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMinfo",
               "wiki_evidence": "The custom window manager information structure."
             },
             {
               "name": "SDL_SysWMmsg",
               "header": "SDL_syswm.h",
-              "reason": "Platform-dependent union mirroring SDL_SysWMinfo (same #if defined(SDL_VIDEO_DRIVER_*) layout variance). Same opaque rationale: cross-platform binding cannot safely expose platform-conditional union members. Constitution L293-302 mandates opaque emit.",
+              "reason": "Platform-dependent union mirroring SDL_SysWMinfo (same #if defined(SDL_VIDEO_DRIVER_*) layout variance). Same opaque rationale: cross-platform binding cannot safely expose platform-conditional union members.",
               "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMmsg",
               "wiki_evidence": "The custom event structure."
             }
@@ -1091,11 +1091,11 @@
           "excluded_candidates": [
             {
               "name": "SDL_BlitMap",
-              "reason": "Field-scope only (SDL_Surface.map private field), no public API consumes or returns it. Header tags it as opaque + Private. SDL3 removed it entirely (replaced with `void* reserved`). Peer convention: SDL2-CS, Chroma-2D, flibit-SDL3 all use `IntPtr map` at the field. Per Constitution §\"Opaque Handles\" Implementation mechanism: field-scope-only opaques drop to nint via RSP --remap instead of Pattern B. See rsp/per-header/SDL_surface.rsp."
+              "reason": "Field-scope only (SDL_Surface.map private field), no public API consumes or returns it. Header tags it as opaque + Private. SDL3 removed it entirely (replaced with `void* reserved`). Peer convention: SDL2-CS, Chroma-2D, flibit-SDL3 all use `IntPtr map` at the field. A handle that only a field uses drops to nint via RSP --remap instead of Pattern B. See rsp/per-header/SDL_surface.rsp."
             },
             {
               "name": "SDL_iconv_t",
-              "reason": "BCL-Replaceable Helper Exclusion Policy (Constitution §\"BCL-Replaceable Helper Exclusion Policy\"): SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
+              "reason": "The BCL replaces it: SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
             },
             {
               "name": "SDL_TimerID",
@@ -1197,7 +1197,140 @@
         "clong_methods": [
           "SDL_ThreadID",
           "SDL_GetThreadID"
-        ]
+        ],
+        "text_forms": {
+          "SDL_GetAudioDriver": { "return": "utf8?" },
+          "SDL_AudioInit": { "driver_name": "utf8?" },
+          "SDL_GetCurrentAudioDriver": { "return": "utf8?" },
+          "SDL_GetAudioDeviceName": { "return": "utf8?" },
+          "SDL_OpenAudioDevice": { "device": "utf8?" },
+          "SDL_SetClipboardText": { "text": "utf8?" },
+          "SDL_SetPrimarySelectionText": { "text": "utf8?" },
+          "SDL_GetError": { "return": "utf8" },
+          "SDL_GameControllerAddMapping": { "mappingString": "utf8" },
+          "SDL_GameControllerGetAxisFromString": { "str": "utf8" },
+          "SDL_GameControllerGetStringForAxis": { "return": "utf8?" },
+          "SDL_GameControllerGetButtonFromString": { "str": "utf8" },
+          "SDL_GameControllerGetStringForButton": { "return": "utf8?" },
+          "SDL_GameControllerGetAppleSFSymbolsNameForButton": { "return": "utf8?" },
+          "SDL_GameControllerGetAppleSFSymbolsNameForAxis": { "return": "utf8?" },
+          "SDL_GUIDFromString": { "pchGUID": "utf8" },
+          "SDL_SetHintWithPriority": { "name": "utf8", "value": "utf8?" },
+          "SDL_SetHint": { "name": "utf8", "value": "utf8?" },
+          "SDL_ResetHint": { "name": "utf8" },
+          "SDL_GetHint": { "name": "utf8", "return": "utf8?" },
+          "SDL_GetHintBoolean": { "name": "utf8" },
+          "SDL_AddHintCallback": { "name": "utf8" },
+          "SDL_DelHintCallback": { "name": "utf8" },
+          "SDL_JoystickGetGUIDFromString": { "pchGUID": "utf8" },
+          "SDL_GetScancodeName": { "return": "utf8" },
+          "SDL_GetScancodeFromName": { "name": "utf8" },
+          "SDL_GetKeyName": { "return": "utf8" },
+          "SDL_GetKeyFromName": { "name": "utf8" },
+          "SDL_LoadFunction": { "name": "utf8" },
+          "SDL_RegisterApp": { "name": "utf8?" },
+          "SDL_ShowSimpleMessageBox": { "title": "utf8?", "message": "utf8?" },
+          "SDL_OpenURL": { "url": "utf8" },
+          "SDL_GetPixelFormatName": { "return": "utf8" },
+          "SDL_GetPlatform": { "return": "utf8" },
+          "SDL_RWFromFile": { "file": "utf8", "mode": "utf8" },
+          "SDL_LoadFile": { "file": "utf8" },
+          "SDL_CreateShapedWindow": { "title": "utf8?" },
+          "SDL_utf8strlen": { "str": "utf8" },
+          "SDL_atoi": { "str": "utf8" },
+          "SDL_WinRTGetFSPathUTF8": { "return": "utf8?" },
+          "SDL_GetThreadName": { "return": "utf8?" },
+          "SDL_GetRevision": { "return": "utf8" },
+          "SDL_GetVideoDriver": { "return": "utf8?" },
+          "SDL_VideoInit": { "driver_name": "utf8?" },
+          "SDL_GetCurrentVideoDriver": { "return": "utf8?" },
+          "SDL_GetDisplayName": { "return": "utf8?" },
+          "SDL_CreateWindow": { "title": "utf8?" },
+          "SDL_SetWindowTitle": { "title": "utf8?" },
+          "SDL_GetWindowTitle": { "return": "utf8" },
+          "SDL_SetWindowData": { "name": "utf8" },
+          "SDL_GetWindowData": { "name": "utf8" },
+          "SDL_GL_GetProcAddress": { "proc": "utf8" },
+          "SDL_GL_ExtensionSupported": { "extension": "utf8" }
+        },
+        "text_raw": {
+          "The caller frees the result.": [
+            "SDL_GetClipboardText",
+            "SDL_GetPrimarySelectionText",
+            "SDL_GetBasePath",
+            "SDL_GetPrefPath",
+            "SDL_GameControllerMappingForIndex",
+            "SDL_GameControllerMappingForGUID",
+            "SDL_GameControllerMapping",
+            "SDL_GameControllerMappingForDeviceIndex",
+            "SDL_strdup"
+          ],
+          "The encoding depends on the platform, the driver or the file.": [
+            "SDL_GameControllerNameForIndex",
+            "SDL_GameControllerPathForIndex",
+            "SDL_GameControllerName",
+            "SDL_GameControllerPath",
+            "SDL_GameControllerGetSerial",
+            "SDL_HapticName",
+            "SDL_hid_open_path",
+            "SDL_JoystickNameForIndex",
+            "SDL_JoystickPathForIndex",
+            "SDL_JoystickName",
+            "SDL_JoystickPath",
+            "SDL_JoystickGetSerial",
+            "SDL_LoadObject",
+            "SDL_SensorGetDeviceName",
+            "SDL_SensorGetName",
+            "SDL_getenv",
+            "SDL_setenv",
+            "SDL_AndroidGetInternalStoragePath",
+            "SDL_AndroidGetExternalStoragePath",
+            "SDL_AndroidRequestPermission",
+            "SDL_AndroidShowToast",
+            "SDL_GetTouchName",
+            "SDL_GL_LoadLibrary",
+            "SDL_Vulkan_LoadLibrary"
+          ],
+          "The function works on bytes, not on text.": [
+            "SDL_strlen",
+            "SDL_strcmp",
+            "SDL_strncmp",
+            "SDL_strcasecmp",
+            "SDL_strncasecmp"
+          ],
+          "The number format follows the C locale.": [
+            "SDL_atof"
+          ],
+          "The text has a byte limit of its own.": [
+            "SDL_utf8strnlen"
+          ],
+          "A pointer into the text of the caller comes back or stays in SDL.": [
+            "SDL_ReportAssertion",
+            "SDL_strchr",
+            "SDL_strrchr",
+            "SDL_strstr",
+            "SDL_strcasestr",
+            "SDL_strtoll",
+            "SDL_strtoull",
+            "SDL_strtod"
+          ],
+          "The text is a buffer of the caller.": [
+            "SDL_GetErrorMsg",
+            "SDL_GUIDToString",
+            "SDL_JoystickGetGUIDString",
+            "SDL_strrev",
+            "SDL_strupr",
+            "SDL_strlwr",
+            "SDL_itoa",
+            "SDL_uitoa",
+            "SDL_lltoa",
+            "SDL_ulltoa",
+            "SDL_strlcpy",
+            "SDL_strlcat",
+            "SDL_strtokr",
+            "SDL_utf8strlcpy"
+          ]
+        }
       }
     },
     {
@@ -1288,6 +1421,16 @@
           "allow_list": []
         },
         "clong_methods": [],
+        "text_forms": {
+          "IMG_LoadTyped_RW": { "type": "utf8?" },
+          "IMG_Load": { "file": "utf8" },
+          "IMG_LoadTexture": { "file": "utf8" },
+          "IMG_LoadTextureTyped_RW": { "type": "utf8?" },
+          "IMG_SavePNG": { "file": "utf8" },
+          "IMG_SaveJPG": { "file": "utf8" },
+          "IMG_LoadAnimation": { "file": "utf8" },
+          "IMG_LoadAnimationTyped_RW": { "type": "utf8?" }
+        },
         "validators": {}
       }
     },
@@ -1388,6 +1531,29 @@
           "allow_list": []
         },
         "clong_methods": [],
+        "text_forms": {
+          "Mix_OpenAudioDevice": { "device": "utf8?" },
+          "Mix_LoadWAV": { "file": "utf8" },
+          "Mix_LoadMUS": { "file": "utf8" },
+          "Mix_GetChunkDecoder": { "return": "utf8?" },
+          "Mix_HasChunkDecoder": { "name": "utf8" },
+          "Mix_GetMusicDecoder": { "return": "utf8?" },
+          "Mix_HasMusicDecoder": { "name": "utf8" },
+          "Mix_SetTimidityCfg": { "path": "utf8?" },
+          "Mix_GetTimidityCfg": { "return": "utf8?" }
+        },
+        "text_raw": {
+          "The encoding depends on the platform, the driver or the file.": [
+            "Mix_GetMusicTitle",
+            "Mix_GetMusicTitleTag",
+            "Mix_GetMusicArtistTag",
+            "Mix_GetMusicAlbumTag",
+            "Mix_GetMusicCopyrightTag",
+            "Mix_SetMusicCMD",
+            "Mix_SetSoundFonts",
+            "Mix_GetSoundFonts"
+          ]
+        },
         "validators": {}
       }
     },
@@ -1469,6 +1635,35 @@
           "TTF_OpenFontIndexDPIRW",
           "TTF_FontFaces"
         ],
+        "text_forms": {
+          "TTF_OpenFont": { "file": "utf8" },
+          "TTF_OpenFontIndex": { "file": "utf8" },
+          "TTF_OpenFontDPI": { "file": "utf8" },
+          "TTF_OpenFontIndexDPI": { "file": "utf8" },
+          "TTF_FontFaceFamilyName": { "return": "utf8?" },
+          "TTF_FontFaceStyleName": { "return": "utf8?" },
+          "TTF_SizeText": { "text": "latin1" },
+          "TTF_SizeUTF8": { "text": "utf8" },
+          "TTF_MeasureText": { "text": "latin1" },
+          "TTF_MeasureUTF8": { "text": "utf8" },
+          "TTF_RenderText_Solid": { "text": "latin1" },
+          "TTF_RenderUTF8_Solid": { "text": "utf8" },
+          "TTF_RenderText_Solid_Wrapped": { "text": "latin1" },
+          "TTF_RenderUTF8_Solid_Wrapped": { "text": "utf8" },
+          "TTF_RenderText_Shaded": { "text": "latin1" },
+          "TTF_RenderUTF8_Shaded": { "text": "utf8" },
+          "TTF_RenderText_Shaded_Wrapped": { "text": "latin1" },
+          "TTF_RenderUTF8_Shaded_Wrapped": { "text": "utf8" },
+          "TTF_RenderText_Blended": { "text": "latin1" },
+          "TTF_RenderUTF8_Blended": { "text": "utf8" },
+          "TTF_RenderText_Blended_Wrapped": { "text": "latin1" },
+          "TTF_RenderUTF8_Blended_Wrapped": { "text": "utf8" },
+          "TTF_RenderText_LCD": { "text": "latin1" },
+          "TTF_RenderUTF8_LCD": { "text": "utf8" },
+          "TTF_RenderText_LCD_Wrapped": { "text": "latin1" },
+          "TTF_RenderUTF8_LCD_Wrapped": { "text": "utf8" },
+          "TTF_SetFontScriptName": { "script": "utf8" }
+        },
         "validators": {}
       }
     },
@@ -1563,6 +1758,12 @@
           "allow_list": []
         },
         "clong_methods": [],
+        "text_raw": {
+          "The function works on bytes, not on text.": [
+            "stringColor",
+            "stringRGBA"
+          ]
+        },
         "validators": {}
       }
     }

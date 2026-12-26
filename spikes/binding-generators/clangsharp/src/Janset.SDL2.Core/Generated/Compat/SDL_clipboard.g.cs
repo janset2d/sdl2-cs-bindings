@@ -2,10 +2,20 @@ using System.Runtime.InteropServices;
 
 namespace SDL2
 {
+    #nullable enable
     public static unsafe partial class SDL
     {
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetClipboardText([NativeTypeName("const char *")] byte* text);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SetClipboardText")]
+        public static extern int SDL_SetClipboardTextPtr([NativeTypeName("const char *")] byte* text);
+
+        public static int SDL_SetClipboardText(string? text)
+        {
+            using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* textPointer = textText)
+            {
+                return SDL_SetClipboardTextPtr(textPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("char *")]
@@ -14,8 +24,17 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_HasClipboardText();
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetPrimarySelectionText([NativeTypeName("const char *")] byte* text);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SetPrimarySelectionText")]
+        public static extern int SDL_SetPrimarySelectionTextPtr([NativeTypeName("const char *")] byte* text);
+
+        public static int SDL_SetPrimarySelectionText(string? text)
+        {
+            using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* textPointer = textText)
+            {
+                return SDL_SetPrimarySelectionTextPtr(textPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("char *")]
@@ -24,4 +43,5 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_HasPrimarySelectionText();
     }
+    #nullable restore
 }

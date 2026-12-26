@@ -22,7 +22,7 @@
     <Compile Include="Support/**/*.cs" />
   </ItemGroup>
 
-  <!-- System.Memory polyfill for ReadOnlySpan<T> on legacy TFMs (Constitution L46). -->
+  <!-- System.Memory polyfill for ReadOnlySpan<T> on legacy TFMs. -->
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
     <PackageReference Include="System.Memory" />
   </ItemGroup>

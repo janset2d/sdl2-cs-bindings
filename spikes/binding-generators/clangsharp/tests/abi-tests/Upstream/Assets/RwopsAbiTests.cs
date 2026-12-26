@@ -373,13 +373,10 @@ public sealed class RwopsAbiTests
         byte[] payload = Encoding.ASCII.GetBytes("hello file");
         byte[] readBuffer = new byte[payload.Length];
 
-        using PinnedUtf8 pinnedPath = SdlUtf8.Pin(path);
-        using PinnedUtf8 pinnedMode = SdlUtf8.Pin("w+b");
-
         fixed (byte* payloadPointer = payload)
         fixed (byte* readPointer = readBuffer)
         {
-            SDL_RWops rwops = SDL_RWFromFile(pinnedPath.Pointer, pinnedMode.Pointer);
+            SDL_RWops rwops = SDL_RWFromFile(path, "w+b");
 
             if (rwops.IsNull)
             {
@@ -418,11 +415,11 @@ public sealed class RwopsAbiTests
         fixed (byte* alphabetPointer = alphabet)
         {
             return new NegativeParameterResult(
-                IsNullAndCloseUnexpected(SDL_RWFromFile(null, null)),
-                IsNullAndCloseUnexpected(SDL_RWFromFile(null, appendMode.Pointer)),
-                IsNullAndCloseUnexpected(SDL_RWFromFile(null, invalidMode.Pointer)),
-                IsNullAndCloseUnexpected(SDL_RWFromFile(pinnedPath.Pointer, emptyMode.Pointer)),
-                IsNullAndCloseUnexpected(SDL_RWFromFile(pinnedPath.Pointer, null)),
+                IsNullAndCloseUnexpected(SDL_RWFromFilePtr(null, null)),
+                IsNullAndCloseUnexpected(SDL_RWFromFilePtr(null, appendMode.Pointer)),
+                IsNullAndCloseUnexpected(SDL_RWFromFilePtr(null, invalidMode.Pointer)),
+                IsNullAndCloseUnexpected(SDL_RWFromFilePtr(pinnedPath.Pointer, emptyMode.Pointer)),
+                IsNullAndCloseUnexpected(SDL_RWFromFilePtr(pinnedPath.Pointer, null)),
                 IsNullAndCloseUnexpected(SDL_RWFromMem(0, 10)),
                 IsNullAndCloseUnexpected(SDL_RWFromMem((nint)alphabetPointer, 0)),
                 IsNullAndCloseUnexpected(SDL_RWFromConstMem((nint)alphabetPointer, 0)));
@@ -468,7 +465,7 @@ public sealed class RwopsAbiTests
         using PinnedUtf8 pinnedPath = SdlUtf8.Pin(path);
         using PinnedUtf8 pinnedMode = SdlUtf8.Pin(mode);
 
-        SDL_RWops rwops = SDL_RWFromFile(pinnedPath.Pointer, pinnedMode.Pointer);
+        SDL_RWops rwops = SDL_RWFromFilePtr(pinnedPath.Pointer, pinnedMode.Pointer);
 
         if (rwops.IsNull)
         {
@@ -583,13 +580,10 @@ public sealed class RwopsAbiTests
         byte[] payload = Encoding.ASCII.GetBytes("end");
         byte[] readBuffer = new byte[8];
 
-        using PinnedUtf8 pinnedPath = SdlUtf8.Pin(path);
-        using PinnedUtf8 pinnedMode = SdlUtf8.Pin("ab+");
-
         fixed (byte* payloadPointer = payload)
         fixed (byte* readPointer = readBuffer)
         {
-            SDL_RWops rwops = SDL_RWFromFile(pinnedPath.Pointer, pinnedMode.Pointer);
+            SDL_RWops rwops = SDL_RWFromFile(path, "ab+");
 
             if (rwops.IsNull)
             {
@@ -645,9 +639,6 @@ public sealed class RwopsAbiTests
         byte[] memoryBuffer = new byte[alphabetLength];
         byte[] fileBuffer = new byte[alphabetLength];
 
-        using PinnedUtf8 pinnedPath = SdlUtf8.Pin(path);
-        using PinnedUtf8 readMode = SdlUtf8.Pin("rb");
-
         fixed (byte* memoryBufferPointer = memoryBuffer)
         fixed (byte* fileBufferPointer = fileBuffer)
         {
@@ -658,7 +649,7 @@ public sealed class RwopsAbiTests
                 throw new InvalidOperationException($"SDL_RWFromMem failed: {SdlError.Current}");
             }
 
-            SDL_RWops fileRwops = SDL_RWFromFile(pinnedPath.Pointer, readMode.Pointer);
+            SDL_RWops fileRwops = SDL_RWFromFile(path, "rb");
 
             if (fileRwops.IsNull)
             {
@@ -719,10 +710,7 @@ public sealed class RwopsAbiTests
 
     private static unsafe EndianResult TestEndianReadWrite(string path, EndianValues values)
     {
-        using PinnedUtf8 pinnedPath = SdlUtf8.Pin(path);
-        using PinnedUtf8 pinnedMode = SdlUtf8.Pin("w+b");
-
-        SDL_RWops rwops = SDL_RWFromFile(pinnedPath.Pointer, pinnedMode.Pointer);
+        SDL_RWops rwops = SDL_RWFromFile(path, "w+b");
 
         if (rwops.IsNull)
         {

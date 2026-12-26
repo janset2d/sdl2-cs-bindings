@@ -170,38 +170,63 @@ namespace SDL2
         SDL_HITTEST_RESIZE_LEFT,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetNumVideoDrivers();
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetVideoDriver")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetVideoDriver(int index);
+        public static partial byte* SDL_GetVideoDriverPtr(int index);
 
-        [LibraryImport("SDL2")]
+        public static string? SDL_GetVideoDriver(int index)
+        {
+            return NativeText.Read((nint)SDL_GetVideoDriverPtr(index));
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_VideoInit")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_VideoInit([NativeTypeName("const char *")] byte* driver_name);
+        public static partial int SDL_VideoInitPtr([NativeTypeName("const char *")] byte* driver_name);
+
+        public static int SDL_VideoInit(string? driver_name)
+        {
+            using var driver_nameText = new NativeText(driver_name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* driver_namePointer = driver_nameText)
+            {
+                return SDL_VideoInitPtr(driver_namePointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_VideoQuit();
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetCurrentVideoDriver")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetCurrentVideoDriver();
+        public static partial byte* SDL_GetCurrentVideoDriverPtr();
+
+        public static string? SDL_GetCurrentVideoDriver()
+        {
+            return NativeText.Read((nint)SDL_GetCurrentVideoDriverPtr());
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetNumVideoDisplays();
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetDisplayName")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetDisplayName(int displayIndex);
+        public static partial byte* SDL_GetDisplayNamePtr(int displayIndex);
+
+        public static string? SDL_GetDisplayName(int displayIndex)
+        {
+            return NativeText.Read((nint)SDL_GetDisplayNamePtr(displayIndex));
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -269,9 +294,18 @@ namespace SDL2
         [return: NativeTypeName("Uint32")]
         public static partial SDL_PixelFormatEnum SDL_GetWindowPixelFormat(SDL_Window window);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_CreateWindow")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Window SDL_CreateWindow([NativeTypeName("const char *")] byte* title, int x, int y, int w, int h, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
+        public static partial SDL_Window SDL_CreateWindowPtr([NativeTypeName("const char *")] byte* title, int x, int y, int w, int h, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
+
+        public static SDL_Window SDL_CreateWindow(string? title, int x, int y, int w, int h, SDL_WindowFlags flags)
+        {
+            using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* titlePointer = titleText)
+            {
+                return SDL_CreateWindowPtr(titlePointer, x, y, w, h, flags);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -291,28 +325,80 @@ namespace SDL2
         [return: NativeTypeName("Uint32")]
         public static partial SDL_WindowFlags SDL_GetWindowFlags(SDL_Window window);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_SetWindowTitle")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_SetWindowTitle(SDL_Window window, [NativeTypeName("const char *")] byte* title);
+        public static partial void SDL_SetWindowTitlePtr(SDL_Window window, [NativeTypeName("const char *")] byte* title);
 
-        [LibraryImport("SDL2")]
+        public static void SDL_SetWindowTitle(SDL_Window window, string? title)
+        {
+            using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* titlePointer = titleText)
+            {
+                SDL_SetWindowTitlePtr(window, titlePointer);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetWindowTitle")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetWindowTitle(SDL_Window window);
+        public static partial byte* SDL_GetWindowTitlePtr(SDL_Window window);
+
+        public static string SDL_GetWindowTitle(SDL_Window window)
+        {
+            return NativeText.ReadRequired((nint)SDL_GetWindowTitlePtr(window));
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_SetWindowIcon(SDL_Window window, SDL_Surface* icon);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_SetWindowData")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
-        public static partial nint SDL_SetWindowData(SDL_Window window, [NativeTypeName("const char *")] byte* name, [NativeTypeName("void*")] nint userdata);
+        public static partial nint SDL_SetWindowDataPtr(SDL_Window window, [NativeTypeName("const char *")] byte* name, [NativeTypeName("void*")] nint userdata);
 
-        [LibraryImport("SDL2")]
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_SetWindowData(SDL_Window window, string name, nint userdata)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_SetWindowDataPtr(window, namePointer, userdata);
+            }
+        }
+
+        public static nint SDL_SetWindowData(SDL_Window window, ReadOnlySpan<byte> name, nint userdata)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_SetWindowDataPtr(window, namePointer, userdata);
+            }
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetWindowData")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
-        public static partial nint SDL_GetWindowData(SDL_Window window, [NativeTypeName("const char *")] byte* name);
+        public static partial nint SDL_GetWindowDataPtr(SDL_Window window, [NativeTypeName("const char *")] byte* name);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_GetWindowData(SDL_Window window, string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetWindowDataPtr(window, namePointer);
+            }
+        }
+
+        public static nint SDL_GetWindowData(SDL_Window window, ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return SDL_GetWindowDataPtr(window, namePointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -511,18 +597,56 @@ namespace SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GL_LoadLibrary([NativeTypeName("const char *")] byte* path);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GL_GetProcAddress")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
-        public static partial nint SDL_GL_GetProcAddress([NativeTypeName("const char *")] byte* proc);
+        public static partial nint SDL_GL_GetProcAddressPtr([NativeTypeName("const char *")] byte* proc);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_GL_GetProcAddress(string proc)
+        {
+            using var procText = new NativeText(proc ?? throw new ArgumentNullException(nameof(proc)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* procPointer = procText)
+            {
+                return SDL_GL_GetProcAddressPtr(procPointer);
+            }
+        }
+
+        public static nint SDL_GL_GetProcAddress(ReadOnlySpan<byte> proc)
+        {
+            using var procText = new NativeText(proc, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* procPointer = procText)
+            {
+                return SDL_GL_GetProcAddressPtr(procPointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_GL_UnloadLibrary();
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GL_ExtensionSupported")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GL_ExtensionSupported([NativeTypeName("const char *")] byte* extension);
+        public static partial SDL_bool SDL_GL_ExtensionSupportedPtr([NativeTypeName("const char *")] byte* extension);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool SDL_GL_ExtensionSupported(string extension)
+        {
+            using var extensionText = new NativeText(extension ?? throw new ArgumentNullException(nameof(extension)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* extensionPointer = extensionText)
+            {
+                return SDL_GL_ExtensionSupportedPtr(extensionPointer);
+            }
+        }
+
+        public static SDL_bool SDL_GL_ExtensionSupported(ReadOnlySpan<byte> extension)
+        {
+            using var extensionText = new NativeText(extension, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* extensionPointer = extensionText)
+            {
+                return SDL_GL_ExtensionSupportedPtr(extensionPointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -586,4 +710,5 @@ namespace SDL2
         [NativeTypeName("#define SDL_WINDOWPOS_CENTERED SDL_WINDOWPOS_CENTERED_DISPLAY(0)")]
         public const uint SDL_WINDOWPOS_CENTERED = (0x2FFF0000U | (0));
     }
+    #nullable restore
 }

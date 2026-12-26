@@ -23,6 +23,7 @@ namespace SDL2
         SDL_WINRT_DEVICEFAMILY_XBOX,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
 
@@ -38,9 +39,18 @@ namespace SDL2
         [SupportedOSPlatform("windows10.0.10240.0")]
         #endif
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_WinRTGetFSPathUTF8")]
         [return: NativeTypeName("const char *")]
-        public static extern byte* SDL_WinRTGetFSPathUTF8(SDL_WinRT_Path pathType);
+        public static extern byte* SDL_WinRTGetFSPathUTF8Ptr(SDL_WinRT_Path pathType);
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows10.0.10240.0")]
+        #endif
+
+        public static string? SDL_WinRTGetFSPathUTF8(SDL_WinRT_Path pathType)
+        {
+            return NativeText.Read((nint)SDL_WinRTGetFSPathUTF8Ptr(pathType));
+        }
 
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows10.0.10240.0")]
@@ -49,4 +59,5 @@ namespace SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_WinRT_DeviceFamily SDL_WinRTGetDeviceFamily();
     }
+    #nullable restore
 }

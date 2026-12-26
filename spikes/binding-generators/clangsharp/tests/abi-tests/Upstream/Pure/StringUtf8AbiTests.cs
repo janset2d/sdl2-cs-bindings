@@ -42,7 +42,7 @@ public sealed class StringUtf8AbiTests
 
         return new LengthResult(
             ToUInt64(SDL_strlen(pinned.Pointer)),
-            ToUInt64(SDL_utf8strlen(pinned.Pointer)));
+            ToUInt64(SDL_utf8strlenPtr(pinned.Pointer)));
     }
 
     private static unsafe StrdupResult DuplicateString(string value)

@@ -24,7 +24,8 @@ internal research, 2026-05-29, "Layer 2 peer mapping".
 ## Consequences
 
 - The managed string form owns the C name; the `byte*` form, parameter or return, uses `<CName>Ptr`.
-- Two overloads with the same name and arity must not both accept `null` at the same position.
+- Two overloads with the same name and arity must not both accept `null` at the same position, unless C accepts
+  none there ([rule](../architecture/binding-abi-policy.md#names-and-utf-8-conveniences), decided on 2026-12-03).
 - Generation fails if an emitted name collides with a native symbol. Native names otherwise remain unchanged.
 - Separate managed-text and pre-encoded UTF-8 forms keep allocation visible, without a unifying wrapper
   or a low-value UTF-16 span conversion. A `ReadOnlySpan<byte>` sibling applies only to parameters that

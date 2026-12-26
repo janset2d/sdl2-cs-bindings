@@ -32,9 +32,11 @@
     "enum-typing:Compat",
     "enum-typing:Modern",
     "explicit-enum-bases:Compat",
-    "explicit-enum-bases:Modern"
+    "explicit-enum-bases:Modern",
+    "text-forms:Compat",
+    "text-forms:Modern"
   ],
-  "config_fingerprint": "sha256:7eeb7cb636746b2e40404e7a8abc95ebac9b0262afcc43f09534500f456d59ac",
+  "config_fingerprint": "sha256:fcf84b272ff448b50a5023e574bf21ddca63dbf0f606058b7f7addede313deac",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -144,11 +146,11 @@
       "excluded_candidates": [
         {
           "name": "SDL_BlitMap",
-          "reason": "Field-scope only (SDL_Surface.map private field), no public API consumes or returns it. Header tags it as opaque \u002B Private. SDL3 removed it entirely (replaced with \u0060void* reserved\u0060). Peer convention: SDL2-CS, Chroma-2D, flibit-SDL3 all use \u0060IntPtr map\u0060 at the field. Per Constitution \u00A7\u0022Opaque Handles\u0022 Implementation mechanism: field-scope-only opaques drop to nint via RSP --remap instead of Pattern B. See rsp/per-header/SDL_surface.rsp."
+          "reason": "Field-scope only (SDL_Surface.map private field), no public API consumes or returns it. Header tags it as opaque \u002B Private. SDL3 removed it entirely (replaced with \u0060void* reserved\u0060). Peer convention: SDL2-CS, Chroma-2D, flibit-SDL3 all use \u0060IntPtr map\u0060 at the field. A handle that only a field uses drops to nint via RSP --remap instead of Pattern B. See rsp/per-header/SDL_surface.rsp."
         },
         {
           "name": "SDL_iconv_t",
-          "reason": "BCL-Replaceable Helper Exclusion Policy (Constitution \u00A7\u0022BCL-Replaceable Helper Exclusion Policy\u0022): SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
+          "reason": "The BCL replaces it: SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
         },
         {
           "header": "SDL_timer.h",
@@ -232,21 +234,21 @@
         {
           "header": "SDL_rwops.h",
           "name": "SDL_RWops",
-          "reason": "Header declares full struct body with function-pointer fields (size/seek/read/write/close) plus subclass state (FileRWops, MemoryRWops, custom user implementations). Field offsets are unsafe to expose because the actual layout depends on the runtime subclass. Constitution L293-302 mandates opaque emit.",
+          "reason": "Header declares full struct body with function-pointer fields (size/seek/read/write/close) plus subclass state (FileRWops, MemoryRWops, custom user implementations). Field offsets are unsafe to expose because the actual layout depends on the runtime subclass.",
           "wiki_evidence": "This is the read/write operation structure -- very basic.",
           "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_RWops"
         },
         {
           "header": "SDL_syswm.h",
           "name": "SDL_SysWMinfo",
-          "reason": "Platform-dependent union (X11, Wayland, Cocoa, Win32, KMSDRM, ...). The union layout varies by build platform via #if defined(SDL_VIDEO_DRIVER_*) and is unsafe to expose in a cross-platform binding because the active member depends on runtime platform, not on the .NET caller\u0027s compile-time selection. Constitution L293-302 mandates opaque emit.",
+          "reason": "Platform-dependent union (X11, Wayland, Cocoa, Win32, KMSDRM, ...). The union layout varies by build platform via #if defined(SDL_VIDEO_DRIVER_*) and is unsafe to expose in a cross-platform binding because the active member depends on runtime platform, not on the .NET caller\u0027s compile-time selection.",
           "wiki_evidence": "The custom window manager information structure.",
           "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMinfo"
         },
         {
           "header": "SDL_syswm.h",
           "name": "SDL_SysWMmsg",
-          "reason": "Platform-dependent union mirroring SDL_SysWMinfo (same #if defined(SDL_VIDEO_DRIVER_*) layout variance). Same opaque rationale: cross-platform binding cannot safely expose platform-conditional union members. Constitution L293-302 mandates opaque emit.",
+          "reason": "Platform-dependent union mirroring SDL_SysWMinfo (same #if defined(SDL_VIDEO_DRIVER_*) layout variance). Same opaque rationale: cross-platform binding cannot safely expose platform-conditional union members.",
           "wiki_evidence": "The custom event structure.",
           "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMmsg"
         }
@@ -433,14 +435,40 @@
       "platform_sensitive_headers": [],
       "primary_class_name": "SDL_image",
       "rsp": "build/binding-generation/rsp/sdl2-image.rsp",
+      "text_forms": {
+        "IMG_Load": {
+          "file": "utf8"
+        },
+        "IMG_LoadAnimation": {
+          "file": "utf8"
+        },
+        "IMG_LoadAnimationTyped_RW": {
+          "type": "utf8?"
+        },
+        "IMG_LoadTexture": {
+          "file": "utf8"
+        },
+        "IMG_LoadTextureTyped_RW": {
+          "type": "utf8?"
+        },
+        "IMG_LoadTyped_RW": {
+          "type": "utf8?"
+        },
+        "IMG_SaveJPG": {
+          "file": "utf8"
+        },
+        "IMG_SavePNG": {
+          "file": "utf8"
+        }
+      },
       "validators": {}
     }
   },
   "family": "sdl2-image",
   "generated_file_count": 2,
   "generated_files": {
-    "Compat/SDL_image.g.cs": "git-sha1:5c10a40d310ee3bc15866c252b02d314bee2c657",
-    "Modern/SDL_image.g.cs": "git-sha1:e72d802451ea2b728a4941be0e3e2cf007c20088"
+    "Compat/SDL_image.g.cs": "git-sha1:16c9dc4885d54c1fcbfb993f0559bccfc525fd76",
+    "Modern/SDL_image.g.cs": "git-sha1:9ab5fb1fa45fe10f2636d8c053dde5fab83b1699"
   },
   "generator_inputs": {
     "Directory.Build.props": "sha256:df7dcba1459b51568effe0eff1f125d5dc78dba3b74f14cc9af580b0a6d80897",
@@ -453,7 +481,7 @@
     "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
     "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
     "build/_build/Data/BindingGeneration/IGeneratedStampRepository.cs": "sha256:27813a39f7c74f38971d17b93dd9b889b209860d2badf5df5ead7c0544c5a2a5",
-    "build/_build/Data/BindingGeneration/Models/BindingGenerationConfig.cs": "sha256:75cc729dce0f44709d0ef1b3d6820074cf92b59cbeb2ae75df8c03ac6681e8d7",
+    "build/_build/Data/BindingGeneration/Models/BindingGenerationConfig.cs": "sha256:09e011fd257de6fa1c5a365ac0f24ab23b528619a5d6cfb5b4bca67bf2a78dd2",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationConfigError.cs": "sha256:1279776f766d60800ca65d03539f13f4e884109f2f432b2161fbaeecdb9c224d",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationConfigErrorKind.cs": "sha256:a180b5ea557bf77cd3388dc1af464114efc91b684786c2d8b6ca52fac8c8c469",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationSettings.cs": "sha256:0809ca36f45902553beda72b0e93b8ab5bfe6cee4e9283be032beb5f37d809d5",
@@ -528,7 +556,7 @@
     "build/_build/Host/ServiceCollectionExtensions.cs": "sha256:6773fb32c576b5f99214eecca0d806fd01dd9ca87ccaee4063d3e29841e424d3",
     "build/_build/Host/Text/LfStringBuilderExtensions.cs": "sha256:615e7e1fd988852ae38360fd3bf72b65dba5d7681da841e7049a6c956e66185f",
     "build/_build/ParsedArguments.cs": "sha256:1aeb8432096e67b66e1f465a955b4bde27153c4187ce82228cd031c944ac1d44",
-    "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:02598012225b8c86595ce8000d5f727042e99eac901586f31d940ddfd03f78ec",
+    "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:713a8e0ce675ac975a334a37737f384f82c209bfde4aff175b93071ada4be515",
     "build/_build/Targets/GenerateBindings/ClangSharpHeaderGeneration.cs": "sha256:92e6868c294e1a7b8dc93dd309f7a36040c0c9aaed0c0c8071fcd000dd198ecd",
     "build/_build/Targets/GenerateBindings/ClangSharpInvocationCapture.cs": "sha256:050670000fecd89e2c35075409352c115d434da44cf79c1a90cd1d6a26ca978e",
     "build/_build/Targets/GenerateBindings/ClangSharpOutput.cs": "sha256:f9ab60b223f1611426696f75b267da5a2111a31c67c58bda73c071d03d75459c",
@@ -595,6 +623,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/SdlBoolStructRewriter.cs": "sha256:fe96d70e55a04083dff6ecb413ce376b3d2ca158dcee2eae2c97a77c80ca3c2d",
     "build/_build/Targets/GenerateBindings/PostProcess/StripVarargsRewriter.cs": "sha256:7fd8a08b0adeeab648853587f09fb60646e6256899fa3927bc30c846fea760be",
     "build/_build/Targets/GenerateBindings/PostProcess/StructLayoutSequentialRewriter.cs": "sha256:7464f07cf8b025c42791c3d3e9e8558f96bd7e029c9aabe59d684cc351881c35",
+    "build/_build/Targets/GenerateBindings/PostProcess/TextFormsRewriter.cs": "sha256:3086d4d80ba852328537db01a7e6ea7592c5d1a03b2d8809f761239f9a6479e5",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueFamilyIdentity.cs": "sha256:9fc4fb12389222fc5472fa848e4f91d686fe3c9b66f14636150dd4be21318f82",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:ef0a43049177f3251c37cc7aeed77889162e8a7e62837a6ac36e73f4fca6931a",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueOwnerMode.cs": "sha256:611b9c4fa035f8d731a2678b0180dd3dbf8732f718b4b3c490858590035a3c5c",
@@ -611,9 +640,9 @@
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
     "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
-    "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj": "sha256:c48e2e0b05cd59124408976ff8a0546988214b822d9e325fd7b4d5e4ee6d0a3f"
+    "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj": "sha256:0688ac6fd41c74918f492aa9a56f1bef5a5ebda3ad42591e36a3e010ac71e083"
   },
-  "generator_source_fingerprint": "sha256:9acc1e0a2aa488cd57012d800f52e1b46f1bb153af7bfe43a5381392eff0d40b",
+  "generator_source_fingerprint": "sha256:d1b453e3c193204723229d5700a15cb42f1e3f2004a2cbe8b792427dc59928d4",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

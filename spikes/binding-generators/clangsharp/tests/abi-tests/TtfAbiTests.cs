@@ -138,7 +138,7 @@ public sealed class TtfAbiTests
     private static unsafe T WithFirstFace<T>(Func<TTF_Font, T> read)
     {
         using PinnedUtf8 file = SdlUtf8.Pin(FontPath);
-        TTF_Font font = TTF_OpenFont(file.Pointer, PointSize);
+        TTF_Font font = TTF_OpenFontPtr(file.Pointer, PointSize);
 
         if (font.IsNull)
         {
@@ -167,7 +167,7 @@ public sealed class TtfAbiTests
 
         try
         {
-            return (true, TTF_FontFaces(font), SdlUtf8.FromNullTerminated(TTF_FontFaceFamilyName(font)), SdlError.Current);
+            return (true, TTF_FontFaces(font), SdlUtf8.FromNullTerminated(TTF_FontFaceFamilyNamePtr(font)), SdlError.Current);
         }
         finally
         {
@@ -202,8 +202,8 @@ public sealed class TtfAbiTests
 
         return variant switch
         {
-            "TTF_OpenFontIndex" => TTF_OpenFontIndex(file.Pointer, PointSize, index),
-            "TTF_OpenFontIndexDPI" => TTF_OpenFontIndexDPI(file.Pointer, PointSize, index, 0, 0),
+            "TTF_OpenFontIndex" => TTF_OpenFontIndexPtr(file.Pointer, PointSize, index),
+            "TTF_OpenFontIndexDPI" => TTF_OpenFontIndexDPIPtr(file.Pointer, PointSize, index, 0, 0),
             "TTF_OpenFontIndexRW" => OpenFromRWops(file, source => TTF_OpenFontIndexRW(source, 1, PointSize, index)),
             "TTF_OpenFontIndexDPIRW" => OpenFromRWops(file, source => TTF_OpenFontIndexDPIRW(source, 1, PointSize, index, 0, 0)),
             _ => throw new ArgumentOutOfRangeException(nameof(variant), variant, "Unknown TTF_OpenFontIndex variant."),
@@ -213,7 +213,7 @@ public sealed class TtfAbiTests
     private static unsafe TTF_Font OpenFromRWops(PinnedUtf8 file, Func<SDL_RWops, TTF_Font> open)
     {
         using PinnedUtf8 mode = SdlUtf8.Pin("rb");
-        SDL_RWops source = SDL_RWFromFile(file.Pointer, mode.Pointer);
+        SDL_RWops source = SDL_RWFromFilePtr(file.Pointer, mode.Pointer);
 
         if (source.IsNull)
         {

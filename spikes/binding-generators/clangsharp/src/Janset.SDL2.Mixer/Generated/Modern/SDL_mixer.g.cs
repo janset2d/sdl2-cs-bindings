@@ -55,6 +55,7 @@ namespace SDL2.Mixer
         MUS_GME,
     }
 
+    #nullable enable
     public static unsafe partial class SDL_mixer
     {
         [LibraryImport("SDL2_mixer")]
@@ -74,9 +75,18 @@ namespace SDL2.Mixer
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_OpenAudio(int frequency, [NativeTypeName("Uint16")] ushort format, int channels, int chunksize);
 
-        [LibraryImport("SDL2_mixer")]
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_OpenAudioDevice")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int Mix_OpenAudioDevice(int frequency, [NativeTypeName("Uint16")] ushort format, int channels, int chunksize, [NativeTypeName("const char *")] byte* device, int allowed_changes);
+        public static partial int Mix_OpenAudioDevicePtr(int frequency, [NativeTypeName("Uint16")] ushort format, int channels, int chunksize, [NativeTypeName("const char *")] byte* device, int allowed_changes);
+
+        public static int Mix_OpenAudioDevice(int frequency, ushort format, int channels, int chunksize, string? device, int allowed_changes)
+        {
+            using var deviceText = new NativeText(device, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* devicePointer = deviceText)
+            {
+                return Mix_OpenAudioDevicePtr(frequency, format, channels, chunksize, devicePointer, allowed_changes);
+            }
+        }
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -94,13 +104,51 @@ namespace SDL2.Mixer
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_Chunk* Mix_LoadWAV_RW(SDL_RWops src, int freesrc);
 
-        [LibraryImport("SDL2_mixer")]
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_LoadWAV")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial Mix_Chunk* Mix_LoadWAV([NativeTypeName("const char *")] byte* file);
+        public static partial Mix_Chunk* Mix_LoadWAVPtr([NativeTypeName("const char *")] byte* file);
 
-        [LibraryImport("SDL2_mixer")]
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static Mix_Chunk* Mix_LoadWAV(string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return Mix_LoadWAVPtr(filePointer);
+            }
+        }
+
+        public static Mix_Chunk* Mix_LoadWAV(ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return Mix_LoadWAVPtr(filePointer);
+            }
+        }
+
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_LoadMUS")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial Mix_Music Mix_LoadMUS([NativeTypeName("const char *")] byte* file);
+        public static partial Mix_Music Mix_LoadMUSPtr([NativeTypeName("const char *")] byte* file);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static Mix_Music Mix_LoadMUS(string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return Mix_LoadMUSPtr(filePointer);
+            }
+        }
+
+        public static Mix_Music Mix_LoadMUS(ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return Mix_LoadMUSPtr(filePointer);
+            }
+        }
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -130,27 +178,75 @@ namespace SDL2.Mixer
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GetNumChunkDecoders();
 
-        [LibraryImport("SDL2_mixer")]
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_GetChunkDecoder")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* Mix_GetChunkDecoder(int index);
+        public static partial byte* Mix_GetChunkDecoderPtr(int index);
 
-        [LibraryImport("SDL2_mixer")]
+        public static string? Mix_GetChunkDecoder(int index)
+        {
+            return NativeText.Read((nint)Mix_GetChunkDecoderPtr(index));
+        }
+
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_HasChunkDecoder")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool Mix_HasChunkDecoder([NativeTypeName("const char *")] byte* name);
+        public static partial SDL_bool Mix_HasChunkDecoderPtr([NativeTypeName("const char *")] byte* name);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool Mix_HasChunkDecoder(string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return Mix_HasChunkDecoderPtr(namePointer);
+            }
+        }
+
+        public static SDL_bool Mix_HasChunkDecoder(ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return Mix_HasChunkDecoderPtr(namePointer);
+            }
+        }
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GetNumMusicDecoders();
 
-        [LibraryImport("SDL2_mixer")]
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_GetMusicDecoder")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* Mix_GetMusicDecoder(int index);
+        public static partial byte* Mix_GetMusicDecoderPtr(int index);
 
-        [LibraryImport("SDL2_mixer")]
+        public static string? Mix_GetMusicDecoder(int index)
+        {
+            return NativeText.Read((nint)Mix_GetMusicDecoderPtr(index));
+        }
+
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_HasMusicDecoder")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool Mix_HasMusicDecoder([NativeTypeName("const char *")] byte* name);
+        public static partial SDL_bool Mix_HasMusicDecoderPtr([NativeTypeName("const char *")] byte* name);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_bool Mix_HasMusicDecoder(string name)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return Mix_HasMusicDecoderPtr(namePointer);
+            }
+        }
+
+        public static SDL_bool Mix_HasMusicDecoder(ReadOnlySpan<byte> name)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            {
+                return Mix_HasMusicDecoderPtr(namePointer);
+            }
+        }
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -439,14 +535,28 @@ namespace SDL2.Mixer
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_EachSoundFont([NativeTypeName("Mix_EachSoundFontCallback")] delegate* unmanaged[Cdecl]<byte*, nint, int> function, [NativeTypeName("void*")] nint data);
 
-        [LibraryImport("SDL2_mixer")]
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_SetTimidityCfg")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int Mix_SetTimidityCfg([NativeTypeName("const char *")] byte* path);
+        public static partial int Mix_SetTimidityCfgPtr([NativeTypeName("const char *")] byte* path);
 
-        [LibraryImport("SDL2_mixer")]
+        public static int Mix_SetTimidityCfg(string? path)
+        {
+            using var pathText = new NativeText(path, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* pathPointer = pathText)
+            {
+                return Mix_SetTimidityCfgPtr(pathPointer);
+            }
+        }
+
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_GetTimidityCfg")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* Mix_GetTimidityCfg();
+        public static partial byte* Mix_GetTimidityCfgPtr();
+
+        public static string? Mix_GetTimidityCfg()
+        {
+            return NativeText.Read((nint)Mix_GetTimidityCfgPtr());
+        }
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -495,4 +605,5 @@ namespace SDL2.Mixer
         [NativeTypeName("#define MIX_EFFECTSMAXSPEED \"MIX_EFFECTSMAXSPEED\"")]
         public static ReadOnlySpan<byte> MIX_EFFECTSMAXSPEED => "MIX_EFFECTSMAXSPEED"u8;
     }
+    #nullable restore
 }
