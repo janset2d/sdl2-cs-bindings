@@ -121,8 +121,7 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
 
         foreach (var family in families)
         {
-            var version = versions.RequireVersion(new PackageFamilyId(family.Name)).ToNormalizedString();
-            await _packer.PackAsync(manifest, family, version, headSha, context.BuildConfiguration, ct);
+            await _packer.PackAsync(manifest, family, versions, headSha, context.BuildConfiguration, ct);
         }
     }
 

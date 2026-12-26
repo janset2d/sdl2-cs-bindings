@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 using Build.Data.Manifest.Models;
+using Build.Data.Versions;
 using Build.Validation.Conventions;
 using Cake.Common.IO;
 using Cake.Core;
@@ -14,7 +15,8 @@ namespace Build.Targets.Package.Services;
 /// <summary>
 /// G56 cross-family dependency range normalizer. Rewrites the managed nuspec inside
 /// the packed managed .nupkg so every cross-family dependency declares the canonical
-/// lower-and-upper bound range <c>[lowerBound, (UpstreamMajor + 1).0.0)</c>. Sealed
+/// lower-and-upper bound range <c>[lowerBound, (UpstreamMajor + 1).0.0)</c>. The lower bound is the
+/// dependency's own version in this run, the one that the package was compiled against. Sealed
 /// concrete; single consumer (<c>PackageFamilyPacker</c>); no test seam beyond unit
 /// tests against <c>FakeFileSystem</c>.
 /// </summary>
@@ -27,13 +29,13 @@ public sealed class DependencyRangeNormalizer(ICakeContext cakeContext, ICakeLog
         ManifestConfig manifestConfig,
         PackageFamilyConfig family,
         FilePath managedPackagePath,
-        string lowerBoundVersion,
+        PackageFamilyVersionSet versions,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(manifestConfig);
         ArgumentNullException.ThrowIfNull(family);
         ArgumentNullException.ThrowIfNull(managedPackagePath);
-        ArgumentException.ThrowIfNullOrWhiteSpace(lowerBoundVersion);
+        ArgumentNullException.ThrowIfNull(versions);
 
         if (family.DependsOn.Count == 0)
         {
@@ -106,7 +108,8 @@ public sealed class DependencyRangeNormalizer(ICakeContext cakeContext, ICakeLog
 
             var dependencyPackageId = FamilyIdentifierConventions.ManagedPackageId(dependencyFamily);
             var upperBound = ResolveCrossFamilyUpperBound(manifestConfig, dependencyFamily);
-            var expectedRange = $"[{lowerBoundVersion}, {upperBound})";
+            var lowerBound = versions.RequireVersion(new PackageFamilyId(dependencyFamily)).ToNormalizedString();
+            var expectedRange = $"[{lowerBound}, {upperBound})";
 
             foreach (var dependencyElement in dependencyElements.Where(element =>
                          string.Equals((string?)element.Attribute("id"), dependencyPackageId, StringComparison.OrdinalIgnoreCase)))

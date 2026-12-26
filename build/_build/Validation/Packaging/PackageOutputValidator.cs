@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Xml.Linq;
 using Build.Data.Manifest.Models;
 using Build.Data.ProjectMetadata;
+using Build.Data.Versions;
 using Build.Results;
 using Build.Targets.Package.Models;
 using Build.Validation.Conventions;
@@ -33,7 +34,7 @@ public sealed class PackageOutputValidator(
     public async Task<ValidationReport> ValidateAsync(
         PackageFamilyConfig family,
         PackageArtifacts artifacts,
-        string expectedVersion,
+        PackageFamilyVersionSet versions,
         string expectedCommitSha,
         EvaluatedProjectMetadata managedProjectMetadata,
         ManifestConfig manifestConfig,
@@ -41,12 +42,13 @@ public sealed class PackageOutputValidator(
     {
         ArgumentNullException.ThrowIfNull(family);
         ArgumentNullException.ThrowIfNull(artifacts);
-        ArgumentException.ThrowIfNullOrWhiteSpace(expectedVersion);
+        ArgumentNullException.ThrowIfNull(versions);
         ArgumentException.ThrowIfNullOrWhiteSpace(expectedCommitSha);
         ArgumentNullException.ThrowIfNull(managedProjectMetadata);
         ArgumentNullException.ThrowIfNull(manifestConfig);
         ArgumentNullException.ThrowIfNull(readmePath);
 
+        var expectedVersion = versions.RequireVersion(new PackageFamilyId(family.Name)).ToNormalizedString();
         var checks = new List<ValidationCheck>();
 
         AddProjectMetadataCompletenessChecks(checks, family, managedProjectMetadata);
@@ -73,7 +75,7 @@ public sealed class PackageOutputValidator(
                 family,
                 artifacts.ManagedPackage,
                 managedMetadata,
-                expectedVersion,
+                versions,
                 managedProjectMetadata,
                 manifestConfig);
         }
@@ -319,7 +321,7 @@ public sealed class PackageOutputValidator(
         PackageFamilyConfig family,
         FilePath managedPackagePath,
         XElement metadata,
-        string expectedVersion,
+        PackageFamilyVersionSet versions,
         EvaluatedProjectMetadata projectMetadata,
         ManifestConfig manifestConfig)
     {
@@ -449,7 +451,7 @@ public sealed class PackageOutputValidator(
                 family,
                 managedPackagePath,
                 dependencyContracts,
-                expectedVersion,
+                versions,
                 manifestConfig);
 
             if (baselineContracts is null)
@@ -477,11 +479,13 @@ public sealed class PackageOutputValidator(
         PackageFamilyConfig family,
         FilePath managedPackagePath,
         Dictionary<string, DependencyContract> dependencyContracts,
-        string expectedVersion,
+        PackageFamilyVersionSet versions,
         ManifestConfig manifestConfig)
     {
+        var expectedVersion = versions.RequireVersion(new PackageFamilyId(family.Name)).ToNormalizedString();
+
         // G21: within-family Native remains bare minimum range (`x.y.z`).
-        // Cross-family dependencies must keep the same lower bound semantics (`>= x.y.z`),
+        // A cross-family dependency starts at that family's own version in this run (`>= x.y.z`),
         // while G56 separately enforces the explicit upper bound `< (UpstreamMajor + 1).0.0`.
         var expectedNativePackageId = FamilyIdentifierConventions.NativePackageId(family.Name);
 
@@ -522,12 +526,13 @@ public sealed class PackageOutputValidator(
         foreach (var dependencyFamily in family.DependsOn)
         {
             var expectedManagedPackageId = FamilyIdentifierConventions.ManagedPackageId(dependencyFamily);
+            var expectedLowerBound = versions.RequireVersion(new PackageFamilyId(dependencyFamily)).ToNormalizedString();
 
             if (!dependencyContracts.TryGetValue(expectedManagedPackageId, out var dependencyContract))
             {
                 AddFamilyDependencyCheck(checks, isValid: false,
                     $"G21: managed package '{managedPackagePath.GetFilename().FullPath}' must declare cross-family '{expectedManagedPackageId}' with " +
-                    $"lower bound '>={expectedVersion}'. Actual: '<missing>'.");
+                    $"lower bound '>={expectedLowerBound}'. Actual: '<missing>'.");
 
                 AddIfPresent(checks, _satelliteUpperBoundValidator.Validate(
                     family,
@@ -539,11 +544,11 @@ public sealed class PackageOutputValidator(
                 continue;
             }
 
-            var crossLowerBoundValid = MatchesExpectedLowerBound(dependencyContract.Version, expectedVersion);
+            var crossLowerBoundValid = MatchesExpectedLowerBound(dependencyContract.Version, expectedLowerBound);
 
             AddFamilyDependencyCheck(checks, isValid: crossLowerBoundValid,
                 $"G21: managed package '{managedPackagePath.GetFilename().FullPath}' must declare cross-family '{expectedManagedPackageId}' with " +
-                $"lower bound '>={expectedVersion}'. Actual expression: '{dependencyContract.Version}'.");
+                $"lower bound '>={expectedLowerBound}'. Actual expression: '{dependencyContract.Version}'.");
 
             AddIfPresent(checks, _satelliteUpperBoundValidator.Validate(
                 family,

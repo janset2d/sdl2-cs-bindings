@@ -20,9 +20,9 @@ public sealed class DependencyRangeNormalizerTests
         world.WithAsyncZipEntryReads(path, NuspecBuilder.AsNupkgZip("Janset.SDL2.Image.nuspec", bytes), ZipArchiveMode.Update);
         var normalizer = new DependencyRangeNormalizer(world.CakeContext, world.Log);
 
-        await Assert.That(() => normalizer.NormalizeAsync(manifest, family, path, "2.8.0", CancellationToken.None)).ThrowsNothing();
+        await Assert.That(() => normalizer.NormalizeAsync(manifest, family, path, ManifestFixture.CreateTestVersions(), CancellationToken.None)).ThrowsNothing();
 
-        await Assert.That(NuspecReader.GetDependencyVersion(world, path, "Janset.SDL2.Core")).IsEqualTo("[2.8.0, 3.0.0)");
+        await Assert.That(NuspecReader.GetDependencyVersion(world, path, "Janset.SDL2.Core")).IsEqualTo("[2.32.0, 3.0.0)");
     }
 
     [Test]
@@ -40,10 +40,10 @@ public sealed class DependencyRangeNormalizerTests
 
         var normalizer = new DependencyRangeNormalizer(world.CakeContext, world.Log);
 
-        await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), "2.8.0", CancellationToken.None);
+        await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), ManifestFixture.CreateTestVersions(), CancellationToken.None);
 
         var rewritten = NuspecReader.GetDependencyVersion(world, world.RepoRoot.CombineWithFilePath(nupkg), "Janset.SDL2.Core");
-        await Assert.That(rewritten).IsEqualTo("[2.8.0, 3.0.0)");
+        await Assert.That(rewritten).IsEqualTo("[2.32.0, 3.0.0)");
     }
 
     [Test]
@@ -57,7 +57,7 @@ public sealed class DependencyRangeNormalizerTests
 
         var normalizer = new DependencyRangeNormalizer(world.CakeContext, world.Log);
 
-        await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), "2.32.0", CancellationToken.None);
+        await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), ManifestFixture.CreateTestVersions(), CancellationToken.None);
 
         // No exception, no rewrite — the early-return branch returns before opening the zip.
         // Verify the file contents are byte-identical to what we wrote.
@@ -74,17 +74,17 @@ public sealed class DependencyRangeNormalizerTests
             packageId: "Janset.SDL2.Image",
             version: "2.8.0",
             dependencyId: "Janset.SDL2.Core",
-            currentRange: "[2.8.0, 3.0.0)");
+            currentRange: "[2.32.0, 3.0.0)");
         var nupkg = "artifacts/packages/Janset.SDL2.Image.2.8.0.nupkg";
         world.WithBinaryFile(nupkg, NuspecBuilder.AsNupkgZip("Janset.SDL2.Image.nuspec", nuspecBytes));
 
         var normalizer = new DependencyRangeNormalizer(world.CakeContext, world.Log);
 
-        await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), "2.8.0", CancellationToken.None);
+        await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), ManifestFixture.CreateTestVersions(), CancellationToken.None);
 
         // hasChanges=false path: nuspec entry not deleted/recreated.
         var rewritten = NuspecReader.GetDependencyVersion(world, world.RepoRoot.CombineWithFilePath(nupkg), "Janset.SDL2.Core");
-        await Assert.That(rewritten).IsEqualTo("[2.8.0, 3.0.0)");
+        await Assert.That(rewritten).IsEqualTo("[2.32.0, 3.0.0)");
     }
 
     [Test]
@@ -97,7 +97,7 @@ public sealed class DependencyRangeNormalizerTests
 
         var normalizer = new DependencyRangeNormalizer(world.CakeContext, world.Log);
 
-        await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), "2.8.0", CancellationToken.None);
+        await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), ManifestFixture.CreateTestVersions(), CancellationToken.None);
 
         // No throw. Verbose log emitted.
     }
@@ -119,7 +119,7 @@ public sealed class DependencyRangeNormalizerTests
         var normalizer = new DependencyRangeNormalizer(world.CakeContext, world.Log);
 
         var ex = await Assert.ThrowsAsync<CakeException>(async () =>
-            await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), "2.8.0", CancellationToken.None));
+            await normalizer.NormalizeAsync(manifest, family, world.RepoRoot.CombineWithFilePath(nupkg), ManifestFixture.CreateTestVersions(), CancellationToken.None));
 
         await Assert.That(ex!.Message).Contains("does not exist in manifest package_families[]");
     }
