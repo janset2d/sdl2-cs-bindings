@@ -30,6 +30,7 @@ New executable invariants ship with tests that prove refusal at the owning bound
 | PreFlight | Manifest/project/overlay coherence and version reachability | [PreFlightCheckTask](../../build/_build/Targets/PreFlightCheck/PreFlightCheckTask.cs) |
 | Harvest | Binary closure, static-dependency leaks, primary output | [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
 | NativeSmoke | OS-level native loading and initialization | [NativeSmoke](../../build/_build/Targets/NativeSmoke/) |
+| Glibc floor | On Linux, refuse a harvested library that needs a newer glibc than .NET itself | [VerifyGlibcFloorTask](../../build/_build/Targets/VerifyGlibcFloor/VerifyGlibcFloorTask.cs) |
 | Binding layouts | Compare the generated bindings with the native layout measured in the same job | [ValidateBindingLayoutsTask](../../build/_build/Targets/ValidateBindingLayouts/ValidateBindingLayoutsTask.cs) |
 | Consolidation | Replace cross-RID receipts and license union atomically | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs) |
 | Pack | Prepare metadata, pack both family members, validate output | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs) |

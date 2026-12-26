@@ -23,7 +23,8 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
   nothing permanent refers to it; validated outcomes move into code or canonical documentation.
 - Every change is correct on Windows, Linux and macOS. vcpkg and Cake Frosting are the build
   backbone; proposals work inside them.
-- The Linux builder base (Ubuntu 20.04 focal, glibc 2.31) is a constitutional floor: it is never
+- The Linux libraries load on glibc 2.27, the oldest that .NET itself supports; our builder image on
+  AlmaLinux 8 makes that possible. This is a constitutional floor: it is never
   raised and raising it is never proposed. Going lower is welcome when it needs no bad toolchain
   ([ADR-0010](docs/adr/0010-linux-builder-glibc-floor.md)).
 - Generated binding sources change only by running the generator; review the complete diff.

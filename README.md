@@ -49,7 +49,7 @@ The native build matrix covers seven desktop RIDs:
 | Linux | linux-x64, linux-arm64 |
 | macOS | osx-x64, osx-arm64 |
 
-**Linux requires glibc 2.31 or newer.** musl-based systems such as Alpine are not covered by these
+**Linux requires glibc 2.27 or newer**, as .NET itself does: for example Ubuntu 18.04, Debian 10 or RHEL 8. musl-based systems such as Alpine are not covered by these
 Linux assets. The host must also provide the normal OS libraries required by SDL; bundled codecs
 do not remove all operating-system dependencies.
 

@@ -18,10 +18,8 @@ without regenerating. No published package carries the generated bindings yet.
 
 In this order. The builder image does not depend on the others and runs beside them.
 
-1. **Lower Linux floor:** our own builder image on AlmaLinux 8 with GCC 14, so that the packages load on every glibc-based Linux
-   that .NET itself supports. The published ones need glibc 2.29 and do not load on RHEL 8 ([#64](https://github.com/janset2d/sdl2-cs-bindings/issues/64)). A trial build of SDL2
-   needed 2.27 on x64 and arm64. The image that is in use stays until all seven platforms are green on the new one.
-   [ADR-0010](adr/0010-linux-builder-glibc-floor.md) owns the floor.
+1. **Lower Linux floor:** the first release run on the new builder image, on all seven platforms
+   ([#64](https://github.com/janset2d/sdl2-cs-bindings/issues/64)). [ADR-0010](adr/0010-linux-builder-glibc-floor.md) owns the floor.
 2. **Everyday calls without `unsafe`:** `out` and `ref` forms, buffers, text that the caller frees such as the clipboard,
    the error macros of the satellites, macro helpers, runtime endian aliases and Mixer callback lifetimes. An event loop
    needs a pointer today. Benchmarks measure speed and garbage ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)).

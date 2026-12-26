@@ -657,7 +657,7 @@ namespace Tools
 
     public sealed class BuildBindingGeneratorImageCommand : AsyncCommand<BuildBindingGeneratorImageSettings>
     {
-        private const string ImageTag = "janset-binding-generator:focal-latest";
+        private const string ImageTag = "janset-binding-generator:latest";
 
         public override async Task<int> ExecuteAsync(CommandContext context, BuildBindingGeneratorImageSettings settings, CancellationToken cancellationToken)
         {
