@@ -520,7 +520,7 @@
     "Modern/SDL_ttf.g.cs": "sha256:4608ccbe23596e33ff21e3197aa187c3ff9de7ec914fa49a8bccce6653d86265"
   },
   "generator_inputs": {
-    "Directory.Build.props": "sha256:df7dcba1459b51568effe0eff1f125d5dc78dba3b74f14cc9af580b0a6d80897",
+    "Directory.Build.props": "sha256:bea9af870b5c9ab1e86a460e3fd833f24e617967271ac62fe768a3355afb8860",
     "build/_build/Build.csproj": "sha256:96a659444ac8039b28bfbd4a6380ac9637ebd6cc26c9667c57da5803b28bfe5f",
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
@@ -691,7 +691,7 @@
     "build/_build/packages.lock.json": "sha256:4163a7511261eba848bdb2f4fd83c5cecc6e1b2791532002a8f1e2629ca07464",
     "src/SDL2.Ttf/SDL2.Ttf.csproj": "sha256:88719929b9933cd54286f4f30507c02c9f7ff21c4a3b944f8b88e3663ed7553f"
   },
-  "generator_source_fingerprint": "sha256:b4dbc624438536607395d6b081795e1560ea40cb2d3640ced975c19d95a02ede",
+  "generator_source_fingerprint": "sha256:1a8a127fcfba4f248530878a663152861aa4e08bf378d3c7b3ee32ed8a871b7b",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

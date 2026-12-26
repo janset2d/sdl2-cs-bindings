@@ -1726,7 +1726,7 @@
     "Modern/SDL_vulkan.g.cs": "sha256:bbba4761f9fba2d9815330eef491e5d2ad7663cfd169d210c86c9ec866ccddde"
   },
   "generator_inputs": {
-    "Directory.Build.props": "sha256:df7dcba1459b51568effe0eff1f125d5dc78dba3b74f14cc9af580b0a6d80897",
+    "Directory.Build.props": "sha256:bea9af870b5c9ab1e86a460e3fd833f24e617967271ac62fe768a3355afb8860",
     "build/_build/Build.csproj": "sha256:96a659444ac8039b28bfbd4a6380ac9637ebd6cc26c9667c57da5803b28bfe5f",
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
@@ -1897,7 +1897,7 @@
     "build/_build/packages.lock.json": "sha256:4163a7511261eba848bdb2f4fd83c5cecc6e1b2791532002a8f1e2629ca07464",
     "src/SDL2.Core/SDL2.Core.csproj": "sha256:0cdc7750ceb02896350f86c4a1ed9e70050e42821a789acec032fb633289f2d8"
   },
-  "generator_source_fingerprint": "sha256:3730bfb808f2ff2a2f2617d97e281e4c89fe8b33c9e566372f5d993accdd27ae",
+  "generator_source_fingerprint": "sha256:53c04ed3899a7d95a817d6d9eac14b2654701d987c681e2e7f5386404425661c",
   "header_count": 51,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,
