@@ -16,7 +16,7 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | API review | One reviewed baseline per generated family. The asset of every library framework is rendered as metadata and must give that text, apart from the attributes that only modern .NET knows. The text ends with the function-pointer signatures read from metadata, which the renderer prints as `method`. Import attributes are not rendered. A type-based policy gate checks each asset: no public C long type, imports only in the family class, no frozen alias constant, no function-pointer instance field | [ApiSnapshot](../../spikes/binding-generators/clangsharp/tests/api-snapshot/) |
 | Package validation | Strict compatible-framework validation of each generated family's packed assets. The gate fails on any diagnostic outside the permitted framework-inherited difference and records the findings in a report | [ValidateBindingPackages](../../build/_build/Targets/ValidateBindingPackages/) |
 | ABI runtime | Widths, layouts, pointers, ownership, strings and callbacks against real natives | [AbiTests](../../spikes/binding-generators/clangsharp/tests/abi-tests/) |
-| .NET Framework callbacks | Mechanism fixture for typed Cdecl callbacks, pointer-to-callback slots and release, and marshalling of structs with raw function-pointer fields. Generated Compat tests check callback offsets, storage capacity versus native stride, struct-pointer imports and calls in both directions. Both fixtures run in net472 x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
+| .NET Framework callbacks | The generated Compat bindings in a real net472 process: callbacks as parameters, through a pointer slot and in record fields, callback offsets, storage capacity versus native stride, struct-pointer imports and calls in both directions. They run in x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../spikes/binding-generators/clangsharp/tests/framework-callbacks/) |
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
 | Native build and smoke | Harvest checks dependency closure; the C harness exercises the installed libraries without C# interop | [Stage responsibilities](../architecture/packaging-and-release.md#stage-routing), [native harness](../../tests/smoke-tests/native-smoke/) |
 | Native layout | Compiler sizes, alignments, offsets and enum values from the installed C headers | [Native layout receipt](../../tests/smoke-tests/native-smoke/README.md#native-layout-receipt) |
@@ -74,8 +74,8 @@ unit run require native setup. Add an opt-in lane only through an explicitly des
 
 ## ABI-suite boundary
 
-Keep one ABI runtime test project during the spike. The .NET Framework callback fixture is a separate
-mechanism fixture with its own net472 runner and explicit natives. The ABI suite references the
+Keep one ABI runtime test project during the spike. The .NET Framework callback suite is a
+separate project with its own net472 runner and explicit natives. The ABI suite references the
 in-tree generated managed Core, Image, Mixer and Ttf projects and restores their matching native
 packages from the local feed. The suite provides generator evidence alongside the package-first
 consumer checks. Do not split by subsystem or move the suite into production test topology before

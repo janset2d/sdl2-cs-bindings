@@ -19,7 +19,7 @@ public sealed class GeneratedCompatSurfaceTests
     private delegate int JoystickRumbleCallback(nint userdata, ushort low, ushort high);
 
     [Before(Test)]
-    public async Task LoadNativeLibrary() => _ = await ProcessNativeLibrary.LoadAsync();
+    public async Task LoadNativeLibrary() => await ProcessNativeLibrary.LoadAsync();
 
     [Test]
     [Arguments(nameof(SDL_AudioSpec), 32, 16, 24, 24, 16, 20)]
@@ -75,6 +75,15 @@ public sealed class GeneratedCompatSurfaceTests
     }
 
     [Test]
+    public async Task SdlRWseek_Should_Pass_And_Return_64_Bit_Values()
+    {
+        var (size, position, read, text, closed) = ReadMemory();
+
+        await Assert.That((size, position)).IsEqualTo((12L, 6L));
+        await Assert.That((read, text, closed)).IsEqualTo(((nuint)5, "World", 0));
+    }
+
+    [Test]
     public async Task SdlLoadWavRw_Should_Fill_The_Generated_Audio_Spec()
     {
         var (returnedSpec, spec, length) = LoadWav();
@@ -105,6 +114,20 @@ public sealed class GeneratedCompatSurfaceTests
         await Assert.That(updates).IsGreaterThan(0);
         await Assert.That(result).IsEqualTo(0);
         await Assert.That((low, high)).IsEqualTo(((ushort)0x1234, (ushort)0x5678));
+    }
+
+    private static unsafe (long Size, long Position, nuint Read, string Text, int Closed) ReadMemory()
+    {
+        var buffer = stackalloc byte[5];
+
+        fixed (byte* source = "Hello World!"u8)
+        {
+            var memory = SDL_RWFromMem((nint)source, 12);
+            var size = SDL_RWsize(memory);
+            var position = SDL_RWseek(memory, 6, RW_SEEK_SET);
+            var read = SDL_RWread(memory, (nint)buffer, (nuint)1, (nuint)5);
+            return (size, position, read, Marshal.PtrToStringAnsi((nint)buffer, 5), SDL_RWclose(memory));
+        }
     }
 
     private static unsafe (Type Type, string Field, int Size, long First, long Second) ReadLayout(string name)
