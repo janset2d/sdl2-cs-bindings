@@ -587,7 +587,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
-    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:e6e5e6da5e37da01cf87778484f98f9a4169a4ebf031f3c5ed0dd3004b98b1eb",
+    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:77d184df619e85a5a6c4a8ca0a1c9114d0bcdb46aa0c8e2e58c4c227e00e0a1f",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaFileRewriter.cs": "sha256:9a3cb916e57f56c96f2887c0fb898beca9e328d21234ef87488133e0102c21b9",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaPostProcessor.cs": "sha256:994e509c28005282631d2388e951093b1bb14f75204e7ffca80f46257c96197e",
     "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaResult.cs": "sha256:23f02e03a8940e3c9532c7b5bd50290dc5c79bba7ffee3d635a9982204d269be",
@@ -613,7 +613,7 @@
     "build/_build/packages.lock.json": "sha256:3fbca77b11913ecae8e9ef8354994538d332b999cbbcc277984714eaf0fa3543",
     "spikes/binding-generators/clangsharp/src/Janset.SDL2.Image/Janset.SDL2.Image.csproj": "sha256:c48e2e0b05cd59124408976ff8a0546988214b822d9e325fd7b4d5e4ee6d0a3f"
   },
-  "generator_source_fingerprint": "sha256:05a945ab415a00d0e71226f97a22cdf9f9dc8351239a93ab89533fa4cdb74171",
+  "generator_source_fingerprint": "sha256:9acc1e0a2aa488cd57012d800f52e1b46f1bb153af7bfe43a5381392eff0d40b",
   "header_count": 1,
   "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
   "header_input_count": 91,

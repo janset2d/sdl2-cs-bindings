@@ -56,7 +56,7 @@ public sealed class ClongDualDispatchRewriterTests
         await Assert.That(compat).Contains("_Win32");
         await Assert.That(compat).Contains("_Unix64");
         await Assert.That(compat).Contains("long TTF_FontFaces");
-        await Assert.That(compat).Contains("int TTF_FontFaces_Win32");
+        await Assert.That(compat).Contains("extern int TTF_FontFaces_Win32");
         await Assert.That(compat).Contains("nint TTF_FontFaces_Unix64");
     }
 

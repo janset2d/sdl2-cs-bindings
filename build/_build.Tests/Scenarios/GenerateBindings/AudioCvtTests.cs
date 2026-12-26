@@ -48,10 +48,20 @@ public sealed class AudioCvtTests
             .WithMessageContaining("audio-cvt:", StringComparison.Ordinal);
     }
 
-    private static async Task<string> GenerateAsync(string codegen, string input)
+    [Test]
+    public async Task PostProcess_Should_Refuse_A_Second_Declaration_In_Another_File()
+    {
+        var input = FixtureLoader.Load(Fixture);
+
+        await Assert.That(() => (Task)GenerateAsync("Modern", input, input))
+            .Throws<InvalidOperationException>()
+            .WithMessageContaining("duplicate SDL_AudioCVT", StringComparison.Ordinal);
+    }
+
+    private static async Task<string> GenerateAsync(string codegen, string input, string otherFile = "")
     {
         var path = $"Janset.SDL2.Core/Generated/{codegen}/SDL_audio.g.cs";
-        var world = PostProcessFixture.World().WithTextFile(path, input);
+        var world = PostProcessFixture.World().WithTextFile(path, input).WithTextFile($"Janset.SDL2.Core/Generated/{codegen}/SDL_other.g.cs", otherFile);
         var config = await PostProcessFixture.ConfigAsync(world);
         var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with { IsCoreLib = true };
         var directory = world.RepoRoot.CombineWithFilePath(path).GetDirectory();

@@ -42,6 +42,9 @@ public sealed class StructLayoutSequentialRewriterTests
         await Assert.That(output).Contains("public int Value; } // keep the tail");
         rewriter.Reset();
         await Assert.That(PostProcessFixture.Rewrite(output, rewriter)).IsEqualTo(output);
+        rewriter.Reset();
+        var sameNameInTheNextFile = PostProcessFixture.Rewrite(PostProcessFixture.Source("layoutTrivia"), rewriter);
+        await Assert.That(sameNameInTheNextFile).Contains("[StructLayout(LayoutKind.Sequential)]");
     }
 
     private static string Rewrite(string fixture)

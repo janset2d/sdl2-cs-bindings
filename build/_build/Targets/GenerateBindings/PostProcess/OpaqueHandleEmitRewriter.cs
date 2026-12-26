@@ -29,7 +29,7 @@ internal sealed class OpaqueHandleEmitRewriter : GeneratedCodeRewriter
     private readonly string _bindingClass;
     private readonly string _bindingNamespace;
 
-    public OpaqueHandleEmitRewriter(HashSet<string> handleNames, IEnumerable<string> typedefHandles, string bindingClass, string bindingNamespace)
+    public OpaqueHandleEmitRewriter(IEnumerable<string> handleNames, IEnumerable<string> typedefHandles, string bindingClass, string bindingNamespace)
     {
         _handleNames = new HashSet<string>(handleNames, StringComparer.Ordinal);
         _typedefHandles = typedefHandles.ToHashSet(StringComparer.Ordinal);
