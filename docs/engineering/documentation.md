@@ -1,6 +1,9 @@
 # Documentation
 
-Date: 2026-11-06
+Date: 2026-12-26
+
+The general rules here are the text of [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the
+names of this repository. The companion repository, the moves, the repository gates and the packed README are its own.
 
 Current rules for documentation ownership, authority, references and lossless maintenance.
 
@@ -12,10 +15,16 @@ Current rules for documentation ownership, authority, references and lossless ma
 | Architecture | [Architecture](../architecture/) | Current normative technical rules |
 | Engineering | [Engineering](./) | Current authoring, quality and workflow rules |
 | Decision rationale | [Decision records](../adr/) | Context, trade-offs and consequences |
-| Domain vocabulary | [GLOSSARY.md](../../GLOSSARY.md) | Terms and meanings |
+| Domain vocabulary | [GLOSSARY.md](../../GLOSSARY.md) | Current terms and explicitly avoided synonyms |
 | Operational state | [Roadmap](../ROADMAP.md) | Now, next, open questions and known gaps |
 | Consumer documentation | [README](../../README.md) | How to use the shipped packages |
+| Contributor entry point | [CONTRIBUTING.md](../../CONTRIBUTING.md) | How a person outside the project changes something |
 | Research and session operations | Private companion repository | Non-normative evidence and handoffs |
+
+Audience decides placement. Knowledge for consumers of the packages belongs in the consumer documentation;
+knowledge shared by maintainers and agents belongs in architecture, engineering, ADR, domain, or operational
+documents; guidance needed only by coding agents belongs in [AGENTS.md](../../AGENTS.md) or the private
+companion repository.
 
 ## Companion repository
 
@@ -26,11 +35,17 @@ If current canonical sources disagree, follow [Deviation](workflow.md#deviation)
 
 ## One owner per fact
 
-Each current fact has one canonical owner. Other appearances are short relays to that owner.
-One topic per file keeps each owner clear. Read change-prone values from their mechanical source:
+Every current fact has one canonical owner. Other appearances are short relays that link to the
+owner instead of restating the full rule. Change-prone values are read from their mechanical source
+instead of copied into prose.
+One topic per file keeps each owner clear. The mechanical sources are
 versions and TFMs from [build properties](../../Directory.Build.props) and [package pins](../../Directory.Packages.props),
 RIDs and schema version from the [manifest](../../build/manifest.json), test counts from the test run.
-Do not copy those values into prose.
+
+Documentation refactors are lossless relocations, not summarization exercises. Preserve useful,
+unique information in an appropriate canonical, rationale, evidence, or operational home. Delete a
+passage only after proving it is an exact duplicate, obsolete without historical value, or retained
+in a more authoritative source. Git history is not a substitute for accessible, useful canon.
 
 [AGENTS.md](../../AGENTS.md) owns universal rules that no other canon holds. It relays the
 reserved-action, attribution and Deviation rules owned by [workflow](workflow.md).
@@ -51,8 +66,18 @@ For a historical snapshot, an editorial correction does not rewrite its date.
 Per-slice specs and plans live temporarily in `docs/superpowers/specs/` and `docs/superpowers/plans/`.
 When the slice ships, move durable insight to canon or an ADR, copy the temporary files
 byte-identically to `docs/archive/superpowers/` in the companion repository, then delete the public copies.
-Sentences that change when work completes belong in the operational-state document, not evergreen canon.
-Keep documentation current in the same change as the behaviour it describes.
+
+A sentence that must change when a task completes belongs in the [roadmap](../ROADMAP.md) or a temporary
+handoff, not in evergreen architecture or engineering canon. Keep affected documentation current in the same
+change as code; documentation is not follow-up work.
+
+Current-state documents describe the status quo rather than narrating their amendment history.
+Dated research preserves the history and may state decisions later superseded; it must never be
+used as current policy without following its links to current canon. ADRs record decision rationale,
+not work-queue state.
+
+Handovers are consumed against
+live Git and GitHub, then deleted when the follow-up ships or a newer handoff supersedes them.
 
 ## References
 
@@ -85,6 +110,11 @@ redirection. Use this companion mapping:
 Compare Git blob hashes to prove byte identity.
 
 ## Consumer documentation
+
+A change that alters what a consumer sees updates the README section that describes it, in the same pull
+request.
+Consumer documentation names upstream where SDL's behaviour matters, but never sends a reader to upstream's
+code, issues or documentation to learn how the bindings behave; what a consumer needs is stated here.
 
 The root [README](../../README.md) is packed into every NuGet package. It must stand alone for consumers.
 Its `JANSET:MAPPING-TABLE` marker block is generated and checked by `ReadmeMappingTableValidator`;

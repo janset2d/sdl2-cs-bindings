@@ -1,6 +1,11 @@
 # Repository Workflow
 
-Date: 2026-11-14
+Date: 2026-12-26
+
+Claims, temporary work, Deviation and Documentation sessions are the text of
+[opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
+the first and the last paragraph of Findings and the order of a dependency refresh. The rest is this repository's own. One
+decision differs on purpose: agents commit, push and open pull requests on work branches without asking.
 
 ## Branches and changesets
 
@@ -10,15 +15,19 @@ A changeset that moves files and then splits or edits them in later commits is r
 the pure move commit stays in the history of `master` and `git log --follow` keeps working.
 Merge current `origin/master` into a branch that
 falls behind. Rewriting a pushed branch's history is a reserved action, except the restack below.
-Stack related pull requests when they build on each other. Each has its own squash changeset.
+A pull request does one thing. Stack related pull requests when they build on each other. Each has its
+own squash changeset.
 Restacking unmerged stack branches with `gh stack` and `git push --force-with-lease` is authorized;
 this exception does not permit rewriting `master`.
 
 ## Commits and pull requests
 
 Use Conventional Commits. When a change relates to an issue, reference it with `refs #N` or `closes #N`.
-Use `wip:` for checkpoints. A PR names its proposed squash title and message, changed files and
-verification commands with results.
+Use `wip:` for checkpoints. `perf` is distinct from `refactor` because performance work requires before/after benchmark
+  evidence.
+A PR says what changed and why, and names its proposed squash title and message, the linked issue, and
+the verification commands with results. A new suppression and a new exception of a gate each get a line there.
+Never put `[skip ci]` in a pull request's commits: the checks would not report.
 Commit messages, tag messages and PR descriptions carry no AI-tool co-author trailer, session link
 or generated-with footer, regardless of harness defaults.
 
@@ -34,28 +43,113 @@ as required reading. Workers started at the repository root may not load those s
 
 ## Findings
 
+A finding that the change at hand does not fix gets a record before the work moves on.
+
 Product, test and documentation findings become GitHub issues. Capture current reality, why it
 matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
 an optional `platform:*` label, and an existing milestone. Search for duplicates first.
-Keep roadmap-worthy work in issues, not only in chat or commits. Deferred work has an explicit
-backlog issue or operational-state entry. Close declined findings as not planned, with the reason.
-Process findings belong in the companion repository.
+Deferred work has an explicit backlog issue or operational-state entry. Close a declined issue as not
+planned, with the reason. A finding about process alone, and process records such as plans, handoffs and ledgers, live in the private
+companion repository.
+
+A declined finding gets one line with its reason in the pull request, and only when a later reader
+would find the same thing again. A reading without a pull request puts that line where the reading
+was asked for. Scratch notes, session messages, and review reports are evidence, not records.
+
+## Claims about SDL and the tools
+
+This rule covers every new claim that SDL, a satellite library, ClangSharp, vcpkg or another tool we build
+with cannot do something, in any words and in any text: a design, a plan, an issue, a pull request, a review,
+a message. It does not cover the limits of .NET, of a target framework or of these bindings.
+
+What one part of a library does not offer, another part often does. Check all of these places:
+
+1. the public headers, and the whole family of functions around the subject;
+2. the configuration: hints, environment variables, compile-time options and vcpkg features;
+3. the source, platform by platform;
+4. the documentation, the change log and the issue tracker, closed issues included;
+5. the library's own tests, examples and tools, and a peer binding: how they meet the same need;
+6. the real library or tool: try it. If the other places gave nothing to try, say so.
+
+Read the source at the version that the manifest pins.
+
+Where the claim is first made, write the result of each place. Later text links to that record instead of
+repeating it. Until every place is checked, write only where you looked, for example "not found in the
+headers", and rest no decision on it.
+
+## Repository artifacts and temporary work
+
+All repository-authored artifacts are written in English.
+
+Everything temporary - prototypes, scratch scripts, generated probes, and working notes - lives under the
+fully gitignored root `temp/` directory. Nothing permanent references it. Keep its minimal
+`Directory.Build.props` stub as an empty project that disables central package management, so scratch projects
+do not inherit the repository's strict build infrastructure. Validated outcomes move into code or canonical
+documentation.
+
+Upstream submodules under `external/` are read-only evidence. Never hand-edit them.
 
 ## Deviation
 
-Classify before acting; when two levels fit, take the higher.
+What to do when implementation reality contradicts current canon, an approved plan, or a sealed
+decision.
+This is the process rendering of the repo's engineering default — fail loudly rather than
+guess; silent fallbacks only as explicitly recorded tolerances in current canon. An executing
+agent never silently codes around a contradiction, and never silently "fixes" a sealed
+design back toward convention.
 
-| Level | Situation | Action |
-|---|---|---|
-| 0 — Implementation detail | Canon and the approved plan are silent, or the choice is below their resolution | Decide and continue; record it if a reviewer might wonder |
-| 1 — Recorded fallback | The mechanism fails and current canon records a fallback for exactly this case | Execute that fallback; state its trigger and update affected docs in the same change |
-| 2 — Canonical correction | Reality contradicts a current non-decision claim or an approved plan constraint, with no fallback | Stop affected work; report commands, output, source references, options and a recommendation; wait for approval |
-| 3 — Locked-decision challenge | New evidence contradicts a normative decision or ADR | Stop the slice; only Deniz reopens the decision, through evidence and explicit confirmation or amendment |
+Classify the deviation before acting. When in doubt between two levels, take the higher.
 
-Agents never self-resolve levels 2 or 3. A worker reports to its coordinator; the coordinator brings
-the conflict to Deniz. Temporary, unapproved design exploration is reference material, not policy.
-A deviation without a record is a defect. Correct the contradicted document with the approved change,
-not as follow-up work. Neighboring work may continue only when the contradiction does not affect it.
+### Level 0 — Implementation detail
+
+Current canon and the approved plan are silent, or the question sits below their resolution (a
+private helper's name, test internals, a local refactor). **Decide and move on.** Note it in the
+PR description only if a reviewer might wonder.
+
+A departure from upstream's first-party behaviour at the pin is never level 0, even where canon is silent:
+whether to diverge is the maintainer's decision. Bring it as level 2 with the evidence, the options, and a
+recommendation, and wait.
+
+### Level 1 — Recorded fallback
+
+The chosen mechanism fails, but current architecture or an ADR records a fallback or reversal trigger for
+exactly this case. **Execute the recorded fallback.** Pre-authorized — no stop needed, but the slice PR must
+state that the trigger fired, and the documents the fallback touches are corrected in the same change. Add the
+evidence to the companion repository when it is worth keeping.
+
+### Level 2 — Canonical correction
+
+Reality contradicts a current non-decision claim — operational state, `GLOSSARY.md`, an active plan's binding
+constraint, or a verified research fact — and no fallback is recorded: upstream behaves differently, an API
+does not exist, a count is wrong, a detail cannot be built as written. **Stop the affected task** (neighboring
+tasks may continue if untouched). Capture the evidence — commands, output, source references. Propose the
+correction to the maintainer; on approval, the document is corrected in place and the task resumes. Evidence
+worth keeping goes to the companion repository; a correction that does not land in this change gets a record
+under [Findings](#findings).
+
+Vision and reference documents in the private companion repository (design explorations and
+specs that no approved plan binds) are not protocol subjects: contradicting one is a level-0 note
+in the PR, and the document is corrected opportunistically. A binding constraint of the plan the
+maintainer approved for the current work (a named mechanism, order, or scope) is not reference
+material: contradicting it is level 2, and the mechanism is never swapped without the maintainer.
+
+### Level 3 — Locked-decision challenge
+
+New evidence contradicts the [purpose](../../AGENTS.md#purpose), a normative architecture or engineering
+decision, or an ADR. A design, plan or brief that silently leaves out a function or an upstream behaviour that
+the purpose covers is this level too. One that names what it leaves for later is not. **Stop the slice.**
+Bring the evidence to the maintainer; the decision is re-litigated in a research/grill pass — from mechanisms
+and sources, per the working agreements. The outcome is either a superseding/amended ADR or a recorded
+confirmation. Locked decisions are reopened by evidence, never by convenience.
+
+### Rules that apply at every level
+
+- **Escalation path:** a subagent reports the contradiction to its orchestrating session; the session
+  classifies the level and, at level 2+, stops and involves the maintainer. Subagents never self-resolve level
+  2+.
+- **A deviation without a trace is a defect**, even when the deviation itself was right.
+- **The docs pass is part of the deviation, not follow-up work:** whichever document carried the contradicted
+  claim is corrected in the same change ([documentation](documentation.md)).
 
 ## Isolated checkouts
 
@@ -68,8 +162,32 @@ The [development guide](developing.md) owns the local procedures.
 
 ## Dependency refresh
 
-Refresh CPM packages, the SDK, dotnet tools, vcpkg pins and GitHub Action versions to latest when
-the work touches them. Keep `rollForward: latestFeature` in [global.json](../../global.json).
+Refresh CPM packages, the SDK, dotnet tools, vcpkg pins and GitHub Action versions when the work touches them.
+Keep `rollForward: latestFeature` in [global.json](../../global.json).
+A refresh takes the latest stable versions; a prerelease arrives only with the
+work that needs it. It lands as one pull request with one commit per class, in this order, so a
+class can be reverted alone, and the pull request passes the full completion gate:
+
+1. **Servicing and shipped dependencies** — the SDK feature band, the runtime's servicing packages, and
+   Polyfill. The pull request names every raised dependency floor of a shipped package and the security fixes
+   it carries; Polyfill's new members are audited against `BannedSymbols.txt`, and the `#if` blocks that name
+   a framework gap are read again: one may close now.
+2. **Generator and tooling** — `generate-bindings --check` passes, and the generated output stays
+   byte-identical or its complete diff is reviewed
+   ([generator maintenance](binding-generator-maintenance.md)).
+3. **Analyzers** — every new diagnostic is decided per rule under the analyzer policy in [quality gates](quality-gates.md#analyzer-policy),
+   never by a blanket suppression.
+4. **Test stack** — last, so a test-host regression is the last commit; a snapshot format change is reviewed
+   as a complete diff. Verify's open-source maintenance-fee exemption in `Directory.Build.props` runs at most
+   12 months, and every refresh moves its end month.
+
 This policy never upgrades OS or container base images. The Linux builder floor remains reserved.
 Read pins from [central package management](../../Directory.Packages.props), the SDK file and the
 [vcpkg manifest](../../vcpkg.json); do not maintain a second version table.
+
+## Documentation sessions
+
+Research and decision sessions end with a documentation pass. Current canon or ADR updates when a decision
+changes, and operational state in the roadmap, land here as one coherent commit. The chronological research
+log (question -> finding -> decision) and topic evidence go to the private companion repository, and canon
+cites them by date and title ([documentation](documentation.md#references)).

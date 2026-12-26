@@ -1,6 +1,74 @@
 # Quality Gates
 
-Date: 2026-12-22
+Date: 2026-12-26
+
+Assurance posture, Analyzer policy and Performance are the text of
+[opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
+the paragraphs around the table of the completion gate. The commands, the table and the CI section are this repository's own.
+
+## Assurance posture
+
+The repository is defensive and fail-closed by default. Guard public preconditions and local representability,
+assert internal invariants, and fail loudly rather than guess. Do not turn that posture into a second
+validator for what SDL checks itself.
+
+Assurance intensity follows blast radius:
+
+1. Shipped bindings and native libraries receive the strongest layout, conversion, ownership, multi-TFM, and
+   behavioral evidence.
+2. Committed generated output is protected by reviewed diffs, the analyzer wall, regeneration, public-API
+   locks, and ABI tests.
+3. Repository tooling internals receive targeted evidence for their actual consumers and known lossy seams.
+   Every additional mechanism must name a consumer or a concrete failure it prevents.
+
+The testing posture is deliberately strict: observation-based gates, deterministic tests, fakes only for
+published contracts, TUnit on Microsoft.Testing.Platform, real-native integration where the native boundary is
+the product, and three-OS runtime acceptance. A flaky test is fixed at its root cause. It is never retried,
+given a wider bound, or quarantined.
+
+## Analyzer policy
+
+The analyzer wall is fail-closed and final. Build owns compiler, SDK CA, third-party analyzer,
+source-generator, and build-enforceable IDE diagnostics; the warning-level style formatter owns
+Roslyn rules classified `EnforceOnBuild.Never` plus deterministic import organization. Do not
+relitigate or broadly weaken either side to make a change pass. Redundant rules are deliberate where
+their coverage differs or supplies defense in depth. When a rule misfires on valid code, use a
+narrowly scoped per-rule arbitration comment that names the winning rule or contract; never roll
+back the policy globally. [.editorconfig](../../.editorconfig) contains the established pattern. A suppression of any
+kind follows the suppression policy in [slop review](slop-review.md#suppression-policy).
+
+- A rule that cannot fire here but still costs build time is switched off compilation-wide in the
+  repository-root `.globalconfig`, with the same winner-naming reason and a removal trigger. A file-scoped
+  `.editorconfig` severity hides the diagnostic, but the analyzer still runs: Roslyn skips an analyzer only
+  when all its diagnostics are off for the whole compilation.
+- `LangVersion=15.0` and `AnalysisLevel=11.0` are deliberate numeric pins. Never replace either with `latest`.
+- C# 15 on net472 is unsupported by the platform documentation but deliberate repository practice, enabled in
+  the tests by source polyfills. Future language changes move the numeric pin intentionally.
+- `GenerateDocumentationFile=true` is load-bearing because CLI builds do not report IDE0005 consistently
+  without it. Keep the adjacent guard comment in `Directory.Build.props`.
+- Analyzer package currency is manual. Since SDK 9, the build does not warn reliably when the pinned
+  NetAnalyzers package falls behind the SDK; deliberate analyzer-package updates own that comparison
+  explicitly.
+- Repository-wide analyzer packages inherit into every project, and global warning escalation has no
+  `WarningsNotAsErrors` escape. The few project `NoWarn` rows apply equally to build and format, so build
+  mechanically owns enabled warning/error diagnostics from every third-party analyzer.
+- MSBuild task warnings escalate too (`MSBuildTreatWarningsAsErrors`): `TreatWarningsAsErrors` reaches only
+  the compiler, so a warning a target or task raises, such as SourceLink's missing commit, would otherwise
+  pass. Pack steps name the package projects.
+- Product code uses `ConfigureAwait(false)`, triple-enforced by CA2007, MA0004 in `Always` mode, and
+  VSTHRD111. The test folders and console hosts that `.editorconfig` names are exempt from all three rules.
+- `CA1502` attributes local functions declared in top-level statements to the compiler-generated `Main`, so a
+  top-level `Program.cs` accumulates every mode's dispatch complexity onto one method. Split the dispatch into
+  a named class instead of arbitrating the rule.
+
+The two format passes:
+
+```pwsh
+dotnet format whitespace <project> --verify-no-changes --no-restore --exclude external
+dotnet format style <project> --verify-no-changes --no-restore --severity warn --exclude external
+```
+
+Run a command without `--verify-no-changes` to apply its fixes.
 
 ## Commands
 
@@ -44,20 +112,52 @@ Use `--treenode-filter`, not VSTest `--filter`, for a focused run:
 dotnet test --project build/_build.Tests/Build.Tests.csproj -c Release --treenode-filter "/*/Build.Tests.Integration.RepositoryGates/*/*"
 ```
 
-Replace the namespace, class or method segments to focus further. Run the full suite before handover.
+Replace the namespace, class or method segments to focus further.
 
 ## Completion gate
 
-After the last edit, run the checks for the changed behaviour and inspect their actual output.
-Record commands, exit codes and test totals. A successful build is not runtime evidence.
-Documentation-only changes run the repository gates. Build-host changes run the full build-host suite.
-Changes to the native declaration reader also run its separate Windows x64 suite with the restored
-tool root. See the [native-reader command](binding-generator-maintenance.md#configuration-audit).
-Native, packaging and interop changes also require the affected RID/TFM runtime checks, across Windows,
-Linux and macOS where their contracts apply. Read the supported matrices from the [manifest](../../build/manifest.json)
+"Builds" and "works" are different claims. A change is complete when the CI its pull request
+triggers is green.
+
+Before a pull request opens, run the local check from the repository root. It catches failures
+before they cost a CI run. A current handoff may add scope-specific checks but cannot weaken it. After the last edit, run the checks for the
+changed area and inspect their actual output:
+
+| Changed | Run |
+|---|---|
+| Any C# source, project or test | Slopwatch, a Release build with analyzers, both [format passes](#analyzer-policy) |
+| Only documentation | The repository gates |
+| [build](../../build/) | The full build-host suite |
+| `Directory.Build.*`, package pins, `global.json`, `dotnet-tools.json` | Every row of this table that the host can run |
+| The native declaration reader | Its separate Windows x64 suite with the restored tool root ([command](binding-generator-maintenance.md#configuration-audit)) |
+| Generator, its configuration or generated sources | Regeneration and the stamp check; then the API, ABI, layout and .NET Framework callback tests ([binding testing](binding-testing.md)) |
+| Native build, packaging, interop | The affected RID/TFM runtime checks, on Windows, Linux and macOS where their contracts apply |
+
+Read the supported matrices from the [manifest](../../build/manifest.json)
 and [build properties](../../Directory.Build.props), not a copied list.
+Any local test run, check or gate, runs on an otherwise idle machine: several real-process tests have
+wall-clock bounds, and a concurrent build, package install or second gate on the same machine can
+turn them red without any change to the code. A red result is recorded before any rerun.
+A verdict never rides the clock ([testing style](testing-style.md)); a test whose hang guard a loaded host can still reach —
+a real tool's own bound, a `[Timeout]` measured in seconds — carries the keyless `[NotInParallel]`.
+
+Record commands, exit codes and test totals.
+A failed, skipped, weakened, or unrun gate must be reported
+honestly.
 Confirm CI is green on all required platforms before claiming integration readiness. If a platform
 cannot be checked locally, state the missing evidence; never imply that an unrun check passed.
+
+## Performance
+
+Performance is a standing concern weighted by artifact. Shipped hot paths target speed and zero avoidable
+allocation; tooling also avoids obvious redundant parsing, copying, buffering, and enumeration. Do not
+speculate: performance claims are settled by benchmarks with `MemoryDiagnoser` enabled.
+
+Performance changes carry exact before/after evidence. Intentional contract costs, such as the copy of a
+string that SDL owns, are not disguised as optimization opportunities.
+
+A claim quotes exact allocated bytes, not a rounded `KB`.
+Before/after runs stay within one environment, and allocation is the primary comparison.
 
 ## Slopwatch
 

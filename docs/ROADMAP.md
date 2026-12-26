@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-12-22
+Date: 2026-12-26
 
 Operational summary. Remove completed work; rules belong in architecture, engineering and ADRs.
 Read native versions and runtime coverage from [the manifest](../build/manifest.json), and framework
@@ -33,8 +33,9 @@ are committed and release/pack validate freshness without regenerating. Source p
    automated reporting is proposed in [#122](https://github.com/janset2d/sdl2-cs-bindings/issues/122).
 2. **Friendly API:** reconcile overload selection with the null-literal policy and address UTF-8
    value differences ([#218](https://github.com/janset2d/sdl2-cs-bindings/issues/218)).
-   Test caller compatibility and allocation costs. Complete macro helpers, runtime endian aliases
-   and Mixer callback lifetimes.
+   Test caller compatibility, and measure allocation and time
+   ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)). Complete macro helpers,
+   runtime endian aliases and Mixer callback lifetimes.
 3. **Linux-canonical generation and generator image:** canonical headers come from the unchanged builder;
    separate the generator runtime from consumer natives and prove drift on every development OS.
 4. **Native pins and glibc research:** exercise the regenerate/classify maintenance loop on native
@@ -73,8 +74,7 @@ feedback, samples, documentation and launch artifacts, then Janset2D development
 Public promotion and first release metadata are tracked in
 [#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63). Samples
 [#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60), convenience packages
-[#61](https://github.com/janset2d/sdl2-cs-bindings/issues/61), contributor guidance
-[#62](https://github.com/janset2d/sdl2-cs-bindings/issues/62), smoke expansion
+[#61](https://github.com/janset2d/sdl2-cs-bindings/issues/61), smoke expansion
 [#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59) and Linux compatibility
 [#64](https://github.com/janset2d/sdl2-cs-bindings/issues/64) remain explicit release work.
 
