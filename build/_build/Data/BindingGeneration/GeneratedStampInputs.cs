@@ -52,7 +52,9 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         var vcpkg = await ReadJsonAsync(vcpkgManifest);
         var port = library.GetProperty("vcpkg_name").GetString()!;
         var vcpkgInputs = await InventoryAsync([
-            vcpkgManifest, paths.GetRepoRelativePath(paths.VcpkgOverlayTripletsDir.CombineWithFilePath($"{triplet}.cmake")),
+            vcpkgManifest,
+            paths.GetRepoRelativePath(paths.VcpkgOverlayTripletsDir.CombineWithFilePath($"{triplet}.cmake")),
+            paths.GetRepoRelativePath(paths.VcpkgOverlayTripletsDir.CombineWithFilePath("_hybrid-common.cmake")),
             .. Tree(paths.GetRepoRelativePath(paths.VcpkgOverlayPortsDir.Combine(port)))
         ], ct);
         var output = new SortedDictionary<string, string>(StringComparer.Ordinal);

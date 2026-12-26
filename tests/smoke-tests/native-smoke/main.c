@@ -27,6 +27,13 @@
 #include <stdio.h>
 #include <string.h>
 
+/* SDL's build only warns when the headers of a desktop library are missing, or when it finds no more than a static copy. */
+#if defined(__linux__) \
+    && !(defined(SDL_AUDIO_DRIVER_ALSA_DYNAMIC) && defined(SDL_AUDIO_DRIVER_PULSEAUDIO_DYNAMIC) \
+        && defined(SDL_VIDEO_DRIVER_X11_DYNAMIC) && defined(SDL_VIDEO_DRIVER_WAYLAND_DYNAMIC) && defined(HAVE_DBUS_DBUS_H))
+#error "SDL does not open ALSA, PulseAudio, X11, Wayland and D-Bus at run time. Are their development packages installed?"
+#endif
+
 /* ------------------------------------------------------------------ */
 /* Test result tracking                                                */
 /* ------------------------------------------------------------------ */
@@ -123,7 +130,7 @@ static int has_music_decoder(const char *expected_fragment)
     return 0;
 }
 
-static SDL_Surface *load_png_fixture_surface(void)
+static SDL_Surface *load_fixture_surface(const char *file_name)
 {
     SDL_Surface *surface = NULL;
     char *base_path = SDL_GetBasePath();
@@ -131,7 +138,7 @@ static SDL_Surface *load_png_fixture_surface(void)
     if (base_path != NULL)
     {
         char fixture_path[1024];
-        SDL_snprintf(fixture_path, sizeof(fixture_path), "%sjanset2d-sdl-min.png", base_path);
+        SDL_snprintf(fixture_path, sizeof(fixture_path), "%s%s", base_path, file_name);
         surface = IMG_Load(fixture_path);
         SDL_free(base_path);
 
@@ -141,7 +148,7 @@ static SDL_Surface *load_png_fixture_surface(void)
         }
     }
 
-    return IMG_Load("janset2d-sdl-min.png");
+    return IMG_Load(file_name);
 }
 
 /* ------------------------------------------------------------------ */
@@ -186,12 +193,16 @@ static void test_sdl2_image(void)
     printf("  SDL_image version: %d.%d.%d\n", img_ver->major, img_ver->minor, img_ver->patch);
 
     {
-        SDL_Surface *png_surface = load_png_fixture_surface();
+        SDL_Surface *png_surface = load_fixture_surface("janset2d-sdl-min.png");
         CHECK("IMG_Load PNG fixture", png_surface != NULL);
-        if (png_surface != NULL)
-        {
-            SDL_FreeSurface(png_surface);
-        }
+        SDL_FreeSurface(png_surface);
+    }
+
+    {
+        /* IMG_Init accepts AVIF even when libavif was built without a decoder. */
+        SDL_Surface *avif_surface = load_fixture_surface("sample.avif");
+        CHECK("IMG_Load AVIF fixture", avif_surface != NULL);
+        SDL_FreeSurface(avif_surface);
     }
 }
 

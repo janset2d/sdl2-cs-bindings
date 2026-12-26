@@ -16,23 +16,26 @@ without regenerating. No published package carries the generated bindings yet.
 
 ## Next
 
-In this order. The builder image does not depend on the others and runs beside them.
+In this order:
 
-1. **Lower Linux floor:** the first release run on the new builder image, on all seven platforms
-   ([#64](https://github.com/janset2d/sdl2-cs-bindings/issues/64)). [ADR-0010](adr/0010-linux-builder-glibc-floor.md) owns the floor.
-2. **Everyday calls without `unsafe`:** `out` and `ref` forms, buffers, text that the caller frees such as the clipboard,
+1. **Lower macOS floor:** the libraries ask for the macOS version of the machine that built them. They get a fixed, older one.
+2. **License texts:** a native package carries the text of every library inside it
+   ([#270](https://github.com/janset2d/sdl2-cs-bindings/issues/270)).
+3. **Generation on every system** ([#187](https://github.com/janset2d/sdl2-cs-bindings/issues/187)): the same output on Windows, Linux and macOS. It runs on Windows x64 only,
+   because it reads the headers of the Windows SDK. The first try is a small set of our own system headers; if the
+   output is not byte-identical with it, generation runs in a Linux container.
+4. **Linux libraries with one command:** `tools.cs` builds them in the release builder image on any system and puts
+   them in the local folders.
+5. **Everyday calls without `unsafe`:** `out` and `ref` forms, buffers, text that the caller frees such as the clipboard,
    the error macros of the satellites, macro helpers, runtime endian aliases and Mixer callback lifetimes. An event loop
-   needs a pointer today. Benchmarks measure speed and garbage ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)).
-3. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
+   needs a pointer today. The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
+   are a preview. Benchmarks measure speed and garbage ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)).
+6. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
-4. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
+7. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
    keeps the older frameworks.
-5. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
+8. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
    ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), duplicate Core-type diagnostics and pack symbol checks.
-
-After the preview, not before: generation on Linux ([#187](https://github.com/janset2d/sdl2-cs-bindings/issues/187)), which now runs on Windows x64 only, and the first refresh of the
-native pins through the regenerate-and-classify loop. The layout comparison with each platform's C compiler already
-finds a record that differs between systems.
 
 New platforms follow with SDL3. Android serves a game library first; Alpine's musl ([#82](https://github.com/janset2d/sdl2-cs-bindings/issues/82)) comes after it.
 
@@ -56,7 +59,6 @@ tests ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)) are part o
 | Recovery/manual operation | Decided: reuse the normal pipeline with an explicit version mapping. Open: an operator runbook with credential provisioning, explicit feed and audit trail, and a decision to implement or defer the family Pack/Smoke/Push helpers ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)) |
 | RID-specific smoke versus framework-dependent resolver coverage | Promote the runtime checkpoint only with Windows/Linux/macOS evidence |
 | Linux MIDI runtime packaging | Before first public Mixer release; Timidity configuration/patch data and native MIDI are distinct contracts |
-| Gfx Unix export regression guard | Next touching baseline/hardening change; compare smoke-time nm/readelf checks, pack checks or both |
 | Shared-native duplicate policy | Reopen only if pure-dynamic packaging returns; dormant under hybrid-static |
 | Ultimate convenience-package versioning | After a real full-train rehearsal; core-anchored, train-anchored and prerelease-only alternatives remain open. Individual package installation must remain clear without a metapackage |
 | Public dwell-time revision | Only with real consumer feedback; packaging canon owns the current rule |

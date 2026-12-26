@@ -18,8 +18,8 @@ namespace Janset.SDL2.Gfx
         public const int FPS_LOWER_LIMIT = 1;
         public const int FPS_UPPER_LIMIT = 200;
         public const int SDL2_GFXPRIMITIVES_MAJOR = 1;
-        public const int SDL2_GFXPRIMITIVES_MICRO = 4;
-        public const int SDL2_GFXPRIMITIVES_MINOR = 0;
+        public const int SDL2_GFXPRIMITIVES_MICRO = 0;
+        public const int SDL2_GFXPRIMITIVES_MINOR = 1;
         public const int SMOOTHING_OFF = 0;
         public const int SMOOTHING_ON = 1;
         public static unsafe uint SDL_framerateDelay(Janset.SDL2.Gfx.FPSmanager* manager) { }

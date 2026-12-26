@@ -24,10 +24,10 @@ namespace Janset.SDL2.Image
     }
     public static class SDL_image
     {
-        public const int SDL_IMAGE_COMPILEDVERSION = 2808;
+        public const int SDL_IMAGE_COMPILEDVERSION = 2812;
         public const int SDL_IMAGE_MAJOR_VERSION = 2;
         public const int SDL_IMAGE_MINOR_VERSION = 8;
-        public const int SDL_IMAGE_PATCHLEVEL = 8;
+        public const int SDL_IMAGE_PATCHLEVEL = 12;
         public static unsafe void IMG_FreeAnimation(Janset.SDL2.Image.IMG_Animation* anim) { }
         public static Janset.SDL2.Image.IMG_InitFlags IMG_Init(Janset.SDL2.Image.IMG_InitFlags flags) { }
         public static unsafe Janset.SDL2.SDL_version* IMG_Linked_Version() { }

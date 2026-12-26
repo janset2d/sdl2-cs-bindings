@@ -36,7 +36,7 @@
     "text-forms:Compat",
     "text-forms:Modern"
   ],
-  "config_fingerprint": "sha256:c76014fc2c3ea0aafd67cc68475141671c3ec03c385b336924e1b04cad4a1bdd",
+  "config_fingerprint": "sha256:58e3fff354625985974a9b12e56cc70fe9bc2f8c75a634d9bf717fb3684048db",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -372,8 +372,8 @@
       ]
     },
     "library_name": "SDL2_gfx",
-    "library_port_version": 11,
-    "library_version": "1.0.4",
+    "library_port_version": 0,
+    "library_version": "1.1.0",
     "profile": {
       "clong_methods": [],
       "enabled": true,
@@ -451,11 +451,11 @@
   "generated_file_count": 8,
   "generated_files": {
     "Compat/SDL2_framerate.g.cs": "sha256:60349b49cb0914f6b6b15230a027c25e898089d0a511ef9adef275d7a36397b8",
-    "Compat/SDL2_gfxPrimitives.g.cs": "sha256:82db25f47322272bb54b0788468c335d44462313107b9427bd30e0720d6c97fe",
+    "Compat/SDL2_gfxPrimitives.g.cs": "sha256:bfbf91539431003fa40555fb6a3ad1c129d3fa28153b884472c52e016c330964",
     "Compat/SDL2_imageFilter.g.cs": "sha256:35e9b8eae01f1b61890819b97e0f46a351e975e591554f13f8d39e337c51f6bf",
     "Compat/SDL2_rotozoom.g.cs": "sha256:775c0f9f37fdda2bc633db9c793616e4f75ee1849bf0375414ba35a1617da49c",
     "Modern/SDL2_framerate.g.cs": "sha256:5328e8614e14ceda683f5f5287b5ca31b93e9288b71965d53649c90836b2966c",
-    "Modern/SDL2_gfxPrimitives.g.cs": "sha256:c4070b4d825f00822f4ec16614b2c52022d58d8171b569fac9f0f61d4429700a",
+    "Modern/SDL2_gfxPrimitives.g.cs": "sha256:9ab117a28380d5f55b3a896b2536a487d6fcf659fac3bfb1b70c7996a4edac60",
     "Modern/SDL2_imageFilter.g.cs": "sha256:087dfbf2a424500ff86344d37a5945e9faecb71d6d8684e67bfff6a1dde69b1f",
     "Modern/SDL2_rotozoom.g.cs": "sha256:9bb4d76c9934f970e70c2cca1d23e128e36c56dec284dd421b91b27b6743570c"
   },
@@ -465,7 +465,7 @@
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
     "build/_build/Data/BindingGeneration/GeneratedOutputWriter.cs": "sha256:c0f8403f820f82401698684711ebf093e0f5ba2478ae3ea5cec34f0cf2574c11",
-    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:c7e88ea81d89c16e878ccd2cb8e3c67bd59a549890e0367209131d507fb72816",
+    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:6c066d50d74c26bd07205a8821eef0fde56fceda30fc272652f21938fd2546b3",
     "build/_build/Data/BindingGeneration/GeneratedStampRepository.cs": "sha256:65bf73f0d8dec641799d68090786dd62211cabc550ac5d4a8ae3f0dc31e1f7fa",
     "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
     "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
@@ -631,17 +631,16 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Gfx/SDL2.Gfx.csproj": "sha256:6a69092ef67700bfddb2f39a91a1d56ce93d31c7f5352c51b2be86830d5940a9"
   },
-  "generator_source_fingerprint": "sha256:9fb283d09c0ca03ce1e6a17fead429b1e5f090abe7586b0faffcad1b266117b7",
+  "generator_source_fingerprint": "sha256:4e37488dfb5743c16ef9052f6b4e4d24ce05f5500621bf09cc108e178cbe01f1",
   "header_count": 4,
-  "header_fingerprint": "sha256:76859487dcd0db68986e96fa2b1746e593124e4906463005f4ea1d37d0846c26",
-  "header_input_count": 91,
+  "header_fingerprint": "sha256:6e8516999f6b23b659ed68158c3f78b34b6ad33bf48045740df7c8943e521509",
+  "header_input_count": 90,
   "header_inputs": {
     "include/SDL.h": "sha256:952e89e1dc4e0dd1a7bea6a153df632b8cdb6e433a9b3b0702c5ffe15b9b9360",
-    "include/SDL2_framerate.h": "sha256:37e46db6f17f8a6805d0c1f3ebac09c9856299d5f2bca210f6d60cea756840c2",
-    "include/SDL2_gfxPrimitives.h": "sha256:607f43b310faef9b5a70caf604a5429b7cad9a7a9ac00d1c05bc0e2d204744bc",
-    "include/SDL2_gfxPrimitives_font.h": "sha256:325730055ee1f51cd4cd7abd7d1feca15aed117f61b01fd1b34cc30fff0eedc5",
-    "include/SDL2_imageFilter.h": "sha256:d2b0387eebb301b701ce2fb74cc509d948db7f95e165ef6b8f188457d6651e20",
-    "include/SDL2_rotozoom.h": "sha256:44a4e6c470c10002fedf98b1f1fcf2437e3c8db71a04d69cde67aa5f0f0be482",
+    "include/SDL2_framerate.h": "sha256:67d1aa91c86f76d71f46ed34abc548af16aee151ded97b554e8b20e09c994990",
+    "include/SDL2_gfxPrimitives.h": "sha256:a5a24f56fb57e9d4feeb8834296fdf1b0ca8dccb958caec58c47ea411b77438a",
+    "include/SDL2_imageFilter.h": "sha256:41241f99ac2eb786db96440a7cd6ca93acc376f5d5fd5fd428d150355b7f428c",
+    "include/SDL2_rotozoom.h": "sha256:48d765069546663bf0319ea32649a878a18b691b2e5900519bd638708e666445",
     "include/SDL_assert.h": "sha256:32fc342e0a5f3a55ea1ce2a5d9195e77215edcb6f4595c0dc3674dcca1cc81d8",
     "include/SDL_atomic.h": "sha256:c561ce8f94de18ccb4f708bda45880ba6d3c9f052e166beb5dadc5544f35221e",
     "include/SDL_audio.h": "sha256:047afc29591ac43a90f06169f67ee7d99a6256c6bbe5efe5de79a52565bb6853",
@@ -662,7 +661,7 @@
     "include/SDL_haptic.h": "sha256:4267b6f039bea7ad0f5cb37c37d63d0704af84f73a36d2680684ff302f49f153",
     "include/SDL_hidapi.h": "sha256:489a83d1073e528f82e821c23c515af8b5a59357ec5ab132c854bb588648f59f",
     "include/SDL_hints.h": "sha256:96c1056e0734f019b1dafed5129d4a9d36253559ed8c7577a23c188bb75a48c1",
-    "include/SDL_image.h": "sha256:9e864e900579058f69bf83940723a333fc87f638aad93e2c4ce8549fff46c11b",
+    "include/SDL_image.h": "sha256:f72b0187df3b81109d0a561db0fbde3f1be1ee10f30552a9fd4756ae11bcf7fd",
     "include/SDL_joystick.h": "sha256:a39fc5da97edc94eabff8616a413cf850efb35d1daf437a8cc16caa837766482",
     "include/SDL_keyboard.h": "sha256:f68dfa4f784f0b22949a8df94f3c3653ea01a03ae02297d17579eb9e7ea94054",
     "include/SDL_keycode.h": "sha256:291c769a05bc3e1ead011db3e07cb52415e1aa306f484904d203e94cbb3186cd",
@@ -673,7 +672,7 @@
     "include/SDL_messagebox.h": "sha256:65df549cab0a515145ae55325c447159ae1d60171331a7508eac06034d25c972",
     "include/SDL_metal.h": "sha256:1f3d0251522b735b0e37677eb1a0594440599fbbb2af86bbb508606cca001a06",
     "include/SDL_misc.h": "sha256:5d5e4b42481a5ef44ec9d66159e88426be5632262731a3c3b223277771d30006",
-    "include/SDL_mixer.h": "sha256:eefab9cf63472f03b93095bfa6bbd55bd203571155510a09d88e58410bc6436f",
+    "include/SDL_mixer.h": "sha256:d7284c74e5abe94049b5b483084edd0980faa0050144631931a7359c14f35851",
     "include/SDL_mouse.h": "sha256:66b5353387d011a54b232931e86121cb5551e251b9491b9ed15afe293d5856ff",
     "include/SDL_mutex.h": "sha256:c5ef9a8aeb056422ef878672770e1f60ae965933693df6d8ebd53d0e514a1794",
     "include/SDL_name.h": "sha256:fdc6c648734220285056ad8b8273511c75d5be00d17fc1ea3eb4c06526b13fa3",
@@ -729,8 +728,8 @@
     "shim/build/binding-generation/shims/platform-headers/endian.h": "sha256:76fb8e0478a5a9f61914987b08ffe97e37e2f590ad8df4603c62c377b1e74df5"
   },
   "library_name": "SDL2_gfx",
-  "library_port_version": 11,
-  "library_version": "1.0.4",
+  "library_port_version": 0,
+  "library_version": "1.1.0",
   "parse_views": {
     "neutral": {
       "undefines": [
@@ -872,17 +871,12 @@
     "roslyn": "5.12.0"
   },
   "use_platform_header_shims": true,
-  "vcpkg_baseline": "0b88aacde46a853151730fbe7d0b7ee45f4b6864",
+  "vcpkg_baseline": "41536654189961b6bf8ff603207f7efc2cf98ca3",
   "vcpkg_inputs": {
-    "vcpkg-overlay-ports/sdl2-gfx/001-lrint-arm64.patch": "sha256:42cb86f05f963ab757937f531eda6fedc2b8ebf9ad4e5fa2a42d336822b9d276",
-    "vcpkg-overlay-ports/sdl2-gfx/002-use-the-lrintf-intrinsic.patch": "sha256:02e3f8fd3509902041f33a6c697902e9162d5a762564da60bc69ff8bea736c05",
-    "vcpkg-overlay-ports/sdl2-gfx/003-fix-unix-visibility.patch": "sha256:b417bc4a2a84231b5aba078666ae39aebce56ee0ac58ba4a08907aeb71d022d0",
-    "vcpkg-overlay-ports/sdl2-gfx/CMakeLists.txt": "sha256:7c2ac8bae5e37c058b6d14a9c9de7f32f9c77be609e484c506618db3a5eab758",
-    "vcpkg-overlay-ports/sdl2-gfx/portfile.cmake": "sha256:495ae86a943928bcbc2ea9ccfe7f382ac7fa1b00231bbef324e9ebf719f5b6d1",
-    "vcpkg-overlay-ports/sdl2-gfx/vcpkg.json": "sha256:eec9d9db957111d8d01a77bdd861ba798c82d0bf3242396e89bead1f6c94d1af",
+    "vcpkg-overlay-triplets/_hybrid-common.cmake": "sha256:3300886ab4edd526657bf8424affa71ad403074c59b9a9d9a4f4cffe97cdd5cb",
     "vcpkg-overlay-triplets/x64-windows-hybrid.cmake": "sha256:2eb846e0df8abd1c9e0a3021b4d2633b539efb54f5e232292961df062faec5eb",
-    "vcpkg.json": "sha256:28b620ba9d934225ae3b5309b0367d92bd8d4717e8a662056705deb2d8904ddc"
+    "vcpkg.json": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29"
   },
-  "vcpkg_manifest_hash": "sha256:28b620ba9d934225ae3b5309b0367d92bd8d4717e8a662056705deb2d8904ddc",
+  "vcpkg_manifest_hash": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29",
   "vcpkg_triplet": "x64-windows-hybrid"
 }

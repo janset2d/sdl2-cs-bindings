@@ -18,7 +18,7 @@ find_package(SDL2       CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PAT
 find_package(SDL2_image CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 find_package(SDL2_mixer CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 find_package(SDL2_ttf   CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
-find_package(sdl2-gfx   CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
+find_package(SDL2_gfx   CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 if(SMOKE_INCLUDE_NET)
     find_package(SDL2_net CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 endif()
@@ -62,7 +62,7 @@ target_link_libraries(native-smoke PRIVATE
     SDL2_image::SDL2_image
     SDL2_mixer::SDL2_mixer
     SDL2_ttf::SDL2_ttf
-    SDL2::SDL2_gfx
+    SDL2_gfx::SDL2_gfx
 )
 
 if(SMOKE_INCLUDE_NET)
@@ -76,6 +76,8 @@ endif()
 
 set(SMOKE_PNG_ASSET "${CMAKE_CURRENT_SOURCE_DIR}/../../../assets/janset2d-sdl-min.png")
 configure_file("${SMOKE_PNG_ASSET}" "${CMAKE_CURRENT_BINARY_DIR}/janset2d-sdl-min.png" COPYONLY)
+# From the tests of SDL_image.
+configure_file(sample.avif sample.avif COPYONLY)
 
 # ---------------------------------------------------------------------------
 # Copy SDL2 DLLs next to the executable (Windows only)
