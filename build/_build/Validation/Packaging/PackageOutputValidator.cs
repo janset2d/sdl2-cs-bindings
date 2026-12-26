@@ -98,7 +98,7 @@ public sealed class PackageOutputValidator(
         }
 
         await EvaluateManagedSymbolsAsync(checks, artifacts.ManagedSymbolsPackage);
-        await EvaluateNativePackageLayoutAsync(checks, family, artifacts.NativePackage);
+        await EvaluateNativePackageLayoutAsync(checks, family, artifacts.NativePackage, manifestConfig);
         AddIfPresent(checks, await _nativePackageMetadataValidator.ValidateAsync(family, artifacts.NativePackage, expectedVersion, expectedCommitSha, manifestConfig));
         AddIfPresent(checks, _readmeMappingTableValidator.Validate(family, readmePath, manifestConfig));
 
@@ -674,7 +674,8 @@ public sealed class PackageOutputValidator(
     private async Task EvaluateNativePackageLayoutAsync(
         List<ValidationCheck> checks,
         PackageFamilyConfig family,
-        FilePath nativePackagePath)
+        FilePath nativePackagePath,
+        ManifestConfig manifestConfig)
     {
         var file = _fileSystem.GetFile(nativePackagePath);
 
@@ -702,11 +703,13 @@ public sealed class PackageOutputValidator(
 
         EvaluateBuildTransitiveContract(checks, family, nativePackagePath, entries);
         EvaluateNativePayloadShapePerRid(checks, family, nativePackagePath, entries);
-        EvaluateLicensePayloadPresence(checks, nativePackagePath, entries);
+        var library = manifestConfig.LibraryManifests.Single(item => item.Name == family.LibraryRef);
+        EvaluateLicensePayloadPresence(checks, nativePackagePath, library.VcpkgName, entries);
     }
 
     /// <summary>
-    /// G51 — the native package must ship at least one entry under <c>licenses/</c>.
+    /// G51 — the native package must ship the harvested license of its own library. The notices that a native project
+    /// keeps in the repository are packed in any case, so they prove nothing about the harvest.
     /// Last line of defence against the H1 failure mode: a Harvest run invalidates the
     /// consolidated license tree, the operator skips ConsolidateHarvest, the pack gate
     /// somehow passes anyway (future regression or CI-side bypass), and Pack produces a
@@ -717,12 +720,13 @@ public sealed class PackageOutputValidator(
     private static void EvaluateLicensePayloadPresence(
         List<ValidationCheck> checks,
         FilePath nativePackagePath,
+        string vcpkgName,
         HashSet<string> entries)
     {
-        var hasLicenseEntry = entries.Any(entry => entry.StartsWith("licenses/", StringComparison.OrdinalIgnoreCase));
+        var hasLicenseEntry = entries.Any(entry => entry.StartsWith($"licenses/{vcpkgName}/", StringComparison.OrdinalIgnoreCase));
 
         AddCheck(checks, isValid: hasLicenseEntry, code: "G51", name: "License payload",
-            message: $"G51: native package '{nativePackagePath.GetFilename().FullPath}' contains no entries under 'licenses/'. Third-party license " +
+            message: $"G51: native package '{nativePackagePath.GetFilename().FullPath}' contains no entries under 'licenses/{vcpkgName}/'. Third-party license " +
             "attribution missing — consumer-side compliance surface is broken. Ensure Harvest + ConsolidateHarvest populated licenses/_consolidated/ " +
             "before Package.");
     }

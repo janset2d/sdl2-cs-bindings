@@ -80,6 +80,11 @@
              PackagePath="licenses/%(Link)" />
   </ItemGroup>
 
+  <!-- Code of others inside an SDL library's own source. It is no vcpkg package, so the harvest cannot find its license. -->
+  <ItemGroup>
+    <None Include="$(MSBuildProjectDirectory)/licenses/**" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(NativePayloadSource)' != '' and Exists('$(NativePayloadSource)/janset-native-metadata.json')">
     <None Include="$(NativePayloadSource)/janset-native-metadata.json"
           Pack="true"

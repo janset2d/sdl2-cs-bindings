@@ -314,10 +314,8 @@ public sealed class PackageOutputValidatorTests
     [Test]
     public async Task Validate_Should_Fail_When_Native_Package_Has_No_License_Payload()
     {
-        // G51: native package must ship at least one entry under licenses/. Last line of
-        // defence against the H1 failure mode — if upstream invalidation + gate are
-        // bypassed, this post-pack check catches a nupkg shipped without third-party
-        // attribution.
+        // G51: last line of defence against the H1 failure mode — if upstream invalidation + gate are
+        // bypassed, this post-pack check catches a nupkg shipped without the harvested licenses.
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
         var artifacts = CreateArtifacts(world, family, "1.2.3", nativeIncludeLicensePayload: false);
@@ -474,11 +472,13 @@ public sealed class PackageOutputValidatorTests
             nativeEntries.Add(("buildTransitive/Janset.SDL2.Native.Common.targets", "<Project />"));
         }
 
+        nativeEntries.Add(("licenses/timidity/copyright", "a notice that the native project keeps in the repository"));
+
         if (nativeIncludeLicensePayload)
         {
-            // G51: native package ships at least one third-party license entry. Default on
+            // G51: the harvested license of the family's own library. Default on
             // so existing "happy-path" tests stay green; negative tests opt out explicitly.
-            nativeEntries.Add(("licenses/sdl2/copyright", "SDL2 zlib license text"));
+            nativeEntries.Add(($"licenses/{(family.Name == "sdl2-core" ? "sdl2" : family.Name)}/copyright", "zlib license text"));
         }
 
         if (nativeIncludeMetadataFile)

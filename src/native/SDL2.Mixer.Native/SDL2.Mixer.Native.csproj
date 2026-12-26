@@ -3,9 +3,4 @@
     <PackageId>Janset.SDL2.Mixer.Native</PackageId>
     <Description>Native SDL_mixer libraries built via vcpkg</Description>
   </PropertyGroup>
-
-  <!-- TiMidity is source code inside SDL_mixer, not a vcpkg package, so the harvest cannot find its license. -->
-  <ItemGroup>
-    <None Include="licenses/**" Pack="true" PackagePath="licenses/" />
-  </ItemGroup>
 </Project>

@@ -190,7 +190,13 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             }
 
             var info = GetPackageInfo(package, ct);
-            var licenses = info.IsSuccess ? info.Value.OwnedFiles.Select(path => new FilePath(path)).Where(IsLicense).ToList() : [];
+
+            if (info.TryGetError(out var error))
+            {
+                throw new CakeException($"The license of '{package}' is unknown: {error.Message}");
+            }
+
+            var licenses = info.Value.OwnedFiles.Select(path => new FilePath(path)).Where(IsLicense).ToList();
 
             if (licenses.Count == 0)
             {
