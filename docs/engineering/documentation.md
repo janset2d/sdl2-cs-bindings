@@ -117,7 +117,7 @@ Consumer documentation names upstream where SDL's behaviour matters, but never s
 code, issues or documentation to learn how the bindings behave; what a consumer needs is stated here.
 
 The root [README](../../README.md) is packed into every NuGet package. It must stand alone for consumers.
-Its `JANSET:MAPPING-TABLE` marker block is generated and checked by `ReadmeMappingTableValidator`;
+The `Package` target writes its `JANSET:MAPPING-TABLE` marker block, and a repository gate compares it with the manifest;
 preserve the block when editing surrounding prose. Use absolute GitHub blob URLs on `master` for
 repository links in the README, so they work on nuget.org and the link gate checks them.
 The README may restate the supported RID set and Linux glibc floor for consumers.

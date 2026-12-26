@@ -1,6 +1,6 @@
 name: Missing or wrong binding
 description: Something that a C header declares is absent, mis-shaped, or mis-typed in the bindings
-labels: ["type:bug", "area:bindings"]
+labels: ["type:bug", "area:bindings", "needs-triage"]
 body:
   - type: markdown
     attributes:
@@ -9,6 +9,9 @@ body:
         branch, so a function can be absent for three different reasons: the pinned version
         predates it, it is declined by a recorded decision, or generation has a defect. This form
         asks for the two facts that tell those apart.
+
+        [The ABI policy](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/architecture/binding-abi-policy.md)
+        says what is left out on purpose. Worth checking first — it may already name yours.
 
   - type: input
     id: symbol

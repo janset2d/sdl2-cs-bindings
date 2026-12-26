@@ -32,6 +32,8 @@ compatible-framework mode enforce one public signature per function.
 owns the target-framework policy; read evaluated values from [build properties](../../Directory.Build.props).
 Compatibility packages such as System.Memory are acceptable when package smoke proves their use;
 they must not fake a platform-sensitive ABI primitive.
+A new shipped dependency is a maintainer decision recorded with its consumer; no package is added for a
+capability no scheduled work consumes.
 
 ## Names and UTF-8 conveniences
 

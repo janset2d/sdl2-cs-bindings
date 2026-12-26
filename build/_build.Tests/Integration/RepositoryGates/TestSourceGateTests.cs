@@ -43,6 +43,17 @@ public sealed partial class TestSourceGateTests
             "test infrastructure shrank: lower the ceiling so it cannot grow back");
     }
 
+    /// <summary>Another name compiles as well, but no stamp and no clone check covers it, and the next generation deletes it.</summary>
+    [Test]
+    public async Task GeneratedFolders_Should_Hold_Only_What_The_Generator_Writes()
+    {
+        var foreign = RepositoryFiles.Tracked.Where(path => path.StartsWith("spikes/binding-generators/clangsharp/src/", StringComparison.Ordinal)
+            && path.Contains("/Generated/", StringComparison.Ordinal)
+            && path.EndsWith(".cs", StringComparison.Ordinal) && !path.EndsWith(".g.cs", StringComparison.Ordinal));
+
+        await Assert.That(foreign).IsEmpty();
+    }
+
     /// <summary>Neither the build nor a formatter reads Markdown, and a rebase can leave a marker there.</summary>
     [Test]
     public async Task TrackedText_Should_Carry_No_Merge_Conflict_Marker()

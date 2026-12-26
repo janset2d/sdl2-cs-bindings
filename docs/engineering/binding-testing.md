@@ -30,7 +30,7 @@ shape. Test totals come from the run, not a copied baseline count. Record all ac
 
 ## Coverage and consumer behavior
 
-Prove each binding change; [testing style](testing-style.md#a-test-protects-the-product) says which proof stays. Use fast unit tests for translation rules, integration
+Prove each binding change; [testing style](testing-style.md#1-a-test-protects-the-product) says which proof stays. Use fast unit tests for translation rules, integration
 tests for real tool and library boundaries, and headless functional tests for what callers observe.
 A check that could pass without checking needs its own negative control: a missing declaration, a wrong
 offset or a bad input must fail for the expected reason. Derive expected values independently of the generator under test.
@@ -230,7 +230,7 @@ dotnet test --project spikes/binding-generators/clangsharp/tests/abi-tests/AbiTe
 
 Focused runs use verified TUnit `--treenode-filter` expressions, not VSTest `--filter`.
 [Maintenance](binding-generator-maintenance.md) owns self-tests, generation and baked-image runtime
-commands. [Quality gates](quality-gates.md) owns slopwatch and diff checks.
+commands. [Quality gates](quality-gates.md) owns the static checks.
 
 ## Native and package smoke
 

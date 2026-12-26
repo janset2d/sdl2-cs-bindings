@@ -39,6 +39,7 @@ jobs:
       - name: Enable TUnit HTML report auto-upload
         uses: ./.github/actions/tunit-report
       - name: Restore Build.Tests (transitive covers Build.csproj)
+        id: restore
         # The ordinary test project's restore graph covers the Cake host.
         run: dotnet restore build/_build.Tests/Build.Tests.csproj -p:RunAnalyzers=${{ inputs.run-analyzers }}
       # A test host that runs for five minutes hangs: its tests take about one. The extension names the tests still
@@ -51,15 +52,17 @@ jobs:
           --no-restore
           -p:RunAnalyzers=${{ inputs.run-analyzers }}
           --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
+      # The native reader does not depend on the host suite, so one run shows both results.
       - uses: ./.github/actions/vcpkg-setup
-        if: runner.os == 'Windows' && runner.arch == 'X64'
+        id: natives
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' && runner.os == 'Windows' && runner.arch == 'X64' }}
         with:
           platform-identity: ${{ inputs.runner }}
           triplet: x64-windows-hybrid
           vcpkg-cache-path: .vcpkg-cache
           vcpkg-feature-flags: binarycaching
       - name: Test the pinned ClangSharp native reader
-        if: runner.os == 'Windows' && runner.arch == 'X64'
+        if: ${{ !cancelled() && steps.natives.outcome == 'success' }}
         timeout-minutes: 15
         shell: pwsh
         run: |

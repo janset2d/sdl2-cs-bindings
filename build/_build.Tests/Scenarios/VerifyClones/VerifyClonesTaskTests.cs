@@ -26,40 +26,46 @@ public sealed class VerifyClonesTaskTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Name_Both_Places_Of_A_New_Clone()
+    public async Task RunAsync_Should_Fail_On_A_New_Clone_And_Name_Both_Places()
     {
         var world = CloneGateWorld.Create(newClone: true);
-
-        await RunAsync<VerifyClonesTask>(world);
-
-        await Assert.That(Messages(world)).Contains("212 tokens: Nested/A.cs:3-33 <-> Nested/B.cs:5-35");
-    }
-
-    [Test]
-    public async Task RunAsync_Should_Fail_On_A_Baseline_Entry_Whose_Clone_Is_Gone()
-    {
-        var world = CloneGateWorld.Create(baselineEntry: "0000000000000000");
 
         var result = await RunAsync<VerifyClonesTask>(world);
 
         await Assert.That(result.Exception?.Message).IsEqualTo("The clone gate failed for: tests.");
-        await Assert.That(Messages(world)).Contains("0000000000000000");
+        await Assert.That(Messages(world)).Contains("212 tokens: Nested/A.cs:3-33 <-> Nested/B.cs:5-35");
     }
 
     [Test]
-    public async Task RunAsync_Should_Not_Take_A_Missing_Report_For_A_Clean_Scope()
+    [Arguments("0000000000000000", "1")]
+    [Arguments(CloneGateWorld.Known, "2")]
+    public async Task RunAsync_Should_Fail_On_A_Baseline_Entry_Whose_Clone_Is_Gone(string fingerprint, string count)
     {
-        var result = await RunAsync<VerifyClonesTask>(CloneGateWorld.Create(writesReport: false));
+        var world = CloneGateWorld.Create(baselineEntry: fingerprint, baselineCount: count);
+
+        var result = await RunAsync<VerifyClonesTask>(world);
+
+        await Assert.That(result.Exception?.Message).IsEqualTo("The clone gate failed for: tests.");
+        await Assert.That(Messages(world)).Contains($"the clone of baseline entry {fingerprint} is gone");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Not_Take_The_Report_Of_An_Earlier_Run_For_A_Clean_Scope()
+    {
+        var world = CloneGateWorld.Create(writesReport: false);
+        CloneGateWorld.WriteReports(world, newClone: false);
+
+        var result = await RunAsync<VerifyClonesTask>(world);
 
         await Assert.That(result.Exception?.Message).IsEqualTo("jscpd wrote no report for 'product' (exit code 0).");
     }
 
     [Test]
-    public async Task RunAsync_Should_Stop_When_A_Pattern_Hides_Nothing()
+    public async Task RunAsync_Should_Stop_When_The_Pattern_Check_Fails()
     {
         var result = await RunAsync<VerifyClonesTask>(CloneGateWorld.Create(exitCode: 1));
 
-        await Assert.That(result.Exception?.Message).IsEqualTo("An ignore pattern of the clone detector hides nothing. The output above names it.");
+        await Assert.That(result.Exception?.Message).IsEqualTo("An ignore pattern of the clone detector hides nothing, or too much. The output above names it.");
     }
 
     [Test]

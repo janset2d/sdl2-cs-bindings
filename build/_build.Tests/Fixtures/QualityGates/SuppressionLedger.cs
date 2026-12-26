@@ -482,8 +482,6 @@ internal static partial class SuppressionLedger
             case ".slopwatch/slopwatch.json":
                 ReadSlopwatchConfiguration(path, content, entries);
                 break;
-            case ".slopwatch/config.json.example":
-                break;
             default:
                 throw new InvalidOperationException($"{path}: unknown Slopwatch configuration is not an inventoried suppression channel.");
         }

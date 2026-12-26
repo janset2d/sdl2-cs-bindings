@@ -16,7 +16,8 @@ the pure move commit stays in the history of `master` and `git log --follow` kee
 Merge current `origin/master` into a branch that
 falls behind. Rewriting a pushed branch's history is a reserved action, except the restack below.
 A pull request does one thing. Stack related pull requests when they build on each other. Each lands as its
-own squash commit, except a move with edits as above.
+own squash commit, except a move with edits as above and a [dependency refresh](#dependency-refresh), whose
+commits land one by one.
 Restacking unmerged stack branches with `gh stack` and `git push --force-with-lease` is authorized;
 this exception does not permit rewriting `master`.
 
@@ -47,7 +48,8 @@ A finding that the change at hand does not fix gets a record before the work mov
 
 Product, test and documentation findings become GitHub issues. Capture current reality, why it
 matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
-an optional `platform:*` label, and an existing milestone. Search for duplicates first.
+an optional `platform:*` label, and an existing milestone. A new issue starts at `needs-triage`;
+[the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
 Deferred work has an explicit backlog issue or operational-state entry. Close a declined issue as not
 planned, with the reason. A finding about process alone, and process records such as plans, handoffs and ledgers, live in the private
 companion repository.
@@ -64,14 +66,16 @@ a message. It does not cover the limits of .NET, of a target framework or of the
 
 What one part of a library does not offer, another part often does. Check all of these places:
 
-1. the public headers, and the whole family of functions around the subject;
-2. the configuration: hints, environment variables, compile-time options and vcpkg features;
+1. the public headers, and the whole family of functions around the subject; for a tool, its command line and
+   its API;
+2. the configuration: hints, environment variables, compile-time options and vcpkg features; for a tool, its
+   settings and extension points;
 3. the source, platform by platform;
 4. the documentation, the change log and the issue tracker, closed issues included;
-5. the library's own tests, examples and tools, and a peer binding: how they meet the same need;
+5. its own tests, examples and tools, and a peer that uses it: how they meet the same need;
 6. the real library or tool: try it. If the other places gave nothing to try, say so.
 
-Read the source at the version that the manifest pins.
+Read the source at the version that we pin: a library in the manifest, a tool or a package in its own pin file.
 
 Where the claim is first made, write the result of each place. Later text links to that record instead of
 repeating it. Until every place is checked, write only where you looked, for example "not found in the
@@ -82,10 +86,10 @@ headers", and rest no decision on it.
 All repository-authored artifacts are written in English.
 
 Everything temporary - prototypes, scratch scripts, generated probes, and working notes - lives under the
-fully gitignored root `temp/` directory. Nothing permanent references it. Keep its minimal
-`Directory.Build.props` stub as an empty project that disables central package management, so scratch projects
-do not inherit the repository's strict build infrastructure. Validated outcomes move into code or canonical
-documentation.
+fully gitignored root `temp/` directory. Nothing permanent references it. Its first use creates a minimal
+`Directory.Build.props` stub there, an empty project that disables central package management, so scratch
+projects do not inherit the repository's strict build infrastructure. Validated outcomes move into code or
+canonical documentation.
 
 Upstream submodules under `external/` are read-only evidence. Never hand-edit them.
 

@@ -104,9 +104,14 @@ jobs:
           git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init external/sdl2-cs
       - uses: ./.github/actions/dotnet-setup
       - run: dotnet tool restore
-      - run: dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,**/bin/**,**/obj/**"
-      - run: npm ci --prefix build/jscpd --no-audit --no-fund
-      - run: dotnet run --file tools.cs -- build --target VerifyClones
+        id: tools
+      - run: dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
+      # The checks below do not depend on each other, so one run shows every failure.
+      - name: Compare the clones with their baselines
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: |
+          npm ci --prefix build/jscpd --no-audit --no-fund
+          dotnet run --file tools.cs -- build --target VerifyClones
       - name: Keep the clone reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -115,6 +120,7 @@ jobs:
           path: artifacts/clones
           if-no-files-found: ignore
       - name: Restore, format check and build each project
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
         run: |
           read -r -a format_exclude <<< "$FORMAT_EXCLUDE"
           for p in $LINT_PROJECTS; do

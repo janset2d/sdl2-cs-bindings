@@ -7,7 +7,7 @@ namespace Build.Tests.Fixtures.QualityGates;
 internal static partial class WorkflowFiles
 {
     public static IEnumerable<string> Paths => RepositoryFiles.Tracked
-        .Where(path => path.StartsWith(".github/", StringComparison.Ordinal)
+        .Where(path => (path.StartsWith(".github/workflows/", StringComparison.Ordinal) || path.StartsWith(".github/actions/", StringComparison.Ordinal))
             && (path.EndsWith(".yml", StringComparison.Ordinal) || path.EndsWith(".yaml", StringComparison.Ordinal)))
         .Order(StringComparer.Ordinal);
 

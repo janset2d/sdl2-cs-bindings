@@ -38,9 +38,9 @@ message
 - [ ] No change to the public API surface
 - [ ] Public API changed **deliberately**, and the API baseline of each changed library is updated in this PR
 - [ ] Generated output changed, and it was produced by the generator — **not** hand-edited
-- [ ] `dotnet run --file tools.cs -- generate-bindings --check` passes
+- [ ] `dotnet run --file tools.cs -- generate-bindings --check` passes, and it checked the header content too
 - [ ] The vcpkg pins are untouched, or the refresh follows
-  [native maintenance](../docs/engineering/native-dependency-maintenance.md)
+  [native maintenance](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/native-dependency-maintenance.md)
 - [ ] Nothing under `external/` was hand-edited
 
 ## 🧪 Testing
@@ -54,7 +54,7 @@ message
 **New tests:** Name each new test and the defect that only it catches, or write "none" and how the change was
 proven. See
 [testing style §1](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/testing-style.md#1-a-test-protects-the-product).
-For a removed test, name the fault you planted and the check that turned red.
+For a removed test, name the fault you planted and the check that turned red, or say that its subject is gone.
 
 **Test Environment:**
 
@@ -64,7 +64,8 @@ For a removed test, name the fault you planted and the check that turned red.
 
 ## ✅ Completion Gate
 
-Run from the repository root — see [`docs/engineering/quality-gates.md`](../docs/engineering/quality-gates.md):
+Run from the repository root — see
+[`docs/engineering/quality-gates.md`](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/quality-gates.md):
 
 - [ ] The local check in `quality-gates.md` passes
 
@@ -78,12 +79,14 @@ Run from the repository root — see [`docs/engineering/quality-gates.md`](../do
 ## ✅ Code Quality Checklist
 
 - [ ] Code follows the project's coding standards
-- [ ] No new analyzer warnings; any new suppression follows the policy in [`docs/engineering/slop-review.md`](../docs/engineering/slop-review.md) and is named below
+- [ ] No new analyzer warnings; any new suppression follows the policy in
+  [`docs/engineering/slop-review.md`](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/slop-review.md)
+  and is named below
 - [ ] The change passes the slop rubric in the same file
 - [ ] No tests skipped, weakened, or deleted to make the suite pass
-- [ ] The [required local checks](../docs/engineering/quality-gates.md#completion-gate) pass, or the documented exemption applies
 - [ ] Branch is up to date with the target branch, no merge conflicts
-- [ ] Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) and carry **no AI-attribution trailers**
+- [ ] Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) and carry **no
+  AI-attribution trailers**
 
 ## 🔍 Additional Notes
 
@@ -104,7 +107,7 @@ List any new dependencies or version changes.
 - [ ] Correctness against the pinned C headers
 - [ ] Public API and ABI compatibility
 - [ ] Multi-target behavior (`netstandard2.0` / `net472` differences)
-- [ ] Ownership, disposal, and callback lifetime
+- [ ] Ownership, cancellation, disposal, and callback lifetime
 - [ ] Security implications (credentials, process lifetime, untrusted files and lengths)
 - [ ] Tests: a real defect that nothing catches, such as a refusal path, or a new test that protects nothing
 - [ ] Documentation completeness
@@ -121,4 +124,6 @@ If applicable, show the change in action.
 
 By submitting this pull request, I confirm that:
 
+- [ ] I have read and agree to the project's
+  [Code of Conduct](https://github.com/janset2d/sdl2-cs-bindings/blob/master/.github/CODE_OF_CONDUCT.md)
 - [ ] My contribution is licensed under the same terms as the project (MIT License)

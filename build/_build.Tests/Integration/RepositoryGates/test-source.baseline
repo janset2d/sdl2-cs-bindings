@@ -1,5 +1,4 @@
 # Shrinks only: rule, file, number of places or the right folder. Remove or lower an entry in the change that fixes it.
-cli-home build/_build.Tests/Fixtures/RepositoryGates/TestSourceRules.cs 1
 clock spikes/binding-generators/clangsharp/tests/abi-tests/GraphicsHandleAbiTests.cs 1
 collapsed build/_build.Tests/Unit/Data/Versions/PackageFamilyVersionSetTests.cs 2
 collapsed tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs 5

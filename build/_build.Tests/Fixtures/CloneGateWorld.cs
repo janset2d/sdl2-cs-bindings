@@ -3,22 +3,23 @@ namespace Build.Tests.Fixtures;
 /// <summary>A repository with the clone detector installed. Each run of Node leaves the reports that the test asks for.</summary>
 internal static class CloneGateWorld
 {
-    private const string Known = "e94dfa86e80549d2";
+    public const string Known = "e94dfa86e80549d2";
 
-    public static FakeCakeWorld Create(int exitCode = 0, bool newClone = false, bool writesReport = true, string baselineEntry = Known)
+    public static FakeCakeWorld Create(int exitCode = 0, bool newClone = false, bool writesReport = true, string baselineEntry = Known,
+        string baselineCount = "1")
     {
         var world = FakeCakeWorld.CreateLinux()
             .WithToolPath("node", "/usr/bin/node")
             .WithTextFile("build/jscpd/node_modules/jscpd/run-jscpd.js", string.Empty)
             .WithTextFile("build/jscpd/check-patterns.mjs", string.Empty)
-            .WithTextFile("build/jscpd/product.baseline.json", Baseline(Known))
-            .WithTextFile("build/jscpd/tests.baseline.json", Baseline(baselineEntry))
+            .WithTextFile("build/jscpd/product.baseline.json", Baseline(Known, "1"))
+            .WithTextFile("build/jscpd/tests.baseline.json", Baseline(baselineEntry, baselineCount))
             .WithProcessResult("node", exitCode, stdOut: string.Empty);
 
         return writesReport ? world.WithProcessSideEffect("node", target => WriteReports(target, newClone)) : world;
     }
 
-    private static void WriteReports(FakeCakeWorld world, bool newClone)
+    public static void WriteReports(FakeCakeWorld world, bool newClone)
     {
         foreach (var scope in (string[])["product", "tests", "generated"])
         {
@@ -28,7 +29,7 @@ internal static class CloneGateWorld
         }
     }
 
-    private static string Baseline(string fingerprint) => $$"""{ "version": 1, "fingerprints": { "{{fingerprint}}": 1 } }""";
+    private static string Baseline(string fingerprint, string count) => $$"""{ "version": 1, "fingerprints": { "{{fingerprint}}": {{count}} } }""";
 
     private static string Report(bool isNew) => $$"""
         {

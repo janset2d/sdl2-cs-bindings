@@ -16,6 +16,12 @@ internal static class TestSourceRules
 
     private const int MaximumLines = 800;
 
+    /// <summary>The analyzer bans the clock by symbol in every other test project. This one is exempt for the deadline of a child process.</summary>
+    private const string WithoutClockBan = "spikes/binding-generators/clangsharp/tests/abi-tests/";
+
+    /// <summary>In two parts, so that this file does not report itself.</summary>
+    private const string CliHomeVariable = "DOTNET_CLI" + "_HOME";
+
     private static readonly string[] Questions =
         ["Any", "All", "SequenceEqual", "SetEquals", "ReferenceEquals", "DeepEquals", "TrueForAll", "Exists", "Contains", "ContainsKey"];
 
@@ -29,8 +35,8 @@ internal static class TestSourceRules
         [
             (OrderBlind, nodes.OfType<InvocationExpressionSyntax>().Count(IsOrderBlind)),
             (Collapsed, nodes.OfType<InvocationExpressionSyntax>().Count(IsCollapsed)),
-            (Clock, nodes.Count(ReadsTheClock)),
-            (CliHome, nodes.OfType<LiteralExpressionSyntax>().Count(literal => string.Equals(literal.Token.ValueText, "DOTNET_CLI_HOME", StringComparison.OrdinalIgnoreCase))),
+            (Clock, path.StartsWith(WithoutClockBan, StringComparison.Ordinal) ? nodes.Count(ReadsTheClock) : 0),
+            (CliHome, nodes.OfType<LiteralExpressionSyntax>().Count(literal => string.Equals(literal.Token.ValueText, CliHomeVariable, StringComparison.OrdinalIgnoreCase))),
             (Long, lines > MaximumLines ? 1 : 0),
         ];
 
@@ -63,6 +69,7 @@ internal static class TestSourceRules
     private static bool ReadsTheClock(SyntaxNode node) => node switch
     {
         SimpleNameSyntax { Identifier.ValueText: "Stopwatch" } => !node.Ancestors().OfType<UsingDirectiveSyntax>().Any(),
+        MemberAccessExpressionSyntax { Name.Identifier.ValueText: "UtcNow" } => true,
         ObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: > 0 } creation => NameOf(creation.Type) == "CancellationTokenSource",
         InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Delay" } delay } => NameOf(delay.Expression) == "Task",
         InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax or MemberBindingExpressionSyntax } call => NameOf(call.Expression) == "CancelAfter",

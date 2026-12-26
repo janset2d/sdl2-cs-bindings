@@ -1,5 +1,5 @@
 // jscpd skips an ignore pattern that it cannot compile, without a word. So every pattern has to hide a clone here
-// that jscpd finds without it.
+// that jscpd finds without it, and code that only looks like a guard has to stay visible.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,6 +14,13 @@ const samples = [
   repeat(8, () => "_field = collaborator ?? throw new ArgumentNullException(nameof(collaborator));"),
   repeat(8, () => "ArgumentNullException.ThrowIfNull(node);"),
   repeat(8, () => "ArgumentException.ThrowIfNullOrWhiteSpace(name);"),
+];
+const kept = [
+  repeat(2, () => "var total = node.GetHashCode(); total += name.Length; total *= 17; return total.ToString();"),
+  repeat(6, () => "ArgumentNullException.ThrowIfNull(node); Record(node);"),
+  repeat(6, () => "_field = collaborator.Value ?? throw new ArgumentNullException(nameof(collaborator));"),
+  repeat(6, () => "_field = collaborator ?? throw new InvalidOperationException(nameof(collaborator));"),
+  repeat(6, () => "using (var stream = Open(name)) { stream.Write(node); }"),
 ];
 const unique = [
   `class Values { ${repeat(20, (index) => `public int Value${index} => ${index};`)} }`,
@@ -33,19 +40,25 @@ function clones(sample, ignorePattern) {
   }
 }
 
-for (const scope of ["product", "tests", "generated"]) {
-  const { ignorePattern } = JSON.parse(readFileSync(join(folder, `${scope}.json`), "utf8"));
-  if (ignorePattern.length !== samples.length) {
-    throw new Error(`${scope}.json has ${ignorePattern.length} patterns; add a sample for each one.`);
-  }
+const [ignorePattern, ...others] = ["product", "tests", "generated"]
+  .map((scope) => JSON.parse(readFileSync(join(folder, `${scope}.json`), "utf8")).ignorePattern);
 
-  ignorePattern.forEach((pattern, index) => {
-    const hidden = clones(samples[index], ignorePattern);
-    const shown = clones(samples[index], ignorePattern.filter((other) => other !== pattern));
-    if (hidden > 0 || shown === 0) {
-      throw new Error(`${scope}.json, pattern ${index + 1} hides nothing: ${hidden} clones with it, ${shown} without it.`);
-    }
-  });
+if (ignorePattern.length !== samples.length || others.some((patterns) => JSON.stringify(patterns) !== JSON.stringify(ignorePattern))) {
+  throw new Error(`The three scopes take the same ${samples.length} patterns; add a sample here for each new one.`);
 }
 
-console.log("Every ignore pattern takes effect.");
+ignorePattern.forEach((pattern, index) => {
+  const hidden = clones(samples[index], ignorePattern);
+  const shown = clones(samples[index], ignorePattern.filter((other) => other !== pattern));
+  if (hidden > 0 || shown === 0) {
+    throw new Error(`Pattern ${index + 1} hides nothing: ${hidden} clones with it, ${shown} without it.`);
+  }
+});
+
+kept.forEach((body) => {
+  if (clones(body, ignorePattern) === 0) {
+    throw new Error(`The patterns hide more than a guard: ${body.split("\n")[0]}`);
+  }
+});
+
+console.log("Every ignore pattern takes effect, and none hides more than its guard.");

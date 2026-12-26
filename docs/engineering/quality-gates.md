@@ -116,8 +116,9 @@ Replace the namespace, class or method segments to focus further.
 
 ## Completion gate
 
-"Builds" and "works" are different claims. A change is complete when the CI its pull request
-triggers is green.
+"Builds" and "works" are different claims. A pull request is ready to merge when the CI it triggers is green,
+and the change is complete when the run of its merge commit on `master` is green too. Neither run contains the
+native release matrix; a change that needs it says what has not run.
 
 Before a pull request opens, run the local check from the repository root. It catches failures
 before they cost a CI run. A current handoff may add scope-specific checks but cannot weaken it. After the last edit, run the checks for the
@@ -125,8 +126,9 @@ changed area and inspect their actual output:
 
 | Changed | Run |
 |---|---|
+| Anything, documentation and workflows included | The repository's own guard tests |
 | Any C# source, project or test | Slopwatch, a Release build with analyzers, both [format passes](#analyzer-policy) and the [clone gate](#clone-gate) |
-| Only documentation | The repository gates |
+| A test, a fixture or a file that a test project links | The suite of each project that compiles it |
 | [build](../../build/) | The full build-host suite |
 | `Directory.Build.*`, package pins, `global.json`, `dotnet-tools.json` | Every row of this table that the host can run |
 | The native declaration reader | Its separate Windows x64 suite with the restored tool root ([command](binding-generator-maintenance.md#configuration-audit)) |
@@ -135,7 +137,7 @@ changed area and inspect their actual output:
 
 Read the supported matrices from the [manifest](../../build/manifest.json)
 and [build properties](../../Directory.Build.props), not a copied list.
-Any local test run, check or gate, runs on an otherwise idle machine: several real-process tests have
+Any local run of the suites or of a measurement has an otherwise idle machine: several real-process tests have
 wall-clock bounds, and a concurrent build, package install or second gate on the same machine can
 turn them red without any change to the code. A red result is recorded before any rerun.
 A verdict never rides the clock ([testing style](testing-style.md)); a test whose hang guard a loaded host can still reach —
@@ -158,6 +160,8 @@ string that SDL owns, are not disguised as optimization opportunities.
 
 A claim quotes exact allocated bytes, not a rounded `KB`.
 Before/after runs stay within one environment, and allocation is the primary comparison.
+Both runs take the same input and check its result, and a claim names the runtime and says whether the call was
+the first one or a warm one.
 
 ## Slopwatch
 
@@ -166,24 +170,25 @@ empty catches, arbitrary test delays and central-package-management bypasses.
 
 ```pwsh
 dotnet tool restore
-dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,**/bin/**,**/obj/**"
+dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
 ```
 
 The exclusions mirror [.slopwatch/slopwatch.json](../../.slopwatch/slopwatch.json).
 They cover generated payloads, upstream submodules, installed natives, reference clones,
-the CI package cache and build output. Fix new findings rather than hiding them in the baseline.
+the CI package cache, scratch work and build output. Fix new findings rather than hiding them in the baseline.
 After deleting or moving code, rebuild the baseline to remove stale paths, using the same exclusions:
 
 ```pwsh
-dotnet tool run slopwatch init -f --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,**/bin/**,**/obj/**"
+dotnet tool run slopwatch init -f --exclude "artifacts/**,external/**,vcpkg_installed/**,spikes/binding-generators/references/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
 ```
 
-Review the baseline diff: it must not conceal a new finding.
+Review the baseline diff: it must not conceal a new finding. The pin stays at 0.4.2 until a newer version gives a
+project-file entry the same identity on Linux as on Windows; 0.5.0 does not, and one baseline cannot serve both.
 
 Agent sessions also get Slopwatch's verdict while they edit. A Claude Code `PostToolUse` hook in
 [its settings](../../.claude/settings.json) and an opencode
 [plugin](../../.opencode/plugins/slopwatch-gate.ts) both run the manifest's Slopwatch in `--hook` mode after
-every file edit, and hand its report to the model. That report covers every uncommitted change, so an earlier
+every edit with the agent's own edit tools, and hand its report to the model. That report covers every uncommitted change, so an earlier
 violation keeps reappearing until it is fixed. Neither one blocks the edit or replaces the gate above.
 
 ## Clone gate
@@ -220,9 +225,10 @@ body names the reason it stays and the change that will remove it. A shrinking b
 A [repository gate](../../build/_build.Tests/Integration/RepositoryGates/TestSourceGateTests.cs) with the rules of the
 same gate in [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) counts six things in test code:
 an `IsEquivalentTo` that does not name its `CollectionOrdering`, an `Assert.That(…)` that reduces a collection to true or false,
-a use of the real clock, a new `DOTNET_CLI_HOME`, a file over 800 lines, and a unit test in another folder than its subject's. Its baseline shrinks
-only. The analyzer also bans the real clock in every project; [Directory.Build.props](../../Directory.Build.props) names the
-two exceptions. Beside it, one test caps the size of the test infrastructure and one refuses a merge marker in any tracked text.
+a new `DOTNET_CLI_HOME`, a file over 800 lines, a unit test in another folder than its subject's, and a use of the real clock in the ABI
+suite. In every other project the analyzer bans the real clock; [Directory.Build.props](../../Directory.Build.props) names the
+two exceptions. The baseline shrinks only. Beside it, one test each caps the size of the test infrastructure, refuses a merge marker
+in any tracked text, refuses a hand-written file in a `Generated` folder and compares the README's version table with the manifest.
 
 The [suppression ledger](../../build/_build.Tests/Integration/QualityGates/SuppressionLedgerTests.cs) counts every suppression.
 It also refuses a rule that one file silences through two channels, and an `.editorconfig` section that is declared twice or
@@ -235,9 +241,10 @@ Markdown-only changes. It calls the reusable [build-host workflow](../../.github
 and [spike checks](../../.github/workflows/spike-checks.yml); workflow lint runs alongside them.
 The spike checks refuse stale generation stamps and pack each generated family with package validation.
 The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
-Every job in these workflows has a time limit. A test run that executes no test fails by itself.
+Every job in these workflows has a time limit. A test run that executes no test fails by itself. Checks that do not
+depend on each other also run after another one failed, so one run shows every failure.
 
-Every CI test pass runs under an 8-minute session `--timeout`, about four times the slowest measured module
+Every test pass of the pull request checks runs under an 8-minute session `--timeout`, about four times the slowest measured module
 (the native reader on Windows, under two minutes), so a hung module fails inside its step instead of at the
 job timeout. That timeout runs inside the test host, and a hang that stops the host's own timer stops it too.
 So each test step also carries `timeout-minutes`, which the runner enforces from outside the host.
@@ -245,7 +252,8 @@ So each test step also carries `timeout-minutes`, which the runner enforces from
 A test host that runs for 5 minutes is taken as hung. Microsoft.Testing.Platform's hang-dump extension
 (`--hangdump --hangdump-timeout 5m --hangdump-type Mini`), whose controller is a process of its own, then
 lists the tests still running, writes a mini dump of the host into the pass's results directory, which the job
-uploads, and ends the host. A normal module takes under two minutes.
+uploads, and ends the host. A normal module takes under two minutes. The test runs of the release workflow have
+the time limit of their job only.
 
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.

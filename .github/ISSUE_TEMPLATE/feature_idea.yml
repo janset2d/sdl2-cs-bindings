@@ -1,6 +1,6 @@
 name: Feature idea
 description: An idea for making the packages more useful
-labels: ["type:enhancement"]
+labels: ["type:enhancement", "needs-triage"]
 body:
   - type: markdown
     attributes:

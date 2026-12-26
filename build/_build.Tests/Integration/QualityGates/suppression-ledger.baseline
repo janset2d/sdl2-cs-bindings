@@ -13,7 +13,7 @@ no-error: 0
 no-warn: 2
 nullable: 0
 pragma: 0
-slopwatch: 14
+slopwatch: 15
 slopwatch-baseline: 12
 slopwatch-ignore: 6
 slopwatch-suppress: 0
@@ -219,6 +219,7 @@ slopwatch .slopwatch/slopwatch.json [] exclude = .nuget/**
 slopwatch .slopwatch/slopwatch.json [] exclude = artifacts/**
 slopwatch .slopwatch/slopwatch.json [] exclude = external/**
 slopwatch .slopwatch/slopwatch.json [] exclude = spikes/binding-generators/references/**
+slopwatch .slopwatch/slopwatch.json [] exclude = temp/**
 slopwatch .slopwatch/slopwatch.json [] exclude = vcpkg_installed/**
 slopwatch .slopwatch/slopwatch.json [] minSeverity = warning
 slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 2f79f8ef4f31ea60

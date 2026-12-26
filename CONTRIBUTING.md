@@ -18,7 +18,7 @@ review your changes yourself before you submit them, and be ready to explain the
    you.
 2. **Change one thing.** A pull request that does one thing is reviewed sooner.
 3. **Run the check that applies.**
-   - A change to only Markdown files needs the repository's own guard tests.
+   - A change to only Markdown files or `LICENSE` needs the repository's own guard tests.
    - Any other change needs the local check. Both are under [Build and test](#build-and-test).
 4. **Open the pull request against `master`.** Fill in the
    [pull request template](.github/PULL_REQUEST_TEMPLATE.md): what changed and why, the linked issue, and what
@@ -50,21 +50,25 @@ You need:
 
 - the .NET SDK that [`global.json`](global.json) pins, and the latest .NET 10 runtime patch for the `net10.0`
   tests (the .NET 10 SDK carries it);
+- Node.js with npm, for the clone detector;
 - Git.
 
-Only a change to the native libraries needs a C++ toolchain and vcpkg:
+Only a change to the native libraries or to the generator needs a C++ toolchain and vcpkg:
 [Developing](docs/engineering/developing.md#prerequisites) has the list for each operating system. In your
 clone:
 
 ```bash
-git clone --recurse-submodules https://github.com/YOUR-USERNAME/sdl2-cs-bindings.git
+git clone https://github.com/YOUR-USERNAME/sdl2-cs-bindings.git
 cd sdl2-cs-bindings
+git -c url.https://github.com/.insteadOf=git@github.com: submodule update --init external/sdl2-cs
 dotnet tool restore
 npm ci --prefix build/jscpd
 ```
 
-`dotnet tool restore` installs the repository's local tools. `npm ci` installs the clone detector. If you
-cloned without `--recurse-submodules`, run `git submodule update --init` before the build.
+`dotnet tool restore` installs the repository's local tools. `npm ci` installs the clone detector. The
+submodule command works without an SSH key and fetches the one submodule that a managed build needs. On an
+Intel Mac `dotnet tool restore` fails, because the generator has no package for it; CI runs Slopwatch for you
+there.
 
 `external/` holds read-only upstream checkouts. Never edit them by hand.
 
@@ -99,7 +103,7 @@ error CA2007: Consider calling ConfigureAwait on the awaited task
 
 | Rule id | What it asks |
 |---|---|
-| `CA2007`, `MA0004`, `VSTHRD111` | Product code awaits with `ConfigureAwait(false)`. Tests are exempt. |
+| `CA2007`, `MA0004`, `VSTHRD111` | Product code awaits with `ConfigureAwait(false)`. The test folders and console hosts that `.editorconfig` names are exempt. |
 | `CS1591` | A public type or member in product code has an XML documentation comment. Tests are exempt. |
 | `RS0030` | The code calls a banned API. The message names the replacement. [`BannedSymbols.txt`](BannedSymbols.txt), [`BannedSymbols.Clock.txt`](BannedSymbols.Clock.txt) and [`BannedSymbols.Host.txt`](BannedSymbols.Host.txt) hold the lists: for example, product code takes time from an injected `TimeProvider`, so `DateTime.UtcNow` and `Task.Delay(TimeSpan)` are banned there. |
 | A formatting difference from `dotnet format` | Run the same command without `--verify-no-changes` to apply the fix. |
@@ -125,8 +129,8 @@ Two failures that are not analyzers:
   its library under [baselines](spikes/binding-generators/clangsharp/tests/api-snapshot/baselines/), in the
   same commit. An accidental change fails the tests.
 - **A target that does not compile.** The packages target `netstandard2.0`, `net472`, `net10.0` and `net11.0`.
-  Code must build on every one of them. The `net472` tests run only on Windows, so on Linux or macOS your pull
-  request's CI is the first place that runs them.
+  Code must build on every one of them. The pull request checks compile `net472` and compare its API; the
+  tests on that runtime need Windows, or Mono on macOS.
 
 ## What slopwatch asks of you
 
@@ -166,8 +170,9 @@ suppression, so it needs the maintainer's approval like any other.
   tool, no session link, no "generated with" note.
 - Never put `[skip ci]` in a commit. The checks would not report.
 
-## License
+## License and conduct
 
 By submitting a pull request, you agree to license your contribution under the [MIT License](LICENSE), the
-same terms as the rest of the project. There is no separate CLA. Contributors appear on the
+same terms as the rest of the project. There is no separate CLA. Everyone who takes part follows the
+[Code of Conduct](.github/CODE_OF_CONDUCT.md). Contributors appear on the
 [Contributors](https://github.com/janset2d/sdl2-cs-bindings/graphs/contributors) page.
