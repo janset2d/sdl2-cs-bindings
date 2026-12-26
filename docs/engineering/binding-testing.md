@@ -50,7 +50,7 @@ Report coverage against the question it answers:
 For friendly overloads, compile representative consumer calls against the built assets. Check
 which overload wins, including mixed string and UTF-8 arguments, and why invalid calls fail.
 Verify exact bytes, null versus empty, termination and lifetime at runtime. Track a call without
-`unsafe` for each public function against the [preview requirement](../architecture/binding-abi-policy.md#binding-tier-and-friendly-tier).
+`unsafe` for each public function against the [release requirement](../architecture/binding-abi-policy.md#binding-tier-and-friendly-tier).
 Measure managed allocations on warmed calls with prepared inputs. Report copies, native allocations
 and throughput separately when measured.
 

@@ -18,8 +18,8 @@ raw container or a set of uniform forwarding wrappers.
 
 Allocation, changed arity or changed call shape identifies a friendly operation. Type substitution
 that preserves arity and wire shape belongs in the binding tier. Pointer-preserving forms remain
-available where honest. Before public preview, every public function must also have a safe
-alternative; a caller must not be forced into unsafe as the only path.
+available where honest. Before the first release candidate, every public function also has a safe
+alternative or a written reason why it cannot have one. A public preview may ship without the last of them.
 SDL2-CS compatibility is best-effort evidence, not the API target. Never emit a declaration that
 misrepresents the ABI merely to claim coverage.
 
