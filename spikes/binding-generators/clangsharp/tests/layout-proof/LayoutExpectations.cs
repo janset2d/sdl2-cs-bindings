@@ -20,24 +20,13 @@ internal static class LayoutExpectations
         var discrepancies = (rid, stage) switch
         {
             ("win-x64" or "win-arm64", _) or ("win-x86", "qualify") => [],
-            ("win-x86", "characterize") => [.. WindowsX86Audio, .. WindowsX86Events],
-            ("win-x86", "audio-repaired") => WindowsX86Events,
-            ("linux-x64" or "linux-arm64" or "osx-x64" or "osx-arm64", "characterize") => UnixAudio,
-            ("linux-x64" or "linux-arm64" or "osx-x64" or "osx-arm64", "audio-repaired" or "qualify") => [],
+            ("win-x86", "characterize" or "audio-repaired") => WindowsX86Events,
+            ("linux-x64" or "linux-arm64" or "osx-x64" or "osx-arm64", _) => [],
             _ => throw new InvalidDataException($"Unknown layout RID {rid}.")
         };
 
         return [.. discrepancies.Append(GuidSubstitution).OrderBy(value => value, StringComparer.Ordinal)];
     }
-
-    private static readonly string[] WindowsX86Audio =
-    [
-        "SDL2/SDL_AudioCVT.alignment: native 4, managed 8",
-        "SDL2/SDL_AudioCVT.len_ratio.effectiveAlignment: native 4, managed 8",
-        "SDL2/SDL_AudioCVT.rate_incr.effectiveAlignment: native 4, managed 8",
-        "SDL2/SDL_AudioCVT.size: native 84, managed 88",
-        "SDL2/SDL_AudioCVT.stride: native 84, managed 88",
-    ];
 
     private static readonly string[] WindowsX86Events =
     [
@@ -88,36 +77,5 @@ internal static class LayoutExpectations
         "SDL2/SDL_TouchFingerEvent.alignment: native 4, managed 8",
         "SDL2/SDL_TouchFingerEvent.fingerId.effectiveAlignment: native 4, managed 8",
         "SDL2/SDL_TouchFingerEvent.touchId.effectiveAlignment: native 4, managed 8",
-    ];
-
-    private static readonly string[] UnixAudio =
-    [
-        "SDL2/SDL_AudioCVT.alignment: native 1, managed 8",
-        "SDL2/SDL_AudioCVT.buf.effectiveAlignment: native 1, managed 8",
-        "SDL2/SDL_AudioCVT.dst_format.effectiveAlignment: native 1, managed 2",
-        "SDL2/SDL_AudioCVT.filter_index.effectiveAlignment: native 1, managed 4",
-        "SDL2/SDL_AudioCVT.filter_index.offset: native 124, managed 128",
-        "SDL2/SDL_AudioCVT.filters.effectiveAlignment: native 1, managed 8",
-        "SDL2/SDL_AudioCVT.filters.offset: native 44, managed 48",
-        "SDL2/SDL_AudioCVT.filters[0].offset: native 44, managed 48",
-        "SDL2/SDL_AudioCVT.filters[1].offset: native 52, managed 56",
-        "SDL2/SDL_AudioCVT.filters[2].offset: native 60, managed 64",
-        "SDL2/SDL_AudioCVT.filters[3].offset: native 68, managed 72",
-        "SDL2/SDL_AudioCVT.filters[4].offset: native 76, managed 80",
-        "SDL2/SDL_AudioCVT.filters[5].offset: native 84, managed 88",
-        "SDL2/SDL_AudioCVT.filters[6].offset: native 92, managed 96",
-        "SDL2/SDL_AudioCVT.filters[7].offset: native 100, managed 104",
-        "SDL2/SDL_AudioCVT.filters[8].offset: native 108, managed 112",
-        "SDL2/SDL_AudioCVT.filters[9].offset: native 116, managed 120",
-        "SDL2/SDL_AudioCVT.len.effectiveAlignment: native 1, managed 4",
-        "SDL2/SDL_AudioCVT.len_cvt.effectiveAlignment: native 1, managed 4",
-        "SDL2/SDL_AudioCVT.len_mult.effectiveAlignment: native 1, managed 4",
-        "SDL2/SDL_AudioCVT.len_ratio.effectiveAlignment: native 1, managed 8",
-        "SDL2/SDL_AudioCVT.len_ratio.offset: native 36, managed 40",
-        "SDL2/SDL_AudioCVT.needed.effectiveAlignment: native 1, managed 4",
-        "SDL2/SDL_AudioCVT.rate_incr.effectiveAlignment: native 1, managed 8",
-        "SDL2/SDL_AudioCVT.size: native 128, managed 136",
-        "SDL2/SDL_AudioCVT.src_format.effectiveAlignment: native 1, managed 2",
-        "SDL2/SDL_AudioCVT.stride: native 128, managed 136",
     ];
 }

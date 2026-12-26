@@ -11,6 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\abi-tests\Infrastructure\Sdl\AudioCvtProbe.cs" Link="AudioCvtProbe.cs" />
     <ProjectReference Include="..\..\src\Janset.SDL2.Core\Janset.SDL2.Core.csproj;..\..\src\Janset.SDL2.Gfx\Janset.SDL2.Gfx.csproj;..\..\src\Janset.SDL2.Image\Janset.SDL2.Image.csproj;..\..\src\Janset.SDL2.Mixer\Janset.SDL2.Mixer.csproj;..\..\src\Janset.SDL2.Ttf\Janset.SDL2.Ttf.csproj"
                       SetTargetFramework="TargetFramework=$(LayoutAssetFramework)" GlobalPropertiesToRemove="Platform;PlatformTarget" />
     <AssemblyMetadata Include="LayoutAssetFramework" Value="$(LayoutAssetFramework)" />

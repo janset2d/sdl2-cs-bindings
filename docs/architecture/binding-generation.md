@@ -1,6 +1,6 @@
 # Binding Generation
 
-Date: 2026-11-30
+Date: 2026-12-13
 
 [ABI policy](binding-abi-policy.md) owns translation and public shape. This document owns generator
 inputs, isolation, configuration, mechanism and promotion evidence.
@@ -247,6 +247,7 @@ The normalization sequence is:
 | uniform-opaque | Emit handle structs and rewrite single-pointer parameters, returns and fields |
 | callback-typing | Compat only. Type each callback slot from the Modern declaration and remove the Compat delegates. Refuse a slot without a typed counterpart, a slot with two different Modern signatures and a buffer field whose Modern counterpart is missing or differs |
 | callback-field | Replace function-pointer fields with pointer-backed callback structs. Refuse a callback struct name with two signatures |
+| audio-cvt | Core with `SDL_audio.h` only. Validate the ordered record and all ten typed slots, emit [storage and a borrowed view](binding-abi-policy.md#audio-conversion-records), and retarget imports and callbacks to the same native pointer marker |
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
 | enum-typing | Substitute existing enums for the scalar types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
@@ -254,7 +255,9 @@ The normalization sequence is:
 
 Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
 import promotion. C-long rewrite precedes handle substitution, then callback typing and callback
-field replacement. Struct-layout runs after those passes and adds sequential layout to the boolean
+field replacement. Audio conversion consumes the normalized filter array on both backends.
+It rejects missing or changed record shapes and by-value uses before publication.
+Struct-layout runs after those passes and adds sequential layout to the boolean
 and callback structs. Enum typing follows constant filtering on both backends, with the complete
 staged family available for cross-header lookup. Explicit enum bases runs next for every active
 family, including families with an empty enum-typing roster.

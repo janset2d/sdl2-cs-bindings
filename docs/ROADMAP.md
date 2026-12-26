@@ -108,9 +108,9 @@ the existing family version set rather than waiting for a topology redesign.
   validation gates them with one permitted framework-inherited difference. Attribute comparison is
   outside the gate's scope. Modern alone carries `SupportedOSPlatform` on platform-view functions
   ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
-- **Native layouts:** `SDL_AudioCVT` has different native and managed strides on Windows x86,
-  Linux and macOS ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).
-  Windows x86 also has event and touch layout discrepancies
+- **Native layouts:** qualify the [borrowed audio record](architecture/binding-abi-policy.md#audio-conversion-records)
+  across the release matrix ([#94](https://github.com/janset2d/sdl2-cs-bindings/issues/94)).
+  Windows x86 still has event and touch layout discrepancies
   ([#219](https://github.com/janset2d/sdl2-cs-bindings/issues/219)).
   [Characterization](engineering/binding-testing.md#upstream-traceability-and-actual-layout)
   reproduces known differences; it does not clear them for release.

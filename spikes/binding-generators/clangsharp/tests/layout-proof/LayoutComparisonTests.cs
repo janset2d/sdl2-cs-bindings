@@ -36,10 +36,11 @@ public sealed class LayoutComparisonTests
 
         var uses = managed.Rows
             .Select(row => row.Key)
-            .Where(key => key.EndsWith(".SDL_iconv_t-by-value", StringComparison.Ordinal))
+            .Where(key => key.EndsWith("-by-value", StringComparison.Ordinal))
             .OrderBy(key => key, StringComparer.Ordinal);
         string[] expected =
         [
+            "fixture/ShellImports.AudioRecord.SDL_AudioCVTNative-by-value",
             "fixture/ShellImports.DirectArgument.SDL_iconv_t-by-value",
             "fixture/ShellImports.DirectReturn.SDL_iconv_t-by-value"
         ];
@@ -143,13 +144,11 @@ public sealed class LayoutComparisonTests
     {
         var types = LayoutMappings.MeasureTypes();
         LayoutMappings.Add<SubstitutedFilterSlot>(types);
-        var wrapper = typeof(SDL_AudioCVT._filters_e__FixedBuffer);
-        var substitute = types[typeof(SubstitutedFilterSlot)];
-        await Assert.That(substitute.Size).IsEqualTo(types[wrapper].Size);
-        types[wrapper] = substitute;
+        await Assert.That(types[typeof(SubstitutedFilterSlot)].Size).IsEqualTo(10 * IntPtr.Size);
         var managed = new LayoutMeasurements(types);
 
-        var error = Assert.Throws<InvalidDataException>(() => managed.Record("SDL2/SDL_AudioCVT", typeof(SDL_AudioCVT)));
+        var error = Assert.Throws<InvalidDataException>(() =>
+            managed.Wrapper("SDL2/SDL_AudioCVT.filters", typeof(SubstitutedFilterSlot), typeof(SDL_AudioFilter), 0, IntPtr.Size));
 
         await Assert.That(error.Message).Contains("SDL2/SDL_AudioCVT.filters[4]");
         await Assert.That(error.Message).Contains("SDL_AudioFilter");
@@ -196,6 +195,10 @@ public sealed class LayoutComparisonTests
     /// <summary>Metadata fixtures only. The methods are never invoked or resolved by the native loader.</summary>
     private static class ShellImports
     {
+        [DllImport("fixture", ExactSpelling = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern void AudioRecord(SDL_AudioCVTNative value);
+
         [DllImport("fixture", ExactSpelling = true)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
         private static extern void DirectArgument(SDL_iconv_t value);

@@ -1,0 +1,41 @@
+namespace SDL2
+{
+    public unsafe partial struct SDL_AudioCVT
+    {
+        public int needed;
+        public ushort src_format;
+        public ushort dst_format;
+        public double rate_incr;
+        public byte* buf;
+        public int len;
+        public int len_cvt;
+        public int len_mult;
+        public double len_ratio;
+        public _filters_e__FixedBuffer filters;
+        public int filter_index;
+
+        public unsafe partial struct _filters_e__FixedBuffer
+        {
+            public SDL_AudioFilter e0;
+            public SDL_AudioFilter e1;
+            public SDL_AudioFilter e2;
+            public SDL_AudioFilter e3;
+            public SDL_AudioFilter e4;
+            public SDL_AudioFilter e5;
+            public SDL_AudioFilter e6;
+            public SDL_AudioFilter e7;
+            public SDL_AudioFilter e8;
+            public SDL_AudioFilter e9;
+        }
+    }
+
+    public readonly unsafe partial struct SDL_AudioFilter
+    {
+        public delegate* unmanaged[Cdecl]<SDL_AudioCVT*, ushort, void> Value => default;
+    }
+
+    public static unsafe partial class SDL
+    {
+        public static extern int SDL_ConvertAudio(SDL_AudioCVT* cvt);
+    }
+}
