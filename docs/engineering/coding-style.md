@@ -166,15 +166,19 @@ agent's plan carries these rules as constraints, so violations are defects, not 
   ([decision](../adr/0002-target-centric-build-host.md#25-interfaces-and-dependency-injection)): several production
   implementations, an independent axis of change, or a contract that tasks and tests depend on. Shared validators
   and data adapters are behind interfaces on purpose. The file system is Cake's own abstraction; no second one comes.
+- **Decisions of this repository inside sections 1 to 6:** an interface stands beside its implementation; a slice has
+  `Services/` and `Reporting/`; a task translates an expected failure into `CakeException`; the log is Cake's, without
+  a log file of its own ([decision](../adr/0002-target-centric-build-host.md#26-cake-nativeness)).
 - **Static homes.** Cake aliases are extension methods. The public class of a family also holds its friendly
   overloads, which convert text and spans and forward to the import. `EntryPoint` finds the repository root before
-  any Cake service exists, and `.editorconfig` records that exception.
+  any Cake service exists, and `.editorconfig` records that exception. `tools.cs` is one file without a container, so
+  its static methods do the work themselves.
 - **More names for an extraction:** a syntax change → `*Rewriter`; a tool or feed boundary → `*Invoker` /
   `*Client`; file-backed state → `*Repository`; a lookup with branches → `*Resolver`. `Manage`, `Prepare`, `Build` and
   `Validate` without a noun are generic names too.
 - **A task reads like the story of the build.** It owns the order, input validation and the translation into
-  `CakeException`. A step that branches or grows past about fifteen lines is a collaborator, and so is the work of a
-  task with five private methods that carry logic. A generic `Pipeline` wrapper is not a collaborator.
+  `CakeException`. A step that branches or grows past about fifteen lines asks to become a collaborator, and so does the
+  work of a task with five private methods that carry logic. A generic `Pipeline` wrapper is not a collaborator.
   [Build-host architecture](../architecture/build-host.md) owns the folders and the Cake-first rule.
 - **A public overload of a binding** refuses a value that the native type cannot hold, and does not repeat a check
   that SDL makes itself.

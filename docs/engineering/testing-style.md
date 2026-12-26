@@ -98,7 +98,7 @@ sized to need:
   uses them. A file that another test project uses is compiled there through an explicit link. There is no
   separate test-support project.
 - Where a test helper earns its own test (above), the mirror rule applies: `Fixtures/X.cs` is tested in
-  `Unit/Fixtures/XTests.cs`. A subject with several test files keeps those files beside the subject.
+  `Unit/Fixtures/XTests.cs`. A subject with several test files keeps those files in that one folder.
 
 ## 2. Filesystem rule
 
@@ -138,7 +138,8 @@ version-parsing test). Structured data beyond the boundary in item 3 goes throug
 Representative native calls prove runtime behavior, not exhaustive coverage of the API. Do not invent one
 hand-authored call per function and call that contract breadth: names, exports, values, layouts and callback
 signatures are checked mechanically, while a small set of real calls exercises conversion, ownership and
-callbacks. Documentation states the observed count rather than projecting completeness onto it.
+callbacks. Real observed results are promoted into that set when available. Documentation states the observed
+count rather than projecting completeness onto it.
 
 Runtime tests assert layout, text conversion, ownership, required .NET shape, and callbacks. They do not pass
 otherwise representable values solely to prove that the bindings revalidate a range or a state that SDL checks
@@ -200,7 +201,9 @@ A test that starts a process owns it.
   to be created. Every other upper bound in a test is a hang guard: it decides no verdict, and only a hang
   reaches it.
 - **A wrapper's deadline stays above the bound it wraps.** When a test helper wraps an operation that has its
-  own named bound, the wrapper's deadline stays above that bound, so the named failure is the one reported.
+  own named bound, the wrapper's deadline stays above that bound, so the named failure is the one reported. It
+  is derived from that bound rather than copied. A cleanup with several steps times every step, so a step that
+  exceeds its budget names the steps before it and how long each took.
 - **Fail fast, never skip.** A missing submodule, a missing install, or a missing native library is an
   instructive error, not a skipped test.
 
@@ -212,7 +215,8 @@ A test that starts a process owns it.
   legitimate SDL refresh into noise.
 - `Skip` for a missing prerequisite: that is an instructive failure (§6). The one sanctioned skip is a named
   attribute or check for a capability the host cannot have, such as another operating system or a graphics
-  driver ([binding testing](binding-testing.md#abi-suite-boundary)).
+  driver ([binding testing](binding-testing.md#abi-suite-boundary)). A platform-gated live leg is not a skip:
+  it asserts the arm the platform can reach, names the branch it took, and both branches assert.
 - Retrying, widening a bound for, or quarantining a flaky test. A flaky test is fixed at its root cause; a
   test is deleted only with evidence that its subject is gone, that another test proves the same thing, or
   that it protects nothing §1 names.
@@ -251,7 +255,11 @@ anyone relies on them.
   holds the ownership of native memory, handles and callbacks, and a package that lands without its native library
   or a framework.
 - **Before a test goes, break what it protects** in the real code and see another check turn red. The pull request
-  shows the break and the red check. If nothing turns red, the test stays or moves.
+  shows the break and the red check. If nothing turns red, the test stays or moves. A test whose subject is gone has
+  nothing to break.
+- **Decisions of this repository inside sections 1 to 8:** Cake's file system in place of Testably; the real disk is
+  open to integration and ABI tests; tests stand under `Unit/`, `Scenarios/` or `Integration/`, and every fixture under
+  `Fixtures/`; a named skip for a capability that the host cannot have; the line limit is that of `.editorconfig`.
 - **§8 also covers** a rule about record layout, calling convention or native memory. Such a proof fails on every
   architecture that the rule covers.
 - **State the order of a collection:** `IsEquivalentTo(…, CollectionOrdering.Matching)`, or say in the test why the
@@ -267,7 +275,7 @@ anyone relies on them.
 
 - `System.IO.Abstractions` is not introduced. No test walks up from `AppContext.BaseDirectory`.
 - Version, manifest and harvest data always come from a file or from `ManifestFixture`. Data that three test methods
-  or two files use becomes a file.
+  or two files use becomes a file, not a shared constant.
 - Every command needs a configured result; one without fails the test. On Windows the key is the file name with its
   extension, such as `dumpbin.exe`. Give each tool its own path with `WithToolPath(name, path)` when a scenario starts
   more than one.

@@ -2,6 +2,11 @@
 
 Date: 2026-12-26
 
+Claims, temporary work, Deviation and Documentation sessions are the text of
+[opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
+the first and the last paragraph of Findings and the order of a dependency refresh. The rest is this repository's own. One
+decision differs on purpose: agents commit, push and open pull requests on work branches without asking.
+
 ## Branches and changesets
 
 Work on a work branch with WIP checkpoints and one squash commit per changeset to `master`.
@@ -21,8 +26,7 @@ Use Conventional Commits. When a change relates to an issue, reference it with `
 Use `wip:` for checkpoints. `perf` is distinct from `refactor` because performance work requires before/after benchmark
   evidence.
 A PR says what changed and why, and names its proposed squash title and message, the linked issue, and
-the verification commands with results. A new suppression, a new exception of a gate and a declined review
-finding each get a line there.
+the verification commands with results. A new suppression and a new exception of a gate each get a line there.
 Never put `[skip ci]` in a pull request's commits: the checks would not report.
 Commit messages, tag messages and PR descriptions carry no AI-tool co-author trailer, session link
 or generated-with footer, regardless of harness defaults.
@@ -45,7 +49,8 @@ Product, test and documentation findings become GitHub issues. Capture current r
 matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
 an optional `platform:*` label, and an existing milestone. Search for duplicates first.
 Deferred work has an explicit backlog issue or operational-state entry. Close a declined issue as not
-planned, with the reason. Process findings belong in the companion repository.
+planned, with the reason. A finding about process alone, and process records such as plans, handoffs and ledgers, live in the private
+companion repository.
 
 A declined finding gets one line with its reason in the pull request, and only when a later reader
 would find the same thing again. A reading without a pull request puts that line where the reading
@@ -53,9 +58,9 @@ was asked for. Scratch notes, session messages, and review reports are evidence,
 
 ## Claims about SDL and the tools
 
-This rule covers every new claim that SDL, a satellite library, ClangSharp or vcpkg cannot do something, in
-any words and in any text: a design, a plan, an issue, a pull request, a review, a message. It does not cover
-the limits of .NET, of a target framework or of these bindings.
+This rule covers every new claim that SDL, a satellite library, ClangSharp, vcpkg or another tool we build
+with cannot do something, in any words and in any text: a design, a plan, an issue, a pull request, a review,
+a message. It does not cover the limits of .NET, of a target framework or of these bindings.
 
 What one part of a library does not offer, another part often does. Check all of these places:
 
@@ -71,6 +76,18 @@ Read the source at the version that the manifest pins.
 Where the claim is first made, write the result of each place. Later text links to that record instead of
 repeating it. Until every place is checked, write only where you looked, for example "not found in the
 headers", and rest no decision on it.
+
+## Repository artifacts and temporary work
+
+All repository-authored artifacts are written in English.
+
+Everything temporary - prototypes, scratch scripts, generated probes, and working notes - lives under the
+fully gitignored root `temp/` directory. Nothing permanent references it. Keep its minimal
+`Directory.Build.props` stub as an empty project that disables central package management, so scratch projects
+do not inherit the repository's strict build infrastructure. Validated outcomes move into code or canonical
+documentation.
+
+Upstream submodules under `external/` are read-only evidence. Never hand-edit them.
 
 ## Deviation
 
@@ -167,3 +184,10 @@ class can be reverted alone, and the pull request passes the full completion gat
 This policy never upgrades OS or container base images. The Linux builder floor remains reserved.
 Read pins from [central package management](../../Directory.Packages.props), the SDK file and the
 [vcpkg manifest](../../vcpkg.json); do not maintain a second version table.
+
+## Documentation sessions
+
+Research and decision sessions end with a documentation pass. Current canon or ADR updates when a decision
+changes, and operational state in the roadmap, land here as one coherent commit. The chronological research
+log (question -> finding -> decision) and topic evidence go to the private companion repository, and canon
+cites them by date and title ([documentation](documentation.md#references)).

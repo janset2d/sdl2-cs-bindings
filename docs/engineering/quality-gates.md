@@ -2,6 +2,10 @@
 
 Date: 2026-12-26
 
+Assurance posture, Analyzer policy and Performance are the text of
+[opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
+the paragraphs around the table of the completion gate. The commands, the table and the CI section are this repository's own.
+
 ## Assurance posture
 
 The repository is defensive and fail-closed by default. Guard public preconditions and local representability,
@@ -33,6 +37,10 @@ narrowly scoped per-rule arbitration comment that names the winning rule or cont
 back the policy globally. [.editorconfig](../../.editorconfig) contains the established pattern. A suppression of any
 kind follows the suppression policy in [slop review](slop-review.md#suppression-policy).
 
+- A rule that cannot fire here but still costs build time is switched off compilation-wide in the
+  repository-root `.globalconfig`, with the same winner-naming reason and a removal trigger. A file-scoped
+  `.editorconfig` severity hides the diagnostic, but the analyzer still runs: Roslyn skips an analyzer only
+  when all its diagnostics are off for the whole compilation.
 - `LangVersion=15.0` and `AnalysisLevel=11.0` are deliberate numeric pins. Never replace either with `latest`.
 - C# 15 on net472 is unsupported by the platform documentation but deliberate repository practice, enabled in
   the tests by source polyfills. Future language changes move the numeric pin intentionally.
@@ -46,9 +54,9 @@ kind follows the suppression policy in [slop review](slop-review.md#suppression-
   mechanically owns enabled warning/error diagnostics from every third-party analyzer.
 - MSBuild task warnings escalate too (`MSBuildTreatWarningsAsErrors`): `TreatWarningsAsErrors` reaches only
   the compiler, so a warning a target or task raises, such as SourceLink's missing commit, would otherwise
-  pass.
+  pass. Pack steps name the package projects.
 - Product code uses `ConfigureAwait(false)`, triple-enforced by CA2007, MA0004 in `Always` mode, and
-  VSTHRD111. Tests and console hosts are exempt from all three rules.
+  VSTHRD111. The test folders and console hosts that `.editorconfig` names are exempt from all three rules.
 - `CA1502` attributes local functions declared in top-level statements to the compiler-generated `Main`, so a
   top-level `Program.cs` accumulates every mode's dispatch complexity onto one method. Split the dispatch into
   a named class instead of arbitrating the rule.
@@ -108,13 +116,19 @@ Replace the namespace, class or method segments to focus further.
 
 ## Completion gate
 
-After the last edit, run the checks for the changed area and inspect their actual output:
+"Builds" and "works" are different claims. A change is complete when the CI its pull request
+triggers is green.
+
+Before a pull request opens, run the local check from the repository root. It catches failures
+before they cost a CI run. A current handoff may add scope-specific checks but cannot weaken it. After the last edit, run the checks for the
+changed area and inspect their actual output:
 
 | Changed | Run |
 |---|---|
 | Any C# source, project or test | Slopwatch, a Release build with analyzers, both [format passes](#analyzer-policy) |
 | Only documentation | The repository gates |
-| [build](../../build/), shared build properties, package pins, `global.json` | The full build-host suite |
+| [build](../../build/) | The full build-host suite |
+| `Directory.Build.*`, package pins, `global.json`, `dotnet-tools.json` | Every row of this table that the host can run |
 | The native declaration reader | Its separate Windows x64 suite with the restored tool root ([command](binding-generator-maintenance.md#configuration-audit)) |
 | Generator, its configuration or generated sources | Regeneration and the stamp check; then the API, ABI, layout and .NET Framework callback tests ([binding testing](binding-testing.md)) |
 | Native build, packaging, interop | The affected RID/TFM runtime checks, on Windows, Linux and macOS where their contracts apply |
@@ -130,7 +144,6 @@ a real tool's own bound, a `[Timeout]` measured in seconds — carries the keyle
 Record commands, exit codes and test totals.
 A failed, skipped, weakened, or unrun gate must be reported
 honestly.
-"Builds" and "works" are different claims.
 Confirm CI is green on all required platforms before claiming integration readiness. If a platform
 cannot be checked locally, state the missing evidence; never imply that an unrun check passed.
 
@@ -142,6 +155,9 @@ speculate: performance claims are settled by benchmarks with `MemoryDiagnoser` e
 
 Performance changes carry exact before/after evidence. Intentional contract costs, such as the copy of a
 string that SDL owns, are not disguised as optimization opportunities.
+
+A claim quotes exact allocated bytes, not a rounded `KB`.
+Before/after runs stay within one environment, and allocation is the primary comparison.
 
 ## Slopwatch
 

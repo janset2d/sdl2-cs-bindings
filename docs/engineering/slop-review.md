@@ -235,6 +235,8 @@ stays.
 
 - **Low-level evidence is not slop:** the comparison with the C compiler, calls into the real SDL, a real .NET
   Framework process. Two of these checks may fail on one fault and still catch different ones.
+- **Decisions of this repository inside the sections above:** the purpose in AGENTS.md takes the place of a vision page,
+  and an open framework gap is written beside its `#if`, because we have no table for it.
 - **SLOP-01 and R2 also cover Cake, MSBuild and the .NET SDK.** Look there before you write an abstraction.
 - **R3 has more reasons in the build host:** those of its
   [decision](../adr/0002-target-centric-build-host.md#25-interfaces-and-dependency-injection).
