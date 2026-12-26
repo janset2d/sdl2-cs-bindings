@@ -46,7 +46,8 @@ acts for, and the system headers. [The base response file](../../build/binding-g
 Windows x64 compiler and switches the second off. SDL needs little from a C library, so a few small files of our own
 stand in for it ([shims](../../build/binding-generation/shims/platform-headers/)). One of them is `SDL_config.h`: vcpkg writes it
 for each system, and it is the only SDL header that differs, so the run parses a copy of the installed headers with ours
-in its place. Differences between systems are explicit parse views, and the
+in its place. A variable such as `CPATH` would add folders of the host again, so the run refuses to start with one.
+Differences between systems are explicit parse views, and the
 [layout comparison](../engineering/binding-testing.md) checks the result with each system's own C compiler.
 
 The generator must provide all of these guarantees:
@@ -108,12 +109,12 @@ Every failure names the family, field and regeneration/commit remediation.
 If the include tree of the runtime's triplet is absent, the check reports **header content not checked** for the
 header content fields and still checks all other fields. `--require-headers` makes that absence fatal;
 a missing selected header is a failure, not successful header validation. Another host's triplet is
-never substituted. Release preflight runs the default check as a separate workflow step; the win-x64
+never substituted. Release preflight runs the default check as a separate workflow step; every
 harvest leg requires headers after provisioning and host download. Package independently checks before
 pack side effects. The local PreFlightCheck target has no freshness gate, so setup can provision stale
 generation inputs before Package refuses. [Maintenance](../engineering/binding-generator-maintenance.md#check-and-repair-generation-stamps)
-owns the repair commands. A fresh Windows/shim stamp proves only freshness of those recorded inputs;
-platform-header shims remain neither native-platform nor promotion evidence.
+owns the repair commands. A fresh stamp proves only that the recorded inputs are the current ones, not that a layout
+is right on a platform.
 
 ## Configuration owns scope; code owns mechanism
 
@@ -233,10 +234,6 @@ emitted/skipped macros, output states and validator results go to `artifacts/bin
 RSP composition is base, family, then per-header. ClangSharp keys are additive, not overrides: a
 duplicate key is an error. Literal spaces in remap tokens matter. The
 [RSP directory](../../build/binding-generation/rsp/) owns exact parser options and rationale.
-Synthetic [platform-header shims](../../build/binding-generation/shims/platform-headers/)
-are an explicit Windows iteration aid, never native-platform or production evidence.
-Linux-canonical parsing and the consumer builder floor are separate contracts under
-[ADR-0010](../adr/0010-linux-builder-glibc-floor.md).
 
 The internal [postprocess collaborators](../../build/_build/Targets/GenerateBindings/PostProcess/)
 run in-process in the build host; they have no command-line entry point. Orchestration owns their order.

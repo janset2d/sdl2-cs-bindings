@@ -217,7 +217,7 @@ public sealed class StampCheckTests
             }
             else
             {
-                world.WithTextFile(Include + "extra.h", "extra\n");
+                world.WithTextFile(Include + "nested/SDL_config.h", "only the SDL_config.h at the top is ours\n");
             }
 
             fields = ["stale header_fingerprint", "stale header_input_count", "stale header_inputs"];

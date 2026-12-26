@@ -165,7 +165,7 @@ attribution change, not merely because a driver-internal macro exists. SDL3's SD
 is separate and must be audited from its own pinned headers.
 
 Run the separate native-reader suite with the pinned headers installed. Restore the
-tool first and pass the absolute tool directory from the manifest-selected package. The generation
+tool first and pass the absolute tool directory of this machine's RID from the manifest-selected package. The generation
 run report records library hashes, architecture, compiler version, effective arguments, target
 triple and resource mode.
 
@@ -181,7 +181,8 @@ namespaces. The scheduled headers contain neither form.
 dotnet tool restore
 $pin = (Get-Content -Raw dotnet-tools.json | ConvertFrom-Json).tools.clangsharppinvokegenerator.version
 $packages = (dotnet nuget locals global-packages --list) -split ': ', 2
-$toolRoot = Join-Path $packages[1] "clangsharppinvokegenerator.win-x64/$pin/tools/any/win-x64"
+$rid = 'win-x64'  # or linux-x64, linux-arm64, osx-arm64, …
+$toolRoot = Join-Path $packages[1] "clangsharppinvokegenerator.$rid/$pin/tools/any/$rid"
 dotnet test --project build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj -c Release --test-parameter "binding-tool-root=$toolRoot"
 ```
 

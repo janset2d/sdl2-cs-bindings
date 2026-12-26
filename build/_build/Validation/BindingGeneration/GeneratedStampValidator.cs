@@ -69,7 +69,8 @@ internal static class GeneratedStampValidator
     {
         try
         {
-            var headers = await inputs.CaptureHeadersAsync(current, family, context.Runtime.Triplet, context.CancellationToken);
+            var include = context.Paths.GetVcpkgInstalledTripletDir(context.Runtime.Triplet).Combine(family.HeaderSet!.IncludeDir);
+            var headers = await inputs.CaptureHeadersAsync(current, family, include, context.CancellationToken);
 
             if (headers is not null)
             {

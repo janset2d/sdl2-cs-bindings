@@ -60,13 +60,15 @@ jobs:
           triplet: x64-linux-hybrid
           vcpkg-cache-path: .vcpkg-cache
           vcpkg-feature-flags: binarycaching
+      - name: Enable TUnit HTML report auto-upload
+        uses: ./.github/actions/tunit-report
       - run: dotnet tool restore
       - name: Generate every family
         run: dotnet run --file tools.cs -- generate-bindings --execute
       - name: Compare with the committed files
         run: |
           git add --intent-to-add src
-          git diff --exit-code --stat -p -- src
+          git diff --exit-code --stat -p HEAD -- src
       - name: Test the ClangSharp native reader
         if: ${{ !cancelled() }}
         timeout-minutes: 15
@@ -80,6 +82,13 @@ jobs:
         with:
           name: generation-report
           path: artifacts/binding-generation
+          if-no-files-found: ignore
+      - name: Keep the dump of a test host that hung
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hang-generation
+          path: '**/TestResults/*_hang.*'
           if-no-files-found: ignore
 
   bindings:

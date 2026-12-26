@@ -86,10 +86,8 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         };
     }
 
-    public async Task<GeneratedStamp?> CaptureHeadersAsync(GeneratedStamp stamp, BindingGenerationConfig family, string triplet, CancellationToken ct)
+    public async Task<GeneratedStamp?> CaptureHeadersAsync(GeneratedStamp stamp, BindingGenerationConfig family, DirectoryPath include, CancellationToken ct)
     {
-        var include = paths.GetVcpkgInstalledTripletDir(triplet).Combine(family.HeaderSet!.IncludeDir);
-
         if (!context.DirectoryExists(include))
         {
             return null;
@@ -113,7 +111,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
             .GetDirectory(include)
             .GetFiles("*", SearchScope.Recursive)
             .Select(file => file.Path)
-            .Where(file => file.GetFilename().FullPath != "SDL_config.h")
+            .Where(file => include.GetRelativePath(file).FullPath != "SDL_config.h")
             .ToArray();
         var inputs = new SortedDictionary<string, string>(StringComparer.Ordinal);
 

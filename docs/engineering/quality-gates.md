@@ -239,7 +239,7 @@ Every job in these workflows has a time limit. A test run that executes no test 
 depend on each other also run after another one failed, so one run shows every failure.
 
 Every test pass of the pull request checks runs under an 8-minute session `--timeout`, about four times the slowest measured module
-(the native reader on Windows, under two minutes), so a hung module fails inside its step instead of at the
+(the build host's tests on Windows, under two minutes), so a hung module fails inside its step instead of at the
 job timeout. That timeout runs inside the test host, and a hang that stops the host's own timer stops it too.
 So each test step also carries `timeout-minutes`, which the runner enforces from outside the host.
 

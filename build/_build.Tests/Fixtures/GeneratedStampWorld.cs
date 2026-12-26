@@ -1,6 +1,7 @@
 using Build.Data.BindingGeneration;
 using Build.Data.Manifest;
 using Build.Host.Cake;
+using Cake.Core.IO;
 
 namespace Build.Tests.Fixtures;
 
@@ -20,6 +21,8 @@ internal static class GeneratedStampWorld
         return world;
     }
 
+    public static DirectoryPath IncludeDirectory(FakeCakeWorld world) => world.RepoRoot.Combine("vcpkg_installed/x64-linux-hybrid/include/SDL2");
+
     public static async Task SealAsync(FakeCakeWorld world, string family = "sdl2-image")
     {
         var context = world.CreateBuildContext();
@@ -28,7 +31,7 @@ internal static class GeneratedStampWorld
         var inputs = new GeneratedStampInputs(context, context.Paths);
         var generated = await inputs.ReadGeneratedAsync(context.Paths.RepoRoot.Combine(profile.GeneratedRoot), CancellationToken.None);
         var stamp = await inputs.CaptureAsync(profile, generated, CancellationToken.None);
-        stamp = await inputs.CaptureHeadersAsync(stamp, profile, "x64-linux-hybrid", CancellationToken.None) ?? stamp;
+        stamp = await inputs.CaptureHeadersAsync(stamp, profile, IncludeDirectory(world), CancellationToken.None) ?? stamp;
         await new GeneratedStampRepository(context).SaveAsync(context.Paths.RepoRoot.Combine(profile.GeneratedRoot), stamp);
     }
 
