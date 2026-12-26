@@ -3,8 +3,11 @@ using SDL2;
 
 namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
 
-/// <summary>Raises the predefined categories to verbose and puts back exactly the priorities they had.</summary>
-internal sealed partial class SdlLogCapture
+/// <summary>
+/// Raises the predefined categories to verbose and puts back exactly the priorities they had.
+/// The output function is process-wide, so only lines logged on the capturing thread are kept.
+/// </summary>
+internal sealed unsafe partial class SdlLogCapture : IDisposable
 {
     private const int CategoryCount = (int)SDL_LogCategory.SDL_LOG_CATEGORY_CUSTOM + 1;
 
@@ -12,6 +15,47 @@ internal sealed partial class SdlLogCapture
 
     private readonly List<(int Category, SDL_LogPriority Priority, string Text)> _entries = [];
     private readonly SDL_LogPriority[] _previousPriorities;
+    private readonly delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> _previousCallback;
+    private readonly nint _previousUserdata;
+    private readonly GCHandle _selfHandle;
+    private bool _disposed;
+
+    private SdlLogCapture()
+    {
+        delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> previousCallback;
+        nint previousUserdata;
+        SDL.SDL_LogGetOutputFunction(&previousCallback, &previousUserdata);
+        _previousCallback = previousCallback;
+        _previousUserdata = previousUserdata;
+        _selfHandle = GCHandle.Alloc(this);
+        _previousPriorities = RaiseEveryCategoryToVerbose();
+        ActiveUserdata.Value = GCHandle.ToIntPtr(_selfHandle);
+        SDL.SDL_LogSetOutputFunction(Callback, ActiveUserdata.Value);
+    }
+
+    public static SdlLogCapture AtEveryPriority() => new();
+
+    public IReadOnlyList<(int Category, SDL_LogPriority Priority, string Text)> Entries => _entries;
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        SDL.SDL_LogSetOutputFunction(_previousCallback, _previousUserdata);
+
+        // SDL2 cannot remove one override, so restoring an inherited priority makes it explicit.
+        for (int category = 0; category < CategoryCount; category++)
+        {
+            SDL.SDL_LogSetPriority(category, _previousPriorities[category]);
+        }
+
+        ActiveUserdata.Value = 0;
+        _selfHandle.Free();
+        _disposed = true;
+    }
 
     private static SDL_LogPriority[] RaiseEveryCategoryToVerbose()
     {
@@ -30,16 +74,7 @@ internal sealed partial class SdlLogCapture
         return previous;
     }
 
-    private void RestorePriorities()
-    {
-        // SDL2 cannot remove one override, so restoring an inherited priority makes it explicit.
-        for (int category = 0; category < CategoryCount; category++)
-        {
-            SDL.SDL_LogSetPriority(category, _previousPriorities[category]);
-        }
-    }
-
-    private static unsafe void CaptureEntry(nint userdata, int category, SDL_LogPriority priority, byte* message)
+    private static void CaptureEntry(nint userdata, int category, SDL_LogPriority priority, byte* message)
     {
         nint activeUserdata = ActiveUserdata.Value;
 

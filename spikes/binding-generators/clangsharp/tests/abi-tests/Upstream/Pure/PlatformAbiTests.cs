@@ -9,40 +9,12 @@ namespace Janset.SDL2.AbiTests.Upstream.Pure;
 public sealed class PlatformAbiTests
 {
     [Test]
-    [Category(AbiCategories.Mechanical)]
-    [Category(AbiCategories.Pure)]
-    [Category(AbiCategories.SdlPlatform)]
-    public async Task SDLTypeAliases_Should_Match_Expected_Primitive_Sizes()
-    {
-        int uint8Size = sizeof(byte);
-        int uint16Size = sizeof(ushort);
-        int uint32Size = sizeof(uint);
-        int uint64Size = sizeof(ulong);
-
-        await Assert.That(uint8Size).IsEqualTo(1);
-        await Assert.That(uint16Size).IsEqualTo(2);
-        await Assert.That(uint32Size).IsEqualTo(4);
-        await Assert.That(uint64Size).IsEqualTo(8);
-    }
-
-    [Test]
     [Category(AbiCategories.UpstreamPort)]
-    [Category(AbiCategories.BehaviorCoverage)]
-    [Category(AbiCategories.Pure)]
-    [Category(AbiCategories.SdlPlatform)]
-    [UpstreamSdlTest("test/testautomation_platform.c", "platform_testGetFunctions")]
-    public async Task SDLGetPlatform_Should_Return_NonEmpty_String()
-    {
-        string platform = GetPlatform();
-
-        await Assert.That(platform).IsNotEmpty();
-    }
-
-    [Test]
     [Category(AbiCategories.HeaderCoverage)]
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.Pure)]
     [Category(AbiCategories.SdlPlatform)]
+    [UpstreamSdlTest("test/testautomation_platform.c", "platform_testGetFunctions")]
     public async Task SDLGetPlatform_Should_Return_Current_Os_Platform_String()
     {
         string platform = GetPlatform();
@@ -52,23 +24,11 @@ public sealed class PlatformAbiTests
 
     [Test]
     [Category(AbiCategories.UpstreamPort)]
-    [Category(AbiCategories.Mechanical)]
-    [Category(AbiCategories.Pure)]
-    [Category(AbiCategories.SdlPlatform)]
-    [UpstreamSdlTest("test/testautomation_platform.c", "platform_testGetVersion")]
-    public async Task SDLGetVersion_Should_Report_Sdl2_Version()
-    {
-        SDL_version version = GetVersion();
-
-        await Assert.That(version.major).IsEqualTo((byte)SDL_MAJOR_VERSION);
-        await Assert.That(version.minor).IsGreaterThanOrEqualTo((byte)SDL_MINOR_VERSION);
-    }
-
-    [Test]
     [Category(AbiCategories.HeaderCoverage)]
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.Pure)]
     [Category(AbiCategories.SdlPlatform)]
+    [UpstreamSdlTest("test/testautomation_platform.c", "platform_testGetVersion")]
     public async Task SDLGetVersion_Should_Match_Generated_Version_Constants()
     {
         SDL_version version = GetVersion();

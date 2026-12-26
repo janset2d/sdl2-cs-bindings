@@ -22,6 +22,10 @@
     <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\Janset.SDL2.Gfx\Janset.SDL2.Gfx.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Gfx" />
   </ItemGroup>
 
+  <ItemGroup>
+    <AssemblyMetadata Include="CoreGeneratedSources" Value="$(MSBuildThisFileDirectory)../../src/Janset.SDL2.Core/Generated" />
+  </ItemGroup>
+
   <Target Name="_EmbedApiSnapshotAssets" AfterTargets="ResolveProjectReferences" BeforeTargets="GetAssemblyAttributes">
     <ItemGroup>
       <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
