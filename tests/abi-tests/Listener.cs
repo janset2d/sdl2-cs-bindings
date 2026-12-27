@@ -36,6 +36,14 @@ internal sealed class Listener(List<string> seen)
 
     public void OnNative(int channel) => seen.Add("channel" + Text(channel));
 
+    public void OnStream(ReadOnlySpan<byte> stream) => seen.Add("stream" + Text(stream.Length));
+
+    public SDL_HitTestResult Answer(string name)
+    {
+        seen.Add(name);
+        return SDL_HitTestResult.SDL_HITTEST_DRAGGABLE;
+    }
+
     public void OnMusic() => seen.Add("music");
 
     /// <summary>A shorter interval each time. SDL can call once more after the last signal.</summary>

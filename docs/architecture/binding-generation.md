@@ -280,7 +280,7 @@ The normalization sequence is:
 | clong-dispatch | Emit a public long/ulong method over private exact-width imports: Compat dispatches Windows and Unix imports, Modern uses CLong/CULong; refuse a Windows input outside 32 bits |
 | uniform-opaque | Emit handle structs and rewrite single-pointer parameters, returns and fields |
 | callback-typing | Compat only. Type each callback slot from the Modern declaration and remove the Compat delegates. Refuse a slot without a typed counterpart, a slot with two different Modern signatures and a buffer field whose Modern counterpart is missing or differs |
-| callback-field | Replace function-pointer fields with pointer-backed callback structs. Refuse a callback struct name with two signatures |
+| callback-field | Replace function-pointer fields with pointer-backed callback structs. A C name that `callback_types` gives to a delegate leaves the struct with `<Struct>_<field>`. Refuse a callback struct name with two signatures |
 | audio-cvt | Core with `SDL_audio.h` only. Validate the ordered record and all ten typed slots, emit [storage and a borrowed view](binding-abi-policy.md#audio-conversion-records), and retarget imports and callbacks to the same native pointer marker |
 | element-indexer | Make the indexer of a struct array wrapper check its bounds and copy the element instead of returning a reference |
 | pointer-aligned | Turn each public `long` or `ulong` field of a record into a property over private pointer-aligned storage |

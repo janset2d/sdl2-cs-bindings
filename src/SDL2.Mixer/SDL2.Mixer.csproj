@@ -28,11 +28,13 @@
     <Compile Include="Support/**/*.cs" />
   </ItemGroup>
 
-  <!-- Two helpers of Core. They are internal there, so a family compiles its own copy of the same files. -->
+  <!-- The helpers of Core. They are internal there, so a family compiles its own copy of the same files. -->
   <ItemGroup>
     <Compile Include="*.cs" />
     <Compile Include="../SDL2.Core/NativeText.cs" LinkBase="Shared" />
     <Compile Include="../SDL2.Core/CallbackFailure.cs" LinkBase="Shared" />
+    <Compile Include="../SDL2.Core/ICallbackOwners.cs" LinkBase="Shared" />
+    <Compile Include="../SDL2.Core/CallbackTable.cs" LinkBase="Shared" />
   </ItemGroup>
 
   <!-- System.Memory polyfill for ReadOnlySpan<T> on legacy TFMs. -->

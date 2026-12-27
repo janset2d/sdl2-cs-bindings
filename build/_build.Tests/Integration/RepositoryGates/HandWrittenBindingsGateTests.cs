@@ -18,6 +18,7 @@ public sealed class HandWrittenBindingsGateTests
         ["*/Support/NativeTypeNameAttribute.cs"] = "The generated code only uses it.",
         ["SDL2.Core/CallbackFailure.cs"] = "Every callback form shares it, and a generated copy in each would be the same.",
         ["SDL2.Core/CallbackTable.cs"] = "Every callback form shares it, and a generated copy in each would be the same.",
+        ["SDL2.Core/ICallbackOwners.cs"] = "Every function that ends a callback by its owner shares it.",
         ["SDL2.Core/NativeText.cs"] = "The forms with UTF-8 and Latin-1 share it, and a generated copy in each would be the same.",
         ["SDL2.Core/PixelBuffer.cs"] = "No header says how many bytes a pitch and a format need.",
         ["SDL2.Core/PointerAligned64.cs"] = "The generated 64-bit fields share it.",

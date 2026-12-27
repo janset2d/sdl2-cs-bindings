@@ -78,10 +78,10 @@ public sealed class CallbackLifetimeTests
         SDL_TimerCallback callback = interval => interval;
         var entry = timers.Add(callback);
 
-        timers.RemoveResult(0);
+        timers.Remove(timers.NumberOf(0));
         var isKept = timers.Find(entry) == callback;
-        timers.SetResult(entry, 7);
-        timers.RemoveResult(7);
+        timers.SetOwner(entry, 7);
+        timers.Remove(timers.NumberOf(7));
 
         await Assert.That(isKept).IsTrue();
         await Assert.That(timers.Find(entry)).IsNull();

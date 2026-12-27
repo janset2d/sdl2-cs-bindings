@@ -36,7 +36,7 @@ internal static class LayoutMappings
         Add<SDL_AssertState>,
         Add<SDL_AudioCVTNative>,
         Add<SDL_AudioCVTStorage>,
-        Add<SDL_AudioCallback>,
+        Add<SDL_AudioSpec_callback>,
         Add<SDL_AudioDeviceEvent>,
         Add<SDL_AudioFilter>,
         Add<SDL_AudioSpec>,
@@ -227,7 +227,7 @@ internal static class LayoutMappings
 
     internal static readonly string[] Callbacks =
     [
-        "SDL_AudioCallback", "SDL_AudioFilter", "SDL_VirtualJoystickDesc_Rumble", "SDL_VirtualJoystickDesc_RumbleTriggers",
+        "SDL_AudioSpec_callback", "SDL_AudioFilter", "SDL_VirtualJoystickDesc_Rumble", "SDL_VirtualJoystickDesc_RumbleTriggers",
         "SDL_VirtualJoystickDesc_SendEffect", "SDL_VirtualJoystickDesc_SetLED", "SDL_VirtualJoystickDesc_SetPlayerIndex",
         "SDL_VirtualJoystickDesc_Update"
     ];

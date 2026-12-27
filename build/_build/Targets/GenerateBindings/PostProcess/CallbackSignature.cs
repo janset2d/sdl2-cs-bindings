@@ -34,18 +34,24 @@ internal sealed record CallbackSignature(DelegateDeclarationSyntax Delegate, str
         var native = new List<(string Type, string Name)>();
         var arguments = new List<string>();
         var types = new Queue<string>(pointer.ParameterList.Parameters.SkipLast(1).Select(parameter => parameter.Type.ToString()));
-        TakeUserData(types, native);
 
         foreach (var parameter in type.ParameterList.Parameters)
         {
+            // A buffer that C calls void * is a nint as well, and the length behind it tells the two apart.
+            if (parameter.Type!.ToString() != "Span<byte>" || types.ElementAtOrDefault(1) != "int")
+            {
+                TakeUserData(types, native);
+            }
+
             if (Argument(parameter, types, native, enums) is not { } argument)
             {
                 return null;
             }
 
             arguments.Add(argument);
-            TakeUserData(types, native);
         }
+
+        TakeUserData(types, native);
 
         var returnType = pointer.ParameterList.Parameters[^1].Type.ToString();
         var isSame = type.ReturnType.ToString() == returnType || (AnswersYesOrNo(type) && returnType == "int");
@@ -56,8 +62,11 @@ internal sealed record CallbackSignature(DelegateDeclarationSyntax Delegate, str
             : null;
     }
 
-    /// <summary>What the entry point does with the delegate that <paramref name="callback"/> finds. In a late call the event passes, and a timer ends.</summary>
-    public string Call(string callback)
+    /// <summary>
+    /// What the entry point does with the delegate that <paramref name="callback"/> finds. In a late call the event passes and a timer ends. Zero
+    /// is also the harmless answer of an enum: SDL asks the assertion again, and a point of a window is an ordinary one.
+    /// </summary>
+    public string Call(string callback, bool endsWithZero)
     {
         if (ReturnType == "void")
         {
@@ -69,11 +78,16 @@ internal sealed record CallbackSignature(DelegateDeclarationSyntax Delegate, str
             return $"return {callback}?.Invoke({Arguments}) == false ? 0 : 1;";
         }
 
+        if (!endsWithZero)
+        {
+            return $"return {callback}?.Invoke({Arguments}) ?? default;";
+        }
+
         return $"var next = {callback}?.Invoke({Arguments}) ?? default;\nif (next == 0)\n{{\nTable.Remove({UserData});\n}}\nreturn next;";
     }
 
     /// <summary>The callback gives a number, and zero ends it.</summary>
-    public bool GivesNumber => ReturnType != "void" && !AnswersYesOrNo(Delegate);
+    public bool GivesNumber => ReturnType is "int" or "uint" && !AnswersYesOrNo(Delegate);
 
     private static bool AnswersYesOrNo(DelegateDeclarationSyntax type) => type.ReturnType.ToString() == "bool";
 
@@ -101,11 +115,13 @@ internal sealed record CallbackSignature(DelegateDeclarationSyntax Delegate, str
                 return $"NativeText.Read((nint){name})";
             case "string?" when type == "byte*":
                 return $"{name} == null ? null : NativeText.Read((nint){name})";
-            case "Span<byte>" when type == "byte*" && types.TryDequeue(out var length) && length == "int":
+            case "Span<byte>" when type is "byte*" or "nint" && types.TryDequeue(out var length) && length == "int":
                 native.Add((length, $"{parameter.Identifier.ValueText}Length"));
-                return $"new Span<byte>({name}, {parameter.Identifier.ValueText}Length)";
-            case var managed when parameter.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.RefKeyword)) && type == $"{managed}*":
-                return $"ref *{name}";
+                return $"new Span<byte>((void*){name}, {parameter.Identifier.ValueText}Length)";
+            case var managed when parameter.Modifiers is [{ Text: "ref" or "in" } modifier] && type == $"{managed}*":
+                return $"{modifier.Text} *{name}";
+            case var managed when managed.EndsWith("Ptr", StringComparison.Ordinal) && type == $"{managed[..^3]}*":
+                return name;
             case var managed when managed == type && parameter.Modifiers.Count == 0:
                 return name;
             case var managed when type is "int" or "uint" && parameter.Modifiers.Count == 0 && enums.Contains(managed, StringComparer.Ordinal):

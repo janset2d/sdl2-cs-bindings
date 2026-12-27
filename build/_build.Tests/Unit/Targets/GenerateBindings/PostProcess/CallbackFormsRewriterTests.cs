@@ -14,15 +14,24 @@ public sealed class CallbackFormsRewriterTests
     {
         FamilyId = "sdl2-core",
         RawForms = [],
+        FriendlyForms = ImmutableDictionary<string, ImmutableDictionary<string, string>>.Empty
+            .Add("SDL_GetSpec", ImmutableDictionary<string, string>.Empty.Add("spec", "out")),
         CallbackTypes = ImmutableDictionary<string, string>.Empty
+            .Add("SDL_AudioCallback", "void (Span<byte> stream)")
+            .Add("SDL_HitTest", "SDL_HitTestResult (SDL_Window win, in SDL_Point area)")
+            .Add("SDL_Effect", "void (int chan, Span<byte> stream)")
+            .Add("SDL_EffectDone", "void (int chan)")
             .Add("SDL_EventFilter", "bool (ref SDL_Event @event)")
             .Add("SDL_FinishedCallback", "void (int channel)")
             .Add("SDL_TimerCallback", "uint (uint interval)"),
         CallbackForms = ImmutableDictionary<string, string>.Empty
+            .Add("SDL_OpenDevice", "until SDL_CloseDevice")
+            .Add("SDL_SetHitTest", "slot of window until SDL_DestroyWindow")
+            .Add("SDL_AddEffect", "until the call of d")
             .Add("SDL_SetFilter", "slot")
             .Add("SDL_Finished", "slot")
             .Add("SDL_AddTimer", "until zero or SDL_RemoveTimer"),
-        RawCallbacks = ImmutableDictionary<string, ImmutableList<string>>.Empty.Add("A reason.", ["SDL_AudioCallback", "SDL_GetHook", "SDL_SetHook"]),
+        RawCallbacks = ImmutableDictionary<string, ImmutableList<string>>.Empty.Add("A reason.", ["SDL_Desc_Update", "SDL_GetHook", "SDL_SetHook"]),
     };
 
     /// <summary>Modern .NET gets the address of a static method, and only the older frameworks get a delegate that the runtime turns into one.</summary>
@@ -41,7 +50,15 @@ public sealed class CallbackFormsRewriterTests
         await Assert.That(output).Contains("SDL_FinishedPtr([NativeTypeName(\"SDL_FinishedCallback\")]").Because("a null fits both forms of a callback without user data");
         await Assert.That(output).Contains("private static extern SDL_bool SDL_RemoveTimer_Import(");
         await Assert.That(output).Contains($"{Warning}\n        #if NET5_0_OR_GREATER").Because("the platform stands between the warning and the function");
-        await Assert.That(output.Split(Warning).Length - 1).IsEqualTo(4).Because("four functions take a callback, and the others only have or give one");
+        await Assert.That(output.Split(Warning).Length - 1).IsEqualTo(7).Because("seven functions take a callback, and the others only have, fill or give one");
+    }
+
+    /// <summary>SDL can give the number to the next device before the call is back, and no test against SDL can hold that moment.</summary>
+    [Test]
+    public async Task Rewrite_Should_Look_An_Owner_Up_Before_The_Call_That_Ends_It()
+    {
+        await Assert.That(PostProcessFixture.RewriteToLf(FixtureLoader.Load(Source), new CallbackFormsRewriter(Profile, isModern: true)))
+            .Contains("var number = owners?.NumberOf((nint)dev) ?? 0;\n            SDL_CloseDevice_Import(dev);\n            owners?.Remove(number);");
     }
 
     [Test]
@@ -65,7 +82,7 @@ public sealed class CallbackFormsRewriterTests
         var undecided = Profile with { RawCallbacks = Profile.RawCallbacks.SetItem("A reason.", ["SDL_GetHook"]) };
 
         await Assert.That(Errors(undecided)).IsEqualTo(
-            "callback-forms: sdl2-core: 'SDL_AudioCallback' has a callback: say in callback_forms how long SDL keeps it, or name it in raw_callbacks with the reason; " +
+            "callback-forms: sdl2-core: 'SDL_Desc_Update' has a callback: say in callback_forms how long SDL keeps it, or name it in raw_callbacks with the reason; " +
             "'SDL_SetHook' has a callback: say in callback_forms how long SDL keeps it, or name it in raw_callbacks with the reason.");
     }
 
@@ -79,6 +96,9 @@ public sealed class CallbackFormsRewriterTests
     [Arguments("SDL_Finished", "SDL_FinishedCallback", "slot", "void (int channel, int other)")]
     [Arguments("SDL_Finished", "SDL_FinishedCallback", "slot", "bool (int channel)")]
     [Arguments("SDL_SetFilter", "SDL_EventFilter", "slot", "bool (SDL_Event @event)")]
+    [Arguments("SDL_SetHitTest", "SDL_HitTest", "slot of win until SDL_DestroyWindow", "SDL_HitTestResult (SDL_Window win, in SDL_Point area)")]
+    [Arguments("SDL_AddEffect", "SDL_Effect", "until the call of done", "void (int chan, Span<byte> stream)")]
+    [Arguments("SDL_AddEffect", "SDL_Effect", "call", "void (int chan, Span<byte> stream)")]
     [Arguments("SDL_SetFilter", "SDL_EventFilter", "slot", "bool ref SDL_Event @event")]
     public async Task Rewrite_Should_Refuse_What_The_Header_Rules_Out(string function, string type, string lifetime, string signature)
     {

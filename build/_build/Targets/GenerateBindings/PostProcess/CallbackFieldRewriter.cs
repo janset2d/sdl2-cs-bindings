@@ -5,14 +5,15 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Build.Targets.GenerateBindings.PostProcess;
 
-internal sealed class CallbackFieldRewriter : CSharpSyntaxRewriter
+/// <param name="delegates">The callback types whose C name belongs to the delegate.</param>
+internal sealed class CallbackFieldRewriter(IReadOnlyCollection<string> delegates) : CSharpSyntaxRewriter
 {
     private readonly Dictionary<string, FunctionPointerTypeSyntax> _signatures = new([], StringComparer.Ordinal);
     private readonly List<StructDeclarationSyntax> _wrappers = [];
 
-    public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory)
+    public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory, IReadOnlyCollection<string> delegates)
     {
-        var rewriter = new CallbackFieldRewriter();
+        var rewriter = new CallbackFieldRewriter(delegates);
         var declaredTypes = new HashSet<string>([], StringComparer.Ordinal);
         var rewrittenFiles = new List<(FilePath Path, SyntaxNode Root)>();
 
@@ -82,8 +83,8 @@ internal sealed class CallbackFieldRewriter : CSharpSyntaxRewriter
         return node.WithDeclaration(node.Declaration.WithType(SyntaxFactory.IdentifierName(name).WithTriviaFrom(pointer)));
     }
 
-    private static string FieldName(StructDeclarationSyntax owner, FieldDeclarationSyntax field) =>
-        NativeTypeName(field) is { } native && SyntaxFacts.IsValidIdentifier(native)
+    private string FieldName(StructDeclarationSyntax owner, FieldDeclarationSyntax field) =>
+        NativeTypeName(field) is { } native && SyntaxFacts.IsValidIdentifier(native) && !delegates.Contains(native, StringComparer.Ordinal)
             ? native
             : $"{owner.Identifier.ValueText}_{field.Declaration.Variables.Single().Identifier.ValueText}";
 

@@ -111,6 +111,14 @@ namespace Janset.SDL2.Mixer
 
     public delegate void Mix_ChannelFinishedCallback(int channel);
 
+    /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_EffectFunc_t"]/*'/>
+    public delegate void Mix_EffectFunc_t(int chan, Span<byte> stream);
+
+    /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_EffectDone_t"]/*'/>
+    public delegate void Mix_EffectDone_t(int chan);
+
+    public delegate bool Mix_EachSoundFontCallback(string path);
+
     public static unsafe partial class SDL_mixer
     {
         /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Linked_Version"]/*'/>
@@ -423,7 +431,7 @@ namespace Janset.SDL2.Mixer
             {
                 try
                 {
-                    Current?.Invoke(new Span<byte>(stream, streamLength));
+                    Current?.Invoke(new Span<byte>((void*)stream, streamLength));
                 }
                 catch (Exception error)
                 {
@@ -462,7 +470,7 @@ namespace Janset.SDL2.Mixer
             {
                 try
                 {
-                    Current?.Invoke(new Span<byte>(stream, streamLength));
+                    Current?.Invoke(new Span<byte>((void*)stream, streamLength));
                 }
                 catch (Exception error)
                 {
@@ -560,6 +568,55 @@ namespace Janset.SDL2.Mixer
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_RegisterEffect(int chan, [NativeTypeName("Mix_EffectFunc_t")] delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f, [NativeTypeName("Mix_EffectDone_t")] delegate* unmanaged[Cdecl]<int, nint, void> d, [NativeTypeName("void*")] nint arg);
+
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_RegisterEffect(int, Mix_EffectFunc_t, Mix_EffectDone_t?)"]/*'/>
+        public static int Mix_RegisterEffect(int chan, Mix_EffectFunc_t f, Mix_EffectDone_t? d = null)
+        {
+            var number = Mix_RegisterEffectCallbacks.Table.Add(f ?? throw new ArgumentNullException(nameof(f)), last: d);
+            var result = Mix_RegisterEffect(chan, Mix_RegisterEffectCallbacks.Pointer, Mix_RegisterEffectCallbacks.LastPointer, number);
+            if (result == 0)
+            {
+                Mix_RegisterEffectCallbacks.Table.Remove(number);
+            }
+
+            return result;
+        }
+
+        private static class Mix_RegisterEffectCallbacks
+        {
+            internal static readonly CallbackTable<Mix_EffectFunc_t> Table = new CallbackTable<Mix_EffectFunc_t>();
+            internal static delegate* unmanaged[Cdecl]<int, nint, int, nint, void> Pointer => &Run;
+
+            [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+            private static void Run(int chan, nint stream, int streamLength, nint userdata)
+            {
+                try
+                {
+                    Table.Find(userdata)?.Invoke(chan, new Span<byte>((void*)stream, streamLength));
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("Mix_RegisterEffect", error);
+                    throw;
+                }
+            }
+
+            internal static delegate* unmanaged[Cdecl]<int, nint, void> LastPointer => &RunLast;
+
+            [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+            private static void RunLast(int chan, nint userdata)
+            {
+                try
+                {
+                    ((Mix_EffectDone_t? )Table.TakeLast(userdata))?.Invoke(chan);
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("Mix_RegisterEffect", error);
+                    throw;
+                }
+            }
+        }
 
         /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_UnregisterEffect"]/*'/>
         [LibraryImport("SDL2_mixer")]
@@ -851,6 +908,35 @@ namespace Janset.SDL2.Mixer
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_EachSoundFont([NativeTypeName("Mix_EachSoundFontCallback")] delegate* unmanaged[Cdecl]<byte*, nint, int> function, [NativeTypeName("void*")] nint data);
+
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_EachSoundFont(Mix_EachSoundFontCallback)"]/*'/>
+        public static int Mix_EachSoundFont(Mix_EachSoundFontCallback function)
+        {
+            var number = Mix_EachSoundFontCallbacks.Table.Add(function ?? throw new ArgumentNullException(nameof(function)));
+            var result = Mix_EachSoundFont(Mix_EachSoundFontCallbacks.Pointer, number);
+            Mix_EachSoundFontCallbacks.Table.Remove(number);
+            return result;
+        }
+
+        private static class Mix_EachSoundFontCallbacks
+        {
+            internal static readonly CallbackTable<Mix_EachSoundFontCallback> Table = new CallbackTable<Mix_EachSoundFontCallback>();
+            internal static delegate* unmanaged[Cdecl]<byte*, nint, int> Pointer => &Run;
+
+            [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+            private static int Run(byte* path, nint userdata)
+            {
+                try
+                {
+                    return Table.Find(userdata)?.Invoke(NativeText.Read((nint)path)) == false ? 0 : 1;
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("Mix_EachSoundFont", error);
+                    throw;
+                }
+            }
+        }
 
         /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetTimidityCfg"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_SetTimidityCfg")]

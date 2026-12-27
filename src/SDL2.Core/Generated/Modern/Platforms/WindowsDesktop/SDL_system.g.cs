@@ -7,6 +7,8 @@ using System.Runtime.Versioning;
 namespace Janset.SDL2
 {
     #nullable enable
+    public delegate void SDL_WindowsMessageHook(nint hWnd, uint message, ulong wParam, long lParam);
+
     public static unsafe partial class SDL
     {
         /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_SetWindowsMessageHook"]/*'/>
@@ -16,6 +18,44 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_SetWindowsMessageHook([NativeTypeName("SDL_WindowsMessageHook")] delegate* unmanaged[Cdecl]<nint, nint, uint, ulong, long, void> callback, [NativeTypeName("void*")] nint userdata);
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_SetWindowsMessageHook(SDL_WindowsMessageHook?)"]/*'/>
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+        public static void SDL_SetWindowsMessageHook(SDL_WindowsMessageHook? callback)
+        {
+            if (callback is null)
+            {
+                SDL_SetWindowsMessageHook(null, 0);
+                SDL_SetWindowsMessageHookCallbacks.Current = null;
+                return;
+            }
+
+            SDL_SetWindowsMessageHookCallbacks.Current = callback;
+            SDL_SetWindowsMessageHook(SDL_SetWindowsMessageHookCallbacks.Pointer, 0);
+        }
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+        private static class SDL_SetWindowsMessageHookCallbacks
+        {
+            internal static volatile SDL_WindowsMessageHook? Current;
+            internal static delegate* unmanaged[Cdecl]<nint, nint, uint, ulong, long, void> Pointer => &Run;
+
+            [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+            private static void Run(nint userdata, nint hWnd, uint message, ulong wParam, long lParam)
+            {
+                try
+                {
+                    Current?.Invoke(hWnd, message, wParam, lParam);
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_SetWindowsMessageHook", error);
+                    throw;
+                }
+            }
+        }
 
         /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_Direct3D9GetAdapterIndex"]/*'/>
         #if NET5_0_OR_GREATER

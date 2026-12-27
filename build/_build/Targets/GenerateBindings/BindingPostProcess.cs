@@ -87,7 +87,7 @@ internal static class BindingPostProcess
                 await CompatCallbackTyping.ApplyAsync(files, directory);
                 break;
             case "callback-field":
-                await CallbackFieldRewriter.ApplyAsync(files, directory);
+                await CallbackFieldRewriter.ApplyAsync(files, directory, [.. profile.CallbackTypes.Keys]);
                 break;
             case "audio-cvt":
                 await AudioCvtRewriter.ApplyAsync(files, directory);
