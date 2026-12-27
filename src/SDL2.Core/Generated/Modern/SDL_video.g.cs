@@ -444,7 +444,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_SetWindowIcon(SDL_Window window, SDL_Surface* icon);
+        public static partial void SDL_SetWindowIcon(SDL_Window window, SDL_SurfacePtr icon);
 
         [LibraryImport("SDL2", EntryPoint = "SDL_SetWindowData")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -639,7 +639,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* SDL_GetWindowSurface(SDL_Window window);
+        public static partial SDL_SurfacePtr SDL_GetWindowSurface(SDL_Window window);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -700,10 +700,16 @@ namespace Janset.SDL2
             return SDL_SetWindowMouseRectPtr(window, rect.HasValue ? &rectValue : null);
         }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetWindowMouseRect")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const SDL_Rect *")]
-        public static partial SDL_Rect* SDL_GetWindowMouseRect(SDL_Window window);
+        public static partial SDL_Rect* SDL_GetWindowMouseRectPtr(SDL_Window window);
+
+        public static SDL_Rect? SDL_GetWindowMouseRect(SDL_Window window)
+        {
+            var result = (nint)SDL_GetWindowMouseRectPtr(window);
+            return result == 0 ? null : *(SDL_Rect*)result;
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

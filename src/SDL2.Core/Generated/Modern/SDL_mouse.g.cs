@@ -105,7 +105,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Cursor SDL_CreateColorCursor(SDL_Surface* surface, int hot_x, int hot_y);
+        public static partial SDL_Cursor SDL_CreateColorCursor(SDL_SurfacePtr surface, int hot_x, int hot_y);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

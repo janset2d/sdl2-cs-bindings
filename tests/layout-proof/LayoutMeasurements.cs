@@ -189,7 +189,8 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
             return;
         }
 
-        if (quarantined || handle || LayoutMappings.Callbacks.Contains(type.Name, StringComparer.Ordinal))
+        if (quarantined || handle || LayoutMappings.Callbacks.Contains(type.Name, StringComparer.Ordinal) ||
+            LayoutMappings.RecordPointers.Contains(type.Name, StringComparer.Ordinal))
         {
             CheckScalar(type, typeof(nint), quarantined || handle ? "<Value>k__BackingField" : "_value");
 

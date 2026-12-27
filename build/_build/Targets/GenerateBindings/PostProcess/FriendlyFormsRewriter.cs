@@ -127,12 +127,18 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         // A keyword or a missing count tells two forms apart. Without one, a null fits both the pointer and what stands for it.
         var isDistinct = form.Values.Any(kind => kind.Name is FriendlyFormKind.Ref or FriendlyFormKind.Out || kind is { Length.Length: > 0, HasFixedLength: false });
         var takesNull = form.Values.Any(kind => kind is { Name: FriendlyFormKind.In, TakesNull: true } || kind.HasFixedLength);
-        var isRenamed = form.Values.Any(kind => kind.IsText) || (takesNull && !isDistinct);
+        var isRenamed = form.Values.Any(kind => kind.IsText || kind.Name == FriendlyFormKind.Value) || (takesNull && !isDistinct);
         var pointerName = isRenamed ? name + "Ptr" : name;
         var hasByteSpans = form.Any(slot => slot is { Key: not Result, Value: { Name: FriendlyFormKind.Utf8, TakesNull: false } });
         IEnumerable<MethodDeclarationSyntax> friendly = hasByteSpans
             ? [FriendlyForm(method, form, pointerName, byteSpans: false).AddAttributeLists(Priority()), FriendlyForm(method, form, pointerName, byteSpans: true)]
             : [FriendlyForm(method, form, pointerName, byteSpans: false)];
+
+        if (form.Values.Any(kind => kind is { Name: FriendlyFormKind.Ref, TakesNull: true }))
+        {
+            friendly = friendly.Append(FriendlyForm(method, form, pointerName, byteSpans: false, leavesOutLast: true));
+        }
+
         var pointerForm = isRenamed ? PointerForm(method, pointerName) : method;
         var forms = ClongDualDispatchRewriter.AttachReplacementTrivia(method, friendly.Prepend(pointerForm).Select(member => member.NormalizeWhitespace()));
 
@@ -179,11 +185,13 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             { Name: not (FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span), Length.Length: > 0 } => false,
             { Name: FriendlyFormKind.Pointer, TakesNull: false } => !isText,
             { Name: FriendlyFormKind.Utf8 } when parameter is null => isText,
+            { Name: FriendlyFormKind.Value } when parameter is null => isValue,
             { Name: FriendlyFormKind.ReadOnlySpan, TakesNull: false } when parameter is null => isValue && length is "int*" && form[kind.Length].Name == FriendlyFormKind.Out,
             _ when parameter is null => false,
             { Name: FriendlyFormKind.Utf8 } or { Name: FriendlyFormKind.Latin1, TakesNull: false } => isText && isConstant,
             { Name: FriendlyFormKind.Utf16, TakesNull: false } => isConstant && type.ToString() == "ushort*",
             { Name: FriendlyFormKind.In } => isValue && isConstant,
+            { Name: FriendlyFormKind.Ref, TakesNull: true } => isValue && !isConstant && parameter == parameters.Last(),
             { Name: FriendlyFormKind.Ref or FriendlyFormKind.Out, TakesNull: false } => isValue && !isConstant,
             { Name: FriendlyFormKind.ReadOnlySpan } => isValue && isConstant && isCounted,
             { Name: FriendlyFormKind.Span } => (isValue || isText) && !isConstant && isCounted,
@@ -191,7 +199,8 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         };
     }
 
-    private static string NativeType(IEnumerable<AttributeListSyntax> attributes)
+    /// <summary>The type as the header spells it, or nothing when C# spells it the same.</summary>
+    internal static string NativeType(IEnumerable<AttributeListSyntax> attributes)
     {
         var literal = attributes
             .SelectMany(list => list.Attributes)
@@ -214,7 +223,9 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         return renamed.WithIdentifier(SyntaxFactory.Identifier(pointerName));
     }
 
-    private static MethodDeclarationSyntax FriendlyForm(MethodDeclarationSyntax method, Dictionary<string, FriendlyFormKind> form, string pointerName, bool byteSpans)
+    /// <summary>A <c>ref</c> cannot be null. The form that leaves out the last parameter passes NULL for it.</summary>
+    private static MethodDeclarationSyntax FriendlyForm(
+        MethodDeclarationSyntax method, Dictionary<string, FriendlyFormKind> form, string pointerName, bool byteSpans, bool leavesOutLast = false)
     {
         var parts = new FriendlyFormParts();
         var parameters = method.ParameterList.Parameters;
@@ -223,7 +234,11 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         {
             var name = parameter.Identifier.ValueText;
 
-            if (form.Values.Any(kind => kind.Length == name))
+            if (leavesOutLast && parameter == parameters.Last())
+            {
+                parts.LeaveOut();
+            }
+            else if (form.Values.Any(kind => kind.Length == name))
             {
                 var spans = parameters.Where(span => form.GetValueOrDefault(span.Identifier.ValueText)?.Length == name);
                 parts.AddLength(parameter, [.. spans.Select(span => span.Identifier.Text)]);
@@ -253,6 +268,13 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             returnType = $"ReadOnlySpan<{element}>";
             call = $"(nint){call}";
             result = $"{local} == 0 ? default : new {returnType}((void*){local}, {span.Length})";
+        }
+        else if (form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.Value } value)
+        {
+            var element = ((PointerTypeSyntax)method.ReturnType).ElementType.ToString();
+            returnType = value.TakesNull ? $"{element}?" : element;
+            call = $"(nint){call}";
+            result = $"{local} == 0 ? {(value.TakesNull ? "null" : "default")} : *({element}*){local}";
         }
 
         return (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(

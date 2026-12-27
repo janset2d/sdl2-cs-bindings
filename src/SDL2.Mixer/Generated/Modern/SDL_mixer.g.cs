@@ -31,6 +31,50 @@ namespace Janset.SDL2.Mixer
         public byte volume;
     }
 
+    #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct Mix_ChunkPtr : IEquatable<Mix_ChunkPtr>
+    {
+        private readonly nint _value;
+
+        public Mix_ChunkPtr(Mix_Chunk* value) => _value = (nint)value;
+
+        public static Mix_ChunkPtr Null => default;
+
+        public Mix_Chunk* Value => (Mix_Chunk*)_value;
+
+        public bool IsNull => _value == 0;
+
+        public bool IsNotNull => _value != 0;
+
+        public int allocated => Value->allocated;
+
+        public Span<byte> abuf => new Span<byte>(Value->abuf, checked((int)Value->alen));
+
+        public uint alen => Value->alen;
+
+        public byte volume => Value->volume;
+
+        public bool Equals(Mix_ChunkPtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is Mix_ChunkPtr other && Equals(other);
+
+        public override int GetHashCode() => _value.GetHashCode();
+
+        public static bool operator ==(Mix_ChunkPtr left, Mix_ChunkPtr right) => left.Equals(right);
+
+        public static bool operator !=(Mix_ChunkPtr left, Mix_ChunkPtr right) => !left.Equals(right);
+
+        public static implicit operator Mix_ChunkPtr(Mix_Chunk* value) => new Mix_ChunkPtr(value);
+
+        public static implicit operator Mix_Chunk*(Mix_ChunkPtr value) => value.Value;
+
+        public static explicit operator Mix_ChunkPtr(nint value) => new Mix_ChunkPtr((Mix_Chunk*)value);
+
+        public static explicit operator nint(Mix_ChunkPtr value) => value._value;
+    }
+    #nullable restore
+
     public enum Mix_Fading : int
     {
         MIX_NO_FADING,
@@ -58,10 +102,16 @@ namespace Janset.SDL2.Mixer
     #nullable enable
     public static unsafe partial class SDL_mixer
     {
-        [LibraryImport("SDL2_mixer")]
+        [LibraryImport("SDL2_mixer", EntryPoint = "Mix_Linked_Version")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const SDL_version *")]
-        public static partial SDL_version* Mix_Linked_Version();
+        public static partial SDL_version* Mix_Linked_VersionPtr();
+
+        public static SDL_version Mix_Linked_Version()
+        {
+            var result = (nint)Mix_Linked_VersionPtr();
+            return result == 0 ? default : *(SDL_version*)result;
+        }
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -114,14 +164,14 @@ namespace Janset.SDL2.Mixer
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial Mix_Chunk* Mix_LoadWAV_RW(SDL_RWops src, int freesrc);
+        public static partial Mix_ChunkPtr Mix_LoadWAV_RW(SDL_RWops src, int freesrc);
 
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_LoadWAV")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial Mix_Chunk* Mix_LoadWAVPtr([NativeTypeName("const char *")] byte* file);
+        public static partial Mix_ChunkPtr Mix_LoadWAVPtr([NativeTypeName("const char *")] byte* file);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static Mix_Chunk* Mix_LoadWAV(string file)
+        public static Mix_ChunkPtr Mix_LoadWAV(string file)
         {
             using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* filePointer = fileText)
@@ -130,7 +180,7 @@ namespace Janset.SDL2.Mixer
             }
         }
 
-        public static Mix_Chunk* Mix_LoadWAV(ReadOnlySpan<byte> file)
+        public static Mix_ChunkPtr Mix_LoadWAV(ReadOnlySpan<byte> file)
         {
             using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
             fixed (byte* filePointer = fileText)
@@ -172,15 +222,15 @@ namespace Janset.SDL2.Mixer
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial Mix_Chunk* Mix_QuickLoad_WAV([NativeTypeName("Uint8 *")] byte* mem);
+        public static partial Mix_ChunkPtr Mix_QuickLoad_WAV([NativeTypeName("Uint8 *")] byte* mem);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial Mix_Chunk* Mix_QuickLoad_RAW([NativeTypeName("Uint8 *")] byte* mem, [NativeTypeName("Uint32")] uint len);
+        public static partial Mix_ChunkPtr Mix_QuickLoad_RAW([NativeTypeName("Uint8 *")] byte* mem, [NativeTypeName("Uint32")] uint len);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void Mix_FreeChunk(Mix_Chunk* chunk);
+        public static partial void Mix_FreeChunk(Mix_ChunkPtr chunk);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -370,11 +420,11 @@ namespace Janset.SDL2.Mixer
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int Mix_PlayChannel(int channel, Mix_Chunk* chunk, int loops);
+        public static partial int Mix_PlayChannel(int channel, Mix_ChunkPtr chunk, int loops);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int Mix_PlayChannelTimed(int channel, Mix_Chunk* chunk, int loops, int ticks);
+        public static partial int Mix_PlayChannelTimed(int channel, Mix_ChunkPtr chunk, int loops, int ticks);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -390,11 +440,11 @@ namespace Janset.SDL2.Mixer
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int Mix_FadeInChannel(int channel, Mix_Chunk* chunk, int loops, int ms);
+        public static partial int Mix_FadeInChannel(int channel, Mix_ChunkPtr chunk, int loops, int ms);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int Mix_FadeInChannelTimed(int channel, Mix_Chunk* chunk, int loops, int ms, int ticks);
+        public static partial int Mix_FadeInChannelTimed(int channel, Mix_ChunkPtr chunk, int loops, int ms, int ticks);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -402,7 +452,7 @@ namespace Janset.SDL2.Mixer
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int Mix_VolumeChunk(Mix_Chunk* chunk, int volume);
+        public static partial int Mix_VolumeChunk(Mix_ChunkPtr chunk, int volume);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -575,7 +625,7 @@ namespace Janset.SDL2.Mixer
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial Mix_Chunk* Mix_GetChunk(int channel);
+        public static partial Mix_ChunkPtr Mix_GetChunk(int channel);
 
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

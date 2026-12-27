@@ -93,7 +93,7 @@ namespace Janset.SDL2
         public static extern SDL_Cursor SDL_CreateCursor([NativeTypeName("const Uint8 *")] byte* data, [NativeTypeName("const Uint8 *")] byte* mask, int w, int h, int hot_x, int hot_y);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Cursor SDL_CreateColorCursor(SDL_Surface* surface, int hot_x, int hot_y);
+        public static extern SDL_Cursor SDL_CreateColorCursor(SDL_SurfacePtr surface, int hot_x, int hot_y);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Cursor SDL_CreateSystemCursor(SDL_SystemCursor id);

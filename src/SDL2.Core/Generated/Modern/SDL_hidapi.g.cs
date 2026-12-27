@@ -46,6 +46,72 @@ namespace Janset.SDL2
         public SDL_hid_device_info* next;
     }
 
+    #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_hid_device_infoPtr : IEquatable<SDL_hid_device_infoPtr>
+    {
+        private readonly nint _value;
+
+        public SDL_hid_device_infoPtr(SDL_hid_device_info* value) => _value = (nint)value;
+
+        public static SDL_hid_device_infoPtr Null => default;
+
+        public SDL_hid_device_info* Value => (SDL_hid_device_info*)_value;
+
+        public bool IsNull => _value == 0;
+
+        public bool IsNotNull => _value != 0;
+
+        public ReadOnlySpan<byte> path => new ReadOnlySpan<byte>(Value->path, NativeText.Length((nint)Value->path));
+
+        public string? GetPath() => Value->path == null ? null : NativeText.Read((nint)Value->path);
+
+        public ushort vendor_id => Value->vendor_id;
+
+        public ushort product_id => Value->product_id;
+
+        public nint serial_number => Value->serial_number;
+
+        public ushort release_number => Value->release_number;
+
+        public nint manufacturer_string => Value->manufacturer_string;
+
+        public nint product_string => Value->product_string;
+
+        public ushort usage_page => Value->usage_page;
+
+        public ushort usage => Value->usage;
+
+        public int interface_number => Value->interface_number;
+
+        public int interface_class => Value->interface_class;
+
+        public int interface_subclass => Value->interface_subclass;
+
+        public int interface_protocol => Value->interface_protocol;
+
+        public SDL_hid_device_infoPtr next => Value->next;
+
+        public bool Equals(SDL_hid_device_infoPtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is SDL_hid_device_infoPtr other && Equals(other);
+
+        public override int GetHashCode() => _value.GetHashCode();
+
+        public static bool operator ==(SDL_hid_device_infoPtr left, SDL_hid_device_infoPtr right) => left.Equals(right);
+
+        public static bool operator !=(SDL_hid_device_infoPtr left, SDL_hid_device_infoPtr right) => !left.Equals(right);
+
+        public static implicit operator SDL_hid_device_infoPtr(SDL_hid_device_info* value) => new SDL_hid_device_infoPtr(value);
+
+        public static implicit operator SDL_hid_device_info*(SDL_hid_device_infoPtr value) => value.Value;
+
+        public static explicit operator SDL_hid_device_infoPtr(nint value) => new SDL_hid_device_infoPtr((SDL_hid_device_info*)value);
+
+        public static explicit operator nint(SDL_hid_device_infoPtr value) => value._value;
+    }
+    #nullable restore
+
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -63,11 +129,11 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_hid_device_info* SDL_hid_enumerate([NativeTypeName("unsigned short")] ushort vendor_id, [NativeTypeName("unsigned short")] ushort product_id);
+        public static partial SDL_hid_device_infoPtr SDL_hid_enumerate([NativeTypeName("unsigned short")] ushort vendor_id, [NativeTypeName("unsigned short")] ushort product_id);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_hid_free_enumeration(SDL_hid_device_info* devs);
+        public static partial void SDL_hid_free_enumeration(SDL_hid_device_infoPtr devs);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

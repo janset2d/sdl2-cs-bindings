@@ -18,6 +18,9 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     public const string ReadOnlySpan = "ReadOnlySpan";
     public const string Span = "Span";
 
+    /// <summary>A copy of the one value that the result points to.</summary>
+    public const string Value = "value";
+
     /// <summary>The slot keeps its pointer, although another slot of the function has a form.</summary>
     public const string Pointer = "pointer";
 

@@ -143,28 +143,29 @@ namespace Janset.SDL2.Gfx
         public static unsafe int polygonRGBA(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
         public static int rectangleColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
         public static int rectangleRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
-        public static unsafe Janset.SDL2.SDL_Surface* rotateSurface90Degrees(Janset.SDL2.SDL_Surface* src, int numClockwiseTurns) { }
-        public static unsafe Janset.SDL2.SDL_Surface* rotozoomSurface(Janset.SDL2.SDL_Surface* src, double angle, double zoom, int smooth) { }
+        public static Janset.SDL2.SDL_SurfacePtr rotateSurface90Degrees(Janset.SDL2.SDL_SurfacePtr src, int numClockwiseTurns) { }
+        public static Janset.SDL2.SDL_SurfacePtr rotozoomSurface(Janset.SDL2.SDL_SurfacePtr src, double angle, double zoom, int smooth) { }
         public static void rotozoomSurfaceSize(int width, int height, double angle, double zoom, out int dstwidth, out int dstheight) { }
         public static unsafe void rotozoomSurfaceSize(int width, int height, double angle, double zoom, int* dstwidth, int* dstheight) { }
         public static void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, double zoomy, out int dstwidth, out int dstheight) { }
         public static unsafe void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, double zoomy, int* dstwidth, int* dstheight) { }
-        public static unsafe Janset.SDL2.SDL_Surface* rotozoomSurfaceXY(Janset.SDL2.SDL_Surface* src, double angle, double zoomx, double zoomy, int smooth) { }
+        public static Janset.SDL2.SDL_SurfacePtr rotozoomSurfaceXY(Janset.SDL2.SDL_SurfacePtr src, double angle, double zoomx, double zoomy, int smooth) { }
         public static int roundedBoxColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, uint color) { }
         public static int roundedBoxRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, byte r, byte g, byte b, byte a) { }
         public static int roundedRectangleColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, uint color) { }
         public static int roundedRectangleRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, byte r, byte g, byte b, byte a) { }
-        public static unsafe Janset.SDL2.SDL_Surface* shrinkSurface(Janset.SDL2.SDL_Surface* src, int factorx, int factory) { }
+        public static Janset.SDL2.SDL_SurfacePtr shrinkSurface(Janset.SDL2.SDL_SurfacePtr src, int factorx, int factory) { }
         public static unsafe int stringColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, byte* s, uint color) { }
         public static unsafe int stringRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, byte* s, byte r, byte g, byte b, byte a) { }
-        public static unsafe int texturedPolygon(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, Janset.SDL2.SDL_Surface* texture, int texture_dx, int texture_dy) { }
+        public static int texturedPolygon(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<short> vx, System.ReadOnlySpan<short> vy, Janset.SDL2.SDL_SurfacePtr texture, int texture_dx, int texture_dy) { }
+        public static unsafe int texturedPolygon(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, Janset.SDL2.SDL_SurfacePtr texture, int texture_dx, int texture_dy) { }
         public static int thickLineColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte width, uint color) { }
         public static int thickLineRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte width, byte r, byte g, byte b, byte a) { }
         public static int trigonColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
         public static int trigonRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
         public static int vlineColor(Janset.SDL2.SDL_Renderer renderer, short x, short y1, short y2, uint color) { }
         public static int vlineRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y1, short y2, byte r, byte g, byte b, byte a) { }
-        public static unsafe Janset.SDL2.SDL_Surface* zoomSurface(Janset.SDL2.SDL_Surface* src, double zoomx, double zoomy, int smooth) { }
+        public static Janset.SDL2.SDL_SurfacePtr zoomSurface(Janset.SDL2.SDL_SurfacePtr src, double zoomx, double zoomy, int smooth) { }
         public static void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, out int dstwidth, out int dstheight) { }
         public static unsafe void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int* dstwidth, int* dstheight) { }
     }

@@ -52,7 +52,15 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_SetWindowShape(SDL_Window window, SDL_Surface* shape, SDL_WindowShapeMode* shape_mode);
+        public static partial int SDL_SetWindowShape(SDL_Window window, SDL_SurfacePtr shape, SDL_WindowShapeMode* shape_mode);
+
+        public static int SDL_SetWindowShape(SDL_Window window, SDL_SurfacePtr shape, ref SDL_WindowShapeMode shape_mode)
+        {
+            fixed (SDL_WindowShapeMode* shape_modePointer = &shape_mode)
+            {
+                return SDL_SetWindowShape(window, shape, shape_modePointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

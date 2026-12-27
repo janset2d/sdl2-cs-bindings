@@ -8,11 +8,11 @@ namespace Janset.SDL2.Gfx
     {
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* rotozoomSurface(SDL_Surface* src, double angle, double zoom, int smooth);
+        public static partial SDL_SurfacePtr rotozoomSurface(SDL_SurfacePtr src, double angle, double zoom, int smooth);
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* rotozoomSurfaceXY(SDL_Surface* src, double angle, double zoomx, double zoomy, int smooth);
+        public static partial SDL_SurfacePtr rotozoomSurfaceXY(SDL_SurfacePtr src, double angle, double zoomx, double zoomy, int smooth);
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -42,7 +42,7 @@ namespace Janset.SDL2.Gfx
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* zoomSurface(SDL_Surface* src, double zoomx, double zoomy, int smooth);
+        public static partial SDL_SurfacePtr zoomSurface(SDL_SurfacePtr src, double zoomx, double zoomy, int smooth);
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -59,11 +59,11 @@ namespace Janset.SDL2.Gfx
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* shrinkSurface(SDL_Surface* src, int factorx, int factory);
+        public static partial SDL_SurfacePtr shrinkSurface(SDL_SurfacePtr src, int factorx, int factory);
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* rotateSurface90Degrees(SDL_Surface* src, int numClockwiseTurns);
+        public static partial SDL_SurfacePtr rotateSurface90Degrees(SDL_SurfacePtr src, int numClockwiseTurns);
 
         [NativeTypeName("#define SMOOTHING_OFF 0")]
         public const int SMOOTHING_OFF = 0;

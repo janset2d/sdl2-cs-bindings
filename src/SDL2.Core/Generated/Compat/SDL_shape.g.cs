@@ -48,7 +48,15 @@ namespace Janset.SDL2
         public static extern SDL_bool SDL_IsShapedWindow([NativeTypeName("const SDL_Window *")] SDL_Window window);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetWindowShape(SDL_Window window, SDL_Surface* shape, SDL_WindowShapeMode* shape_mode);
+        public static extern int SDL_SetWindowShape(SDL_Window window, SDL_SurfacePtr shape, SDL_WindowShapeMode* shape_mode);
+
+        public static int SDL_SetWindowShape(SDL_Window window, SDL_SurfacePtr shape, ref SDL_WindowShapeMode shape_mode)
+        {
+            fixed (SDL_WindowShapeMode* shape_modePointer = &shape_mode)
+            {
+                return SDL_SetWindowShape(window, shape, shape_modePointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetShapedWindowMode(SDL_Window window, SDL_WindowShapeMode* shape_mode);

@@ -29,6 +29,50 @@ namespace Janset.SDL2
         public float pressure;
     }
 
+    #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_FingerPtr : IEquatable<SDL_FingerPtr>
+    {
+        private readonly nint _value;
+
+        public SDL_FingerPtr(SDL_Finger* value) => _value = (nint)value;
+
+        public static SDL_FingerPtr Null => default;
+
+        public SDL_Finger* Value => (SDL_Finger*)_value;
+
+        public bool IsNull => _value == 0;
+
+        public bool IsNotNull => _value != 0;
+
+        public long id => Value->id;
+
+        public float x => Value->x;
+
+        public float y => Value->y;
+
+        public float pressure => Value->pressure;
+
+        public bool Equals(SDL_FingerPtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is SDL_FingerPtr other && Equals(other);
+
+        public override int GetHashCode() => _value.GetHashCode();
+
+        public static bool operator ==(SDL_FingerPtr left, SDL_FingerPtr right) => left.Equals(right);
+
+        public static bool operator !=(SDL_FingerPtr left, SDL_FingerPtr right) => !left.Equals(right);
+
+        public static implicit operator SDL_FingerPtr(SDL_Finger* value) => new SDL_FingerPtr(value);
+
+        public static implicit operator SDL_Finger*(SDL_FingerPtr value) => value.Value;
+
+        public static explicit operator SDL_FingerPtr(nint value) => new SDL_FingerPtr((SDL_Finger*)value);
+
+        public static explicit operator nint(SDL_FingerPtr value) => value._value;
+    }
+    #nullable restore
+
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -49,7 +93,7 @@ namespace Janset.SDL2
         public static extern int SDL_GetNumTouchFingers([NativeTypeName("SDL_TouchID")] long touchID);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Finger* SDL_GetTouchFinger([NativeTypeName("SDL_TouchID")] long touchID, int index);
+        public static extern SDL_FingerPtr SDL_GetTouchFinger([NativeTypeName("SDL_TouchID")] long touchID, int index);
 
         [NativeTypeName("#define SDL_TOUCH_MOUSEID ((Uint32)-1)")]
         public const uint SDL_TOUCH_MOUSEID = unchecked((uint)(-1));
