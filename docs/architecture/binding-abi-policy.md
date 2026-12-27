@@ -352,16 +352,21 @@ values and only integer expressions the evaluator can prove from safe syntax.
 String-like keys such as SDL_HINT_* are ReadOnlySpan<byte> UTF-8 literal properties, not duplicated
 string/span catalogs. Their bytes are the same on every framework, and the C terminator is not among them. Runtime-sized or dependent macros never become fake constants.
 
-Function-like macros are helpers, not native imports or constants. A curated symbol/kind roster
-selects reusable code-owned emitters: pure evaluable helpers, delegating friendly helpers, and
-irregular hand-authored or explicitly skipped cases. Report unknown candidates. ClangSharp's
-object-like macro output cannot recover function-like bodies. Preserve per-family version tokens,
-double aliases and gfx's loose version constants; avoid duplicate COMPILEDVERSION or M_PI emission.
+A function-like macro is a method, not a native import or a constant, and its name is that of C. A macro has no types, so
+[our C header](../../build/binding-generation/macros/SDL_macros.h) wraps each one in an inline function that gives them, and the parser
+translates it: the body stays SDL's, and a changed macro arrives with the next generation. A parameter or a result takes the enum that
+the functions around it take, and a macro that answers yes or no returns `SDL_bool`. A pointer in it gets its friendly form like that of a function.
+
+Written by hand, in one file per family beside the generated code, is only what the parser cannot translate: a macro with a text inside, a
+variable argument or two expressions, a value of the byte order, and the names of a satellite for functions of Core. A macro that is in
+none of the two stands in `left_out_macros` with the reason, otherwise the [generation stops](binding-generation.md#nothing-of-sdl-goes-unnoticed).
+
+Preserve per-family version tokens, double aliases and gfx's loose version constants; avoid duplicate COMPILEDVERSION or M_PI emission.
 SDL2 VERSIONNUM uses `X * 1000 + Y * 100 + Z`, not an SDL3 formula.
 
 Skip compiler/build toggles, include guards, assertions, printf annotations, revisions, cast helpers
 and platform-control macros with reasons. Endian aliases such as SDL_BYTEORDER, AUDIO_*SYS and
-MIX_DEFAULT_FORMAT need runtime-aware aliases, not frozen public constants. Explicit LSB/MSB
+MIX_DEFAULT_FORMAT are properties that ask for the byte order at run time, not frozen public constants. Explicit LSB/MSB
 constants remain constants. SDL_LIL_ENDIAN and SDL_BIG_ENDIAN identify byte orders and remain
 constants, as does the endian mask bit. PIXELFORMAT_*32 enum members use the supported little-endian value;
 TTF Unicode BOM constants are codepoints, not runtime byte-order aliases.

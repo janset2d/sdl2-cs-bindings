@@ -83,10 +83,8 @@ SDL_beginthread
 SDL_endthread
 
 # Function-pointer macro aliases that ClangSharp emits as
-# `public static readonly IntPtr X = &Func;` — fine on net5+ but unmappable
-# on netstandard2.0/net462 (CS8812: can't convert &method group to IntPtr).
-# These are #define shortcuts; consumers can call the underlying function
-# directly.
+# `public static readonly IntPtr X = &Func;`, a pointer and not a function. The
+# header of our macros wraps them as functions instead.
 SDL_BlitSurface
 SDL_BlitScaled
 

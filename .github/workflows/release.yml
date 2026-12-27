@@ -4,6 +4,7 @@
 # and invoke a single Cake target for each behavior boundary.
 #
 # Current flow:
+# - check-inputs refuses a run for both feeds.
 # - build-cake-host builds, tests, and publishes the Cake host artifact.
 # - resolve-versions writes artifacts/resolve-versions/versions.json.
 # - preflight validates manifest and packaging invariants against that resolved mapping.
@@ -15,7 +16,8 @@
 # - consumer-smoke re-enters the same RID matrix to install and test the packed artifacts.
 #
 # Staging publish runs for explicit workflow_dispatch with publish-staging checkbox.
-# Public publish stays disabled until promotion-to-nuget.org logic lands.
+# Public publish runs for explicit workflow_dispatch with publish-public checkbox. It fills a private
+# staging group on nuget.org; a person promotes the group there.
 # The weekly schedule skips unless RELEASE_SCHEDULE_ENABLED is 'true'.
 
 name: Release
@@ -39,6 +41,11 @@ on:
         type: boolean
         required: false
         default: false
+      publish-public:
+        description: 'Run the publish-public job (upload into a private staging group on nuget.org).'
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: '0 4 * * 1'
 
@@ -57,10 +64,21 @@ env:
   VERSIONS_FILE: artifacts/resolve-versions/versions.json
 
 jobs:
-  build-cake-host:
-    # Every downstream job depends on this host build, so the schedule gate skips
-    # the full matrix while the repository variable is unset.
+  check-inputs:
+    # Every other job depends on this one, so the schedule gate skips the full matrix
+    # while the repository variable is unset.
+    name: Check Inputs
     if: github.event_name != 'schedule' || vars.RELEASE_SCHEDULE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Refuse one run for both feeds
+        if: ${{ inputs.publish-staging && inputs.publish-public }}
+        run: |
+          echo "::error::Choose publish-staging or publish-public, not both. GitHub Packages could take versions that nuget.org then refuses."
+          exit 1
+
+  build-cake-host:
+    needs: [check-inputs]
     uses: ./.github/workflows/build-cake-host.yml
     with:
       runner: ubuntu-24.04
@@ -266,10 +284,12 @@ jobs:
 
   pack:
     # Package the consolidated harvest output with the resolved versions mapping.
-    # The resulting nupkgs feed consumer-smoke and the disabled publish stages.
+    # The resulting nupkgs feed consumer-smoke and the publish stages.
     name: Pack
     needs: [build-cake-host, consolidate-harvest, resolve-versions]
     runs-on: ubuntu-24.04
+    outputs:
+      packages-id: ${{ steps.packages.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -292,6 +312,7 @@ jobs:
           --target Package
           --versions-file ${{ env.VERSIONS_FILE }}
       - name: Upload nupkg artifacts
+        id: packages
         uses: actions/upload-artifact@v7
         with:
           name: nupkg-output
@@ -325,7 +346,7 @@ jobs:
       - name: Download nupkg artifacts
         uses: actions/download-artifact@v8
         with:
-          name: nupkg-output
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
           path: artifacts/packages
       - name: Download versions.json
         uses: actions/download-artifact@v8
@@ -378,11 +399,44 @@ jobs:
           --target PublishStaging
           --versions-file ${{ env.VERSIONS_FILE }}
 
-  # Stays disabled until promotion-to-nuget.org logic lands.
   publish-public:
+    # Uploads the packages that consumer-smoke tested, by the same artifact ID, into a private staging
+    # group on nuget.org. The key comes from Trusted Publishing, lives one hour and may only stage.
     name: Publish (Public)
-    needs: [publish-staging]
-    if: false
+    needs: [pack, consumer-smoke]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}
     runs-on: ubuntu-24.04
+    environment: nuget-org
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - run: echo "publish-public is not yet implemented."
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/dotnet-setup
+        with:
+          nuget-cache: 'false'
+      - uses: ./.github/actions/cake-host
+      - name: Download nupkg artifacts
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
+          path: artifacts/packages
+      - name: Download versions.json
+        uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - name: Log in to nuget.org
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_TRUSTED_PUBLISHING_USER }}
+      - name: Run PublishPublic
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target PublishPublic
+          --versions-file ${{ env.VERSIONS_FILE }}

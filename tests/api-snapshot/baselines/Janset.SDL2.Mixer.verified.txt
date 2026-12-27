@@ -95,9 +95,11 @@ namespace Janset.SDL2.Mixer
         public const int SDL_MIXER_MAJOR_VERSION = 2;
         public const int SDL_MIXER_MINOR_VERSION = 8;
         public const int SDL_MIXER_PATCHLEVEL = 2;
+        public static ushort MIX_DEFAULT_FORMAT { get; }
         public static System.ReadOnlySpan<byte> MIX_EFFECTSMAXSPEED { get; }
         public static int Mix_AllocateChannels(int numchans) { }
         public static void Mix_ChannelFinished(method channel_finished) { }
+        public static void Mix_ClearError() { }
         public static void Mix_CloseAudio() { }
         public static int Mix_EachSoundFont(method function, nint data) { }
         public static int Mix_ExpireChannel(int channel, int ticks) { }
@@ -115,6 +117,7 @@ namespace Janset.SDL2.Mixer
         public static Janset.SDL2.Mixer.Mix_ChunkPtr Mix_GetChunk(int channel) { }
         public static string? Mix_GetChunkDecoder(int index) { }
         public static unsafe byte* Mix_GetChunkDecoderPtr(int index) { }
+        public static string Mix_GetError() { }
         public static unsafe byte* Mix_GetMusicAlbumTag(Janset.SDL2.Mixer.Mix_Music music) { }
         public static unsafe byte* Mix_GetMusicArtistTag(Janset.SDL2.Mixer.Mix_Music music) { }
         public static unsafe byte* Mix_GetMusicCopyrightTag(Janset.SDL2.Mixer.Mix_Music music) { }
@@ -175,6 +178,7 @@ namespace Janset.SDL2.Mixer
         public static int Mix_OpenAudio(int frequency, ushort format, int channels, int chunksize) { }
         public static int Mix_OpenAudioDevice(int frequency, ushort format, int channels, int chunksize, string? device, int allowed_changes) { }
         public static unsafe int Mix_OpenAudioDevicePtr(int frequency, ushort format, int channels, int chunksize, byte* device, int allowed_changes) { }
+        public static int Mix_OutOfMemory() { }
         public static void Mix_Pause(int channel) { }
         public static void Mix_PauseAudio(int pause_on) { }
         public static void Mix_PauseMusic() { }
@@ -196,6 +200,7 @@ namespace Janset.SDL2.Mixer
         public static void Mix_ResumeMusic() { }
         public static void Mix_RewindMusic() { }
         public static int Mix_SetDistance(int channel, byte distance) { }
+        public static int Mix_SetError(string message) { }
         public static unsafe int Mix_SetMusicCMD(byte* command) { }
         public static int Mix_SetMusicPosition(double position) { }
         public static int Mix_SetPanning(int channel, byte left, byte right) { }
@@ -212,6 +217,9 @@ namespace Janset.SDL2.Mixer
         public static int Mix_Volume(int channel, int volume) { }
         public static int Mix_VolumeChunk(Janset.SDL2.Mixer.Mix_ChunkPtr chunk, int volume) { }
         public static int Mix_VolumeMusic(int volume) { }
+        public static void SDL_MIXER_VERSION(out Janset.SDL2.SDL_version X) { }
+        public static unsafe void SDL_MIXER_VERSION(Janset.SDL2.SDL_version* X) { }
+        public static Janset.SDL2.SDL_bool SDL_MIXER_VERSION_ATLEAST(int X, int Y, int Z) { }
     }
 }
 

@@ -12,7 +12,6 @@ using Build.Targets.OtoolAnalyze;
 using Build.Targets.Package;
 using Build.Targets.PackageConsumerSmoke;
 using Build.Targets.PreFlightCheck;
-using Build.Targets.PublishStaging;
 using Build.Targets.VerifyClones;
 using Build.Validation;
 using Cake.Core.IO;
@@ -65,7 +64,6 @@ internal static class EntryPoint
             .AddConsolidateHarvest()
             .AddPackage()
             .AddPackageConsumerSmoke()
-            .AddPublishStaging()
             .AddVerifyClones();
     }
 

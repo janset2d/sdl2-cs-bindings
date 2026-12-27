@@ -22,10 +22,17 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
     public static string[] Headers(BindingGenerationConfig family)
         => [.. (family.HeaderSet ?? throw new CakeException($"Family '{family.FamilyId}' has no header_set.")).Headers
             .OrderBy(header => header.Order)
-            .Select(header => header.Name)];
+            .Select(header => header.Name)
+            .Concat(family.MacroHeader is { } macros ? [new FilePath(macros).GetFilename().FullPath] : [])];
 
     public DirectoryPath IncludeDirectory(BindingGenerationConfig family)
         => (_stagedHeaders ?? context.Paths.GetVcpkgInstalledTripletDir(context.Runtime.Triplet)).Combine(family.HeaderSet!.IncludeDir);
+
+    /// <summary>The header of a family's macros is ours and stays in the repository. All others are SDL's.</summary>
+    public FilePath HeaderFile(BindingGenerationConfig family, string header) =>
+        family.MacroHeader is { } macros && new FilePath(macros).GetFilename().FullPath == header
+            ? context.Paths.RepoRoot.CombineWithFilePath(macros)
+            : IncludeDirectory(family).CombineWithFilePath(header);
 
     /// <summary>
     /// vcpkg writes SDL_config.h for each system, and SDL includes it from its own folder, before any include path. So the
@@ -73,7 +80,7 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
             Namespace = family.ManagedNamespace,
             AccessSpecifier = family.PrimaryClassName + "=Public",
             IncludeDirectories = [ShimRoot, IncludeDirectory(family)],
-            File = IncludeDirectory(family).CombineWithFilePath(header),
+            File = HeaderFile(family, header),
             Output = output.CombineWithFilePath(new FilePath(header).GetFilenameWithoutExtension().FullPath + ".g.cs"),
             Defines = view?.Defines ?? [],
             Undefines = undefines,

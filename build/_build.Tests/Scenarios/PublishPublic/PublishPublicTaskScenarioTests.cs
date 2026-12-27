@@ -1,25 +1,191 @@
+using Build.Data;
+using Build.Data.PackageFeed;
 using Build.Targets.PublishPublic;
 using Build.Tests.Fixtures;
+using Cake.Core;
+using Cake.Core.Diagnostics;
+using Cake.Core.IO;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+using NuGet.Versioning;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Scenarios.PublishPublic;
 
-/// <summary>
-/// Coverage for the <c>PublishPublic</c> stub. PD-7 will replace the body with the real
-/// nuget.org promotion implementation; until then the task surface should fail-loud with a
-/// clear "not implemented yet" message so an operator stumbling --target PublishPublic sees
-/// the stub status instead of a silent no-op.
-/// </summary>
+/// <summary>Runs the real task against a fake nuget.org that records what enters the staging group.</summary>
 public sealed class PublishPublicTaskScenarioTests
 {
-    [Test]
-    public async Task RunAsync_Should_Throw_CakeException_With_Not_Implemented_Message()
+    private const string NuGetOrg = "https://api.nuget.org/v3/index.json";
+    private const string ApiKey = "oy2-secret-key";
+
+    /// <summary>The last part starts the SHA-256 of "sdl2-core=2.32.0-preview.1,sdl2-gfx=1.1.0-preview.1,…", the whole version mapping.</summary>
+    private const string GroupId = "sdl2-core-2.32.0-preview.1-c9b0dabe";
+    private const string VersionsFile = "artifacts/resolve-versions/versions.json";
+    private const string SummaryFile = "C:/runner/summary.md";
+
+    /// <summary>The SHA-512 of the package's name, which is the content that stands for the managed Core package here.</summary>
+    private const string CorePackageHash =
+        "fc730ac60297e2bc33875e907734357cab91177396ee972a8002339cd6dd2049" +
+        "a38d61d17ed0de674f0aaec9648e02f85806952b237eebbe9fef4baa2c4d72d3";
+
+    /// <summary>Core first, each native package before its managed one, symbols after their package.</summary>
+    private static readonly string[] UploadOrder =
+    [
+        "Janset.SDL2.Core.Native.2.32.0-preview.1.nupkg",
+        "Janset.SDL2.Core.2.32.0-preview.1.nupkg",
+        "Janset.SDL2.Core.2.32.0-preview.1.snupkg",
+        "Janset.SDL2.Gfx.Native.1.1.0-preview.1.nupkg",
+        "Janset.SDL2.Gfx.1.1.0-preview.1.nupkg",
+        "Janset.SDL2.Gfx.1.1.0-preview.1.snupkg",
+        "Janset.SDL2.Image.Native.2.8.0-preview.1.nupkg",
+        "Janset.SDL2.Image.2.8.0-preview.1.nupkg",
+        "Janset.SDL2.Image.2.8.0-preview.1.snupkg",
+        "Janset.SDL2.Mixer.Native.2.8.0-preview.1.nupkg",
+        "Janset.SDL2.Mixer.2.8.0-preview.1.nupkg",
+        "Janset.SDL2.Mixer.2.8.0-preview.1.snupkg",
+        "Janset.SDL2.Ttf.Native.2.24.0-preview.1.nupkg",
+        "Janset.SDL2.Ttf.2.24.0-preview.1.nupkg",
+        "Janset.SDL2.Ttf.2.24.0-preview.1.snupkg",
+    ];
+
+    private readonly INuGetFeedClient _feed = Substitute.For<INuGetFeedClient>();
+    private readonly List<string> _staged = [];
+    private readonly HashSet<string> _failOnce = [with(StringComparer.Ordinal)];
+    private readonly FakeCakeWorld _world = FakeCakeWorld.CreateWindows()
+        .WithVersionsFile(VersionsFile)
+        .WithTextFile(VersionsFile, FixtureLoader.Load("Versions/versions-public-preview.json"));
+
+    public PublishPublicTaskScenarioTests()
     {
-        var world = FakeCakeWorld.CreateWindows();
-        var host = new TargetTestHost<PublishPublicTask>(world);
+        _feed.GetVersionsAsync(NuGetOrg, Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns([]);
+        _feed
+            .StageAsync(NuGetOrg, ApiKey, GroupId, Arg.Any<FilePath>(), Arg.Any<CancellationToken>())
+            .Returns(call => TakeUpload(call.Arg<FilePath>().GetFilename().FullPath));
 
-        var result = await host.RunAsync();
+        foreach (var file in UploadOrder)
+        {
+            _world.WithTextFile($"artifacts/packages/{file}", file);
+        }
 
-        await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains("not implemented yet", StringComparison.Ordinal);
+        _world.Log.Verbosity = Verbosity.Diagnostic;
+        _world.WithTextFile(SummaryFile, string.Empty);
+        _world.Environment.SetEnvironmentVariable("NUGET_API_KEY", ApiKey);
+        _world.Environment.SetEnvironmentVariable("GITHUB_ACTIONS", "true");
+        _world.Environment.SetEnvironmentVariable("GITHUB_STEP_SUMMARY", SummaryFile);
+        _world.Environment.SetEnvironmentVariable("GITHUB_SHA", "4d733c44");
+        _world.Environment.SetEnvironmentVariable("GITHUB_ACTOR", "maintainer");
     }
+
+    [Test]
+    public async Task RunAsync_Should_Stage_Every_Package_And_Record_It()
+    {
+        var result = await RunAsync();
+
+        await Assert.That(result.Exception).IsNull();
+        await Assert.That(_staged).IsEquivalentTo(UploadOrder, CollectionOrdering.Matching);
+        var summary = await ReadSummaryAsync();
+        await Assert.That(summary).Contains($"`{GroupId}`").And.Contains("Commit 4d733c44, started by maintainer.");
+        await Assert.That(summary).Contains($"| {UploadOrder[1]} | 2.32.0-preview.1 | `{CorePackageHash}` |");
+    }
+
+    [Test]
+    [Arguments("Janset.SDL2.Image", "2.8.0-preview.1")]
+    [Arguments("Janset.SDL2.Image", "2.8.0-preview.2")]
+    [Arguments("Janset.SDL2.Image.Native", "2.8.0-preview.1")]
+    public async Task RunAsync_Should_Upload_Nothing_When_The_Feed_Holds_The_Version_Or_A_Higher_One(string packageId, string published)
+    {
+        _feed.GetVersionsAsync(NuGetOrg, packageId, Arg.Any<CancellationToken>()).Returns([NuGetVersion.Parse(published)]);
+
+        var result = await RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message)
+            .Contains($"nuget.org already holds {packageId} {published}; this run has 2.8.0-preview.1.");
+        await Assert.That(_staged).IsEmpty();
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Upload_Nothing_When_The_Label_Is_Internal()
+    {
+        _world.WithTextFile(VersionsFile, FixtureLoader.Load("Versions/versions-local-suffix.json"));
+        _world.WithTextFile("artifacts/packages/Janset.SDL2.Core.Native.2.32.0-local.20260421T120000.nupkg", string.Empty);
+        _world.WithTextFile("artifacts/packages/Janset.SDL2.Core.2.32.0-local.20260421T120000.nupkg", string.Empty);
+        _world.WithTextFile("artifacts/packages/Janset.SDL2.Core.2.32.0-local.20260421T120000.snupkg", string.Empty);
+
+        var result = await RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message)
+            .Contains("Janset.SDL2.Core 2.32.0-local.20260421T120000 cannot go to nuget.org: label 'local.20260421T120000' is internal.");
+        await _feed.DidNotReceiveWithAnyArgs().StageAsync(default!, default!, default!, default!, default);
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Name_The_Group_Content_When_The_Third_Upload_Fails_And_Succeed_When_Repeated()
+    {
+        _failOnce.Add(UploadOrder[2]);
+
+        var failed = await RunAsync();
+
+        await Assert.That(failed.Exception).IsTypeOf<CakeException>();
+        await Assert.That(failed.Exception!.Message)
+            .Contains($"did not confirm '{UploadOrder[2]}': 503")
+            .And
+            .Contains($"Confirmed uploads to staging group '{GroupId}': {UploadOrder[0]}, {UploadOrder[1]}. Nothing is public.");
+        await Assert.That(_staged).IsEquivalentTo(UploadOrder[..2], CollectionOrdering.Matching);
+
+        _staged.Clear();
+        var repeated = await RunAsync();
+
+        await Assert.That(repeated.Exception).IsNull();
+        await Assert.That(_staged).IsEquivalentTo(UploadOrder, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Never_Write_The_Key()
+    {
+        _failOnce.Add(UploadOrder[2]);
+
+        var failed = await RunAsync();
+        var repeated = await RunAsync();
+
+        await Assert.That(repeated.Success).IsTrue();
+        await Assert.That(_world.Log.Entries.Select(entry => entry.Message)).IsNotEmpty();
+        var written = string.Join('\n', _world.Log.Entries.Select(entry => entry.Message)) + failed.Exception + await ReadSummaryAsync();
+        await Assert.That(written).DoesNotContain(ApiKey);
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Upload_Nothing_When_The_Key_Is_Missing()
+    {
+        _world.Environment.SetEnvironmentVariable("NUGET_API_KEY", string.Empty);
+
+        var result = await RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message).Contains("requires NUGET_API_KEY");
+        await _feed.DidNotReceiveWithAnyArgs().StageAsync(default!, default!, default!, default!, default);
+    }
+
+    private Task TakeUpload(string file)
+    {
+        if (_failOnce.Remove(file))
+        {
+            return Task.FromException(new HttpRequestException("503 (Service Unavailable)"));
+        }
+
+        _staged.Add(file);
+        return Task.CompletedTask;
+    }
+
+    private async Task<string> ReadSummaryAsync()
+    {
+        using var reader = new StreamReader(_world.FileSystem.GetFile(SummaryFile).OpenRead());
+        return await reader.ReadToEndAsync();
+    }
+
+    private Task<TargetRunResult> RunAsync() => new TargetTestHost<PublishPublicTask>(_world)
+        .WithManifest(ManifestFixture.RealManifest)
+        .WithServices(services => services.AddData().AddSingleton(_feed))
+        .RunAsync();
 }

@@ -11,6 +11,7 @@
     <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.1.1" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <!-- packages -->
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="Cake.CMake" Version="1.4.0" />
     <PackageVersion Include="Cake.Frosting" Version="7.1.0" />
     <!-- Cake.Frosting.Git: used by PackagePipeline for GitLogTip HEAD-SHA stamping (G55 native metadata). -->

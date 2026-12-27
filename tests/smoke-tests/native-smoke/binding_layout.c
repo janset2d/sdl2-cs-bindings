@@ -1,4 +1,5 @@
 #include <SDL.h>
+#include <SDL_shape.h>
 #include <SDL_syswm.h>
 #include <SDL_vulkan.h>
 #include <SDL_image.h>
@@ -78,7 +79,11 @@ static const struct {
 #define EXCLUDED(F, H, T, WHY) { "excluded", #F, #T, #H, WHY },
 #define POINTER(F, H, T, P) { "pointer-only", #F, #T, #H, "", sizeof(P), ALIGN(P) },
 #define HANDLE(F, H, T) { "handle", #F, #T, #H, "", sizeof(T), ALIGN(T) },
+#define MACRO(F, N, ARGS) { "macro", #F, #N, #ARGS, "", 0, 0, 0, 0, 0, 0, 0, 0, (uint64_t)(int64_t)(N ARGS) },
+/* C calls every number but zero true. */
+#define CONDITION(F, N, ARGS) { "macro", #F, #N, #ARGS, "", 0, 0, 0, 0, 0, 0, 0, 0, (N ARGS) ? 1 : 0 },
 #include "binding_layout.inc"
+#include "binding_macros.inc"
 #undef RECORD
 #undef MEMBER
 #undef ARRAY
@@ -89,6 +94,8 @@ static const struct {
 #undef EXCLUDED
 #undef POINTER
 #undef HANDLE
+#undef MACRO
+#undef CONDITION
 };
 
 static int write_text(SDL_RWops *file, const char *format, ...)
@@ -134,6 +141,8 @@ int write_binding_layout(const char *path)
         } else if (SDL_strcmp(kind, "enumerator") == 0) {
             ok = ok && write_text(file, ",\"name\":\"%s\",\"signedBits\":%" PRId64 ",\"unsignedBits\":%" PRIu64,
                 layout[i].name, signed_bits(layout[i].bits, layout[i].extent), layout[i].bits);
+        } else if (SDL_strcmp(kind, "macro") == 0) {
+            ok = ok && write_text(file, ",\"arguments\":\"%s\",\"value\":%" PRId64, layout[i].name, (int64_t)layout[i].bits);
         } else if (layout[i].root_alignment != 0) {
             ok = ok && write_text(file, ",\"path\":\"%s\",\"offset\":%zu,\"extent\":%zu,\"naturalAlignment\":%zu,\"effectiveAlignment\":%zu",
                 layout[i].name, layout[i].offset, layout[i].extent, layout[i].natural_alignment,

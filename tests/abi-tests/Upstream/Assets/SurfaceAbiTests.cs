@@ -107,15 +107,21 @@ public sealed class SurfaceAbiTests
 
         try
         {
-            surface = SdlMacro.LoadBmp(samplePath);
-            int saveResult = SdlMacro.SaveBmp(surface, savedPath);
+            surface = SDL_LoadBMP(samplePath);
+
+            if (surface is null)
+            {
+                throw new InvalidOperationException($"SDL_LoadBMP failed: {SdlError.Current}");
+            }
+
+            int saveResult = SDL_SaveBMP(surface, savedPath);
 
             if (saveResult != 0)
             {
                 return new SurfaceResult(surface->w, surface->h, surface->pitch, saveResult, 0, 0);
             }
 
-            reloaded = SdlMacro.LoadBmp(savedPath);
+            reloaded = SDL_LoadBMP(savedPath);
 
             return new SurfaceResult(surface->w, surface->h, surface->pitch, saveResult, reloaded->w, reloaded->h);
         }
@@ -160,7 +166,7 @@ public sealed class SurfaceAbiTests
 
         try
         {
-            source = SdlMacro.LoadBmp(samplePath);
+            source = SDL_LoadBMP(samplePath);
             converted = SDL_ConvertSurfaceFormat(source, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, 0);
 
             if (converted is null)

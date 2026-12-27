@@ -4,7 +4,7 @@ namespace Build.Host.Cli.Options;
 
 /// <summary>
 /// CLI options consumed by stage targets (PreFlight, Package, PackageConsumerSmoke,
-/// PublishStaging). ResolveVersions-only options live in
+/// PublishStaging, PublishPublic). ResolveVersions-only options live in
 /// <c>ResolveVersionsOptions.cs</c>.
 /// </summary>
 public static class StageVersionsOptions
@@ -17,6 +17,6 @@ public static class StageVersionsOptions
     public static readonly Option<string?> VersionsFileOption = new("--versions-file")
     {
         Description = "Stage-target input. Path to flat {family: semver} JSON from ResolveVersions output. " +
-            "PreFlight/Package/ConsumerSmoke/PublishStaging consume this",
+            "PreFlight/Package/ConsumerSmoke/PublishStaging/PublishPublic consume this",
     };
 }

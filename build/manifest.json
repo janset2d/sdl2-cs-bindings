@@ -970,6 +970,7 @@
           }
         ],
         "rsp": "build/binding-generation/rsp/sdl2-core.rsp",
+        "macro_header": "build/binding-generation/macros/SDL_macros.h",
         "owner_mode": true,
         "platform_sensitive_headers": [
           "SDL_main.h",
@@ -1238,6 +1239,111 @@
           "SDL_ThreadID",
           "SDL_GetThreadID"
         ],
+        "left_out_macros": {
+          "An annotation or a question for the C compiler and its analyzer.": [
+            "SDL_ACQUIRE",
+            "SDL_ACQUIRED_AFTER",
+            "SDL_ACQUIRED_BEFORE",
+            "SDL_ACQUIRE_SHARED",
+            "SDL_ASSERT_CAPABILITY",
+            "SDL_ASSERT_SHARED_CAPABILITY",
+            "SDL_CAPABILITY",
+            "SDL_EXCLUDES",
+            "SDL_GUARDED_BY",
+            "SDL_INOUT_Z_CAP",
+            "SDL_IN_BYTECAP",
+            "SDL_OUT_BYTECAP",
+            "SDL_OUT_CAP",
+            "SDL_OUT_Z_BYTECAP",
+            "SDL_OUT_Z_CAP",
+            "SDL_PRINTF_VARARG_FUNC",
+            "SDL_PRINTF_VARARG_FUNCV",
+            "SDL_PT_GUARDED_BY",
+            "SDL_RELEASE",
+            "SDL_RELEASE_GENERIC",
+            "SDL_RELEASE_SHARED",
+            "SDL_REQUIRES",
+            "SDL_REQUIRES_SHARED",
+            "SDL_RETURN_CAPABILITY",
+            "SDL_SCANF_VARARG_FUNC",
+            "SDL_SCANF_VARARG_FUNCV",
+            "SDL_THREAD_ANNOTATION_ATTRIBUTE__",
+            "SDL_TRY_ACQUIRE",
+            "SDL_TRY_ACQUIRE_SHARED",
+            "_SDL_HAS_BUILTIN",
+            "__has_extension"
+          ],
+          "Works on a type, a token, an object of any size or the stack of the caller, and a C# method cannot.": [
+            "SDL_COMPILE_TIME_ASSERT",
+            "SDL_STRINGIFY_ARG",
+            "SDL_TABLESIZE",
+            "SDL_arraysize",
+            "SDL_const_cast",
+            "SDL_copyp",
+            "SDL_reinterpret_cast",
+            "SDL_stack_alloc",
+            "SDL_stack_free",
+            "SDL_static_cast",
+            "SDL_zero",
+            "SDL_zeroa",
+            "SDL_zerop"
+          ],
+          ".NET has it: Math, BinaryPrimitives, Volatile, Thread, Encoding and checked arithmetic.": [
+            "SDL_CPUPauseInstruction",
+            "SDL_CompilerBarrier",
+            "SDL_MemoryBarrierAcquire",
+            "SDL_MemoryBarrierRelease",
+            "SDL_Swap16",
+            "SDL_Swap32",
+            "SDL_Swap64",
+            "SDL_SwapBE16",
+            "SDL_SwapBE32",
+            "SDL_SwapBE64",
+            "SDL_SwapFloatBE",
+            "SDL_SwapFloatLE",
+            "SDL_SwapLE16",
+            "SDL_SwapLE32",
+            "SDL_SwapLE64",
+            "SDL_clamp",
+            "SDL_iconv_utf8_locale",
+            "SDL_iconv_utf8_ucs2",
+            "SDL_iconv_utf8_ucs4",
+            "SDL_iconv_wchar_utf8",
+            "SDL_max",
+            "SDL_min",
+            "SDL_size_add_overflow",
+            "SDL_size_mul_overflow"
+          ],
+          "An assertion of the C code, or its stop in the debugger.": [
+            "SDL_TriggerBreakpoint",
+            "SDL_assert",
+            "SDL_assert_always",
+            "SDL_assert_paranoid",
+            "SDL_assert_release",
+            "SDL_disabled_assert",
+            "SDL_enabled_assert"
+          ],
+          "Needs a form of SDL_LoadWAV_RW without pointers first.": [
+            "SDL_LoadWAV"
+          ],
+          "Another name of a function that we have.": [
+            "SDL_iOSSetAnimationCallback",
+            "SDL_iOSSetEventPump",
+            "SDL_mutexP",
+            "SDL_mutexV"
+          ],
+          "The function itself is left out.": [
+            "SDL_CreateThread",
+            "SDL_CreateThreadWithStackSize"
+          ],
+          "For a console without .NET.": [
+            "SDL_PS2_SKIP_IOP_RESET"
+          ],
+          "Declares a handle, and the handle is there.": [
+            "VK_DEFINE_HANDLE",
+            "VK_DEFINE_NON_DISPATCHABLE_HANDLE"
+          ]
+        },
         "left_out_types": {
           "The windowing system owns it, and SDL_syswm.h only names it.": [
             "ANativeWindow",
@@ -1340,6 +1446,8 @@
           "SDL_GetRectDisplayIndex": { "rect": "in" },
           "SDL_SetTextInputRect": { "rect": "in" },
           "SDL_AtomicAdd": { "a": "ref" },
+          "SDL_AtomicIncRef": { "a": "ref" },
+          "SDL_AtomicDecRef": { "a": "ref" },
           "SDL_AtomicCAS": { "a": "ref" },
           "SDL_AtomicCASPtr": { "a": "ref" },
           "SDL_AtomicGet": { "a": "ref" },
@@ -1397,6 +1505,7 @@
           "SDL_GetRendererInfo": { "info": "out" },
           "SDL_GetShapedWindowMode": { "shape_mode": "out" },
           "SDL_GetVersion": { "ver": "out" },
+          "SDL_VERSION": { "x": "out" },
           "SDL_GetWindowBordersSize": { "top": "out", "left": "out", "bottom": "out", "right": "out" },
           "SDL_GetWindowGammaRamp": { "red": "Span?(256)", "green": "Span?(256)", "blue": "Span?(256)" },
           "SDL_SetWindowGammaRamp": { "red": "ReadOnlySpan?(256)", "green": "ReadOnlySpan?(256)", "blue": "ReadOnlySpan?(256)" },
@@ -1465,6 +1574,8 @@
           "SDL_LockTextureToSurface": { "rect": "in?", "surface": "out" },
           "SDL_UpperBlit": { "srcrect": "in?", "dstrect": "ref?" },
           "SDL_UpperBlitScaled": { "srcrect": "in?", "dstrect": "ref?" },
+          "SDL_BlitSurface": { "srcrect": "in?", "dstrect": "ref?" },
+          "SDL_BlitScaled": { "srcrect": "in?", "dstrect": "ref?" },
           "SDL_SoftStretch": { "srcrect": "in?", "dstrect": "in?" },
           "SDL_SoftStretchLinear": { "srcrect": "in?", "dstrect": "in?" },
           "SDL_SetWindowShape": { "shape_mode": "ref" },
@@ -1677,6 +1788,7 @@
           }
         ],
         "rsp": "build/binding-generation/rsp/sdl2-image.rsp",
+        "macro_header": "build/binding-generation/macros/SDL_image_macros.h",
         "owner_mode": false,
         "header_set": {
           "include_dir": "include/SDL2",
@@ -1711,6 +1823,7 @@
           "IMG_Animation": { "frames": "ReadOnlySpan(count)", "delays": "ReadOnlySpan(count)" }
         },
         "friendly_forms": {
+          "SDL_IMAGE_VERSION": { "X": "out" },
           "IMG_LoadTyped_RW": { "type": "utf8?" },
           "IMG_Load": { "file": "utf8" },
           "IMG_LoadTexture": { "file": "utf8" },
@@ -1788,6 +1901,7 @@
           }
         ],
         "rsp": "build/binding-generation/rsp/sdl2-mixer.rsp",
+        "macro_header": "build/binding-generation/macros/SDL_mixer_macros.h",
         "owner_mode": true,
         "header_set": {
           "include_dir": "include/SDL2",
@@ -1830,7 +1944,13 @@
         "records": {
           "Mix_Chunk": { "abuf": "Span(alen)" }
         },
+        "left_out_macros": {
+          "An older name of a function or a macro that we have.": [
+            "MIX_VERSION"
+          ]
+        },
         "friendly_forms": {
+          "SDL_MIXER_VERSION": { "X": "out" },
           "Mix_OpenAudioDevice": { "device": "utf8?" },
           "Mix_LoadWAV": { "file": "utf8" },
           "Mix_LoadMUS": { "file": "utf8" },
@@ -1902,6 +2022,7 @@
         ],
         "generation_project": "src/SDL2.Ttf/SDL2.Ttf.csproj",
         "rsp": "build/binding-generation/rsp/sdl2-ttf.rsp",
+        "macro_header": "build/binding-generation/macros/SDL_ttf_macros.h",
         "owner_mode": true,
         "header_set": {
           "include_dir": "include/SDL2",
@@ -1940,7 +2061,16 @@
           "TTF_OpenFontIndexDPIRW",
           "TTF_FontFaces"
         ],
+        "left_out_macros": {
+          "An older name of a function or a macro that we have.": [
+            "TTF_RenderText",
+            "TTF_RenderUNICODE",
+            "TTF_RenderUTF8",
+            "TTF_VERSION"
+          ]
+        },
         "friendly_forms": {
+          "SDL_TTF_VERSION": { "X": "out" },
           "TTF_OpenFont": { "file": "utf8" },
           "TTF_OpenFontIndex": { "file": "utf8" },
           "TTF_OpenFontDPI": { "file": "utf8" },

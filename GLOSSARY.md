@@ -48,6 +48,10 @@ _Avoid_: Full-train release, single-package release.
 A coordinated release of the complete selected ecosystem of package families for a cross-cutting change.
 _Avoid_: Targeted release, brand version.
 
+**Staging group**:
+A private set of uploaded packages on nuget.org that nobody can restore until a person promotes it.
+_Avoid_: Staging feed, draft release.
+
 **Binding tier**:
 The public, C-named, ABI-faithful typed binding surface of a family.
 _Avoid_: Layer 1, Layer 2, raw layer, L1, L2.

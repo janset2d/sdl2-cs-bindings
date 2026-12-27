@@ -36,6 +36,7 @@ New executable invariants ship with tests that prove refusal at the owning bound
 | Pack | Prepare metadata, pack both family members, validate output | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs) |
 | ConsumerSmoke | Restore, extract and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and a program published with native AOT | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
 | Staging | Push coherent family pairs; refuse local-suffix packages | [PublishStagingTask](../../build/_build/Targets/PublishStaging/PublishStagingTask.cs) |
+| Public | Refuse a version that may not go to nuget.org, then fill one private staging group there | [PublishPublicTask](../../build/_build/Targets/PublishPublic/PublishPublicTask.cs) |
 
 ### Preflight registry
 
@@ -52,7 +53,7 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G17 | Family dependencies reference existing family identifiers | [CsprojPackContractValidator](../../build/_build/Validation/Manifest/CsprojPackContractValidator.cs) |
 | G18 | Family library reference exists | [CsprojPackContractValidator](../../build/_build/Validation/Manifest/CsprojPackContractValidator.cs) |
 | G49 | Exactly one core library matches packaging core identity | [CoreLibraryIdentityValidator](../../build/_build/Validation/Manifest/CoreLibraryIdentityValidator.cs) |
-| G54 | Resolved family major/minor matches its upstream major/minor | [UpstreamVersionAlignmentValidator](../../build/_build/Validation/Versioning/UpstreamVersionAlignmentValidator.cs) |
+| G54 | Resolved family major/minor matches its upstream major/minor, and the version has no fourth part | [UpstreamVersionAlignmentValidator](../../build/_build/Validation/Versioning/UpstreamVersionAlignmentValidator.cs) |
 | G58 | Every cross-family dependency is in the resolved invocation | [CrossFamilyDependencyResolvabilityValidator](../../build/_build/Validation/Versioning/CrossFamilyDependencyResolvabilityValidator.cs), repeated by PackageTask |
 | G59 | Family names match lowercase `sdl<major>-<role>` conventions | [ManifestFamilyNameInvariantValidator](../../build/_build/Validation/Manifest/ManifestFamilyNameInvariantValidator.cs) |
 | G60 | Every overlay version and port-version matches upstream at the pinned submodule commit | [OverlayPortVersionCoherenceValidator](../../build/_build/Validation/Vcpkg/OverlayPortVersionCoherenceValidator.cs) |
@@ -84,6 +85,9 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G57 | README marker block matches manifest-driven generation | [ReadmeMappingTableValidator](../../build/_build/Validation/Packaging/ReadmeMappingTableValidator.cs) |
 | G63 | Every harvest leg checks stamps against the installed header tree of its RID and refuses unavailable header evidence | Required-header check after vcpkg setup and Cake host download in [release.yml](../../.github/workflows/release.yml), using [GeneratedStampValidator](../../build/_build/Validation/BindingGeneration/GeneratedStampValidator.cs) |
 | G64 | Package refuses stale/missing generation stamps before README updates, output creation, metadata generation or pack | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs), using [GeneratedStampValidator](../../build/_build/Validation/BindingGeneration/GeneratedStampValidator.cs) |
+| G65 | A version for nuget.org has the label `preview.N`, `rc.N` or none | [PublicVersionPolicy](../../build/_build/Targets/PublishPublic/Services/PublicVersionPolicy.cs) |
+| G66 | nuget.org holds neither the version nor a higher one of its major/minor line, unlisted versions included | [PublicVersionPolicy](../../build/_build/Targets/PublishPublic/Services/PublicVersionPolicy.cs) |
+| G67 | The packages for nuget.org are the artifact that the consumer smoke test of the same run downloaded, by its ID | [release.yml](../../.github/workflows/release.yml), held by [PipelineStepsGateTests](../../build/_build.Tests/Integration/QualityGates/PipelineStepsGateTests.cs) |
 
 Native payload-only projects do not generate symbol packages; G25 covers the managed member.
 The native metadata file preserves exact upstream patch and port-version separately from D-3seg.
@@ -146,6 +150,66 @@ version reset. Package versions remain anchored to their upstream major/minor li
 
 Skip an alpha label: internal builds already serve the untrusted-development role. Public previews
 are expected to work even though their API may still move. Never promote merely because time passed.
+
+## Publishing to nuget.org
+
+A version on nuget.org can be unlisted but never replaced. So the release workflow does not publish: it fills a
+[staging group](../../GLOSSARY.md), and only a person who presses **Promote group** on nuget.org makes the packages public
+([announcement](https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/)).
+The credential of the workflow may only stage, and it is made for one run by
+[Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing), so no key is stored.
+A required reviewer on GitHub would add little: the login that starts the run can also approve it.
+
+A version need not have been on GitHub Packages first. nuget.org validates the staged packages itself, and a second
+feed that keeps every version would stop the reuse of a number after a failed run. For the same reason one run
+publishes to one feed: it refuses both boxes. The internal wave that the promotion gates ask for stays.
+
+### Setup, once
+
+1. **nuget.org:** an account with two-factor sign-in, and an organization that owns the packages.
+2. **nuget.org, Trusted Publishing:** a policy with that organization as owner, this repository, the workflow
+   `release.yml`, the environment `nuget-org`, the pattern `Janset.SDL2.*` and only the permission to stage packages.
+3. **GitHub:** the environment `nuget-org`, limited to the branch `master`. Create it before the first run; GitHub
+   otherwise creates it without the limit.
+4. **GitHub:** the variable `NUGET_TRUSTED_PUBLISHING_USER` with the profile name of the person who created the policy,
+   not the name of the organization.
+
+### Each wave
+
+All families go out together, each with the next number of the wave.
+
+1. Dispatch the release workflow on `master` with the versions of all families. The first preview:
+
+   ```bash
+   gh workflow run release.yml --ref master -f mode=explicit -f publish-public=true \
+     -f explicit-versions=sdl2-core=2.32.0-preview.1,sdl2-image=2.8.0-preview.1,sdl2-mixer=2.8.0-preview.1,sdl2-ttf=2.24.0-preview.1,sdl2-gfx=1.1.0-preview.1
+   ```
+
+2. When the run is green, compare the group with the list in the run's summary. Every entry must be ready.
+3. Promote the group. The packages become restorable within minutes of each other, not at the same moment.
+4. Create one tag and one GitHub release for the wave, for example `sdl2-2.32.0-preview.1`, at the commit of the run, and
+   copy the summary into it: each file with its SHA-512, the commit and who started the run. The release keeps that record.
+
+Stopping after step 2 is the rehearsal: delete the group and [the versions are free again](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L428-L437).
+The package names stay reserved.
+
+The name of a group ends in a short hash of all versions. The same versions find their group again; one changed version gets a new
+group, so a group never mixes two sets.
+
+### When something fails
+
+| What happened | What to do |
+|---|---|
+| A check refused the versions | Nothing was uploaded. Dispatch again with other versions |
+| An upload failed | Nothing is public; do not promote. The message names the confirmed uploads. The last file may have arrived too, so look at the group. Then re-run the failed job, within seven days: [an identical file changes nothing](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L467-L498) |
+| The packages themselves are wrong | Fix them and dispatch again with the same versions. nuget.org replaces the staged files |
+| The next run has other versions | It fills a new group. A package whose version did not change [moves there](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L815) from the old group, which keeps the rest. Delete the old group; never promote it |
+| A group expired | nuget.org deletes a group that nobody promotes. Until then it [refuses new files](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/StagingExpirationPolicy.cs) for it: delete the group and re-run |
+| nuget.org answers 409 | Look at the group and at the package page. The version is public or belongs to another owner, the name or its prefix is taken, [the group expired, or a limit for files or groups is reached](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L154-L168), or the group is being promoted or changed at that moment. For a limit, delete old groups |
+| Promotion left some packages behind | They stay in the group with the reason. Promote it again |
+| A public version is bad | Unlist every package of the wave on nuget.org and publish the next number |
+
+GitHub Packages keeps its versions too: a failed internal wave gets a new run, and its suffix makes the version new.
 
 ## Promotion gates
 

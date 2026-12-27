@@ -22,4 +22,7 @@ public enum UpstreamVersionAlignmentCheckStatus
 
     /// <summary>Family version major/minor does not match upstream major/minor.</summary>
     VersionMismatch,
+
+    /// <summary>Family version has a fourth part.</summary>
+    FourthVersionPart,
 }

@@ -4,7 +4,7 @@ Scans tracked C#, project XML, analyzer configs, Slopwatch files and workflows.
 Does not scan rsp files, Dockerfiles or analyzer-config items.
 
 build-switch: 45
-editorconfig: 122
+editorconfig: 124
 generated-code-attribute: 0
 generated-code-header: 15
 globalconfig: 0
@@ -155,6 +155,7 @@ editorconfig .editorconfig [build/_build/Validation/Manifest/CsprojPackContractV
 editorconfig .editorconfig [build/_build/Validation/Packaging/NativePackageMetadataValidator.cs] dotnet_diagnostic.MA0051.severity = none | # ValidateAsync holds one policy. Splitting it into collaborators is a design change, not a reaction to its length. # Winner: one readable policy; MA0051 remains enabled for every other file.
 editorconfig .editorconfig [build/_build/Validation/Packaging/PackageOutputValidator.cs] dotnet_diagnostic.MA0051.severity = none | # EvaluateDependencyGroups holds one policy. Splitting it into collaborators is a design change, not a reaction to its length. # Winner: one readable policy; MA0051 remains enabled for every other file.
 editorconfig .editorconfig [src/*/Generated/**.cs] dotnet_diagnostic.CA5392.severity = none | # Generated interop search-path policy is owned by the GenerateBindings target; generated sources are never edited manually. # Winner: the generator freeze; CA5392 remains enabled for every other file.
+editorconfig .editorconfig [src/{SDL2.Core/SDL,SDL2.Image/SDL_image,SDL2.Mixer/SDL_mixer,SDL2.Ttf/SDL_ttf}.cs] dotnet_diagnostic.CA1707.severity = none | # The macros of SDL that are written by hand keep the names of the C header, as the generated members beside them do. # Winner: C names; CA1707 remains enabled for every other file.
 editorconfig .editorconfig [tests/Sandbox/Program.cs] dotnet_diagnostic.CA1303.severity = none | # Sandbox output is an English-only local smoke instruction, not a localized shipped UI. # Winner: the local sandbox contract; CA1303 remains enabled for every other file.
 editorconfig .editorconfig [tests/abi-tests/**.cs] dotnet_diagnostic.IDE0007.severity = none | # ABI assertions expose native widths through explicit declared types. # Raw native memory is the subject of ABI tests. # Winner: ABI width visibility; IDE0007 remains enabled for every other file.
 editorconfig .editorconfig [tests/abi-tests/**.cs] dotnet_diagnostic.IDE0008.severity = none | # ABI assertions expose native widths through explicit declared types. # Raw native memory is the subject of ABI tests. # Winner: global var preference; IDE0008 cannot fire while var is preferred globally.
@@ -170,6 +171,7 @@ editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diag
 editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S1104.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native struct layout; S1104 remains enabled for every other file.
 editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S4200.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: generated binding-tier shape; S4200 remains enabled for every other file.
 editorconfig .editorconfig [tests/api-snapshot/PolicyFixtures/**.cs] dotnet_diagnostic.S6640.severity = none | # The binding-policy fixtures declare public imports, public native-layout fields and raw pointers, the shapes the # policy gate must accept or refuse. # Winner: native memory visibility; S6640 remains enabled for every other file.
+editorconfig .editorconfig [tests/benchmarks/**.cs] dotnet_diagnostic.S6640.severity = none | # The benchmarks measure the friendly calls against the binding tier, which takes native pointers. # Winner: native memory visibility; S6640 remains enabled for every other file.
 editorconfig .editorconfig [tests/smoke-tests/package-smoke/Compile.NetStandard/Probe.cs] dotnet_diagnostic.CA1823.severity = none | # The probe exists to compile against the package surface; its member is never read. # Winner: the compile-only probe contract; CA1823 remains enabled for every other file.
 editorconfig .editorconfig [tests/smoke-tests/package-smoke/Compile.NetStandard/Probe.cs] dotnet_diagnostic.IDE0052.severity = none | # The probe exists to compile against the package surface; its member is never read. # Winner: the compile-only probe contract; IDE0052 remains enabled for every other file.
 editorconfig .editorconfig [tests/smoke-tests/package-smoke/Compile.NetStandard/Probe.cs] dotnet_diagnostic.S1144.severity = none | # The probe exists to compile against the package surface; its member is never read. # Winner: the compile-only probe contract; S1144 remains enabled for every other file.

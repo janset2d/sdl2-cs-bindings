@@ -10,6 +10,24 @@ namespace Build.Tests.Scenarios.GenerateBindings;
 
 public sealed class StampCheckTests
 {
+    [Test]
+    public async Task RunAsync_Should_Notice_A_Change_In_The_Macro_Header_Of_The_Family()
+    {
+        const string macros = "build/binding-generation/macros/SDL_image_macros.h";
+        var manifest = ManifestFixture.RealManifest;
+        var libraries = manifest.LibraryManifests.Select(library => library.Name == "SDL2_image"
+            ? library with { BindingGeneration = library.BindingGeneration with { MacroHeader = macros } }
+            : library);
+        var world = GeneratedStampWorld.Create().WithTextFile(macros, "macros\n").WithManifestObject(manifest with { LibraryManifests = [.. libraries] });
+        await GeneratedStampWorld.SealAsync(world);
+        world.WithTextFile(macros, "changed\n").WithStampCheck();
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Exception?.Message.Split('\n')).IsEquivalentTo(
+            ["sdl2-image: stale generator_source_fingerprint; " + Remedy, "sdl2-image: stale rsp_inputs; " + Remedy], CollectionOrdering.Matching);
+    }
+
     private const string Generated = "src/SDL2.Image/Generated/";
     private const string Include = "vcpkg_installed/x64-linux-hybrid/include/SDL2/";
     private const string Remedy = "run dotnet run --file tools.cs -- generate-bindings --execute --scope sdl2-image ... and commit the generated files and the stamp.";
