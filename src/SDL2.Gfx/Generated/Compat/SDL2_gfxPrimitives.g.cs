@@ -252,7 +252,23 @@ namespace Janset.SDL2.Gfx
         }
 
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int texturedPolygon(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, SDL_Surface* texture, int texture_dx, int texture_dy);
+        public static extern int texturedPolygon(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, SDL_SurfacePtr texture, int texture_dx, int texture_dy);
+
+        public static int texturedPolygon(SDL_Renderer renderer, ReadOnlySpan<short> vx, ReadOnlySpan<short> vy, SDL_SurfacePtr texture, int texture_dx, int texture_dy)
+        {
+            if (vy.Length != vx.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'vx'.", nameof(vy));
+            }
+
+            short vxEmpty = default;
+            short vyEmpty = default;
+            fixed (short* vxPointer = vx)
+            fixed (short* vyPointer = vy)
+            {
+                return texturedPolygon(renderer, vxPointer != null ? vxPointer : &vxEmpty, vyPointer != null ? vyPointer : &vyEmpty, vx.Length, texture, texture_dx, texture_dy);
+            }
+        }
 
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int bezierColor(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, int s, [NativeTypeName("Uint32")] uint color);

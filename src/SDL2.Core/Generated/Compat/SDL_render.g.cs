@@ -105,7 +105,7 @@ namespace Janset.SDL2
         public static extern SDL_Renderer SDL_CreateRenderer(SDL_Window window, int index, [NativeTypeName("Uint32")] SDL_RendererFlags flags);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Renderer SDL_CreateSoftwareRenderer(SDL_Surface* surface);
+        public static extern SDL_Renderer SDL_CreateSoftwareRenderer(SDL_SurfacePtr surface);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Renderer SDL_GetRenderer(SDL_Window window);
@@ -141,7 +141,7 @@ namespace Janset.SDL2
         public static extern SDL_Texture SDL_CreateTexture(SDL_Renderer renderer, [NativeTypeName("Uint32")] SDL_PixelFormatEnum format, SDL_TextureAccess access, int w, int h);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Texture SDL_CreateTextureFromSurface(SDL_Renderer renderer, SDL_Surface* surface);
+        public static extern SDL_Texture SDL_CreateTextureFromSurface(SDL_Renderer renderer, SDL_SurfacePtr surface);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_QueryTexture(SDL_Texture texture, [NativeTypeName("Uint32 *")] uint* format, int* access, int* w, int* h);
@@ -257,7 +257,16 @@ namespace Janset.SDL2
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_LockTextureToSurface(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, SDL_Surface** surface);
+        public static extern int SDL_LockTextureToSurface(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, SDL_SurfacePtr* surface);
+
+        public static int SDL_LockTextureToSurface(SDL_Texture texture, SDL_Rect? rect, out SDL_SurfacePtr surface)
+        {
+            var rectValue = rect.GetValueOrDefault();
+            SDL_SurfacePtr surfaceValue = default;
+            var result = SDL_LockTextureToSurface(texture, rect.HasValue ? &rectValue : null, &surfaceValue);
+            surface = surfaceValue;
+            return result;
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_UnlockTexture(SDL_Texture texture);

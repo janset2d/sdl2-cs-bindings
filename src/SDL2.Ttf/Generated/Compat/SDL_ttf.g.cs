@@ -14,9 +14,15 @@ namespace Janset.SDL2.Ttf
     #nullable enable
     public static unsafe partial class SDL_ttf
     {
-        [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_Linked_Version")]
         [return: NativeTypeName("const SDL_version *")]
-        public static extern SDL_version* TTF_Linked_Version();
+        public static extern SDL_version* TTF_Linked_VersionPtr();
+
+        public static SDL_version TTF_Linked_Version()
+        {
+            var result = (nint)TTF_Linked_VersionPtr();
+            return result == 0 ? default : *(SDL_version*)result;
+        }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void TTF_GetFreeTypeVersion(int* major, int* minor, int* patch);
@@ -465,9 +471,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderText_Solid")]
-        public static extern SDL_Surface* TTF_RenderText_SolidPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderText_SolidPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg);
 
-        public static SDL_Surface* TTF_RenderText_Solid(TTF_Font font, string text, SDL_Color fg)
+        public static SDL_SurfacePtr TTF_RenderText_Solid(TTF_Font font, string text, SDL_Color fg)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
             fixed (byte* textPointer = textText)
@@ -477,10 +483,10 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUTF8_Solid")]
-        public static extern SDL_Surface* TTF_RenderUTF8_SolidPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderUTF8_SolidPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL_Surface* TTF_RenderUTF8_Solid(TTF_Font font, string text, SDL_Color fg)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Solid(TTF_Font font, string text, SDL_Color fg)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -489,7 +495,7 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        public static SDL_Surface* TTF_RenderUTF8_Solid(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Solid(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -499,9 +505,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUNICODE_Solid")]
-        public static extern SDL_Surface* TTF_RenderUNICODE_SolidPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderUNICODE_SolidPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg);
 
-        public static SDL_Surface* TTF_RenderUNICODE_Solid(TTF_Font font, string text, SDL_Color fg)
+        public static SDL_SurfacePtr TTF_RenderUNICODE_Solid(TTF_Font font, string text, SDL_Color fg)
         {
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
             {
@@ -510,9 +516,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderText_Solid_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderText_Solid_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderText_Solid_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
 
-        public static SDL_Surface* TTF_RenderText_Solid_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderText_Solid_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
             fixed (byte* textPointer = textText)
@@ -522,10 +528,10 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUTF8_Solid_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderUTF8_Solid_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderUTF8_Solid_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL_Surface* TTF_RenderUTF8_Solid_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Solid_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -534,7 +540,7 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        public static SDL_Surface* TTF_RenderUTF8_Solid_Wrapped(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Solid_Wrapped(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, uint wrapLength)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -544,9 +550,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUNICODE_Solid_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderUNICODE_Solid_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderUNICODE_Solid_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
 
-        public static SDL_Surface* TTF_RenderUNICODE_Solid_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUNICODE_Solid_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
         {
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
             {
@@ -555,15 +561,15 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* TTF_RenderGlyph_Solid(TTF_Font font, [NativeTypeName("Uint16")] ushort ch, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderGlyph_Solid(TTF_Font font, [NativeTypeName("Uint16")] ushort ch, SDL_Color fg);
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* TTF_RenderGlyph32_Solid(TTF_Font font, [NativeTypeName("Uint32")] uint ch, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderGlyph32_Solid(TTF_Font font, [NativeTypeName("Uint32")] uint ch, SDL_Color fg);
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderText_Shaded")]
-        public static extern SDL_Surface* TTF_RenderText_ShadedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderText_ShadedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg);
 
-        public static SDL_Surface* TTF_RenderText_Shaded(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
+        public static SDL_SurfacePtr TTF_RenderText_Shaded(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
             fixed (byte* textPointer = textText)
@@ -573,10 +579,10 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUTF8_Shaded")]
-        public static extern SDL_Surface* TTF_RenderUTF8_ShadedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderUTF8_ShadedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL_Surface* TTF_RenderUTF8_Shaded(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Shaded(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -585,7 +591,7 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        public static SDL_Surface* TTF_RenderUTF8_Shaded(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, SDL_Color bg)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Shaded(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, SDL_Color bg)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -595,9 +601,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUNICODE_Shaded")]
-        public static extern SDL_Surface* TTF_RenderUNICODE_ShadedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderUNICODE_ShadedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg);
 
-        public static SDL_Surface* TTF_RenderUNICODE_Shaded(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
+        public static SDL_SurfacePtr TTF_RenderUNICODE_Shaded(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
         {
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
             {
@@ -606,9 +612,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderText_Shaded_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderText_Shaded_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderText_Shaded_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
 
-        public static SDL_Surface* TTF_RenderText_Shaded_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderText_Shaded_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
             fixed (byte* textPointer = textText)
@@ -618,10 +624,10 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUTF8_Shaded_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderUTF8_Shaded_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderUTF8_Shaded_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL_Surface* TTF_RenderUTF8_Shaded_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Shaded_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -630,7 +636,7 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        public static SDL_Surface* TTF_RenderUTF8_Shaded_Wrapped(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Shaded_Wrapped(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, SDL_Color bg, uint wrapLength)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -640,9 +646,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUNICODE_Shaded_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderUNICODE_Shaded_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderUNICODE_Shaded_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
 
-        public static SDL_Surface* TTF_RenderUNICODE_Shaded_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUNICODE_Shaded_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
         {
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
             {
@@ -651,15 +657,15 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* TTF_RenderGlyph_Shaded(TTF_Font font, [NativeTypeName("Uint16")] ushort ch, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderGlyph_Shaded(TTF_Font font, [NativeTypeName("Uint16")] ushort ch, SDL_Color fg, SDL_Color bg);
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* TTF_RenderGlyph32_Shaded(TTF_Font font, [NativeTypeName("Uint32")] uint ch, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderGlyph32_Shaded(TTF_Font font, [NativeTypeName("Uint32")] uint ch, SDL_Color fg, SDL_Color bg);
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderText_Blended")]
-        public static extern SDL_Surface* TTF_RenderText_BlendedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderText_BlendedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg);
 
-        public static SDL_Surface* TTF_RenderText_Blended(TTF_Font font, string text, SDL_Color fg)
+        public static SDL_SurfacePtr TTF_RenderText_Blended(TTF_Font font, string text, SDL_Color fg)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
             fixed (byte* textPointer = textText)
@@ -669,10 +675,10 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUTF8_Blended")]
-        public static extern SDL_Surface* TTF_RenderUTF8_BlendedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderUTF8_BlendedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL_Surface* TTF_RenderUTF8_Blended(TTF_Font font, string text, SDL_Color fg)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Blended(TTF_Font font, string text, SDL_Color fg)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -681,7 +687,7 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        public static SDL_Surface* TTF_RenderUTF8_Blended(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Blended(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -691,9 +697,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUNICODE_Blended")]
-        public static extern SDL_Surface* TTF_RenderUNICODE_BlendedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderUNICODE_BlendedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg);
 
-        public static SDL_Surface* TTF_RenderUNICODE_Blended(TTF_Font font, string text, SDL_Color fg)
+        public static SDL_SurfacePtr TTF_RenderUNICODE_Blended(TTF_Font font, string text, SDL_Color fg)
         {
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
             {
@@ -702,9 +708,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderText_Blended_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderText_Blended_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderText_Blended_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
 
-        public static SDL_Surface* TTF_RenderText_Blended_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderText_Blended_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
             fixed (byte* textPointer = textText)
@@ -714,10 +720,10 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUTF8_Blended_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderUTF8_Blended_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderUTF8_Blended_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL_Surface* TTF_RenderUTF8_Blended_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Blended_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -726,7 +732,7 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        public static SDL_Surface* TTF_RenderUTF8_Blended_Wrapped(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUTF8_Blended_Wrapped(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, uint wrapLength)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -736,9 +742,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUNICODE_Blended_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderUNICODE_Blended_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderUNICODE_Blended_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
 
-        public static SDL_Surface* TTF_RenderUNICODE_Blended_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUNICODE_Blended_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
         {
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
             {
@@ -747,15 +753,15 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* TTF_RenderGlyph_Blended(TTF_Font font, [NativeTypeName("Uint16")] ushort ch, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderGlyph_Blended(TTF_Font font, [NativeTypeName("Uint16")] ushort ch, SDL_Color fg);
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* TTF_RenderGlyph32_Blended(TTF_Font font, [NativeTypeName("Uint32")] uint ch, SDL_Color fg);
+        public static extern SDL_SurfacePtr TTF_RenderGlyph32_Blended(TTF_Font font, [NativeTypeName("Uint32")] uint ch, SDL_Color fg);
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderText_LCD")]
-        public static extern SDL_Surface* TTF_RenderText_LCDPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderText_LCDPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg);
 
-        public static SDL_Surface* TTF_RenderText_LCD(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
+        public static SDL_SurfacePtr TTF_RenderText_LCD(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
             fixed (byte* textPointer = textText)
@@ -765,10 +771,10 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUTF8_LCD")]
-        public static extern SDL_Surface* TTF_RenderUTF8_LCDPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderUTF8_LCDPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL_Surface* TTF_RenderUTF8_LCD(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
+        public static SDL_SurfacePtr TTF_RenderUTF8_LCD(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -777,7 +783,7 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        public static SDL_Surface* TTF_RenderUTF8_LCD(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, SDL_Color bg)
+        public static SDL_SurfacePtr TTF_RenderUTF8_LCD(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, SDL_Color bg)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -787,9 +793,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUNICODE_LCD")]
-        public static extern SDL_Surface* TTF_RenderUNICODE_LCDPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderUNICODE_LCDPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg);
 
-        public static SDL_Surface* TTF_RenderUNICODE_LCD(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
+        public static SDL_SurfacePtr TTF_RenderUNICODE_LCD(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
         {
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
             {
@@ -798,9 +804,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderText_LCD_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderText_LCD_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderText_LCD_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
 
-        public static SDL_Surface* TTF_RenderText_LCD_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderText_LCD_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
             fixed (byte* textPointer = textText)
@@ -810,10 +816,10 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUTF8_LCD_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderUTF8_LCD_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderUTF8_LCD_WrappedPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static SDL_Surface* TTF_RenderUTF8_LCD_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUTF8_LCD_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -822,7 +828,7 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        public static SDL_Surface* TTF_RenderUTF8_LCD_Wrapped(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUTF8_LCD_Wrapped(TTF_Font font, ReadOnlySpan<byte> text, SDL_Color fg, SDL_Color bg, uint wrapLength)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
             fixed (byte* textPointer = textText)
@@ -832,9 +838,9 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "TTF_RenderUNICODE_LCD_Wrapped")]
-        public static extern SDL_Surface* TTF_RenderUNICODE_LCD_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static extern SDL_SurfacePtr TTF_RenderUNICODE_LCD_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
 
-        public static SDL_Surface* TTF_RenderUNICODE_LCD_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        public static SDL_SurfacePtr TTF_RenderUNICODE_LCD_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
         {
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
             {
@@ -843,10 +849,10 @@ namespace Janset.SDL2.Ttf
         }
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* TTF_RenderGlyph_LCD(TTF_Font font, [NativeTypeName("Uint16")] ushort ch, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderGlyph_LCD(TTF_Font font, [NativeTypeName("Uint16")] ushort ch, SDL_Color fg, SDL_Color bg);
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* TTF_RenderGlyph32_LCD(TTF_Font font, [NativeTypeName("Uint32")] uint ch, SDL_Color fg, SDL_Color bg);
+        public static extern SDL_SurfacePtr TTF_RenderGlyph32_LCD(TTF_Font font, [NativeTypeName("Uint32")] uint ch, SDL_Color fg, SDL_Color bg);
 
         [DllImport("SDL2_ttf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void TTF_CloseFont(TTF_Font font);

@@ -170,7 +170,7 @@ public sealed class PackageSmokeTests
     {
         ConfigureHeadlessDrivers();
 
-        nint surface = 0;
+        SDL_SurfacePtr surface = default;
         SDL_Renderer renderer = default;
 
         var initResult = SDL.SDL_Init(SDL.SDL_INIT_VIDEO);
@@ -179,10 +179,10 @@ public sealed class PackageSmokeTests
         {
             await Assert.That(initResult).IsEqualTo(0);
 
-            surface = CreateSurface();
-            await Assert.That(surface).IsNotEqualTo(0);
+            surface = SDL.SDL_CreateRGBSurfaceWithFormat(0, GfxSize, GfxSize, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
+            await Assert.That(surface.IsNotNull).IsTrue();
 
-            renderer = CreateRenderer(surface);
+            renderer = SDL.SDL_CreateSoftwareRenderer(surface);
             await Assert.That(renderer).IsNotEqualTo(default);
 
             // Sample away from the rasterized edge, including a point inside the bounding box but outside the circle.
@@ -213,19 +213,14 @@ public sealed class PackageSmokeTests
         return pixels;
     }
 
-    private static unsafe nint CreateSurface()
-        => (nint)SDL.SDL_CreateRGBSurfaceWithFormat(0, GfxSize, GfxSize, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
-
-    private static unsafe SDL_Renderer CreateRenderer(nint surface) => SDL.SDL_CreateSoftwareRenderer((SDL_Surface*)surface);
-
-    private static unsafe void Destroy(nint surface, SDL_Renderer renderer)
+    private static void Destroy(SDL_SurfacePtr surface, SDL_Renderer renderer)
     {
         if (renderer != default)
         {
             SDL.SDL_DestroyRenderer(renderer);
         }
 
-        SDL.SDL_FreeSurface((SDL_Surface*)surface);
+        SDL.SDL_FreeSurface(surface);
     }
 
     private static unsafe int ReadPixels(SDL_Renderer renderer, uint[] pixels)
@@ -272,11 +267,10 @@ public sealed class PackageSmokeTests
         }
     }
 
-    private static unsafe byte[] LinkedMajors()
+    private static byte[] LinkedMajors()
     {
-        SDL_version core;
-        SDL.SDL_GetVersion(&core);
-        return [core.major, SDL_image.IMG_Linked_Version()->major, SDL_mixer.Mix_Linked_Version()->major, SDL_ttf.TTF_Linked_Version()->major];
+        SDL.SDL_GetVersion(out var core);
+        return [core.major, SDL_image.IMG_Linked_Version().major, SDL_mixer.Mix_Linked_Version().major, SDL_ttf.TTF_Linked_Version().major];
     }
 
     private static unsafe (List<int> Seen, List<int> Queued) PushThroughFilter(int[] codes)
@@ -456,10 +450,10 @@ public sealed class PackageSmokeTests
         return Path.Combine(AppContext.BaseDirectory, "TestAssets", "janset2d-sdl-min.png");
     }
 
-    private static unsafe bool LoadsImage(string path)
+    private static bool LoadsImage(string path)
     {
         var surface = SDL_image.IMG_Load(path);
-        var loaded = surface is not null;
+        var loaded = surface.IsNotNull;
         SDL.SDL_FreeSurface(surface);
         return loaded;
     }

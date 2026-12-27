@@ -80,6 +80,13 @@ internal sealed class FamilyConfig
         forceOpaque.UnionWith(family.OpaqueHandles.ForceOpaqueExceptions.Select(entry => entry.Name));
     }
 
+    /// <summary>The records of the family and, for a satellite, those of Core.</summary>
+    public IReadOnlySet<string> RecordNames(string family)
+    {
+        var core = _families.Values.Single(candidate => candidate.IsCoreLib);
+        return Family(family).Records.Keys.Concat(core.Records.Keys).ToHashSet(StringComparer.Ordinal);
+    }
+
     public TypedefHandles TypedefHandles(string family, bool ownerMode)
     {
         var profile = Family(family);

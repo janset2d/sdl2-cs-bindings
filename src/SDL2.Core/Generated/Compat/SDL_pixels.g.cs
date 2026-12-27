@@ -158,6 +158,50 @@ namespace Janset.SDL2
         public int refcount;
     }
 
+    #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_PalettePtr : IEquatable<SDL_PalettePtr>
+    {
+        private readonly nint _value;
+
+        public SDL_PalettePtr(SDL_Palette* value) => _value = (nint)value;
+
+        public static SDL_PalettePtr Null => default;
+
+        public SDL_Palette* Value => (SDL_Palette*)_value;
+
+        public bool IsNull => _value == 0;
+
+        public bool IsNotNull => _value != 0;
+
+        public int ncolors => Value->ncolors;
+
+        public ReadOnlySpan<SDL_Color> colors => new ReadOnlySpan<SDL_Color>(Value->colors, checked((int)Value->ncolors));
+
+        public uint version => Value->version;
+
+        public int refcount => Value->refcount;
+
+        public bool Equals(SDL_PalettePtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is SDL_PalettePtr other && Equals(other);
+
+        public override int GetHashCode() => _value.GetHashCode();
+
+        public static bool operator ==(SDL_PalettePtr left, SDL_PalettePtr right) => left.Equals(right);
+
+        public static bool operator !=(SDL_PalettePtr left, SDL_PalettePtr right) => !left.Equals(right);
+
+        public static implicit operator SDL_PalettePtr(SDL_Palette* value) => new SDL_PalettePtr(value);
+
+        public static implicit operator SDL_Palette*(SDL_PalettePtr value) => value.Value;
+
+        public static explicit operator SDL_PalettePtr(nint value) => new SDL_PalettePtr((SDL_Palette*)value);
+
+        public static explicit operator nint(SDL_PalettePtr value) => value._value;
+    }
+    #nullable restore
+
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_PixelFormat
     {
@@ -218,6 +262,76 @@ namespace Janset.SDL2
     }
 
     #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_PixelFormatPtr : IEquatable<SDL_PixelFormatPtr>
+    {
+        private readonly nint _value;
+
+        public SDL_PixelFormatPtr(SDL_PixelFormat* value) => _value = (nint)value;
+
+        public static SDL_PixelFormatPtr Null => default;
+
+        public SDL_PixelFormat* Value => (SDL_PixelFormat*)_value;
+
+        public bool IsNull => _value == 0;
+
+        public bool IsNotNull => _value != 0;
+
+        public uint format => Value->format;
+
+        public SDL_PalettePtr palette => Value->palette;
+
+        public byte BitsPerPixel => Value->BitsPerPixel;
+
+        public byte BytesPerPixel => Value->BytesPerPixel;
+
+        public uint Rmask => Value->Rmask;
+
+        public uint Gmask => Value->Gmask;
+
+        public uint Bmask => Value->Bmask;
+
+        public uint Amask => Value->Amask;
+
+        public byte Rloss => Value->Rloss;
+
+        public byte Gloss => Value->Gloss;
+
+        public byte Bloss => Value->Bloss;
+
+        public byte Aloss => Value->Aloss;
+
+        public byte Rshift => Value->Rshift;
+
+        public byte Gshift => Value->Gshift;
+
+        public byte Bshift => Value->Bshift;
+
+        public byte Ashift => Value->Ashift;
+
+        public int refcount => Value->refcount;
+
+        public bool Equals(SDL_PixelFormatPtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is SDL_PixelFormatPtr other && Equals(other);
+
+        public override int GetHashCode() => _value.GetHashCode();
+
+        public static bool operator ==(SDL_PixelFormatPtr left, SDL_PixelFormatPtr right) => left.Equals(right);
+
+        public static bool operator !=(SDL_PixelFormatPtr left, SDL_PixelFormatPtr right) => !left.Equals(right);
+
+        public static implicit operator SDL_PixelFormatPtr(SDL_PixelFormat* value) => new SDL_PixelFormatPtr(value);
+
+        public static implicit operator SDL_PixelFormat*(SDL_PixelFormatPtr value) => value.Value;
+
+        public static explicit operator SDL_PixelFormatPtr(nint value) => new SDL_PixelFormatPtr((SDL_PixelFormat*)value);
+
+        public static explicit operator nint(SDL_PixelFormatPtr value) => value._value;
+    }
+    #nullable restore
+
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetPixelFormatName")]
@@ -254,36 +368,60 @@ namespace Janset.SDL2
         public static extern SDL_PixelFormatEnum SDL_MasksToPixelFormatEnum(int bpp, [NativeTypeName("Uint32")] uint Rmask, [NativeTypeName("Uint32")] uint Gmask, [NativeTypeName("Uint32")] uint Bmask, [NativeTypeName("Uint32")] uint Amask);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_PixelFormat* SDL_AllocFormat([NativeTypeName("Uint32")] SDL_PixelFormatEnum pixel_format);
+        public static extern SDL_PixelFormatPtr SDL_AllocFormat([NativeTypeName("Uint32")] SDL_PixelFormatEnum pixel_format);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_FreeFormat(SDL_PixelFormat* format);
+        public static extern void SDL_FreeFormat(SDL_PixelFormatPtr format);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Palette* SDL_AllocPalette(int ncolors);
+        public static extern SDL_PalettePtr SDL_AllocPalette(int ncolors);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetPixelFormatPalette(SDL_PixelFormat* format, SDL_Palette* palette);
+        public static extern int SDL_SetPixelFormatPalette(SDL_PixelFormatPtr format, SDL_PalettePtr palette);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetPaletteColors(SDL_Palette* palette, [NativeTypeName("const SDL_Color *")] SDL_Color* colors, int firstcolor, int ncolors);
+        public static extern int SDL_SetPaletteColors(SDL_PalettePtr palette, [NativeTypeName("const SDL_Color *")] SDL_Color* colors, int firstcolor, int ncolors);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_FreePalette(SDL_Palette* palette);
-
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        [return: NativeTypeName("Uint32")]
-        public static extern uint SDL_MapRGB([NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormat* format, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b);
+        public static extern void SDL_FreePalette(SDL_PalettePtr palette);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
-        public static extern uint SDL_MapRGBA([NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormat* format, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b, [NativeTypeName("Uint8")] byte a);
+        public static extern uint SDL_MapRGB([NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormatPtr format, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_GetRGB([NativeTypeName("Uint32")] uint pixel, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormat* format, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b);
+        [return: NativeTypeName("Uint32")]
+        public static extern uint SDL_MapRGBA([NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormatPtr format, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b, [NativeTypeName("Uint8")] byte a);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_GetRGBA([NativeTypeName("Uint32")] uint pixel, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormat* format, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b, [NativeTypeName("Uint8 *")] byte* a);
+        public static extern void SDL_GetRGB([NativeTypeName("Uint32")] uint pixel, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormatPtr format, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b);
+
+        public static void SDL_GetRGB(uint pixel, SDL_PixelFormatPtr format, out byte r, out byte g, out byte b)
+        {
+            byte rValue = default;
+            byte gValue = default;
+            byte bValue = default;
+            SDL_GetRGB(pixel, format, &rValue, &gValue, &bValue);
+            r = rValue;
+            g = gValue;
+            b = bValue;
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern void SDL_GetRGBA([NativeTypeName("Uint32")] uint pixel, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormatPtr format, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b, [NativeTypeName("Uint8 *")] byte* a);
+
+        public static void SDL_GetRGBA(uint pixel, SDL_PixelFormatPtr format, out byte r, out byte g, out byte b, out byte a)
+        {
+            byte rValue = default;
+            byte gValue = default;
+            byte bValue = default;
+            byte aValue = default;
+            SDL_GetRGBA(pixel, format, &rValue, &gValue, &bValue, &aValue);
+            r = rValue;
+            g = gValue;
+            b = bValue;
+            a = aValue;
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_CalculateGammaRamp")]
         public static extern void SDL_CalculateGammaRampPtr(float gamma, [NativeTypeName("Uint16 *")] ushort* ramp);

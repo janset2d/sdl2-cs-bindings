@@ -35,11 +35,67 @@ namespace Janset.SDL2
         public SDL_AssertData* next;
     }
 
+    #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_AssertDataPtr : IEquatable<SDL_AssertDataPtr>
+    {
+        private readonly nint _value;
+
+        public SDL_AssertDataPtr(SDL_AssertData* value) => _value = (nint)value;
+
+        public static SDL_AssertDataPtr Null => default;
+
+        public SDL_AssertData* Value => (SDL_AssertData*)_value;
+
+        public bool IsNull => _value == 0;
+
+        public bool IsNotNull => _value != 0;
+
+        public int always_ignore => Value->always_ignore;
+
+        public uint trigger_count => Value->trigger_count;
+
+        public ReadOnlySpan<byte> condition => new ReadOnlySpan<byte>(Value->condition, NativeText.Length((nint)Value->condition));
+
+        public string GetCondition() => Value->condition == null ? string.Empty : NativeText.Read((nint)Value->condition);
+
+        public ReadOnlySpan<byte> filename => new ReadOnlySpan<byte>(Value->filename, NativeText.Length((nint)Value->filename));
+
+        public string GetFilename() => Value->filename == null ? string.Empty : NativeText.Read((nint)Value->filename);
+
+        public int linenum => Value->linenum;
+
+        public ReadOnlySpan<byte> function => new ReadOnlySpan<byte>(Value->function, NativeText.Length((nint)Value->function));
+
+        public string GetFunction() => Value->function == null ? string.Empty : NativeText.Read((nint)Value->function);
+
+        public SDL_AssertDataPtr next => Value->next;
+
+        public bool Equals(SDL_AssertDataPtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is SDL_AssertDataPtr other && Equals(other);
+
+        public override int GetHashCode() => _value.GetHashCode();
+
+        public static bool operator ==(SDL_AssertDataPtr left, SDL_AssertDataPtr right) => left.Equals(right);
+
+        public static bool operator !=(SDL_AssertDataPtr left, SDL_AssertDataPtr right) => !left.Equals(right);
+
+        public static implicit operator SDL_AssertDataPtr(SDL_AssertData* value) => new SDL_AssertDataPtr(value);
+
+        public static implicit operator SDL_AssertData*(SDL_AssertDataPtr value) => value.Value;
+
+        public static explicit operator SDL_AssertDataPtr(nint value) => new SDL_AssertDataPtr((SDL_AssertData*)value);
+
+        public static explicit operator nint(SDL_AssertDataPtr value) => value._value;
+    }
+    #nullable restore
+
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_AssertState SDL_ReportAssertion(SDL_AssertData* param0, [NativeTypeName("const char *")] byte* param1, [NativeTypeName("const char *")] byte* param2, int param3);
+        public static partial SDL_AssertState SDL_ReportAssertion(SDL_AssertDataPtr param0, [NativeTypeName("const char *")] byte* param1, [NativeTypeName("const char *")] byte* param2, int param3);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -58,7 +114,7 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const SDL_AssertData *")]
-        public static partial SDL_AssertData* SDL_GetAssertionReport();
+        public static partial SDL_AssertDataPtr SDL_GetAssertionReport();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

@@ -1,0 +1,148 @@
+namespace SDL2
+{
+    [StructLayout(LayoutKind.Sequential)]
+    public unsafe partial struct SDL_Picture
+    {
+        [NativeTypeName("Uint32")]
+        public uint flags;
+
+        public SDL_Table* table;
+
+        public int count;
+
+        public SDL_Picture** frames;
+
+        [NativeTypeName("const char *")]
+        public byte* file_name;
+
+        [NativeTypeName("char *")]
+        public byte* @event;
+
+        [NativeTypeName("void*")]
+        public nint userdata;
+
+        [NativeTypeName("Uint8[2]")]
+        public fixed byte padding[2];
+
+        private PointerAligned64 _id;
+
+        [NativeTypeName("SDL_PictureID")]
+        public long id
+        {
+            readonly get => (long)_id.Value;
+            set => _id.Value = (ulong)value;
+        }
+    }
+
+    #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_PicturePtr : IEquatable<SDL_PicturePtr>
+    {
+        private readonly nint _value;
+
+        public SDL_PicturePtr(SDL_Picture* value) => _value = (nint)value;
+
+        public static SDL_PicturePtr Null => default;
+
+        public SDL_Picture* Value => (SDL_Picture*)_value;
+
+        public bool IsNull => _value == 0;
+
+        public bool IsNotNull => _value != 0;
+
+        public uint flags => Value->flags;
+
+        public SDL_TablePtr table => Value->table;
+
+        public int count => Value->count;
+
+        public ReadOnlySpan<SDL_PicturePtr> frames => new ReadOnlySpan<SDL_PicturePtr>(Value->frames, checked((int)Value->count));
+
+        public ReadOnlySpan<byte> file_name => new ReadOnlySpan<byte>(Value->file_name, NativeText.Length((nint)Value->file_name));
+
+        public string GetFileName() => Value->file_name == null ? string.Empty : NativeText.Read((nint)Value->file_name);
+
+        public ReadOnlySpan<byte> @event => new ReadOnlySpan<byte>(Value->@event, NativeText.Length((nint)Value->@event));
+
+        public string? GetEvent() => Value->@event == null ? null : NativeText.Read((nint)Value->@event);
+
+        public nint userdata
+        {
+            get => Value->userdata;
+            set => Value->userdata = value;
+        }
+
+        public long id => Value->id;
+
+        public bool Equals(SDL_PicturePtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is SDL_PicturePtr other && Equals(other);
+
+        public override int GetHashCode() => _value.GetHashCode();
+
+        public static bool operator ==(SDL_PicturePtr left, SDL_PicturePtr right) => left.Equals(right);
+
+        public static bool operator !=(SDL_PicturePtr left, SDL_PicturePtr right) => !left.Equals(right);
+
+        public static implicit operator SDL_PicturePtr(SDL_Picture* value) => new SDL_PicturePtr(value);
+
+        public static implicit operator SDL_Picture*(SDL_PicturePtr value) => value.Value;
+
+        public static explicit operator SDL_PicturePtr(nint value) => new SDL_PicturePtr((SDL_Picture*)value);
+
+        public static explicit operator nint(SDL_PicturePtr value) => value._value;
+    }
+    #nullable restore
+
+    public partial struct SDL_Table
+    {
+        public int size;
+    }
+
+    #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_TablePtr : IEquatable<SDL_TablePtr>
+    {
+        private readonly nint _value;
+
+        public SDL_TablePtr(SDL_Table* value) => _value = (nint)value;
+
+        public static SDL_TablePtr Null => default;
+
+        public SDL_Table* Value => (SDL_Table*)_value;
+
+        public bool IsNull => _value == 0;
+
+        public bool IsNotNull => _value != 0;
+
+        public int size => Value->size;
+
+        public bool Equals(SDL_TablePtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is SDL_TablePtr other && Equals(other);
+
+        public override int GetHashCode() => _value.GetHashCode();
+
+        public static bool operator ==(SDL_TablePtr left, SDL_TablePtr right) => left.Equals(right);
+
+        public static bool operator !=(SDL_TablePtr left, SDL_TablePtr right) => !left.Equals(right);
+
+        public static implicit operator SDL_TablePtr(SDL_Table* value) => new SDL_TablePtr(value);
+
+        public static implicit operator SDL_Table*(SDL_TablePtr value) => value.Value;
+
+        public static explicit operator SDL_TablePtr(nint value) => new SDL_TablePtr((SDL_Table*)value);
+
+        public static explicit operator nint(SDL_TablePtr value) => value._value;
+    }
+    #nullable restore
+
+    public static unsafe partial class SDL
+    {
+        [LibraryImport("SDL2")]
+        public static partial SDL_PicturePtr SDL_Load([NativeTypeName("const SDL_Table *")] SDL_TablePtr table, SDL_Rect* area);
+
+        [DllImport("SDL2")]
+        public static extern int SDL_Lock(SDL_PicturePtr picture, SDL_PicturePtr* locked, delegate* unmanaged[Cdecl]<SDL_Picture*, void> callback);
+    }
+}

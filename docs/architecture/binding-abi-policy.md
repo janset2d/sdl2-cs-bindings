@@ -83,6 +83,8 @@ A function has one friendly form with every pointer converted, not one for each 
 | `const T *` or `T *` with a count | `ReadOnlySpan<T>` or `Span<T>` | The count is the length. Spans that share a count must have the same length |
 | A table of a fixed size | the same | Refuses a shorter one before the call |
 | `const Uint16 *` text | `string` | Passes the UTF-16 units of the string itself, which already ends with a zero. SDL_ttf reads each unit as one character, so it shows no character outside the first 65,536 |
+| `T *` that SDL changes, or NULL, as the last parameter | `ref T`, and a form without the parameter | A `ref` cannot be null, so leaving it out passes NULL |
+| A returned pointer to one value of the caller's kind | `T`, or `T?` where C returns NULL | A copy |
 | A returned array with its count | `ReadOnlySpan<T>` | A view of SDL's memory, no copy. Only where the array lives as long as SDL |
 
 A function that only tolerates NULL takes `in`: `SDL_RectEmpty` answers for a NULL, but its header describes the area of a rectangle.
@@ -90,7 +92,9 @@ An empty span is an empty array, not NULL, so SDL decides about it as in C: draw
 for the indices of `SDL_RenderGeometry` or the events of `SDL_PeepEvents`, the empty span is NULL. A NULL that changes what a function with an
 `out` value does stays with the pointer form: `SDL_PollEvent(null)` only asks whether an event waits.
 None of these forms allocates. The memory is only valid during the call, so a function that keeps the pointer gets none of them. Neither does
-one that can go past the length it was given, such as the HID functions, whose backends move the report by a byte.
+one that can go past the length it was given, such as the HID functions, whose backends move the report by a byte, and `SDL_SetPaletteColors`, where a wrong `firstcolor` makes the
+length negative.
+A friendly form guards the memory that the caller passes and nothing else. A handle that was destroyed is as wrong as in C.
 An untyped `default` for an `in` parameter means the pointer form; write `default(SDL_Rect)`.
 A pointer that C calls `void *` is a `nint` here. The roster does not ask about it, and the caller pins the memory.
 
@@ -196,9 +200,35 @@ assumption. Force-opaque exceptions have config entries and rationale that chang
 SDL_RWops, SDL_SysWMinfo and SDL_SysWMmsg remain quarantined rather than exposing unproven layouts.
 
 Satellite generation resolves Core handles from configuration, not another family's generated files.
-Owner families emit their own handles; consumers reuse them. SDL_Surface and SDL_version are
-transparent structs and remain pointers where the C signature is a pointer, not by-value handles.
+Owner families emit their own handles; consumers reuse them.
 The public `SDL_Surface.map` field occupies a native private pointer slot and is reserved for SDL.
+
+### Records that SDL owns
+
+SDL also hands out the address of records whose fields the header shows, `SDL_Surface` first of all. The functions take and return
+them as `<Record>Ptr`, a readonly struct over the address:
+
+```csharp
+var surface = SDL_image.IMG_Load("player.png");
+int width = surface.w;                      // reads the field where SDL keeps it
+SDL_Surface* pointer = surface;             // converts both ways, for code that wants the pointer
+```
+
+- It has the size of the pointer, so it stands in the import itself and costs nothing. A property reads the record now and keeps
+  no copy. It keeps nothing alive either: reading after `SDL_FreeSurface` is the error that it is in C.
+- Who frees a record, and when SDL gives it up, stays SDL's rule. The surface of `SDL_GetWindowSurface` belongs to the window and goes with
+  a resize, that of `SDL_LockTextureToSurface` belongs to the texture until the unlock, and the frames of an `IMG_Animation` belong to the
+  animation: the caller frees none of them. `Mix_GetChunk` can name a chunk that was freed, and playing a chunk can shorten its `alen`,
+  while a span that was taken before keeps the old length.
+- Every public field has a property, read-only like the header says. The manifest names the exceptions under `records`: what SDL keeps
+  to itself is hidden, and only what SDL lets the caller write has a setter. The colors of a palette change through `SDL_SetPaletteColors`,
+  because SDL has to notice.
+- A pointer to another record gives its type. A pointer with a count gives a span over SDL's memory. A text gives the UTF-8
+  bytes in place, and a `Get` method makes the string: `filename` and `GetFilename()`.
+- The record itself keeps its C layout and its pointers. A record that the caller owns, such as `SDL_Rect` or `SDL_Event`, has no such type;
+  where SDL returns the address of one, the function returns a copy.
+- The conversion is implicit in both directions, unlike that of a handle, because the pointer names the same type. To and from `nint` it
+  takes a cast, as with a handle. A pattern such as `surface is null` does not compile; ask `surface.IsNull`.
 
 [ADR-0008](../adr/0008-no-safehandle-in-v1.md) excludes SafeHandle types from the v1 binding.
 Ownership and resource lifetime belong to Janset2D; struct handles are the only binding handle form.

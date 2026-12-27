@@ -14,7 +14,7 @@ internal static class BindingPostProcess
             [
                 "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
                 "uniform-opaque", "callback-typing", "callback-field", "audio-cvt", "element-indexer", "pointer-aligned", "struct-layout", "constant-filter",
-                "enum-typing", "explicit-enum-bases", "friendly-forms",
+                "enum-typing", "explicit-enum-bases", "record-types", "friendly-forms",
             ];
 
         foreach (var mode in modes)
@@ -106,6 +106,9 @@ internal static class BindingPostProcess
                 break;
             case "explicit-enum-bases":
                 await files.RewriteAsync(directory, directory, new ExplicitEnumBases());
+                break;
+            case "record-types":
+                await RecordTypesRewriter.ApplyAsync(files, directory, profile, config.RecordNames(family));
                 break;
             case "friendly-forms":
                 await FriendlyFormsRewriter.ApplyAsync(files, directory, profile);

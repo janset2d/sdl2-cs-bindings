@@ -22,14 +22,17 @@ internal static class LayoutMappings
         Add<Guid>,
         Add<Gfx.FPSmanager>,
         Add<Image.IMG_Animation>,
+        Add<Image.IMG_AnimationPtr>,
         Add<Image.IMG_InitFlags>,
         Add<Mixer.MIX_InitFlags>,
         Add<Mixer.Mix_Chunk>,
+        Add<Mixer.Mix_ChunkPtr>,
         Add<Mixer.Mix_Fading>,
         Add<Mixer.Mix_Music>,
         Add<Mixer.Mix_MusicType>,
         Add<SDL_ArrayOrder>,
         Add<SDL_AssertData>,
+        Add<SDL_AssertDataPtr>,
         Add<SDL_AssertState>,
         Add<SDL_AudioCVTNative>,
         Add<SDL_AudioCVTStorage>,
@@ -62,6 +65,7 @@ internal static class LayoutMappings
         Add<SDL_FPoint>,
         Add<SDL_FRect>,
         Add<SDL_Finger>,
+        Add<SDL_FingerPtr>,
         Add<SDL_FlashOperation>,
         Add<SDL_GLContext>,
         Add<SDL_GLContextResetNotification>,
@@ -121,7 +125,9 @@ internal static class LayoutMappings
         Add<SDL_PackedLayout>,
         Add<SDL_PackedOrder>,
         Add<SDL_Palette>,
+        Add<SDL_PalettePtr>,
         Add<SDL_PixelFormat>,
+        Add<SDL_PixelFormatPtr>,
         Add<SDL_PixelFormatEnum>,
         Add<SDL_PixelType>,
         Add<SDL_Point>,
@@ -140,6 +146,7 @@ internal static class LayoutMappings
         Add<SDL_SensorEvent>,
         Add<SDL_SensorType>,
         Add<SDL_Surface>,
+        Add<SDL_SurfacePtr>,
         Add<SDL_SysWMEvent>,
         Add<SDL_SysWMinfo>,
         Add<SDL_SysWMmsg>,
@@ -179,6 +186,7 @@ internal static class LayoutMappings
         Add<SDL_eventaction>,
         Add<SDL_hid_device>,
         Add<SDL_hid_device_info>,
+        Add<SDL_hid_device_infoPtr>,
         Add<SDL_iconv_t>,
         Add<SDL_mutex>,
         Add<SDL_sem>,
@@ -221,6 +229,13 @@ internal static class LayoutMappings
         "SDL_AudioCallback", "SDL_AudioFilter", "SDL_VirtualJoystickDesc_Rumble", "SDL_VirtualJoystickDesc_RumbleTriggers",
         "SDL_VirtualJoystickDesc_SendEffect", "SDL_VirtualJoystickDesc_SetLED", "SDL_VirtualJoystickDesc_SetPlayerIndex",
         "SDL_VirtualJoystickDesc_Update"
+    ];
+
+    /// <summary>The types over the address of a record. The record itself is measured against its native one.</summary>
+    internal static readonly string[] RecordPointers =
+    [
+        "IMG_AnimationPtr", "Mix_ChunkPtr", "SDL_AssertDataPtr", "SDL_FingerPtr", "SDL_PalettePtr", "SDL_PixelFormatPtr", "SDL_SurfacePtr",
+        "SDL_hid_device_infoPtr"
     ];
 
     internal static readonly string[] Handles =
