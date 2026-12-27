@@ -44,20 +44,21 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
     }
 
     [Test]
-    [Arguments("net11.0", false)]
-    [Arguments("net10.0", true)]
-    public async Task RunAsync_Should_Leave_The_Abi_Tests_Out_On_Win_X86_Only_Where_The_Runtime_Breaks_Them(string framework, bool runs)
+    [Arguments("net11.0", "PackageConsumer.Smoke")]
+    [Arguments("net10.0", "PackageConsumer.Smoke, AbiTests")]
+    public async Task RunAsync_Should_Leave_The_Abi_Tests_Out_On_Win_X86_Only_Where_The_Runtime_Breaks_Them(string framework, string expected)
     {
         var world = NewWorld().WithRid("win-x86");
         SeedSmokeProjects(world);
         SeedFeedNupkgs(world, ("sdl2-core", "2.32.0"), ("sdl2-image", "2.8.0"));
 
         var result = await CreateHost(world, framework: framework).RunAsync();
-        var tests = world.ProcessInvocations.Select(invocation => invocation.Arguments).Where(arguments => arguments.StartsWith("test ", StringComparison.Ordinal)).ToList();
+        var projects = world.ProcessInvocations
+            .Where(invocation => invocation.Arguments.StartsWith("test ", StringComparison.Ordinal))
+            .Select(invocation => new FilePath(invocation.Arguments.Split('"')[1]).GetFilenameWithoutExtension().FullPath);
 
         await Assert.That(result.Exception).IsNull();
-        await Assert.That(tests.Exists(arguments => arguments.Contains("PackageConsumer.Smoke.csproj", StringComparison.Ordinal))).IsTrue();
-        await Assert.That(tests.Exists(arguments => arguments.Contains("AbiTests.csproj", StringComparison.Ordinal))).IsEqualTo(runs);
+        await Assert.That(string.Join(", ", projects)).IsEqualTo(expected);
     }
 
     [Test]
