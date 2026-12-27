@@ -1,6 +1,6 @@
 # Binding Generator Maintenance
 
-Date: 2026-11-30
+Date: 2026-12-27
 
 [Generation](../architecture/binding-generation.md) owns inputs, determinism, config boundaries and
 postprocess order. [ABI policy](../architecture/binding-abi-policy.md) owns translation.
@@ -147,9 +147,13 @@ its shape checks do not require installed headers, but the other checks require 
   Regeneration refuses a selection when a cited declaration is removed or moves to another header.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return
   declarations semantically; avoid grep patterns that confuse long long, double or identifier names.
-- **Text:** a new function with a `char*` stops the generation until it stands in `text_forms` or in `text_raw`.
-  Read its header and its source first: who frees the text, whether SDL keeps the pointer, which encoding it has
-  and whether it takes NULL. Any doubt means `text_raw` with the reason.
+- **Friendly forms:** a new function with a text or a data pointer stops the generation until it stands in `friendly_forms` or in
+  `raw_forms`. Read its header and its source first: who frees the memory, whether SDL keeps the pointer, whether it reads,
+  fills or changes the value, what NULL means, what holds the length, and which encoding a text has. Any doubt means `raw_forms` with the reason.
+  The header is not enough for a span: look at every backend, because one that goes past the length damages foreign memory without
+  an error. The [guarded buffers](../../tests/abi-tests/GuardedBuffersAbiTests.cs) call each function whose parameter has a `Span` or `ReadOnlySpan` kind, with memory
+  between two forbidden pages; where the dummy drivers never reach the memory, the test names the lines of SDL that keep to the length. A reviewer from another model family compares
+  every changed entry with SDL's source.
 - **Variadics:** `preformatted_functions` lists the variadics that get the preformatted contract;
   exclude every other variadic in RSP with its reason, or generation fails.
 

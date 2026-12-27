@@ -346,9 +346,9 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
 
     private void AddSpecialMappings()
     {
-        var vulkan = typeof(SDL).GetMethod(nameof(SDL.SDL_Vulkan_CreateSurface))!.GetParameters();
+        Type[] vulkanParameters = [typeof(SDL_Window), typeof(nint), typeof(ulong).MakePointerType()];
 
-        if (vulkan[1].ParameterType != typeof(nint) || !vulkan[2].ParameterType.IsPointer || vulkan[2].ParameterType.GetElementType() != typeof(ulong) ||
+        if (typeof(SDL).GetMethod(nameof(SDL.SDL_Vulkan_CreateSurface), vulkanParameters) is null ||
             typeof(SDL_Surface).GetField(nameof(SDL_Surface.map))!.FieldType != typeof(nint))
         {
             throw new InvalidDataException("Vulkan handle or SDL_BlitMap projection changed.");

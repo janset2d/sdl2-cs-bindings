@@ -199,6 +199,11 @@ architecture. For .NET Framework x86 build
 with `-p:Platform=x86`. For .NET x86 invoke the
 built test DLL with the matching x86 dotnet host.
 
+A case that may end the process, such as the guarded buffers, runs in a child process. Its error output names each function
+before the call. An access violation behind the last name says that this function left its buffer; a managed exception is a fault of
+the case itself. The case takes the functions from `friendly_forms` in the manifest, so a new one needs no entry, unless it
+wants an argument that the case cannot make.
+
 The ABI suite exercises both directions of the GUID substitution through the joystick API using
 independent fixed inputs. The animation case loads, visits and frees a two-frame Image GIF and
 checks both native frame pointers, pixels and delays in order.

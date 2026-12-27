@@ -250,6 +250,14 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_JoystickAttachVirtualEx([NativeTypeName("const SDL_VirtualJoystickDesc *")] SDL_VirtualJoystickDesc* desc);
 
+        public static int SDL_JoystickAttachVirtualEx(in SDL_VirtualJoystickDesc desc)
+        {
+            fixed (SDL_VirtualJoystickDesc* descPointer = &desc)
+            {
+                return SDL_JoystickAttachVirtualEx(descPointer);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_JoystickDetachVirtual(int device_index);
@@ -326,6 +334,15 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_JoystickGetGUIDString([NativeTypeName("SDL_JoystickGUID")] Guid guid, [NativeTypeName("char *")] byte* pszGUID, int cbGUID);
 
+        public static void SDL_JoystickGetGUIDString(Guid guid, Span<byte> pszGUID)
+        {
+            byte pszGUIDEmpty = default;
+            fixed (byte* pszGUIDPointer = pszGUID)
+            {
+                SDL_JoystickGetGUIDString(guid, pszGUIDPointer != null ? pszGUIDPointer : &pszGUIDEmpty, pszGUID.Length);
+            }
+        }
+
         [LibraryImport("SDL2", EntryPoint = "SDL_JoystickGetGUIDFromString")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_JoystickGUID")]
@@ -353,6 +370,19 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_GetJoystickGUIDInfo([NativeTypeName("SDL_JoystickGUID")] Guid guid, [NativeTypeName("Uint16 *")] ushort* vendor, [NativeTypeName("Uint16 *")] ushort* product, [NativeTypeName("Uint16 *")] ushort* version, [NativeTypeName("Uint16 *")] ushort* crc16);
+
+        public static void SDL_GetJoystickGUIDInfo(Guid guid, out ushort vendor, out ushort product, out ushort version, out ushort crc16)
+        {
+            ushort vendorValue = default;
+            ushort productValue = default;
+            ushort versionValue = default;
+            ushort crc16Value = default;
+            SDL_GetJoystickGUIDInfo(guid, &vendorValue, &productValue, &versionValue, &crc16Value);
+            vendor = vendorValue;
+            product = productValue;
+            version = versionValue;
+            crc16 = crc16Value;
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -396,6 +426,14 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool SDL_JoystickGetAxisInitialState(SDL_Joystick joystick, int axis, [NativeTypeName("Sint16 *")] short* state);
 
+        public static SDL_bool SDL_JoystickGetAxisInitialState(SDL_Joystick joystick, int axis, out short state)
+        {
+            short stateValue = default;
+            var result = SDL_JoystickGetAxisInitialState(joystick, axis, &stateValue);
+            state = stateValue;
+            return result;
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint8")]
@@ -404,6 +442,16 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_JoystickGetBall(SDL_Joystick joystick, int ball, int* dx, int* dy);
+
+        public static int SDL_JoystickGetBall(SDL_Joystick joystick, int ball, out int dx, out int dy)
+        {
+            int dxValue = default;
+            int dyValue = default;
+            var result = SDL_JoystickGetBall(joystick, ball, &dxValue, &dyValue);
+            dx = dxValue;
+            dy = dyValue;
+            return result;
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

@@ -88,6 +88,18 @@ namespace Janset.SDL2.Mixer
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_QuerySpec(int* frequency, [NativeTypeName("Uint16 *")] ushort* format, int* channels);
 
+        public static int Mix_QuerySpec(out int frequency, out ushort format, out int channels)
+        {
+            int frequencyValue = default;
+            ushort formatValue = default;
+            int channelsValue = default;
+            var result = Mix_QuerySpec(&frequencyValue, &formatValue, &channelsValue);
+            frequency = frequencyValue;
+            format = formatValue;
+            channels = channelsValue;
+            return result;
+        }
+
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_AllocateChannels(int numchans);
 

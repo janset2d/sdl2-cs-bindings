@@ -12,6 +12,15 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_GUIDToString(Guid guid, [NativeTypeName("char *")] byte* pszGUID, int cbGUID);
 
+        public static void SDL_GUIDToString(Guid guid, Span<byte> pszGUID)
+        {
+            byte pszGUIDEmpty = default;
+            fixed (byte* pszGUIDPointer = pszGUID)
+            {
+                SDL_GUIDToString(guid, pszGUIDPointer != null ? pszGUIDPointer : &pszGUIDEmpty, pszGUID.Length);
+            }
+        }
+
         [LibraryImport("SDL2", EntryPoint = "SDL_GUIDFromString")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Guid SDL_GUIDFromStringPtr([NativeTypeName("const char *")] byte* pchGUID);

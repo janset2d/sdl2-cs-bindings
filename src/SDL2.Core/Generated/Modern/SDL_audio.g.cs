@@ -238,6 +238,17 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_OpenAudio(SDL_AudioSpec* desired, SDL_AudioSpec* obtained);
 
+        public static int SDL_OpenAudio(ref SDL_AudioSpec desired, out SDL_AudioSpec obtained)
+        {
+            SDL_AudioSpec obtainedValue = default;
+            fixed (SDL_AudioSpec* desiredPointer = &desired)
+            {
+                var result = SDL_OpenAudio(desiredPointer, &obtainedValue);
+                obtained = obtainedValue;
+                return result;
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetNumAudioDevices(int iscapture);
@@ -257,6 +268,14 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetAudioDeviceSpec(int index, int iscapture, SDL_AudioSpec* spec);
 
+        public static int SDL_GetAudioDeviceSpec(int index, int iscapture, out SDL_AudioSpec spec)
+        {
+            SDL_AudioSpec specValue = default;
+            var result = SDL_GetAudioDeviceSpec(index, iscapture, &specValue);
+            spec = specValue;
+            return result;
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetDefaultAudioInfo([NativeTypeName("char **")] byte** name, SDL_AudioSpec* spec, int iscapture);
@@ -266,12 +285,16 @@ namespace Janset.SDL2
         [return: NativeTypeName("SDL_AudioDeviceID")]
         public static partial uint SDL_OpenAudioDevicePtr([NativeTypeName("const char *")] byte* device, int iscapture, [NativeTypeName("const SDL_AudioSpec *")] SDL_AudioSpec* desired, SDL_AudioSpec* obtained, int allowed_changes);
 
-        public static uint SDL_OpenAudioDevice(string? device, int iscapture, SDL_AudioSpec* desired, SDL_AudioSpec* obtained, int allowed_changes)
+        public static uint SDL_OpenAudioDevice(string? device, int iscapture, in SDL_AudioSpec desired, out SDL_AudioSpec obtained, int allowed_changes)
         {
             using var deviceText = new NativeText(device, stackalloc byte[NativeText.StackSize]);
+            SDL_AudioSpec obtainedValue = default;
             fixed (byte* devicePointer = deviceText)
+            fixed (SDL_AudioSpec* desiredPointer = &desired)
             {
-                return SDL_OpenAudioDevicePtr(devicePointer, iscapture, desired, obtained, allowed_changes);
+                var result = SDL_OpenAudioDevicePtr(devicePointer, iscapture, desiredPointer, &obtainedValue, allowed_changes);
+                obtained = obtainedValue;
+                return result;
             }
         }
 
@@ -339,9 +362,41 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_MixAudio([NativeTypeName("Uint8 *")] byte* dst, [NativeTypeName("const Uint8 *")] byte* src, [NativeTypeName("Uint32")] uint len, int volume);
 
+        public static void SDL_MixAudio(Span<byte> dst, ReadOnlySpan<byte> src, int volume)
+        {
+            if (src.Length != dst.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'dst'.", nameof(src));
+            }
+
+            byte dstEmpty = default;
+            byte srcEmpty = default;
+            fixed (byte* dstPointer = dst)
+            fixed (byte* srcPointer = src)
+            {
+                SDL_MixAudio(dstPointer != null ? dstPointer : &dstEmpty, srcPointer != null ? srcPointer : &srcEmpty, (uint)dst.Length, volume);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_MixAudioFormat([NativeTypeName("Uint8 *")] byte* dst, [NativeTypeName("const Uint8 *")] byte* src, [NativeTypeName("SDL_AudioFormat")] ushort format, [NativeTypeName("Uint32")] uint len, int volume);
+
+        public static void SDL_MixAudioFormat(Span<byte> dst, ReadOnlySpan<byte> src, ushort format, int volume)
+        {
+            if (src.Length != dst.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'dst'.", nameof(src));
+            }
+
+            byte dstEmpty = default;
+            byte srcEmpty = default;
+            fixed (byte* dstPointer = dst)
+            fixed (byte* srcPointer = src)
+            {
+                SDL_MixAudioFormat(dstPointer != null ? dstPointer : &dstEmpty, srcPointer != null ? srcPointer : &srcEmpty, format, (uint)dst.Length, volume);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\src\SDL2.Image\SDL2.Image.csproj" />
     <ProjectReference Include="..\..\src\SDL2.Mixer\SDL2.Mixer.csproj" />
     <ProjectReference Include="..\..\src\SDL2.Ttf\SDL2.Ttf.csproj" />
+    <ProjectReference Include="..\..\src\SDL2.Gfx\SDL2.Gfx.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -28,6 +29,8 @@
     <PackageReference Include="Janset.SDL2.Mixer.Native" PrivateAssets="all" />
     <PackageVersion Include="Janset.SDL2.Ttf.Native" Version="[$(JansetSdl2TtfPackageVersion)]" />
     <PackageReference Include="Janset.SDL2.Ttf.Native" PrivateAssets="all" />
+    <PackageVersion Include="Janset.SDL2.Gfx.Native" Version="[$(JansetSdl2GfxPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Gfx.Native" PrivateAssets="all" />
     <PackageReference Include="TUnit" />
   </ItemGroup>
 
@@ -41,6 +44,7 @@
     <Content Include="TestAssets\sdl2-upstream\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="TestAssets\fonts\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="TestAssets\animation\red-green.gif" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\build\manifest.json" Link="manifest.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

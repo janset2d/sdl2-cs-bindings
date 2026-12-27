@@ -1,0 +1,265 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Text;
+using Build.Data.BindingGeneration.Models;
+using Cake.Core.IO;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Build.Targets.GenerateBindings.PostProcess;
+
+/// <summary>
+/// Gives a function with text or with pointers its forms without them, under the C name: <c>string</c> and <c>ReadOnlySpan&lt;byte&gt;</c> for
+/// text, <c>in</c>, <c>ref</c> and <c>out</c> for one value, a span for many and a nullable value where C takes NULL. The pointer form
+/// becomes <c>&lt;CName&gt;Ptr</c> where a <c>null</c> would fit both.
+/// </summary>
+internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : GeneratedCodeRewriter
+{
+    private const string Result = "return";
+
+    /// <summary>A constant that is not text stops the generation in place of changing its bytes.</summary>
+    private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
+    private readonly HashSet<string> _raw = [with(StringComparer.Ordinal), .. profile.RawForms.Values.SelectMany(names => names)];
+    private readonly HashSet<string> _seen = [with(StringComparer.Ordinal)];
+    private readonly HashSet<string> _pointerForms = [with(StringComparer.Ordinal)];
+    private readonly HashSet<string> _otherFunctions = [with(StringComparer.Ordinal)];
+    private readonly SortedSet<string> _errors = [with(StringComparer.Ordinal)];
+
+    public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory, BindingGenerationConfig profile)
+    {
+        var rewriter = new FriendlyFormsRewriter(profile);
+        await files.RewriteAsync(directory, directory, rewriter);
+        rewriter.ThrowOnErrors();
+    }
+
+    public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node)
+    {
+        var visited = (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!;
+        var members = visited.Members.SelectMany(member => member is MethodDeclarationSyntax method ? Expand(method) : [member]).ToList();
+
+        if (members.Count == visited.Members.Count)
+        {
+            return visited;
+        }
+
+        AnyChanges = true;
+
+        // Generated code is outside the nullable context unless it enters it itself.
+        var indentation = visited.GetLeadingTrivia().LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
+        return visited
+            .WithMembers(SyntaxFactory.List(members))
+            .WithLeadingTrivia(visited.GetLeadingTrivia().AddRange(SyntaxFactory.ParseLeadingTrivia($"#nullable enable\n{indentation}")))
+            .WithTrailingTrivia(visited.GetTrailingTrivia().AddRange(SyntaxFactory.ParseLeadingTrivia($"{indentation}#nullable restore\n")));
+    }
+
+    /// <summary>A key is the same literal on every framework, so its bytes are the same too. The array form counted the zero at the end.</summary>
+    public override SyntaxNode? VisitPropertyDeclaration(PropertyDeclarationSyntax node)
+    {
+        if (node.Type.ToString() != "ReadOnlySpan<byte>" || node.ExpressionBody?.Expression is not ArrayCreationExpressionSyntax { Initializer.Expressions: var elements })
+        {
+            return node;
+        }
+
+        var bytes = elements.Select(element => Convert.ToByte(((LiteralExpressionSyntax)element).Token.Value, CultureInfo.InvariantCulture)).ToArray();
+
+        if (bytes is not [.. var text, 0])
+        {
+            return node;
+        }
+
+        AnyChanges = true;
+        var literal = SyntaxFactory.ParseExpression(SymbolDisplay.FormatLiteral(StrictUtf8.GetString(text), quote: true) + "u8");
+        return node.WithExpressionBody(node.ExpressionBody.WithExpression(literal));
+    }
+
+    /// <summary>A new function asks for a decision here, and an entry that no function matches is a leftover.</summary>
+    public void ThrowOnErrors()
+    {
+        _errors.UnionWith(profile.FriendlyForms.Keys
+            .Concat(_raw)
+            .Where(name => !_seen.Contains(name))
+            .Select(name => $"no function with text or a pointer is named '{name}'"));
+        _errors.UnionWith(profile.FriendlyForms.Keys.Where(_raw.Contains).Select(name => $"'{name}' stands in friendly_forms and in raw_forms"));
+        _errors.UnionWith(_pointerForms
+            .Where(name => _seen.Contains(name) || _otherFunctions.Contains(name))
+            .Select(name => $"the pointer form '{name}' has the name of a function"));
+
+        if (_errors.Count > 0)
+        {
+            throw new InvalidOperationException($"friendly-forms: {profile.FamilyId}: {string.Join("; ", _errors)}.");
+        }
+    }
+
+    private IEnumerable<MemberDeclarationSyntax> Expand(MethodDeclarationSyntax method)
+    {
+        var name = method.Identifier.ValueText;
+        var slots = PointerSlots(method).ToList();
+
+        if (slots.Count == 0 || !method.Modifiers.Any(SyntaxKind.PublicKeyword))
+        {
+            _otherFunctions.Add(name);
+            return [method];
+        }
+
+        _seen.Add(name);
+
+        if (_raw.Contains(name))
+        {
+            return [method];
+        }
+
+        if (!profile.FriendlyForms.TryGetValue(name, out var kinds) || !kinds.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(slots))
+        {
+            _errors.Add($"'{name}' has text or a pointer in {string.Join(" and ", slots)}: describe it in friendly_forms or name it in raw_forms");
+            return [method];
+        }
+
+        var form = kinds.ToDictionary(slot => slot.Key, slot => FriendlyFormKind.Parse(slot.Value), StringComparer.Ordinal);
+
+        if (slots.Find(slot => !Fits(method, slot, form)) is { } misfit)
+        {
+            _errors.Add($"'{name}' takes no '{kinds[misfit]}' for {misfit}");
+            return [method];
+        }
+
+        // A keyword or a missing count tells two forms apart. Without one, a null fits both the pointer and what stands for it.
+        var isDistinct = form.Values.Any(kind => kind.Name is FriendlyFormKind.Ref or FriendlyFormKind.Out || kind is { Length.Length: > 0, HasFixedLength: false });
+        var takesNull = form.Values.Any(kind => kind is { Name: FriendlyFormKind.In, TakesNull: true } || kind.HasFixedLength);
+        var isRenamed = form.Values.Any(kind => kind.IsText) || (takesNull && !isDistinct);
+        var pointerName = isRenamed ? name + "Ptr" : name;
+        var hasByteSpans = form.Any(slot => slot is { Key: not Result, Value: { Name: FriendlyFormKind.Utf8, TakesNull: false } });
+        IEnumerable<MethodDeclarationSyntax> friendly = hasByteSpans
+            ? [FriendlyForm(method, form, pointerName, byteSpans: false).AddAttributeLists(Priority()), FriendlyForm(method, form, pointerName, byteSpans: true)]
+            : [FriendlyForm(method, form, pointerName, byteSpans: false)];
+        var pointerForm = isRenamed ? PointerForm(method, pointerName) : method;
+        var forms = ClongDualDispatchRewriter.AttachReplacementTrivia(method, friendly.Prepend(pointerForm).Select(member => member.NormalizeWhitespace()));
+
+        if (isRenamed)
+        {
+            _pointerForms.Add(pointerName);
+        }
+
+        // The platform of a function stands above it in a conditional block, and it holds for every form.
+        return method.GetLeadingTrivia().Any(SyntaxKind.IfDirectiveTrivia)
+            ? forms.Select((member, index) => index == 0 ? member : member.WithLeadingTrivia(method.GetLeadingTrivia().Insert(0, SyntaxFactory.EndOfLine("\n"))))
+            : forms;
+    }
+
+    private static IEnumerable<string> PointerSlots(MethodDeclarationSyntax method)
+    {
+        foreach (var parameter in method.ParameterList.Parameters.Where(parameter => parameter.Type is PointerTypeSyntax))
+        {
+            yield return parameter.Identifier.ValueText;
+        }
+
+        if (method.ReturnType is PointerTypeSyntax)
+        {
+            yield return Result;
+        }
+    }
+
+    /// <summary>The header decides which kinds can stand for a slot. A wrong one would hide a write or invent a text.</summary>
+    private static bool Fits(MethodDeclarationSyntax method, string slot, Dictionary<string, FriendlyFormKind> form)
+    {
+        var kind = form[slot];
+        var parameters = method.ParameterList.Parameters;
+        var parameter = parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == slot);
+        var type = (PointerTypeSyntax)(parameter?.Type ?? method.ReturnType);
+        var nativeType = NativeType(parameter?.AttributeLists ?? method.AttributeLists.Where(list => list.Target?.Identifier.ValueText == Result));
+        var isText = type.ToString() == "byte*" && nativeType is "const char *" or "char *";
+        var isConstant = nativeType.StartsWith("const ", StringComparison.Ordinal);
+        var isValue = !isText && type.ElementType is not (PointerTypeSyntax or FunctionPointerTypeSyntax);
+        var length = parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == kind.Length)?.Type?.ToString();
+        var isCounted = kind.HasFixedLength || length is "int" or "uint" or "nuint";
+
+        return kind switch
+        {
+            { Name: not (FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span), Length.Length: > 0 } => false,
+            { Name: FriendlyFormKind.Pointer, TakesNull: false } => !isText,
+            { Name: FriendlyFormKind.Utf8 } when parameter is null => isText,
+            { Name: FriendlyFormKind.ReadOnlySpan, TakesNull: false } when parameter is null => isValue && length is "int*" && form[kind.Length].Name == FriendlyFormKind.Out,
+            _ when parameter is null => false,
+            { Name: FriendlyFormKind.Utf8 } or { Name: FriendlyFormKind.Latin1, TakesNull: false } => isText && isConstant,
+            { Name: FriendlyFormKind.Utf16, TakesNull: false } => isConstant && type.ToString() == "ushort*",
+            { Name: FriendlyFormKind.In } => isValue && isConstant,
+            { Name: FriendlyFormKind.Ref or FriendlyFormKind.Out, TakesNull: false } => isValue && !isConstant,
+            { Name: FriendlyFormKind.ReadOnlySpan } => isValue && isConstant && isCounted,
+            { Name: FriendlyFormKind.Span } => (isValue || isText) && !isConstant && isCounted,
+            _ => false,
+        };
+    }
+
+    private static string NativeType(IEnumerable<AttributeListSyntax> attributes)
+    {
+        var literal = attributes
+            .SelectMany(list => list.Attributes)
+            .Select(attribute => attribute.ArgumentList?.Arguments[0].Expression)
+            .OfType<LiteralExpressionSyntax>()
+            .FirstOrDefault();
+        return literal?.Token.ValueText ?? string.Empty;
+    }
+
+    private static MethodDeclarationSyntax PointerForm(MethodDeclarationSyntax method, string pointerName)
+    {
+        var import = method.AttributeLists
+            .SelectMany(list => list.Attributes)
+            .FirstOrDefault(attribute => attribute.Name.ToString() is "DllImport" or "LibraryImport");
+        var renamed = import is null
+            ? method
+            : method.ReplaceNode(import, import.AddArgumentListArguments(SyntaxFactory
+                .AttributeArgument(SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal(method.Identifier.ValueText)))
+                .WithNameEquals(SyntaxFactory.NameEquals("EntryPoint"))));
+        return renamed.WithIdentifier(SyntaxFactory.Identifier(pointerName));
+    }
+
+    private static MethodDeclarationSyntax FriendlyForm(MethodDeclarationSyntax method, Dictionary<string, FriendlyFormKind> form, string pointerName, bool byteSpans)
+    {
+        var parts = new FriendlyFormParts();
+        var parameters = method.ParameterList.Parameters;
+
+        foreach (var parameter in parameters)
+        {
+            var name = parameter.Identifier.ValueText;
+
+            if (form.Values.Any(kind => kind.Length == name))
+            {
+                var spans = parameters.Where(span => form.GetValueOrDefault(span.Identifier.ValueText)?.Length == name);
+                parts.AddLength(parameter, [.. spans.Select(span => span.Identifier.Text)]);
+            }
+            else
+            {
+                parts.Add(parameter, form.GetValueOrDefault(name) ?? new FriendlyFormKind(FriendlyFormKind.Pointer), byteSpans);
+            }
+        }
+
+        var call = $"{pointerName}({parts.Arguments})";
+        var returnType = method.ReturnType.ToString();
+        var local = parameters.Any(parameter => parameter.Identifier.ValueText == "result") ? "returned" : "result";
+        var result = returnType == "void" ? null : local;
+
+        // The tests for null stand here and not in a helper. On x86, .NET 11.0.0 and 11.0.1 pass the argument of the
+        // native call on instead of its result when nothing else uses the result (dotnet/runtime#137821).
+        if (form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.Utf8 } text)
+        {
+            returnType = text.TakesNull ? "string?" : "string";
+            call = $"(nint){call}";
+            result = $"{local} == 0 ? {(text.TakesNull ? "null" : "string.Empty")} : NativeText.Read({local})";
+        }
+        else if (form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.ReadOnlySpan } span)
+        {
+            var element = ((PointerTypeSyntax)method.ReturnType).ElementType.ToString();
+            returnType = $"ReadOnlySpan<{element}>";
+            call = $"(nint){call}";
+            result = $"{local} == 0 ? default : new {returnType}((void*){local}, {span.Length})";
+        }
+
+        return (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
+            $"public static {returnType} {method.Identifier.ValueText}({parts.Parameters})\n{{\n{parts.Body(call, local, result)}\n}}")!;
+    }
+
+    private static AttributeListSyntax Priority() => ((MethodDeclarationSyntax)SyntaxFactory
+        .ParseMemberDeclaration("[System.Runtime.CompilerServices.OverloadResolutionPriority(1)] void M();")!)
+        .AttributeLists[0];
+}

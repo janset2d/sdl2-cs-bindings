@@ -10,7 +10,19 @@ internal static class GraphicsCaseStartup
     [ModuleInitializer]
     internal static void Initialize()
     {
-        if (Environment.GetCommandLineArgs() is not [_, var argument] || !argument.StartsWith(CasePrefix, StringComparison.Ordinal))
+        if (Environment.GetCommandLineArgs() is not [_, var argument])
+        {
+            return;
+        }
+
+        if (argument == GuardedBuffers.Argument)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(GuardedBuffers.Run()));
+            Console.Out.Flush();
+            Environment.Exit(0);
+        }
+
+        if (!argument.StartsWith(CasePrefix, StringComparison.Ordinal))
         {
             return;
         }

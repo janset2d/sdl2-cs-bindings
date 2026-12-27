@@ -236,6 +236,22 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool SDL_PixelFormatEnumToMasks([NativeTypeName("Uint32")] SDL_PixelFormatEnum format, int* bpp, [NativeTypeName("Uint32 *")] uint* Rmask, [NativeTypeName("Uint32 *")] uint* Gmask, [NativeTypeName("Uint32 *")] uint* Bmask, [NativeTypeName("Uint32 *")] uint* Amask);
 
+        public static SDL_bool SDL_PixelFormatEnumToMasks(SDL_PixelFormatEnum format, out int bpp, out uint Rmask, out uint Gmask, out uint Bmask, out uint Amask)
+        {
+            int bppValue = default;
+            uint RmaskValue = default;
+            uint GmaskValue = default;
+            uint BmaskValue = default;
+            uint AmaskValue = default;
+            var result = SDL_PixelFormatEnumToMasks(format, &bppValue, &RmaskValue, &GmaskValue, &BmaskValue, &AmaskValue);
+            bpp = bppValue;
+            Rmask = RmaskValue;
+            Gmask = GmaskValue;
+            Bmask = BmaskValue;
+            Amask = AmaskValue;
+            return result;
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
@@ -283,9 +299,22 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_GetRGBA([NativeTypeName("Uint32")] uint pixel, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormat* format, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b, [NativeTypeName("Uint8 *")] byte* a);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_CalculateGammaRamp")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_CalculateGammaRamp(float gamma, [NativeTypeName("Uint16 *")] ushort* ramp);
+        public static partial void SDL_CalculateGammaRampPtr(float gamma, [NativeTypeName("Uint16 *")] ushort* ramp);
+
+        public static void SDL_CalculateGammaRamp(float gamma, Span<ushort> ramp)
+        {
+            if (ramp.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(ramp));
+            }
+
+            fixed (ushort* rampPointer = ramp)
+            {
+                SDL_CalculateGammaRampPtr(gamma, rampPointer);
+            }
+        }
 
         [NativeTypeName("#define SDL_ALPHA_OPAQUE 255")]
         public const int SDL_ALPHA_OPAQUE = 255;

@@ -330,25 +330,23 @@ internal sealed class ClongDualDispatchRewriter : GeneratedCodeRewriter
     {
         public override SyntaxToken VisitToken(SyntaxToken token)
         {
+            var behind = token.GetNextToken().LeadingTrivia is [var first, ..] ? first : default;
             return token
-                .WithLeadingTrivia(IndentAfterLineFeeds(token.LeadingTrivia))
-                .WithTrailingTrivia(IndentAfterLineFeeds(token.TrailingTrivia));
+                .WithLeadingTrivia(IndentAfterLineFeeds(token.LeadingTrivia, behind: default))
+                .WithTrailingTrivia(IndentAfterLineFeeds(token.TrailingTrivia, behind));
         }
 
-        private SyntaxTriviaList IndentAfterLineFeeds(SyntaxTriviaList trivia)
+        /// <summary>An empty line stays empty.</summary>
+        private SyntaxTriviaList IndentAfterLineFeeds(SyntaxTriviaList trivia, SyntaxTrivia behind)
         {
-            if (!trivia.Any(t => t.IsKind(SyntaxKind.EndOfLineTrivia)))
-            {
-                return trivia;
-            }
-
             var adjusted = new List<SyntaxTrivia>(trivia.Count + 2);
 
-            foreach (var item in trivia)
+            for (var i = 0; i < trivia.Count; i++)
             {
-                adjusted.Add(item);
+                adjusted.Add(trivia[i]);
+                var next = i + 1 < trivia.Count ? trivia[i + 1] : behind;
 
-                if (item.IsKind(SyntaxKind.EndOfLineTrivia))
+                if (trivia[i].IsKind(SyntaxKind.EndOfLineTrivia) && !next.IsKind(SyntaxKind.EndOfLineTrivia))
                 {
                     adjusted.Add(SyntaxFactory.Whitespace(indentation));
                 }

@@ -119,6 +119,17 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_ShowMessageBox([NativeTypeName("const SDL_MessageBoxData *")] SDL_MessageBoxData* messageboxdata, int* buttonid);
 
+        public static int SDL_ShowMessageBox(in SDL_MessageBoxData messageboxdata, out int buttonid)
+        {
+            int buttonidValue = default;
+            fixed (SDL_MessageBoxData* messageboxdataPointer = &messageboxdata)
+            {
+                var result = SDL_ShowMessageBox(messageboxdataPointer, &buttonidValue);
+                buttonid = buttonidValue;
+                return result;
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_ShowSimpleMessageBox")]
         public static extern int SDL_ShowSimpleMessageBoxPtr([NativeTypeName("Uint32")] SDL_MessageBoxFlags flags, [NativeTypeName("const char *")] byte* title, [NativeTypeName("const char *")] byte* message, SDL_Window window);
 

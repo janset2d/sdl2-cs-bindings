@@ -27,6 +27,7 @@ namespace Janset.SDL2
         SDL_MOUSEWHEEL_FLIPPED,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -38,15 +39,45 @@ namespace Janset.SDL2
         [return: NativeTypeName("Uint32")]
         public static partial uint SDL_GetMouseState(int* x, int* y);
 
+        public static uint SDL_GetMouseState(out int x, out int y)
+        {
+            int xValue = default;
+            int yValue = default;
+            var result = SDL_GetMouseState(&xValue, &yValue);
+            x = xValue;
+            y = yValue;
+            return result;
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
         public static partial uint SDL_GetGlobalMouseState(int* x, int* y);
 
+        public static uint SDL_GetGlobalMouseState(out int x, out int y)
+        {
+            int xValue = default;
+            int yValue = default;
+            var result = SDL_GetGlobalMouseState(&xValue, &yValue);
+            x = xValue;
+            y = yValue;
+            return result;
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
         public static partial uint SDL_GetRelativeMouseState(int* x, int* y);
+
+        public static uint SDL_GetRelativeMouseState(out int x, out int y)
+        {
+            int xValue = default;
+            int yValue = default;
+            var result = SDL_GetRelativeMouseState(&xValue, &yValue);
+            x = xValue;
+            y = yValue;
+            return result;
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -130,4 +161,5 @@ namespace Janset.SDL2
         [NativeTypeName("#define SDL_BUTTON_X2MASK SDL_BUTTON(SDL_BUTTON_X2)")]
         public const int SDL_BUTTON_X2MASK = (1 << ((5) - 1));
     }
+    #nullable restore
 }

@@ -72,26 +72,40 @@ namespace Janset.SDL2
         [return: NativeTypeName("void*")]
         public static extern nint SDL_LoadFile_RW(SDL_RWops src, [NativeTypeName("size_t *")] nuint* datasize, int freesrc);
 
+        public static nint SDL_LoadFile_RW(SDL_RWops src, out nuint datasize, int freesrc)
+        {
+            nuint datasizeValue = default;
+            var result = SDL_LoadFile_RW(src, &datasizeValue, freesrc);
+            datasize = datasizeValue;
+            return result;
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_LoadFile")]
         [return: NativeTypeName("void*")]
         public static extern nint SDL_LoadFilePtr([NativeTypeName("const char *")] byte* file, [NativeTypeName("size_t *")] nuint* datasize);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static nint SDL_LoadFile(string file, nuint* datasize)
+        public static nint SDL_LoadFile(string file, out nuint datasize)
         {
             using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            nuint datasizeValue = default;
             fixed (byte* filePointer = fileText)
             {
-                return SDL_LoadFilePtr(filePointer, datasize);
+                var result = SDL_LoadFilePtr(filePointer, &datasizeValue);
+                datasize = datasizeValue;
+                return result;
             }
         }
 
-        public static nint SDL_LoadFile(ReadOnlySpan<byte> file, nuint* datasize)
+        public static nint SDL_LoadFile(ReadOnlySpan<byte> file, out nuint datasize)
         {
             using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            nuint datasizeValue = default;
             fixed (byte* filePointer = fileText)
             {
-                return SDL_LoadFilePtr(filePointer, datasize);
+                var result = SDL_LoadFilePtr(filePointer, &datasizeValue);
+                datasize = datasizeValue;
+                return result;
             }
         }
 

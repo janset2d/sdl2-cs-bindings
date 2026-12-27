@@ -53,6 +53,14 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetShapedWindowMode(SDL_Window window, SDL_WindowShapeMode* shape_mode);
 
+        public static int SDL_GetShapedWindowMode(SDL_Window window, out SDL_WindowShapeMode shape_mode)
+        {
+            SDL_WindowShapeMode shape_modeValue = default;
+            var result = SDL_GetShapedWindowMode(window, &shape_modeValue);
+            shape_mode = shape_modeValue;
+            return result;
+        }
+
         [NativeTypeName("#define SDL_NONSHAPEABLE_WINDOW -1")]
         public const int SDL_NONSHAPEABLE_WINDOW = -1;
 

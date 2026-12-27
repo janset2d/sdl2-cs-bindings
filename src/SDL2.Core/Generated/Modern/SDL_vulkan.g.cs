@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Janset.SDL2
 {
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -26,8 +27,26 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool SDL_Vulkan_CreateSurface(SDL_Window window, [NativeTypeName("VkInstance")] nint instance, [NativeTypeName("VkSurfaceKHR *")] ulong* surface);
 
+        public static SDL_bool SDL_Vulkan_CreateSurface(SDL_Window window, nint instance, out ulong surface)
+        {
+            ulong surfaceValue = default;
+            var result = SDL_Vulkan_CreateSurface(window, instance, &surfaceValue);
+            surface = surfaceValue;
+            return result;
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_Vulkan_GetDrawableSize(SDL_Window window, int* w, int* h);
+
+        public static void SDL_Vulkan_GetDrawableSize(SDL_Window window, out int w, out int h)
+        {
+            int wValue = default;
+            int hValue = default;
+            SDL_Vulkan_GetDrawableSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
+        }
     }
+    #nullable restore
 }

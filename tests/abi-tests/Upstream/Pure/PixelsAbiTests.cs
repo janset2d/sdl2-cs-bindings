@@ -255,7 +255,7 @@ public sealed class PixelsAbiTests
 
         unsafe
         {
-            SDL_CalculateGammaRamp(0.5f, null);
+            SDL_CalculateGammaRampPtr(0.5f, null);
         }
 
         await Assert.That(SdlError.Current).IsEqualTo("Parameter 'ramp' is invalid");
@@ -352,7 +352,7 @@ public sealed class PixelsAbiTests
             ramp[i] = magic;
         }
 
-        SDL_CalculateGammaRamp(gamma, ramp);
+        SDL_CalculateGammaRampPtr(gamma, ramp);
 
         int changedCount = 0;
 
@@ -380,7 +380,7 @@ public sealed class PixelsAbiTests
 
         SdlError.Clear();
 
-        SDL_CalculateGammaRamp(-1.0f, ramp);
+        SDL_CalculateGammaRampPtr(-1.0f, ramp);
 
         int changedCount = 0;
 

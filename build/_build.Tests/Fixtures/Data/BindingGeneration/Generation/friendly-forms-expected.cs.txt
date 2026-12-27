@@ -1,0 +1,252 @@
+namespace SDL2
+{
+    #nullable enable
+    public static unsafe partial class SDL
+    {
+        [LibraryImport("SDL2", EntryPoint = "SDL_Find")]
+        [return: NativeTypeName("const char *")]
+        public static partial byte* SDL_FindPtr([NativeTypeName("const char *")] byte* name, [NativeTypeName("const char *")] byte* @default, SDL_Window window);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static string? SDL_Find(string name, string? @default, SDL_Window window)
+        {
+            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+            using var defaultText = new NativeText(@default, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            fixed (byte* defaultPointer = defaultText)
+            {
+                var result = (nint)SDL_FindPtr(namePointer, defaultPointer, window);
+                return result == 0 ? null : NativeText.Read(result);
+            }
+        }
+
+        public static string? SDL_Find(ReadOnlySpan<byte> name, string? @default, SDL_Window window)
+        {
+            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+            using var defaultText = new NativeText(@default, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* namePointer = nameText)
+            fixed (byte* defaultPointer = defaultText)
+            {
+                var result = (nint)SDL_FindPtr(namePointer, defaultPointer, window);
+                return result == 0 ? null : NativeText.Read(result);
+            }
+        }
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_Draw")]
+        public static extern void SDL_DrawPtr([NativeTypeName("const char *")] byte* text);
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+
+        public static void SDL_Draw(string text)
+        {
+            using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
+            fixed (byte* textPointer = textText)
+            {
+                SDL_DrawPtr(textPointer);
+            }
+        }
+
+        public static int SDL_OpenPtr([NativeTypeName("const char *")] byte* file, [NativeTypeName("long")] long index)
+        {
+            return SDL_Open_CLong(file, new CLong((nint)index));
+        }
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static int SDL_Open(string file, long index)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return SDL_OpenPtr(filePointer, index);
+            }
+        }
+
+        public static int SDL_Open(ReadOnlySpan<byte> file, long index)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return SDL_OpenPtr(filePointer, index);
+            }
+        }
+
+        [DllImport("SDL2")]
+        [return: NativeTypeName("char *")]
+        public static extern byte* SDL_Copy([NativeTypeName("const char *")] byte* text);
+
+        [DllImport("SDL2")]
+        public static extern int SDL_GetKeyboard();
+
+        [DllImport("SDL2")]
+        public static extern int SDL_GetSize(SDL_Window window, int* w, int* h);
+
+        public static int SDL_GetSize(SDL_Window window, out int w, out int h)
+        {
+            int wValue = default;
+            int hValue = default;
+            var result = SDL_GetSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
+            return result;
+        }
+
+        [DllImport("SDL2")]
+        public static extern int SDL_Push(SDL_Event* @event);
+
+        public static int SDL_Push(ref SDL_Event @event)
+        {
+            fixed (SDL_Event* eventPointer = &@event)
+            {
+                return SDL_Push(eventPointer);
+            }
+        }
+
+        public static SDL_bool SDL_Overlap([NativeTypeName("const SDL_Rect *")] SDL_Rect* a, [NativeTypeName("const SDL_Rect *")] SDL_Rect* b)
+        {
+            return a->x == b->x;
+        }
+
+        public static SDL_bool SDL_Overlap(in SDL_Rect a, in SDL_Rect b)
+        {
+            fixed (SDL_Rect* aPointer = &a)
+            fixed (SDL_Rect* bPointer = &b)
+            {
+                return SDL_Overlap(aPointer, bPointer);
+            }
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_Copy2")]
+        public static extern int SDL_Copy2Ptr(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* source, double angle, [NativeTypeName("const SDL_Rect *")] SDL_Rect* target);
+
+        public static int SDL_Copy2(SDL_Texture texture, SDL_Rect? source, double angle, SDL_Rect? target = null)
+        {
+            var sourceValue = source.GetValueOrDefault();
+            var targetValue = target.GetValueOrDefault();
+            return SDL_Copy2Ptr(texture, source.HasValue ? &sourceValue : null, angle, target.HasValue ? &targetValue : null);
+        }
+
+        [DllImport("SDL2")]
+        public static extern int SDL_DrawLines([NativeTypeName("const SDL_Point *")] SDL_Point* points, int count);
+
+        public static int SDL_DrawLines(ReadOnlySpan<SDL_Point> points)
+        {
+            SDL_Point pointsEmpty = default;
+            fixed (SDL_Point* pointsPointer = points)
+            {
+                return SDL_DrawLines(pointsPointer != null ? pointsPointer : &pointsEmpty, points.Length);
+            }
+        }
+
+        [DllImport("SDL2")]
+        public static extern void SDL_Mix([NativeTypeName("Uint8 *")] byte* dst, [NativeTypeName("const Uint8 *")] byte* src, [NativeTypeName("Uint32")] uint len);
+
+        public static void SDL_Mix(Span<byte> dst, ReadOnlySpan<byte> src)
+        {
+            if (src.Length != dst.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'dst'.", nameof(src));
+            }
+
+            byte dstEmpty = default;
+            byte srcEmpty = default;
+            fixed (byte* dstPointer = dst)
+            fixed (byte* srcPointer = src)
+            {
+                SDL_Mix(dstPointer != null ? dstPointer : &dstEmpty, srcPointer != null ? srcPointer : &srcEmpty, (uint)dst.Length);
+            }
+        }
+
+        [DllImport("SDL2")]
+        public static extern int SDL_Peep(SDL_Event* events, int numevents);
+
+        public static int SDL_Peep(Span<SDL_Event> events)
+        {
+            fixed (SDL_Event* eventsPointer = events)
+            {
+                return SDL_Peep(eventsPointer, events.Length);
+            }
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_Ramp")]
+        public static extern void SDL_RampPtr([NativeTypeName("Uint16 *")] ushort* ramp, [NativeTypeName("const Uint16 *")] ushort* red);
+
+        public static void SDL_Ramp(Span<ushort> ramp, ReadOnlySpan<ushort> red)
+        {
+            if (ramp.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(ramp));
+            }
+
+            if (red.Length != 0 && red.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(red));
+            }
+
+            fixed (ushort* rampPointer = ramp)
+            fixed (ushort* redPointer = red)
+            {
+                SDL_RampPtr(rampPointer, redPointer);
+            }
+        }
+
+        [DllImport("SDL2")]
+        [return: NativeTypeName("const Uint8 *")]
+        public static extern byte* SDL_GetKeys(int* numkeys);
+
+        public static ReadOnlySpan<byte> SDL_GetKeys()
+        {
+            int numkeys = default;
+            var result = (nint)SDL_GetKeys(&numkeys);
+            return result == 0 ? default : new ReadOnlySpan<byte>((void*)result, numkeys);
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_Measure")]
+        public static extern int SDL_MeasurePtr([NativeTypeName("const Uint16 *")] ushort* text, int* width);
+
+        public static int SDL_Measure(string text, out int width)
+        {
+            int widthValue = default;
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            {
+                var result = SDL_MeasurePtr((ushort*)textPointer, &widthValue);
+                width = widthValue;
+                return result;
+            }
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_Load")]
+        public static extern SDL_Surface* SDL_LoadPtr([NativeTypeName("const char *")] byte* file, SDL_Surface* target);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static SDL_Surface* SDL_Load(string file, SDL_Surface* target)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return SDL_LoadPtr(filePointer, target);
+            }
+        }
+
+        public static SDL_Surface* SDL_Load(ReadOnlySpan<byte> file, SDL_Surface* target)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* filePointer = fileText)
+            {
+                return SDL_LoadPtr(filePointer, target);
+            }
+        }
+
+        [DllImport("SDL2")]
+        public static extern void SDL_GetFilter(delegate* unmanaged[Cdecl]<nint, void>* filter);
+
+        [NativeTypeName("#define SDL_HINT_KEY \"SDL_KEY\"")]
+        public static ReadOnlySpan<byte> SDL_HINT_KEY => "SDL_KEY"u8;
+    }
+    #nullable restore
+}

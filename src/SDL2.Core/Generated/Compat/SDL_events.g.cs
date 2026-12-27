@@ -916,6 +916,7 @@ namespace Janset.SDL2
         SDL_GETEVENT,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -923,6 +924,14 @@ namespace Janset.SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_PeepEvents(SDL_Event* events, int numevents, SDL_eventaction action, [NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+
+        public static int SDL_PeepEvents(Span<SDL_Event> events, SDL_eventaction action, uint minType, uint maxType)
+        {
+            fixed (SDL_Event* eventsPointer = events)
+            {
+                return SDL_PeepEvents(eventsPointer, events.Length, action, minType, maxType);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_HasEvent([NativeTypeName("Uint32")] uint type);
@@ -939,14 +948,46 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_PollEvent(SDL_Event* @event);
 
+        public static int SDL_PollEvent(out SDL_Event @event)
+        {
+            SDL_Event eventValue = default;
+            var result = SDL_PollEvent(&eventValue);
+            @event = eventValue;
+            return result;
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_WaitEvent(SDL_Event* @event);
+
+        public static int SDL_WaitEvent(out SDL_Event @event)
+        {
+            SDL_Event eventValue = default;
+            var result = SDL_WaitEvent(&eventValue);
+            @event = eventValue;
+            return result;
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_WaitEventTimeout(SDL_Event* @event, int timeout);
 
+        public static int SDL_WaitEventTimeout(out SDL_Event @event, int timeout)
+        {
+            SDL_Event eventValue = default;
+            var result = SDL_WaitEventTimeout(&eventValue, timeout);
+            @event = eventValue;
+            return result;
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_PushEvent(SDL_Event* @event);
+
+        public static int SDL_PushEvent(ref SDL_Event @event)
+        {
+            fixed (SDL_Event* eventPointer = &@event)
+            {
+                return SDL_PushEvent(eventPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetEventFilter([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
@@ -995,4 +1036,5 @@ namespace Janset.SDL2
         [NativeTypeName("#define SDL_ENABLE 1")]
         public const int SDL_ENABLE = 1;
     }
+    #nullable restore
 }

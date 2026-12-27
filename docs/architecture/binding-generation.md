@@ -1,6 +1,6 @@
 # Binding Generation
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 [ABI policy](binding-abi-policy.md) owns translation and public shape. This document owns generator
 inputs, isolation, configuration, mechanism and promotion evidence.
@@ -152,11 +152,16 @@ IDs against production registrations. It never resolves installed headers or run
 | Headers | Ordered inventory, family/header RSP selection, required/excluded declarations | Parse, ownership and required-surface validation |
 | Handles | Audited names, force-opaque exceptions, excluded candidates | Structural discovery, handle template, pointer rewrite and cross-family pull |
 | Flags | Family allow-list and audit provenance | Suffix match plus allow-list lookup |
-| Text | `text_forms`: function, then parameter or `return`, then `utf8`, `utf8?` or `latin1`; `text_raw`: functions by the reason why their text stays a pointer | Every public C text needs an entry in one of the two; the header token decides what is text |
+| Friendly forms | `friendly_forms`: function, then parameter or `return`, then its kind; `raw_forms`: functions by the reason why they only have a pointer form | Every public function with a text or a data pointer needs an entry in one of the two, and a function pointer alone needs none; the header decides which kinds fit |
 | Enum typing | Optional `enum_typing` roster of C symbols, scalar slots and header citations | Staged declaration lookup, ABI width validation and type substitution |
 | C long | Affected functions | Native-type discriminator, exact-width dispatch and input range checking |
 | Platforms | Views, defines, complete undefine inventory and OS attribution tokens | View merge, neutral subtraction and incompatible-signature refusal |
 | Macros | Explicit symbol/kind rosters and justified exceptions | Taxonomy, expression evaluation and reusable emitters |
+
+The kinds of `friendly_forms` are `utf8`, `latin1` and `utf16` for a text, `in`, `ref` and `out` for one value, `Span(count)` and
+`ReadOnlySpan(count)` for many, and `pointer` for a slot that keeps its pointer. The brackets name the parameter that holds
+the length, or the number of elements. A `?` as in `utf8?`, `in?` or `Span?(count)` says that NULL has a meaning in C.
+`in` and `ReadOnlySpan` need a `const` in the header, `ref`, `out` and `Span` its absence.
 
 Each `enum_typing` entry gives `symbol`, `source_header` and ordered `slots`. A slot gives `slot`
 (an exact parameter or field name, or `$return`), `enum` and `enum_header`. Cite native header
@@ -259,7 +264,7 @@ The normalization sequence is:
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
 | enum-typing | Substitute existing enums for the scalar types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
 | explicit-enum-bases | Spell the implicit C# enum base as `int` and preserve existing explicit bases and enum members |
-| text-forms | Rename the pointer form to `<CName>Ptr` and add the string and byte-span forms over it. Refuse a text without an entry, an entry without a text and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend |
+| friendly-forms | Add the forms without text and data pointers over the pointer form, and rename that to `<CName>Ptr` where a `null` would fit both. Refuse a text or a pointer without an entry, an entry that matches nothing, a kind that the header rules out and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend |
 
 Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
 import promotion. C-long rewrite precedes handle substitution, then callback typing and callback

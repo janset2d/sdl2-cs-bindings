@@ -1,7 +1,6 @@
-using System.Diagnostics;
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
+using Janset.SDL2.AbiTests.Infrastructure;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 
 namespace Janset.SDL2.AbiTests;
@@ -129,20 +128,7 @@ public sealed class GraphicsHandleAbiTests
 
     private static async Task<T> RunAsync<T>(string name, Func<JsonElement, T> readValues)
     {
-        var assemblyPath = typeof(GraphicsHandleAbiTests).Assembly.Location;
-        using var parent = Process.GetCurrentProcess();
-        var executable = parent.MainModule?.FileName ?? throw new InvalidOperationException("Cannot determine the test executable.");
-        var arguments = string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase)
-            ? $"\"{assemblyPath}\" "
-            : string.Empty;
-        var startInfo = new ProcessStartInfo(executable, arguments + GraphicsCaseStartup.CasePrefix + name)
-        {
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-        var (stdout, stderr, exitCode) = await ReadChildAsync(startInfo, name, deadline.Token);
+        var (stdout, stderr, exitCode) = await ChildProcess.RunAsync(GraphicsCaseStartup.CasePrefix + name);
         var testOutput = TestContext.Current!.Output;
         testOutput.WriteError(stderr);
 
@@ -179,51 +165,6 @@ public sealed class GraphicsHandleAbiTests
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or FormatException or OverflowException or InvalidOperationException)
         {
             throw new InvalidOperationException($"{name} returned an invalid report: {stdout}. Standard error: {stderr}", ex);
-        }
-    }
-
-    private static async Task<(string Output, string Error, int ExitCode)> ReadChildAsync(
-        ProcessStartInfo startInfo, string name, CancellationToken deadline)
-    {
-        using var child = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start {name}.");
-        using var output = child.StandardOutput;
-        using var error = child.StandardError;
-        var stdout = new StringBuilder();
-        var stderr = new StringBuilder();
-
-        try
-        {
-            await Task.WhenAll(child.WaitForExitAsync(deadline), ReadAsync(output, stdout, deadline), ReadAsync(error, stderr, deadline));
-        }
-        catch (OperationCanceledException ex) when (deadline.IsCancellationRequested)
-        {
-            Exception failure = ex;
-
-            try
-            {
-                child.Kill();
-                // The deadline has passed, and the test still owns the process until it is gone.
-                await child.WaitForExitAsync(CancellationToken.None);
-            }
-            catch (Exception killError) when (killError is InvalidOperationException or System.ComponentModel.Win32Exception)
-            {
-                failure = new AggregateException(ex, killError);
-            }
-
-            throw new InvalidOperationException($"{name} timed out. Standard error: {stderr}", failure);
-        }
-
-        return (stdout.ToString(), stderr.ToString(), child.ExitCode);
-
-        static async Task ReadAsync(TextReader reader, StringBuilder buffer, CancellationToken cancellationToken)
-        {
-            var chunk = new char[1024];
-            int count;
-
-            while ((count = await reader.ReadAsync(chunk.AsMemory(), cancellationToken)) != 0)
-            {
-                buffer.Append(chunk, 0, count);
-            }
         }
     }
 }

@@ -379,15 +379,25 @@ namespace Janset.SDL2
         public static int SDL_AndroidSendMessage(uint command, int param1) { }
         [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static unsafe int SDL_AndroidShowToast(byte* message, int duration, int gravity, int xoffset, int yoffset) { }
+        public static int SDL_AtomicAdd(ref Janset.SDL2.SDL_atomic_t a, int v) { }
         public static unsafe int SDL_AtomicAdd(Janset.SDL2.SDL_atomic_t* a, int v) { }
+        public static Janset.SDL2.SDL_bool SDL_AtomicCAS(ref Janset.SDL2.SDL_atomic_t a, int oldval, int newval) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_AtomicCAS(Janset.SDL2.SDL_atomic_t* a, int oldval, int newval) { }
-        public static unsafe Janset.SDL2.SDL_bool SDL_AtomicCASPtr(System.IntPtr* a, nint oldval, nint newval) { }
+        public static Janset.SDL2.SDL_bool SDL_AtomicCASPtr(ref nint a, nint oldval, nint newval) { }
+        public static unsafe Janset.SDL2.SDL_bool SDL_AtomicCASPtr(nint* a, nint oldval, nint newval) { }
+        public static int SDL_AtomicGet(ref Janset.SDL2.SDL_atomic_t a) { }
         public static unsafe int SDL_AtomicGet(Janset.SDL2.SDL_atomic_t* a) { }
-        public static unsafe System.IntPtr SDL_AtomicGetPtr(System.IntPtr* a) { }
+        public static nint SDL_AtomicGetPtr(ref nint a) { }
+        public static unsafe nint SDL_AtomicGetPtr(nint* a) { }
+        public static void SDL_AtomicLock(ref int @lock) { }
         public static unsafe void SDL_AtomicLock(int* @lock) { }
+        public static int SDL_AtomicSet(ref Janset.SDL2.SDL_atomic_t a, int v) { }
         public static unsafe int SDL_AtomicSet(Janset.SDL2.SDL_atomic_t* a, int v) { }
-        public static unsafe System.IntPtr SDL_AtomicSetPtr(System.IntPtr* a, nint v) { }
+        public static nint SDL_AtomicSetPtr(ref nint a, nint v) { }
+        public static unsafe nint SDL_AtomicSetPtr(nint* a, nint v) { }
+        public static Janset.SDL2.SDL_bool SDL_AtomicTryLock(ref int @lock) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_AtomicTryLock(int* @lock) { }
+        public static void SDL_AtomicUnlock(ref int @lock) { }
         public static unsafe void SDL_AtomicUnlock(int* @lock) { }
         public static int SDL_AudioInit(string? driver_name) { }
         public static unsafe int SDL_AudioInitPtr(byte* driver_name) { }
@@ -398,7 +408,8 @@ namespace Janset.SDL2
         public static int SDL_AudioStreamGet(Janset.SDL2.SDL_AudioStream stream, nint buf, int len) { }
         public static int SDL_AudioStreamPut(Janset.SDL2.SDL_AudioStream stream, nint buf, int len) { }
         public static unsafe int SDL_BuildAudioCVT(Janset.SDL2.SDL_AudioCVTNative* cvt, ushort src_format, byte src_channels, int src_rate, ushort dst_format, byte dst_channels, int dst_rate) { }
-        public static unsafe void SDL_CalculateGammaRamp(float gamma, ushort* ramp) { }
+        public static void SDL_CalculateGammaRamp(float gamma, System.Span<ushort> ramp) { }
+        public static unsafe void SDL_CalculateGammaRampPtr(float gamma, ushort* ramp) { }
         public static int SDL_CaptureMouse(Janset.SDL2.SDL_bool enabled) { }
         public static void SDL_ClearComposition() { }
         public static void SDL_ClearError() { }
@@ -432,9 +443,12 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_Texture SDL_CreateTexture(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_PixelFormatEnum format, Janset.SDL2.SDL_TextureAccess access, int w, int h) { }
         public static unsafe Janset.SDL2.SDL_Texture SDL_CreateTextureFromSurface(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Surface* surface) { }
         public static Janset.SDL2.SDL_Window SDL_CreateWindow(string? title, int x, int y, int w, int h, Janset.SDL2.SDL_WindowFlags flags) { }
+        public static int SDL_CreateWindowAndRenderer(int width, int height, Janset.SDL2.SDL_WindowFlags window_flags, out Janset.SDL2.SDL_Window window, out Janset.SDL2.SDL_Renderer renderer) { }
         public static unsafe int SDL_CreateWindowAndRenderer(int width, int height, Janset.SDL2.SDL_WindowFlags window_flags, Janset.SDL2.SDL_Window* window, Janset.SDL2.SDL_Renderer* renderer) { }
         public static Janset.SDL2.SDL_Window SDL_CreateWindowFrom(nint data) { }
         public static unsafe Janset.SDL2.SDL_Window SDL_CreateWindowPtr(byte* title, int x, int y, int w, int h, Janset.SDL2.SDL_WindowFlags flags) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+        public static Janset.SDL2.SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, out int adapterIndex, out int outputIndex) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe Janset.SDL2.SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, int* adapterIndex, int* outputIndex) { }
         public static void SDL_DelEventWatch(method filter, nint userdata) { }
@@ -457,13 +471,18 @@ namespace Janset.SDL2
         public static void SDL_DisableScreenSaver() { }
         public static unsafe Janset.SDL2.SDL_Surface* SDL_DuplicateSurface(Janset.SDL2.SDL_Surface* surface) { }
         public static void SDL_EnableScreenSaver() { }
+        public static Janset.SDL2.SDL_bool SDL_EncloseFPoints(System.ReadOnlySpan<Janset.SDL2.SDL_FPoint> points, Janset.SDL2.SDL_FRect? clip, out Janset.SDL2.SDL_FRect result) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_EncloseFPoints(Janset.SDL2.SDL_FPoint* points, int count, Janset.SDL2.SDL_FRect* clip, Janset.SDL2.SDL_FRect* result) { }
+        public static Janset.SDL2.SDL_bool SDL_EnclosePoints(System.ReadOnlySpan<Janset.SDL2.SDL_Point> points, Janset.SDL2.SDL_Rect? clip, out Janset.SDL2.SDL_Rect result) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_EnclosePoints(Janset.SDL2.SDL_Point* points, int count, Janset.SDL2.SDL_Rect* clip, Janset.SDL2.SDL_Rect* result) { }
         public static int SDL_Error(Janset.SDL2.SDL_errorcode code) { }
         public static byte SDL_EventState(uint type, int state) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_FRectEmpty(Janset.SDL2.SDL_FRect* r) { }
+        public static Janset.SDL2.SDL_bool SDL_FRectEmpty(in Janset.SDL2.SDL_FRect r) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_FRectEquals(Janset.SDL2.SDL_FRect* a, Janset.SDL2.SDL_FRect* b) { }
+        public static Janset.SDL2.SDL_bool SDL_FRectEquals(in Janset.SDL2.SDL_FRect a, in Janset.SDL2.SDL_FRect b) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_FRectEqualsEpsilon(Janset.SDL2.SDL_FRect* a, Janset.SDL2.SDL_FRect* b, float epsilon) { }
+        public static Janset.SDL2.SDL_bool SDL_FRectEqualsEpsilon(in Janset.SDL2.SDL_FRect a, in Janset.SDL2.SDL_FRect b, float epsilon) { }
         public static unsafe int SDL_FillRect(Janset.SDL2.SDL_Surface* dst, Janset.SDL2.SDL_Rect* rect, uint color) { }
         public static unsafe int SDL_FillRects(Janset.SDL2.SDL_Surface* dst, Janset.SDL2.SDL_Rect* rects, int count, uint color) { }
         public static void SDL_FilterEvents(method filter, nint userdata) { }
@@ -478,11 +497,16 @@ namespace Janset.SDL2
         public static unsafe void SDL_FreeSurface(Janset.SDL2.SDL_Surface* surface) { }
         public static unsafe void SDL_FreeWAV(byte* audio_buf) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-        public static unsafe int SDL_GDKGetDefaultUser(System.IntPtr* outUserHandle) { }
+        public static int SDL_GDKGetDefaultUser(out nint outUserHandle) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-        public static unsafe int SDL_GDKGetTaskQueue(System.IntPtr* outTaskQueue) { }
+        public static unsafe int SDL_GDKGetDefaultUser(nint* outUserHandle) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+        public static int SDL_GDKGetTaskQueue(out nint outTaskQueue) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+        public static unsafe int SDL_GDKGetTaskQueue(nint* outTaskQueue) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static void SDL_GDKSuspendComplete() { }
+        public static int SDL_GL_BindTexture(Janset.SDL2.SDL_Texture texture, out float texw, out float texh) { }
         public static unsafe int SDL_GL_BindTexture(Janset.SDL2.SDL_Texture texture, float* texw, float* texh) { }
         public static Janset.SDL2.SDL_GLContext SDL_GL_CreateContext(Janset.SDL2.SDL_Window window) { }
         public static void SDL_GL_DeleteContext(Janset.SDL2.SDL_GLContext context) { }
@@ -490,14 +514,16 @@ namespace Janset.SDL2
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static Janset.SDL2.SDL_bool SDL_GL_ExtensionSupported(string extension) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_GL_ExtensionSupportedPtr(byte* extension) { }
+        public static int SDL_GL_GetAttribute(Janset.SDL2.SDL_GLattr attr, out int value) { }
         public static unsafe int SDL_GL_GetAttribute(Janset.SDL2.SDL_GLattr attr, int* value) { }
         public static Janset.SDL2.SDL_GLContext SDL_GL_GetCurrentContext() { }
         public static Janset.SDL2.SDL_Window SDL_GL_GetCurrentWindow() { }
+        public static void SDL_GL_GetDrawableSize(Janset.SDL2.SDL_Window window, out int w, out int h) { }
         public static unsafe void SDL_GL_GetDrawableSize(Janset.SDL2.SDL_Window window, int* w, int* h) { }
         public static nint SDL_GL_GetProcAddress(System.ReadOnlySpan<byte> proc) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static nint SDL_GL_GetProcAddress(string proc) { }
-        public static unsafe System.IntPtr SDL_GL_GetProcAddressPtr(byte* proc) { }
+        public static unsafe nint SDL_GL_GetProcAddressPtr(byte* proc) { }
         public static int SDL_GL_GetSwapInterval() { }
         public static unsafe int SDL_GL_LoadLibrary(byte* path) { }
         public static int SDL_GL_MakeCurrent(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_GLContext context) { }
@@ -511,6 +537,7 @@ namespace Janset.SDL2
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static System.Guid SDL_GUIDFromString(string pchGUID) { }
         public static unsafe System.Guid SDL_GUIDFromStringPtr(byte* pchGUID) { }
+        public static void SDL_GUIDToString(System.Guid guid, System.Span<byte> pszGUID) { }
         public static unsafe void SDL_GUIDToString(System.Guid guid, byte* pszGUID, int cbGUID) { }
         public static int SDL_GameControllerAddMapping(System.ReadOnlySpan<byte> mappingString) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -545,8 +572,10 @@ namespace Janset.SDL2
         public static int SDL_GameControllerGetPlayerIndex(Janset.SDL2.SDL_GameController gamecontroller) { }
         public static ushort SDL_GameControllerGetProduct(Janset.SDL2.SDL_GameController gamecontroller) { }
         public static ushort SDL_GameControllerGetProductVersion(Janset.SDL2.SDL_GameController gamecontroller) { }
+        public static int SDL_GameControllerGetSensorData(Janset.SDL2.SDL_GameController gamecontroller, Janset.SDL2.SDL_SensorType type, System.Span<float> data) { }
         public static unsafe int SDL_GameControllerGetSensorData(Janset.SDL2.SDL_GameController gamecontroller, Janset.SDL2.SDL_SensorType type, float* data, int num_values) { }
         public static float SDL_GameControllerGetSensorDataRate(Janset.SDL2.SDL_GameController gamecontroller, Janset.SDL2.SDL_SensorType type) { }
+        public static int SDL_GameControllerGetSensorDataWithTimestamp(Janset.SDL2.SDL_GameController gamecontroller, Janset.SDL2.SDL_SensorType type, out ulong timestamp, System.Span<float> data) { }
         public static unsafe int SDL_GameControllerGetSensorDataWithTimestamp(Janset.SDL2.SDL_GameController gamecontroller, Janset.SDL2.SDL_SensorType type, ulong* timestamp, float* data, int num_values) { }
         public static unsafe byte* SDL_GameControllerGetSerial(Janset.SDL2.SDL_GameController gamecontroller) { }
         public static ulong SDL_GameControllerGetSteamHandle(Janset.SDL2.SDL_GameController gamecontroller) { }
@@ -554,6 +583,7 @@ namespace Janset.SDL2
         public static unsafe byte* SDL_GameControllerGetStringForAxisPtr(Janset.SDL2.SDL_GameControllerAxis axis) { }
         public static string? SDL_GameControllerGetStringForButton(Janset.SDL2.SDL_GameControllerButton button) { }
         public static unsafe byte* SDL_GameControllerGetStringForButtonPtr(Janset.SDL2.SDL_GameControllerButton button) { }
+        public static int SDL_GameControllerGetTouchpadFinger(Janset.SDL2.SDL_GameController gamecontroller, int touchpad, int finger, out byte state, out float x, out float y, out float pressure) { }
         public static unsafe int SDL_GameControllerGetTouchpadFinger(Janset.SDL2.SDL_GameController gamecontroller, int touchpad, int finger, byte* state, float* x, float* y, float* pressure) { }
         public static Janset.SDL2.SDL_GameControllerType SDL_GameControllerGetType(Janset.SDL2.SDL_GameController gamecontroller) { }
         public static ushort SDL_GameControllerGetVendor(Janset.SDL2.SDL_GameController gamecontroller) { }
@@ -584,10 +614,11 @@ namespace Janset.SDL2
         public static void SDL_GameControllerUpdate() { }
         [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static int SDL_GetAndroidSDKVersion() { }
-        public static unsafe method SDL_GetAssertionHandler(System.IntPtr* puserdata) { }
+        public static unsafe method SDL_GetAssertionHandler(nint* puserdata) { }
         public static unsafe Janset.SDL2.SDL_AssertData* SDL_GetAssertionReport() { }
         public static string? SDL_GetAudioDeviceName(int index, int iscapture) { }
         public static unsafe byte* SDL_GetAudioDeviceNamePtr(int index, int iscapture) { }
+        public static int SDL_GetAudioDeviceSpec(int index, int iscapture, out Janset.SDL2.SDL_AudioSpec spec) { }
         public static unsafe int SDL_GetAudioDeviceSpec(int index, int iscapture, Janset.SDL2.SDL_AudioSpec* spec) { }
         public static Janset.SDL2.SDL_AudioStatus SDL_GetAudioDeviceStatus(uint dev) { }
         public static string? SDL_GetAudioDriver(int index) { }
@@ -602,6 +633,7 @@ namespace Janset.SDL2
         public static unsafe int SDL_GetColorKey(Janset.SDL2.SDL_Surface* surface, uint* key) { }
         public static string? SDL_GetCurrentAudioDriver() { }
         public static unsafe byte* SDL_GetCurrentAudioDriverPtr() { }
+        public static int SDL_GetCurrentDisplayMode(int displayIndex, out Janset.SDL2.SDL_DisplayMode mode) { }
         public static unsafe int SDL_GetCurrentDisplayMode(int displayIndex, Janset.SDL2.SDL_DisplayMode* mode) { }
         public static string? SDL_GetCurrentVideoDriver() { }
         public static unsafe byte* SDL_GetCurrentVideoDriverPtr() { }
@@ -609,18 +641,24 @@ namespace Janset.SDL2
         public static method SDL_GetDefaultAssertionHandler() { }
         public static unsafe int SDL_GetDefaultAudioInfo(byte** name, Janset.SDL2.SDL_AudioSpec* spec, int iscapture) { }
         public static Janset.SDL2.SDL_Cursor SDL_GetDefaultCursor() { }
+        public static int SDL_GetDesktopDisplayMode(int displayIndex, out Janset.SDL2.SDL_DisplayMode mode) { }
         public static unsafe int SDL_GetDesktopDisplayMode(int displayIndex, Janset.SDL2.SDL_DisplayMode* mode) { }
+        public static int SDL_GetDisplayBounds(int displayIndex, out Janset.SDL2.SDL_Rect rect) { }
         public static unsafe int SDL_GetDisplayBounds(int displayIndex, Janset.SDL2.SDL_Rect* rect) { }
+        public static int SDL_GetDisplayDPI(int displayIndex, out float ddpi, out float hdpi, out float vdpi) { }
         public static unsafe int SDL_GetDisplayDPI(int displayIndex, float* ddpi, float* hdpi, float* vdpi) { }
+        public static int SDL_GetDisplayMode(int displayIndex, int modeIndex, out Janset.SDL2.SDL_DisplayMode mode) { }
         public static unsafe int SDL_GetDisplayMode(int displayIndex, int modeIndex, Janset.SDL2.SDL_DisplayMode* mode) { }
         public static string? SDL_GetDisplayName(int displayIndex) { }
         public static unsafe byte* SDL_GetDisplayNamePtr(int displayIndex) { }
         public static Janset.SDL2.SDL_DisplayOrientation SDL_GetDisplayOrientation(int displayIndex) { }
+        public static int SDL_GetDisplayUsableBounds(int displayIndex, out Janset.SDL2.SDL_Rect rect) { }
         public static unsafe int SDL_GetDisplayUsableBounds(int displayIndex, Janset.SDL2.SDL_Rect* rect) { }
         public static string SDL_GetError() { }
         public static unsafe byte* SDL_GetErrorMsg(byte* errstr, int maxlen) { }
         public static unsafe byte* SDL_GetErrorPtr() { }
-        public static unsafe Janset.SDL2.SDL_bool SDL_GetEventFilter(method* filter, System.IntPtr* userdata) { }
+        public static unsafe Janset.SDL2.SDL_bool SDL_GetEventFilter(method* filter, nint* userdata) { }
+        public static uint SDL_GetGlobalMouseState(out int x, out int y) { }
         public static unsafe uint SDL_GetGlobalMouseState(int* x, int* y) { }
         public static Janset.SDL2.SDL_Window SDL_GetGrabbedWindow() { }
         public static string? SDL_GetHint(System.ReadOnlySpan<byte> name) { }
@@ -631,6 +669,7 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_GetHintBoolean(string name, Janset.SDL2.SDL_bool default_value) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_GetHintBooleanPtr(byte* name, Janset.SDL2.SDL_bool default_value) { }
         public static unsafe byte* SDL_GetHintPtr(byte* name) { }
+        public static void SDL_GetJoystickGUIDInfo(System.Guid guid, out ushort vendor, out ushort product, out ushort version, out ushort crc16) { }
         public static unsafe void SDL_GetJoystickGUIDInfo(System.Guid guid, ushort* vendor, ushort* product, ushort* version, ushort* crc16) { }
         public static Janset.SDL2.SDL_KeyCode SDL_GetKeyFromName(System.ReadOnlySpan<byte> name) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -640,10 +679,12 @@ namespace Janset.SDL2
         public static string SDL_GetKeyName(Janset.SDL2.SDL_KeyCode key) { }
         public static unsafe byte* SDL_GetKeyNamePtr(Janset.SDL2.SDL_KeyCode key) { }
         public static Janset.SDL2.SDL_Window SDL_GetKeyboardFocus() { }
+        public static System.ReadOnlySpan<byte> SDL_GetKeyboardState() { }
         public static unsafe byte* SDL_GetKeyboardState(int* numkeys) { }
         public static unsafe void SDL_GetMemoryFunctions(method* malloc_func, method* calloc_func, method* realloc_func, method* free_func) { }
         public static Janset.SDL2.SDL_Keymod SDL_GetModState() { }
         public static Janset.SDL2.SDL_Window SDL_GetMouseFocus() { }
+        public static uint SDL_GetMouseState(out int x, out int y) { }
         public static unsafe uint SDL_GetMouseState(int* x, int* y) { }
         public static int SDL_GetNumAllocations() { }
         public static int SDL_GetNumAudioDevices(int iscapture) { }
@@ -662,6 +703,8 @@ namespace Janset.SDL2
         public static string SDL_GetPlatform() { }
         public static unsafe byte* SDL_GetPlatformPtr() { }
         public static unsafe int SDL_GetPointDisplayIndex(Janset.SDL2.SDL_Point* point) { }
+        public static int SDL_GetPointDisplayIndex(in Janset.SDL2.SDL_Point point) { }
+        public static Janset.SDL2.SDL_PowerState SDL_GetPowerInfo(out int seconds, out int percent) { }
         public static unsafe Janset.SDL2.SDL_PowerState SDL_GetPowerInfo(int* seconds, int* percent) { }
         public static unsafe byte* SDL_GetPrefPath(byte* org, byte* app) { }
         public static unsafe Janset.SDL2.SDL_Locale* SDL_GetPreferredLocales() { }
@@ -670,14 +713,21 @@ namespace Janset.SDL2
         public static unsafe void SDL_GetRGB(uint pixel, Janset.SDL2.SDL_PixelFormat* format, byte* r, byte* g, byte* b) { }
         public static unsafe void SDL_GetRGBA(uint pixel, Janset.SDL2.SDL_PixelFormat* format, byte* r, byte* g, byte* b, byte* a) { }
         public static unsafe int SDL_GetRectDisplayIndex(Janset.SDL2.SDL_Rect* rect) { }
+        public static int SDL_GetRectDisplayIndex(in Janset.SDL2.SDL_Rect rect) { }
         public static Janset.SDL2.SDL_bool SDL_GetRelativeMouseMode() { }
+        public static uint SDL_GetRelativeMouseState(out int x, out int y) { }
         public static unsafe uint SDL_GetRelativeMouseState(int* x, int* y) { }
+        public static int SDL_GetRenderDrawBlendMode(Janset.SDL2.SDL_Renderer renderer, out Janset.SDL2.SDL_BlendMode blendMode) { }
         public static unsafe int SDL_GetRenderDrawBlendMode(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_BlendMode* blendMode) { }
+        public static int SDL_GetRenderDrawColor(Janset.SDL2.SDL_Renderer renderer, out byte r, out byte g, out byte b, out byte a) { }
         public static unsafe int SDL_GetRenderDrawColor(Janset.SDL2.SDL_Renderer renderer, byte* r, byte* g, byte* b, byte* a) { }
+        public static int SDL_GetRenderDriverInfo(int index, out Janset.SDL2.SDL_RendererInfo info) { }
         public static unsafe int SDL_GetRenderDriverInfo(int index, Janset.SDL2.SDL_RendererInfo* info) { }
         public static Janset.SDL2.SDL_Texture SDL_GetRenderTarget(Janset.SDL2.SDL_Renderer renderer) { }
         public static Janset.SDL2.SDL_Renderer SDL_GetRenderer(Janset.SDL2.SDL_Window window) { }
+        public static int SDL_GetRendererInfo(Janset.SDL2.SDL_Renderer renderer, out Janset.SDL2.SDL_RendererInfo info) { }
         public static unsafe int SDL_GetRendererInfo(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_RendererInfo* info) { }
+        public static int SDL_GetRendererOutputSize(Janset.SDL2.SDL_Renderer renderer, out int w, out int h) { }
         public static unsafe int SDL_GetRendererOutputSize(Janset.SDL2.SDL_Renderer renderer, int* w, int* h) { }
         public static string SDL_GetRevision() { }
         [System.Obsolete]
@@ -690,14 +740,19 @@ namespace Janset.SDL2
         public static unsafe Janset.SDL2.SDL_Scancode SDL_GetScancodeFromNamePtr(byte* name) { }
         public static string SDL_GetScancodeName(Janset.SDL2.SDL_Scancode scancode) { }
         public static unsafe byte* SDL_GetScancodeNamePtr(Janset.SDL2.SDL_Scancode scancode) { }
+        public static int SDL_GetShapedWindowMode(Janset.SDL2.SDL_Window window, out Janset.SDL2.SDL_WindowShapeMode shape_mode) { }
         public static unsafe int SDL_GetShapedWindowMode(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_WindowShapeMode* shape_mode) { }
         public static unsafe int SDL_GetSurfaceAlphaMod(Janset.SDL2.SDL_Surface* surface, byte* alpha) { }
         public static unsafe int SDL_GetSurfaceBlendMode(Janset.SDL2.SDL_Surface* surface, Janset.SDL2.SDL_BlendMode* blendMode) { }
         public static unsafe int SDL_GetSurfaceColorMod(Janset.SDL2.SDL_Surface* surface, byte* r, byte* g, byte* b) { }
         public static int SDL_GetSystemRAM() { }
+        public static int SDL_GetTextureAlphaMod(Janset.SDL2.SDL_Texture texture, out byte alpha) { }
         public static unsafe int SDL_GetTextureAlphaMod(Janset.SDL2.SDL_Texture texture, byte* alpha) { }
+        public static int SDL_GetTextureBlendMode(Janset.SDL2.SDL_Texture texture, out Janset.SDL2.SDL_BlendMode blendMode) { }
         public static unsafe int SDL_GetTextureBlendMode(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_BlendMode* blendMode) { }
+        public static int SDL_GetTextureColorMod(Janset.SDL2.SDL_Texture texture, out byte r, out byte g, out byte b) { }
         public static unsafe int SDL_GetTextureColorMod(Janset.SDL2.SDL_Texture texture, byte* r, byte* g, byte* b) { }
+        public static int SDL_GetTextureScaleMode(Janset.SDL2.SDL_Texture texture, out Janset.SDL2.SDL_ScaleMode scaleMode) { }
         public static unsafe int SDL_GetTextureScaleMode(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_ScaleMode* scaleMode) { }
         public static nint SDL_GetTextureUserData(Janset.SDL2.SDL_Texture texture) { }
         public static ulong SDL_GetThreadID(Janset.SDL2.SDL_Thread thread) { }
@@ -709,32 +764,43 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_TouchDeviceType SDL_GetTouchDeviceType(long touchID) { }
         public static unsafe Janset.SDL2.SDL_Finger* SDL_GetTouchFinger(long touchID, int index) { }
         public static unsafe byte* SDL_GetTouchName(int index) { }
+        public static void SDL_GetVersion(out Janset.SDL2.SDL_version ver) { }
         public static unsafe void SDL_GetVersion(Janset.SDL2.SDL_version* ver) { }
         public static string? SDL_GetVideoDriver(int index) { }
         public static unsafe byte* SDL_GetVideoDriverPtr(int index) { }
+        public static int SDL_GetWindowBordersSize(Janset.SDL2.SDL_Window window, out int top, out int left, out int bottom, out int right) { }
         public static unsafe int SDL_GetWindowBordersSize(Janset.SDL2.SDL_Window window, int* top, int* left, int* bottom, int* right) { }
         public static float SDL_GetWindowBrightness(Janset.SDL2.SDL_Window window) { }
         public static nint SDL_GetWindowData(Janset.SDL2.SDL_Window window, System.ReadOnlySpan<byte> name) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static nint SDL_GetWindowData(Janset.SDL2.SDL_Window window, string name) { }
-        public static unsafe System.IntPtr SDL_GetWindowDataPtr(Janset.SDL2.SDL_Window window, byte* name) { }
+        public static unsafe nint SDL_GetWindowDataPtr(Janset.SDL2.SDL_Window window, byte* name) { }
         public static int SDL_GetWindowDisplayIndex(Janset.SDL2.SDL_Window window) { }
+        public static int SDL_GetWindowDisplayMode(Janset.SDL2.SDL_Window window, out Janset.SDL2.SDL_DisplayMode mode) { }
         public static unsafe int SDL_GetWindowDisplayMode(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_DisplayMode* mode) { }
         public static Janset.SDL2.SDL_WindowFlags SDL_GetWindowFlags(Janset.SDL2.SDL_Window window) { }
         public static Janset.SDL2.SDL_Window SDL_GetWindowFromID(uint id) { }
-        public static unsafe int SDL_GetWindowGammaRamp(Janset.SDL2.SDL_Window window, ushort* red, ushort* green, ushort* blue) { }
+        public static int SDL_GetWindowGammaRamp(Janset.SDL2.SDL_Window window, System.Span<ushort> red, System.Span<ushort> green, System.Span<ushort> blue) { }
+        public static unsafe int SDL_GetWindowGammaRampPtr(Janset.SDL2.SDL_Window window, ushort* red, ushort* green, ushort* blue) { }
         public static Janset.SDL2.SDL_bool SDL_GetWindowGrab(Janset.SDL2.SDL_Window window) { }
-        public static unsafe System.IntPtr SDL_GetWindowICCProfile(Janset.SDL2.SDL_Window window, System.UIntPtr* size) { }
+        public static nint SDL_GetWindowICCProfile(Janset.SDL2.SDL_Window window, out nuint size) { }
+        public static unsafe nint SDL_GetWindowICCProfile(Janset.SDL2.SDL_Window window, nuint* size) { }
         public static uint SDL_GetWindowID(Janset.SDL2.SDL_Window window) { }
         public static Janset.SDL2.SDL_bool SDL_GetWindowKeyboardGrab(Janset.SDL2.SDL_Window window) { }
+        public static void SDL_GetWindowMaximumSize(Janset.SDL2.SDL_Window window, out int w, out int h) { }
         public static unsafe void SDL_GetWindowMaximumSize(Janset.SDL2.SDL_Window window, int* w, int* h) { }
+        public static void SDL_GetWindowMinimumSize(Janset.SDL2.SDL_Window window, out int w, out int h) { }
         public static unsafe void SDL_GetWindowMinimumSize(Janset.SDL2.SDL_Window window, int* w, int* h) { }
         public static Janset.SDL2.SDL_bool SDL_GetWindowMouseGrab(Janset.SDL2.SDL_Window window) { }
         public static unsafe Janset.SDL2.SDL_Rect* SDL_GetWindowMouseRect(Janset.SDL2.SDL_Window window) { }
+        public static int SDL_GetWindowOpacity(Janset.SDL2.SDL_Window window, out float out_opacity) { }
         public static unsafe int SDL_GetWindowOpacity(Janset.SDL2.SDL_Window window, float* out_opacity) { }
         public static Janset.SDL2.SDL_PixelFormatEnum SDL_GetWindowPixelFormat(Janset.SDL2.SDL_Window window) { }
+        public static void SDL_GetWindowPosition(Janset.SDL2.SDL_Window window, out int x, out int y) { }
         public static unsafe void SDL_GetWindowPosition(Janset.SDL2.SDL_Window window, int* x, int* y) { }
+        public static void SDL_GetWindowSize(Janset.SDL2.SDL_Window window, out int w, out int h) { }
         public static unsafe void SDL_GetWindowSize(Janset.SDL2.SDL_Window window, int* w, int* h) { }
+        public static void SDL_GetWindowSizeInPixels(Janset.SDL2.SDL_Window window, out int w, out int h) { }
         public static unsafe void SDL_GetWindowSizeInPixels(Janset.SDL2.SDL_Window window, int* w, int* h) { }
         public static unsafe Janset.SDL2.SDL_Surface* SDL_GetWindowSurface(Janset.SDL2.SDL_Window window) { }
         public static string SDL_GetWindowTitle(Janset.SDL2.SDL_Window window) { }
@@ -743,10 +809,12 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_YUV_CONVERSION_MODE SDL_GetYUVConversionModeForResolution(int width, int height) { }
         public static void SDL_HapticClose(Janset.SDL2.SDL_Haptic haptic) { }
         public static void SDL_HapticDestroyEffect(Janset.SDL2.SDL_Haptic haptic, int effect) { }
+        public static int SDL_HapticEffectSupported(Janset.SDL2.SDL_Haptic haptic, ref Janset.SDL2.SDL_HapticEffect effect) { }
         public static unsafe int SDL_HapticEffectSupported(Janset.SDL2.SDL_Haptic haptic, Janset.SDL2.SDL_HapticEffect* effect) { }
         public static int SDL_HapticGetEffectStatus(Janset.SDL2.SDL_Haptic haptic, int effect) { }
         public static int SDL_HapticIndex(Janset.SDL2.SDL_Haptic haptic) { }
         public static unsafe byte* SDL_HapticName(int device_index) { }
+        public static int SDL_HapticNewEffect(Janset.SDL2.SDL_Haptic haptic, ref Janset.SDL2.SDL_HapticEffect effect) { }
         public static unsafe int SDL_HapticNewEffect(Janset.SDL2.SDL_Haptic haptic, Janset.SDL2.SDL_HapticEffect* effect) { }
         public static int SDL_HapticNumAxes(Janset.SDL2.SDL_Haptic haptic) { }
         public static int SDL_HapticNumEffects(Janset.SDL2.SDL_Haptic haptic) { }
@@ -767,6 +835,7 @@ namespace Janset.SDL2
         public static int SDL_HapticStopAll(Janset.SDL2.SDL_Haptic haptic) { }
         public static int SDL_HapticStopEffect(Janset.SDL2.SDL_Haptic haptic, int effect) { }
         public static int SDL_HapticUnpause(Janset.SDL2.SDL_Haptic haptic) { }
+        public static int SDL_HapticUpdateEffect(Janset.SDL2.SDL_Haptic haptic, int effect, ref Janset.SDL2.SDL_HapticEffect data) { }
         public static unsafe int SDL_HapticUpdateEffect(Janset.SDL2.SDL_Haptic haptic, int effect, Janset.SDL2.SDL_HapticEffect* data) { }
         public static Janset.SDL2.SDL_bool SDL_Has3DNow() { }
         public static Janset.SDL2.SDL_bool SDL_HasARMSIMD() { }
@@ -779,7 +848,9 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_HasEvent(uint type) { }
         public static Janset.SDL2.SDL_bool SDL_HasEvents(uint minType, uint maxType) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_HasIntersection(Janset.SDL2.SDL_Rect* A, Janset.SDL2.SDL_Rect* B) { }
+        public static Janset.SDL2.SDL_bool SDL_HasIntersection(in Janset.SDL2.SDL_Rect A, in Janset.SDL2.SDL_Rect B) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_HasIntersectionF(Janset.SDL2.SDL_FRect* A, Janset.SDL2.SDL_FRect* B) { }
+        public static Janset.SDL2.SDL_bool SDL_HasIntersectionF(in Janset.SDL2.SDL_FRect A, in Janset.SDL2.SDL_FRect B) { }
         public static Janset.SDL2.SDL_bool SDL_HasLASX() { }
         public static Janset.SDL2.SDL_bool SDL_HasLSX() { }
         public static Janset.SDL2.SDL_bool SDL_HasMMX() { }
@@ -798,9 +869,13 @@ namespace Janset.SDL2
         public static int SDL_Init(uint flags) { }
         public static int SDL_InitSubSystem(uint flags) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_IntersectFRect(Janset.SDL2.SDL_FRect* A, Janset.SDL2.SDL_FRect* B, Janset.SDL2.SDL_FRect* result) { }
+        public static Janset.SDL2.SDL_bool SDL_IntersectFRect(in Janset.SDL2.SDL_FRect A, in Janset.SDL2.SDL_FRect B, out Janset.SDL2.SDL_FRect result) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_IntersectFRectAndLine(Janset.SDL2.SDL_FRect* rect, float* X1, float* Y1, float* X2, float* Y2) { }
+        public static Janset.SDL2.SDL_bool SDL_IntersectFRectAndLine(in Janset.SDL2.SDL_FRect rect, ref float X1, ref float Y1, ref float X2, ref float Y2) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_IntersectRect(Janset.SDL2.SDL_Rect* A, Janset.SDL2.SDL_Rect* B, Janset.SDL2.SDL_Rect* result) { }
+        public static Janset.SDL2.SDL_bool SDL_IntersectRect(in Janset.SDL2.SDL_Rect A, in Janset.SDL2.SDL_Rect B, out Janset.SDL2.SDL_Rect result) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_IntersectRectAndLine(Janset.SDL2.SDL_Rect* rect, int* X1, int* Y1, int* X2, int* Y2) { }
+        public static Janset.SDL2.SDL_bool SDL_IntersectRectAndLine(in Janset.SDL2.SDL_Rect rect, ref int X1, ref int Y1, ref int X2, ref int Y2) { }
         [System.Runtime.Versioning.SupportedOSPlatform("android")]
         public static Janset.SDL2.SDL_bool SDL_IsAndroidTV() { }
         [System.Runtime.Versioning.SupportedOSPlatform("android")]
@@ -816,6 +891,7 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_IsTextInputShown() { }
         public static int SDL_JoystickAttachVirtual(Janset.SDL2.SDL_JoystickType type, int naxes, int nbuttons, int nhats) { }
         public static unsafe int SDL_JoystickAttachVirtualEx(Janset.SDL2.SDL_VirtualJoystickDesc* desc) { }
+        public static int SDL_JoystickAttachVirtualEx(in Janset.SDL2.SDL_VirtualJoystickDesc desc) { }
         public static void SDL_JoystickClose(Janset.SDL2.SDL_Joystick joystick) { }
         public static Janset.SDL2.SDL_JoystickPowerLevel SDL_JoystickCurrentPowerLevel(Janset.SDL2.SDL_Joystick joystick) { }
         public static int SDL_JoystickDetachVirtual(int device_index) { }
@@ -824,7 +900,9 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_Joystick SDL_JoystickFromPlayerIndex(int player_index) { }
         public static Janset.SDL2.SDL_bool SDL_JoystickGetAttached(Janset.SDL2.SDL_Joystick joystick) { }
         public static short SDL_JoystickGetAxis(Janset.SDL2.SDL_Joystick joystick, int axis) { }
+        public static Janset.SDL2.SDL_bool SDL_JoystickGetAxisInitialState(Janset.SDL2.SDL_Joystick joystick, int axis, out short state) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_JoystickGetAxisInitialState(Janset.SDL2.SDL_Joystick joystick, int axis, short* state) { }
+        public static int SDL_JoystickGetBall(Janset.SDL2.SDL_Joystick joystick, int ball, out int dx, out int dy) { }
         public static unsafe int SDL_JoystickGetBall(Janset.SDL2.SDL_Joystick joystick, int ball, int* dx, int* dy) { }
         public static byte SDL_JoystickGetButton(Janset.SDL2.SDL_Joystick joystick, int button) { }
         public static System.Guid SDL_JoystickGetDeviceGUID(int device_index) { }
@@ -840,6 +918,7 @@ namespace Janset.SDL2
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static System.Guid SDL_JoystickGetGUIDFromString(string pchGUID) { }
         public static unsafe System.Guid SDL_JoystickGetGUIDFromStringPtr(byte* pchGUID) { }
+        public static void SDL_JoystickGetGUIDString(System.Guid guid, System.Span<byte> pszGUID) { }
         public static unsafe void SDL_JoystickGetGUIDString(System.Guid guid, byte* pszGUID, int cbGUID) { }
         public static byte SDL_JoystickGetHat(Janset.SDL2.SDL_Joystick joystick, int hat) { }
         public static int SDL_JoystickGetPlayerIndex(Janset.SDL2.SDL_Joystick joystick) { }
@@ -878,16 +957,17 @@ namespace Janset.SDL2
         public static int SDL_LinuxSetThreadPriorityAndPolicy(long threadID, int sdlPriority, int schedPolicy) { }
         public static unsafe Janset.SDL2.SDL_Surface* SDL_LoadBMP_RW(Janset.SDL2.SDL_RWops src, int freesrc) { }
         public static int SDL_LoadDollarTemplates(long touchId, Janset.SDL2.SDL_RWops src) { }
-        public static unsafe System.IntPtr SDL_LoadFile(System.ReadOnlySpan<byte> file, System.UIntPtr* datasize) { }
+        public static nint SDL_LoadFile(System.ReadOnlySpan<byte> file, out nuint datasize) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static unsafe System.IntPtr SDL_LoadFile(string file, System.UIntPtr* datasize) { }
-        public static unsafe System.IntPtr SDL_LoadFilePtr(byte* file, System.UIntPtr* datasize) { }
-        public static unsafe System.IntPtr SDL_LoadFile_RW(Janset.SDL2.SDL_RWops src, System.UIntPtr* datasize, int freesrc) { }
+        public static nint SDL_LoadFile(string file, out nuint datasize) { }
+        public static unsafe nint SDL_LoadFilePtr(byte* file, nuint* datasize) { }
+        public static nint SDL_LoadFile_RW(Janset.SDL2.SDL_RWops src, out nuint datasize, int freesrc) { }
+        public static unsafe nint SDL_LoadFile_RW(Janset.SDL2.SDL_RWops src, nuint* datasize, int freesrc) { }
         public static nint SDL_LoadFunction(nint handle, System.ReadOnlySpan<byte> name) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static nint SDL_LoadFunction(nint handle, string name) { }
-        public static unsafe System.IntPtr SDL_LoadFunctionPtr(nint handle, byte* name) { }
-        public static unsafe System.IntPtr SDL_LoadObject(byte* sofile) { }
+        public static unsafe nint SDL_LoadFunctionPtr(nint handle, byte* name) { }
+        public static unsafe nint SDL_LoadObject(byte* sofile) { }
         public static unsafe Janset.SDL2.SDL_AudioSpec* SDL_LoadWAV_RW(Janset.SDL2.SDL_RWops src, int freesrc, Janset.SDL2.SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) { }
         public static void SDL_LockAudio() { }
         public static void SDL_LockAudioDevice(uint dev) { }
@@ -895,13 +975,14 @@ namespace Janset.SDL2
         public static int SDL_LockMutex(Janset.SDL2.SDL_mutex mutex) { }
         public static void SDL_LockSensors() { }
         public static unsafe int SDL_LockSurface(Janset.SDL2.SDL_Surface* surface) { }
-        public static unsafe int SDL_LockTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, System.IntPtr* pixels, int* pitch) { }
+        public static unsafe int SDL_LockTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, nint* pixels, int* pitch) { }
+        public static int SDL_LockTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? rect, out nint pixels, out int pitch) { }
         public static unsafe int SDL_LockTextureToSurface(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, Janset.SDL2.SDL_Surface** surface) { }
         public static void SDL_Log(string message) { }
         public static void SDL_LogCritical(int category, string message) { }
         public static void SDL_LogDebug(int category, string message) { }
         public static void SDL_LogError(int category, string message) { }
-        public static unsafe void SDL_LogGetOutputFunction(method* callback, System.IntPtr* userdata) { }
+        public static unsafe void SDL_LogGetOutputFunction(method* callback, nint* userdata) { }
         public static Janset.SDL2.SDL_LogPriority SDL_LogGetPriority(int category) { }
         public static void SDL_LogInfo(int category, string message) { }
         public static void SDL_LogMessage(int category, Janset.SDL2.SDL_LogPriority priority, string message) { }
@@ -921,10 +1002,13 @@ namespace Janset.SDL2
         public static void SDL_MemoryBarrierReleaseFunction() { }
         public static Janset.SDL2.SDL_MetalView SDL_Metal_CreateView(Janset.SDL2.SDL_Window window) { }
         public static void SDL_Metal_DestroyView(Janset.SDL2.SDL_MetalView view) { }
+        public static void SDL_Metal_GetDrawableSize(Janset.SDL2.SDL_Window window, out int w, out int h) { }
         public static unsafe void SDL_Metal_GetDrawableSize(Janset.SDL2.SDL_Window window, int* w, int* h) { }
         public static nint SDL_Metal_GetLayer(Janset.SDL2.SDL_MetalView view) { }
         public static void SDL_MinimizeWindow(Janset.SDL2.SDL_Window window) { }
+        public static void SDL_MixAudio(System.Span<byte> dst, System.ReadOnlySpan<byte> src, int volume) { }
         public static unsafe void SDL_MixAudio(byte* dst, byte* src, uint len, int volume) { }
+        public static void SDL_MixAudioFormat(System.Span<byte> dst, System.ReadOnlySpan<byte> src, ushort format, int volume) { }
         public static unsafe void SDL_MixAudioFormat(byte* dst, byte* src, ushort format, uint len, int volume) { }
         public static int SDL_MouseIsHaptic() { }
         public static Janset.SDL2.SDL_AudioStream SDL_NewAudioStream(ushort src_format, byte src_channels, int src_rate, ushort dst_format, byte dst_channels, int dst_rate) { }
@@ -939,8 +1023,9 @@ namespace Janset.SDL2
         public static void SDL_OnApplicationWillEnterForeground() { }
         public static void SDL_OnApplicationWillResignActive() { }
         public static void SDL_OnApplicationWillTerminate() { }
+        public static int SDL_OpenAudio(ref Janset.SDL2.SDL_AudioSpec desired, out Janset.SDL2.SDL_AudioSpec obtained) { }
         public static unsafe int SDL_OpenAudio(Janset.SDL2.SDL_AudioSpec* desired, Janset.SDL2.SDL_AudioSpec* obtained) { }
-        public static unsafe uint SDL_OpenAudioDevice(string? device, int iscapture, Janset.SDL2.SDL_AudioSpec* desired, Janset.SDL2.SDL_AudioSpec* obtained, int allowed_changes) { }
+        public static uint SDL_OpenAudioDevice(string? device, int iscapture, in Janset.SDL2.SDL_AudioSpec desired, out Janset.SDL2.SDL_AudioSpec obtained, int allowed_changes) { }
         public static unsafe uint SDL_OpenAudioDevicePtr(byte* device, int iscapture, Janset.SDL2.SDL_AudioSpec* desired, Janset.SDL2.SDL_AudioSpec* obtained, int allowed_changes) { }
         public static int SDL_OpenURL(System.ReadOnlySpan<byte> url) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -948,14 +1033,21 @@ namespace Janset.SDL2
         public static unsafe int SDL_OpenURLPtr(byte* url) { }
         public static void SDL_PauseAudio(int pause_on) { }
         public static void SDL_PauseAudioDevice(uint dev, int pause_on) { }
+        public static int SDL_PeepEvents(System.Span<Janset.SDL2.SDL_Event> events, Janset.SDL2.SDL_eventaction action, uint minType, uint maxType) { }
         public static unsafe int SDL_PeepEvents(Janset.SDL2.SDL_Event* events, int numevents, Janset.SDL2.SDL_eventaction action, uint minType, uint maxType) { }
+        public static Janset.SDL2.SDL_bool SDL_PixelFormatEnumToMasks(Janset.SDL2.SDL_PixelFormatEnum format, out int bpp, out uint Rmask, out uint Gmask, out uint Bmask, out uint Amask) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_PixelFormatEnumToMasks(Janset.SDL2.SDL_PixelFormatEnum format, int* bpp, uint* Rmask, uint* Gmask, uint* Bmask, uint* Amask) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_PointInFRect(Janset.SDL2.SDL_FPoint* p, Janset.SDL2.SDL_FRect* r) { }
+        public static Janset.SDL2.SDL_bool SDL_PointInFRect(in Janset.SDL2.SDL_FPoint p, in Janset.SDL2.SDL_FRect r) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_PointInRect(Janset.SDL2.SDL_Point* p, Janset.SDL2.SDL_Rect* r) { }
+        public static Janset.SDL2.SDL_bool SDL_PointInRect(in Janset.SDL2.SDL_Point p, in Janset.SDL2.SDL_Rect r) { }
+        public static int SDL_PollEvent(out Janset.SDL2.SDL_Event @event) { }
         public static unsafe int SDL_PollEvent(Janset.SDL2.SDL_Event* @event) { }
         public static int SDL_PremultiplyAlpha(int width, int height, Janset.SDL2.SDL_PixelFormatEnum src_format, nint src, int src_pitch, Janset.SDL2.SDL_PixelFormatEnum dst_format, nint dst, int dst_pitch) { }
         public static void SDL_PumpEvents() { }
+        public static int SDL_PushEvent(ref Janset.SDL2.SDL_Event @event) { }
         public static unsafe int SDL_PushEvent(Janset.SDL2.SDL_Event* @event) { }
+        public static int SDL_QueryTexture(Janset.SDL2.SDL_Texture texture, out uint format, out int access, out int w, out int h) { }
         public static unsafe int SDL_QueryTexture(Janset.SDL2.SDL_Texture texture, uint* format, int* access, int* w, int* h) { }
         public static int SDL_QueueAudio(uint dev, nint data, uint len) { }
         public static void SDL_Quit() { }
@@ -982,7 +1074,9 @@ namespace Janset.SDL2
         public static byte SDL_ReadU8(Janset.SDL2.SDL_RWops src) { }
         public static int SDL_RecordGesture(long touchId) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_RectEmpty(Janset.SDL2.SDL_Rect* r) { }
+        public static Janset.SDL2.SDL_bool SDL_RectEmpty(in Janset.SDL2.SDL_Rect r) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_RectEquals(Janset.SDL2.SDL_Rect* a, Janset.SDL2.SDL_Rect* b) { }
+        public static Janset.SDL2.SDL_bool SDL_RectEquals(in Janset.SDL2.SDL_Rect a, in Janset.SDL2.SDL_Rect b) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static int SDL_RegisterApp(string? name, uint style, nint hInst) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
@@ -990,29 +1084,47 @@ namespace Janset.SDL2
         public static uint SDL_RegisterEvents(int numevents) { }
         public static Janset.SDL2.SDL_bool SDL_RemoveTimer(int id) { }
         public static int SDL_RenderClear(Janset.SDL2.SDL_Renderer renderer) { }
-        public static unsafe int SDL_RenderCopy(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_Rect* dstrect) { }
-        public static unsafe int SDL_RenderCopyEx(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_Rect* dstrect, double angle, Janset.SDL2.SDL_Point* center, Janset.SDL2.SDL_RendererFlip flip) { }
-        public static unsafe int SDL_RenderCopyExF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_FRect* dstrect, double angle, Janset.SDL2.SDL_FPoint* center, Janset.SDL2.SDL_RendererFlip flip) { }
-        public static unsafe int SDL_RenderCopyF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_FRect* dstrect) { }
+        public static int SDL_RenderCopy(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? srcrect = default, Janset.SDL2.SDL_Rect? dstrect = default) { }
+        public static int SDL_RenderCopyEx(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? srcrect, Janset.SDL2.SDL_Rect? dstrect, double angle, Janset.SDL2.SDL_Point? center, Janset.SDL2.SDL_RendererFlip flip) { }
+        public static int SDL_RenderCopyExF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? srcrect, Janset.SDL2.SDL_FRect? dstrect, double angle, Janset.SDL2.SDL_FPoint? center, Janset.SDL2.SDL_RendererFlip flip) { }
+        public static unsafe int SDL_RenderCopyExFPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_FRect* dstrect, double angle, Janset.SDL2.SDL_FPoint* center, Janset.SDL2.SDL_RendererFlip flip) { }
+        public static unsafe int SDL_RenderCopyExPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_Rect* dstrect, double angle, Janset.SDL2.SDL_Point* center, Janset.SDL2.SDL_RendererFlip flip) { }
+        public static int SDL_RenderCopyF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? srcrect = default, Janset.SDL2.SDL_FRect? dstrect = default) { }
+        public static unsafe int SDL_RenderCopyFPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_FRect* dstrect) { }
+        public static unsafe int SDL_RenderCopyPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_Rect* dstrect) { }
         public static int SDL_RenderDrawLine(Janset.SDL2.SDL_Renderer renderer, int x1, int y1, int x2, int y2) { }
         public static int SDL_RenderDrawLineF(Janset.SDL2.SDL_Renderer renderer, float x1, float y1, float x2, float y2) { }
+        public static int SDL_RenderDrawLines(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<Janset.SDL2.SDL_Point> points) { }
         public static unsafe int SDL_RenderDrawLines(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Point* points, int count) { }
+        public static int SDL_RenderDrawLinesF(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<Janset.SDL2.SDL_FPoint> points) { }
         public static unsafe int SDL_RenderDrawLinesF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FPoint* points, int count) { }
         public static int SDL_RenderDrawPoint(Janset.SDL2.SDL_Renderer renderer, int x, int y) { }
         public static int SDL_RenderDrawPointF(Janset.SDL2.SDL_Renderer renderer, float x, float y) { }
+        public static int SDL_RenderDrawPoints(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<Janset.SDL2.SDL_Point> points) { }
         public static unsafe int SDL_RenderDrawPoints(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Point* points, int count) { }
+        public static int SDL_RenderDrawPointsF(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<Janset.SDL2.SDL_FPoint> points) { }
         public static unsafe int SDL_RenderDrawPointsF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FPoint* points, int count) { }
-        public static unsafe int SDL_RenderDrawRect(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
-        public static unsafe int SDL_RenderDrawRectF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FRect* rect) { }
+        public static int SDL_RenderDrawRect(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect? rect = default) { }
+        public static int SDL_RenderDrawRectF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FRect? rect = default) { }
+        public static unsafe int SDL_RenderDrawRectFPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FRect* rect) { }
+        public static unsafe int SDL_RenderDrawRectPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
+        public static int SDL_RenderDrawRects(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<Janset.SDL2.SDL_Rect> rects) { }
         public static unsafe int SDL_RenderDrawRects(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rects, int count) { }
+        public static int SDL_RenderDrawRectsF(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<Janset.SDL2.SDL_FRect> rects) { }
         public static unsafe int SDL_RenderDrawRectsF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FRect* rects, int count) { }
-        public static unsafe int SDL_RenderFillRect(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
-        public static unsafe int SDL_RenderFillRectF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FRect* rect) { }
+        public static int SDL_RenderFillRect(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect? rect = default) { }
+        public static int SDL_RenderFillRectF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FRect? rect = default) { }
+        public static unsafe int SDL_RenderFillRectFPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FRect* rect) { }
+        public static unsafe int SDL_RenderFillRectPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
+        public static int SDL_RenderFillRects(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<Janset.SDL2.SDL_Rect> rects) { }
         public static unsafe int SDL_RenderFillRects(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rects, int count) { }
+        public static int SDL_RenderFillRectsF(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<Janset.SDL2.SDL_FRect> rects) { }
         public static unsafe int SDL_RenderFillRectsF(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_FRect* rects, int count) { }
         public static int SDL_RenderFlush(Janset.SDL2.SDL_Renderer renderer) { }
+        public static int SDL_RenderGeometry(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, System.ReadOnlySpan<Janset.SDL2.SDL_Vertex> vertices, System.ReadOnlySpan<int> indices) { }
         public static unsafe int SDL_RenderGeometry(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Vertex* vertices, int num_vertices, int* indices, int num_indices) { }
         public static unsafe int SDL_RenderGeometryRaw(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, float* xy, int xy_stride, Janset.SDL2.SDL_Color* color, int color_stride, float* uv, int uv_stride, int num_vertices, nint indices, int num_indices, int size_indices) { }
+        public static void SDL_RenderGetClipRect(Janset.SDL2.SDL_Renderer renderer, out Janset.SDL2.SDL_Rect rect) { }
         public static unsafe void SDL_RenderGetClipRect(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static nint SDL_RenderGetD3D11Device(Janset.SDL2.SDL_Renderer renderer) { }
@@ -1021,23 +1133,31 @@ namespace Janset.SDL2
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static nint SDL_RenderGetD3D9Device(Janset.SDL2.SDL_Renderer renderer) { }
         public static Janset.SDL2.SDL_bool SDL_RenderGetIntegerScale(Janset.SDL2.SDL_Renderer renderer) { }
+        public static void SDL_RenderGetLogicalSize(Janset.SDL2.SDL_Renderer renderer, out int w, out int h) { }
         public static unsafe void SDL_RenderGetLogicalSize(Janset.SDL2.SDL_Renderer renderer, int* w, int* h) { }
         public static nint SDL_RenderGetMetalCommandEncoder(Janset.SDL2.SDL_Renderer renderer) { }
         public static nint SDL_RenderGetMetalLayer(Janset.SDL2.SDL_Renderer renderer) { }
+        public static void SDL_RenderGetScale(Janset.SDL2.SDL_Renderer renderer, out float scaleX, out float scaleY) { }
         public static unsafe void SDL_RenderGetScale(Janset.SDL2.SDL_Renderer renderer, float* scaleX, float* scaleY) { }
+        public static void SDL_RenderGetViewport(Janset.SDL2.SDL_Renderer renderer, out Janset.SDL2.SDL_Rect rect) { }
         public static unsafe void SDL_RenderGetViewport(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
         public static Janset.SDL2.SDL_Window SDL_RenderGetWindow(Janset.SDL2.SDL_Renderer renderer) { }
         public static Janset.SDL2.SDL_bool SDL_RenderIsClipEnabled(Janset.SDL2.SDL_Renderer renderer) { }
+        public static void SDL_RenderLogicalToWindow(Janset.SDL2.SDL_Renderer renderer, float logicalX, float logicalY, out int windowX, out int windowY) { }
         public static unsafe void SDL_RenderLogicalToWindow(Janset.SDL2.SDL_Renderer renderer, float logicalX, float logicalY, int* windowX, int* windowY) { }
         public static void SDL_RenderPresent(Janset.SDL2.SDL_Renderer renderer) { }
-        public static unsafe int SDL_RenderReadPixels(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect, Janset.SDL2.SDL_PixelFormatEnum format, nint pixels, int pitch) { }
-        public static unsafe int SDL_RenderSetClipRect(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
+        public static int SDL_RenderReadPixels(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect? rect, Janset.SDL2.SDL_PixelFormatEnum format, nint pixels, int pitch) { }
+        public static unsafe int SDL_RenderReadPixelsPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect, Janset.SDL2.SDL_PixelFormatEnum format, nint pixels, int pitch) { }
+        public static int SDL_RenderSetClipRect(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect? rect = default) { }
+        public static unsafe int SDL_RenderSetClipRectPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
         public static int SDL_RenderSetIntegerScale(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_bool enable) { }
         public static int SDL_RenderSetLogicalSize(Janset.SDL2.SDL_Renderer renderer, int w, int h) { }
         public static int SDL_RenderSetScale(Janset.SDL2.SDL_Renderer renderer, float scaleX, float scaleY) { }
         public static int SDL_RenderSetVSync(Janset.SDL2.SDL_Renderer renderer, int vsync) { }
-        public static unsafe int SDL_RenderSetViewport(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
+        public static int SDL_RenderSetViewport(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect? rect = default) { }
+        public static unsafe int SDL_RenderSetViewportPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
         public static Janset.SDL2.SDL_bool SDL_RenderTargetSupported(Janset.SDL2.SDL_Renderer renderer) { }
+        public static void SDL_RenderWindowToLogical(Janset.SDL2.SDL_Renderer renderer, int windowX, int windowY, out float logicalX, out float logicalY) { }
         public static unsafe void SDL_RenderWindowToLogical(Janset.SDL2.SDL_Renderer renderer, int windowX, int windowY, float* logicalX, float* logicalY) { }
         public static unsafe Janset.SDL2.SDL_AssertState SDL_ReportAssertion(Janset.SDL2.SDL_AssertData* param0, byte* param1, byte* param2, int param3) { }
         public static void SDL_ResetAssertionReport() { }
@@ -1062,7 +1182,9 @@ namespace Janset.SDL2
         public static int SDL_SemWaitTimeout(Janset.SDL2.SDL_sem sem, uint timeout) { }
         public static void SDL_SensorClose(Janset.SDL2.SDL_Sensor sensor) { }
         public static Janset.SDL2.SDL_Sensor SDL_SensorFromInstanceID(int instance_id) { }
+        public static int SDL_SensorGetData(Janset.SDL2.SDL_Sensor sensor, System.Span<float> data) { }
         public static unsafe int SDL_SensorGetData(Janset.SDL2.SDL_Sensor sensor, float* data, int num_values) { }
+        public static int SDL_SensorGetDataWithTimestamp(Janset.SDL2.SDL_Sensor sensor, out ulong timestamp, System.Span<float> data) { }
         public static unsafe int SDL_SensorGetDataWithTimestamp(Janset.SDL2.SDL_Sensor sensor, ulong* timestamp, float* data, int num_values) { }
         public static int SDL_SensorGetDeviceInstanceID(int device_index) { }
         public static unsafe byte* SDL_SensorGetDeviceName(int device_index) { }
@@ -1107,6 +1229,7 @@ namespace Janset.SDL2
         public static unsafe int SDL_SetSurfacePalette(Janset.SDL2.SDL_Surface* surface, Janset.SDL2.SDL_Palette* palette) { }
         public static unsafe int SDL_SetSurfaceRLE(Janset.SDL2.SDL_Surface* surface, int flag) { }
         public static unsafe void SDL_SetTextInputRect(Janset.SDL2.SDL_Rect* rect) { }
+        public static void SDL_SetTextInputRect(in Janset.SDL2.SDL_Rect rect) { }
         public static int SDL_SetTextureAlphaMod(Janset.SDL2.SDL_Texture texture, byte alpha) { }
         public static int SDL_SetTextureBlendMode(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_BlendMode blendMode) { }
         public static int SDL_SetTextureColorMod(Janset.SDL2.SDL_Texture texture, byte r, byte g, byte b) { }
@@ -1119,10 +1242,12 @@ namespace Janset.SDL2
         public static nint SDL_SetWindowData(Janset.SDL2.SDL_Window window, System.ReadOnlySpan<byte> name, nint userdata) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static nint SDL_SetWindowData(Janset.SDL2.SDL_Window window, string name, nint userdata) { }
-        public static unsafe System.IntPtr SDL_SetWindowDataPtr(Janset.SDL2.SDL_Window window, byte* name, nint userdata) { }
-        public static unsafe int SDL_SetWindowDisplayMode(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_DisplayMode* mode) { }
+        public static unsafe nint SDL_SetWindowDataPtr(Janset.SDL2.SDL_Window window, byte* name, nint userdata) { }
+        public static int SDL_SetWindowDisplayMode(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_DisplayMode? mode = default) { }
+        public static unsafe int SDL_SetWindowDisplayModePtr(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_DisplayMode* mode) { }
         public static int SDL_SetWindowFullscreen(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_WindowFlags flags) { }
-        public static unsafe int SDL_SetWindowGammaRamp(Janset.SDL2.SDL_Window window, ushort* red, ushort* green, ushort* blue) { }
+        public static int SDL_SetWindowGammaRamp(Janset.SDL2.SDL_Window window, System.ReadOnlySpan<ushort> red, System.ReadOnlySpan<ushort> green, System.ReadOnlySpan<ushort> blue) { }
+        public static unsafe int SDL_SetWindowGammaRampPtr(Janset.SDL2.SDL_Window window, ushort* red, ushort* green, ushort* blue) { }
         public static void SDL_SetWindowGrab(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_bool grabbed) { }
         public static int SDL_SetWindowHitTest(Janset.SDL2.SDL_Window window, method callback, nint callback_data) { }
         public static unsafe void SDL_SetWindowIcon(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_Surface* icon) { }
@@ -1132,7 +1257,8 @@ namespace Janset.SDL2
         public static void SDL_SetWindowMinimumSize(Janset.SDL2.SDL_Window window, int min_w, int min_h) { }
         public static int SDL_SetWindowModalFor(Janset.SDL2.SDL_Window modal_window, Janset.SDL2.SDL_Window parent_window) { }
         public static void SDL_SetWindowMouseGrab(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_bool grabbed) { }
-        public static unsafe int SDL_SetWindowMouseRect(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_Rect* rect) { }
+        public static int SDL_SetWindowMouseRect(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_Rect? rect = default) { }
+        public static unsafe int SDL_SetWindowMouseRectPtr(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_Rect* rect) { }
         public static int SDL_SetWindowOpacity(Janset.SDL2.SDL_Window window, float opacity) { }
         public static void SDL_SetWindowPosition(Janset.SDL2.SDL_Window window, int x, int y) { }
         public static void SDL_SetWindowResizable(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_bool resizable) { }
@@ -1145,6 +1271,7 @@ namespace Janset.SDL2
         public static void SDL_SetYUVConversionMode(Janset.SDL2.SDL_YUV_CONVERSION_MODE mode) { }
         public static int SDL_ShowCursor(int toggle) { }
         public static unsafe int SDL_ShowMessageBox(Janset.SDL2.SDL_MessageBoxData* messageboxdata, int* buttonid) { }
+        public static int SDL_ShowMessageBox(in Janset.SDL2.SDL_MessageBoxData messageboxdata, out int buttonid) { }
         public static int SDL_ShowSimpleMessageBox(Janset.SDL2.SDL_MessageBoxFlags flags, string? title, string? message, Janset.SDL2.SDL_Window window) { }
         public static unsafe int SDL_ShowSimpleMessageBoxPtr(Janset.SDL2.SDL_MessageBoxFlags flags, byte* title, byte* message, Janset.SDL2.SDL_Window window) { }
         public static void SDL_ShowWindow(Janset.SDL2.SDL_Window window) { }
@@ -1159,7 +1286,9 @@ namespace Janset.SDL2
         public static ulong SDL_ThreadID() { }
         public static int SDL_TryLockMutex(Janset.SDL2.SDL_mutex mutex) { }
         public static unsafe void SDL_UnionFRect(Janset.SDL2.SDL_FRect* A, Janset.SDL2.SDL_FRect* B, Janset.SDL2.SDL_FRect* result) { }
+        public static void SDL_UnionFRect(in Janset.SDL2.SDL_FRect A, in Janset.SDL2.SDL_FRect B, out Janset.SDL2.SDL_FRect result) { }
         public static unsafe void SDL_UnionRect(Janset.SDL2.SDL_Rect* A, Janset.SDL2.SDL_Rect* B, Janset.SDL2.SDL_Rect* result) { }
+        public static void SDL_UnionRect(in Janset.SDL2.SDL_Rect A, in Janset.SDL2.SDL_Rect B, out Janset.SDL2.SDL_Rect result) { }
         public static void SDL_UnloadObject(nint handle) { }
         public static void SDL_UnlockAudio() { }
         public static void SDL_UnlockAudioDevice(uint dev) { }
@@ -1171,8 +1300,10 @@ namespace Janset.SDL2
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static void SDL_UnregisterApp() { }
         public static unsafe int SDL_UpdateNVTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, byte* Yplane, int Ypitch, byte* UVplane, int UVpitch) { }
-        public static unsafe int SDL_UpdateTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, nint pixels, int pitch) { }
+        public static int SDL_UpdateTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? rect, nint pixels, int pitch) { }
+        public static unsafe int SDL_UpdateTexturePtr(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, nint pixels, int pitch) { }
         public static int SDL_UpdateWindowSurface(Janset.SDL2.SDL_Window window) { }
+        public static int SDL_UpdateWindowSurfaceRects(Janset.SDL2.SDL_Window window, System.ReadOnlySpan<Janset.SDL2.SDL_Rect> rects) { }
         public static unsafe int SDL_UpdateWindowSurfaceRects(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_Rect* rects, int numrects) { }
         public static unsafe int SDL_UpdateYUVTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, byte* Yplane, int Ypitch, byte* Uplane, int Upitch, byte* Vplane, int Vpitch) { }
         public static unsafe int SDL_UpperBlit(Janset.SDL2.SDL_Surface* src, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_Surface* dst, Janset.SDL2.SDL_Rect* dstrect) { }
@@ -1180,14 +1311,19 @@ namespace Janset.SDL2
         public static int SDL_VideoInit(string? driver_name) { }
         public static unsafe int SDL_VideoInitPtr(byte* driver_name) { }
         public static void SDL_VideoQuit() { }
+        public static Janset.SDL2.SDL_bool SDL_Vulkan_CreateSurface(Janset.SDL2.SDL_Window window, nint instance, out ulong surface) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_Vulkan_CreateSurface(Janset.SDL2.SDL_Window window, nint instance, ulong* surface) { }
+        public static void SDL_Vulkan_GetDrawableSize(Janset.SDL2.SDL_Window window, out int w, out int h) { }
         public static unsafe void SDL_Vulkan_GetDrawableSize(Janset.SDL2.SDL_Window window, int* w, int* h) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_Vulkan_GetInstanceExtensions(Janset.SDL2.SDL_Window window, uint* pCount, byte** pNames) { }
         public static nint SDL_Vulkan_GetVkGetInstanceProcAddr() { }
         public static unsafe int SDL_Vulkan_LoadLibrary(byte* path) { }
         public static void SDL_Vulkan_UnloadLibrary() { }
+        public static int SDL_WaitEvent(out Janset.SDL2.SDL_Event @event) { }
         public static unsafe int SDL_WaitEvent(Janset.SDL2.SDL_Event* @event) { }
+        public static int SDL_WaitEventTimeout(out Janset.SDL2.SDL_Event @event, int timeout) { }
         public static unsafe int SDL_WaitEventTimeout(Janset.SDL2.SDL_Event* @event, int timeout) { }
+        public static void SDL_WaitThread(Janset.SDL2.SDL_Thread thread, out int status) { }
         public static unsafe void SDL_WaitThread(Janset.SDL2.SDL_Thread thread, int* status) { }
         public static int SDL_WarpMouseGlobal(int x, int y) { }
         public static void SDL_WarpMouseInWindow(Janset.SDL2.SDL_Window window, int x, int y) { }
@@ -1305,9 +1441,9 @@ namespace Janset.SDL2
         public static unsafe byte* SDL_strchr(byte* str, int c) { }
         public static unsafe int SDL_strcmp(byte* str1, byte* str2) { }
         public static unsafe byte* SDL_strdup(byte* str) { }
-        public static unsafe System.UIntPtr SDL_strlcat(byte* dst, byte* src, nuint maxlen) { }
-        public static unsafe System.UIntPtr SDL_strlcpy(byte* dst, byte* src, nuint maxlen) { }
-        public static unsafe System.UIntPtr SDL_strlen(byte* str) { }
+        public static unsafe nuint SDL_strlcat(byte* dst, byte* src, nuint maxlen) { }
+        public static unsafe nuint SDL_strlcpy(byte* dst, byte* src, nuint maxlen) { }
+        public static unsafe nuint SDL_strlen(byte* str) { }
         public static unsafe byte* SDL_strlwr(byte* str) { }
         public static unsafe int SDL_strncasecmp(byte* str1, byte* str2, nuint len) { }
         public static unsafe int SDL_strncmp(byte* str1, byte* str2, nuint maxlen) { }
@@ -1327,12 +1463,12 @@ namespace Janset.SDL2
         public static float SDL_truncf(float x) { }
         public static unsafe byte* SDL_uitoa(uint value, byte* str, int radix) { }
         public static unsafe byte* SDL_ulltoa(ulong value, byte* str, int radix) { }
-        public static unsafe System.UIntPtr SDL_utf8strlcpy(byte* dst, byte* src, nuint dst_bytes) { }
+        public static unsafe nuint SDL_utf8strlcpy(byte* dst, byte* src, nuint dst_bytes) { }
         public static nuint SDL_utf8strlen(System.ReadOnlySpan<byte> str) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static nuint SDL_utf8strlen(string str) { }
-        public static unsafe System.UIntPtr SDL_utf8strlenPtr(byte* str) { }
-        public static unsafe System.UIntPtr SDL_utf8strnlen(byte* str, nuint bytes) { }
+        public static unsafe nuint SDL_utf8strlenPtr(byte* str) { }
+        public static unsafe nuint SDL_utf8strnlen(byte* str, nuint bytes) { }
         public static int SDL_wcscasecmp(nint str1, nint str2) { }
         public static int SDL_wcscmp(nint str1, nint str2) { }
         public static nint SDL_wcsdup(nint wstr) { }
@@ -1427,7 +1563,7 @@ namespace Janset.SDL2
         public ushort samples;
         public byte silence;
         public uint size;
-        public System.IntPtr userdata;
+        public nint userdata;
     }
     public enum SDL_AudioStatus
     {
@@ -1440,7 +1576,7 @@ namespace Janset.SDL2
         public SDL_AudioStream(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_AudioStream Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_AudioStream other) { }
@@ -1554,7 +1690,7 @@ namespace Janset.SDL2
         public SDL_Cursor(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_Cursor Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_Cursor other) { }
@@ -1586,7 +1722,7 @@ namespace Janset.SDL2
     }
     public struct SDL_DisplayMode
     {
-        public System.IntPtr driverdata;
+        public nint driverdata;
         public uint format;
         public int h;
         public int refresh_rate;
@@ -1748,7 +1884,7 @@ namespace Janset.SDL2
         public SDL_GLContext(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_GLContext Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_GLContext other) { }
@@ -1819,7 +1955,7 @@ namespace Janset.SDL2
         public SDL_GameController(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_GameController Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_GameController other) { }
@@ -1913,7 +2049,7 @@ namespace Janset.SDL2
         public SDL_Haptic(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_Haptic Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_Haptic other) { }
@@ -2112,7 +2248,7 @@ namespace Janset.SDL2
         public SDL_Joystick(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_Joystick Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_Joystick other) { }
@@ -2535,7 +2671,7 @@ namespace Janset.SDL2
         public SDL_MetalView(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_MetalView Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_MetalView other) { }
@@ -2754,7 +2890,7 @@ namespace Janset.SDL2
         public SDL_RWops(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_RWops Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_RWops other) { }
@@ -2777,7 +2913,7 @@ namespace Janset.SDL2
         public SDL_Renderer(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_Renderer Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_Renderer other) { }
@@ -3093,7 +3229,7 @@ namespace Janset.SDL2
         public SDL_Sensor(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_Sensor Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_Sensor other) { }
@@ -3130,13 +3266,13 @@ namespace Janset.SDL2
         public uint flags;
         public unsafe Janset.SDL2.SDL_PixelFormat* format;
         public int h;
-        public System.IntPtr list_blitmap;
+        public nint list_blitmap;
         public int locked;
-        public System.IntPtr map;
+        public nint map;
         public int pitch;
-        public System.IntPtr pixels;
+        public nint pixels;
         public int refcount;
-        public System.IntPtr userdata;
+        public nint userdata;
         public int w;
     }
     public struct SDL_SysWMEvent
@@ -3150,7 +3286,7 @@ namespace Janset.SDL2
         public SDL_SysWMinfo(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_SysWMinfo Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_SysWMinfo other) { }
@@ -3166,7 +3302,7 @@ namespace Janset.SDL2
         public SDL_SysWMmsg(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_SysWMmsg Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_SysWMmsg other) { }
@@ -3225,7 +3361,7 @@ namespace Janset.SDL2
         public SDL_Texture(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_Texture Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_Texture other) { }
@@ -3254,7 +3390,7 @@ namespace Janset.SDL2
         public SDL_Thread(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_Thread Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_Thread other) { }
@@ -3295,8 +3431,8 @@ namespace Janset.SDL2
     public struct SDL_UserEvent
     {
         public int code;
-        public System.IntPtr data1;
-        public System.IntPtr data2;
+        public nint data1;
+        public nint data2;
         public uint timestamp;
         public uint type;
         public uint windowID;
@@ -3324,7 +3460,7 @@ namespace Janset.SDL2
         public ushort padding;
         public ushort product_id;
         public ushort type;
-        public System.IntPtr userdata;
+        public nint userdata;
         public ushort vendor_id;
         public ushort version;
     }
@@ -3389,7 +3525,7 @@ namespace Janset.SDL2
         public SDL_Window(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_Window Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_Window other) { }
@@ -3501,7 +3637,7 @@ namespace Janset.SDL2
         public SDL_cond(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_cond Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_cond other) { }
@@ -3532,7 +3668,7 @@ namespace Janset.SDL2
         public SDL_hid_device(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_hid_device Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_hid_device other) { }
@@ -3549,13 +3685,13 @@ namespace Janset.SDL2
         public int interface_number;
         public int interface_protocol;
         public int interface_subclass;
-        public System.IntPtr manufacturer_string;
+        public nint manufacturer_string;
         public unsafe Janset.SDL2.SDL_hid_device_info* next;
         public unsafe byte* path;
         public ushort product_id;
-        public System.IntPtr product_string;
+        public nint product_string;
         public ushort release_number;
-        public System.IntPtr serial_number;
+        public nint serial_number;
         public ushort usage;
         public ushort usage_page;
         public ushort vendor_id;
@@ -3566,7 +3702,7 @@ namespace Janset.SDL2
         public SDL_mutex(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_mutex Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_mutex other) { }
@@ -3582,7 +3718,7 @@ namespace Janset.SDL2
         public SDL_sem(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.SDL_sem Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.SDL_sem other) { }

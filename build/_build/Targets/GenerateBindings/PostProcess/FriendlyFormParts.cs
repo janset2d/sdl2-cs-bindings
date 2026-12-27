@@ -1,0 +1,147 @@
+using System.Globalization;
+using System.Text;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Build.Targets.GenerateBindings.PostProcess;
+
+/// <summary>Collects the parameters of one friendly form and what turns them into the arguments of the pointer form.</summary>
+internal sealed class FriendlyFormParts
+{
+    private readonly List<(string Text, bool HasDefault)> _parameters = [];
+    private readonly List<string> _arguments = [];
+    private readonly StringBuilder _checks = new();
+    private readonly StringBuilder _locals = new();
+    private readonly StringBuilder _pins = new();
+    private readonly StringBuilder _outputs = new();
+
+    public string Arguments => string.Join(", ", _arguments);
+
+    /// <summary>C# allows a default only when every parameter behind it has one.</summary>
+    public string Parameters
+    {
+        get
+        {
+            var firstDefault = _parameters.FindLastIndex(parameter => !parameter.HasDefault) + 1;
+            return string.Join(", ", _parameters.Select((parameter, index) => index < firstDefault ? parameter.Text : $"{parameter.Text} = null"));
+        }
+    }
+
+    /// <summary>The body that calls the pointer form. <paramref name="result"/> says what it returns in terms of the local <paramref name="local"/>.</summary>
+    public string Body(string call, string local, string? result)
+    {
+        var statements = result is null
+            ? $"{call};\n{_outputs}"
+            : $"var {local} = {call};\n{_outputs}return {result};\n";
+
+        if (_outputs.Length == 0 && result == local)
+        {
+            statements = $"return {call};\n";
+        }
+
+        return _pins.Length == 0 ? $"{_checks}{_locals}{statements}" : $"{_checks}{_locals}{_pins}{{\n{statements}}}";
+    }
+
+    public void Add(ParameterSyntax parameter, FriendlyFormKind kind, bool byteSpans)
+    {
+        var identifier = parameter.Identifier.Text;
+        var local = parameter.Identifier.ValueText;
+        var element = (parameter.Type as PointerTypeSyntax)?.ElementType.ToString();
+
+        switch (kind.Name)
+        {
+            case FriendlyFormKind.Utf8 or FriendlyFormKind.Latin1:
+                AddText(identifier, local, kind, isSpan: byteSpans && kind is { Name: FriendlyFormKind.Utf8, TakesNull: false });
+                break;
+            case FriendlyFormKind.Utf16:
+                Add($"string {identifier}", $"(ushort*){local}Pointer");
+                Pin($"char* {local}Pointer = {identifier} ?? throw new ArgumentNullException(nameof({identifier}))");
+                break;
+            case FriendlyFormKind.In when kind.TakesNull:
+                Add($"{element}? {identifier}", $"{identifier}.HasValue ? &{local}Value : null", hasDefault: true);
+                Line(_locals, $"var {local}Value = {identifier}.GetValueOrDefault();");
+                break;
+            case FriendlyFormKind.In or FriendlyFormKind.Ref:
+                Add($"{kind.Name} {element} {identifier}", $"{local}Pointer");
+                Pin($"{element}* {local}Pointer = &{identifier}");
+                break;
+            case FriendlyFormKind.Out:
+                // SDL leaves the value alone when it fails, and C# promises the caller one. It cannot be cleared in place, because the
+                // caller may pass the same variable as an input.
+                Add($"out {element} {identifier}", $"&{local}Value");
+                Line(_locals, $"{element} {local}Value = default;");
+                Line(_outputs, $"{identifier} = {local}Value;");
+                break;
+            case FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span:
+                AddSpan(identifier, local, kind, element!);
+                break;
+            default:
+                Add(parameter.WithAttributeLists(default).ToString(), identifier);
+                break;
+        }
+    }
+
+    /// <summary>The spans know their length, so its parameter goes.</summary>
+    public void AddLength(ParameterSyntax parameter, IReadOnlyList<string> spans)
+    {
+        var name = parameter.Identifier.Text;
+
+        if (parameter.Type is PointerTypeSyntax pointer)
+        {
+            var element = pointer.ElementType.ToString();
+            Line(_locals, $"{element} {name} = default;");
+            _arguments.Add($"&{name}");
+            return;
+        }
+
+        var type = parameter.Type!.ToString();
+        _arguments.Add(type == "int" ? $"{spans[0]}.Length" : $"({type}){spans[0]}.Length");
+
+        foreach (var span in spans.Skip(1))
+        {
+            Check($"{span}.Length != {spans[0]}.Length", $"It needs as many elements as '{spans[0]}'.", span);
+        }
+    }
+
+    private void AddText(string identifier, string local, FriendlyFormKind kind, bool isSpan)
+    {
+        var stringType = kind.TakesNull ? "string?" : "string";
+        var type = isSpan ? "ReadOnlySpan<byte>" : stringType;
+        var text = isSpan || kind.TakesNull ? identifier : $"{identifier} ?? throw new ArgumentNullException(nameof({identifier}))";
+        var encoding = kind.Name == FriendlyFormKind.Latin1 ? ", latin1: true" : string.Empty;
+        Add($"{type} {identifier}", $"{local}Pointer");
+        Line(_locals, $"using var {local}Text = new NativeText({text}, stackalloc byte[NativeText.StackSize]{encoding});");
+        Pin($"byte* {local}Pointer = {local}Text");
+    }
+
+    private void AddSpan(string identifier, string local, FriendlyFormKind kind, string element)
+    {
+        // An empty span has no address. Where NULL is an error in C, it stands on a value of its own: nothing to draw is no error.
+        var needsAddress = !kind.TakesNull && !kind.HasFixedLength;
+        Add($"{kind.Name}<{element}> {identifier}", needsAddress ? $"{local}Pointer != null ? {local}Pointer : &{local}Empty" : $"{local}Pointer");
+        Pin($"{element}* {local}Pointer = {identifier}");
+
+        if (needsAddress)
+        {
+            Line(_locals, $"{element} {local}Empty = default;");
+        }
+
+        if (kind.HasFixedLength)
+        {
+            var isShort = $"{identifier}.Length < {kind.Length}";
+            Check(kind.TakesNull ? $"{identifier}.Length != 0 && {isShort}" : isShort, $"It needs {kind.Length} elements.", identifier);
+        }
+    }
+
+    private void Add(string parameter, string argument, bool hasDefault = false)
+    {
+        _parameters.Add((parameter, hasDefault));
+        _arguments.Add(argument);
+    }
+
+    private void Pin(string declaration) => Line(_pins, $"fixed ({declaration})");
+
+    private void Check(string condition, string message, string parameter) =>
+        Line(_checks, $"if ({condition})\n{{\nthrow new ArgumentException(\"{message}\", nameof({parameter}));\n}}");
+
+    private static void Line(StringBuilder target, string line) => target.Append(CultureInfo.InvariantCulture, $"{line}\n");
+}

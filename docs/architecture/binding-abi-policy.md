@@ -1,6 +1,6 @@
 # Binding ABI and API Policy
 
-Date: 2026-12-13
+Date: 2026-12-27
 
 This document owns native-to-managed translation and public API shape.
 [Generation](binding-generation.md) owns input authority, determinism, configuration and promotion
@@ -40,7 +40,9 @@ capability no scheduled work consumes.
 
 1. Where a managed text form exists, it owns the C name and its raw `byte*` sibling is `<CName>Ptr`. A
    function gets that form only when encoding, null, ownership and aliasing of the text are known. Until
-   then, and for bytes that are not text, the raw form keeps the C name.
+   then, and for bytes that are not text, the raw form keeps the C name. A pointer form also becomes
+   `<CName>Ptr` where a `null` fits its friendly form as well: an optional struct or a table of a fixed size, without a `ref`, an `out`
+   or a missing count that tells the two apart. Otherwise both share the C name.
 2. Two overloads with the same name and arity may both accept the `null` literal at a position only when the
    header gives NULL no meaning there. The string form then carries `OverloadResolutionPriority(1)`: where it
    fits the other arguments it takes the literal and refuses it before the call. Beside a byte span the
@@ -64,12 +66,34 @@ text is one copy, NULL stays `null`, and nothing frees what SDL owns; `<CName>Pt
 SDL's own rules hold until the copy is made: another thread must not remove the device or reuse the buffer
 that the text comes from. `SDL_GetHint` can return an environment variable, which Windows gives in the code
 page of the process.
-`text_forms` in the manifest names the functions with a text form, and `text_raw` the others with the reason.
+`friendly_forms` in the manifest names what stands for each text and each pointer of a function, and `raw_forms` the
+functions that only have their pointer form, with the reason.
 
- Optional struct pointers use nullable value-type defaults where appropriate.
+## Pointers without `unsafe`
 
-Counted input/output buffers may use ReadOnlySpan/Span only when bounds and retention semantics
-are proven. Required single-element outputs may use `out`; required in/out elements may use `ref`.
+A function has one friendly form with every pointer converted, not one for each combination; a UTF-8 span beside the
+`string` is the only second one.
+
+| In C | Friendly form | What it does |
+|---|---|---|
+| `const T *`, one value | `in T` | Passes the address of the caller's value |
+| `const T *`, one value or NULL | `T?`, with `null` as default at the end of the list | NULL for `null`, otherwise the address of a copy on the stack |
+| `T *` that SDL fills | `out T` | Gives the default when SDL leaves the value alone because it failed. The variable may also be an input of the same call. A NULL that only says "not needed" is `out _` |
+| `T *` that SDL reads and changes | `ref T` | Passes the address of the caller's value |
+| `const T *` or `T *` with a count | `ReadOnlySpan<T>` or `Span<T>` | The count is the length. Spans that share a count must have the same length |
+| A table of a fixed size | the same | Refuses a shorter one before the call |
+| `const Uint16 *` text | `string` | Passes the UTF-16 units of the string itself, which already ends with a zero. SDL_ttf reads each unit as one character, so it shows no character outside the first 65,536 |
+| A returned array with its count | `ReadOnlySpan<T>` | A view of SDL's memory, no copy. Only where the array lives as long as SDL |
+
+A function that only tolerates NULL takes `in`: `SDL_RectEmpty` answers for a NULL, but its header describes the area of a rectangle.
+An empty span is an empty array, not NULL, so SDL decides about it as in C: drawing nothing succeeds. Where NULL has a meaning of its own, as
+for the indices of `SDL_RenderGeometry` or the events of `SDL_PeepEvents`, the empty span is NULL. A NULL that changes what a function with an
+`out` value does stays with the pointer form: `SDL_PollEvent(null)` only asks whether an event waits.
+None of these forms allocates. The memory is only valid during the call, so a function that keeps the pointer gets none of them. Neither does
+one that can go past the length it was given, such as the HID functions, whose backends move the report by a byte.
+An untyped `default` for an `in` parameter means the pointer form; write `default(SDL_Rect)`.
+A pointer that C calls `void *` is a `nint` here. The roster does not ask about it, and the caller pins the memory.
+
 Pointer shape alone never establishes ownership or lifetime. String conveniences do not take
 ownership of returned native storage unless the SDL contract explicitly requires it.
 

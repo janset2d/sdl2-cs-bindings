@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace Janset.SDL2
 {
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -17,5 +18,15 @@ namespace Janset.SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_Metal_GetDrawableSize(SDL_Window window, int* w, int* h);
+
+        public static void SDL_Metal_GetDrawableSize(SDL_Window window, out int w, out int h)
+        {
+            int wValue = default;
+            int hValue = default;
+            SDL_Metal_GetDrawableSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
+        }
     }
+    #nullable restore
 }
