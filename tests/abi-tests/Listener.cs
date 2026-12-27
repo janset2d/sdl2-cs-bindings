@@ -84,9 +84,10 @@ internal sealed class Listener(List<string> seen)
 
     internal sealed class Reference(WeakReference<Listener> target)
     {
-        /// <summary>Whether the object survives a collection.</summary>
+        /// <summary>Whether the object survives a collection. Inlined, the answer would itself keep the object in the frame of the test on 32-bit .NET Framework.</summary>
         public bool IsAlive
         {
+            [MethodImpl(MethodImplOptions.NoInlining)]
             get
             {
                 Collect();
