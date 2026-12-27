@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Janset.SDL2;
@@ -22,8 +23,10 @@ internal static class Program
     {
         try
         {
+            Expect(false, RuntimeFeature.IsDynamicCodeSupported);
             CallCore();
             CallSatellites();
+            CheckLibraries();
         }
         catch (InvalidOperationException wrongAnswer)
         {
@@ -41,10 +44,12 @@ internal static class Program
 
     private static void CallCore()
     {
-        SDL.SDL_SetHint(SDL.SDL_HINT_VIDEODRIVER, "dummy");
-        SDL.SDL_SetHint(SDL.SDL_HINT_AUDIODRIVER, "dummy");
+        // An environment variable wins over a hint of a lower priority and could open real hardware.
+        SDL.SDL_SetHintWithPriority(SDL.SDL_HINT_VIDEODRIVER, "dummy", SDL_HintPriority.SDL_HINT_OVERRIDE);
+        SDL.SDL_SetHintWithPriority(SDL.SDL_HINT_AUDIODRIVER, "dummy", SDL_HintPriority.SDL_HINT_OVERRIDE);
         Expect(0, SDL.SDL_Init(SDL.SDL_INIT_VIDEO | SDL.SDL_INIT_AUDIO));
         Expect("dummy", SDL.SDL_GetCurrentVideoDriver());
+        Expect("dummy", SDL.SDL_GetCurrentAudioDriver());
 
         Expect(SDL_bool.SDL_TRUE, SDL.SDL_SetHint("JANSET_TEXT", Text));
         Expect(Text, SDL.SDL_GetHint("JANSET_TEXT"u8));
@@ -92,6 +97,25 @@ internal static class Program
         Span<byte> sum = stackalloc byte[3];
         Expect(0, SDL2_gfx.SDL_imageFilterAdd([1, 2, 250], [10, 20, 30], sum));
         Expect("11, 22, 255", string.Join(", ", sum.ToArray()));
+    }
+
+    /// <summary>The loader also looks in the system, so an SDL there would hide a library that the publish left out.</summary>
+    private static void CheckLibraries()
+    {
+        Expect(true, IsPublished("SDL2", typeof(SDL).Assembly));
+        Expect(true, IsPublished("SDL2_image", typeof(SDL_image).Assembly));
+        Expect(true, IsPublished("SDL2_mixer", typeof(SDL_mixer).Assembly));
+        Expect(true, IsPublished("SDL2_ttf", typeof(SDL_ttf).Assembly));
+        Expect(true, IsPublished("SDL2_gfx", typeof(SDL2_gfx).Assembly));
+    }
+
+    /// <summary>The import name must lead to the file beside the program: one loaded library has one handle.</summary>
+    private static bool IsPublished(string library, Assembly importer)
+    {
+        var unixFile = OperatingSystem.IsMacOS() ? $"lib{library}.dylib" : $"lib{library}.so";
+        var file = OperatingSystem.IsWindows() ? $"{library}.dll" : unixFile;
+        return NativeLibrary.TryLoad(Path.Combine(AppContext.BaseDirectory, file), out var published)
+            && published == NativeLibrary.Load(library, importer, searchPath: null);
     }
 
     private static void Expect<T>(T expected, T actual, [CallerArgumentExpression(nameof(actual))] string call = "")
