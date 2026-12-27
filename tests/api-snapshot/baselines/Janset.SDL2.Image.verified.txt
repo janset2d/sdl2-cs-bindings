@@ -51,6 +51,7 @@ namespace Janset.SDL2.Image
         public const int SDL_IMAGE_MINOR_VERSION = 8;
         public const int SDL_IMAGE_PATCHLEVEL = 12;
         public static void IMG_FreeAnimation(Janset.SDL2.Image.IMG_AnimationPtr anim) { }
+        public static string IMG_GetError() { }
         public static Janset.SDL2.Image.IMG_InitFlags IMG_Init(Janset.SDL2.Image.IMG_InitFlags flags) { }
         public static Janset.SDL2.SDL_version IMG_Linked_Version() { }
         public static unsafe Janset.SDL2.SDL_version* IMG_Linked_VersionPtr() { }
@@ -110,6 +111,7 @@ namespace Janset.SDL2.Image
         public static int IMG_SavePNG(Janset.SDL2.SDL_SurfacePtr surface, string file) { }
         public static unsafe int IMG_SavePNGPtr(Janset.SDL2.SDL_SurfacePtr surface, byte* file) { }
         public static int IMG_SavePNG_RW(Janset.SDL2.SDL_SurfacePtr surface, Janset.SDL2.SDL_RWops dst, int freedst) { }
+        public static int IMG_SetError(string message) { }
         public static int IMG_isAVIF(Janset.SDL2.SDL_RWops src) { }
         public static int IMG_isBMP(Janset.SDL2.SDL_RWops src) { }
         public static int IMG_isCUR(Janset.SDL2.SDL_RWops src) { }
@@ -128,6 +130,9 @@ namespace Janset.SDL2.Image
         public static int IMG_isXCF(Janset.SDL2.SDL_RWops src) { }
         public static int IMG_isXPM(Janset.SDL2.SDL_RWops src) { }
         public static int IMG_isXV(Janset.SDL2.SDL_RWops src) { }
+        public static void SDL_IMAGE_VERSION(out Janset.SDL2.SDL_version X) { }
+        public static unsafe void SDL_IMAGE_VERSION(Janset.SDL2.SDL_version* X) { }
+        public static Janset.SDL2.SDL_bool SDL_IMAGE_VERSION_ATLEAST(int X, int Y, int Z) { }
     }
 }
 

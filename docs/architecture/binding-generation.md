@@ -157,7 +157,7 @@ IDs against production registrations. It never resolves installed headers or run
 | Enum typing | Optional `enum_typing` roster of C symbols, scalar slots and header citations | Staged declaration lookup, ABI width validation and type substitution |
 | C long | Affected functions | Native-type discriminator, exact-width dispatch and input range checking |
 | Platforms | Views, defines, complete undefine inventory and OS attribution tokens | View merge, neutral subtraction and incompatible-signature refusal |
-| Macros | Explicit symbol/kind rosters and justified exceptions | Taxonomy, expression evaluation and reusable emitters |
+| Macros | `macro_header`: our C header that wraps the function-like macros of the family; `left_out_macros`: macros by the reason | The parser translates the inline functions and takes the prefix `Macro_` off; a comparison with an enumerator gets the casts that C# asks for |
 
 The kinds of `friendly_forms` are `utf8`, `latin1` and `utf16` for a text, `freed` for a text that SDL allocates for the caller, `in`, `ref` and `out` for one value, `Span(count)` and
 `ReadOnlySpan(count)` for many, and `pointer` for a slot that keeps its pointer. The brackets name the parameter that holds
@@ -184,19 +184,20 @@ than adding a convenient new field. One fact is read from one file, not mirrored
 
 ### Nothing of SDL goes unnoticed
 
-SDL adds headers, functions and types. Each one is generated or stands in a list with the reason, otherwise the generation stops and names it:
+SDL adds headers, functions, types and macros. Each one is generated or stands in a list with the reason, otherwise the generation stops and names it:
 
 | What SDL brings | Where the decision stands |
 |---|---|
 | A header below the include folder | `header_set.headers`, or `header_set.left_out` with the reason, which leaves out everything in it. All families share the folder, so the lists of all count |
 | A function that a header declares, or that Core exports | Generated, or excluded in a response file with the reason above it |
 | A struct, union, enum or callback type | Generated, or `left_out_types` with the reason |
+| A function-like macro | Wrapped in `macro_header`, written in C# beside the generated code, or `left_out_macros` with the reason |
 | A pointer to a struct without fields | `opaque_handles` |
 | A text, a pointer or a `void *` with a length in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
 
 A decision about something that SDL no longer has stops the generation as well. The headers are checked before the parse, the rest after it.
 The check reads the text of the headers, so it also sees what stands behind the condition of another platform. It does not see a new
-constant, a function-like macro or an inline function: those are in the macro rosters or in the parser's output, and a review finds them.
+constant or a new inline function: those are in the parser's output, and a review finds them.
 
 ## Parser and backend mechanism
 
@@ -231,7 +232,7 @@ options. [Maintenance](../engineering/binding-generator-maintenance.md#sources-a
 owns the pinned tool's target levels and host-package limits.
 
 On a non-zero invocation exit, diagnostic classification accepts only known framing and the exact
-supported warning shapes. Function-like macro warnings can be accepted without emitting those helpers.
+supported warning shapes. A warning about a function-like macro is accepted, because the wrapped macros come from `macro_header`.
 Unresolved object-like macros, deprecated options, fatal errors and skipped inputs are failures,
 even beside an accepted warning. An invocation that exits 0 passes only when every output line is
 framing or one of those accepted shapes: ClangSharp prints a deprecated-option warning without a

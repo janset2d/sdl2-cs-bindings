@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 
 namespace Janset.SDL2.ApiSnapshot;
@@ -45,7 +46,7 @@ internal static class BindingPolicy
             if (isFamily)
             {
                 familyIsPublicStatic = IsPublicStatic(type);
-                violations.AddRange(FrozenConstants(reader, type));
+                violations.AddRange(FrozenConstants(peReader, reader, type));
             }
         }
 
@@ -98,7 +99,7 @@ internal static class BindingPolicy
         return fields.Concat(methods).Where(MentionsCLong).Select(member => $"public-c-long {member}");
     }
 
-    private static IEnumerable<string> FrozenConstants(MetadataReader reader, TypeDefinition type)
+    private static IEnumerable<string> FrozenConstants(PEReader peReader, MetadataReader reader, TypeDefinition type)
     {
         var fields = type
             .GetFields()
@@ -108,11 +109,38 @@ internal static class BindingPolicy
         var properties = type
             .GetProperties()
             .Select(reader.GetPropertyDefinition)
-            .Where(property => property.GetAccessors().Getter is { IsNil: false } getter && IsPublicStatic(reader.GetMethodDefinition(getter)))
+            .Where(property => property.GetAccessors().Getter is { IsNil: false } getter && IsPublicStatic(reader.GetMethodDefinition(getter)) &&
+                !AsksForTheByteOrder(peReader, reader, reader.GetMethodDefinition(getter)))
             .Select(property => reader.GetString(property.Name));
 
         return fields.Concat(properties).Where(IsFrozenConstantName).Select(name => $"frozen-constant {name}");
     }
+
+    /// <summary>The getter begins with <see cref="BitConverter.IsLittleEndian"/>, or with another property that this policy checks.</summary>
+    private static bool AsksForTheByteOrder(PEReader peReader, MetadataReader reader, MethodDefinition getter)
+    {
+        var body = peReader.GetMethodBody(getter.RelativeVirtualAddress).GetILReader();
+
+        var first = (ILOpCode)body.ReadByte();
+
+        if (first is not (ILOpCode.Call or ILOpCode.Ldsfld))
+        {
+            return false;
+        }
+
+        var target = MetadataTokens.EntityHandle(body.ReadInt32());
+
+        if (target.Kind == HandleKind.MemberReference)
+        {
+            var name = reader.GetString(reader.GetMemberReference((MemberReferenceHandle)target).Name);
+            return first == ILOpCode.Ldsfld ? name == nameof(BitConverter.IsLittleEndian) : IsGetterOfThePolicy(name);
+        }
+
+        return target.Kind == HandleKind.MethodDefinition && reader.GetMethodDefinition((MethodDefinitionHandle)target) is var method &&
+            IsPublicStatic(method) && IsGetterOfThePolicy(reader.GetString(method.Name));
+    }
+
+    private static bool IsGetterOfThePolicy(string method) => method.StartsWith("get_", StringComparison.Ordinal) && IsFrozenConstantName(method[4..]);
 
     private static IEnumerable<string> FunctionPointerFields(MetadataReader reader, FunctionPointerSignatures.SignatureTextProvider provider, TypeDefinition type, string typeName)
     {

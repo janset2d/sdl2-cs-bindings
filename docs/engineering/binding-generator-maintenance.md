@@ -81,8 +81,8 @@ after the run finishes. Accepted warning-only exits and exit-zero zero-byte no-o
 An unresolved object-like macro diagnostic fails generation. Translate a real public constant
 (for example with ClangSharp's `--with-constant-folded-value`), or explicitly exclude a name with
 no public value and record why in its RSP group. Do not broaden diagnostic acceptance to hide it.
-Function-like macro warnings are accepted diagnostics, not proof that a helper was generated;
-[ABI policy](../architecture/binding-abi-policy.md#enums-constants-and-macros) owns their curated roster.
+Function-like macro warnings are accepted diagnostics; [the ABI policy](../architecture/binding-abi-policy.md#enums-constants-and-macros) says
+where such a macro goes.
 
 Postprocess and oracle run in-process in the build host. `--evidence` alone does not regenerate or start
 external processes; it writes `artifacts/binding-generation/oracle-evidence.md`. Combine it with `--execute`
@@ -154,6 +154,10 @@ its shape checks do not require installed headers, but the other checks require 
   an error. The [guarded buffers](../../tests/abi-tests/GuardedBuffersAbiTests.cs) call each function whose parameter has a `Span` or `ReadOnlySpan` kind, with memory
   between two forbidden pages; where the dummy drivers never reach the memory, the test names the lines of SDL that keep to the length. A reviewer from another model family compares
   every changed entry with SDL's source.
+- **Macros:** a new function-like macro stops the generation. Wrap it in the `macro_header` of its family with one line that gives the types, and
+  look at the C# that comes out: a cast in C is needed where the result mixes `int` and `Uint32` or where an enum is shifted. Then add a
+  few calls to [`binding_macros.inc`](../../tests/smoke-tests/native-smoke/binding_macros.inc), so that the layout proof compares it with C. When the
+  C# does not compile because of a text, a comma or a variable argument, write it by hand.
 - **Variadics:** `preformatted_functions` lists the variadics that get the preformatted contract;
   exclude every other variadic in RSP with its reason, or generation fails.
 

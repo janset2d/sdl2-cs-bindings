@@ -70,8 +70,7 @@ public sealed class BindingGenerationManifestValidator(ICakeContext context, IEn
                 continue;
             }
 
-            CheckPath(profile.Rsp, field + ".rsp", false, repositoryRoot, errors);
-            CheckPath(profile.GenerationProject, field + ".generation_project", false, repositoryRoot, errors);
+            CheckPaths(profile, field, repositoryRoot, errors);
             CheckHeaders(profile, field, errors);
             CheckUnique(profile.RequiredFunctions.Select(function => function.Name), field + ".required_functions.name", errors);
             CheckUnique(profile.RequiredConstants.Select(constant => constant.Name), field + ".required_constants.name", errors);
@@ -91,6 +90,17 @@ public sealed class BindingGenerationManifestValidator(ICakeContext context, IEn
         }
 
         return new ValidationReport(errors);
+    }
+
+    private void CheckPaths(BindingGenerationConfig profile, string field, DirectoryPath repositoryRoot, List<ValidationCheck> errors)
+    {
+        CheckPath(profile.Rsp, field + ".rsp", false, repositoryRoot, errors);
+        CheckPath(profile.GenerationProject, field + ".generation_project", false, repositoryRoot, errors);
+
+        if (profile.MacroHeader is { } macros)
+        {
+            CheckPath(macros, field + ".macro_header", false, repositoryRoot, errors);
+        }
     }
 
     private static void CheckProfileEvidence(BindingGenerationConfig profile, string field, List<ValidationCheck> errors)

@@ -33,7 +33,7 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                 "record" => ["size", "alignment", "stride"],
                 "enum" or "handle" or "pointer-only" => ["size", "alignment"],
                 "member" or "array" => ["offset", "extent", "naturalAlignment", "effectiveAlignment"],
-                "enumerator" or "excluded" or "not-declared" => [],
+                "enumerator" or "excluded" or "not-declared" or "macro" => [],
                 _ => throw new InvalidDataException($"Unknown native kind {kind} for {key}.")
             };
             result.AddRange(metrics.Select(metric => new KeyValuePair<string, long>($"{key}.{metric}", row.GetProperty(metric).GetInt64())));
@@ -51,6 +51,9 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                     break;
                 case "enumerator":
                     result.Add(new($"{key}.{row.GetProperty("name").GetString()}.bits", unchecked((long)row.GetProperty("unsignedBits").GetUInt64())));
+                    break;
+                case "macro":
+                    result.Add(new(key + row.GetProperty("arguments").GetString(), row.GetProperty("value").GetInt64()));
                     break;
                 case "excluded" or "not-declared":
                     result.Add(new($"{key}.{kind}", 1));

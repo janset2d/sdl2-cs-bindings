@@ -248,13 +248,14 @@ public sealed class BindingGenerationManifestValidatorTests
     [Arguments("platform_header_shims_dir")]
     [Arguments("rsp")]
     [Arguments("generation_project")]
+    [Arguments("macro_header")]
     public async Task Validate_Should_Refuse_Missing_Generation_Inputs(string field)
     {
         var manifest = WithPath(field, "missing-input");
         var world = FakeCakeWorld.CreateLinux();
         BindingGenerationFixture.SeedGenerationInputs(world, ManifestFixture.RealManifest);
         var report = await ValidateAsync(world, manifest);
-        var prefix = field is "rsp" or "generation_project" ? "library_manifests[SDL2].binding_generation." : "binding_generation.";
+        var prefix = field is "rsp" or "generation_project" or "macro_header" ? "library_manifests[SDL2].binding_generation." : "binding_generation.";
         await Assert.That(report.Errors.Select(error => error.Message)).IsEquivalentTo(
             [$"{prefix}{field} path 'missing-input' does not exist in the repository."], TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
@@ -295,6 +296,7 @@ public sealed class BindingGenerationManifestValidatorTests
             "per_header_rsp_dir" => manifest with { BindingGeneration = settings with { PerHeaderRspDir = path } },
             "platform_header_shims_dir" => manifest with { BindingGeneration = settings with { PlatformHeaderShimsDir = path } },
             "rsp" => WithCore(profile with { Rsp = path }),
+            "macro_header" => WithCore(profile with { MacroHeader = path }),
             "generation_project" => WithCore(profile with { GenerationProject = path }),
             "include_dir" => WithCore(profile with { HeaderSet = profile.HeaderSet! with { IncludeDir = path } }),
             "headers.name" => WithCore(profile with

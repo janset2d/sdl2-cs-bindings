@@ -20,3 +20,7 @@ void*=nint
 char=byte
 size_t=nuint
 wchar_t *=nint
+
+# Our own headers in macros/ wrap each function-like macro in a function with this prefix.
+--prefix-strip
+Macro_

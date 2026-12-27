@@ -24,6 +24,9 @@ public sealed record BindingGenerationConfig
     [JsonPropertyName("owned_prefixes")] public required ImmutableList<string> OwnedPrefixes { get; init; }
     [JsonPropertyName("generation_project")] public string GenerationProject { get; init; } = string.Empty;
     [JsonPropertyName("rsp")] public string Rsp { get; init; } = string.Empty;
+    /// <summary>Our C header that wraps the function-like macros of the family as functions.</summary>
+    [JsonPropertyName("macro_header")] public string? MacroHeader { get; init; }
+
     [JsonPropertyName("owner_mode")] public bool OwnerMode { get; init; }
     [JsonPropertyName("platform_sensitive_headers")] public ImmutableList<string> PlatformSensitiveHeaders { get; init; } = [];
     [JsonPropertyName("opaque_handles")] public OpaqueHandlesConfig OpaqueHandles { get; init; } = new();
@@ -49,6 +52,9 @@ public sealed record BindingGenerationConfig
 
     /// <summary>Types that a header declares and the code does not have, by the reason.</summary>
     [JsonPropertyName("left_out_types")] public ImmutableDictionary<string, ImmutableList<string>> LeftOutTypes { get; init; } = [];
+
+    /// <summary>Function-like macros that a header defines and the code does not have, by the reason.</summary>
+    [JsonPropertyName("left_out_macros")] public ImmutableDictionary<string, ImmutableList<string>> LeftOutMacros { get; init; } = [];
 
     [JsonPropertyName("clong_methods")] public ImmutableList<string> ClongMethods { get; init; } = [];
     [JsonPropertyName("excluded_functions")] public ImmutableHashSet<string> ExcludedFunctions { get; init; } = DefaultExcludedFunctions;

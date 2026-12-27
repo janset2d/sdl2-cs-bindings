@@ -176,6 +176,11 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         yield return global.GetProperty("base_rsp").GetString()!;
         yield return family.Rsp;
 
+        if (family.MacroHeader is { } macros)
+        {
+            yield return macros;
+        }
+
         foreach (var header in headers)
         {
             var candidate = global.GetProperty("per_header_rsp_dir").GetString() + "/" + new FilePath(header).GetFilenameWithoutExtension().FullPath + ".rsp";

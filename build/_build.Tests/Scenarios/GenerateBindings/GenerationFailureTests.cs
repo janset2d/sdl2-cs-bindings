@@ -42,6 +42,7 @@ public sealed class GenerationFailureTests
                 "Postprocess: platform-delta sdl2-image Compat", "Postprocess: platform-delta sdl2-image Modern",
                 "Postprocess: fixed-buffer sdl2-image Modern",
                 "Postprocess: strip-varargs sdl2-image Compat", "Postprocess: strip-varargs sdl2-image Modern",
+                "Postprocess: enum-comparison sdl2-image Compat", "Postprocess: enum-comparison sdl2-image Modern",
                 "Postprocess: libraryimport sdl2-image Modern",
                 "Postprocess: flags-detect sdl2-image Compat", "Postprocess: flags-detect sdl2-image Modern",
                 "Postprocess: guid-substitute sdl2-image Compat", "Postprocess: guid-substitute sdl2-image Modern",
