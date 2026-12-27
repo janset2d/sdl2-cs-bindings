@@ -27,5 +27,6 @@
   "vcpkg.json": "{\"builtin-baseline\":\"0123456789\",\"overrides\":[]}",
   "vcpkg-overlay-triplets/x64-linux-hybrid.cmake": "triplet\n",
   "vcpkg-overlay-triplets/x64-windows-hybrid.cmake": "triplet\n",
+  "vcpkg-overlay-triplets/_hybrid-common.cmake": "shared\n",
   "vcpkg-overlay-ports/sdl2-image/patch.diff": "patch\n"
 }

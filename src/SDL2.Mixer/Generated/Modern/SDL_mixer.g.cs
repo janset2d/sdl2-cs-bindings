@@ -575,8 +575,8 @@ namespace Janset.SDL2.Mixer
         [NativeTypeName("#define SDL_MIXER_MINOR_VERSION 8")]
         public const int SDL_MIXER_MINOR_VERSION = 8;
 
-        [NativeTypeName("#define SDL_MIXER_PATCHLEVEL 1")]
-        public const int SDL_MIXER_PATCHLEVEL = 1;
+        [NativeTypeName("#define SDL_MIXER_PATCHLEVEL 2")]
+        public const int SDL_MIXER_PATCHLEVEL = 2;
 
         [NativeTypeName("#define MIX_MAJOR_VERSION SDL_MIXER_MAJOR_VERSION")]
         public const int MIX_MAJOR_VERSION = 2;
@@ -585,10 +585,10 @@ namespace Janset.SDL2.Mixer
         public const int MIX_MINOR_VERSION = 8;
 
         [NativeTypeName("#define MIX_PATCHLEVEL SDL_MIXER_PATCHLEVEL")]
-        public const int MIX_PATCHLEVEL = 1;
+        public const int MIX_PATCHLEVEL = 2;
 
         [NativeTypeName("#define SDL_MIXER_COMPILEDVERSION SDL_VERSIONNUM(SDL_MIXER_MAJOR_VERSION, SDL_MIXER_MINOR_VERSION, SDL_MIXER_PATCHLEVEL)")]
-        public const int SDL_MIXER_COMPILEDVERSION = ((2) * 1000 + (8) * 100 + (1));
+        public const int SDL_MIXER_COMPILEDVERSION = ((2) * 1000 + (8) * 100 + (2));
 
         [NativeTypeName("#define MIX_CHANNELS 8")]
         public const int MIX_CHANNELS = 8;

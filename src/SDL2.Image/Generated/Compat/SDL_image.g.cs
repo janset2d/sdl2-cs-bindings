@@ -336,11 +336,11 @@ namespace Janset.SDL2.Image
         [NativeTypeName("#define SDL_IMAGE_MINOR_VERSION 8")]
         public const int SDL_IMAGE_MINOR_VERSION = 8;
 
-        [NativeTypeName("#define SDL_IMAGE_PATCHLEVEL 8")]
-        public const int SDL_IMAGE_PATCHLEVEL = 8;
+        [NativeTypeName("#define SDL_IMAGE_PATCHLEVEL 12")]
+        public const int SDL_IMAGE_PATCHLEVEL = 12;
 
         [NativeTypeName("#define SDL_IMAGE_COMPILEDVERSION SDL_VERSIONNUM(SDL_IMAGE_MAJOR_VERSION, SDL_IMAGE_MINOR_VERSION, SDL_IMAGE_PATCHLEVEL)")]
-        public const int SDL_IMAGE_COMPILEDVERSION = ((2) * 1000 + (8) * 100 + (8));
+        public const int SDL_IMAGE_COMPILEDVERSION = ((2) * 1000 + (8) * 100 + (12));
     }
     #nullable restore
 }

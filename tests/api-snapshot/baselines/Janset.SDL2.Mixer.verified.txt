@@ -69,11 +69,11 @@ namespace Janset.SDL2.Mixer
         public const int MIX_MAJOR_VERSION = 2;
         public const int MIX_MAX_VOLUME = 128;
         public const int MIX_MINOR_VERSION = 8;
-        public const int MIX_PATCHLEVEL = 1;
-        public const int SDL_MIXER_COMPILEDVERSION = 2801;
+        public const int MIX_PATCHLEVEL = 2;
+        public const int SDL_MIXER_COMPILEDVERSION = 2802;
         public const int SDL_MIXER_MAJOR_VERSION = 2;
         public const int SDL_MIXER_MINOR_VERSION = 8;
-        public const int SDL_MIXER_PATCHLEVEL = 1;
+        public const int SDL_MIXER_PATCHLEVEL = 2;
         public static System.ReadOnlySpan<byte> MIX_EFFECTSMAXSPEED { get; }
         public static int Mix_AllocateChannels(int numchans) { }
         public static void Mix_ChannelFinished(method channel_finished) { }

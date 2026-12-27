@@ -184,10 +184,10 @@ namespace Janset.SDL2.Gfx
         [NativeTypeName("#define SDL2_GFXPRIMITIVES_MAJOR 1")]
         public const int SDL2_GFXPRIMITIVES_MAJOR = 1;
 
-        [NativeTypeName("#define SDL2_GFXPRIMITIVES_MINOR 0")]
-        public const int SDL2_GFXPRIMITIVES_MINOR = 0;
+        [NativeTypeName("#define SDL2_GFXPRIMITIVES_MINOR 1")]
+        public const int SDL2_GFXPRIMITIVES_MINOR = 1;
 
-        [NativeTypeName("#define SDL2_GFXPRIMITIVES_MICRO 4")]
-        public const int SDL2_GFXPRIMITIVES_MICRO = 4;
+        [NativeTypeName("#define SDL2_GFXPRIMITIVES_MICRO 0")]
+        public const int SDL2_GFXPRIMITIVES_MICRO = 0;
     }
 }

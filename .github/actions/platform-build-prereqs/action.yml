@@ -10,7 +10,7 @@ description: >
 runs:
   using: "composite"
   steps:
-    # macOS still needs Homebrew-installed autotools packages for some vcpkg ports.
+    # macOS still needs Homebrew-installed autotools packages for some vcpkg ports, and dav1d needs nasm on Intel.
     # The per-formula check keeps the step quiet on runner images that already
     # have these formulas preinstalled.
     - name: Homebrew prereqs (macOS)
@@ -18,7 +18,7 @@ runs:
       shell: bash
       run: |
         brew update --quiet || true  # best-effort; brew outages shouldn't fail the job
-        for formula in pkg-config autoconf automake libtool; do
+        for formula in pkg-config autoconf automake libtool nasm; do
           if brew list --formula "$formula" >/dev/null 2>&1; then
             echo "✓ $formula already installed"
           else

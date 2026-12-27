@@ -1,21 +1,14 @@
 {
   "name": "sdl2-cs-bindings-dependencies",
   "version-string": "1.0.0",
-  "builtin-baseline": "0b88aacde46a853151730fbe7d0b7ee45f4b6864",
+  "builtin-baseline": "41536654189961b6bf8ff603207f7efc2cf98ca3",
   "dependencies": [
     {
       "name": "sdl2",
+      "default-features": false,
       "features": [
         {
           "name": "vulkan"
-        },
-        {
-          "name": "alsa",
-          "platform": "linux"
-        },
-        {
-          "name": "dbus",
-          "platform": "linux"
         },
         {
           "name": "ibus",
@@ -33,6 +26,17 @@
           "platform": "!windows"
         }
       ]
+    },
+    {
+      "$comment": "SDL2_image reads AVIF through libavif, which has no decoder unless it is asked for one.",
+      "name": "libavif",
+      "default-features": false,
+      "features": ["dav1d"]
+    },
+    {
+      "$comment": "The pkg-config file of libavif asks for libjpeg. With this feature vcpkg installs it before libavif.",
+      "name": "libyuv",
+      "features": ["jpeg"]
     },
     {
       "name": "sdl2-image",
@@ -57,17 +61,17 @@
     {
       "name": "sdl2",
       "version": "2.32.10",
-      "port-version": 0
+      "port-version": 1
     },
     {
       "name": "sdl2-image",
-      "version": "2.8.8",
-      "port-version": 2
+      "version": "2.8.12",
+      "port-version": 0
     },
     {
       "name": "sdl2-mixer",
-      "version": "2.8.1",
-      "port-version": 2
+      "version": "2.8.2",
+      "port-version": 1
     },
     {
       "name": "sdl2-ttf",
@@ -76,8 +80,8 @@
     },
     {
       "name": "sdl2-gfx",
-      "version": "1.0.4",
-      "port-version": 11
+      "version": "1.1.0",
+      "port-version": 0
     },
     {
       "name": "sdl2-net",

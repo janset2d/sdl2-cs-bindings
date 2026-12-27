@@ -1,6 +1,6 @@
 # Native Build
 
-Date: 2026-11-06
+Date: 2026-12-26
 
 ## Sources and package boundary
 
@@ -18,11 +18,16 @@ Each SDL library remains dynamic. Its non-system transitive dependencies are lin
 Satellites may depend dynamically on SDL core and permitted OS libraries, not separate codec DLLs or SOs.
 This keeps the native payload small without embedding a separate SDL core in every satellite.
 
+On Linux SDL opens the desktop libraries of the user's system at run time: X11, Wayland, PulseAudio, ALSA and D-Bus.
+Their headers come from the builder image. A static copy is wrong for ALSA above all: it is LGPL, and it loads plugins
+that must match it. SDL's build only warns when their headers are missing, so the native smoke test refuses to
+compile against an SDL that does not open each of them.
+
 The [hybrid triplets](../../vcpkg-overlay-triplets/) encode the model in their names.
 Their [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) owns linkage and visibility
 settings: default static linkage, dynamic CRT, and a dynamic override for SDL ports.
 Unix builds hide dependency symbols; Linux also fixes ELF rpaths.
-Windows triplets build only the release configuration.
+Every triplet builds only the release configuration.
 Runtime rows have no strategy field; there is no strategy CLI switch.
 
 Harvest derives the binary closure from actual binaries and vcpkg metadata. It does not use a
@@ -33,11 +38,29 @@ rejects non-system transitive shared-library leaks.
 
 ## Codecs and attribution
 
-Use the LGPL-free codec stack. The [mixer overlay registry](../../vcpkg-overlay-ports/README.md#sdl2-mixer)
-owns backend choices, licenses and differences from upstream. The overlay enables bundled permissive
-alternatives that the stock port disables, and removes the LGPL backends.
+Use the LGPL-free codec stack. SDL2_mixer decodes with the sources that it bundles, or with a library under a
+permissive license:
+
+| Format | Backend | Source | License |
+| --- | --- | --- | --- |
+| MP3 | minimp3 | bundled | CC0 Public Domain |
+| FLAC | drflac | bundled | Unlicense/MIT-0 |
+| OGG Vorbis | libvorbis | vcpkg | BSD-3-Clause |
+| Opus | opusfile | vcpkg, a feature | BSD-3-Clause |
+| WavPack | wavpack | vcpkg, a feature | BSD-3-Clause |
+| WAV | built in | SDL2_mixer | Zlib |
+| MOD/Tracker | libmodplug | vcpkg, a feature | Public Domain |
+| MIDI | Timidity | bundled | Artistic License 1.0 |
+| MIDI | Native MIDI: winmm, AudioToolbox | bundled, Windows and macOS | Zlib |
+
+The stock port would take mpg123, libflac and FluidSynth for some of these. Our
+[vcpkg manifest](../../vcpkg.json) does not ask for those features, and the
+[shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) switches the bundled decoders on.
 Evidence: internal research, 2026-04-14, "LGPL-Free Codec Migration — SDL2_mixer";
 internal research, 2026-04-13, "SDL2 Native Dependency License Inventory".
+
+SDL2_image decodes AVIF with libavif (BSD-2-Clause and Apache-2.0) and dav1d (BSD-2-Clause and ISC). The manifest
+asks for dav1d itself, because vcpkg's libavif has no decoder by default.
 
 Native MIDI uses the OS on Windows and macOS. Linux Timidity needs a configuration and GUS patches
 on the consuming machine. Use MP3 or OGG when that user-side MIDI setup is not appropriate.
@@ -55,7 +78,6 @@ Evidence: internal research, 2026-04-22, "Unix Native Identity Strategy — vcpk
 `-fvisibility=hidden` reduces exports from static dependencies. Explicit default-visibility annotations
 can still expose them. Windows PE exports are opt-in; macOS two-level namespaces isolate symbol lookup;
 Linux's flat ELF scope can interpose symbols from the first loaded library.
-The [gfx overlay registry](../../vcpkg-overlay-ports/README.md#sdl2-gfx) owns its public-export patch.
 Evidence: internal research, 2026-04-14, "Symbol Visibility in Hybrid Static Packaging — Analysis & Strategy".
 
 ## Builder and validation boundaries

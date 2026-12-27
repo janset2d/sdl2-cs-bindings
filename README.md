@@ -33,7 +33,7 @@ Samples are separate work. Low-level SDL semantics and resource ownership remain
 | Janset.SDL2.Image | Image decoding, including PNG, JPEG, WebP, TIFF and AVIF |
 | Janset.SDL2.Mixer | Audio mixing and the LGPL-free codec stack |
 | Janset.SDL2.Ttf | Font rendering and HarfBuzz text shaping |
-| Janset.SDL2.Gfx | Graphics primitives and rotozoom |
+| Janset.SDL2.Gfx | Graphics primitives and rotozoom; a `...Color` function takes `0xRRGGBBAA` |
 
 These are the implemented package families, not a claim that they are published on nuget.org.
 SDL2.Net will add networking. Planned SDL3 coverage is Core, Image, Mixer and Ttf; it will coexist
@@ -72,10 +72,10 @@ use. Use a coherent release wave for related families. There is no all-in-one me
 yet. Until public previews exist, developer dogfooding uses the local/internal package procedure in
 the [development guide](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/developing.md).
 
-Mixer intentionally excludes LGPL backends such as mpg123, libxmp and FluidSynth. MIDI uses native
+Mixer intentionally excludes LGPL backends such as mpg123 and FluidSynth. MIDI uses native
 OS support on Windows/macOS; Linux Timidity needs configuration and patch data on the consuming
 machine. MP3 or OGG avoids that MIDI-specific setup. The
-[codec registry](https://github.com/janset2d/sdl2-cs-bindings/blob/master/vcpkg-overlay-ports/README.md#sdl2-mixer)
+[codec registry](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/architecture/native-build.md#codecs-and-attribution)
 owns backend and license details.
 
 ## Licensing and acknowledgements
@@ -100,9 +100,9 @@ generated table records exact upstream patch and port metadata; it is not a publ
 <!-- JANSET:MAPPING-TABLE-START -->
 | Family | Version | Upstream | vcpkg Port |
 | --- | --- | --- | --- |
-| Janset.SDL2.Core | 2.32.0 | SDL 2.32.10 | 0 |
-| Janset.SDL2.Image | 2.8.0 | SDL2_image 2.8.8 | 2 |
-| Janset.SDL2.Mixer | 2.8.0 | SDL2_mixer 2.8.1 | 2 |
+| Janset.SDL2.Core | 2.32.0 | SDL 2.32.10 | 1 |
+| Janset.SDL2.Image | 2.8.0 | SDL2_image 2.8.12 | 0 |
+| Janset.SDL2.Mixer | 2.8.0 | SDL2_mixer 2.8.2 | 1 |
 | Janset.SDL2.Ttf | 2.24.0 | SDL2_ttf 2.24.0 | 0 |
-| Janset.SDL2.Gfx | 1.0.0 | SDL2_gfx 1.0.4 | 11 |
+| Janset.SDL2.Gfx | 1.1.0 | SDL2_gfx 1.1.0 | 0 |
 <!-- JANSET:MAPPING-TABLE-END -->
