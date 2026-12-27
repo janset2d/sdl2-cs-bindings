@@ -326,12 +326,15 @@ namespace Janset.SDL2.Gfx
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int stringRGBA(SDL_Renderer renderer, [NativeTypeName("Sint16")] short x, [NativeTypeName("Sint16")] short y, [NativeTypeName("const char *")] byte* s, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b, [NativeTypeName("Uint8")] byte a);
 
+        /// <include file='../Documentation/SDL2_gfxPrimitives.xml' path='doc/member[@name="SDL2_GFXPRIMITIVES_MAJOR"]/*'/>
         [NativeTypeName("#define SDL2_GFXPRIMITIVES_MAJOR 1")]
         public const int SDL2_GFXPRIMITIVES_MAJOR = 1;
 
+        /// <include file='../Documentation/SDL2_gfxPrimitives.xml' path='doc/member[@name="SDL2_GFXPRIMITIVES_MINOR"]/*'/>
         [NativeTypeName("#define SDL2_GFXPRIMITIVES_MINOR 1")]
         public const int SDL2_GFXPRIMITIVES_MINOR = 1;
 
+        /// <include file='../Documentation/SDL2_gfxPrimitives.xml' path='doc/member[@name="SDL2_GFXPRIMITIVES_MICRO"]/*'/>
         [NativeTypeName("#define SDL2_GFXPRIMITIVES_MICRO 0")]
         public const int SDL2_GFXPRIMITIVES_MICRO = 0;
     }

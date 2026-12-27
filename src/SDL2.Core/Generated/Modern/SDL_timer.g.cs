@@ -4,44 +4,47 @@ using System.Runtime.CompilerServices;
 namespace Janset.SDL2
 {
     #nullable enable
+    /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_TimerCallback"]/*'/>
     public delegate uint SDL_TimerCallback(uint interval);
 
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_GetTicks"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
         public static partial uint SDL_GetTicks();
 
+        /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_GetTicks64"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint64")]
         public static partial ulong SDL_GetTicks64();
 
+        /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_GetPerformanceCounter"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint64")]
         public static partial ulong SDL_GetPerformanceCounter();
 
+        /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_GetPerformanceFrequency"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint64")]
         public static partial ulong SDL_GetPerformanceFrequency();
 
+        /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_Delay"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_Delay([NativeTypeName("Uint32")] uint ms);
 
-        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
+        /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_AddTimer"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_TimerID")]
         public static partial int SDL_AddTimer([NativeTypeName("Uint32")] uint interval, [NativeTypeName("SDL_TimerCallback")] delegate* unmanaged[Cdecl]<uint, nint, uint> callback, [NativeTypeName("void*")] nint param2);
 
-        /// <summary>
-        /// Takes a method or a lambda and keeps it alive until it returns zero or <c>SDL_RemoveTimer</c> ends it.
-        /// An exception that leaves it ends the process.
-        /// </summary>
+        /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_AddTimer(uint, SDL_TimerCallback)"]/*'/>
         public static int SDL_AddTimer(uint interval, SDL_TimerCallback callback)
         {
             var number = SDL_AddTimerCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)));
@@ -79,6 +82,7 @@ namespace Janset.SDL2
 
         private static volatile Action<int>? SDL_RemoveTimer_Removed;
 
+        /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_RemoveTimer"]/*'/>
         public static SDL_bool SDL_RemoveTimer([NativeTypeName("SDL_TimerID")] int id)
         {
             var result = SDL_RemoveTimer_Import(id);

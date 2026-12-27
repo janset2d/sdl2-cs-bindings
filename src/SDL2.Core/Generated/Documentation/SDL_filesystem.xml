@@ -1,0 +1,161 @@
+<!-- Adapted from the comments of SDL_filesystem.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_GetBasePath">
+<summary>Get the directory where the application was run from.</summary>
+<returns>
+an absolute path in UTF-8 encoding to the application data
+directory. NULL will be returned on error or when the platform
+doesn't implement this functionality, call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
+information.
+</returns>
+<remarks>
+<para>This is not necessarily a fast call, so you should call this once near
+startup and save the string if you need it.</para>
+<para><b>Mac OS X and iOS Specific Functionality</b>: If the application is in a
+".app" bundle, this function returns the Resource directory (e.g.
+MyApp.app/Contents/Resources/). This behaviour can be overridden by adding
+a property to the Info.plist file. Adding a string key with the name
+SDL_FILESYSTEM_BASE_DIR_TYPE with a supported value will change the
+behaviour.</para>
+<para>Supported values for the SDL_FILESYSTEM_BASE_DIR_TYPE property (Given an
+application in /Applications/SDLApp/MyApp.app):</para>
+<list type="bullet">
+<item><description><c>resource</c>: bundle resource directory (the default). For example:
+<c>/Applications/SDLApp/MyApp.app/Contents/Resources</c></description></item>
+<item><description><c>bundle</c>: the Bundle directory. For example:
+<c>/Applications/SDLApp/MyApp.app/</c></description></item>
+<item><description><c>parent</c>: the containing directory of the bundle. For example:
+<c>/Applications/SDLApp/</c></description></item>
+</list>
+<para><b>Nintendo 3DS Specific Functionality</b>: This function returns "romfs"
+directory of the application as it is uncommon to store resources outside
+the executable. As such it is not a writable directory.</para>
+<para>The returned path is guaranteed to end with a path separator ('\\' on
+Windows, '/' on most other platforms).</para>
+<para>The pointer returned is owned by the caller. Please call <see cref="SDL.SDL_free">SDL_free()</see> on the
+pointer when done with it.</para>
+<para>This function is available since SDL 2.0.1.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetPrefPath(string, string)"/>
+</member>
+<member name="SDL_GetBasePath()">
+<summary>Get the directory where the application was run from.</summary>
+<returns>
+an absolute path to the application data directory. NULL will be returned on error or when the platform
+doesn't implement this functionality, call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
+information.
+</returns>
+<remarks>
+<para>This is not necessarily a fast call, so you should call this once near
+startup and save the string if you need it.</para>
+<para><b>Mac OS X and iOS Specific Functionality</b>: If the application is in a
+".app" bundle, this function returns the Resource directory (e.g.
+MyApp.app/Contents/Resources/). This behaviour can be overridden by adding
+a property to the Info.plist file. Adding a string key with the name
+SDL_FILESYSTEM_BASE_DIR_TYPE with a supported value will change the
+behaviour.</para>
+<para>Supported values for the SDL_FILESYSTEM_BASE_DIR_TYPE property (Given an
+application in /Applications/SDLApp/MyApp.app):</para>
+<list type="bullet">
+<item><description><c>resource</c>: bundle resource directory (the default). For example:
+<c>/Applications/SDLApp/MyApp.app/Contents/Resources</c></description></item>
+<item><description><c>bundle</c>: the Bundle directory. For example:
+<c>/Applications/SDLApp/MyApp.app/</c></description></item>
+<item><description><c>parent</c>: the containing directory of the bundle. For example:
+<c>/Applications/SDLApp/</c></description></item>
+</list>
+<para><b>Nintendo 3DS Specific Functionality</b>: This function returns "romfs"
+directory of the application as it is uncommon to store resources outside
+the executable. As such it is not a writable directory.</para>
+<para>The returned path is guaranteed to end with a path separator ('\\' on
+Windows, '/' on most other platforms).</para>
+<para>This function is available since SDL 2.0.1.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetPrefPath(string, string)"/>
+</member>
+<member name="SDL_GetPrefPath">
+<summary>Get the user-and-app-specific path where files can be written.</summary>
+<param name="org">the name of your organization.</param>
+<param name="app">the name of your application.</param>
+<returns>
+a UTF-8 string of the user directory in platform-dependent
+notation. NULL if there's a problem (creating directory failed,
+etc.).
+</returns>
+<remarks>
+<para>Get the "pref dir". This is meant to be where users can write personal
+files (preferences and save games, etc) that are specific to your
+application. This directory is unique per user, per application.</para>
+<para>This function will decide the appropriate location in the native
+filesystem, create the directory if necessary, and return a string of the
+absolute path to the directory in UTF-8 encoding.</para>
+<para>On Windows, the string might look like:</para>
+<para><c>C:\Users\bob\AppData\Roaming\My Company\My Program Name\</c></para>
+<para>On Linux, the string might look like:</para>
+<para><c>/home/bob/.local/share/My Program Name/</c></para>
+<para>On Mac OS X, the string might look like:</para>
+<para><c>/Users/bob/Library/Application Support/My Program Name/</c></para>
+<para>You should assume the path returned by this function is the only safe place
+to write files (and that <see cref="SDL.SDL_GetBasePath">SDL_GetBasePath()</see>, while it might be writable, or
+even the parent of the returned path, isn't where you should be writing
+things).</para>
+<para>Both the org and app strings may become part of a directory name, so please
+follow these rules:</para>
+<list type="bullet">
+<item><description>Try to use the same org string (<i>including case-sensitivity</i>) for all
+your applications that use this function.</description></item>
+<item><description>Always use a unique app string for each one, and make sure it never
+changes for an app once you've decided on it.</description></item>
+<item><description>Unicode characters are legal, as long as it's UTF-8 encoded, but...</description></item>
+<item><description>...only use letters, numbers, and spaces. Avoid punctuation like "Game
+Name 2: Bad Guy's Revenge!" ... "Game Name 2" is sufficient.</description></item>
+</list>
+<para>The returned path is guaranteed to end with a path separator ('\\' on
+Windows, '/' on most other platforms).</para>
+<para>The pointer returned is owned by the caller. Please call <see cref="SDL.SDL_free">SDL_free()</see> on the
+pointer when done with it.</para>
+<para>This function is available since SDL 2.0.1.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetBasePath"/>
+</member>
+<member name="SDL_GetPrefPath(string, string)">
+<summary>Get the user-and-app-specific path where files can be written.</summary>
+<param name="org">the name of your organization.</param>
+<param name="app">the name of your application.</param>
+<returns>
+a string of the user directory in platform-dependent notation. NULL if there's a problem (creating directory failed,
+etc.).
+</returns>
+<remarks>
+<para>Get the "pref dir". This is meant to be where users can write personal
+files (preferences and save games, etc) that are specific to your
+application. This directory is unique per user, per application.</para>
+<para>This function will decide the appropriate location in the native filesystem, create the directory if necessary, and return a string of the absolute path to the directory.</para>
+<para>On Windows, the string might look like:</para>
+<para><c>C:\Users\bob\AppData\Roaming\My Company\My Program Name\</c></para>
+<para>On Linux, the string might look like:</para>
+<para><c>/home/bob/.local/share/My Program Name/</c></para>
+<para>On Mac OS X, the string might look like:</para>
+<para><c>/Users/bob/Library/Application Support/My Program Name/</c></para>
+<para>You should assume the path returned by this function is the only safe place
+to write files (and that <see cref="SDL.SDL_GetBasePath">SDL_GetBasePath()</see>, while it might be writable, or
+even the parent of the returned path, isn't where you should be writing
+things).</para>
+<para>Both the org and app strings may become part of a directory name, so please
+follow these rules:</para>
+<list type="bullet">
+<item><description>Try to use the same org string (<i>including case-sensitivity</i>) for all
+your applications that use this function.</description></item>
+<item><description>Always use a unique app string for each one, and make sure it never
+changes for an app once you've decided on it.</description></item>
+<item><description>Unicode characters are legal, as long as it's UTF-8 encoded, but...</description></item>
+<item><description>...only use letters, numbers, and spaces. Avoid punctuation like "Game
+Name 2: Bad Guy's Revenge!" ... "Game Name 2" is sufficient.</description></item>
+</list>
+<para>The returned path is guaranteed to end with a path separator ('\\' on
+Windows, '/' on most other platforms).</para>
+<para>This function is available since SDL 2.0.1.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetBasePath"/>
+</member>
+</doc>

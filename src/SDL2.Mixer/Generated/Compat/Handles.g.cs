@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 
 namespace Janset.SDL2.Mixer
 {
+    /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Music"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct Mix_Music : IEquatable<Mix_Music>
     {

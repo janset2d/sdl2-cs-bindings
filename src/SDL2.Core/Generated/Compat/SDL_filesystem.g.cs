@@ -5,20 +5,24 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_filesystem.xml' path='doc/member[@name="SDL_GetBasePath"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetBasePath")]
         [return: NativeTypeName("char *")]
         public static extern byte* SDL_GetBasePathPtr();
 
+        /// <include file='../Documentation/SDL_filesystem.xml' path='doc/member[@name="SDL_GetBasePath()"]/*'/>
         public static string? SDL_GetBasePath()
         {
             var result = (nint)SDL_GetBasePathPtr();
             return result == 0 ? null : NativeText.ReadAndFree(result);
         }
 
+        /// <include file='../Documentation/SDL_filesystem.xml' path='doc/member[@name="SDL_GetPrefPath"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetPrefPath")]
         [return: NativeTypeName("char *")]
         public static extern byte* SDL_GetPrefPathPtr([NativeTypeName("const char *")] byte* org, [NativeTypeName("const char *")] byte* app);
 
+        /// <include file='../Documentation/SDL_filesystem.xml' path='doc/member[@name="SDL_GetPrefPath(string, string)"]/*'/>
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static string? SDL_GetPrefPath(string org, string app)
         {
@@ -32,6 +36,7 @@ namespace Janset.SDL2
             }
         }
 
+        /// <inheritdoc cref="SDL_GetPrefPath(string, string)"/>
         public static string? SDL_GetPrefPath(ReadOnlySpan<byte> org, ReadOnlySpan<byte> app)
         {
             using var orgText = new NativeText(org, stackalloc byte[NativeText.StackSize]);

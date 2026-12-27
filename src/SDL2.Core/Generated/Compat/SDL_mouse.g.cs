@@ -3,39 +3,58 @@ using System.Runtime.InteropServices;
 namespace Janset.SDL2
 {
 
+    /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor"]/*'/>
     public enum SDL_SystemCursor : int
     {
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_ARROW"]/*'/>
         SDL_SYSTEM_CURSOR_ARROW,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_IBEAM"]/*'/>
         SDL_SYSTEM_CURSOR_IBEAM,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_WAIT"]/*'/>
         SDL_SYSTEM_CURSOR_WAIT,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_CROSSHAIR"]/*'/>
         SDL_SYSTEM_CURSOR_CROSSHAIR,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_WAITARROW"]/*'/>
         SDL_SYSTEM_CURSOR_WAITARROW,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_SIZENWSE"]/*'/>
         SDL_SYSTEM_CURSOR_SIZENWSE,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_SIZENESW"]/*'/>
         SDL_SYSTEM_CURSOR_SIZENESW,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_SIZEWE"]/*'/>
         SDL_SYSTEM_CURSOR_SIZEWE,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_SIZENS"]/*'/>
         SDL_SYSTEM_CURSOR_SIZENS,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_SIZEALL"]/*'/>
         SDL_SYSTEM_CURSOR_SIZEALL,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_NO"]/*'/>
         SDL_SYSTEM_CURSOR_NO,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SystemCursor.SDL_SYSTEM_CURSOR_HAND"]/*'/>
         SDL_SYSTEM_CURSOR_HAND,
         SDL_NUM_SYSTEM_CURSORS,
     }
 
+    /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_MouseWheelDirection"]/*'/>
     public enum SDL_MouseWheelDirection : int
     {
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_MouseWheelDirection.SDL_MOUSEWHEEL_NORMAL"]/*'/>
         SDL_MOUSEWHEEL_NORMAL,
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_MouseWheelDirection.SDL_MOUSEWHEEL_FLIPPED"]/*'/>
         SDL_MOUSEWHEEL_FLIPPED,
     }
 
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetMouseFocus"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Window SDL_GetMouseFocus();
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetMouseState"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern uint SDL_GetMouseState(int* x, int* y);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetMouseState(out int, out int)"]/*'/>
         public static uint SDL_GetMouseState(out int x, out int y)
         {
             int xValue = default;
@@ -46,10 +65,12 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetGlobalMouseState"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern uint SDL_GetGlobalMouseState(int* x, int* y);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetGlobalMouseState(out int, out int)"]/*'/>
         public static uint SDL_GetGlobalMouseState(out int x, out int y)
         {
             int xValue = default;
@@ -60,10 +81,12 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetRelativeMouseState"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern uint SDL_GetRelativeMouseState(int* x, int* y);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetRelativeMouseState(out int, out int)"]/*'/>
         public static uint SDL_GetRelativeMouseState(out int x, out int y)
         {
             int xValue = default;
@@ -74,42 +97,55 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_WarpMouseInWindow"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_WarpMouseInWindow(SDL_Window window, int x, int y);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_WarpMouseGlobal"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_WarpMouseGlobal(int x, int y);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SetRelativeMouseMode"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetRelativeMouseMode(SDL_bool enabled);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_CaptureMouse"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_CaptureMouse(SDL_bool enabled);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetRelativeMouseMode"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_GetRelativeMouseMode();
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_CreateCursor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Cursor SDL_CreateCursor([NativeTypeName("const Uint8 *")] byte* data, [NativeTypeName("const Uint8 *")] byte* mask, int w, int h, int hot_x, int hot_y);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_CreateColorCursor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Cursor SDL_CreateColorCursor(SDL_SurfacePtr surface, int hot_x, int hot_y);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_CreateSystemCursor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Cursor SDL_CreateSystemCursor(SDL_SystemCursor id);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_SetCursor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetCursor(SDL_Cursor cursor);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetCursor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Cursor SDL_GetCursor();
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetDefaultCursor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Cursor SDL_GetDefaultCursor();
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_FreeCursor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_FreeCursor(SDL_Cursor cursor);
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_ShowCursor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_ShowCursor(int toggle);
 

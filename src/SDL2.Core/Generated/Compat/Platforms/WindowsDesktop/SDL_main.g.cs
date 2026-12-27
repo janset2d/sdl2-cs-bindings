@@ -8,11 +8,13 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../../../Documentation/SDL_main.xml' path='doc/member[@name="SDL_RegisterApp"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RegisterApp")]
         public static extern int SDL_RegisterAppPtr([NativeTypeName("const char *")] byte* name, [NativeTypeName("Uint32")] uint style, [NativeTypeName("void*")] nint hInst);
+        /// <include file='../../../Documentation/SDL_main.xml' path='doc/member[@name="SDL_RegisterApp(string, uint, nint)"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
@@ -25,6 +27,7 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../../../Documentation/SDL_main.xml' path='doc/member[@name="SDL_UnregisterApp"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif

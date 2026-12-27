@@ -190,6 +190,7 @@ public sealed class StampCheckTests
     [Arguments("bom", "generated_files: edited Compat/a.g.cs")]
     [Arguments("remove", "stale generated_file_count,generated_files: missing Compat/a.g.cs")]
     [Arguments("extra", "stale generated_file_count,generated_files: extra extra.g.cs")]
+    [Arguments("documentation", "stale generated_file_count,generated_files: extra Documentation/SDL_image.xml")]
     public async Task RunAsync_Should_Distinguish_Output_Edit_Deletion_And_Extra_File(string mutation, string fields)
     {
         ArgumentNullException.ThrowIfNull(fields);
@@ -202,6 +203,7 @@ public sealed class StampCheckTests
             case "bom": world.WithBinaryFile(Generated + "Compat/a.g.cs", [0xef, 0xbb, 0xbf, 97, 10]); break;
             case "remove": world.FileSystem.GetFile(world.RepoRoot.CombineWithFilePath(Generated + "Compat/a.g.cs")).Delete(); break;
             case "extra": world.WithTextFile(Generated + "extra.g.cs", "extra\n"); break;
+            case "documentation": world.WithTextFile(Generated + "Documentation/SDL_image.xml", "<doc />\n"); break;
         }
 
         world.WithStampCheck();

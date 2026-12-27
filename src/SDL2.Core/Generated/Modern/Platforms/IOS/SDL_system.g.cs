@@ -8,7 +8,7 @@ namespace Janset.SDL2
 {
     public static unsafe partial class SDL
     {
-        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_iPhoneSetAnimationCallback"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("ios")]
         #endif
@@ -16,6 +16,7 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_iPhoneSetAnimationCallback(SDL_Window window, int interval, [NativeTypeName("SDL_iOSAnimationCallback")] delegate* unmanaged[Cdecl]<nint, void> callback, [NativeTypeName("void*")] nint callbackParam);
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_iPhoneSetEventPump"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("ios")]
         #endif

@@ -1,0 +1,349 @@
+<!-- Adapted from the comments of SDL_hidapi.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_hid_device">
+<summary>A handle representing an open HID device</summary>
+</member>
+<member name="SDL_hid_device_info">
+<summary>Information about a connected HID device</summary>
+</member>
+<member name="SDL_hid_device_info.path">
+<summary>Platform-specific device path</summary>
+</member>
+<member name="SDL_hid_device_info.vendor_id">
+<summary>Device Vendor ID</summary>
+</member>
+<member name="SDL_hid_device_info.product_id">
+<summary>Device Product ID</summary>
+</member>
+<member name="SDL_hid_device_info.serial_number">
+<summary>Serial Number</summary>
+</member>
+<member name="SDL_hid_device_info.release_number">
+<summary>
+Device Release Number in binary-coded decimal,
+also known as Device Version Number
+</summary>
+</member>
+<member name="SDL_hid_device_info.manufacturer_string">
+<summary>Manufacturer String</summary>
+</member>
+<member name="SDL_hid_device_info.product_string">
+<summary>Product string</summary>
+</member>
+<member name="SDL_hid_device_info.usage_page">
+<summary>
+Usage Page for this Device/Interface
+(Windows/Mac only).
+</summary>
+</member>
+<member name="SDL_hid_device_info.usage">
+<summary>
+Usage for this Device/Interface
+(Windows/Mac only).
+</summary>
+</member>
+<member name="SDL_hid_device_info.interface_number">
+<summary>
+The USB interface which this logical device
+represents.
+</summary>
+<remarks>
+<para>Valid on both Linux implementations in all cases.
+Valid on the Windows implementation only if the device
+contains more than one interface.</para>
+</remarks>
+</member>
+<member name="SDL_hid_device_info.interface_class">
+<summary>
+Additional information about the USB interface.
+Valid on libusb and Android implementations.
+</summary>
+</member>
+<member name="SDL_hid_device_info.next">
+<summary>Pointer to the next device</summary>
+</member>
+<member name="SDL_hid_init">
+<summary>Initialize the HIDAPI library.</summary>
+<returns>0 on success and -1 on error.</returns>
+<remarks>
+<para>This function initializes the HIDAPI library. Calling it is not strictly
+necessary, as it will be called automatically by <see cref="SDL.SDL_hid_enumerate">SDL_hid_enumerate()</see> and
+any of the SDL_hid_open_*() functions if it is needed. This function should
+be called at the beginning of execution however, if there is a chance of
+HIDAPI handles being opened by different threads simultaneously.</para>
+<para>Each call to this function should have a matching call to <see cref="SDL.SDL_hid_exit">SDL_hid_exit()</see></para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+<seealso cref="SDL.SDL_hid_exit"/>
+</member>
+<member name="SDL_hid_exit">
+<summary>Finalize the HIDAPI library.</summary>
+<returns>0 on success and -1 on error.</returns>
+<remarks>
+<para>This function frees all of the static data associated with HIDAPI. It
+should be called at the end of execution to avoid memory leaks.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+<seealso cref="SDL.SDL_hid_init"/>
+</member>
+<member name="SDL_hid_device_change_count">
+<summary>Check to see if devices may have been added or removed.</summary>
+<returns>
+a change counter that is incremented with each potential device
+change, or 0 if device change detection isn't available.
+</returns>
+<remarks>
+<para>Enumerating the HID devices is an expensive operation, so you can call this
+to see if there have been any system device changes since the last call to
+this function. A change in the counter returned doesn't necessarily mean
+that anything has changed, but you can call <see cref="SDL.SDL_hid_enumerate">SDL_hid_enumerate()</see> to get an
+updated device list.</para>
+<para>Calling this function for the first time may cause a thread or other system
+resource to be allocated to track device change notifications.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+<seealso cref="SDL.SDL_hid_enumerate"/>
+</member>
+<member name="SDL_hid_enumerate">
+<summary>Enumerate the HID Devices.</summary>
+<param name="vendor_id">The Vendor ID (VID) of the types of device to open.</param>
+<param name="product_id">The Product ID (PID) of the types of device to open.</param>
+<returns>
+a pointer to a linked list of type <see cref="SDL_hid_device_info">SDL_hid_device_info</see>, containing
+information about the HID devices attached to the system, or NULL
+in the case of failure. Free this linked list by calling
+<see cref="SDL.SDL_hid_free_enumeration">SDL_hid_free_enumeration()</see>.
+</returns>
+<remarks>
+<para>This function returns a linked list of all the HID devices attached to the
+system which match vendor_id and product_id. If <c>vendor_id</c> is set to 0
+then any vendor matches. If <c>product_id</c> is set to 0 then any product
+matches. If <c>vendor_id</c> and <c>product_id</c> are both set to 0, then all HID
+devices will be returned.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+<seealso cref="SDL.SDL_hid_device_change_count"/>
+</member>
+<member name="SDL_hid_free_enumeration">
+<summary>Free an enumeration Linked List</summary>
+<param name="devs">
+Pointer to a list of struct_device returned from
+<see cref="SDL.SDL_hid_enumerate">SDL_hid_enumerate()</see>.
+</param>
+<remarks>
+<para>This function frees a linked list created by <see cref="SDL.SDL_hid_enumerate">SDL_hid_enumerate()</see>.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_hid_open">
+<summary>
+Open a HID device using a Vendor ID (VID), Product ID (PID) and optionally
+a serial number.
+</summary>
+<param name="vendor_id">The Vendor ID (VID) of the device to open.</param>
+<param name="product_id">The Product ID (PID) of the device to open.</param>
+<param name="serial_number">
+The Serial Number of the device to open (Optionally
+NULL).
+</param>
+<returns>
+a pointer to a <see cref="SDL_hid_device">SDL_hid_device</see> object on success or NULL on
+failure.
+</returns>
+<remarks>
+<para>If <c>serial_number</c> is NULL, the first device with the specified VID and PID
+is opened.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_hid_open_path">
+<summary>Open a HID device by its path name.</summary>
+<param name="path">The path name of the device to open.</param>
+<param name="bExclusive">non-zero to keep other programs from opening the device at the same time. Only Windows does this; the other systems ignore it.</param>
+<returns>
+a pointer to a <see cref="SDL_hid_device">SDL_hid_device</see> object on success or NULL on
+failure.
+</returns>
+<remarks>
+<para>The path name be determined by calling <see cref="SDL.SDL_hid_enumerate">SDL_hid_enumerate()</see>, or a
+platform-specific path name can be used (eg: /dev/hidraw0 on Linux).</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_hid_write">
+<summary>Write an Output report to a HID device.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="data">
+The data to send, including the report number as the first
+byte.
+</param>
+<param name="length">The length in bytes of the data to send.</param>
+<returns>the actual number of bytes written and -1 on error.</returns>
+<remarks>
+<para>The first byte of <c>data</c> must contain the Report ID. For devices which only
+support a single report, this must be set to 0x0. The remaining bytes
+contain the report data. Since the Report ID is mandatory, calls to
+SDL_hid_write() will always contain one more byte than the report contains.
+For example, if a hid report is 16 bytes long, 17 bytes must be passed to
+SDL_hid_write(), the Report ID (or 0x0, for devices with a single report),
+followed by the report data (16 bytes). In this example, the length passed
+in would be 17.</para>
+<para>SDL_hid_write() will send the data on the first OUT endpoint, if one
+exists. If it does not, it will send the data through the Control Endpoint
+(Endpoint 0).</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_hid_read_timeout">
+<summary>Read an Input report from a HID device with timeout.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="data">A buffer to put the read data into.</param>
+<param name="length">
+The number of bytes to read. For devices with multiple
+reports, make sure to read an extra byte for the report
+number.
+</param>
+<param name="milliseconds">timeout in milliseconds or -1 for blocking wait.</param>
+<returns>
+the actual number of bytes read and -1 on error. If no packet was
+available to be read within the timeout period, this function
+returns 0.
+</returns>
+<remarks>
+<para>Input reports are returned to the host through the INTERRUPT IN endpoint.
+The first byte will contain the Report number if the device uses numbered
+reports.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_hid_read">
+<summary>Read an Input report from a HID device.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="data">A buffer to put the read data into.</param>
+<param name="length">
+The number of bytes to read. For devices with multiple
+reports, make sure to read an extra byte for the report
+number.
+</param>
+<returns>
+the actual number of bytes read and -1 on error. If no packet was
+available to be read and the handle is in non-blocking mode, this
+function returns 0.
+</returns>
+<remarks>
+<para>Input reports are returned to the host through the INTERRUPT IN endpoint.
+The first byte will contain the Report number if the device uses numbered
+reports.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_hid_set_nonblocking">
+<summary>Set the device handle to be non-blocking.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="nonblock">
+enable or not the nonblocking reads - 1 to enable
+nonblocking - 0 to disable nonblocking.
+</param>
+<returns>0 on success and -1 on error.</returns>
+<remarks>
+<para>In non-blocking mode calls to <see cref="SDL.SDL_hid_read">SDL_hid_read()</see> will return immediately with a
+value of 0 if there is no data to be read. In blocking mode, <see cref="SDL.SDL_hid_read">SDL_hid_read()</see>
+will wait (block) until there is data to read before returning.</para>
+<para>Nonblocking can be turned on and off at any time.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_hid_send_feature_report">
+<summary>Send a Feature report to the device.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="data">
+The data to send, including the report number as the first
+byte.
+</param>
+<param name="length">
+The length in bytes of the data to send, including the report
+number.
+</param>
+<returns>the actual number of bytes written and -1 on error.</returns>
+<remarks>
+<para>Feature reports are sent over the Control endpoint as a Set_Report
+transfer. The first byte of <c>data</c> must contain the Report ID. For devices
+which only support a single report, this must be set to 0x0. The remaining
+bytes contain the report data. Since the Report ID is mandatory, calls to
+SDL_hid_send_feature_report() will always contain one more byte than the
+report contains. For example, if a hid report is 16 bytes long, 17 bytes
+must be passed to SDL_hid_send_feature_report(): the Report ID (or 0x0, for
+devices which do not use numbered reports), followed by the report data (16
+bytes). In this example, the length passed in would be 17.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_hid_get_feature_report">
+<summary>Get a feature report from a HID device.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="data">
+A buffer to put the read data into, including the Report ID.
+Set the first byte of <c>data</c> to the Report ID of the report to
+be read, or set it to zero if your device does not use numbered
+reports.
+</param>
+<param name="length">
+The number of bytes to read, including an extra byte for the
+report ID. The buffer can be longer than the actual report.
+</param>
+<returns>
+the number of bytes read plus one for the report ID (which is
+still in the first byte), or -1 on error.
+</returns>
+<remarks>
+<para>Set the first byte of <c>data</c> to the Report ID of the report to be read.
+Make sure to allow space for this extra byte in <c>data</c>. Upon return, the
+first byte will still contain the Report ID, and the report data will start
+in data[1].</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_hid_close">
+<summary>Close a HID device.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+</member>
+<member name="SDL_hid_get_manufacturer_string">
+<summary>Get The Manufacturer String from a HID device.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="string">A wide string buffer to put the data into.</param>
+<param name="maxlen">The length of the buffer in multiples of wchar_t.</param>
+<returns>0 on success and -1 on error.</returns>
+<remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+</member>
+<member name="SDL_hid_get_product_string">
+<summary>Get The Product String from a HID device.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="string">A wide string buffer to put the data into.</param>
+<param name="maxlen">The length of the buffer in multiples of wchar_t.</param>
+<returns>0 on success and -1 on error.</returns>
+<remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+</member>
+<member name="SDL_hid_get_serial_number_string">
+<summary>Get The Serial Number String from a HID device.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="string">A wide string buffer to put the data into.</param>
+<param name="maxlen">The length of the buffer in multiples of wchar_t.</param>
+<returns>0 on success and -1 on error.</returns>
+<remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+</member>
+<member name="SDL_hid_get_indexed_string">
+<summary>Get a string from a HID device, based on its string index.</summary>
+<param name="dev">A device handle returned from <see cref="SDL.SDL_hid_open">SDL_hid_open()</see>.</param>
+<param name="string_index">The index of the string to get.</param>
+<param name="string">A wide string buffer to put the data into.</param>
+<param name="maxlen">The length of the buffer in multiples of wchar_t.</param>
+<returns>0 on success and -1 on error.</returns>
+<remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+</member>
+<member name="SDL_hid_ble_scan">
+<summary>Start or stop a BLE scan on iOS and tvOS to pair Steam Controllers</summary>
+<param name="active">SDL_TRUE to start the scan, SDL_FALSE to stop the scan.</param>
+<remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+</member>
+</doc>

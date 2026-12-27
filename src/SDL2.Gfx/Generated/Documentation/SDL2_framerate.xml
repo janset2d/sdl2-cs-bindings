@@ -1,0 +1,30 @@
+<!-- Adapted from the comments of SDL2_framerate.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="FPS_UPPER_LIMIT">
+<summary>Highest possible rate supported by framerate controller in Hz (1/s).</summary>
+</member>
+<member name="FPS_LOWER_LIMIT">
+<summary>Lowest possible rate supported by framerate controller in Hz (1/s).</summary>
+</member>
+<member name="FPS_DEFAULT">
+<summary>Default rate of framerate controller in Hz (1/s).</summary>
+</member>
+<member name="FPSmanager">
+<summary>Structure holding the state and timing information of the framerate controller.</summary>
+</member>
+<member name="FPSmanager.framecount">
+<summary>Frames since baseticks (reset when the rate changes or a frame is late).</summary>
+</member>
+<member name="FPSmanager.rateticks">
+<summary>Duration of a frame in ms (1000 / rate).</summary>
+</member>
+<member name="FPSmanager.baseticks">
+<summary>Tick count (SDL_GetTicks) at frame 0; 0 means not initialized.</summary>
+</member>
+<member name="FPSmanager.lastticks">
+<summary>Tick count of the previous <see cref="SDL2_gfx.SDL_framerateDelay(ref FPSmanager)">SDL_framerateDelay</see> call.</summary>
+</member>
+<member name="FPSmanager.rate">
+<summary>Target framerate in Hz (<see cref="SDL2_gfx.FPS_LOWER_LIMIT">FPS_LOWER_LIMIT</see> to <see cref="SDL2_gfx.FPS_UPPER_LIMIT">FPS_UPPER_LIMIT</see>).</summary>
+</member>
+</doc>

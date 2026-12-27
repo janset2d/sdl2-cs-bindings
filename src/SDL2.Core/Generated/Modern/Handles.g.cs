@@ -45,6 +45,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_Cursor(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_GLContext"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_GLContext : IEquatable<SDL_GLContext>
     {
@@ -63,6 +64,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_GLContext(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_gamecontroller.xml' path='doc/member[@name="SDL_GameController"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_GameController : IEquatable<SDL_GameController>
     {
@@ -81,6 +83,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_GameController(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_Haptic"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Haptic : IEquatable<SDL_Haptic>
     {
@@ -117,6 +120,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_Joystick(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_metal.xml' path='doc/member[@name="SDL_MetalView"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_MetalView : IEquatable<SDL_MetalView>
     {
@@ -135,6 +139,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_MetalView(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_rwops.xml' path='doc/member[@name="SDL_RWops"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_RWops : IEquatable<SDL_RWops>
     {
@@ -153,6 +158,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_RWops(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_Renderer"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Renderer : IEquatable<SDL_Renderer>
     {
@@ -171,6 +177,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_Renderer(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_sensor.xml' path='doc/member[@name="SDL_Sensor"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Sensor : IEquatable<SDL_Sensor>
     {
@@ -189,6 +196,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_Sensor(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_syswm.xml' path='doc/member[@name="SDL_SysWMinfo"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_SysWMinfo : IEquatable<SDL_SysWMinfo>
     {
@@ -207,6 +215,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_SysWMinfo(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_syswm.xml' path='doc/member[@name="SDL_SysWMmsg"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_SysWMmsg : IEquatable<SDL_SysWMmsg>
     {
@@ -225,6 +234,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_SysWMmsg(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_Texture"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Texture : IEquatable<SDL_Texture>
     {
@@ -261,6 +271,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_Thread(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_Window"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Window : IEquatable<SDL_Window>
     {
@@ -297,6 +308,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_cond(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_hidapi.xml' path='doc/member[@name="SDL_hid_device"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_hid_device : IEquatable<SDL_hid_device>
     {

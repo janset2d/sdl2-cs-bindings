@@ -1,0 +1,207 @@
+<!-- Adapted from the comments of SDL_thread.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_ThreadPriority">
+<summary>The SDL thread priority.</summary>
+<remarks>
+<para>SDL will make system changes as necessary in order to apply the thread
+priority. Code which attempts to control thread state related to priority
+should be aware that calling <see cref="SDL.SDL_SetThreadPriority">SDL_SetThreadPriority</see> may alter such state.
+<see cref="SDL.SDL_HINT_THREAD_PRIORITY_POLICY">SDL_HINT_THREAD_PRIORITY_POLICY</see> can be used to control aspects of this
+behavior.</para>
+<para>On many systems you require special privileges to set high or time critical
+priority.</para>
+</remarks>
+</member>
+<member name="SDL_GetThreadName">
+<summary>Get the thread name as it was specified in SDL_CreateThread().</summary>
+<param name="thread">the thread to query.</param>
+<returns>
+a pointer to a UTF-8 string that names the specified thread, or
+NULL if it doesn't have a name.
+</returns>
+<remarks>
+<para>This is internal memory, not to be freed by the caller, and remains valid
+until the specified thread is cleaned up by <see cref="SDL.SDL_WaitThread(SDL_Thread, out int)">SDL_WaitThread()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetThreadName(SDL_Thread)">
+<summary>Get the thread name as it was specified in SDL_CreateThread().</summary>
+<param name="thread">the thread to query.</param>
+<returns>a string that names the specified thread, or NULL if it doesn't have a name.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_ThreadID">
+<summary>Get the thread identifier for the current thread.</summary>
+<returns>the ID of the current thread.</returns>
+<remarks>
+<para>This thread identifier is as reported by the underlying operating system.
+If SDL is running on a platform that does not support threads the return
+value will always be zero.</para>
+<para>This function also returns a valid thread ID when called from the main
+thread.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetThreadID"/>
+</member>
+<member name="SDL_GetThreadID">
+<summary>Get the thread identifier for the specified thread.</summary>
+<param name="thread">the thread to query.</param>
+<returns>
+the ID of the specified thread, or the ID of the current thread if
+<c>thread</c> is NULL.
+</returns>
+<remarks>
+<para>This thread identifier is as reported by the underlying operating system.
+If SDL is running on a platform that does not support threads the return
+value will always be zero.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_ThreadID"/>
+</member>
+<member name="SDL_SetThreadPriority">
+<summary>Set the priority for the current thread.</summary>
+<param name="priority">the <see cref="SDL_ThreadPriority">SDL_ThreadPriority</see> to set.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>Note that some platforms will not let you alter the priority (or at least,
+promote the thread to a higher priority) at all, and some require you to be
+an administrator account. Be prepared for this to fail.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_WaitThread">
+<summary>Wait for a thread to finish.</summary>
+<param name="thread">
+the <see cref="SDL_Thread">SDL_Thread</see> pointer that was returned from the
+SDL_CreateThread() call that started this thread.
+</param>
+<param name="status">
+pointer to an integer that will receive the value returned
+from the thread function by its 'return', or NULL to not
+receive such value back.
+</param>
+<remarks>
+<para>Threads that haven't been detached will remain (as a "zombie") until this
+function cleans them up. Not doing so is a resource leak.</para>
+<para>Once a thread has been cleaned up through this function, the <see cref="SDL_Thread">SDL_Thread</see>
+that references it becomes invalid and should not be referenced again. As
+such, only one thread may call SDL_WaitThread() on another.</para>
+<para>The return code for the thread function is placed in the area pointed to by
+<c>status</c>, if <c>status</c> is not NULL.</para>
+<para>You may not wait on a thread that has been used in a call to
+<see cref="SDL.SDL_DetachThread">SDL_DetachThread()</see>. Use either that function or this one, but not both, or
+behavior is undefined.</para>
+<para>It is safe to pass a NULL thread to this function; it is a no-op.</para>
+<para>Note that the thread pointer is freed by this function and is not valid
+afterward.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DetachThread"/>
+</member>
+<member name="SDL_WaitThread(SDL_Thread, out int)">
+<summary>Wait for a thread to finish.</summary>
+<param name="thread">
+the <see cref="SDL_Thread">SDL_Thread</see> pointer that was returned from the
+SDL_CreateThread() call that started this thread.
+</param>
+<param name="status">the value returned from the thread function by its 'return'.</param>
+<remarks>
+<para>Threads that haven't been detached will remain (as a "zombie") until this
+function cleans them up. Not doing so is a resource leak.</para>
+<para>Once a thread has been cleaned up through this function, the <see cref="SDL_Thread">SDL_Thread</see>
+that references it becomes invalid and should not be referenced again. As
+such, only one thread may call SDL_WaitThread() on another.</para>
+<para>The return code for the thread function is placed in <c>status</c>.</para>
+<para>You may not wait on a thread that has been used in a call to
+<see cref="SDL.SDL_DetachThread">SDL_DetachThread()</see>. Use either that function or this one, but not both, or
+behavior is undefined.</para>
+<para>It is safe to pass a NULL thread to this function; it is a no-op.</para>
+<para>Note that the thread pointer is freed by this function and is not valid
+afterward.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DetachThread"/>
+</member>
+<member name="SDL_DetachThread">
+<summary>Let a thread clean up on exit without intervention.</summary>
+<param name="thread">
+the <see cref="SDL_Thread">SDL_Thread</see> pointer that was returned from the
+SDL_CreateThread() call that started this thread.
+</param>
+<remarks>
+<para>A thread may be "detached" to signify that it should not remain until
+another thread has called <see cref="SDL.SDL_WaitThread(SDL_Thread, out int)">SDL_WaitThread()</see> on it. Detaching a thread is
+useful for long-running threads that nothing needs to synchronize with or
+further manage. When a detached thread is done, it simply goes away.</para>
+<para>There is no way to recover the return code of a detached thread. If you
+need this, don't detach the thread and instead use <see cref="SDL.SDL_WaitThread(SDL_Thread, out int)">SDL_WaitThread()</see>.</para>
+<para>Once a thread is detached, you should usually assume the <see cref="SDL_Thread">SDL_Thread</see> isn't
+safe to reference again, as it will become invalid immediately upon the
+detached thread's exit, instead of remaining until someone has called
+<see cref="SDL.SDL_WaitThread(SDL_Thread, out int)">SDL_WaitThread()</see> to finally clean it up. As such, don't detach the same
+thread more than once.</para>
+<para>If a thread has already exited when passed to SDL_DetachThread(), it will
+stop waiting for a call to <see cref="SDL.SDL_WaitThread(SDL_Thread, out int)">SDL_WaitThread()</see> and clean up immediately. It is
+not safe to detach a thread that might be used with <see cref="SDL.SDL_WaitThread(SDL_Thread, out int)">SDL_WaitThread()</see>.</para>
+<para>You may not call <see cref="SDL.SDL_WaitThread(SDL_Thread, out int)">SDL_WaitThread()</see> on a thread that has been detached. Use
+either that function or this one, but not both, or behavior is undefined.</para>
+<para>It is safe to pass NULL to this function; it is a no-op.</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+<seealso cref="SDL.SDL_WaitThread(SDL_Thread, out int)"/>
+</member>
+<member name="SDL_TLSCreate">
+<summary>Create a piece of thread-local storage.</summary>
+<returns>the newly created thread local storage identifier or 0 on error.</returns>
+<remarks>
+<para>This creates an identifier that is globally visible to all threads but
+refers to data that is thread-specific.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_TLSGet"/>
+<seealso cref="SDL.SDL_TLSSet"/>
+</member>
+<member name="SDL_TLSGet">
+<summary>Get the current thread's value associated with a thread local storage ID.</summary>
+<param name="id">the thread local storage ID.</param>
+<returns>
+the value associated with the ID for the current thread or NULL if
+no value has been set; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_TLSCreate"/>
+<seealso cref="SDL.SDL_TLSSet"/>
+</member>
+<member name="SDL_TLSSet">
+<summary>Set the current thread's value associated with a thread local storage ID.</summary>
+<param name="id">the thread local storage ID.</param>
+<param name="value">the value to associate with the ID for the current thread.</param>
+<param name="destructor">
+a function called when the thread exits, to free the
+value.
+</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>The function prototype for <c>destructor</c> is:</para>
+<code>
+void destructor(void *value)
+</code>
+<para>where its parameter <c>value</c> is what was passed as <c>value</c> to SDL_TLSSet().</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_TLSCreate"/>
+<seealso cref="SDL.SDL_TLSGet"/>
+</member>
+<member name="SDL_TLSCleanup">
+<summary>Cleanup all TLS data for this thread.</summary>
+<remarks><para>This function is available since SDL 2.0.16.</para></remarks>
+</member>
+</doc>

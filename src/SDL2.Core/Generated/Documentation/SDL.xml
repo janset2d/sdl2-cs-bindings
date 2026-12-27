@@ -1,0 +1,122 @@
+<!-- Adapted from the comments of SDL.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_INIT_VIDEO">
+<summary>SDL_INIT_VIDEO implies <see cref="SDL.SDL_INIT_EVENTS">SDL_INIT_EVENTS</see></summary>
+</member>
+<member name="SDL_INIT_JOYSTICK">
+<summary>SDL_INIT_JOYSTICK implies <see cref="SDL.SDL_INIT_EVENTS">SDL_INIT_EVENTS</see></summary>
+</member>
+<member name="SDL_INIT_GAMECONTROLLER">
+<summary>SDL_INIT_GAMECONTROLLER implies <see cref="SDL.SDL_INIT_JOYSTICK">SDL_INIT_JOYSTICK</see></summary>
+</member>
+<member name="SDL_INIT_NOPARACHUTE">
+<summary>compatibility; this flag is ignored.</summary>
+</member>
+<member name="SDL_Init">
+<summary>Initialize the SDL library.</summary>
+<param name="flags">subsystem initialization flags.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>SDL_Init() simply forwards to calling <see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see>. Therefore, the
+two may be used interchangeably. Though for readability of your code
+<see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see> might be preferred.</para>
+<para>The file I/O (for example: <see cref="SDL.SDL_RWFromFile(string, string)">SDL_RWFromFile</see>) and threading (SDL_CreateThread)
+subsystems are initialized by default. Message boxes
+(<see cref="SDL.SDL_ShowSimpleMessageBox">SDL_ShowSimpleMessageBox</see>) also attempt to work without initializing the
+video subsystem, in hopes of being useful in showing an error dialog when
+SDL_Init fails. You must specifically initialize other subsystems if you
+use them in your application.</para>
+<para>Logging (such as <see cref="SDL.SDL_Log">SDL_Log</see>) works without initialization, too.</para>
+<para><c>flags</c> may be any of the following OR'd together:</para>
+<list type="bullet">
+<item><description><see cref="SDL.SDL_INIT_TIMER">SDL_INIT_TIMER</see>: timer subsystem</description></item>
+<item><description><see cref="SDL.SDL_INIT_AUDIO">SDL_INIT_AUDIO</see>: audio subsystem</description></item>
+<item><description><see cref="SDL.SDL_INIT_VIDEO">SDL_INIT_VIDEO</see>: video subsystem; automatically initializes the events
+subsystem</description></item>
+<item><description><see cref="SDL.SDL_INIT_JOYSTICK">SDL_INIT_JOYSTICK</see>: joystick subsystem; automatically initializes the
+events subsystem</description></item>
+<item><description><see cref="SDL.SDL_INIT_HAPTIC">SDL_INIT_HAPTIC</see>: haptic (force feedback) subsystem</description></item>
+<item><description><see cref="SDL.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>: controller subsystem; automatically
+initializes the joystick subsystem</description></item>
+<item><description><see cref="SDL.SDL_INIT_EVENTS">SDL_INIT_EVENTS</see>: events subsystem</description></item>
+<item><description><see cref="SDL.SDL_INIT_EVERYTHING">SDL_INIT_EVERYTHING</see>: all of the above subsystems</description></item>
+<item><description><see cref="SDL.SDL_INIT_NOPARACHUTE">SDL_INIT_NOPARACHUTE</see>: compatibility; this flag is ignored</description></item>
+</list>
+<para>Subsystem initialization is ref-counted, you must call <see cref="SDL.SDL_QuitSubSystem">SDL_QuitSubSystem()</see>
+for each <see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see> to correctly shutdown a subsystem manually (or
+call <see cref="SDL.SDL_Quit">SDL_Quit()</see> to force shutdown). If a subsystem is already loaded then
+this call will increase the ref-count and return.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_InitSubSystem"/>
+<seealso cref="SDL.SDL_Quit"/>
+<seealso cref="SDL.SDL_SetMainReady"/>
+<seealso cref="SDL.SDL_WasInit"/>
+</member>
+<member name="SDL_InitSubSystem">
+<summary>Compatibility function to initialize the SDL library.</summary>
+<param name="flags">any of the flags used by <see cref="SDL.SDL_Init">SDL_Init()</see>; see <see cref="SDL.SDL_Init">SDL_Init</see> for details.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>In SDL2, this function and <see cref="SDL.SDL_Init">SDL_Init()</see> are interchangeable.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_Init"/>
+<seealso cref="SDL.SDL_Quit"/>
+<seealso cref="SDL.SDL_QuitSubSystem"/>
+</member>
+<member name="SDL_QuitSubSystem">
+<summary>Shut down specific SDL subsystems.</summary>
+<param name="flags">any of the flags used by <see cref="SDL.SDL_Init">SDL_Init()</see>; see <see cref="SDL.SDL_Init">SDL_Init</see> for details.</param>
+<remarks>
+<para>If you start a subsystem using a call to that subsystem's init function
+(for example <see cref="SDL.SDL_VideoInit">SDL_VideoInit()</see>) instead of <see cref="SDL.SDL_Init">SDL_Init()</see> or <see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see>,
+SDL_QuitSubSystem() and <see cref="SDL.SDL_WasInit">SDL_WasInit()</see> will not work. You will need to use
+that subsystem's quit function (<see cref="SDL.SDL_VideoQuit">SDL_VideoQuit()</see>) directly instead. But
+generally, you should not be using those functions directly anyhow; use
+<see cref="SDL.SDL_Init">SDL_Init()</see> instead.</para>
+<para>You still need to call <see cref="SDL.SDL_Quit">SDL_Quit()</see> even if you close all open subsystems
+with SDL_QuitSubSystem().</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_InitSubSystem"/>
+<seealso cref="SDL.SDL_Quit"/>
+</member>
+<member name="SDL_WasInit">
+<summary>Get a mask of the specified subsystems which are currently initialized.</summary>
+<param name="flags">any of the flags used by <see cref="SDL.SDL_Init">SDL_Init()</see>; see <see cref="SDL.SDL_Init">SDL_Init</see> for details.</param>
+<returns>
+<para>a mask of all initialized subsystems if <c>flags</c> is 0, otherwise it
+returns the initialization status of the specified subsystems.</para>
+<para>The return value does not include <see cref="SDL.SDL_INIT_NOPARACHUTE">SDL_INIT_NOPARACHUTE</see>.</para>
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_Init"/>
+<seealso cref="SDL.SDL_InitSubSystem"/>
+</member>
+<member name="SDL_Quit">
+<summary>Clean up all initialized subsystems.</summary>
+<remarks>
+<para>You should call this function even if you have already shutdown each
+initialized subsystem with <see cref="SDL.SDL_QuitSubSystem">SDL_QuitSubSystem()</see>. It is safe to call this
+function even in the case of errors in initialization.</para>
+<para>If you start a subsystem using a call to that subsystem's init function
+(for example <see cref="SDL.SDL_VideoInit">SDL_VideoInit()</see>) instead of <see cref="SDL.SDL_Init">SDL_Init()</see> or <see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see>,
+then you must use that subsystem's quit function (<see cref="SDL.SDL_VideoQuit">SDL_VideoQuit()</see>) to shut
+it down before calling SDL_Quit(). But generally, you should not be using
+those functions directly anyhow; use <see cref="SDL.SDL_Init">SDL_Init()</see> instead.</para>
+<para>You can use this function with atexit() to ensure that it is run when your
+application is shutdown, but it is not wise to do this from a library or
+other dynamically loaded code.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_Init"/>
+<seealso cref="SDL.SDL_QuitSubSystem"/>
+</member>
+</doc>

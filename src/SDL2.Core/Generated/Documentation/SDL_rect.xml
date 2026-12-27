@@ -1,0 +1,379 @@
+<!-- Adapted from the comments of SDL_rect.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_Point">
+<summary>The structure that defines a point (integer)</summary>
+<seealso cref="SDL.SDL_EnclosePoints(ReadOnlySpan{SDL_Point}, SDL_Rect?, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_PointInRect(in SDL_Point, in SDL_Rect)"/>
+</member>
+<member name="SDL_FPoint">
+<summary>The structure that defines a point (floating point)</summary>
+<seealso cref="SDL.SDL_EncloseFPoints(ReadOnlySpan{SDL_FPoint}, SDL_FRect?, out SDL_FRect)"/>
+<seealso cref="SDL.SDL_PointInFRect(in SDL_FPoint, in SDL_FRect)"/>
+</member>
+<member name="SDL_Rect">
+<summary>A rectangle, with the origin at the upper left (integer).</summary>
+<seealso cref="SDL.SDL_RectEmpty(in SDL_Rect)"/>
+<seealso cref="SDL.SDL_RectEquals(in SDL_Rect, in SDL_Rect)"/>
+<seealso cref="SDL.SDL_HasIntersection(in SDL_Rect, in SDL_Rect)"/>
+<seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_IntersectRectAndLine(in SDL_Rect, ref int, ref int, ref int, ref int)"/>
+<seealso cref="SDL.SDL_UnionRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_EnclosePoints(ReadOnlySpan{SDL_Point}, SDL_Rect?, out SDL_Rect)"/>
+</member>
+<member name="SDL_FRect">
+<summary>A rectangle, with the origin at the upper left (floating point).</summary>
+<seealso cref="SDL.SDL_FRectEmpty(in SDL_FRect)"/>
+<seealso cref="SDL.SDL_FRectEquals(in SDL_FRect, in SDL_FRect)"/>
+<seealso cref="SDL.SDL_FRectEqualsEpsilon(in SDL_FRect, in SDL_FRect, float)"/>
+<seealso cref="SDL.SDL_HasIntersectionF(in SDL_FRect, in SDL_FRect)"/>
+<seealso cref="SDL.SDL_IntersectFRect(in SDL_FRect, in SDL_FRect, out SDL_FRect)"/>
+<seealso cref="SDL.SDL_IntersectFRectAndLine(in SDL_FRect, ref float, ref float, ref float, ref float)"/>
+<seealso cref="SDL.SDL_UnionFRect(in SDL_FRect, in SDL_FRect, out SDL_FRect)"/>
+<seealso cref="SDL.SDL_EncloseFPoints(ReadOnlySpan{SDL_FPoint}, SDL_FRect?, out SDL_FRect)"/>
+<seealso cref="SDL.SDL_PointInFRect(in SDL_FPoint, in SDL_FRect)"/>
+</member>
+<member name="SDL_PointInRect">
+<summary>Returns true if point resides inside a rectangle.</summary>
+</member>
+<member name="SDL_PointInRect(in SDL_Point, in SDL_Rect)">
+<summary>Returns true if point resides inside a rectangle.</summary>
+</member>
+<member name="SDL_RectEmpty">
+<summary>Returns true if the rectangle has no area.</summary>
+</member>
+<member name="SDL_RectEmpty(in SDL_Rect)">
+<summary>Returns true if the rectangle has no area.</summary>
+</member>
+<member name="SDL_RectEquals">
+<summary>Returns true if the two rectangles are equal.</summary>
+</member>
+<member name="SDL_RectEquals(in SDL_Rect, in SDL_Rect)">
+<summary>Returns true if the two rectangles are equal.</summary>
+</member>
+<member name="SDL_HasIntersection">
+<summary>Determine whether two rectangles intersect.</summary>
+<param name="A">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the second rectangle.</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>If either pointer is NULL the function will return SDL_FALSE.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
+</member>
+<member name="SDL_HasIntersection(in SDL_Rect, in SDL_Rect)">
+<summary>Determine whether two rectangles intersect.</summary>
+<param name="A">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the second rectangle.</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
+</member>
+<member name="SDL_IntersectRect">
+<summary>Calculate the intersection of two rectangles.</summary>
+<param name="A">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the second rectangle.</param>
+<param name="result">
+an <see cref="SDL_Rect">SDL_Rect</see> structure filled in with the intersection of
+rectangles <c>A</c> and <c>B</c>.
+</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>If <c>result</c> is NULL then this function will return SDL_FALSE.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_HasIntersection(in SDL_Rect, in SDL_Rect)"/>
+</member>
+<member name="SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)">
+<summary>Calculate the intersection of two rectangles.</summary>
+<param name="A">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the second rectangle.</param>
+<param name="result">
+an <see cref="SDL_Rect">SDL_Rect</see> structure filled in with the intersection of
+rectangles <c>A</c> and <c>B</c>.
+</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_HasIntersection(in SDL_Rect, in SDL_Rect)"/>
+</member>
+<member name="SDL_UnionRect">
+<summary>Calculate the union of two rectangles.</summary>
+<param name="A">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the second rectangle.</param>
+<param name="result">
+an <see cref="SDL_Rect">SDL_Rect</see> structure filled in with the union of rectangles
+<c>A</c> and <c>B</c>.
+</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_UnionRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)">
+<summary>Calculate the union of two rectangles.</summary>
+<param name="A">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the second rectangle.</param>
+<param name="result">
+an <see cref="SDL_Rect">SDL_Rect</see> structure filled in with the union of rectangles
+<c>A</c> and <c>B</c>.
+</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_EnclosePoints">
+<summary>Calculate a minimal rectangle enclosing a set of points.</summary>
+<param name="points">
+an array of <see cref="SDL_Point">SDL_Point</see> structures representing points to be
+enclosed.
+</param>
+<param name="count">the number of structures in the <c>points</c> array.</param>
+<param name="clip">an <see cref="SDL_Rect">SDL_Rect</see> used for clipping or NULL to enclose all points.</param>
+<param name="result">
+an <see cref="SDL_Rect">SDL_Rect</see> structure filled in with the minimal enclosing
+rectangle.
+</param>
+<returns>
+SDL_TRUE if any points were enclosed or SDL_FALSE if all the
+points were outside of the clipping rectangle.
+</returns>
+<remarks>
+<para>If <c>clip</c> is not NULL then only points inside of the clipping rectangle are
+considered.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_EnclosePoints(ReadOnlySpan{SDL_Point}, SDL_Rect?, out SDL_Rect)">
+<summary>Calculate a minimal rectangle enclosing a set of points.</summary>
+<param name="points">
+an array of <see cref="SDL_Point">SDL_Point</see> structures representing points to be
+enclosed.
+</param>
+<param name="clip">an <see cref="SDL_Rect">SDL_Rect</see> used for clipping or NULL to enclose all points.</param>
+<param name="result">
+an <see cref="SDL_Rect">SDL_Rect</see> structure filled in with the minimal enclosing
+rectangle.
+</param>
+<returns>
+SDL_TRUE if any points were enclosed or SDL_FALSE if all the
+points were outside of the clipping rectangle.
+</returns>
+<remarks>
+<para>If <c>clip</c> is not NULL then only points inside of the clipping rectangle are
+considered.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_IntersectRectAndLine">
+<summary>Calculate the intersection of a rectangle and line segment.</summary>
+<param name="rect">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the rectangle to intersect.</param>
+<param name="X1">a pointer to the starting X-coordinate of the line.</param>
+<param name="Y1">a pointer to the starting Y-coordinate of the line.</param>
+<param name="X2">a pointer to the ending X-coordinate of the line.</param>
+<param name="Y2">a pointer to the ending Y-coordinate of the line.</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>This function is used to clip a line segment to a rectangle. A line segment
+contained entirely within the rectangle or that does not intersect will
+remain unchanged. A line segment that crosses the rectangle at either or
+both ends will be clipped to the boundary of the rectangle and the new
+coordinates saved in <c>X1</c>, <c>Y1</c>, <c>X2</c>, and/or <c>Y2</c> as necessary.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_IntersectRectAndLine(in SDL_Rect, ref int, ref int, ref int, ref int)">
+<summary>Calculate the intersection of a rectangle and line segment.</summary>
+<param name="rect">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the rectangle to intersect.</param>
+<param name="X1">the starting X-coordinate of the line.</param>
+<param name="Y1">the starting Y-coordinate of the line.</param>
+<param name="X2">the ending X-coordinate of the line.</param>
+<param name="Y2">the ending Y-coordinate of the line.</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>This function is used to clip a line segment to a rectangle. A line segment
+contained entirely within the rectangle or that does not intersect will
+remain unchanged. A line segment that crosses the rectangle at either or
+both ends will be clipped to the boundary of the rectangle and the new
+coordinates saved in <c>X1</c>, <c>Y1</c>, <c>X2</c>, and/or <c>Y2</c> as necessary.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_PointInFRect">
+<summary>Returns true if point resides inside a rectangle.</summary>
+</member>
+<member name="SDL_PointInFRect(in SDL_FPoint, in SDL_FRect)">
+<summary>Returns true if point resides inside a rectangle.</summary>
+</member>
+<member name="SDL_FRectEmpty">
+<summary>Returns true if the rectangle has no area.</summary>
+</member>
+<member name="SDL_FRectEmpty(in SDL_FRect)">
+<summary>Returns true if the rectangle has no area.</summary>
+</member>
+<member name="SDL_FRectEqualsEpsilon">
+<summary>Returns true if the two rectangles are equal, within some given epsilon.</summary>
+<remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+</member>
+<member name="SDL_FRectEqualsEpsilon(in SDL_FRect, in SDL_FRect, float)">
+<summary>Returns true if the two rectangles are equal, within some given epsilon.</summary>
+<remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+</member>
+<member name="SDL_FRectEquals">
+<summary>Returns true if the two rectangles are equal, using a default epsilon.</summary>
+<remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+</member>
+<member name="SDL_FRectEquals(in SDL_FRect, in SDL_FRect)">
+<summary>Returns true if the two rectangles are equal, using a default epsilon.</summary>
+<remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+</member>
+<member name="SDL_HasIntersectionF">
+<summary>Determine whether two rectangles intersect with float precision.</summary>
+<param name="A">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the second rectangle.</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>If either pointer is NULL the function will return SDL_FALSE.</para>
+<para>This function is available since SDL 2.0.22.</para>
+</remarks>
+<seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
+</member>
+<member name="SDL_HasIntersectionF(in SDL_FRect, in SDL_FRect)">
+<summary>Determine whether two rectangles intersect with float precision.</summary>
+<param name="A">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the second rectangle.</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+<seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
+</member>
+<member name="SDL_IntersectFRect">
+<summary>Calculate the intersection of two rectangles with float precision.</summary>
+<param name="A">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the second rectangle.</param>
+<param name="result">
+an <see cref="SDL_FRect">SDL_FRect</see> structure filled in with the intersection of
+rectangles <c>A</c> and <c>B</c>.
+</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>If <c>result</c> is NULL then this function will return SDL_FALSE.</para>
+<para>This function is available since SDL 2.0.22.</para>
+</remarks>
+<seealso cref="SDL.SDL_HasIntersectionF(in SDL_FRect, in SDL_FRect)"/>
+</member>
+<member name="SDL_IntersectFRect(in SDL_FRect, in SDL_FRect, out SDL_FRect)">
+<summary>Calculate the intersection of two rectangles with float precision.</summary>
+<param name="A">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the second rectangle.</param>
+<param name="result">
+an <see cref="SDL_FRect">SDL_FRect</see> structure filled in with the intersection of
+rectangles <c>A</c> and <c>B</c>.
+</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+<seealso cref="SDL.SDL_HasIntersectionF(in SDL_FRect, in SDL_FRect)"/>
+</member>
+<member name="SDL_UnionFRect">
+<summary>Calculate the union of two rectangles with float precision.</summary>
+<param name="A">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the second rectangle.</param>
+<param name="result">
+an <see cref="SDL_FRect">SDL_FRect</see> structure filled in with the union of rectangles
+<c>A</c> and <c>B</c>.
+</param>
+<remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+</member>
+<member name="SDL_UnionFRect(in SDL_FRect, in SDL_FRect, out SDL_FRect)">
+<summary>Calculate the union of two rectangles with float precision.</summary>
+<param name="A">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the first rectangle.</param>
+<param name="B">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the second rectangle.</param>
+<param name="result">
+an <see cref="SDL_FRect">SDL_FRect</see> structure filled in with the union of rectangles
+<c>A</c> and <c>B</c>.
+</param>
+<remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+</member>
+<member name="SDL_EncloseFPoints">
+<summary>
+Calculate a minimal rectangle enclosing a set of points with float
+precision.
+</summary>
+<param name="points">
+an array of <see cref="SDL_FPoint">SDL_FPoint</see> structures representing points to be
+enclosed.
+</param>
+<param name="count">the number of structures in the <c>points</c> array.</param>
+<param name="clip">an <see cref="SDL_FRect">SDL_FRect</see> used for clipping or NULL to enclose all points.</param>
+<param name="result">
+an <see cref="SDL_FRect">SDL_FRect</see> structure filled in with the minimal enclosing
+rectangle.
+</param>
+<returns>
+SDL_TRUE if any points were enclosed or SDL_FALSE if all the
+points were outside of the clipping rectangle.
+</returns>
+<remarks>
+<para>If <c>clip</c> is not NULL then only points inside of the clipping rectangle are
+considered.</para>
+<para>This function is available since SDL 2.0.22.</para>
+</remarks>
+</member>
+<member name="SDL_EncloseFPoints(ReadOnlySpan{SDL_FPoint}, SDL_FRect?, out SDL_FRect)">
+<summary>
+Calculate a minimal rectangle enclosing a set of points with float
+precision.
+</summary>
+<param name="points">
+an array of <see cref="SDL_FPoint">SDL_FPoint</see> structures representing points to be
+enclosed.
+</param>
+<param name="clip">an <see cref="SDL_FRect">SDL_FRect</see> used for clipping or NULL to enclose all points.</param>
+<param name="result">
+an <see cref="SDL_FRect">SDL_FRect</see> structure filled in with the minimal enclosing
+rectangle.
+</param>
+<returns>
+SDL_TRUE if any points were enclosed or SDL_FALSE if all the
+points were outside of the clipping rectangle.
+</returns>
+<remarks>
+<para>If <c>clip</c> is not NULL then only points inside of the clipping rectangle are
+considered.</para>
+<para>This function is available since SDL 2.0.22.</para>
+</remarks>
+</member>
+<member name="SDL_IntersectFRectAndLine">
+<summary>
+Calculate the intersection of a rectangle and line segment with float
+precision.
+</summary>
+<param name="rect">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the rectangle to intersect.</param>
+<param name="X1">a pointer to the starting X-coordinate of the line.</param>
+<param name="Y1">a pointer to the starting Y-coordinate of the line.</param>
+<param name="X2">a pointer to the ending X-coordinate of the line.</param>
+<param name="Y2">a pointer to the ending Y-coordinate of the line.</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>This function is used to clip a line segment to a rectangle. A line segment
+contained entirely within the rectangle or that does not intersect will
+remain unchanged. A line segment that crosses the rectangle at either or
+both ends will be clipped to the boundary of the rectangle and the new
+coordinates saved in <c>X1</c>, <c>Y1</c>, <c>X2</c>, and/or <c>Y2</c> as necessary.</para>
+<para>This function is available since SDL 2.0.22.</para>
+</remarks>
+</member>
+<member name="SDL_IntersectFRectAndLine(in SDL_FRect, ref float, ref float, ref float, ref float)">
+<summary>
+Calculate the intersection of a rectangle and line segment with float
+precision.
+</summary>
+<param name="rect">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the rectangle to intersect.</param>
+<param name="X1">the starting X-coordinate of the line.</param>
+<param name="Y1">the starting Y-coordinate of the line.</param>
+<param name="X2">the ending X-coordinate of the line.</param>
+<param name="Y2">the ending Y-coordinate of the line.</param>
+<returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>This function is used to clip a line segment to a rectangle. A line segment
+contained entirely within the rectangle or that does not intersect will
+remain unchanged. A line segment that crosses the rectangle at either or
+both ends will be clipped to the boundary of the rectangle and the new
+coordinates saved in <c>X1</c>, <c>Y1</c>, <c>X2</c>, and/or <c>Y2</c> as necessary.</para>
+<para>This function is available since SDL 2.0.22.</para>
+</remarks>
+</member>
+</doc>

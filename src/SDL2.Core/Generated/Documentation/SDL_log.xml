@@ -1,0 +1,192 @@
+<!-- Adapted from the comments of SDL_log.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_MAX_LOG_MESSAGE">
+<summary>The maximum size of a log message prior to SDL 2.0.24</summary>
+<remarks><para>As of 2.0.24 there is no limit to the length of SDL log messages.</para></remarks>
+</member>
+<member name="SDL_LogCategory">
+<summary>The predefined log categories</summary>
+<remarks>
+<para>By default the application category is enabled at the INFO level, the
+assert category is enabled at the WARN level, test is enabled at the
+VERBOSE level and all other categories are enabled at the ERROR level.</para>
+</remarks>
+</member>
+<member name="SDL_LogPriority">
+<summary>The predefined log priorities</summary>
+</member>
+<member name="SDL_LogSetAllPriority">
+<summary>Set the priority of all log categories.</summary>
+<param name="priority">the <see cref="SDL_LogPriority">SDL_LogPriority</see> to assign.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LogSetPriority"/>
+</member>
+<member name="SDL_LogSetPriority">
+<summary>Set the priority of a particular log category.</summary>
+<param name="category">the category to assign a priority to.</param>
+<param name="priority">the <see cref="SDL_LogPriority">SDL_LogPriority</see> to assign.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LogGetPriority"/>
+<seealso cref="SDL.SDL_LogSetAllPriority"/>
+</member>
+<member name="SDL_LogGetPriority">
+<summary>Get the priority of a particular log category.</summary>
+<param name="category">the category to query.</param>
+<returns>the <see cref="SDL_LogPriority">SDL_LogPriority</see> for the requested category.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LogSetPriority"/>
+</member>
+<member name="SDL_LogResetPriorities">
+<summary>Reset all priorities to default.</summary>
+<remarks>
+<para>This is called by <see cref="SDL.SDL_Quit">SDL_Quit()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_LogSetAllPriority"/>
+<seealso cref="SDL.SDL_LogSetPriority"/>
+</member>
+<member name="SDL_Log">
+<summary>Log a message with <see cref="SDL_LogCategory.SDL_LOG_CATEGORY_APPLICATION">SDL_LOG_CATEGORY_APPLICATION</see> and <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_INFO">SDL_LOG_PRIORITY_INFO</see>.</summary>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LogCritical"/>
+<seealso cref="SDL.SDL_LogDebug"/>
+<seealso cref="SDL.SDL_LogError"/>
+<seealso cref="SDL.SDL_LogInfo"/>
+<seealso cref="SDL.SDL_LogMessage"/>
+<seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
+</member>
+<member name="SDL_LogVerbose">
+<summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_VERBOSE">SDL_LOG_PRIORITY_VERBOSE</see>.</summary>
+<param name="category">the category of the message.</param>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_Log"/>
+<seealso cref="SDL.SDL_LogCritical"/>
+<seealso cref="SDL.SDL_LogDebug"/>
+<seealso cref="SDL.SDL_LogError"/>
+<seealso cref="SDL.SDL_LogInfo"/>
+<seealso cref="SDL.SDL_LogMessage"/>
+<seealso cref="SDL.SDL_LogWarn"/>
+</member>
+<member name="SDL_LogDebug">
+<summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_DEBUG">SDL_LOG_PRIORITY_DEBUG</see>.</summary>
+<param name="category">the category of the message.</param>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_Log"/>
+<seealso cref="SDL.SDL_LogCritical"/>
+<seealso cref="SDL.SDL_LogError"/>
+<seealso cref="SDL.SDL_LogInfo"/>
+<seealso cref="SDL.SDL_LogMessage"/>
+<seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
+</member>
+<member name="SDL_LogInfo">
+<summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_INFO">SDL_LOG_PRIORITY_INFO</see>.</summary>
+<param name="category">the category of the message.</param>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_Log"/>
+<seealso cref="SDL.SDL_LogCritical"/>
+<seealso cref="SDL.SDL_LogDebug"/>
+<seealso cref="SDL.SDL_LogError"/>
+<seealso cref="SDL.SDL_LogMessage"/>
+<seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
+</member>
+<member name="SDL_LogWarn">
+<summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_WARN">SDL_LOG_PRIORITY_WARN</see>.</summary>
+<param name="category">the category of the message.</param>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_Log"/>
+<seealso cref="SDL.SDL_LogCritical"/>
+<seealso cref="SDL.SDL_LogDebug"/>
+<seealso cref="SDL.SDL_LogError"/>
+<seealso cref="SDL.SDL_LogInfo"/>
+<seealso cref="SDL.SDL_LogMessage"/>
+<seealso cref="SDL.SDL_LogVerbose"/>
+</member>
+<member name="SDL_LogError">
+<summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_ERROR">SDL_LOG_PRIORITY_ERROR</see>.</summary>
+<param name="category">the category of the message.</param>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_Log"/>
+<seealso cref="SDL.SDL_LogCritical"/>
+<seealso cref="SDL.SDL_LogDebug"/>
+<seealso cref="SDL.SDL_LogInfo"/>
+<seealso cref="SDL.SDL_LogMessage"/>
+<seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
+</member>
+<member name="SDL_LogCritical">
+<summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_CRITICAL">SDL_LOG_PRIORITY_CRITICAL</see>.</summary>
+<param name="category">the category of the message.</param>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_Log"/>
+<seealso cref="SDL.SDL_LogDebug"/>
+<seealso cref="SDL.SDL_LogError"/>
+<seealso cref="SDL.SDL_LogInfo"/>
+<seealso cref="SDL.SDL_LogMessage"/>
+<seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
+</member>
+<member name="SDL_LogMessage">
+<summary>Log a message with the specified category and priority.</summary>
+<param name="category">the category of the message.</param>
+<param name="priority">the priority of the message.</param>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_Log"/>
+<seealso cref="SDL.SDL_LogCritical"/>
+<seealso cref="SDL.SDL_LogDebug"/>
+<seealso cref="SDL.SDL_LogError"/>
+<seealso cref="SDL.SDL_LogInfo"/>
+<seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
+</member>
+<member name="SDL_LogOutputFunction">
+<summary>The prototype for the log output callback function.</summary>
+<param name="category">the category of the message.</param>
+<param name="priority">the priority of the message.</param>
+<param name="message">the message being output.</param>
+<remarks><para>This function is called by SDL when there is new text to be logged.</para></remarks>
+</member>
+<member name="SDL_LogGetOutputFunction">
+<summary>Get the current log output function.</summary>
+<param name="callback">
+an <see cref="SDL_LogOutputFunction">SDL_LogOutputFunction</see> filled in with the current log
+callback.
+</param>
+<param name="userdata">
+a pointer filled in with the pointer that is passed to
+<c>callback</c>.
+</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LogSetOutputFunction(SDL_LogOutputFunction?)"/>
+</member>
+<member name="SDL_LogSetOutputFunction">
+<summary>Replace the default log output function with one of your own.</summary>
+<param name="callback">an <see cref="SDL_LogOutputFunction">SDL_LogOutputFunction</see> to call instead of the default.</param>
+<param name="userdata">a pointer that is passed to <c>callback</c>.</param>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_LogGetOutputFunction"/>
+</member>
+<member name="SDL_LogSetOutputFunction(SDL_LogOutputFunction?)">
+<summary>Replace the default log output function with one of your own.</summary>
+<param name="callback">an <see cref="SDL_LogOutputFunction">SDL_LogOutputFunction</see> to call instead of the default.</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+An exception that leaves it ends the process.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_LogGetOutputFunction"/>
+</member>
+</doc>

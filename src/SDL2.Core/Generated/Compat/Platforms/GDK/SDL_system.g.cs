@@ -11,6 +11,7 @@ namespace Janset.SDL2
     public static unsafe partial class SDL
     {
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_GDKGetTaskQueue"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
@@ -18,6 +19,7 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GDKGetTaskQueue([NativeTypeName("XTaskQueueHandle *")] nint* outTaskQueue);
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_GDKGetTaskQueue(out nint)"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
@@ -30,6 +32,7 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_GDKGetDefaultUser"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
@@ -37,6 +40,7 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GDKGetDefaultUser([NativeTypeName("XUserHandle *")] nint* outUserHandle);
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_GDKGetDefaultUser(out nint)"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
