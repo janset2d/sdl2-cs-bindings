@@ -35,6 +35,7 @@ library version.</para>
 <para>This function is available since SDL 2.0.6.</para>
 </remarks>
 <seealso cref="SDL.SDL_Vulkan_GetVkGetInstanceProcAddr"/>
+<seealso cref="SDL.SDL_Vulkan_UnloadLibrary"/>
 </member>
 <member name="SDL_Vulkan_GetVkGetInstanceProcAddr">
 <summary>Get the address of the <c>vkGetInstanceProcAddr</c> function.</summary>
@@ -48,6 +49,7 @@ creating an <see cref="SDL_Window">SDL_Window</see> with the <see cref="SDL_Wind
 <member name="SDL_Vulkan_UnloadLibrary">
 <summary>Unload the Vulkan library previously loaded by <see cref="SDL.SDL_Vulkan_LoadLibrary">SDL_Vulkan_LoadLibrary()</see></summary>
 <remarks><para>This function is available since SDL 2.0.6.</para></remarks>
+<seealso cref="SDL.SDL_Vulkan_LoadLibrary"/>
 </member>
 <member name="SDL_Vulkan_GetInstanceExtensions">
 <summary>
@@ -80,6 +82,7 @@ indicate that not all the required extensions were returned.</para>
 however, this parameter will likely be removed in future releases</para>
 <para>This function is available since SDL 2.0.6.</para>
 </remarks>
+<seealso cref="SDL.SDL_Vulkan_CreateSurface(SDL_Window, nint, out ulong)"/>
 </member>
 <member name="SDL_Vulkan_CreateSurface">
 <summary>Create a Vulkan rendering surface for a window.</summary>
@@ -97,6 +100,7 @@ created surface.
 <para>This function is available since SDL 2.0.6.</para>
 </remarks>
 <seealso cref="SDL.SDL_Vulkan_GetInstanceExtensions"/>
+<seealso cref="SDL.SDL_Vulkan_GetDrawableSize(SDL_Window, out int, out int)"/>
 </member>
 <member name="SDL_Vulkan_CreateSurface(SDL_Window, nint, out ulong)">
 <summary>Create a Vulkan rendering surface for a window.</summary>
@@ -111,6 +115,7 @@ created surface.
 <para>This function is available since SDL 2.0.6.</para>
 </remarks>
 <seealso cref="SDL.SDL_Vulkan_GetInstanceExtensions"/>
+<seealso cref="SDL.SDL_Vulkan_GetDrawableSize(SDL_Window, out int, out int)"/>
 </member>
 <member name="SDL_Vulkan_GetDrawableSize">
 <summary>Get the size of the window's underlying drawable dimensions in pixels.</summary>
@@ -126,6 +131,7 @@ disabled by the <see cref="SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED">SDL_HINT_VIDEO_H
 </remarks>
 <seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
 <seealso cref="SDL.SDL_CreateWindow"/>
+<seealso cref="SDL.SDL_Vulkan_CreateSurface(SDL_Window, nint, out ulong)"/>
 </member>
 <member name="SDL_Vulkan_GetDrawableSize(SDL_Window, out int, out int)">
 <summary>Get the size of the window's underlying drawable dimensions in pixels.</summary>
@@ -141,5 +147,6 @@ disabled by the <see cref="SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED">SDL_HINT_VIDEO_H
 </remarks>
 <seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
 <seealso cref="SDL.SDL_CreateWindow"/>
+<seealso cref="SDL.SDL_Vulkan_CreateSurface(SDL_Window, nint, out ulong)"/>
 </member>
 </doc>

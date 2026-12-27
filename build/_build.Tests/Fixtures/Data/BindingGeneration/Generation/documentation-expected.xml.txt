@@ -11,6 +11,9 @@
 </member>
 <member name="SDL_Size.w">
 <summary>the width, &lt; 10 &amp; &gt; 0</summary>
+<remarks><para>Zero is empty.</para></remarks>
+<seealso cref="SDL_Size"/>
+<seealso cref="SDL_Flags"/>
 </member>
 <member name="SDL_Flags">
 <summary>What a door does.</summary>
@@ -33,7 +36,7 @@ the default</description></item>
 <member name="SDL_GetName">
 <summary>Get a name, which must be freed with SDL_free().</summary>
 <param name="key">the key to look up.</param>
-<returns>a pointer to a name. Call SDL_free() on it.</returns>
+<returns>a pointer to a name in UTF-8 encoding. Call SDL_free() on it.</returns>
 <remarks>
 <para>The pointer returned is owned by the caller. It is
 never <c>NULL</c>.</para>
@@ -41,7 +44,9 @@ never <c>NULL</c>.</para>
 SDL_GetName("a");
 </code>
 <para>This function is available since SDL 2.0.0.</para>
+<para>It is safe to call it on any thread.</para>
 </remarks>
+<seealso cref="SDL.SDL_Measure(ReadOnlySpan{byte}, out SDL_Size)"/>
 </member>
 <member name="SDL_GetName(string)">
 <summary>Get a name.</summary>
@@ -54,7 +59,9 @@ never <c>NULL</c>.</para>
 SDL_GetName("a");
 </code>
 <para>This function is available since SDL 2.0.0.</para>
+<para>It is safe to call it on any thread.</para>
 </remarks>
+<seealso cref="SDL.SDL_Measure(ReadOnlySpan{byte}, out SDL_Size)"/>
 </member>
 <member name="SDL_Measure">
 <summary>Measure <c>count</c> points into an <see cref="SDL_Size">SDL_Size</see>.</summary>
@@ -74,6 +81,22 @@ filled.</para>
 <returns>0 or -1.</returns>
 <exception cref="System.ArgumentException"><paramref name="points"/>: It needs 4 elements.</exception>
 <remarks><para>It is filled.</para></remarks>
+</member>
+<member name="SDL_Move">
+<summary>Move to an Guid.</summary>
+<param name="place">the place, or NULL.</param>
+<remarks>
+<para><c>place</c> is written.
+If <c>place</c> is NULL, nothing moves.</para>
+</remarks>
+</member>
+<member name="SDL_Move()">
+<summary>Move to an Guid.</summary>
+</member>
+<member name="SDL_Move(ref SDL_Size)">
+<summary>Move to an Guid.</summary>
+<param name="place">the place.</param>
+<remarks><para><c>place</c> is written.</para></remarks>
 </member>
 <member name="SDL_Say">
 <summary>Say something.</summary>

@@ -17,6 +17,7 @@ if (error_code != 0)
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_ClearError"/>
+<seealso cref="SDL.SDL_GetError"/>
 </member>
 <member name="SDL_GetError">
 <summary>
@@ -49,6 +50,7 @@ application.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_ClearError"/>
+<seealso cref="SDL.SDL_SetError"/>
 </member>
 <member name="SDL_GetError()">
 <summary>
@@ -79,6 +81,7 @@ will not interfere with the current thread's operation.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_ClearError"/>
+<seealso cref="SDL.SDL_SetError"/>
 </member>
 <member name="SDL_GetErrorMsg">
 <summary>Get the last error message that was set for the current thread.</summary>
@@ -93,10 +96,12 @@ the current thread.
 otherwise operates exactly the same as <see cref="SDL.SDL_GetError">SDL_GetError()</see>.</para>
 <para>This function is available since SDL 2.0.14.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetError"/>
 </member>
 <member name="SDL_ClearError">
 <summary>Clear any previous error message for this thread.</summary>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetError"/>
+<seealso cref="SDL.SDL_SetError"/>
 </member>
 </doc>

@@ -140,9 +140,11 @@ internal sealed class ClangSharpFrontendTests
                 "comments.h:15 Untagged.MEMBER() /**< behind a value */",
                 "comments.h:16 Untagged() /** Only a typedef names it. */",
                 "comments.h:18 Handle() /** An opaque type. */",
-                "comments.h:20 Callback() /** A callback. */",
-                "comments.h:22 comment_function(count,param) /** A function. */",
-                "comments.h:26 comment_view() /** Of one platform. */",
+                "comments.h:20 Opaque_() /** Above the tag. */",
+                "comments.h:21 Opaque() /** Above the tag. */",
+                "comments.h:23 Callback() /** A callback. */",
+                "comments.h:25 comment_function(count,param) /** A function. */",
+                "comments.h:29 comment_view() /** Of one platform. */",
             ],
             CollectionOrdering.Matching);
     }

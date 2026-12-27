@@ -105,6 +105,7 @@ prepare to play sound (with <see cref="SDL_mixer.Mix_OpenAudio">Mix_OpenAudio()<
 load audio data to play with that device.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_Quit"/>
 </member>
 <member name="Mix_Quit">
 <summary>Deinitialize SDL_mixer.</summary>
@@ -123,6 +124,10 @@ While this isn't required, be aware of the risks of deviating from that
 behavior.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_Init"/>
+</member>
+<member name="MIX_CHANNELS">
+<summary>The default mixer has 8 simultaneous mixing channels</summary>
 </member>
 <member name="Mix_Chunk">
 <summary>The internal format for an audio chunk</summary>
@@ -206,6 +211,7 @@ should dispose of the device with <see cref="SDL_mixer.Mix_CloseAudio">Mix_Close
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_OpenAudioDevice"/>
+<seealso cref="SDL_mixer.Mix_CloseAudio"/>
 </member>
 <member name="Mix_OpenAudioDevice">
 <summary>Open a specific audio device for playback.</summary>
@@ -293,6 +299,7 @@ should dispose of the device with Mix_CloseDevice().</para>
 <para>This function is available since SDL_mixer 2.0.2.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_OpenAudio"/>
+<seealso cref="SDL_mixer.Mix_QuerySpec(out int, out ushort, out int)"/>
 </member>
 <member name="Mix_OpenAudioDevice(int, ushort, int, int, string, int)">
 <summary>Open a specific audio device for playback.</summary>
@@ -380,6 +387,7 @@ should dispose of the device with Mix_CloseDevice().</para>
 <para>This function is available since SDL_mixer 2.0.2.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_OpenAudio"/>
+<seealso cref="SDL_mixer.Mix_QuerySpec(out int, out ushort, out int)"/>
 </member>
 <member name="Mix_PauseAudio">
 <summary>Suspend or resume the whole audio output.</summary>
@@ -411,6 +419,7 @@ probably be ignored.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_OpenAudio"/>
+<seealso cref="SDL_mixer.Mix_OpenAudioDevice"/>
 </member>
 <member name="Mix_QuerySpec(out int, out ushort, out int)">
 <summary>Find out what the actual audio device parameters are.</summary>
@@ -437,6 +446,7 @@ probably be ignored.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_OpenAudio"/>
+<seealso cref="SDL_mixer.Mix_OpenAudioDevice"/>
 </member>
 <member name="Mix_AllocateChannels">
 <summary>Dynamically change the number of channels managed by the mixer.</summary>
@@ -500,6 +510,7 @@ details for you.</para>
 since 2.0.0).</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_LoadWAV(string)"/>
+<seealso cref="SDL_mixer.Mix_FreeChunk"/>
 </member>
 <member name="Mix_LoadWAV">
 <summary>Load a supported audio format into a chunk.</summary>
@@ -532,6 +543,7 @@ are using the macro, which was available since the dawn of time.</para>
 since 2.0.0).</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_LoadWAV_RW"/>
+<seealso cref="SDL_mixer.Mix_FreeChunk"/>
 </member>
 <member name="Mix_LoadWAV(string)">
 <summary>Load a supported audio format into a chunk.</summary>
@@ -564,6 +576,7 @@ are using the macro, which was available since the dawn of time.</para>
 since 2.0.0).</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_LoadWAV_RW"/>
+<seealso cref="SDL_mixer.Mix_FreeChunk"/>
 </member>
 <member name="Mix_LoadMUS">
 <summary>Load a supported audio format into a music object.</summary>
@@ -587,6 +600,7 @@ allocate, but SDL_mixer only offers a single "music" channel.</para>
 <see cref="SDL_mixer.Mix_FreeMusic">Mix_FreeMusic()</see>.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_FreeMusic"/>
 </member>
 <member name="Mix_LoadMUS(string)">
 <summary>Load a supported audio format into a music object.</summary>
@@ -610,6 +624,7 @@ allocate, but SDL_mixer only offers a single "music" channel.</para>
 <see cref="SDL_mixer.Mix_FreeMusic">Mix_FreeMusic()</see>.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_FreeMusic"/>
 </member>
 <member name="Mix_LoadMUS_RW">
 <summary>Load a supported audio format into a music object.</summary>
@@ -648,6 +663,7 @@ caller knows the format, or wants to force it, it should use
 <see cref="SDL_mixer.Mix_FreeMusic">Mix_FreeMusic()</see>.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_FreeMusic"/>
 </member>
 <member name="Mix_LoadMUSType_RW">
 <summary>Load an audio format into a music object, assuming a specific format.</summary>
@@ -699,6 +715,7 @@ those details for you (but not let you specify the music type explicitly)..</par
 <see cref="SDL_mixer.Mix_FreeMusic">Mix_FreeMusic()</see>.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_FreeMusic"/>
 </member>
 <member name="Mix_QuickLoad_WAV">
 <summary>Load a WAV file from memory as quickly as possible.</summary>
@@ -727,6 +744,7 @@ available until <see cref="SDL_mixer.Mix_FreeChunk">Mix_FreeChunk()</see> is cal
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_LoadWAV_RW"/>
+<seealso cref="SDL_mixer.Mix_FreeChunk"/>
 </member>
 <member name="Mix_QuickLoad_RAW">
 <summary>Load a raw audio data from memory as quickly as possible.</summary>
@@ -741,6 +759,7 @@ format.</para>
 available until <see cref="SDL_mixer.Mix_FreeChunk">Mix_FreeChunk()</see> is called on the returned chunk.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_FreeChunk"/>
 </member>
 <member name="Mix_FreeChunk">
 <summary>Free an audio chunk.</summary>
@@ -756,6 +775,7 @@ specified by <see cref="SDL_mixer.Mix_ChannelFinished">Mix_ChannelFinished()</se
 <seealso cref="SDL_mixer.Mix_LoadWAV(string)"/>
 <seealso cref="SDL_mixer.Mix_LoadWAV_RW"/>
 <seealso cref="SDL_mixer.Mix_QuickLoad_WAV"/>
+<seealso cref="SDL_mixer.Mix_QuickLoad_RAW"/>
 </member>
 <member name="Mix_FreeMusic">
 <summary>Free a music object.</summary>
@@ -769,6 +789,7 @@ this, be sure to call <see cref="SDL_mixer.Mix_HaltMusic">Mix_HaltMusic()</see> 
 </remarks>
 <seealso cref="SDL_mixer.Mix_LoadMUS(string)"/>
 <seealso cref="SDL_mixer.Mix_LoadMUS_RW"/>
+<seealso cref="SDL_mixer.Mix_LoadMUSType_RW"/>
 </member>
 <member name="Mix_GetNumChunkDecoders">
 <summary>Get a list of chunk decoders that this build of SDL_mixer provides.</summary>
@@ -786,6 +807,7 @@ The pointers remain valid until you call <see cref="SDL_mixer.Mix_CloseAudio">Mi
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetChunkDecoder"/>
+<seealso cref="SDL_mixer.Mix_HasChunkDecoder(string)"/>
 </member>
 <member name="Mix_GetChunkDecoder">
 <summary>Get a chunk decoder's name.</summary>
@@ -801,6 +823,7 @@ call <see cref="SDL_mixer.Mix_OpenAudio">Mix_OpenAudio()</see> or <see cref="SDL
 as decoders are activated at device open time.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_GetNumChunkDecoders"/>
 </member>
 <member name="Mix_GetChunkDecoder(int)">
 <summary>Get a chunk decoder's name.</summary>
@@ -816,6 +839,7 @@ call <see cref="SDL_mixer.Mix_OpenAudio">Mix_OpenAudio()</see> or <see cref="SDL
 as decoders are activated at device open time.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_GetNumChunkDecoders"/>
 </member>
 <member name="Mix_HasChunkDecoder">
 <summary>Check if a chunk decoder is available by name.</summary>
@@ -835,6 +859,7 @@ capital letters (some example names are "AIFF", "VOC", "WAV").</para>
 <para>This function is available since SDL_mixer 2.0.2.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetNumChunkDecoders"/>
+<seealso cref="SDL_mixer.Mix_GetChunkDecoder"/>
 </member>
 <member name="Mix_HasChunkDecoder(string)">
 <summary>Check if a chunk decoder is available by name.</summary>
@@ -854,6 +879,7 @@ capital letters (some example names are "AIFF", "VOC", "WAV").</para>
 <para>This function is available since SDL_mixer 2.0.2.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetNumChunkDecoders"/>
+<seealso cref="SDL_mixer.Mix_GetChunkDecoder"/>
 </member>
 <member name="Mix_GetNumMusicDecoders">
 <summary>Get a list of music decoders that this build of SDL_mixer provides.</summary>
@@ -871,6 +897,7 @@ The pointers remain valid until you call <see cref="SDL_mixer.Mix_CloseAudio">Mi
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetMusicDecoder"/>
+<seealso cref="SDL_mixer.Mix_HasMusicDecoder(string)"/>
 </member>
 <member name="Mix_GetMusicDecoder">
 <summary>Get a music decoder's name.</summary>
@@ -886,6 +913,7 @@ call <see cref="SDL_mixer.Mix_OpenAudio">Mix_OpenAudio()</see> or <see cref="SDL
 as decoders are activated at device open time.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_GetNumMusicDecoders"/>
 </member>
 <member name="Mix_GetMusicDecoder(int)">
 <summary>Get a music decoder's name.</summary>
@@ -901,6 +929,7 @@ call <see cref="SDL_mixer.Mix_OpenAudio">Mix_OpenAudio()</see> or <see cref="SDL
 as decoders are activated at device open time.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_GetNumMusicDecoders"/>
 </member>
 <member name="Mix_HasMusicDecoder">
 <summary>Check if a music decoder is available by name.</summary>
@@ -920,6 +949,7 @@ capital letters (some example names are "MOD", "MP3", "FLAC").</para>
 <para>This function is available since SDL_mixer 2.6.0</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetNumMusicDecoders"/>
+<seealso cref="SDL_mixer.Mix_GetMusicDecoder"/>
 </member>
 <member name="Mix_HasMusicDecoder(string)">
 <summary>Check if a music decoder is available by name.</summary>
@@ -939,6 +969,7 @@ capital letters (some example names are "MOD", "MP3", "FLAC").</para>
 <para>This function is available since SDL_mixer 2.6.0</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetNumMusicDecoders"/>
+<seealso cref="SDL_mixer.Mix_GetMusicDecoder"/>
 </member>
 <member name="Mix_GetMusicType">
 <summary>Find out the format of a mixer music.</summary>
@@ -975,6 +1006,7 @@ an empty string ("").</para>
 <seealso cref="SDL_mixer.Mix_GetMusicTitleTag"/>
 <seealso cref="SDL_mixer.Mix_GetMusicArtistTag"/>
 <seealso cref="SDL_mixer.Mix_GetMusicAlbumTag"/>
+<seealso cref="SDL_mixer.Mix_GetMusicCopyrightTag"/>
 </member>
 <member name="Mix_GetMusicTitleTag">
 <summary>Get the title for a music object.</summary>
@@ -996,6 +1028,7 @@ an empty string ("").</para>
 <seealso cref="SDL_mixer.Mix_GetMusicTitle"/>
 <seealso cref="SDL_mixer.Mix_GetMusicArtistTag"/>
 <seealso cref="SDL_mixer.Mix_GetMusicAlbumTag"/>
+<seealso cref="SDL_mixer.Mix_GetMusicCopyrightTag"/>
 </member>
 <member name="Mix_GetMusicArtistTag">
 <summary>Get the artist name for a music object.</summary>
@@ -1013,6 +1046,7 @@ an empty string ("").</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetMusicTitleTag"/>
 <seealso cref="SDL_mixer.Mix_GetMusicAlbumTag"/>
+<seealso cref="SDL_mixer.Mix_GetMusicCopyrightTag"/>
 </member>
 <member name="Mix_GetMusicAlbumTag">
 <summary>Get the album name for a music object.</summary>
@@ -1030,6 +1064,7 @@ an empty string ("").</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetMusicTitleTag"/>
 <seealso cref="SDL_mixer.Mix_GetMusicArtistTag"/>
+<seealso cref="SDL_mixer.Mix_GetMusicCopyrightTag"/>
 </member>
 <member name="Mix_GetMusicCopyrightTag">
 <summary>Get the copyright text for a music object.</summary>
@@ -1047,6 +1082,7 @@ an empty string ("").</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetMusicTitleTag"/>
 <seealso cref="SDL_mixer.Mix_GetMusicArtistTag"/>
+<seealso cref="SDL_mixer.Mix_GetMusicAlbumTag"/>
 </member>
 <member name="Mix_SetPostMix">
 <summary>Set a function that is called after all mixing is performed.</summary>
@@ -1075,6 +1111,7 @@ a new one callback is set.</para>
 be prepared to handle them from a single function.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_HookMusic"/>
 </member>
 <member name="Mix_HookMusic">
 <summary>Add your own music player or additional mixer function.</summary>
@@ -1110,6 +1147,7 @@ available. If you need to mix multiple inputs, be prepared to handle them
 from a single function.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_SetPostMix"/>
 </member>
 <member name="Mix_HookMusicFinished">
 <summary>Set a callback that runs when a music object has stopped playing.</summary>
@@ -1305,6 +1343,7 @@ inconsistency here.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_SetPosition"/>
+<seealso cref="SDL_mixer.Mix_SetDistance"/>
 </member>
 <member name="Mix_SetPosition">
 <summary>Set the position of a channel.</summary>
@@ -1499,6 +1538,7 @@ on the value of SDL_GetTicks() when the channel started playing.</para>
 <para>If no channel with this tag is currently playing, this function returns -1.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_GroupNewer"/>
 </member>
 <member name="Mix_GroupNewer">
 <summary>Find the "most recent" sample playing in a group of channels.</summary>
@@ -1511,6 +1551,7 @@ on the value of SDL_GetTicks() when the channel started playing.</para>
 <para>If no channel with this tag is currently playing, this function returns -1.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_GroupOldest"/>
 </member>
 <member name="Mix_PlayChannel">
 <summary>Play an audio chunk on a specific channel.</summary>
@@ -2074,6 +2115,7 @@ of the music, as if it were just started.</para>
 <returns>1 if music is paused, 0 otherwise.</returns>
 <remarks><para>This function is available since SDL_mixer 2.0.0.</para></remarks>
 <seealso cref="SDL_mixer.Mix_PauseMusic"/>
+<seealso cref="SDL_mixer.Mix_ResumeMusic"/>
 </member>
 <member name="Mix_ModMusicJumpToOrder">
 <summary>Jump to a given order in mod music.</summary>
@@ -2307,6 +2349,7 @@ calling the callback again for further paths. If the callback never returns
 soundfont is acceptable for use.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_GetSoundFonts"/>
 </member>
 <member name="Mix_SetTimidityCfg">
 <summary>Set full path of the Timidity config file.</summary>
@@ -2340,6 +2383,7 @@ play MIDI files.</para>
 free'd by the caller.</para>
 <para>This function is available since SDL_mixer 2.6.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_SetTimidityCfg"/>
 </member>
 <member name="Mix_GetTimidityCfg()">
 <summary>Get full path of a previously-specified Timidity config file.</summary>
@@ -2349,6 +2393,7 @@ free'd by the caller.</para>
 <para>If a path has never been specified, this returns NULL.</para>
 <para>This function is available since SDL_mixer 2.6.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_SetTimidityCfg"/>
 </member>
 <member name="Mix_GetChunk">
 <summary>Get the <see cref="Mix_Chunk">Mix_Chunk</see> currently associated with a mixer channel.</summary>
@@ -2388,5 +2433,6 @@ call <see cref="SDL_mixer.Mix_OpenAudio">Mix_OpenAudio</see> again, as the audio
 the existing chunks will not be converted to match.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_mixer.Mix_Quit"/>
 </member>
 </doc>

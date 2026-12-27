@@ -22,7 +22,8 @@ public sealed class DocumentationWriterTests
             ("SDL_GetName", "key", "utf8"),
             ("SDL_GetName", "return", "freed"),
             ("SDL_Measure", "points", "ReadOnlySpan(count)"),
-            ("SDL_Measure", "size", "out")),
+            ("SDL_Measure", "size", "out"),
+            ("SDL_Move", "place", "ref?")),
         Documentation = new DocumentationConfig
         {
             AddedParameters = Entries(("SDL_Measure", "count", "the number of points.")),
@@ -53,12 +54,16 @@ public sealed class DocumentationWriterTests
     [Arguments("SDL_GetName", "param key", "param keys", "SDL_door.h:6 SDL_GetName: SDL describes 'keys', and the function has no such parameter")]
     [Arguments("SDL_GetName", " * \\param key the key", " * \\param other the key", "SDL_GetName: SDL says nothing about the parameter 'key': describe it in added_parameters")]
     [Arguments("SDL_GetName", "Get a name, which must be freed with SDL_free().", "You own it, free it.", "SDL_GetName: no rule leaves a summary for its friendly forms")]
-    [Arguments("SDL_Size", " * A size.", " * \\sa SDL_Flags", "SDL_door.h:1 SDL_Size: the text has no summary")]
+    [Arguments("SDL_Flags", "brief What a door does.", "sa SDL_Size", "SDL_door.h:3 SDL_Flags: the text has no summary")]
     [Arguments("SDL_GetName", "never `NULL`", "a pointer", "SDL_GetName: decide in friendly_sentences what its friendly forms say for \"It is a pointer.\"")]
     [Arguments("SDL_Measure", "0 or -1", "0 for f(&size)", "SDL_Measure: decide in friendly_sentences what its friendly forms say for \"0 for f(&size).\"")]
     [Arguments("SDL_Measure", "0 or -1", "0 when `count` is 0", "SDL_Measure: decide in friendly_sentences what its friendly forms say for \"0 when `count` is 0.\"")]
     [Arguments("SDL_Measure", "0 or -1", "0 when `size` is NULL", "SDL_Measure: decide in friendly_sentences what its friendly forms say for \"0 when `size` is NULL.\"")]
     [Arguments("SDL_Measure", "`count` points", "all points", "the entry SDL_Measure: '" + CountSentence + "' of 'documentation' matches nothing")]
+    [Arguments("SDL_Measure", " a pointer filled in with the size, may be NULL.", "", "SDL_Measure: SDL says nothing about the parameter 'size': describe it in added_parameters")]
+    [Arguments("SDL_Measure", "returns 0 or -1.", "threadsafety A pointer `size`.",
+        "SDL_Measure: decide in friendly_sentences what its friendly forms say for \"A pointer `size`.\"")]
+    [Arguments("SDL_Move", "Move to", "`place` or NULL, move to", "SDL_Move: decide in friendly_sentences what its friendly forms say for \"`place` or NULL, move to an Guid.\"")]
     [Arguments("SDL_Say", "Say something", "Say 100%d", "SDL_Say: decide in friendly_sentences what its friendly forms say for \"Say 100%d.\"")]
     public async Task WriteAsync_Should_Stop_At_What_Nobody_Has_Decided(string name, string text, string changed, string error)
     {
@@ -66,6 +71,23 @@ public sealed class DocumentationWriterTests
         var writer = Writer(world, Profile, name, text, changed);
 
         await Assert.That(Lines(await Assert.ThrowsAsync<InvalidOperationException>(() => writer.WriteAsync(world.RepoRoot.Combine(Root))))).Contains(error);
+    }
+
+    /// <summary>The first one stands, as in the neutral view. Nobody would see the other one, and an unknown command in it stops the run all the same.</summary>
+    [Test]
+    public async Task WriteAsync_Should_Report_A_Second_Comment_And_Read_Those_That_No_Member_Takes()
+    {
+        var world = World();
+        var second = new NativeComment("SDL_Say", "/** Say it on another platform. */", "SDL_door.h", 40, []);
+
+        var report = await new DocumentationWriter(world.CakeContext, Profile, [.. Comments("", "", ""), second]).WriteAsync(world.RepoRoot.Combine(Root));
+        NativeComment[] unread = [second with { Text = "/** \\blink */" }, new NativeComment("SDL_Gone", "/** \\gone */", "SDL_door.h", 41, [])];
+        var failing = new DocumentationWriter(world.CakeContext, Profile, [.. Comments("", "", ""), .. unread]);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => failing.WriteAsync(world.RepoRoot.Combine(Root)));
+
+        await Assert.That(report).Contains("Second comment: SDL_Say: SDL_door.h:40 is left out, SDL_door.h:9 stands");
+        await Assert.That(Lines(error)).Contains("SDL_door.h:40 SDL_Say: the command '\\blink' has no translation");
+        await Assert.That(Lines(error)).Contains("SDL_door.h:41 SDL_Gone: the command '\\gone' has no translation");
     }
 
     [Test]
@@ -103,10 +125,10 @@ public sealed class DocumentationWriterTests
                 FriendlySentences = Profile.Documentation.FriendlySentences.AddRange(Decide("SDL_GetName", "It is a pointer.", null)),
             },
         };
-        var comments = Comments("SDL_GetName", "never `NULL`", "a pointer");
-        comments["SDL_Flags"] = comments["SDL_Flags"] with { Text = comments["SDL_Flags"].Text.Replace("\\brief", "\\blink", StringComparison.Ordinal) };
+        var comments = Comments("SDL_GetName", "never `NULL`", "a pointer")
+            .Select(comment => comment.Name == "SDL_Flags" ? comment with { Text = comment.Text.Replace("\\brief", "\\blink", StringComparison.Ordinal) } : comment);
 
-        await new DocumentationWriter(world.CakeContext, profile, comments).WriteAsync(world.RepoRoot.Combine(Root));
+        await new DocumentationWriter(world.CakeContext, profile, [.. comments]).WriteAsync(world.RepoRoot.Combine(Root));
 
         await Assert.That(world.ReadAllText($"{Root}/Documentation/SDL_door.xml")).Contains("<para>It is\na pointer.</para>").And.Contains("<summary>What a door does.</summary>");
     }
@@ -123,24 +145,18 @@ public sealed class DocumentationWriterTests
         new(world.CakeContext, profile, Comments(name, text, changed));
 
     /// <summary>The comments of the fixture, one of them with another text. The line of each is its position.</summary>
-    private static Dictionary<string, NativeComment> Comments(string name, string text, string changed)
+    private static NativeComment[] Comments(string name, string text, string changed)
     {
-        var comments = CakeJsonExtensions
+        return [.. CakeJsonExtensions
             .DeserializeJson<Dictionary<string, string>>(FixtureLoader.Load($"{Data}-comments.json"))!
-            .Select((comment, index) => new NativeComment(comment.Key, comment.Value, "SDL_door.h", (uint)index + 1, comment.Key switch
+            .Select((comment, index) => new NativeComment(comment.Key, Changed(comment.Key, comment.Value), "SDL_door.h", (uint)index + 1, comment.Key switch
             {
                 "SDL_GetName" => ["key"],
                 "SDL_Measure" => ["points", "count", "size"],
                 _ => [],
-            }))
-            .ToDictionary(comment => comment.Name, StringComparer.Ordinal);
+            }))];
 
-        if (text.Length > 0)
-        {
-            comments[name] = comments[name] with { Text = comments[name].Text.Replace(text, changed, StringComparison.Ordinal) };
-        }
-
-        return comments;
+        string Changed(string key, string comment) => key == name && text.Length > 0 ? comment.Replace(text, changed, StringComparison.Ordinal) : comment;
     }
 
     private static string[] Lines(Exception? error) => error!.Message.Split('\n');

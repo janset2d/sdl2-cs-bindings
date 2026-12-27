@@ -11,11 +11,13 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_atomic.xml' path='doc/member[@name="SDL_AtomicIncRef"]/*'/>
         public static int SDL_AtomicIncRef(SDL_atomic_t* a)
         {
             return SDL_AtomicAdd(a, 1);
         }
 
+        /// <include file='../Documentation/SDL_atomic.xml' path='doc/member[@name="SDL_AtomicIncRef(ref SDL_atomic_t)"]/*'/>
         public static int SDL_AtomicIncRef(ref SDL_atomic_t a)
         {
             fixed (SDL_atomic_t* aPointer = &a)
@@ -24,11 +26,13 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_atomic.xml' path='doc/member[@name="SDL_AtomicDecRef"]/*'/>
         public static SDL_bool SDL_AtomicDecRef(SDL_atomic_t* a)
         {
             return (SDL_AtomicAdd(a, -1) == 1) ? SDL_TRUE : SDL_FALSE;
         }
 
+        /// <include file='../Documentation/SDL_atomic.xml' path='doc/member[@name="SDL_AtomicDecRef(ref SDL_atomic_t)"]/*'/>
         public static SDL_bool SDL_AtomicDecRef(ref SDL_atomic_t a)
         {
             fixed (SDL_atomic_t* aPointer = &a)

@@ -25,6 +25,7 @@ another thread. See <see cref="SDL.SDL_TryLockMutex">SDL_TryLockMutex()</see> to
 <seealso cref="SDL.SDL_DestroyMutex"/>
 <seealso cref="SDL.SDL_LockMutex"/>
 <seealso cref="SDL.SDL_TryLockMutex"/>
+<seealso cref="SDL.SDL_UnlockMutex"/>
 </member>
 <member name="SDL_LockMutex">
 <summary>Lock the mutex.</summary>
@@ -57,6 +58,7 @@ don't want to wait for it, and will return to it to try again later.</para>
 <seealso cref="SDL.SDL_CreateMutex"/>
 <seealso cref="SDL.SDL_DestroyMutex"/>
 <seealso cref="SDL.SDL_LockMutex"/>
+<seealso cref="SDL.SDL_UnlockMutex"/>
 </member>
 <member name="SDL_UnlockMutex">
 <summary>Unlock the mutex.</summary>
@@ -86,6 +88,7 @@ on the platform.</para>
 <seealso cref="SDL.SDL_CreateMutex"/>
 <seealso cref="SDL.SDL_LockMutex"/>
 <seealso cref="SDL.SDL_TryLockMutex"/>
+<seealso cref="SDL.SDL_UnlockMutex"/>
 </member>
 <member name="SDL_CreateSemaphore">
 <summary>Create a semaphore.</summary>
@@ -107,6 +110,7 @@ wake waiting threads and allow them to retry the wait operation.</para>
 <seealso cref="SDL.SDL_SemTryWait"/>
 <seealso cref="SDL.SDL_SemValue"/>
 <seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
 </member>
 <member name="SDL_DestroySemaphore">
 <summary>Destroy a semaphore.</summary>
@@ -121,6 +125,7 @@ waiting on it.</para>
 <seealso cref="SDL.SDL_SemTryWait"/>
 <seealso cref="SDL.SDL_SemValue"/>
 <seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
 </member>
 <member name="SDL_SemWait">
 <summary>Wait until a semaphore has a positive value and then decrements it.</summary>
@@ -144,6 +149,7 @@ length of <see cref="SDL.SDL_MUTEX_MAXWAIT">SDL_MUTEX_MAXWAIT</see>.</para>
 <seealso cref="SDL.SDL_SemTryWait"/>
 <seealso cref="SDL.SDL_SemValue"/>
 <seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
 </member>
 <member name="SDL_SemTryWait">
 <summary>See if a semaphore has a positive value and decrement it if it does.</summary>
@@ -165,6 +171,7 @@ returns <see cref="SDL.SDL_MUTEX_TIMEDOUT">SDL_MUTEX_TIMEDOUT</see>.</para>
 <seealso cref="SDL.SDL_SemPost"/>
 <seealso cref="SDL.SDL_SemValue"/>
 <seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
 </member>
 <member name="SDL_SemWaitTimeout">
 <summary>Wait until a semaphore has a positive value and then decrements it.</summary>
@@ -187,6 +194,7 @@ successful it will atomically decrement the semaphore value.</para>
 <seealso cref="SDL.SDL_SemPost"/>
 <seealso cref="SDL.SDL_SemTryWait"/>
 <seealso cref="SDL.SDL_SemValue"/>
+<seealso cref="SDL.SDL_SemWait"/>
 </member>
 <member name="SDL_SemPost">
 <summary>Atomically increment a semaphore's value and wake waiting threads.</summary>
@@ -201,12 +209,14 @@ successful it will atomically decrement the semaphore value.</para>
 <seealso cref="SDL.SDL_SemTryWait"/>
 <seealso cref="SDL.SDL_SemValue"/>
 <seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
 </member>
 <member name="SDL_SemValue">
 <summary>Get the current value of a semaphore.</summary>
 <param name="sem">the semaphore to query.</param>
 <returns>the current value of the semaphore.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_CreateSemaphore"/>
 </member>
 <member name="SDL_CreateCond">
 <summary>Create a condition variable.</summary>
@@ -219,6 +229,7 @@ for more information.
 <seealso cref="SDL.SDL_CondSignal"/>
 <seealso cref="SDL.SDL_CondWait"/>
 <seealso cref="SDL.SDL_CondWaitTimeout"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
 </member>
 <member name="SDL_DestroyCond">
 <summary>Destroy a condition variable.</summary>
@@ -228,6 +239,7 @@ for more information.
 <seealso cref="SDL.SDL_CondSignal"/>
 <seealso cref="SDL.SDL_CondWait"/>
 <seealso cref="SDL.SDL_CondWaitTimeout"/>
+<seealso cref="SDL.SDL_CreateCond"/>
 </member>
 <member name="SDL_CondSignal">
 <summary>Restart one of the threads that are waiting on the condition variable.</summary>
@@ -241,6 +253,7 @@ for more information.
 <seealso cref="SDL.SDL_CondWait"/>
 <seealso cref="SDL.SDL_CondWaitTimeout"/>
 <seealso cref="SDL.SDL_CreateCond"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
 </member>
 <member name="SDL_CondBroadcast">
 <summary>Restart all threads that are waiting on the condition variable.</summary>
@@ -254,6 +267,7 @@ for more information.
 <seealso cref="SDL.SDL_CondWait"/>
 <seealso cref="SDL.SDL_CondWaitTimeout"/>
 <seealso cref="SDL.SDL_CreateCond"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
 </member>
 <member name="SDL_CondWait">
 <summary>Wait until a condition variable is signaled.</summary>
@@ -277,6 +291,7 @@ time length of <see cref="SDL.SDL_MUTEX_MAXWAIT">SDL_MUTEX_MAXWAIT</see>.</para>
 <seealso cref="SDL.SDL_CondSignal"/>
 <seealso cref="SDL.SDL_CondWaitTimeout"/>
 <seealso cref="SDL.SDL_CreateCond"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
 </member>
 <member name="SDL_CondWaitTimeout">
 <summary>Wait until a condition variable is signaled or a certain time has passed.</summary>
@@ -304,5 +319,6 @@ returns.</para>
 <seealso cref="SDL.SDL_CondSignal"/>
 <seealso cref="SDL.SDL_CondWait"/>
 <seealso cref="SDL.SDL_CreateCond"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
 </member>
 </doc>

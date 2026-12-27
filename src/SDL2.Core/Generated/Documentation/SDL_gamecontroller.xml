@@ -1,5 +1,8 @@
 <!-- Adapted from the comments of SDL_gamecontroller.h. THIRD-PARTY-NOTICES.txt has its license. -->
 <doc>
+<member name="SDL_GameController">
+<summary>The gamecontroller structure used to identify an SDL game controller</summary>
+</member>
 <member name="SDL_GameControllerButtonBind">
 <summary>Get the SDL joystick layer binding for this controller button/axis mapping</summary>
 </member>
@@ -29,6 +32,7 @@ constrained environment.</para>
 </remarks>
 <seealso cref="SDL.SDL_GameControllerAddMapping(string)"/>
 <seealso cref="SDL.SDL_GameControllerMappingForGUID"/>
+<seealso cref="SDL_EventType.SDL_CONTROLLERDEVICEADDED"/>
 </member>
 <member name="SDL_GameControllerAddMapping">
 <summary>
@@ -61,6 +65,7 @@ in at the time that <see cref="SDL.SDL_Init">SDL_Init</see> is called.</para>
 </remarks>
 <seealso cref="SDL.SDL_GameControllerMapping"/>
 <seealso cref="SDL.SDL_GameControllerMappingForGUID"/>
+<seealso cref="SDL_EventType.SDL_CONTROLLERDEVICEADDED"/>
 </member>
 <member name="SDL_GameControllerAddMapping(string)">
 <summary>
@@ -93,6 +98,7 @@ in at the time that <see cref="SDL.SDL_Init">SDL_Init</see> is called.</para>
 </remarks>
 <seealso cref="SDL.SDL_GameControllerMapping"/>
 <seealso cref="SDL.SDL_GameControllerMappingForGUID"/>
+<seealso cref="SDL_EventType.SDL_CONTROLLERDEVICEADDED"/>
 </member>
 <member name="SDL_GameControllerNumMappings">
 <summary>Get the number of mappings installed.</summary>
@@ -127,6 +133,7 @@ information.
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_JoystickGetDeviceGUID"/>
+<seealso cref="SDL.SDL_JoystickGetGUID"/>
 </member>
 <member name="SDL_GameControllerMappingForGUID(Guid)">
 <summary>Get the game controller mapping string for a given GUID.</summary>
@@ -137,6 +144,7 @@ information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_JoystickGetDeviceGUID"/>
+<seealso cref="SDL.SDL_JoystickGetGUID"/>
 </member>
 <member name="SDL_GameControllerMapping">
 <summary>Get the current mapping of a Game Controller.</summary>
@@ -154,6 +162,7 @@ is available; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more in
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GameControllerAddMapping(string)"/>
+<seealso cref="SDL.SDL_GameControllerMappingForGUID"/>
 </member>
 <member name="SDL_GameControllerMapping(SDL_GameController)">
 <summary>Get the current mapping of a Game Controller.</summary>
@@ -170,6 +179,7 @@ is available; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more in
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GameControllerAddMapping(string)"/>
+<seealso cref="SDL.SDL_GameControllerMappingForGUID"/>
 </member>
 <member name="SDL_IsGameController">
 <summary>Check if the given joystick is supported by the game controller interface.</summary>
@@ -187,6 +197,7 @@ interface, SDL_FALSE if it isn't or it's an invalid index.
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GameControllerNameForIndex"/>
+<seealso cref="SDL.SDL_GameControllerOpen"/>
 </member>
 <member name="SDL_GameControllerNameForIndex">
 <summary>Get the implementation dependent name for the game controller.</summary>
@@ -206,6 +217,7 @@ if there is no name or the index is invalid.
 </remarks>
 <seealso cref="SDL.SDL_GameControllerName"/>
 <seealso cref="SDL.SDL_GameControllerOpen"/>
+<seealso cref="SDL.SDL_IsGameController"/>
 </member>
 <member name="SDL_GameControllerPathForIndex">
 <summary>Get the implementation dependent path for the game controller.</summary>
@@ -223,6 +235,7 @@ if there is no path or the index is invalid.
 <see cref="SDL.SDL_JoystickOpen">SDL_JoystickOpen()</see>.</para>
 <para>This function is available since SDL 2.24.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerPath"/>
 </member>
 <member name="SDL_GameControllerTypeForIndex">
 <summary>Get the type of a game controller.</summary>
@@ -287,6 +300,7 @@ be used there instead.</para>
 </remarks>
 <seealso cref="SDL.SDL_GameControllerClose"/>
 <seealso cref="SDL.SDL_GameControllerNameForIndex"/>
+<seealso cref="SDL.SDL_IsGameController"/>
 </member>
 <member name="SDL_GameControllerFromInstanceID">
 <summary>Get the <see cref="SDL_GameController">SDL_GameController</see> associated with an instance id.</summary>
@@ -310,6 +324,7 @@ instance id!</para>
 <para>This function is available since SDL 2.0.12.</para>
 </remarks>
 <seealso cref="SDL.SDL_GameControllerGetPlayerIndex"/>
+<seealso cref="SDL.SDL_GameControllerSetPlayerIndex"/>
 </member>
 <member name="SDL_GameControllerName">
 <summary>Get the implementation-dependent name for an opened game controller.</summary>
@@ -327,6 +342,7 @@ it takes a controller identifier instead of the (unstable) device index.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GameControllerNameForIndex"/>
+<seealso cref="SDL.SDL_GameControllerOpen"/>
 </member>
 <member name="SDL_GameControllerPath">
 <summary>Get the implementation-dependent path for an opened game controller.</summary>
@@ -343,6 +359,7 @@ if there is no path or the identifier passed is invalid.
 it takes a controller identifier instead of the (unstable) device index.</para>
 <para>This function is available since SDL 2.24.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerPathForIndex"/>
 </member>
 <member name="SDL_GameControllerGetType">
 <summary>Get the type of this currently opened controller</summary>
@@ -440,6 +457,7 @@ connected, or SDL_FALSE if not.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GameControllerClose"/>
+<seealso cref="SDL.SDL_GameControllerOpen"/>
 </member>
 <member name="SDL_GameControllerGetJoystick">
 <summary>Get the Joystick ID from a Game Controller.</summary>
@@ -475,6 +493,7 @@ information.</para>
 and 1 will have any effect. Other numbers will just be returned.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickEventState"/>
 </member>
 <member name="SDL_GameControllerUpdate">
 <summary>Manually pump game controller updates if not using the loop.</summary>
@@ -515,6 +534,7 @@ unless you are parsing <see cref="SDL_GameController">SDL_GameController</see> m
 respectively.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerGetStringForAxis"/>
 </member>
 <member name="SDL_GameControllerGetAxisFromString(string)">
 <summary>Convert a string into <see cref="SDL_GameControllerAxis">SDL_GameControllerAxis</see> enum.</summary>
@@ -533,6 +553,7 @@ unless you are parsing <see cref="SDL_GameController">SDL_GameController</see> m
 respectively.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerGetStringForAxis"/>
 </member>
 <member name="SDL_GameControllerGetStringForAxis">
 <summary>Convert from an <see cref="SDL_GameControllerAxis">SDL_GameControllerAxis</see> enum to a string.</summary>
@@ -546,6 +567,7 @@ specified. The string returned is of the format used by
 <para>The caller should not <see cref="SDL.SDL_free">SDL_free()</see> the returned string.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerGetAxisFromString(string)"/>
 </member>
 <member name="SDL_GameControllerGetStringForAxis(SDL_GameControllerAxis)">
 <summary>Convert from an <see cref="SDL_GameControllerAxis">SDL_GameControllerAxis</see> enum to a string.</summary>
@@ -556,6 +578,7 @@ specified. The string returned is of the format used by
 <see cref="SDL_GameController">SDL_GameController</see> mapping strings.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerGetAxisFromString(string)"/>
 </member>
 <member name="SDL_GameControllerGetBindForAxis">
 <summary>Get the SDL joystick layer binding for a controller axis mapping.</summary>
@@ -567,6 +590,7 @@ a <see cref="SDL_GameControllerButtonBind">SDL_GameControllerButtonBind</see> de
 <c>.bindType</c> will be <see cref="SDL_GameControllerBindType.SDL_CONTROLLER_BINDTYPE_NONE">SDL_CONTROLLER_BINDTYPE_NONE</see>.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerGetBindForButton"/>
 </member>
 <member name="SDL_GameControllerHasAxis">
 <summary>Query whether a game controller has a given axis.</summary>
@@ -596,6 +620,7 @@ return a negative value. Note that this differs from the value reported by
 the lower-level <see cref="SDL.SDL_JoystickGetAxis">SDL_JoystickGetAxis()</see>, which normally uses the full range.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerGetButton"/>
 </member>
 <member name="SDL_GameControllerButton">
 <summary>The list of buttons available from a controller</summary>
@@ -642,6 +667,7 @@ specified. The string returned is of the format used by
 <para>The caller should not <see cref="SDL.SDL_free">SDL_free()</see> the returned string.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerGetButtonFromString(string)"/>
 </member>
 <member name="SDL_GameControllerGetStringForButton(SDL_GameControllerButton)">
 <summary>Convert from an <see cref="SDL_GameControllerButton">SDL_GameControllerButton</see> enum to a string.</summary>
@@ -652,6 +678,7 @@ specified. The string returned is of the format used by
 <see cref="SDL_GameController">SDL_GameController</see> mapping strings.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerGetButtonFromString(string)"/>
 </member>
 <member name="SDL_GameControllerGetBindForButton">
 <summary>Get the SDL joystick layer binding for a controller button mapping.</summary>
@@ -663,6 +690,7 @@ a <see cref="SDL_GameControllerButtonBind">SDL_GameControllerButtonBind</see> de
 its <c>.bindType</c> will be <see cref="SDL_GameControllerBindType.SDL_CONTROLLER_BINDTYPE_NONE">SDL_CONTROLLER_BINDTYPE_NONE</see>.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerGetBindForAxis"/>
 </member>
 <member name="SDL_GameControllerHasButton">
 <summary>Query whether a game controller has a given button.</summary>
@@ -684,6 +712,7 @@ as that is all the information SDL has about the physical device.</para>
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerGetAxis"/>
 </member>
 <member name="SDL_GameControllerGetNumTouchpads">
 <summary>Get the number of touchpads on a game controller.</summary>
@@ -815,6 +844,7 @@ rumble motor, from 0 to 0xFFFF.
 it with 0 intensity stops any rumbling.</para>
 <para>This function is available since SDL 2.0.9.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerHasRumble"/>
 </member>
 <member name="SDL_GameControllerRumbleTriggers">
 <summary>Start a rumble effect in the game controller's triggers.</summary>
@@ -838,6 +868,7 @@ want the (more common) whole-controller rumble, use
 <see cref="SDL.SDL_GameControllerRumble">SDL_GameControllerRumble()</see> instead.</para>
 <para>This function is available since SDL 2.0.14.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerHasRumbleTriggers"/>
 </member>
 <member name="SDL_GameControllerHasLED">
 <summary>Query whether a game controller has an LED.</summary>
@@ -856,6 +887,7 @@ SDL_TRUE, or SDL_FALSE if this controller does not have rumble
 support.
 </returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerRumble"/>
 </member>
 <member name="SDL_GameControllerHasRumbleTriggers">
 <summary>Query whether a game controller has rumble support on triggers.</summary>
@@ -865,6 +897,7 @@ SDL_TRUE, or SDL_FALSE if this controller does not have trigger
 rumble support.
 </returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerRumbleTriggers"/>
 </member>
 <member name="SDL_GameControllerSetLED">
 <summary>Update a game controller's LED color.</summary>
@@ -903,6 +936,7 @@ a game controller identifier previously returned by
 <see cref="SDL.SDL_GameControllerOpen">SDL_GameControllerOpen()</see>.
 </param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerOpen"/>
 </member>
 <member name="SDL_GameControllerGetAppleSFSymbolsNameForButton">
 <summary>
@@ -913,6 +947,7 @@ platforms.
 <param name="button">a button on the game controller.</param>
 <returns>the sfSymbolsName or NULL if the name can't be found.</returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerGetAppleSFSymbolsNameForAxis"/>
 </member>
 <member name="SDL_GameControllerGetAppleSFSymbolsNameForButton(SDL_GameController, SDL_GameControllerButton)">
 <summary>
@@ -923,6 +958,7 @@ platforms.
 <param name="button">a button on the game controller.</param>
 <returns>the sfSymbolsName or NULL if the name can't be found.</returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerGetAppleSFSymbolsNameForAxis"/>
 </member>
 <member name="SDL_GameControllerGetAppleSFSymbolsNameForAxis">
 <summary>
@@ -933,6 +969,7 @@ platforms.
 <param name="axis">an axis on the game controller.</param>
 <returns>the sfSymbolsName or NULL if the name can't be found.</returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerGetAppleSFSymbolsNameForButton"/>
 </member>
 <member name="SDL_GameControllerGetAppleSFSymbolsNameForAxis(SDL_GameController, SDL_GameControllerAxis)">
 <summary>
@@ -943,5 +980,6 @@ platforms.
 <param name="axis">an axis on the game controller.</param>
 <returns>the sfSymbolsName or NULL if the name can't be found.</returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_GameControllerGetAppleSFSymbolsNameForButton"/>
 </member>
 </doc>

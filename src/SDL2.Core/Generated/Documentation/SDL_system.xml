@@ -148,6 +148,7 @@ https://github.com/libsdl-org/SDL/blob/main/docs/README-ios.md</para>
 SDL_iOSSetAnimationCallback() since SDL 2.0.4.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_iPhoneSetEventPump"/>
 </member>
 <member name="SDL_iPhoneSetEventPump">
 <summary>Use this function to enable or disable the SDL event pump on Apple iOS.</summary>
@@ -158,6 +159,7 @@ SDL_iOSSetAnimationCallback() since SDL 2.0.4.</para>
 since SDL 2.0.4.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_iPhoneSetAnimationCallback"/>
 </member>
 <member name="SDL_AndroidGetJNIEnv">
 <summary>Get the Android Java Native Interface Environment of the current thread.</summary>
@@ -173,6 +175,7 @@ type, even if the implementation returns a pointer to a JNIEnv. The
 rationale being that the SDL headers can avoid including jni.h.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_AndroidGetActivity"/>
 </member>
 <member name="SDL_AndroidGetActivity">
 <summary>Retrieve the Java instance of the Android activity class.</summary>
@@ -190,6 +193,7 @@ DeleteLocalRef() functions of the Java native interface:</para>
 <para>https://docs.oracle.com/javase/1.5.0/docs/guide/jni/spec/functions.html</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_AndroidGetJNIEnv"/>
 </member>
 <member name="SDL_GetAndroidSDKVersion">
 <summary>Query Android API level of the current device.</summary>
@@ -260,6 +264,7 @@ applications.</para>
 <c>/data/data/your.app.package/files</c>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_AndroidGetExternalStorageState"/>
 </member>
 <member name="SDL_AndroidGetExternalStorageState">
 <summary>Get the current state of external storage.</summary>
@@ -273,6 +278,7 @@ call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 <para>If external storage is currently unavailable, this will return 0.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_AndroidGetExternalStoragePath"/>
 </member>
 <member name="SDL_AndroidGetExternalStoragePath">
 <summary>Get the path used for external storage for this application.</summary>
@@ -287,6 +293,7 @@ to by other applications.</para>
 <c>/storage/sdcard0/Android/data/your.app.package/files</c>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_AndroidGetExternalStorageState"/>
 </member>
 <member name="SDL_AndroidRequestPermission">
 <summary>Request permissions at runtime.</summary>
@@ -381,6 +388,7 @@ MSDN, at the URL:</para>
 <para>https://msdn.microsoft.com/en-us/library/windows/apps/hh464917.aspx</para>
 <para>This function is available since SDL 2.0.3.</para>
 </remarks>
+<seealso cref="SDL.SDL_WinRTGetFSPathUTF8"/>
 </member>
 <member name="SDL_WinRTGetFSPathUTF8">
 <summary>Retrieve a WinRT defined path on the local file system.</summary>
@@ -399,15 +407,12 @@ MSDN, at the URL:</para>
 <para>https://msdn.microsoft.com/en-us/library/windows/apps/hh464917.aspx</para>
 <para>This function is available since SDL 2.0.3.</para>
 </remarks>
+<seealso cref="SDL.SDL_WinRTGetFSPathUNICODE"/>
 </member>
 <member name="SDL_WinRTGetFSPathUTF8(SDL_WinRT_Path)">
 <summary>Retrieve a WinRT defined path on the local file system.</summary>
 <param name="pathType">the type of path to retrieve, one of <see cref="SDL_WinRT_Path">SDL_WinRT_Path</see>.</param>
-<returns>
-a UTF-8 string (8-bit, multi-byte) containing the path, or NULL if
-the path is not available for any reason; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for
-more information.
-</returns>
+<returns>a string containing the path, or NULL if the path is not available for any reason; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.</returns>
 <remarks>
 <para>Not all paths are available on all versions of Windows. This is especially
 true on Windows Phone. Check the documentation for the given <see cref="SDL_WinRT_Path">SDL_WinRT_Path</see>
@@ -417,6 +422,7 @@ MSDN, at the URL:</para>
 <para>https://msdn.microsoft.com/en-us/library/windows/apps/hh464917.aspx</para>
 <para>This function is available since SDL 2.0.3.</para>
 </remarks>
+<seealso cref="SDL.SDL_WinRTGetFSPathUNICODE"/>
 </member>
 <member name="SDL_WinRTGetDeviceFamily">
 <summary>Detects the device family of WinRT platform at runtime.</summary>

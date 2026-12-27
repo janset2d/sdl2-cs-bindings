@@ -16,6 +16,9 @@ typedef enum {
 } Untagged;
 /** An opaque type. */
 typedef struct Handle Handle;
+/** Above the tag. */
+struct Opaque_;
+typedef struct Opaque_ Opaque;
 /** A callback. */
 typedef int (*Callback)(void *data);
 /** A function. */

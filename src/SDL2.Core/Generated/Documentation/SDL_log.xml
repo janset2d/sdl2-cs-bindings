@@ -19,6 +19,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <summary>Set the priority of all log categories.</summary>
 <param name="priority">the <see cref="SDL_LogPriority">SDL_LogPriority</see> to assign.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LogSetPriority"/>
 </member>
 <member name="SDL_LogSetPriority">
 <summary>Set the priority of a particular log category.</summary>
@@ -26,12 +27,14 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <param name="priority">the <see cref="SDL_LogPriority">SDL_LogPriority</see> to assign.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_LogGetPriority"/>
+<seealso cref="SDL.SDL_LogSetAllPriority"/>
 </member>
 <member name="SDL_LogGetPriority">
 <summary>Get the priority of a particular log category.</summary>
 <param name="category">the category to query.</param>
 <returns>the <see cref="SDL_LogPriority">SDL_LogPriority</see> for the requested category.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LogSetPriority"/>
 </member>
 <member name="SDL_LogResetPriorities">
 <summary>Reset all priorities to default.</summary>
@@ -40,6 +43,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_LogSetAllPriority"/>
+<seealso cref="SDL.SDL_LogSetPriority"/>
 </member>
 <member name="SDL_Log">
 <summary>Log a message with <see cref="SDL_LogCategory.SDL_LOG_CATEGORY_APPLICATION">SDL_LOG_CATEGORY_APPLICATION</see> and <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_INFO">SDL_LOG_PRIORITY_INFO</see>.</summary>
@@ -51,6 +55,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <seealso cref="SDL.SDL_LogInfo"/>
 <seealso cref="SDL.SDL_LogMessage"/>
 <seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
 </member>
 <member name="SDL_LogVerbose">
 <summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_VERBOSE">SDL_LOG_PRIORITY_VERBOSE</see>.</summary>
@@ -63,6 +68,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <seealso cref="SDL.SDL_LogError"/>
 <seealso cref="SDL.SDL_LogInfo"/>
 <seealso cref="SDL.SDL_LogMessage"/>
+<seealso cref="SDL.SDL_LogWarn"/>
 </member>
 <member name="SDL_LogDebug">
 <summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_DEBUG">SDL_LOG_PRIORITY_DEBUG</see>.</summary>
@@ -75,6 +81,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <seealso cref="SDL.SDL_LogInfo"/>
 <seealso cref="SDL.SDL_LogMessage"/>
 <seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
 </member>
 <member name="SDL_LogInfo">
 <summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_INFO">SDL_LOG_PRIORITY_INFO</see>.</summary>
@@ -87,6 +94,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <seealso cref="SDL.SDL_LogError"/>
 <seealso cref="SDL.SDL_LogMessage"/>
 <seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
 </member>
 <member name="SDL_LogWarn">
 <summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_WARN">SDL_LOG_PRIORITY_WARN</see>.</summary>
@@ -99,6 +107,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <seealso cref="SDL.SDL_LogError"/>
 <seealso cref="SDL.SDL_LogInfo"/>
 <seealso cref="SDL.SDL_LogMessage"/>
+<seealso cref="SDL.SDL_LogVerbose"/>
 </member>
 <member name="SDL_LogError">
 <summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_ERROR">SDL_LOG_PRIORITY_ERROR</see>.</summary>
@@ -111,6 +120,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <seealso cref="SDL.SDL_LogInfo"/>
 <seealso cref="SDL.SDL_LogMessage"/>
 <seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
 </member>
 <member name="SDL_LogCritical">
 <summary>Log a message with <see cref="SDL_LogPriority.SDL_LOG_PRIORITY_CRITICAL">SDL_LOG_PRIORITY_CRITICAL</see>.</summary>
@@ -123,6 +133,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <seealso cref="SDL.SDL_LogInfo"/>
 <seealso cref="SDL.SDL_LogMessage"/>
 <seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
 </member>
 <member name="SDL_LogMessage">
 <summary>Log a message with the specified category and priority.</summary>
@@ -136,6 +147,7 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <seealso cref="SDL.SDL_LogError"/>
 <seealso cref="SDL.SDL_LogInfo"/>
 <seealso cref="SDL.SDL_LogVerbose"/>
+<seealso cref="SDL.SDL_LogWarn"/>
 </member>
 <member name="SDL_LogGetOutputFunction">
 <summary>Get the current log output function.</summary>
@@ -148,11 +160,13 @@ a pointer filled in with the pointer that is passed to
 <c>callback</c>.
 </param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LogSetOutputFunction"/>
 </member>
 <member name="SDL_LogSetOutputFunction">
 <summary>Replace the default log output function with one of your own.</summary>
 <param name="callback">an SDL_LogOutputFunction to call instead of the default.</param>
 <param name="userdata">a pointer that is passed to <c>callback</c>.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LogGetOutputFunction"/>
 </member>
 </doc>

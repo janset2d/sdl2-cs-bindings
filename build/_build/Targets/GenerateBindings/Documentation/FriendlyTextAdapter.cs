@@ -39,6 +39,7 @@ internal sealed class FriendlyTextAdapter(BindingGenerationConfig profile, Docum
         {
             Body = Change(function, sections.Body, rules.InBody, rules.IsSuspicious),
             Returns = Change(function, sections.Returns, rules.InResult, rules.IsSuspicious),
+            Closing = [.. sections.Closing.Select(text => Change(function, text, rules.InBody, rules.IsSuspicious))],
             Parameters = texts,
         };
     }
@@ -50,6 +51,7 @@ internal sealed class FriendlyTextAdapter(BindingGenerationConfig profile, Docum
         return sections with
         {
             Body = Change(function, sections.Body, sentence => sentence, IsAboutFormat),
+            Closing = [.. sections.Closing.Select(text => Change(function, text, sentence => sentence, IsAboutFormat))],
             Parameters = new Dictionary<string, string>(sections.Parameters, StringComparer.Ordinal) { ["message"] = message },
         };
 

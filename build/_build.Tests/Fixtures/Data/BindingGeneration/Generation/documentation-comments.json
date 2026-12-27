@@ -1,10 +1,11 @@
 {
   "SDL_Size": "/**\n * A size.\n *\n * | w | h |\n * |---|---|\n */",
-  "SDL_Size.w": "/**< the width, < 10 & > 0 */",
+  "SDL_Size.w": "/**< the width, < 10 & > 0\n *   \\sa SDL_Size SDL_Flags\n *\n *   Zero is empty.\n */",
   "SDL_Flags": "/**\n *  \\brief What a door does.\n *\n *  \\sa SDL_FLAG_OPEN\n *  \\sa SDL_Unknown()\n */",
   "SDL_Flags.SDL_FLAG_OPEN": "/**< open */",
   "SDL_HINT_SPEED": "/**\n * A variable for the speed.\n *\n * The values are:\n *\n * - \"0\": *slow*,\n *   the default\n * - \"1\": `fast`\n */",
-  "SDL_GetName": "/**\n * Get a name, which must be freed with SDL_free().\n *\n * The pointer returned is owned by the caller. It is\n * never `NULL`.\n *\n * ```c\n * SDL_GetName(\"a\");\n * ```\n *\n * \\param key the key to look up.\n * \\returns a pointer to a name. Call SDL_free() on it.\n *\n * \\since This function is available since SDL 2.0.0.\n *\n * \\sa SDL_Measure\n */",
+  "SDL_GetName": "/**\n * Get a name, which must be freed with SDL_free().\n *\n * The pointer returned is owned by the caller. It is\n * never `NULL`.\n *\n * ```c\n * SDL_GetName(\"a\");\n * ```\n *\n * \\param key the key to look up.\n * \\returns a pointer to a name in UTF-8 encoding. Call SDL_free() on it.\n *\n * \\since This function is available since SDL 2.0.0.\n *\n * \\threadsafety It is safe to call it on any thread.\n *\n * \\sa SDL_Measure\n */",
   "SDL_Measure": "/**\n * Measure `count` points into an SDL_Size.\n *\n * If `size` is NULL, nothing happens. If `size` is not NULL, it is\n * filled.\n *\n * \\param points a pointer to an array of points.\n * \\param size a pointer filled in with the size, may be NULL.\n * \\returns 0 or -1.\n */",
+  "SDL_Move": "/**\n * Move to an SDL_GUID.\n *\n * `place` is written.\n * If `place` is NULL, nothing moves.\n *\n * \\param place the place, or NULL.\n */",
   "SDL_Say": "/**\n * Say something.\n *\n * \\param fmt a printf() format.\n * \\param ... the arguments.\n * \\returns 0.\n */"
 }

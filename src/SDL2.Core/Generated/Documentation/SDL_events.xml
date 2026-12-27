@@ -324,6 +324,7 @@ followed by a skin color), they may be split between events.</para>
 platforms, and disabled by default on mobile platforms!</para>
 </remarks>
 <seealso cref="SDL.SDL_StartTextInput"/>
+<seealso cref="SDL.SDL_StopTextInput"/>
 </member>
 <member name="SDL_TextInputEvent.type">
 <summary><see cref="SDL_EventType.SDL_TEXTINPUT">SDL_TEXTINPUT</see></summary>
@@ -489,6 +490,16 @@ platforms, and disabled by default on mobile platforms!</para>
 </member>
 <member name="SDL_JoyHatEvent.value">
 <summary>The hat position value.</summary>
+<remarks><para>Note that zero means the POV is centered.</para></remarks>
+<seealso cref="SDL.SDL_HAT_LEFTUP"/>
+<seealso cref="SDL.SDL_HAT_UP"/>
+<seealso cref="SDL.SDL_HAT_RIGHTUP"/>
+<seealso cref="SDL.SDL_HAT_LEFT"/>
+<seealso cref="SDL.SDL_HAT_CENTERED"/>
+<seealso cref="SDL.SDL_HAT_RIGHT"/>
+<seealso cref="SDL.SDL_HAT_LEFTDOWN"/>
+<seealso cref="SDL.SDL_HAT_DOWN"/>
+<seealso cref="SDL.SDL_HAT_RIGHTDOWN"/>
 </member>
 <member name="SDL_JoyButtonEvent">
 <summary>Joystick button event structure (event.jbutton.*)</summary>
@@ -514,6 +525,7 @@ platforms, and disabled by default on mobile platforms!</para>
 <para>SDL will send JOYSTICK_ADDED events for devices that are already plugged in
 during <see cref="SDL.SDL_Init">SDL_Init</see>.</para>
 </remarks>
+<seealso cref="SDL_ControllerDeviceEvent"/>
 </member>
 <member name="SDL_JoyDeviceEvent.type">
 <summary><see cref="SDL_EventType.SDL_JOYDEVICEADDED">SDL_JOYDEVICEADDED</see> or <see cref="SDL_EventType.SDL_JOYDEVICEREMOVED">SDL_JOYDEVICEREMOVED</see></summary>
@@ -916,6 +928,7 @@ call SDL_PumpEvents() to force an event queue update.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
 </member>
 <member name="SDL_PeepEvents">
 <summary>Check the event queue for messages and optionally return them.</summary>
@@ -958,6 +971,7 @@ SDL_PeepEvents().</para>
 </remarks>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
 <seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 </member>
 <member name="SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)">
 <summary>Check the event queue for messages and optionally return them.</summary>
@@ -978,9 +992,9 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 <remarks>
 <para><c>action</c> may be any of the following:</para>
 <list type="bullet">
-<item><description><see cref="SDL_eventaction.SDL_ADDEVENT">SDL_ADDEVENT</see>: the events in <c>events</c> will be added to the back of the event queue.</description></item>
-<item><description><see cref="SDL_eventaction.SDL_PEEKEVENT">SDL_PEEKEVENT</see>: as many events at the front of the event queue as <c>events</c> has room for, within the specified minimum and maximum type, will be returned to the caller and will <i>not</i> be removed from the queue.</description></item>
-<item><description><see cref="SDL_eventaction.SDL_GETEVENT">SDL_GETEVENT</see>: as many events at the front of the event queue as <c>events</c> has room for, within the specified minimum and maximum type, will be returned to the caller and will be removed from the queue.</description></item>
+<item><description><see cref="SDL_eventaction.SDL_ADDEVENT">SDL_ADDEVENT</see>: the events in <c>events</c> will be added to the back of the event queue, until it is full.</description></item>
+<item><description><see cref="SDL_eventaction.SDL_PEEKEVENT">SDL_PEEKEVENT</see>: as many events at the front of the event queue as <c>events</c> has room for, within the specified minimum and maximum type, will be returned to the caller and will <i>not</i> be removed from the queue. An empty span only counts them.</description></item>
+<item><description><see cref="SDL_eventaction.SDL_GETEVENT">SDL_GETEVENT</see>: as many events at the front of the event queue as <c>events</c> has room for, within the specified minimum and maximum type, will be returned to the caller and will be removed from the queue. An empty span only counts them, and they stay.</description></item>
 </list>
 <para>You may have to call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see> before calling this function.
 Otherwise, the events may not be ready to be filtered when you call
@@ -990,6 +1004,7 @@ SDL_PeepEvents().</para>
 </remarks>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
 <seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 </member>
 <member name="SDL_HasEvent">
 <summary>Check for the existence of a certain event type in the event queue.</summary>
@@ -1003,6 +1018,7 @@ events matching <c>type</c> are not present.
 instead.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_HasEvents"/>
 </member>
 <member name="SDL_HasEvents">
 <summary>Check for the existence of certain event types in the event queue.</summary>
@@ -1022,6 +1038,7 @@ present, or SDL_FALSE if not.
 <para>If you need to check for a single event type, use <see cref="SDL.SDL_HasEvent">SDL_HasEvent()</see> instead.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_HasEvents"/>
 </member>
 <member name="SDL_FlushEvent">
 <summary>Clear events of a specific type from the event queue.</summary>
@@ -1037,6 +1054,7 @@ sure that all pending OS events are flushed, you can call <see cref="SDL.SDL_Pum
 on the main thread immediately before the flush call.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_FlushEvents"/>
 </member>
 <member name="SDL_FlushEvents">
 <summary>Clear events of a range of types from the event queue.</summary>
@@ -1059,6 +1077,7 @@ sure that all pending OS events are flushed, you can call <see cref="SDL.SDL_Pum
 on the main thread immediately before the flush call.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_FlushEvent"/>
 </member>
 <member name="SDL_PollEvent">
 <summary>Poll for currently pending events.</summary>
@@ -1098,6 +1117,7 @@ while (game_is_still_running) {
 <seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 <seealso cref="SDL.SDL_SetEventFilter"/>
 <seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_WaitEventTimeout(out SDL_Event, int)"/>
 </member>
 <member name="SDL_PollEvent(out SDL_Event)">
 <summary>Poll for currently pending events.</summary>
@@ -1132,6 +1152,7 @@ while (game_is_still_running)
 <seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 <seealso cref="SDL.SDL_SetEventFilter"/>
 <seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_WaitEventTimeout(out SDL_Event, int)"/>
 </member>
 <member name="SDL_WaitEvent">
 <summary>Wait indefinitely for the next available event.</summary>
@@ -1152,6 +1173,7 @@ this function in the thread that initialized the video subsystem.</para>
 </remarks>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
 <seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_WaitEventTimeout(out SDL_Event, int)"/>
 </member>
 <member name="SDL_WaitEvent(out SDL_Event)">
 <summary>Wait indefinitely for the next available event.</summary>
@@ -1168,6 +1190,7 @@ this function in the thread that initialized the video subsystem.</para>
 </remarks>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
 <seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_WaitEventTimeout(out SDL_Event, int)"/>
 </member>
 <member name="SDL_WaitEventTimeout">
 <summary>
@@ -1196,6 +1219,7 @@ this function in the thread that initialized the video subsystem.</para>
 </remarks>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
 <seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
 </member>
 <member name="SDL_WaitEventTimeout(out SDL_Event, int)">
 <summary>
@@ -1220,6 +1244,7 @@ this function in the thread that initialized the video subsystem.</para>
 </remarks>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
 <seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
 </member>
 <member name="SDL_PushEvent">
 <summary>Add an event to the event queue.</summary>
@@ -1247,6 +1272,7 @@ its own custom event types.</para>
 </remarks>
 <seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"/>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_RegisterEvents"/>
 </member>
 <member name="SDL_PushEvent(ref SDL_Event)">
 <summary>Add an event to the event queue.</summary>
@@ -1259,9 +1285,7 @@ common reason for error is the event queue being full.
 <remarks>
 <para>The event queue can actually be used as a two way communication channel.
 Not only can events be read from the queue, but the user can also push
-their own events onto it. <c>event</c> is a pointer to the event structure you
-wish to push onto the queue. The event is copied into the queue, and the
-caller may dispose of the memory pointed to after SDL_PushEvent() returns.</para>
+their own events onto it. <c>event</c> is the event structure you wish to push onto the queue. The event is copied into the queue.</para>
 <para>Note: Pushing device input events onto the queue doesn't modify the state
 of the device within SDL.</para>
 <para>This function is thread-safe, and can be called from other threads safely.</para>
@@ -1274,6 +1298,7 @@ its own custom event types.</para>
 </remarks>
 <seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"/>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_RegisterEvents"/>
 </member>
 <member name="SDL_SetEventFilter">
 <summary>
@@ -1309,6 +1334,7 @@ not.</para>
 <seealso cref="SDL.SDL_EventState"/>
 <seealso cref="SDL.SDL_GetEventFilter"/>
 <seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"/>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 </member>
 <member name="SDL_GetEventFilter">
 <summary>Query the current event filter.</summary>
@@ -1323,6 +1349,7 @@ be stored here.
 before replacing it with a function that will call that saved filter.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetEventFilter"/>
 </member>
 <member name="SDL_AddEventWatch">
 <summary>Add a callback to be triggered when an event is added to the event queue.</summary>
@@ -1343,6 +1370,7 @@ through <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, ui
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_DelEventWatch"/>
+<seealso cref="SDL.SDL_SetEventFilter"/>
 </member>
 <member name="SDL_DelEventWatch">
 <summary>Remove an event watch callback added with <see cref="SDL.SDL_AddEventWatch">SDL_AddEventWatch()</see>.</summary>
@@ -1353,6 +1381,7 @@ through <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, ui
 delete the corresponding callback.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_AddEventWatch"/>
 </member>
 <member name="SDL_FilterEvents">
 <summary>
@@ -1368,6 +1397,7 @@ supplied filter until this function returns.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetEventFilter"/>
+<seealso cref="SDL.SDL_SetEventFilter"/>
 </member>
 <member name="SDL_EventState">
 <summary>Set the state of processing events by type.</summary>
@@ -1387,6 +1417,7 @@ from the event queue and will not be filtered</description></item>
 </list>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetEventState"/>
 </member>
 <member name="SDL_RegisterEvents">
 <summary>
@@ -1405,5 +1436,6 @@ user-defined events left.
 0xFFFFFFFF), but is clearer to write.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 </member>
 </doc>

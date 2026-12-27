@@ -28,7 +28,7 @@ until the specified thread is cleaned up by <see cref="SDL.SDL_WaitThread(SDL_Th
 <member name="SDL_GetThreadName(SDL_Thread)">
 <summary>Get the thread name as it was specified in SDL_CreateThread().</summary>
 <param name="thread">the thread to query.</param>
-<returns>a UTF-8 string that names the specified thread, or NULL if it doesn't have a name.</returns>
+<returns>a string that names the specified thread, or NULL if it doesn't have a name.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 </member>
 <member name="SDL_ThreadID">
@@ -42,6 +42,7 @@ value will always be zero.</para>
 thread.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetThreadID"/>
 </member>
 <member name="SDL_GetThreadID">
 <summary>Get the thread identifier for the specified thread.</summary>
@@ -56,6 +57,7 @@ If SDL is running on a platform that does not support threads the return
 value will always be zero.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ThreadID"/>
 </member>
 <member name="SDL_SetThreadPriority">
 <summary>Set the priority for the current thread.</summary>
@@ -98,6 +100,7 @@ behavior is undefined.</para>
 afterward.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_DetachThread"/>
 </member>
 <member name="SDL_WaitThread(SDL_Thread, out int)">
 <summary>Wait for a thread to finish.</summary>
@@ -121,6 +124,7 @@ behavior is undefined.</para>
 afterward.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_DetachThread"/>
 </member>
 <member name="SDL_DetachThread">
 <summary>Let a thread clean up on exit without intervention.</summary>
@@ -148,6 +152,7 @@ either that function or this one, but not both, or behavior is undefined.</para>
 <para>It is safe to pass NULL to this function; it is a no-op.</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
+<seealso cref="SDL.SDL_WaitThread(SDL_Thread, out int)"/>
 </member>
 <member name="SDL_TLSCreate">
 <summary>Create a piece of thread-local storage.</summary>
@@ -158,6 +163,7 @@ refers to data that is thread-specific.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_TLSGet"/>
+<seealso cref="SDL.SDL_TLSSet"/>
 </member>
 <member name="SDL_TLSGet">
 <summary>Get the current thread's value associated with a thread local storage ID.</summary>
@@ -168,6 +174,7 @@ no value has been set; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> fo
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_TLSCreate"/>
+<seealso cref="SDL.SDL_TLSSet"/>
 </member>
 <member name="SDL_TLSSet">
 <summary>Set the current thread's value associated with a thread local storage ID.</summary>
@@ -190,6 +197,7 @@ void destructor(void *value)
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_TLSCreate"/>
+<seealso cref="SDL.SDL_TLSGet"/>
 </member>
 <member name="SDL_TLSCleanup">
 <summary>Cleanup all TLS data for this thread.</summary>

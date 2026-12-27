@@ -96,6 +96,7 @@ concern, check the return value from this function and fall back to writing
 to stderr if you can.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ShowSimpleMessageBox"/>
 </member>
 <member name="SDL_ShowMessageBox(in SDL_MessageBoxData, out int)">
 <summary>Create a modal message box.</summary>
@@ -126,6 +127,7 @@ concern, check the return value from this function and fall back to writing
 to stderr if you can.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ShowSimpleMessageBox"/>
 </member>
 <member name="SDL_ShowSimpleMessageBox">
 <summary>Display a simple modal message box.</summary>
@@ -161,6 +163,7 @@ concern, check the return value from this function and fall back to writing
 to stderr if you can.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ShowMessageBox(in SDL_MessageBoxData, out int)"/>
 </member>
 <member name="SDL_ShowSimpleMessageBox(SDL_MessageBoxFlags, string, string, SDL_Window)">
 <summary>Display a simple modal message box.</summary>
@@ -196,5 +199,6 @@ concern, check the return value from this function and fall back to writing
 to stderr if you can.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ShowMessageBox(in SDL_MessageBoxData, out int)"/>
 </member>
 </doc>

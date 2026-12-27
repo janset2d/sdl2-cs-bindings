@@ -67,6 +67,7 @@ article: http://en.wikipedia.org/wiki/RGBA_color_space</para>
 <seealso cref="SDL.SDL_MapRGB"/>
 <seealso cref="SDL.SDL_MapRGBA"/>
 <seealso cref="SDL.SDL_AllocFormat"/>
+<seealso cref="SDL.SDL_FreeFormat"/>
 </member>
 <member name="SDL_GetPixelFormatName">
 <summary>Get the human readable name of a pixel format.</summary>
@@ -99,6 +100,7 @@ SDL_TRUE on success or SDL_FALSE if the conversion wasn't
 possible; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_MasksToPixelFormatEnum"/>
 </member>
 <member name="SDL_PixelFormatEnumToMasks(SDL_PixelFormatEnum, out int, out uint, out uint, out uint, out uint)">
 <summary>Convert one of the enumerated pixel formats to a bpp value and RGBA masks.</summary>
@@ -113,6 +115,7 @@ SDL_TRUE on success or SDL_FALSE if the conversion wasn't
 possible; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_MasksToPixelFormatEnum"/>
 </member>
 <member name="SDL_MasksToPixelFormatEnum">
 <summary>Convert a bpp value and RGBA masks to an enumerated pixel format.</summary>
@@ -127,6 +130,7 @@ possible; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more inform
 possible.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_PixelFormatEnumToMasks(SDL_PixelFormatEnum, out int, out uint, out uint, out uint, out uint)"/>
 </member>
 <member name="SDL_AllocFormat">
 <summary>Create an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure corresponding to a pixel format.</summary>
@@ -141,11 +145,13 @@ allocated), and hence should not be modified, especially the palette. Weird
 errors such as <c>Blit combination not supported</c> may occur.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_FreeFormat"/>
 </member>
 <member name="SDL_FreeFormat">
 <summary>Free an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure allocated by <see cref="SDL.SDL_AllocFormat">SDL_AllocFormat()</see>.</summary>
 <param name="format">the <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure to free.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_AllocFormat"/>
 </member>
 <member name="SDL_AllocPalette">
 <summary>Create a palette structure with the specified number of color entries.</summary>
@@ -159,6 +165,7 @@ information.
 <para>The palette entries are initialized to white.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_FreePalette"/>
 </member>
 <member name="SDL_SetPixelFormatPalette">
 <summary>Set the palette for a pixel format structure.</summary>
@@ -170,6 +177,7 @@ information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_AllocPalette"/>
+<seealso cref="SDL.SDL_FreePalette"/>
 </member>
 <member name="SDL_SetPaletteColors">
 <summary>Set a range of colors in a palette.</summary>
@@ -183,11 +191,13 @@ could be set; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more in
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_AllocPalette"/>
+<seealso cref="SDL.SDL_CreateRGBSurface"/>
 </member>
 <member name="SDL_FreePalette">
 <summary>Free a palette created with <see cref="SDL.SDL_AllocPalette">SDL_AllocPalette()</see>.</summary>
 <param name="palette">the <see cref="SDL_Palette">SDL_Palette</see> structure to be freed.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_AllocPalette"/>
 </member>
 <member name="SDL_MapRGB">
 <summary>Map an RGB triple to an opaque pixel value for a given pixel format.</summary>
@@ -212,6 +222,7 @@ for an 8-bpp format).</para>
 </remarks>
 <seealso cref="SDL.SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"/>
 <seealso cref="SDL.SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_MapRGBA"/>
 </member>
 <member name="SDL_MapRGBA">
 <summary>Map an RGBA quadruple to a pixel value for a given pixel format.</summary>
@@ -240,6 +251,7 @@ for an 8-bpp format).</para>
 </remarks>
 <seealso cref="SDL.SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"/>
 <seealso cref="SDL.SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_MapRGB"/>
 </member>
 <member name="SDL_GetRGB">
 <summary>Get RGB values from a pixel in the specified format.</summary>
@@ -260,6 +272,7 @@ components from pixel formats with less than 8-bits per RGB component
 </remarks>
 <seealso cref="SDL.SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"/>
 <seealso cref="SDL.SDL_MapRGB"/>
+<seealso cref="SDL.SDL_MapRGBA"/>
 </member>
 <member name="SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)">
 <summary>Get RGB values from a pixel in the specified format.</summary>
@@ -280,6 +293,7 @@ components from pixel formats with less than 8-bits per RGB component
 </remarks>
 <seealso cref="SDL.SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"/>
 <seealso cref="SDL.SDL_MapRGB"/>
+<seealso cref="SDL.SDL_MapRGBA"/>
 </member>
 <member name="SDL_GetRGBA">
 <summary>Get RGBA values from a pixel in the specified format.</summary>
@@ -303,6 +317,7 @@ components from pixel formats with less than 8-bits per RGB component
 </remarks>
 <seealso cref="SDL.SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"/>
 <seealso cref="SDL.SDL_MapRGB"/>
+<seealso cref="SDL.SDL_MapRGBA"/>
 </member>
 <member name="SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)">
 <summary>Get RGBA values from a pixel in the specified format.</summary>
@@ -326,12 +341,14 @@ components from pixel formats with less than 8-bits per RGB component
 </remarks>
 <seealso cref="SDL.SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"/>
 <seealso cref="SDL.SDL_MapRGB"/>
+<seealso cref="SDL.SDL_MapRGBA"/>
 </member>
 <member name="SDL_CalculateGammaRamp">
 <summary>Calculate a 256 entry gamma ramp for a gamma value.</summary>
 <param name="gamma">a gamma value where 0.0 is black and 1.0 is identity.</param>
 <param name="ramp">an array of 256 values filled in with the gamma ramp.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowGammaRamp"/>
 </member>
 <member name="SDL_CalculateGammaRamp(float, Span{ushort})">
 <summary>Calculate a 256 entry gamma ramp for a gamma value.</summary>
@@ -339,5 +356,6 @@ components from pixel formats with less than 8-bits per RGB component
 <param name="ramp">an array of 256 values filled in with the gamma ramp.</param>
 <exception cref="System.ArgumentException"><paramref name="ramp"/>: It needs 256 elements.</exception>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowGammaRamp"/>
 </member>
 </doc>

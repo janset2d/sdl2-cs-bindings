@@ -11,6 +11,7 @@ correct.</para>
 <para>This was fixed for Android in SDL 2.0.1.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetTouchDevice"/>
 </member>
 <member name="SDL_GetTouchDevice">
 <summary>Get the touch ID with the given index.</summary>
@@ -20,6 +21,7 @@ the touch ID with the given index on success or 0 if the index is
 invalid; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GetNumTouchDevices"/>
 </member>
 <member name="SDL_GetTouchName">
 <summary>
@@ -40,6 +42,7 @@ the number of active fingers for a given touch device on success
 or 0 on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GetTouchFinger"/>
 </member>
 <member name="SDL_GetTouchFinger">
 <summary>Get the finger object for specified touch device ID and finger index.</summary>
@@ -53,5 +56,6 @@ given ID and index could be found.
 <para>The returned resource is owned by SDL and should not be deallocated.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_RecordGesture"/>
 </member>
 </doc>

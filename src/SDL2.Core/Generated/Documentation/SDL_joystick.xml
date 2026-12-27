@@ -35,6 +35,7 @@ code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_JoystickName"/>
 <seealso cref="SDL.SDL_JoystickPath"/>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickNameForIndex">
 <summary>Get the implementation dependent name of a joystick.</summary>
@@ -51,6 +52,7 @@ function returns NULL; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> fo
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_JoystickName"/>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickPathForIndex">
 <summary>Get the implementation dependent path of a joystick.</summary>
@@ -67,6 +69,7 @@ function returns NULL; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> fo
 <para>This function is available since SDL 2.24.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_JoystickPath"/>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickGetDevicePlayerIndex">
 <summary>
@@ -93,6 +96,7 @@ this function returns a zero GUID.
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_JoystickGetGUID"/>
+<seealso cref="SDL.SDL_JoystickGetGUIDString(Guid, Span{byte})"/>
 </member>
 <member name="SDL_JoystickGetDeviceVendor">
 <summary>Get the USB vendor ID of a joystick, if available.</summary>
@@ -189,6 +193,7 @@ for use.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_JoystickClose"/>
+<seealso cref="SDL.SDL_JoystickInstanceID"/>
 </member>
 <member name="SDL_JoystickFromInstanceID">
 <summary>Get the <see cref="SDL_Joystick">SDL_Joystick</see> associated with an instance id.</summary>
@@ -221,6 +226,7 @@ for more information.
 <see cref="SDL.SDL_JoystickAttachVirtualEx(in SDL_VirtualJoystickDesc)">SDL_JoystickAttachVirtualEx()</see> All other elements of this structure are
 optional and can be left 0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickAttachVirtualEx(in SDL_VirtualJoystickDesc)"/>
 </member>
 <member name="SDL_VirtualJoystickDesc.version">
 <summary><see cref="SDL.SDL_VIRTUAL_JOYSTICK_DESC_VERSION">SDL_VIRTUAL_JOYSTICK_DESC_VERSION</see></summary>
@@ -367,6 +373,7 @@ function returns NULL; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> fo
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_JoystickNameForIndex"/>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickPath">
 <summary>Get the implementation dependent path of a joystick.</summary>
@@ -376,6 +383,7 @@ the path of the selected joystick. If no path can be found, this
 function returns NULL; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.24.0.</para></remarks>
+<seealso cref="SDL.SDL_JoystickPathForIndex"/>
 </member>
 <member name="SDL_JoystickGetPlayerIndex">
 <summary>Get the player index of an opened joystick.</summary>
@@ -409,6 +417,7 @@ information.
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_JoystickGetDeviceGUID"/>
+<seealso cref="SDL.SDL_JoystickGetGUIDString(Guid, Span{byte})"/>
 </member>
 <member name="SDL_JoystickGetVendor">
 <summary>Get the USB vendor ID of an opened joystick, if available.</summary>
@@ -468,8 +477,8 @@ unavailable.
 <remarks><para>This function is available since SDL 2.0.6.</para></remarks>
 </member>
 <member name="SDL_JoystickGetGUIDString">
-<summary>Get an ASCII string representation for a given SDL_JoystickGUID.</summary>
-<param name="guid">the SDL_JoystickGUID you wish to convert to string.</param>
+<summary>Get an ASCII string representation for a given Guid.</summary>
+<param name="guid">the Guid you wish to convert to string.</param>
 <param name="pszGUID">buffer in which to write the ASCII string.</param>
 <param name="cbGUID">the size of pszGUID.</param>
 <remarks>
@@ -478,10 +487,11 @@ unavailable.
 </remarks>
 <seealso cref="SDL.SDL_JoystickGetDeviceGUID"/>
 <seealso cref="SDL.SDL_JoystickGetGUID"/>
+<seealso cref="SDL.SDL_JoystickGetGUIDFromString(string)"/>
 </member>
 <member name="SDL_JoystickGetGUIDString(Guid, Span{byte})">
-<summary>Get an ASCII string representation for a given SDL_JoystickGUID.</summary>
-<param name="guid">the SDL_JoystickGUID you wish to convert to string.</param>
+<summary>Get an ASCII string representation for a given Guid.</summary>
+<param name="guid">the Guid you wish to convert to string.</param>
 <param name="pszGUID">buffer in which to write the ASCII string.</param>
 <remarks>
 <para>You should supply at least 33 bytes for pszGUID.</para>
@@ -489,32 +499,35 @@ unavailable.
 </remarks>
 <seealso cref="SDL.SDL_JoystickGetDeviceGUID"/>
 <seealso cref="SDL.SDL_JoystickGetGUID"/>
+<seealso cref="SDL.SDL_JoystickGetGUIDFromString(string)"/>
 </member>
 <member name="SDL_JoystickGetGUIDFromString">
-<summary>Convert a GUID string into a SDL_JoystickGUID structure.</summary>
+<summary>Convert a GUID string into a Guid structure.</summary>
 <param name="pchGUID">string containing an ASCII representation of a GUID.</param>
-<returns>a SDL_JoystickGUID structure.</returns>
+<returns>a Guid structure.</returns>
 <remarks>
 <para>Performs no error checking. If this function is given a string containing
 an invalid GUID, the function will silently succeed, but the GUID generated
 will not be useful.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickGetGUIDString(Guid, Span{byte})"/>
 </member>
 <member name="SDL_JoystickGetGUIDFromString(string)">
-<summary>Convert a GUID string into a SDL_JoystickGUID structure.</summary>
+<summary>Convert a GUID string into a Guid structure.</summary>
 <param name="pchGUID">string containing an ASCII representation of a GUID.</param>
-<returns>a SDL_JoystickGUID structure.</returns>
+<returns>a Guid structure.</returns>
 <remarks>
 <para>Performs no error checking. If this function is given a string containing
 an invalid GUID, the function will silently succeed, but the GUID generated
 will not be useful.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickGetGUIDString(Guid, Span{byte})"/>
 </member>
 <member name="SDL_GetJoystickGUIDInfo">
-<summary>Get the device information encoded in a SDL_JoystickGUID structure</summary>
-<param name="guid">the SDL_JoystickGUID you wish to get info about.</param>
+<summary>Get the device information encoded in a Guid structure</summary>
+<param name="guid">the Guid you wish to get info about.</param>
 <param name="vendor">
 A pointer filled in with the device VID, or 0 if not
 available.
@@ -532,15 +545,17 @@ A pointer filled in with a CRC used to distinguish different
 products with the same VID/PID, or 0 if not available.
 </param>
 <remarks><para>This function is available since SDL 2.26.0.</para></remarks>
+<seealso cref="SDL.SDL_JoystickGetDeviceGUID"/>
 </member>
 <member name="SDL_GetJoystickGUIDInfo(Guid, out ushort, out ushort, out ushort, out ushort)">
-<summary>Get the device information encoded in a SDL_JoystickGUID structure</summary>
-<param name="guid">the SDL_JoystickGUID you wish to get info about.</param>
+<summary>Get the device information encoded in a Guid structure</summary>
+<param name="guid">the Guid you wish to get info about.</param>
 <param name="vendor">filled in with the device VID, or 0 if not available.</param>
 <param name="product">filled in with the device PID, or 0 if not available.</param>
 <param name="version">filled in with the device version, or 0 if not available.</param>
 <param name="crc16">filled in with a CRC used to distinguish different products with the same VID/PID, or 0 if not available.</param>
 <remarks><para>This function is available since SDL 2.26.0.</para></remarks>
+<seealso cref="SDL.SDL_JoystickGetDeviceGUID"/>
 </member>
 <member name="SDL_JoystickGetAttached">
 <summary>Get the status of a specified joystick.</summary>
@@ -551,6 +566,7 @@ call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_JoystickClose"/>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickInstanceID">
 <summary>Get the instance ID of an opened joystick.</summary>
@@ -560,6 +576,7 @@ the instance ID of the specified joystick on success or a negative
 error code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickNumAxes">
 <summary>Get the number of general axis controls on a joystick.</summary>
@@ -576,6 +593,7 @@ device and platform.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_JoystickGetAxis"/>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickNumBalls">
 <summary>Get the number of trackballs on a joystick.</summary>
@@ -590,6 +608,7 @@ and their state cannot be polled.</para>
 <para>Most joysticks do not have trackballs.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickGetBall(SDL_Joystick, int, out int, out int)"/>
 </member>
 <member name="SDL_JoystickNumHats">
 <summary>Get the number of POV hats on a joystick.</summary>
@@ -600,6 +619,7 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_JoystickGetHat"/>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickNumButtons">
 <summary>Get the number of buttons on a joystick.</summary>
@@ -610,6 +630,7 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_JoystickGetButton"/>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickUpdate">
 <summary>Update the current state of the open joysticks.</summary>
@@ -618,6 +639,7 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 enabled.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickEventState"/>
 </member>
 <member name="SDL_JoystickEventState">
 <summary>Enable/disable joystick event polling.</summary>
@@ -641,6 +663,7 @@ isn't <see cref="SDL.SDL_QUERY">SDL_QUERY</see> being treated as <see cref="SDL.
 nothing and always return <see cref="SDL.SDL_IGNORE">SDL_IGNORE</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GameControllerEventState"/>
 </member>
 <member name="SDL_JoystickGetAxis">
 <summary>Get the current state of an axis control on a joystick.</summary>
@@ -661,6 +684,7 @@ interface, so you know that a specific axis is the "left thumb stick," etc.</par
 to impose certain tolerances on these values to account for jitter.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickNumAxes"/>
 </member>
 <member name="SDL_JoystickGetAxisInitialState">
 <summary>Get the initial state of an axis control on a joystick.</summary>
@@ -706,6 +730,7 @@ to impose certain tolerances on these values to account for jitter.</para>
 </list>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickNumHats"/>
 </member>
 <member name="SDL_JoystickGetBall">
 <summary>Get the ball axis change since the last poll.</summary>
@@ -723,6 +748,7 @@ SDL_JoystickGetBall(), these motion deltas are placed into <c>dx</c> and <c>dy</
 <para>Most joysticks do not have trackballs.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickNumBalls"/>
 </member>
 <member name="SDL_JoystickGetBall(SDL_Joystick, int, out int, out int)">
 <summary>Get the ball axis change since the last poll.</summary>
@@ -740,6 +766,7 @@ SDL_JoystickGetBall(), these motion deltas are placed into <c>dx</c> and <c>dy</
 <para>Most joysticks do not have trackballs.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickNumBalls"/>
 </member>
 <member name="SDL_JoystickGetButton">
 <summary>Get the current state of a button on a joystick.</summary>
@@ -750,6 +777,7 @@ index 0.
 </param>
 <returns>1 if the specified button is pressed, 0 otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_JoystickNumButtons"/>
 </member>
 <member name="SDL_JoystickRumble">
 <summary>Start a rumble effect.</summary>
@@ -769,6 +797,7 @@ rumble motor, from 0 to 0xFFFF.
 it with 0 intensity stops any rumbling.</para>
 <para>This function is available since SDL 2.0.9.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickHasRumble"/>
 </member>
 <member name="SDL_JoystickRumbleTriggers">
 <summary>Start a rumble effect in the joystick's triggers</summary>
@@ -792,6 +821,7 @@ want the (more common) whole-controller rumble, use <see cref="SDL.SDL_JoystickR
 instead.</para>
 <para>This function is available since SDL 2.0.14.</para>
 </remarks>
+<seealso cref="SDL.SDL_JoystickHasRumbleTriggers"/>
 </member>
 <member name="SDL_JoystickHasLED">
 <summary>Query whether a joystick has an LED.</summary>
@@ -808,12 +838,14 @@ DualShock 4 controller.</para>
 <param name="joystick">The joystick to query.</param>
 <returns>SDL_TRUE if the joystick has rumble, SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_JoystickRumble"/>
 </member>
 <member name="SDL_JoystickHasRumbleTriggers">
 <summary>Query whether a joystick has rumble support on triggers.</summary>
 <param name="joystick">The joystick to query.</param>
 <returns>SDL_TRUE if the joystick has trigger rumble, SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_JoystickRumbleTriggers"/>
 </member>
 <member name="SDL_JoystickSetLED">
 <summary>Update a joystick's LED color.</summary>
@@ -853,6 +885,7 @@ packets.
 <summary>Close a joystick previously opened with <see cref="SDL.SDL_JoystickOpen">SDL_JoystickOpen()</see>.</summary>
 <param name="joystick">The joystick device to close.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_JoystickOpen"/>
 </member>
 <member name="SDL_JoystickCurrentPowerLevel">
 <summary>Get the battery level of a joystick as <see cref="SDL_JoystickPowerLevel">SDL_JoystickPowerLevel</see>.</summary>

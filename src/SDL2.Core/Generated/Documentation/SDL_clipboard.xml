@@ -9,6 +9,7 @@
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetClipboardText"/>
+<seealso cref="SDL.SDL_HasClipboardText"/>
 </member>
 <member name="SDL_SetClipboardText(string)">
 <summary>Put UTF-8 text into the clipboard.</summary>
@@ -19,6 +20,7 @@
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetClipboardText"/>
+<seealso cref="SDL.SDL_HasClipboardText"/>
 </member>
 <member name="SDL_GetClipboardText">
 <summary>Get UTF-8 text from the clipboard, which must be freed with <see cref="SDL.SDL_free">SDL_free()</see>.</summary>
@@ -34,9 +36,10 @@ a copy of the clipboard's content.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_HasClipboardText"/>
+<seealso cref="SDL.SDL_SetClipboardText"/>
 </member>
 <member name="SDL_GetClipboardText()">
-<summary>Get UTF-8 text from the clipboard.</summary>
+<summary>Get text from the clipboard.</summary>
 <returns>
 the clipboard text on success or an empty string on failure; call
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
@@ -47,12 +50,14 @@ a copy of the clipboard's content.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_HasClipboardText"/>
+<seealso cref="SDL.SDL_SetClipboardText"/>
 </member>
 <member name="SDL_HasClipboardText">
 <summary>Query whether the clipboard exists and contains a non-empty text string.</summary>
 <returns>SDL_TRUE if the clipboard has text, or SDL_FALSE if it does not.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetClipboardText"/>
+<seealso cref="SDL.SDL_SetClipboardText"/>
 </member>
 <member name="SDL_SetPrimarySelectionText">
 <summary>Put UTF-8 text into the primary selection.</summary>
@@ -63,6 +68,7 @@ a copy of the clipboard's content.</para>
 </returns>
 <remarks><para>This function is available since SDL 2.26.0.</para></remarks>
 <seealso cref="SDL.SDL_GetPrimarySelectionText"/>
+<seealso cref="SDL.SDL_HasPrimarySelectionText"/>
 </member>
 <member name="SDL_SetPrimarySelectionText(string)">
 <summary>Put UTF-8 text into the primary selection.</summary>
@@ -73,6 +79,7 @@ a copy of the clipboard's content.</para>
 </returns>
 <remarks><para>This function is available since SDL 2.26.0.</para></remarks>
 <seealso cref="SDL.SDL_GetPrimarySelectionText"/>
+<seealso cref="SDL.SDL_HasPrimarySelectionText"/>
 </member>
 <member name="SDL_GetPrimarySelectionText">
 <summary>
@@ -91,9 +98,10 @@ a copy of the primary selection's content.</para>
 <para>This function is available since SDL 2.26.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_HasPrimarySelectionText"/>
+<seealso cref="SDL.SDL_SetPrimarySelectionText"/>
 </member>
 <member name="SDL_GetPrimarySelectionText()">
-<summary>Get UTF-8 text from the primary selection.</summary>
+<summary>Get text from the primary selection.</summary>
 <returns>
 the primary selection text on success or an empty string on
 failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
@@ -104,6 +112,7 @@ a copy of the primary selection's content.</para>
 <para>This function is available since SDL 2.26.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_HasPrimarySelectionText"/>
+<seealso cref="SDL.SDL_SetPrimarySelectionText"/>
 </member>
 <member name="SDL_HasPrimarySelectionText">
 <summary>
@@ -116,5 +125,6 @@ does not.
 </returns>
 <remarks><para>This function is available since SDL 2.26.0.</para></remarks>
 <seealso cref="SDL.SDL_GetPrimarySelectionText"/>
+<seealso cref="SDL.SDL_SetPrimarySelectionText"/>
 </member>
 </doc>

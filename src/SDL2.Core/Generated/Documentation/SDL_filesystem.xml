@@ -36,12 +36,12 @@ Windows, '/' on most other platforms).</para>
 pointer when done with it.</para>
 <para>This function is available since SDL 2.0.1.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetPrefPath(string, string)"/>
 </member>
 <member name="SDL_GetBasePath()">
 <summary>Get the directory where the application was run from.</summary>
 <returns>
-an absolute path in UTF-8 encoding to the application data
-directory. NULL will be returned on error or when the platform
+an absolute path to the application data directory. NULL will be returned on error or when the platform
 doesn't implement this functionality, call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
 information.
 </returns>
@@ -71,6 +71,7 @@ the executable. As such it is not a writable directory.</para>
 Windows, '/' on most other platforms).</para>
 <para>This function is available since SDL 2.0.1.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetPrefPath(string, string)"/>
 </member>
 <member name="SDL_GetPrefPath">
 <summary>Get the user-and-app-specific path where files can be written.</summary>
@@ -115,23 +116,21 @@ Windows, '/' on most other platforms).</para>
 pointer when done with it.</para>
 <para>This function is available since SDL 2.0.1.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetBasePath"/>
 </member>
 <member name="SDL_GetPrefPath(string, string)">
 <summary>Get the user-and-app-specific path where files can be written.</summary>
 <param name="org">the name of your organization.</param>
 <param name="app">the name of your application.</param>
 <returns>
-a UTF-8 string of the user directory in platform-dependent
-notation. NULL if there's a problem (creating directory failed,
+a string of the user directory in platform-dependent notation. NULL if there's a problem (creating directory failed,
 etc.).
 </returns>
 <remarks>
 <para>Get the "pref dir". This is meant to be where users can write personal
 files (preferences and save games, etc) that are specific to your
 application. This directory is unique per user, per application.</para>
-<para>This function will decide the appropriate location in the native
-filesystem, create the directory if necessary, and return a string of the
-absolute path to the directory in UTF-8 encoding.</para>
+<para>This function will decide the appropriate location in the native filesystem, create the directory if necessary, and return a string of the absolute path to the directory.</para>
 <para>On Windows, the string might look like:</para>
 <para><c>C:\Users\bob\AppData\Roaming\My Company\My Program Name\</c></para>
 <para>On Linux, the string might look like:</para>
@@ -157,5 +156,6 @@ Name 2: Bad Guy's Revenge!" ... "Game Name 2" is sufficient.</description></item
 Windows, '/' on most other platforms).</para>
 <para>This function is available since SDL 2.0.1.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetBasePath"/>
 </member>
 </doc>

@@ -1,32 +1,45 @@
 <!-- Adapted from the comments of SDL_haptic.h. THIRD-PARTY-NOTICES.txt has its license. -->
 <doc>
+<member name="SDL_Haptic">
+<summary>The haptic structure used to identify an SDL haptic.</summary>
+<seealso cref="SDL.SDL_HapticOpen"/>
+<seealso cref="SDL.SDL_HapticOpenFromJoystick"/>
+<seealso cref="SDL.SDL_HapticClose"/>
+</member>
 <member name="SDL_HAPTIC_CONSTANT">
 <summary>Constant effect supported.</summary>
 <remarks><para>Constant haptic effect.</para></remarks>
+<seealso cref="SDL_HapticCondition"/>
 </member>
 <member name="SDL_HAPTIC_SINE">
 <summary>Sine wave effect supported.</summary>
 <remarks><para>Periodic haptic effect that simulates sine waves.</para></remarks>
+<seealso cref="SDL_HapticPeriodic"/>
 </member>
 <member name="SDL_HAPTIC_LEFTRIGHT">
 <summary>Left/Right effect supported.</summary>
 <remarks><para>Haptic effect for direct control over high/low frequency motors.</para></remarks>
+<seealso cref="SDL_HapticLeftRight"/>
 </member>
 <member name="SDL_HAPTIC_TRIANGLE">
 <summary>Triangle wave effect supported.</summary>
 <remarks><para>Periodic haptic effect that simulates triangular waves.</para></remarks>
+<seealso cref="SDL_HapticPeriodic"/>
 </member>
 <member name="SDL_HAPTIC_SAWTOOTHUP">
 <summary>Sawtoothup wave effect supported.</summary>
 <remarks><para>Periodic haptic effect that simulates saw tooth up waves.</para></remarks>
+<seealso cref="SDL_HapticPeriodic"/>
 </member>
 <member name="SDL_HAPTIC_SAWTOOTHDOWN">
 <summary>Sawtoothdown wave effect supported.</summary>
 <remarks><para>Periodic haptic effect that simulates saw tooth down waves.</para></remarks>
+<seealso cref="SDL_HapticPeriodic"/>
 </member>
 <member name="SDL_HAPTIC_RAMP">
 <summary>Ramp effect supported.</summary>
 <remarks><para>Ramp haptic effect.</para></remarks>
+<seealso cref="SDL_HapticRamp"/>
 </member>
 <member name="SDL_HAPTIC_SPRING">
 <summary>Spring effect supported - uses axes position.</summary>
@@ -34,6 +47,7 @@
 <para>Condition haptic effect that simulates a spring. Effect is based on the
 axes position.</para>
 </remarks>
+<seealso cref="SDL_HapticCondition"/>
 </member>
 <member name="SDL_HAPTIC_DAMPER">
 <summary>Damper effect supported - uses axes velocity.</summary>
@@ -41,6 +55,7 @@ axes position.</para>
 <para>Condition haptic effect that simulates dampening. Effect is based on the
 axes velocity.</para>
 </remarks>
+<seealso cref="SDL_HapticCondition"/>
 </member>
 <member name="SDL_HAPTIC_INERTIA">
 <summary>Inertia effect supported - uses axes acceleration.</summary>
@@ -48,6 +63,7 @@ axes velocity.</para>
 <para>Condition haptic effect that simulates inertia. Effect is based on the axes
 acceleration.</para>
 </remarks>
+<seealso cref="SDL_HapticCondition"/>
 </member>
 <member name="SDL_HAPTIC_FRICTION">
 <summary>Friction effect supported - uses axes movement.</summary>
@@ -55,6 +71,7 @@ acceleration.</para>
 <para>Condition haptic effect that simulates friction. Effect is based on the
 axes movement.</para>
 </remarks>
+<seealso cref="SDL_HapticCondition"/>
 </member>
 <member name="SDL_HAPTIC_CUSTOM">
 <summary>Custom effect is supported.</summary>
@@ -63,28 +80,35 @@ axes movement.</para>
 <member name="SDL_HAPTIC_GAIN">
 <summary>Device can set global gain.</summary>
 <remarks><para>Device supports setting the global gain.</para></remarks>
+<seealso cref="SDL.SDL_HapticSetGain"/>
 </member>
 <member name="SDL_HAPTIC_AUTOCENTER">
 <summary>Device can set autocenter.</summary>
 <remarks><para>Device supports setting autocenter.</para></remarks>
+<seealso cref="SDL.SDL_HapticSetAutocenter"/>
 </member>
 <member name="SDL_HAPTIC_STATUS">
 <summary>Device can be queried for effect status.</summary>
 <remarks><para>Device supports querying effect status.</para></remarks>
+<seealso cref="SDL.SDL_HapticGetEffectStatus"/>
 </member>
 <member name="SDL_HAPTIC_PAUSE">
 <summary>Device can be paused.</summary>
 <remarks><para>Devices supports being paused.</para></remarks>
 <seealso cref="SDL.SDL_HapticPause"/>
+<seealso cref="SDL.SDL_HapticUnpause"/>
 </member>
 <member name="SDL_HAPTIC_POLAR">
 <summary>Uses polar coordinates for the direction.</summary>
+<seealso cref="SDL_HapticDirection"/>
 </member>
 <member name="SDL_HAPTIC_CARTESIAN">
 <summary>Uses cartesian coordinates for the direction.</summary>
+<seealso cref="SDL_HapticDirection"/>
 </member>
 <member name="SDL_HAPTIC_SPHERICAL">
 <summary>Uses spherical coordinates for the direction.</summary>
+<seealso cref="SDL_HapticDirection"/>
 </member>
 <member name="SDL_HAPTIC_STEERING_AXIS">
 <summary>Use this value to play an effect on the steering wheel axis.</summary>
@@ -92,9 +116,11 @@ axes movement.</para>
 <para>This provides better compatibility across platforms and devices as SDL will
 guess the correct axis.</para>
 </remarks>
+<seealso cref="SDL_HapticDirection"/>
 </member>
 <member name="SDL_HAPTIC_INFINITY">
 <summary>Used to play a device an infinite number of times.</summary>
+<seealso cref="SDL.SDL_HapticRunEffect"/>
 </member>
 <member name="SDL_HapticDirection">
 <summary>Structure that represents a haptic direction.</summary>
@@ -189,6 +215,7 @@ from the south means the user will have to pull the stick to counteract):</para>
 <seealso cref="SDL.SDL_HAPTIC_SPHERICAL"/>
 <seealso cref="SDL.SDL_HAPTIC_STEERING_AXIS"/>
 <seealso cref="SDL_HapticEffect"/>
+<seealso cref="SDL.SDL_HapticNumAxes"/>
 </member>
 <member name="SDL_HapticDirection.type">
 <summary>The type of encoding.</summary>
@@ -204,6 +231,7 @@ from the south means the user will have to pull the stick to counteract):</para>
 the joystick.</para>
 </remarks>
 <seealso cref="SDL.SDL_HAPTIC_CONSTANT"/>
+<seealso cref="SDL_HapticEffect"/>
 </member>
 <member name="SDL_HapticConstant.type">
 <summary><see cref="SDL.SDL_HAPTIC_CONSTANT">SDL_HAPTIC_CONSTANT</see></summary>
@@ -294,6 +322,7 @@ value of 9000 will displace it 25% of its period. Here are sample values:</para>
 <seealso cref="SDL.SDL_HAPTIC_TRIANGLE"/>
 <seealso cref="SDL.SDL_HAPTIC_SAWTOOTHUP"/>
 <seealso cref="SDL.SDL_HAPTIC_SAWTOOTHDOWN"/>
+<seealso cref="SDL_HapticEffect"/>
 </member>
 <member name="SDL_HapticPeriodic.type">
 <summary>
@@ -364,6 +393,7 @@ negative.</para>
 <seealso cref="SDL.SDL_HAPTIC_DAMPER"/>
 <seealso cref="SDL.SDL_HAPTIC_INERTIA"/>
 <seealso cref="SDL.SDL_HAPTIC_FRICTION"/>
+<seealso cref="SDL_HapticEffect"/>
 </member>
 <member name="SDL_HapticCondition.type">
 <summary>
@@ -414,6 +444,7 @@ effects get added to the ramp effect making the effect become quadratic
 instead of linear.</para>
 </remarks>
 <seealso cref="SDL.SDL_HAPTIC_RAMP"/>
+<seealso cref="SDL_HapticEffect"/>
 </member>
 <member name="SDL_HapticRamp.type">
 <summary><see cref="SDL.SDL_HAPTIC_RAMP">SDL_HAPTIC_RAMP</see></summary>
@@ -460,6 +491,7 @@ motors, commonly found in modern game controllers. The small (right) motor
 is high frequency, and the large (left) motor is low frequency.</para>
 </remarks>
 <seealso cref="SDL.SDL_HAPTIC_LEFTRIGHT"/>
+<seealso cref="SDL_HapticEffect"/>
 </member>
 <member name="SDL_HapticLeftRight.type">
 <summary><see cref="SDL.SDL_HAPTIC_LEFTRIGHT">SDL_HAPTIC_LEFTRIGHT</see></summary>
@@ -484,6 +516,7 @@ yourself. Data should consist of channels * samples Uint16 samples.</para>
 Otherwise it uses the samples in data for the different axes.</para>
 </remarks>
 <seealso cref="SDL.SDL_HAPTIC_CUSTOM"/>
+<seealso cref="SDL_HapticEffect"/>
 </member>
 <member name="SDL_HapticCustom.type">
 <summary><see cref="SDL.SDL_HAPTIC_CUSTOM">SDL_HAPTIC_CUSTOM</see></summary>
@@ -586,6 +619,7 @@ effect level.</para>
 <seealso cref="SDL_HapticCondition"/>
 <seealso cref="SDL_HapticRamp"/>
 <seealso cref="SDL_HapticLeftRight"/>
+<seealso cref="SDL_HapticCustom"/>
 </member>
 <member name="SDL_HapticEffect.type">
 <summary>Effect type.</summary>
@@ -615,6 +649,7 @@ the number of haptic devices detected on the system or a negative
 error code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_HapticName"/>
 </member>
 <member name="SDL_HapticName">
 <summary>Get the implementation dependent name of a haptic device.</summary>
@@ -628,6 +663,7 @@ more information.
 found, this function returns NULL.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_NumHaptics"/>
 </member>
 <member name="SDL_HapticOpen">
 <summary>Open a haptic device for use.</summary>
@@ -651,6 +687,7 @@ and <see cref="SDL.SDL_HapticSetAutocenter">SDL_HapticSetAutocenter()</see>.</pa
 <seealso cref="SDL.SDL_HapticPause"/>
 <seealso cref="SDL.SDL_HapticSetAutocenter"/>
 <seealso cref="SDL.SDL_HapticSetGain"/>
+<seealso cref="SDL.SDL_HapticStopAll"/>
 </member>
 <member name="SDL_HapticOpened">
 <summary>Check if the haptic device at the designated index has been opened.</summary>
@@ -661,6 +698,7 @@ and <see cref="SDL.SDL_HapticSetAutocenter">SDL_HapticSetAutocenter()</see>.</pa
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticIndex"/>
+<seealso cref="SDL.SDL_HapticOpen"/>
 </member>
 <member name="SDL_HapticIndex">
 <summary>Get the index of a haptic device.</summary>
@@ -671,11 +709,13 @@ on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more info
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticOpen"/>
+<seealso cref="SDL.SDL_HapticOpened"/>
 </member>
 <member name="SDL_MouseIsHaptic">
 <summary>Query whether or not the current mouse has haptic capabilities.</summary>
 <returns>SDL_TRUE if the mouse is haptic or SDL_FALSE if it isn't.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_HapticOpenFromMouse"/>
 </member>
 <member name="SDL_HapticOpenFromMouse">
 <summary>Try to open a haptic device from the current mouse.</summary>
@@ -685,6 +725,7 @@ the haptic device identifier or NULL on failure; call
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticOpen"/>
+<seealso cref="SDL.SDL_MouseIsHaptic"/>
 </member>
 <member name="SDL_JoystickIsHaptic">
 <summary>Query if a joystick has haptic features.</summary>
@@ -695,6 +736,7 @@ negative error code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()
 information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_HapticOpenFromJoystick"/>
 </member>
 <member name="SDL_HapticOpenFromJoystick">
 <summary>Open a haptic device for use from a joystick device.</summary>
@@ -714,11 +756,13 @@ on that device.</para>
 </remarks>
 <seealso cref="SDL.SDL_HapticClose"/>
 <seealso cref="SDL.SDL_HapticOpen"/>
+<seealso cref="SDL.SDL_JoystickIsHaptic"/>
 </member>
 <member name="SDL_HapticClose">
 <summary>Close a haptic device previously opened with <see cref="SDL.SDL_HapticOpen">SDL_HapticOpen()</see>.</summary>
 <param name="haptic">the <see cref="SDL_Haptic">SDL_Haptic</see> device to close.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_HapticOpen"/>
 </member>
 <member name="SDL_HapticNumEffects">
 <summary>Get the number of effects a haptic device can store.</summary>
@@ -734,6 +778,7 @@ created and do not rely solely on SDL_HapticNumEffects().</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_HapticNumEffectsPlaying"/>
+<seealso cref="SDL.SDL_HapticQuery"/>
 </member>
 <member name="SDL_HapticNumEffectsPlaying">
 <summary>Get the number of effects a haptic device can play at the same time.</summary>
@@ -748,6 +793,7 @@ information.
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_HapticNumEffects"/>
+<seealso cref="SDL.SDL_HapticQuery"/>
 </member>
 <member name="SDL_HapticQuery">
 <summary>Get the haptic device's supported features in bitwise manner.</summary>
@@ -758,6 +804,7 @@ on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more info
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticEffectSupported(SDL_Haptic, ref SDL_HapticEffect)"/>
+<seealso cref="SDL.SDL_HapticNumEffects"/>
 </member>
 <member name="SDL_HapticNumAxes">
 <summary>Get the number of haptic axes the device has.</summary>
@@ -783,6 +830,7 @@ information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticNewEffect(SDL_Haptic, ref SDL_HapticEffect)"/>
+<seealso cref="SDL.SDL_HapticQuery"/>
 </member>
 <member name="SDL_HapticEffectSupported(SDL_Haptic, ref SDL_HapticEffect)">
 <summary>Check to see if an effect is supported by a haptic device.</summary>
@@ -795,6 +843,7 @@ information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticNewEffect(SDL_Haptic, ref SDL_HapticEffect)"/>
+<seealso cref="SDL.SDL_HapticQuery"/>
 </member>
 <member name="SDL_HapticNewEffect">
 <summary>Create a new haptic effect on a specified device.</summary>
@@ -810,6 +859,7 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticDestroyEffect"/>
 <seealso cref="SDL.SDL_HapticRunEffect"/>
+<seealso cref="SDL.SDL_HapticUpdateEffect(SDL_Haptic, int, ref SDL_HapticEffect)"/>
 </member>
 <member name="SDL_HapticNewEffect(SDL_Haptic, ref SDL_HapticEffect)">
 <summary>Create a new haptic effect on a specified device.</summary>
@@ -825,6 +875,7 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticDestroyEffect"/>
 <seealso cref="SDL.SDL_HapticRunEffect"/>
+<seealso cref="SDL.SDL_HapticUpdateEffect(SDL_Haptic, int, ref SDL_HapticEffect)"/>
 </member>
 <member name="SDL_HapticUpdateEffect">
 <summary>Update the properties of an effect.</summary>
@@ -847,6 +898,7 @@ running SDL_HapticUpdateEffect().</para>
 </remarks>
 <seealso cref="SDL.SDL_HapticDestroyEffect"/>
 <seealso cref="SDL.SDL_HapticNewEffect(SDL_Haptic, ref SDL_HapticEffect)"/>
+<seealso cref="SDL.SDL_HapticRunEffect"/>
 </member>
 <member name="SDL_HapticUpdateEffect(SDL_Haptic, int, ref SDL_HapticEffect)">
 <summary>Update the properties of an effect.</summary>
@@ -869,6 +921,7 @@ running SDL_HapticUpdateEffect().</para>
 </remarks>
 <seealso cref="SDL.SDL_HapticDestroyEffect"/>
 <seealso cref="SDL.SDL_HapticNewEffect(SDL_Haptic, ref SDL_HapticEffect)"/>
+<seealso cref="SDL.SDL_HapticRunEffect"/>
 </member>
 <member name="SDL_HapticRunEffect">
 <summary>Run the haptic effect on its associated haptic device.</summary>
@@ -892,6 +945,7 @@ instead.</para>
 </remarks>
 <seealso cref="SDL.SDL_HapticDestroyEffect"/>
 <seealso cref="SDL.SDL_HapticGetEffectStatus"/>
+<seealso cref="SDL.SDL_HapticStopEffect"/>
 </member>
 <member name="SDL_HapticStopEffect">
 <summary>Stop the haptic effect on its associated haptic device.</summary>
@@ -906,6 +960,7 @@ instead.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_HapticDestroyEffect"/>
+<seealso cref="SDL.SDL_HapticRunEffect"/>
 </member>
 <member name="SDL_HapticDestroyEffect">
 <summary>Destroy a haptic effect on the device.</summary>
@@ -916,6 +971,7 @@ instead.</para>
 destroyed when the device is closed.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_HapticNewEffect(SDL_Haptic, ref SDL_HapticEffect)"/>
 </member>
 <member name="SDL_HapticGetEffectStatus">
 <summary>Get the status of the current effect on the specified haptic device.</summary>
@@ -930,6 +986,7 @@ code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_HapticRunEffect"/>
+<seealso cref="SDL.SDL_HapticStopEffect"/>
 </member>
 <member name="SDL_HapticSetGain">
 <summary>Set the global gain of the specified haptic device.</summary>
@@ -950,6 +1007,7 @@ SDL_HapticSetGain() will scale linearly using <c>SDL_HAPTIC_GAIN_MAX</c> as the
 maximum.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_HapticQuery"/>
 </member>
 <member name="SDL_HapticSetAutocenter">
 <summary>Set the global autocenter of the device.</summary>
@@ -965,6 +1023,7 @@ autocentering.</para>
 <para>Device must support the <see cref="SDL.SDL_HAPTIC_AUTOCENTER">SDL_HAPTIC_AUTOCENTER</see> feature.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_HapticQuery"/>
 </member>
 <member name="SDL_HapticPause">
 <summary>Pause a haptic device.</summary>
@@ -980,6 +1039,7 @@ autocentering.</para>
 can cause all sorts of weird errors.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_HapticUnpause"/>
 </member>
 <member name="SDL_HapticUnpause">
 <summary>Unpause a haptic device.</summary>
@@ -992,6 +1052,7 @@ can cause all sorts of weird errors.</para>
 <para>Call to unpause after <see cref="SDL.SDL_HapticPause">SDL_HapticPause()</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_HapticPause"/>
 </member>
 <member name="SDL_HapticStopAll">
 <summary>Stop all the currently playing effects on a haptic device.</summary>
@@ -1013,6 +1074,7 @@ information.
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticRumbleInit"/>
 <seealso cref="SDL.SDL_HapticRumblePlay"/>
+<seealso cref="SDL.SDL_HapticRumbleStop"/>
 </member>
 <member name="SDL_HapticRumbleInit">
 <summary>Initialize a haptic device for simple rumble playback.</summary>
@@ -1025,6 +1087,7 @@ information.
 <seealso cref="SDL.SDL_HapticOpen"/>
 <seealso cref="SDL.SDL_HapticRumblePlay"/>
 <seealso cref="SDL.SDL_HapticRumbleStop"/>
+<seealso cref="SDL.SDL_HapticRumbleSupported"/>
 </member>
 <member name="SDL_HapticRumblePlay">
 <summary>Run a simple rumble effect on a haptic device.</summary>
@@ -1038,6 +1101,7 @@ information.
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticRumbleInit"/>
 <seealso cref="SDL.SDL_HapticRumbleStop"/>
+<seealso cref="SDL.SDL_HapticRumbleSupported"/>
 </member>
 <member name="SDL_HapticRumbleStop">
 <summary>Stop the simple rumble on a haptic device.</summary>
@@ -1049,5 +1113,6 @@ information.
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HapticRumbleInit"/>
 <seealso cref="SDL.SDL_HapticRumblePlay"/>
+<seealso cref="SDL.SDL_HapticRumbleSupported"/>
 </member>
 </doc>

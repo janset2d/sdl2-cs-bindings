@@ -59,6 +59,7 @@ version of the SDL_ttf headers you compiled against.</para>
 <para><see cref="SDL_ttf.TTF_Init">TTF_Init()</see> should be called before calling this function.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_Init"/>
 </member>
 <member name="TTF_GetFreeTypeVersion(out int, out int, out int)">
 <summary>Query the version of the FreeType library in use.</summary>
@@ -69,6 +70,7 @@ version of the SDL_ttf headers you compiled against.</para>
 <para><see cref="SDL_ttf.TTF_Init">TTF_Init()</see> should be called before calling this function.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_Init"/>
 </member>
 <member name="TTF_GetHarfBuzzVersion">
 <summary>Query the version of the HarfBuzz library in use.</summary>
@@ -121,6 +123,7 @@ init and quit calls.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_Quit"/>
+<seealso cref="SDL_ttf.TTF_WasInit"/>
 </member>
 <member name="TTF_OpenFont">
 <summary>Create a font from a file, using a specified point size.</summary>
@@ -134,6 +137,7 @@ the last indexed size will be the default.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFont(string, int)">
 <summary>Create a font from a file, using a specified point size.</summary>
@@ -147,6 +151,7 @@ the last indexed size will be the default.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontIndex">
 <summary>Create a font from a file, using a specified face index.</summary>
@@ -165,6 +170,7 @@ zero for the index.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontIndex(string, int, long)">
 <summary>Create a font from a file, using a specified face index.</summary>
@@ -182,6 +188,7 @@ zero for the index.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontRW">
 <summary>Create a font from an SDL_RWops, using a specified point size.</summary>
@@ -202,6 +209,7 @@ the font.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontIndexRW">
 <summary>Create a font from an SDL_RWops, using a specified face index.</summary>
@@ -227,6 +235,7 @@ zero for the index.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontDPI">
 <summary>Create a font from a file, using target resolutions (in DPI).</summary>
@@ -243,6 +252,7 @@ the last indexed size will be the default.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontDPI(string, int, uint, uint)">
 <summary>Create a font from a file, using target resolutions (in DPI).</summary>
@@ -259,6 +269,7 @@ the last indexed size will be the default.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontIndexDPI">
 <summary>Create a font from a file, using target resolutions (in DPI).</summary>
@@ -280,6 +291,7 @@ zero for the index.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontIndexDPI(string, int, long, uint, uint)">
 <summary>Create a font from a file, using target resolutions (in DPI).</summary>
@@ -300,6 +312,7 @@ zero for the index.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontDPIRW">
 <summary>Opens a font from an SDL_RWops with target resolutions (in DPI).</summary>
@@ -323,6 +336,7 @@ the font.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_OpenFontIndexDPIRW">
 <summary>Opens a font from an SDL_RWops with target resolutions (in DPI).</summary>
@@ -351,6 +365,7 @@ zero for the index.</para>
 <para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_CloseFont"/>
 </member>
 <member name="TTF_SetFontSize">
 <summary>Set a font's size dynamically.</summary>
@@ -392,6 +407,7 @@ zero for the index.</para>
 </list>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_SetFontStyle"/>
 </member>
 <member name="TTF_SetFontStyle">
 <summary>Set a font's current style.</summary>
@@ -409,18 +425,21 @@ zero for the index.</para>
 </list>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_GetFontStyle"/>
 </member>
 <member name="TTF_GetFontOutline">
 <summary>Query a font's current outline.</summary>
 <param name="font">the font to query.</param>
 <returns>the font's current outline value.</returns>
 <remarks><para>This function is available since SDL_ttf 2.0.12.</para></remarks>
+<seealso cref="SDL_ttf.TTF_SetFontOutline"/>
 </member>
 <member name="TTF_SetFontOutline">
 <summary>Set a font's current outline.</summary>
 <param name="font">the font to set a new outline on.</param>
 <param name="outline">positive outline value, 0 to default.</param>
 <remarks><para>This function is available since SDL_ttf 2.0.12.</para></remarks>
+<seealso cref="SDL_ttf.TTF_GetFontOutline"/>
 </member>
 <member name="TTF_HINTING_NORMAL">
 <summary>Hinting flags</summary>
@@ -440,6 +459,7 @@ zero for the index.</para>
 </list>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_SetFontHinting"/>
 </member>
 <member name="TTF_SetFontHinting">
 <summary>Set a font's current hinter setting.</summary>
@@ -457,6 +477,7 @@ zero for the index.</para>
 </list>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_GetFontHinting"/>
 </member>
 <member name="TTF_WRAPPED_ALIGN_LEFT">
 <summary>Special layout option for rendering wrapped text</summary>
@@ -474,6 +495,7 @@ zero for the index.</para>
 </list>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_SetFontWrappedAlign"/>
 </member>
 <member name="TTF_SetFontWrappedAlign">
 <summary>Set a font's current wrap alignment option.</summary>
@@ -488,6 +510,7 @@ zero for the index.</para>
 </list>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_GetFontWrappedAlign"/>
 </member>
 <member name="TTF_FontHeight">
 <summary>Query the total height of a font.</summary>
@@ -622,6 +645,7 @@ but takes a 32-bit codepoint instead.</para>
 beginning of time, more or less.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_GlyphIsProvided32"/>
 </member>
 <member name="TTF_GlyphIsProvided32">
 <summary>Check whether a glyph is provided by the font for a 32-bit codepoint.</summary>
@@ -657,6 +681,7 @@ takes a 32-bit codepoint instead.</para>
 beginning of time, more or less.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_GlyphMetrics32(TTF_Font, uint, out int, out int, out int, out int, out int)"/>
 </member>
 <member name="TTF_GlyphMetrics(TTF_Font, ushort, out int, out int, out int, out int, out int)">
 <summary>Query the metrics (dimensions) of a font's 16-bit glyph.</summary>
@@ -679,6 +704,7 @@ takes a 32-bit codepoint instead.</para>
 beginning of time, more or less.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_GlyphMetrics32(TTF_Font, uint, out int, out int, out int, out int, out int)"/>
 </member>
 <member name="TTF_GlyphMetrics32">
 <summary>Query the metrics (dimensions) of a font's 32-bit glyph.</summary>
@@ -736,6 +762,7 @@ UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_SizeUTF8(TTF_Font, string, out int, out int)"/>
+<seealso cref="SDL_ttf.TTF_SizeUNICODE"/>
 </member>
 <member name="TTF_SizeText(TTF_Font, string, out int, out int)">
 <summary>Calculate the dimensions of a rendered string of Latin1 text.</summary>
@@ -755,6 +782,7 @@ UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_SizeUTF8(TTF_Font, string, out int, out int)"/>
+<seealso cref="SDL_ttf.TTF_SizeUNICODE"/>
 </member>
 <member name="TTF_SizeUTF8">
 <summary>Calculate the dimensions of a rendered string of UTF-8 text.</summary>
@@ -769,6 +797,7 @@ specified string will take to fully render.</para>
 <para>This does not need to render the string to do this calculation.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_SizeUNICODE"/>
 </member>
 <member name="TTF_SizeUTF8(TTF_Font, string, out int, out int)">
 <summary>Calculate the dimensions of a rendered string of UTF-8 text.</summary>
@@ -783,6 +812,7 @@ specified string will take to fully render.</para>
 <para>This does not need to render the string to do this calculation.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_SizeUNICODE"/>
 </member>
 <member name="TTF_SizeUNICODE">
 <summary>Calculate the dimensions of a rendered string of UCS-2 text.</summary>
@@ -801,6 +831,7 @@ large Unicode values, such as emoji glyphs. These codepoints are accessible
 through the UTF-8 version of this function.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_SizeUTF8(TTF_Font, string, out int, out int)"/>
 </member>
 <member name="TTF_SizeUNICODE(TTF_Font, string, out int, out int)">
 <summary>Calculate the dimensions of a rendered string of UCS-2 text.</summary>
@@ -819,6 +850,7 @@ large Unicode values, such as emoji glyphs. These codepoints are accessible
 through the UTF-8 version of this function.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_SizeUTF8(TTF_Font, string, out int, out int)"/>
 </member>
 <member name="TTF_MeasureText">
 <summary>Calculate how much of a Latin1 string will fit in a given width.</summary>
@@ -843,6 +875,7 @@ UTF-8.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_MeasureText"/>
 <seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+<seealso cref="SDL_ttf.TTF_MeasureUNICODE"/>
 </member>
 <member name="TTF_MeasureText(TTF_Font, string, int, out int, out int)">
 <summary>Calculate how much of a Latin1 string will fit in a given width.</summary>
@@ -867,6 +900,7 @@ UTF-8.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_MeasureText"/>
 <seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+<seealso cref="SDL_ttf.TTF_MeasureUNICODE"/>
 </member>
 <member name="TTF_MeasureUTF8">
 <summary>Calculate how much of a UTF-8 string will fit in a given width.</summary>
@@ -887,6 +921,7 @@ rendered.
 </remarks>
 <seealso cref="SDL_ttf.TTF_MeasureText"/>
 <seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+<seealso cref="SDL_ttf.TTF_MeasureUNICODE"/>
 </member>
 <member name="TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)">
 <summary>Calculate how much of a UTF-8 string will fit in a given width.</summary>
@@ -907,6 +942,7 @@ rendered.
 </remarks>
 <seealso cref="SDL_ttf.TTF_MeasureText"/>
 <seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+<seealso cref="SDL_ttf.TTF_MeasureUNICODE"/>
 </member>
 <member name="TTF_MeasureUNICODE">
 <summary>Calculate how much of a UCS-2 string will fit in a given width.</summary>
@@ -931,6 +967,7 @@ through the UTF-8 version of this function.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_MeasureText"/>
 <seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+<seealso cref="SDL_ttf.TTF_MeasureUNICODE"/>
 </member>
 <member name="TTF_MeasureUNICODE(TTF_Font, string, int, out int, out int)">
 <summary>Calculate how much of a UCS-2 string will fit in a given width.</summary>
@@ -955,6 +992,7 @@ through the UTF-8 version of this function.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_MeasureText"/>
 <seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+<seealso cref="SDL_ttf.TTF_MeasureUNICODE"/>
 </member>
 <member name="TTF_RenderText_Solid">
 <summary>Render Latin1 text at fast quality to a new 8-bit surface.</summary>
@@ -980,6 +1018,7 @@ will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Solid"/>
 </member>
 <member name="TTF_RenderText_Solid(TTF_Font, string, SDL_Color)">
 <summary>Render Latin1 text at fast quality to a new 8-bit surface.</summary>
@@ -1005,6 +1044,7 @@ will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Solid"/>
 </member>
 <member name="TTF_RenderUTF8_Solid">
 <summary>Render UTF-8 text at fast quality to a new 8-bit surface.</summary>
@@ -1027,6 +1067,7 @@ multiple lines.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)"/>
 </member>
 <member name="TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">
 <summary>Render UTF-8 text at fast quality to a new 8-bit surface.</summary>
@@ -1049,6 +1090,7 @@ multiple lines.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)"/>
 </member>
 <member name="TTF_RenderUNICODE_Solid">
 <summary>Render UCS-2 text at fast quality to a new 8-bit surface.</summary>
@@ -1073,6 +1115,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)"/>
 </member>
 <member name="TTF_RenderUNICODE_Solid(TTF_Font, string, SDL_Color)">
 <summary>Render UCS-2 text at fast quality to a new 8-bit surface.</summary>
@@ -1097,6 +1140,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)"/>
 </member>
 <member name="TTF_RenderText_Solid_Wrapped">
 <summary>Render word-wrapped Latin1 text at fast quality to a new 8-bit surface.</summary>
@@ -1121,6 +1165,7 @@ char *` will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped"/>
 </member>
 <member name="TTF_RenderText_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">
 <summary>Render word-wrapped Latin1 text at fast quality to a new 8-bit surface.</summary>
@@ -1145,6 +1190,7 @@ char *` will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped"/>
 </member>
 <member name="TTF_RenderUTF8_Solid_Wrapped">
 <summary>Render word-wrapped UTF-8 text at fast quality to a new 8-bit surface.</summary>
@@ -1166,6 +1212,7 @@ it extends beyond <c>wrapLength</c> in pixels.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">
 <summary>Render word-wrapped UTF-8 text at fast quality to a new 8-bit surface.</summary>
@@ -1187,6 +1234,7 @@ it extends beyond <c>wrapLength</c> in pixels.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUNICODE_Solid_Wrapped">
 <summary>Render word-wrapped UCS-2 text at fast quality to a new 8-bit surface.</summary>
@@ -1211,6 +1259,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUNICODE_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">
 <summary>Render word-wrapped UCS-2 text at fast quality to a new 8-bit surface.</summary>
@@ -1235,6 +1284,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderGlyph_Solid">
 <summary>Render a single 16-bit glyph at fast quality to a new 8-bit surface.</summary>
@@ -1259,6 +1309,7 @@ beginning of time, more or less.</para>
 <see cref="SDL_ttf.TTF_RenderGlyph_Blended">TTF_RenderGlyph_Blended</see>, and <see cref="SDL_ttf.TTF_RenderGlyph_LCD">TTF_RenderGlyph_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Solid"/>
 </member>
 <member name="TTF_RenderGlyph32_Solid">
 <summary>Render a single 32-bit glyph at fast quality to a new 8-bit surface.</summary>
@@ -1282,6 +1333,7 @@ not to use this function exclusively.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderGlyph32_Shaded"/>
 <seealso cref="SDL_ttf.TTF_RenderGlyph32_Blended"/>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_LCD"/>
 </member>
 <member name="TTF_RenderText_Shaded">
 <summary>Render Latin1 text at high quality to a new 8-bit surface.</summary>
@@ -1309,6 +1361,7 @@ will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Shaded"/>
 </member>
 <member name="TTF_RenderText_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">
 <summary>Render Latin1 text at high quality to a new 8-bit surface.</summary>
@@ -1336,6 +1389,7 @@ will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Shaded"/>
 </member>
 <member name="TTF_RenderUTF8_Shaded">
 <summary>Render UTF-8 text at high quality to a new 8-bit surface.</summary>
@@ -1358,6 +1412,7 @@ multiple lines.</para>
 <see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Shaded"/>
 </member>
 <member name="TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">
 <summary>Render UTF-8 text at high quality to a new 8-bit surface.</summary>
@@ -1380,6 +1435,7 @@ multiple lines.</para>
 <see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Shaded"/>
 </member>
 <member name="TTF_RenderUNICODE_Shaded">
 <summary>Render UCS-2 text at high quality to a new 8-bit surface.</summary>
@@ -1406,6 +1462,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
 </member>
 <member name="TTF_RenderUNICODE_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">
 <summary>Render UCS-2 text at high quality to a new 8-bit surface.</summary>
@@ -1432,6 +1489,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
 </member>
 <member name="TTF_RenderText_Shaded_Wrapped">
 <summary>Render word-wrapped Latin1 text at high quality to a new 8-bit surface.</summary>
@@ -1458,6 +1516,7 @@ char *` will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped"/>
 </member>
 <member name="TTF_RenderText_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
 <summary>Render word-wrapped Latin1 text at high quality to a new 8-bit surface.</summary>
@@ -1484,6 +1543,7 @@ char *` will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped"/>
 </member>
 <member name="TTF_RenderUTF8_Shaded_Wrapped">
 <summary>Render word-wrapped UTF-8 text at high quality to a new 8-bit surface.</summary>
@@ -1507,6 +1567,7 @@ it extends beyond <c>wrapLength</c> in pixels.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
 <summary>Render word-wrapped UTF-8 text at high quality to a new 8-bit surface.</summary>
@@ -1530,6 +1591,7 @@ it extends beyond <c>wrapLength</c> in pixels.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUNICODE_Shaded_Wrapped">
 <summary>Render word-wrapped UCS-2 text at high quality to a new 8-bit surface.</summary>
@@ -1556,6 +1618,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUNICODE_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
 <summary>Render word-wrapped UCS-2 text at high quality to a new 8-bit surface.</summary>
@@ -1582,6 +1645,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderGlyph_Shaded">
 <summary>Render a single 16-bit glyph at high quality to a new 8-bit surface.</summary>
@@ -1608,6 +1672,7 @@ beginning of time, more or less.</para>
 <see cref="SDL_ttf.TTF_RenderGlyph_Blended">TTF_RenderGlyph_Blended</see>, and <see cref="SDL_ttf.TTF_RenderGlyph_LCD">TTF_RenderGlyph_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Shaded"/>
 </member>
 <member name="TTF_RenderGlyph32_Shaded">
 <summary>Render a single 32-bit glyph at high quality to a new 8-bit surface.</summary>
@@ -1633,6 +1698,7 @@ not to use this function exclusively.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderGlyph32_Solid"/>
 <seealso cref="SDL_ttf.TTF_RenderGlyph32_Blended"/>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_LCD"/>
 </member>
 <member name="TTF_RenderText_Blended">
 <summary>Render Latin1 text at high quality to a new ARGB surface.</summary>
@@ -1658,6 +1724,7 @@ TTF_RenderText_Blended, and <see cref="SDL_ttf.TTF_RenderText_LCD">TTF_RenderTex
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Shaded"/>
 </member>
 <member name="TTF_RenderText_Blended(TTF_Font, string, SDL_Color)">
 <summary>Render Latin1 text at high quality to a new ARGB surface.</summary>
@@ -1683,6 +1750,7 @@ TTF_RenderText_Blended, and <see cref="SDL_ttf.TTF_RenderText_LCD">TTF_RenderTex
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Shaded"/>
 </member>
 <member name="TTF_RenderUTF8_Blended">
 <summary>Render UTF-8 text at high quality to a new ARGB surface.</summary>
@@ -1703,6 +1771,7 @@ multiple lines.</para>
 <see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Blended"/>
 </member>
 <member name="TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">
 <summary>Render UTF-8 text at high quality to a new ARGB surface.</summary>
@@ -1723,6 +1792,7 @@ multiple lines.</para>
 <see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Blended"/>
 </member>
 <member name="TTF_RenderUNICODE_Blended">
 <summary>Render UCS-2 text at high quality to a new ARGB surface.</summary>
@@ -1747,6 +1817,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)"/>
 </member>
 <member name="TTF_RenderUNICODE_Blended(TTF_Font, string, SDL_Color)">
 <summary>Render UCS-2 text at high quality to a new ARGB surface.</summary>
@@ -1771,6 +1842,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)"/>
 </member>
 <member name="TTF_RenderText_Blended_Wrapped">
 <summary>Render word-wrapped Latin1 text at high quality to a new ARGB surface.</summary>
@@ -1799,6 +1871,7 @@ char *` will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped"/>
 </member>
 <member name="TTF_RenderText_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">
 <summary>Render word-wrapped Latin1 text at high quality to a new ARGB surface.</summary>
@@ -1827,6 +1900,7 @@ char *` will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped"/>
 </member>
 <member name="TTF_RenderUTF8_Blended_Wrapped">
 <summary>Render word-wrapped UTF-8 text at high quality to a new ARGB surface.</summary>
@@ -1852,6 +1926,7 @@ it extends beyond <c>wrapLength</c> in pixels.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">
 <summary>Render word-wrapped UTF-8 text at high quality to a new ARGB surface.</summary>
@@ -1877,6 +1952,7 @@ it extends beyond <c>wrapLength</c> in pixels.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUNICODE_Blended_Wrapped">
 <summary>Render word-wrapped UCS-2 text at high quality to a new ARGB surface.</summary>
@@ -1905,6 +1981,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUNICODE_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">
 <summary>Render word-wrapped UCS-2 text at high quality to a new ARGB surface.</summary>
@@ -1933,6 +2010,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderGlyph_Blended">
 <summary>Render a single 16-bit glyph at high quality to a new ARGB surface.</summary>
@@ -1957,6 +2035,7 @@ beginning of time, more or less.</para>
 <see cref="SDL_ttf.TTF_RenderGlyph_Shaded">TTF_RenderGlyph_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderGlyph_LCD">TTF_RenderGlyph_LCD</see>.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Blended"/>
 </member>
 <member name="TTF_RenderGlyph32_Blended">
 <summary>Render a single 32-bit glyph at high quality to a new ARGB surface.</summary>
@@ -1980,6 +2059,7 @@ not to use this function exclusively.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderGlyph32_Solid"/>
 <seealso cref="SDL_ttf.TTF_RenderGlyph32_Shaded"/>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_LCD"/>
 </member>
 <member name="TTF_RenderText_LCD">
 <summary>Render Latin1 text at LCD subpixel quality to a new ARGB surface.</summary>
@@ -2006,6 +2086,7 @@ will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_LCD"/>
 </member>
 <member name="TTF_RenderText_LCD(TTF_Font, string, SDL_Color, SDL_Color)">
 <summary>Render Latin1 text at LCD subpixel quality to a new ARGB surface.</summary>
@@ -2032,6 +2113,7 @@ will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_LCD"/>
 </member>
 <member name="TTF_RenderUTF8_LCD">
 <summary>Render UTF-8 text at LCD subpixel quality to a new ARGB surface.</summary>
@@ -2053,6 +2135,7 @@ multiple lines.</para>
 <see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_LCD"/>
 </member>
 <member name="TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">
 <summary>Render UTF-8 text at LCD subpixel quality to a new ARGB surface.</summary>
@@ -2074,6 +2157,7 @@ multiple lines.</para>
 <see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_LCD"/>
 </member>
 <member name="TTF_RenderUNICODE_LCD">
 <summary>Render UCS-2 text at LCD subpixel quality to a new ARGB surface.</summary>
@@ -2099,6 +2183,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)"/>
 </member>
 <member name="TTF_RenderUNICODE_LCD(TTF_Font, string, SDL_Color, SDL_Color)">
 <summary>Render UCS-2 text at LCD subpixel quality to a new ARGB surface.</summary>
@@ -2124,6 +2209,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)"/>
 </member>
 <member name="TTF_RenderText_LCD_Wrapped">
 <summary>
@@ -2152,6 +2238,7 @@ char *` will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped"/>
 </member>
 <member name="TTF_RenderText_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
 <summary>
@@ -2180,6 +2267,7 @@ char *` will need UTF-8.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped"/>
 </member>
 <member name="TTF_RenderUTF8_LCD_Wrapped">
 <summary>
@@ -2205,6 +2293,7 @@ it extends beyond <c>wrapLength</c> in pixels.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
 <summary>
@@ -2230,6 +2319,7 @@ it extends beyond <c>wrapLength</c> in pixels.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 <seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUNICODE_LCD_Wrapped">
 <summary>
@@ -2258,6 +2348,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped</see>.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderUNICODE_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
 <summary>
@@ -2286,6 +2377,7 @@ through the UTF-8 version of this function.</para>
 <see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped</see>.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
 </member>
 <member name="TTF_RenderGlyph_LCD">
 <summary>Render a single 16-bit glyph at LCD subpixel quality to a new ARGB surface.</summary>
@@ -2311,6 +2403,7 @@ of its addition.</para>
 <see cref="SDL_ttf.TTF_RenderGlyph_Shaded">TTF_RenderGlyph_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderGlyph_Blended">TTF_RenderGlyph_Blended</see>.</para>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_LCD"/>
 </member>
 <member name="TTF_RenderGlyph32_LCD">
 <summary>Render a single 32-bit glyph at LCD subpixel quality to a new ARGB surface.</summary>
@@ -2334,6 +2427,7 @@ should always use this function.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_RenderGlyph32_Solid"/>
 <seealso cref="SDL_ttf.TTF_RenderGlyph32_Shaded"/>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Blended"/>
 </member>
 <member name="TTF_CloseFont">
 <summary>Dispose of a previously-created font.</summary>
@@ -2355,6 +2449,7 @@ after this call, as well.</para>
 <seealso cref="SDL_ttf.TTF_OpenFontDPIRW"/>
 <seealso cref="SDL_ttf.TTF_OpenFontIndex(string, int, long)"/>
 <seealso cref="SDL_ttf.TTF_OpenFontIndexDPI(string, int, long, uint, uint)"/>
+<seealso cref="SDL_ttf.TTF_OpenFontIndexRW"/>
 </member>
 <member name="TTF_Quit">
 <summary>Deinitialize SDL_ttf.</summary>
@@ -2388,6 +2483,7 @@ return a negative number.</para>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
 <seealso cref="SDL_ttf.TTF_Init"/>
+<seealso cref="SDL_ttf.TTF_Quit"/>
 </member>
 <member name="TTF_GetFontKerningSizeGlyphs">
 <summary>Query the kerning size of two 16-bit glyphs.</summary>
@@ -2405,6 +2501,7 @@ offers the same functionality but takes a 32-bit codepoints instead.</para>
 the beginning of time, more or less.</para>
 <para>This function is available since SDL_ttf 2.0.14.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_GetFontKerningSizeGlyphs32"/>
 </member>
 <member name="TTF_GetFontKerningSizeGlyphs32">
 <summary>Query the kerning size of two 32-bit glyphs.</summary>
@@ -2431,15 +2528,18 @@ helps fonts look sharp even when scaling and rotating.</para>
 <para>This clears already-generated glyphs, if any, from the cache.</para>
 <para>This function is available since SDL_ttf 2.0.18.</para>
 </remarks>
+<seealso cref="SDL_ttf.TTF_GetFontSDF"/>
 </member>
 <member name="TTF_GetFontSDF">
 <summary>Query whether Signed Distance Field rendering is enabled for a font.</summary>
 <param name="font">the font to query</param>
 <returns>SDL_TRUE if enabled, SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL_ttf 2.0.18.</para></remarks>
+<seealso cref="SDL_ttf.TTF_SetFontSDF"/>
 </member>
 <member name="TTF_Direction">
 <summary>Direction flags</summary>
+<seealso cref="SDL_ttf.TTF_SetFontDirection"/>
 </member>
 <member name="TTF_SetFontDirection">
 <summary>Set direction to be used for text shaping by a font.</summary>

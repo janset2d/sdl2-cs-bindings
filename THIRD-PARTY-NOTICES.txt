@@ -31,6 +31,10 @@ SDL
      misrepresented as being the original software.
   3. This notice may not be removed or altered from any source distribution.
 
+  The header SDL_vulkan.h has the same terms and a copyright of its own:
+
+  Copyright (C) 2017, Mark Callow
+
   SDL's HIDAPI functions are an adaptation of the original HIDAPI interface:
 
   HIDAPI - Multi-Platform library for

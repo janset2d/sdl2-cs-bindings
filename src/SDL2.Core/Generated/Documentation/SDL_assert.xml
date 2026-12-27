@@ -32,6 +32,7 @@ it will only fire from one thread at a time.</para>
 <para>This callback is NOT reset to SDL's internal handler upon <see cref="SDL.SDL_Quit">SDL_Quit()</see>!</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetAssertionHandler"/>
 </member>
 <member name="SDL_GetDefaultAssertionHandler">
 <summary>Get the default assertion handler.</summary>
@@ -46,6 +47,7 @@ is used for assertions when <see cref="SDL.SDL_SetAssertionHandler">SDL_SetAsser
 provide a different function.</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetAssertionHandler"/>
 </member>
 <member name="SDL_GetAssertionHandler">
 <summary>Get the current assertion handler.</summary>
@@ -65,6 +67,7 @@ will always be NULL for the default handler. If you don't care about this
 data, it is safe to pass a NULL pointer to this function to ignore it.</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetAssertionHandler"/>
 </member>
 <member name="SDL_GetAssertionReport">
 <summary>Get a list of all assertion failures.</summary>
@@ -88,6 +91,7 @@ while (item) {
 </code>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ResetAssertionReport"/>
 </member>
 <member name="SDL_ResetAssertionReport">
 <summary>Clear the list of all assertion failures.</summary>
@@ -98,5 +102,6 @@ no items. In addition, any previously-triggered assertions will be reset to
 a trigger_count of zero, and their always_ignore state will be false.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetAssertionReport"/>
 </member>
 </doc>

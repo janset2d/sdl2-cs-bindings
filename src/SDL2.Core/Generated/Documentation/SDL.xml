@@ -54,6 +54,7 @@ this call will increase the ref-count and return.</para>
 <seealso cref="SDL.SDL_InitSubSystem"/>
 <seealso cref="SDL.SDL_Quit"/>
 <seealso cref="SDL.SDL_SetMainReady"/>
+<seealso cref="SDL.SDL_WasInit"/>
 </member>
 <member name="SDL_InitSubSystem">
 <summary>Compatibility function to initialize the SDL library.</summary>
@@ -68,6 +69,7 @@ this call will increase the ref-count and return.</para>
 </remarks>
 <seealso cref="SDL.SDL_Init"/>
 <seealso cref="SDL.SDL_Quit"/>
+<seealso cref="SDL.SDL_QuitSubSystem"/>
 </member>
 <member name="SDL_QuitSubSystem">
 <summary>Shut down specific SDL subsystems.</summary>
@@ -84,6 +86,7 @@ with SDL_QuitSubSystem().</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_InitSubSystem"/>
+<seealso cref="SDL.SDL_Quit"/>
 </member>
 <member name="SDL_WasInit">
 <summary>Get a mask of the specified subsystems which are currently initialized.</summary>
@@ -95,6 +98,7 @@ returns the initialization status of the specified subsystems.</para>
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_Init"/>
+<seealso cref="SDL.SDL_InitSubSystem"/>
 </member>
 <member name="SDL_Quit">
 <summary>Clean up all initialized subsystems.</summary>
@@ -113,5 +117,6 @@ other dynamically loaded code.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_Init"/>
+<seealso cref="SDL.SDL_QuitSubSystem"/>
 </member>
 </doc>

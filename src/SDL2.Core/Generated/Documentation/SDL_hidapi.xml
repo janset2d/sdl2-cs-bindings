@@ -1,5 +1,8 @@
 <!-- Adapted from the comments of SDL_hidapi.h. THIRD-PARTY-NOTICES.txt has its license. -->
 <doc>
+<member name="SDL_hid_device">
+<summary>A handle representing an open HID device</summary>
+</member>
 <member name="SDL_hid_device_info">
 <summary>Information about a connected HID device</summary>
 </member>
@@ -71,6 +74,7 @@ HIDAPI handles being opened by different threads simultaneously.</para>
 <para>Each call to this function should have a matching call to <see cref="SDL.SDL_hid_exit">SDL_hid_exit()</see></para>
 <para>This function is available since SDL 2.0.18.</para>
 </remarks>
+<seealso cref="SDL.SDL_hid_exit"/>
 </member>
 <member name="SDL_hid_exit">
 <summary>Finalize the HIDAPI library.</summary>
@@ -80,6 +84,7 @@ HIDAPI handles being opened by different threads simultaneously.</para>
 should be called at the end of execution to avoid memory leaks.</para>
 <para>This function is available since SDL 2.0.18.</para>
 </remarks>
+<seealso cref="SDL.SDL_hid_init"/>
 </member>
 <member name="SDL_hid_device_change_count">
 <summary>Check to see if devices may have been added or removed.</summary>
@@ -97,6 +102,7 @@ updated device list.</para>
 resource to be allocated to track device change notifications.</para>
 <para>This function is available since SDL 2.0.18.</para>
 </remarks>
+<seealso cref="SDL.SDL_hid_enumerate"/>
 </member>
 <member name="SDL_hid_enumerate">
 <summary>Enumerate the HID Devices.</summary>
@@ -116,6 +122,7 @@ matches. If <c>vendor_id</c> and <c>product_id</c> are both set to 0, then all H
 devices will be returned.</para>
 <para>This function is available since SDL 2.0.18.</para>
 </remarks>
+<seealso cref="SDL.SDL_hid_device_change_count"/>
 </member>
 <member name="SDL_hid_free_enumeration">
 <summary>Free an enumeration Linked List</summary>

@@ -34,6 +34,7 @@ prefetch sizes.</para>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
 <seealso cref="SDL.SDL_HasSSE41"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_HasAltiVec">
 <summary>Determine whether the CPU has AltiVec features.</summary>
@@ -52,6 +53,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
 <seealso cref="SDL.SDL_HasSSE41"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_HasMMX">
 <summary>Determine whether the CPU has MMX features.</summary>
@@ -69,6 +71,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
 <seealso cref="SDL.SDL_HasSSE41"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_Has3DNow">
 <summary>Determine whether the CPU has 3DNow! features.</summary>
@@ -86,6 +89,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
 <seealso cref="SDL.SDL_HasSSE41"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_HasSSE">
 <summary>Determine whether the CPU has SSE features.</summary>
@@ -103,6 +107,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
 <seealso cref="SDL.SDL_HasSSE41"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_HasSSE2">
 <summary>Determine whether the CPU has SSE2 features.</summary>
@@ -120,6 +125,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
 <seealso cref="SDL.SDL_HasSSE41"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_HasSSE3">
 <summary>Determine whether the CPU has SSE3 features.</summary>
@@ -137,6 +143,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE"/>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE41"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_HasSSE41">
 <summary>Determine whether the CPU has SSE4.1 features.</summary>
@@ -154,6 +161,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE"/>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_HasSSE42">
 <summary>Determine whether the CPU has SSE4.2 features.</summary>
@@ -171,6 +179,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE"/>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
+<seealso cref="SDL.SDL_HasSSE41"/>
 </member>
 <member name="SDL_HasAVX">
 <summary>Determine whether the CPU has AVX features.</summary>
@@ -188,6 +197,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
 <seealso cref="SDL.SDL_HasSSE41"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_HasAVX2">
 <summary>Determine whether the CPU has AVX2 features.</summary>
@@ -205,6 +215,7 @@ sets.</para>
 <seealso cref="SDL.SDL_HasSSE2"/>
 <seealso cref="SDL.SDL_HasSSE3"/>
 <seealso cref="SDL.SDL_HasSSE41"/>
+<seealso cref="SDL.SDL_HasSSE42"/>
 </member>
 <member name="SDL_HasAVX512F">
 <summary>Determine whether the CPU has AVX-512F (foundation) features.</summary>
@@ -213,6 +224,7 @@ sets.</para>
 <para>This always returns false on CPUs that aren't using Intel instruction sets.</para>
 <para>This function is available since SDL 2.0.9.</para>
 </remarks>
+<seealso cref="SDL.SDL_HasAVX"/>
 </member>
 <member name="SDL_HasARMSIMD">
 <summary>Determine whether the CPU has ARM SIMD (ARMv6) features.</summary>
@@ -222,6 +234,7 @@ sets.</para>
 <para>This always returns false on CPUs that aren't using ARM instruction sets.</para>
 <para>This function is available since SDL 2.0.12.</para>
 </remarks>
+<seealso cref="SDL.SDL_HasNEON"/>
 </member>
 <member name="SDL_HasNEON">
 <summary>Determine whether the CPU has NEON (ARM SIMD) features.</summary>
@@ -311,6 +324,7 @@ own zero bytes of that buffer).</para>
 </remarks>
 <seealso cref="SDL.SDL_SIMDGetAlignment"/>
 <seealso cref="SDL.SDL_SIMDRealloc"/>
+<seealso cref="SDL.SDL_SIMDFree"/>
 </member>
 <member name="SDL_SIMDRealloc">
 <summary>Reallocate memory obtained from <see cref="SDL.SDL_SIMDAlloc">SDL_SIMDAlloc</see></summary>
@@ -334,6 +348,7 @@ memory.
 </remarks>
 <seealso cref="SDL.SDL_SIMDGetAlignment"/>
 <seealso cref="SDL.SDL_SIMDAlloc"/>
+<seealso cref="SDL.SDL_SIMDFree"/>
 </member>
 <member name="SDL_SIMDFree">
 <summary>Deallocate memory obtained from <see cref="SDL.SDL_SIMDAlloc">SDL_SIMDAlloc</see></summary>
@@ -353,5 +368,6 @@ function returns, and should be discarded.</para>
 <para>This function is available since SDL 2.0.10.</para>
 </remarks>
 <seealso cref="SDL.SDL_SIMDAlloc"/>
+<seealso cref="SDL.SDL_SIMDRealloc"/>
 </member>
 </doc>

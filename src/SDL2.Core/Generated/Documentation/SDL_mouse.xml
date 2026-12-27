@@ -74,6 +74,7 @@ either <c>x</c> or <c>y</c>.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetGlobalMouseState(out int, out int)"/>
 <seealso cref="SDL.SDL_GetRelativeMouseState(out int, out int)"/>
+<seealso cref="SDL.SDL_PumpEvents"/>
 </member>
 <member name="SDL_GetMouseState(out int, out int)">
 <summary>Retrieve the current state of the mouse.</summary>
@@ -95,6 +96,7 @@ mouse cursor position relative to the focus window.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetGlobalMouseState(out int, out int)"/>
 <seealso cref="SDL.SDL_GetRelativeMouseState(out int, out int)"/>
+<seealso cref="SDL.SDL_PumpEvents"/>
 </member>
 <member name="SDL_GetGlobalMouseState">
 <summary>Get the current state of the mouse in relation to the desktop.</summary>
@@ -124,6 +126,7 @@ efficient function. Unless you know what you're doing and have a good
 reason to use this function, you probably want <see cref="SDL.SDL_GetMouseState(out int, out int)">SDL_GetMouseState()</see> instead.</para>
 <para>This function is available since SDL 2.0.4.</para>
 </remarks>
+<seealso cref="SDL.SDL_CaptureMouse"/>
 </member>
 <member name="SDL_GetGlobalMouseState(out int, out int)">
 <summary>Get the current state of the mouse in relation to the desktop.</summary>
@@ -147,6 +150,7 @@ efficient function. Unless you know what you're doing and have a good
 reason to use this function, you probably want <see cref="SDL.SDL_GetMouseState(out int, out int)">SDL_GetMouseState()</see> instead.</para>
 <para>This function is available since SDL 2.0.4.</para>
 </remarks>
+<seealso cref="SDL.SDL_CaptureMouse"/>
 </member>
 <member name="SDL_GetRelativeMouseState">
 <summary>Retrieve the relative state of the mouse.</summary>
@@ -161,6 +165,7 @@ mouse deltas since the last call to SDL_GetRelativeMouseState() or since
 event initialization. You can pass NULL for either <c>x</c> or <c>y</c>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetMouseState(out int, out int)"/>
 </member>
 <member name="SDL_GetRelativeMouseState(out int, out int)">
 <summary>Retrieve the relative state of the mouse.</summary>
@@ -175,6 +180,7 @@ mouse deltas since the last call to SDL_GetRelativeMouseState() or since
 event initialization.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetMouseState(out int, out int)"/>
 </member>
 <member name="SDL_WarpMouseInWindow">
 <summary>Move the mouse cursor to the given position within the window.</summary>
@@ -192,6 +198,7 @@ warp by setting the <see cref="SDL.SDL_HINT_MOUSE_RELATIVE_WARP_MOTION">SDL_HINT
 mouse when used over Microsoft Remote Desktop.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_WarpMouseGlobal"/>
 </member>
 <member name="SDL_WarpMouseGlobal">
 <summary>Move the mouse to the given position in global screen space.</summary>
@@ -209,6 +216,7 @@ platform.</para>
 mouse when used over Microsoft Remote Desktop.</para>
 <para>This function is available since SDL 2.0.4.</para>
 </remarks>
+<seealso cref="SDL.SDL_WarpMouseInWindow"/>
 </member>
 <member name="SDL_SetRelativeMouseMode">
 <summary>Set relative mouse mode.</summary>
@@ -225,6 +233,7 @@ relative mouse motion even if the mouse is at the edge of the window.</para>
 <para>This function will flush any pending mouse motion.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetRelativeMouseMode"/>
 </member>
 <member name="SDL_CaptureMouse">
 <summary>Capture the mouse and to track input outside an SDL window.</summary>
@@ -264,11 +273,13 @@ your app, you can disable auto capture by setting the
 <see cref="SDL.SDL_HINT_MOUSE_AUTO_CAPTURE">SDL_HINT_MOUSE_AUTO_CAPTURE</see> hint to zero.</para>
 <para>This function is available since SDL 2.0.4.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetGlobalMouseState(out int, out int)"/>
 </member>
 <member name="SDL_GetRelativeMouseMode">
 <summary>Query whether relative mouse mode is enabled.</summary>
 <returns>SDL_TRUE if relative mode is enabled or SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetRelativeMouseMode"/>
 </member>
 <member name="SDL_CreateCursor">
 <summary>Create a cursor using the specified bitmap data and mask (in MSB format).</summary>
@@ -309,6 +320,7 @@ provides twelve readily available system cursors to pick from.</para>
 </remarks>
 <seealso cref="SDL.SDL_FreeCursor"/>
 <seealso cref="SDL.SDL_SetCursor"/>
+<seealso cref="SDL.SDL_ShowCursor"/>
 </member>
 <member name="SDL_CreateColorCursor">
 <summary>Create a color cursor.</summary>
@@ -321,6 +333,7 @@ for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_CreateCursor"/>
+<seealso cref="SDL.SDL_FreeCursor"/>
 </member>
 <member name="SDL_CreateSystemCursor">
 <summary>Create a system cursor.</summary>
@@ -330,6 +343,7 @@ a cursor on success or NULL on failure; call <see cref="SDL.SDL_GetError">SDL_Ge
 more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_FreeCursor"/>
 </member>
 <member name="SDL_SetCursor">
 <summary>Set the active cursor.</summary>
@@ -343,6 +357,7 @@ this is desired for any reason.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateCursor"/>
 <seealso cref="SDL.SDL_GetCursor"/>
+<seealso cref="SDL.SDL_ShowCursor"/>
 </member>
 <member name="SDL_GetCursor">
 <summary>Get the active cursor.</summary>
@@ -352,6 +367,7 @@ this is desired for any reason.</para>
 library. It is not necessary to free the cursor with <see cref="SDL.SDL_FreeCursor">SDL_FreeCursor()</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetCursor"/>
 </member>
 <member name="SDL_GetDefaultCursor">
 <summary>Get the default cursor.</summary>
@@ -361,6 +377,7 @@ library. It is not necessary to free the cursor with <see cref="SDL.SDL_FreeCurs
 safe to do so.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_CreateSystemCursor"/>
 </member>
 <member name="SDL_FreeCursor">
 <summary>Free a previously-created cursor.</summary>
@@ -372,6 +389,7 @@ safe to do so.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateColorCursor"/>
 <seealso cref="SDL.SDL_CreateCursor"/>
+<seealso cref="SDL.SDL_CreateSystemCursor"/>
 </member>
 <member name="SDL_ShowCursor">
 <summary>Toggle whether or not the cursor is shown.</summary>
@@ -392,6 +410,7 @@ displays the cursor and passing <see cref="SDL.SDL_DISABLE">SDL_DISABLE</see> hi
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateCursor"/>
+<seealso cref="SDL.SDL_SetCursor"/>
 </member>
 <member name="SDL_BUTTON">
 <summary>Used as a mask when testing buttons in buttonstate.</summary>

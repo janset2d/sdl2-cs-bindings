@@ -17,6 +17,7 @@ the backing CAMetalLayer, call <see cref="SDL.SDL_Metal_GetLayer">SDL_Metal_GetL
 <para>This function is available since SDL 2.0.12.</para>
 </remarks>
 <seealso cref="SDL.SDL_Metal_DestroyView"/>
+<seealso cref="SDL.SDL_Metal_GetLayer"/>
 </member>
 <member name="SDL_Metal_DestroyView">
 <summary>Destroy an existing <see cref="SDL_MetalView">SDL_MetalView</see> object.</summary>
@@ -25,10 +26,12 @@ the backing CAMetalLayer, call <see cref="SDL.SDL_Metal_GetLayer">SDL_Metal_GetL
 called after <see cref="SDL.SDL_CreateWindow">SDL_CreateWindow</see>.</para>
 <para>This function is available since SDL 2.0.12.</para>
 </remarks>
+<seealso cref="SDL.SDL_Metal_CreateView"/>
 </member>
 <member name="SDL_Metal_GetLayer">
 <summary>Get a pointer to the backing CAMetalLayer for the given view.</summary>
 <remarks><para>This function is available since SDL 2.0.14.</para></remarks>
+<seealso cref="SDL.SDL_Metal_CreateView"/>
 </member>
 <member name="SDL_Metal_GetDrawableSize">
 <summary>
@@ -40,6 +43,7 @@ setting viewport, scissor &amp; etc).
 <param name="h">Pointer to variable for storing the height in pixels, may be NULL.</param>
 <remarks><para>This function is available since SDL 2.0.14.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_CreateWindow"/>
 </member>
 <member name="SDL_Metal_GetDrawableSize(SDL_Window, out int, out int)">
 <summary>
@@ -51,5 +55,6 @@ setting viewport, scissor &amp; etc).
 <param name="h">the height in pixels.</param>
 <remarks><para>This function is available since SDL 2.0.14.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_CreateWindow"/>
 </member>
 </doc>

@@ -9,6 +9,7 @@
 always return 1, regardless of whether there actually are any devices.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetTouchDevice"/>
 </member>
 <member name="SDL_SaveAllDollarTemplates">
 <summary>Save all currently loaded Dollar Gesture templates.</summary>
@@ -19,6 +20,7 @@ the number of saved templates on success or 0 on failure; call
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_LoadDollarTemplates"/>
+<seealso cref="SDL.SDL_SaveDollarTemplate"/>
 </member>
 <member name="SDL_SaveDollarTemplate">
 <summary>Save a currently loaded Dollar Gesture template.</summary>
@@ -30,6 +32,7 @@ information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_LoadDollarTemplates"/>
+<seealso cref="SDL.SDL_SaveAllDollarTemplates"/>
 </member>
 <member name="SDL_LoadDollarTemplates">
 <summary>Load Dollar Gesture templates from a file.</summary>
@@ -41,5 +44,6 @@ the number of loaded templates on success or a negative error code
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_SaveAllDollarTemplates"/>
+<seealso cref="SDL.SDL_SaveDollarTemplate"/>
 </member>
 </doc>

@@ -2966,6 +2966,7 @@ Environment variables are considered to have override priority.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetHint(string)"/>
+<seealso cref="SDL.SDL_SetHint(string, string)"/>
 </member>
 <member name="SDL_SetHintWithPriority(string, string, SDL_HintPriority)">
 <summary>Set a hint with a specific priority.</summary>
@@ -2980,6 +2981,7 @@ Environment variables are considered to have override priority.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetHint(string)"/>
+<seealso cref="SDL.SDL_SetHint(string, string)"/>
 </member>
 <member name="SDL_SetHint">
 <summary>Set a hint with normal priority.</summary>
@@ -2993,6 +2995,7 @@ set the hint with override priority instead.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetHint(string)"/>
+<seealso cref="SDL.SDL_SetHintWithPriority(string, string, SDL_HintPriority)"/>
 </member>
 <member name="SDL_SetHint(string, string)">
 <summary>Set a hint with normal priority.</summary>
@@ -3006,6 +3009,7 @@ set the hint with override priority instead.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetHint(string)"/>
+<seealso cref="SDL.SDL_SetHintWithPriority(string, string, SDL_HintPriority)"/>
 </member>
 <member name="SDL_ResetHint">
 <summary>Reset a hint to the default value.</summary>
@@ -3018,6 +3022,7 @@ change.</para>
 <para>This function is available since SDL 2.24.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetHint(string)"/>
+<seealso cref="SDL.SDL_SetHint(string, string)"/>
 </member>
 <member name="SDL_ResetHint(string)">
 <summary>Reset a hint to the default value.</summary>
@@ -3030,6 +3035,7 @@ change.</para>
 <para>This function is available since SDL 2.24.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetHint(string)"/>
+<seealso cref="SDL.SDL_SetHint(string, string)"/>
 </member>
 <member name="SDL_ResetHints">
 <summary>Reset all hints to the default values.</summary>
@@ -3041,6 +3047,7 @@ normally with this change.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetHint(string)"/>
 <seealso cref="SDL.SDL_SetHint(string, string)"/>
+<seealso cref="SDL.SDL_ResetHint(string)"/>
 </member>
 <member name="SDL_GetHint">
 <summary>Get the value of a hint.</summary>
@@ -3048,6 +3055,7 @@ normally with this change.</para>
 <returns>the string value of a hint or NULL if the hint isn't set.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_SetHint(string, string)"/>
+<seealso cref="SDL.SDL_SetHintWithPriority(string, string, SDL_HintPriority)"/>
 </member>
 <member name="SDL_GetHint(string)">
 <summary>Get the value of a hint.</summary>
@@ -3055,6 +3063,7 @@ normally with this change.</para>
 <returns>the string value of a hint or NULL if the hint isn't set.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_SetHint(string, string)"/>
+<seealso cref="SDL.SDL_SetHintWithPriority(string, string, SDL_HintPriority)"/>
 </member>
 <member name="SDL_GetHintBoolean">
 <summary>Get the boolean value of a hint variable.</summary>
@@ -3066,6 +3075,7 @@ hint does not exist.
 </returns>
 <remarks><para>This function is available since SDL 2.0.5.</para></remarks>
 <seealso cref="SDL.SDL_GetHint(string)"/>
+<seealso cref="SDL.SDL_SetHint(string, string)"/>
 </member>
 <member name="SDL_GetHintBoolean(string, SDL_bool)">
 <summary>Get the boolean value of a hint variable.</summary>
@@ -3077,6 +3087,7 @@ hint does not exist.
 </returns>
 <remarks><para>This function is available since SDL 2.0.5.</para></remarks>
 <seealso cref="SDL.SDL_GetHint(string)"/>
+<seealso cref="SDL.SDL_SetHint(string, string)"/>
 </member>
 <member name="SDL_AddHintCallback">
 <summary>Add a function to watch a particular hint.</summary>
@@ -3148,5 +3159,6 @@ If you're calling this from application code you probably want to call
 <para>This function will be removed from the API the next time we rev the ABI.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ResetHints"/>
 </member>
 </doc>

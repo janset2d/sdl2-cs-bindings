@@ -64,6 +64,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_GLContext(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_gamecontroller.xml' path='doc/member[@name="SDL_GameController"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_GameController : IEquatable<SDL_GameController>
     {
@@ -82,6 +83,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_GameController(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_Haptic"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Haptic : IEquatable<SDL_Haptic>
     {
@@ -175,6 +177,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_Renderer(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_sensor.xml' path='doc/member[@name="SDL_Sensor"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Sensor : IEquatable<SDL_Sensor>
     {
@@ -305,6 +308,7 @@ namespace Janset.SDL2
         public static explicit operator SDL_cond(nint value) => new(value);
     }
 
+    /// <include file='../Documentation/SDL_hidapi.xml' path='doc/member[@name="SDL_hid_device"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_hid_device : IEquatable<SDL_hid_device>
     {

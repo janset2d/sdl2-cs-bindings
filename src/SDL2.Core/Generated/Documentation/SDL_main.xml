@@ -12,6 +12,7 @@ will not be changed it is necessary to define SDL_MAIN_HANDLED before
 including SDL.h.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_Init"/>
 </member>
 <member name="SDL_RegisterApp">
 <summary>Register a win32 window class for SDL's use.</summary>

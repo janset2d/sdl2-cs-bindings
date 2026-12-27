@@ -771,6 +771,7 @@ namespace Janset.SDL2.Mixer
         [NativeTypeName("#define SDL_MIXER_COMPILEDVERSION SDL_VERSIONNUM(SDL_MIXER_MAJOR_VERSION, SDL_MIXER_MINOR_VERSION, SDL_MIXER_PATCHLEVEL)")]
         public const int SDL_MIXER_COMPILEDVERSION = ((2) * 1000 + (8) * 100 + (2));
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="MIX_CHANNELS"]/*'/>
         [NativeTypeName("#define MIX_CHANNELS 8")]
         public const int MIX_CHANNELS = 8;
 

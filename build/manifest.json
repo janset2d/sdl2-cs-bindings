@@ -1438,7 +1438,7 @@
             "SDL_GetRelativeMouseState": { "You can pass NULL for either `x` or `y`.": "" },
             "SDL_GetShapedWindowMode": {
               "An empty shape-mode structure to fill, or NULL to check whether the window has a shape.": "filled with the shape mode of the window.",
-              "0 if the window has a shape and, provided shape_mode was not NULL, shape_mode has been filled with the mode data, SDL_NONSHAPEABLE_WINDOW if the SDL_Window given is not a shaped window, or SDL_WINDOW_LACKS_SHAPE if the SDL_Window given is a shapeable window currently lacking a shape.": "0 if the window has a shape and `shape_mode` has been filled with the mode data, SDL_NONSHAPEABLE_WINDOW if the SDL_Window given is not a shaped window, or SDL_WINDOW_LACKS_SHAPE if the SDL_Window given is a shapeable window currently lacking a shape."
+              "0 if the window has a shape and, provided shape_mode was not NULL, shape_mode has been filled with the mode data, SDL_NONSHAPEABLE_WINDOW if the SDL_Window given is not a shaped window, or SDL_WINDOW_LACKS_SHAPE if the SDL_Window given is a shapeable window currently lacking a shape.": "0 if `shape_mode` has been filled with the mode data, or SDL_NONSHAPEABLE_WINDOW if the SDL_Window given is not a shaped window."
             },
             "SDL_GetWindowBordersSize": { "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0 (if a non-NULL pointer is provided), as if the window in question was borderless.": "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0, as if the window in question was borderless." },
             "SDL_GetWindowData": { "the name of the pointer.": null },
@@ -1448,6 +1448,7 @@
             "SDL_HasIntersection": { "If either pointer is NULL the function will return SDL_FALSE.": "" },
             "SDL_HasIntersectionF": { "If either pointer is NULL the function will return SDL_FALSE.": "" },
             "SDL_LoadFile": { "The data is allocated with a zero byte at the end (null terminated) for convenience.": null },
+            "SDL_LockTextureToSurface": { "The returned surface is freed internally after calling SDL_UnlockTexture() or SDL_DestroyTexture().": null },
             "SDL_LockTexture": { "this is filled in with a pointer to the locked pixels, appropriately offset by the locked area.": null },
             "SDL_MixAudio": { "SDL_MixAudioFormat(dst, src, format, len, volume);": "SDL_MixAudioFormat(dst, src, format, volume);" },
             "SDL_MixAudioFormat": {
@@ -1464,11 +1465,23 @@
               "If you passed a NULL callback, this value is ignored.": null
             },
             "SDL_PeepEvents": {
-              "`SDL_ADDEVENT`: up to `numevents` events will be added to the back of the event queue.": "`SDL_ADDEVENT`: the events in `events` will be added to the back of the event queue.",
-              "`SDL_PEEKEVENT`: `numevents` events at the front of the event queue, within the specified minimum and maximum type, will be returned to the caller and will _not_ be removed from the queue.": "`SDL_PEEKEVENT`: as many events at the front of the event queue as `events` has room for, within the specified minimum and maximum type, will be returned to the caller and will _not_ be removed from the queue.",
-              "`SDL_GETEVENT`: up to `numevents` events at the front of the event queue, within the specified minimum and maximum type, will be returned to the caller and will be removed from the queue.": "`SDL_GETEVENT`: as many events at the front of the event queue as `events` has room for, within the specified minimum and maximum type, will be returned to the caller and will be removed from the queue."
+              "`SDL_ADDEVENT`: up to `numevents` events will be added to the back of the event queue.": "`SDL_ADDEVENT`: the events in `events` will be added to the back of the event queue, until it is full.",
+              "`SDL_PEEKEVENT`: `numevents` events at the front of the event queue, within the specified minimum and maximum type, will be returned to the caller and will _not_ be removed from the queue.": "`SDL_PEEKEVENT`: as many events at the front of the event queue as `events` has room for, within the specified minimum and maximum type, will be returned to the caller and will _not_ be removed from the queue. An empty span only counts them.",
+              "`SDL_GETEVENT`: up to `numevents` events at the front of the event queue, within the specified minimum and maximum type, will be returned to the caller and will be removed from the queue.": "`SDL_GETEVENT`: as many events at the front of the event queue as `events` has room for, within the specified minimum and maximum type, will be returned to the caller and will be removed from the queue. An empty span only counts them, and they stay."
             },
             "SDL_PollEvent": { "while (game_is_still_running) { SDL_Event event; while (SDL_PollEvent(&event)) { // poll until all events are handled! // decide what to do with this event. } // update game state, draw the current frame }": "while (game_is_still_running)\n{\n    while (SDL_PollEvent(out var e) != 0)  // poll until all events are handled!\n    {\n        // decide what to do with this event.\n    }\n\n    // update game state, draw the current frame\n}" },
+            "SDL_BlitSurface": { "If either `srcrect` or `dstrect` are NULL, the entire surface (`src` or `dst`) is copied.": "If `srcrect` is NULL, the entire surface is copied." },
+            "SDL_GetKeyboardState": {
+              "The pointer returned is a pointer to an internal SDL array.": "The span returned stands on an internal SDL array.",
+              "It will be valid for the whole lifetime of the application and should not be freed by the caller.": "It will be valid for the whole lifetime of the application."
+            },
+            "SDL_PushEvent": {
+              "`event` is a pointer to the event structure you wish to push onto the queue.": "`event` is the event structure you wish to push onto the queue.",
+              "The event is copied into the queue, and the caller may dispose of the memory pointed to after SDL_PushEvent() returns.": "The event is copied into the queue."
+            },
+            "SDL_QueueAudio": { "This function copies the supplied data, so you are safe to free it when the function returns.": "This function copies the supplied data, so you are safe to change it when the function returns." },
+            "SDL_GetPrefPath": { "Unicode characters are legal, as long as it's UTF-8 encoded, but...": null },
+            "SDL_RWFromFile": { "You can reposition (fseek, rewind) the internal pointer to anywhere in the file for reading, but writing operations will move it back to the end of file.": null },
             "SDL_RWread": {
               "This function reads up to `maxnum` objects each of size `size` from the data source to the area pointed at by `ptr`.": "This function reads as many bytes from the data source as `ptr` has room for.",
               "This function may read less objects than requested.": "This function may read less bytes than requested.",

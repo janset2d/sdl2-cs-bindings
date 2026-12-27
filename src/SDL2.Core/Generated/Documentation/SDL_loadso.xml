@@ -9,6 +9,7 @@ error; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informati
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_LoadFunction(nint, string)"/>
+<seealso cref="SDL.SDL_UnloadObject"/>
 </member>
 <member name="SDL_LoadFunction">
 <summary>Look up the address of the named function in a shared object.</summary>
@@ -30,6 +31,7 @@ mysteriously if you do not do this.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_LoadObject"/>
+<seealso cref="SDL.SDL_UnloadObject"/>
 </member>
 <member name="SDL_LoadFunction(nint, string)">
 <summary>Look up the address of the named function in a shared object.</summary>
@@ -51,11 +53,13 @@ mysteriously if you do not do this.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_LoadObject"/>
+<seealso cref="SDL.SDL_UnloadObject"/>
 </member>
 <member name="SDL_UnloadObject">
 <summary>Unload a shared object from memory.</summary>
 <param name="handle">a valid shared object handle returned by <see cref="SDL.SDL_LoadObject">SDL_LoadObject()</see>.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_LoadFunction(nint, string)"/>
+<seealso cref="SDL.SDL_LoadObject"/>
 </member>
 </doc>

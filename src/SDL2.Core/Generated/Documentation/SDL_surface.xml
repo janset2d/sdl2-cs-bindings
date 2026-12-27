@@ -44,22 +44,28 @@ if not NULL, contains the raw pixel data for the surface.</para>
 <summary>Read-write</summary>
 </member>
 <member name="SDL_Surface.userdata">
-<summary>Read-write</summary>
+<summary>Application data associated with the surface</summary>
+<remarks><para>Read-write</para></remarks>
 </member>
 <member name="SDL_Surface.locked">
-<summary>Read-only</summary>
+<summary>information needed for surfaces requiring locks</summary>
+<remarks><para>Read-only</para></remarks>
 </member>
 <member name="SDL_Surface.list_blitmap">
-<summary>Private</summary>
+<summary>list of BlitMap that hold a reference to this surface</summary>
+<remarks><para>Private</para></remarks>
 </member>
 <member name="SDL_Surface.clip_rect">
-<summary>Read-only</summary>
+<summary>clipping information</summary>
+<remarks><para>Read-only</para></remarks>
 </member>
 <member name="SDL_Surface.map">
-<summary>Private</summary>
+<summary>info for fast blit mapping to other surfaces</summary>
+<remarks><para>Private</para></remarks>
 </member>
 <member name="SDL_Surface.refcount">
-<summary>Read-mostly</summary>
+<summary>Reference count -- used when freeing surface</summary>
+<remarks><para>Read-mostly</para></remarks>
 </member>
 <member name="SDL_YUV_CONVERSION_MODE">
 <summary>The formula used for converting between YUV and RGB</summary>
@@ -112,6 +118,7 @@ different <c>blendMode</c>.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateRGBSurfaceFrom"/>
 <seealso cref="SDL.SDL_CreateRGBSurfaceWithFormat"/>
+<seealso cref="SDL.SDL_FreeSurface"/>
 </member>
 <member name="SDL_CreateRGBSurfaceWithFormat">
 <summary>Allocate a new RGB surface with a specific pixel format.</summary>
@@ -132,6 +139,7 @@ from <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see>.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateRGBSurface"/>
 <seealso cref="SDL.SDL_CreateRGBSurfaceFrom"/>
+<seealso cref="SDL.SDL_FreeSurface"/>
 </member>
 <member name="SDL_CreateRGBSurfaceFrom">
 <summary>Allocate a new RGB surface with existing pixel data.</summary>
@@ -159,6 +167,7 @@ you must free the surface before you free the pixel data.</para>
 <seealso cref="SDL.SDL_CreateRGBSurface"/>
 <seealso cref="SDL.SDL_CreateRGBSurfaceWithFormat"/>
 <seealso cref="SDL.SDL_CreateRGBSurfaceWithFormatFrom"/>
+<seealso cref="SDL.SDL_FreeSurface"/>
 </member>
 <member name="SDL_CreateRGBSurfaceWithFormatFrom">
 <summary>
@@ -185,6 +194,7 @@ you must free the surface before you free the pixel data.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateRGBSurfaceFrom"/>
 <seealso cref="SDL.SDL_CreateRGBSurfaceWithFormat"/>
+<seealso cref="SDL.SDL_FreeSurface"/>
 </member>
 <member name="SDL_FreeSurface">
 <summary>Free an RGB surface.</summary>
@@ -195,6 +205,7 @@ you must free the surface before you free the pixel data.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateRGBSurface"/>
 <seealso cref="SDL.SDL_CreateRGBSurfaceFrom"/>
+<seealso cref="SDL.SDL_LoadBMP_RW"/>
 </member>
 <member name="SDL_SetSurfacePalette">
 <summary>Set the palette used by a surface.</summary>
@@ -227,11 +238,13 @@ format of the surface will not change.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_MUSTLOCK"/>
+<seealso cref="SDL.SDL_UnlockSurface"/>
 </member>
 <member name="SDL_UnlockSurface">
 <summary>Release a surface after directly accessing the pixels.</summary>
 <param name="surface">the <see cref="SDL_Surface">SDL_Surface</see> structure to be unlocked.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LockSurface"/>
 </member>
 <member name="SDL_LoadBMP_RW">
 <summary>Load a BMP image from a seekable SDL data stream.</summary>
@@ -251,6 +264,7 @@ from a file, convert it to an <see cref="SDL_Surface">SDL_Surface</see> and then
 </remarks>
 <seealso cref="SDL.SDL_FreeSurface"/>
 <seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_SaveBMP_RW"/>
 </member>
 <member name="SDL_SaveBMP_RW">
 <summary>Save a surface to a seekable SDL data stream in BMP format.</summary>
@@ -286,6 +300,7 @@ the surface must be locked before directly accessing the pixels.</para>
 </remarks>
 <seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
 <seealso cref="SDL.SDL_LockSurface"/>
+<seealso cref="SDL.SDL_UnlockSurface"/>
 </member>
 <member name="SDL_HasSurfaceRLE">
 <summary>Returns whether the surface is RLE enabled</summary>
@@ -295,6 +310,7 @@ the surface must be locked before directly accessing the pixels.</para>
 <para>It is safe to pass a NULL <c>surface</c> here; it will return SDL_FALSE.</para>
 <para>This function is available since SDL 2.0.14.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetSurfaceRLE"/>
 </member>
 <member name="SDL_SetColorKey">
 <summary>Set the color key (transparent pixel) in a surface.</summary>
@@ -316,6 +332,7 @@ horizontal runs of transparent pixels. See <see cref="SDL.SDL_SetSurfaceRLE">SDL
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetColorKey(SDL_SurfacePtr, out uint)"/>
 </member>
 <member name="SDL_HasColorKey">
 <summary>Returns whether the surface has a color key</summary>
@@ -326,6 +343,7 @@ horizontal runs of transparent pixels. See <see cref="SDL.SDL_SetSurfaceRLE">SDL
 <para>This function is available since SDL 2.0.9.</para>
 </remarks>
 <seealso cref="SDL.SDL_SetColorKey"/>
+<seealso cref="SDL.SDL_GetColorKey(SDL_SurfacePtr, out uint)"/>
 </member>
 <member name="SDL_GetColorKey">
 <summary>Get the color key (transparent pixel) for a surface.</summary>
@@ -342,6 +360,7 @@ horizontal runs of transparent pixels. See <see cref="SDL.SDL_SetSurfaceRLE">SDL
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
+<seealso cref="SDL.SDL_SetColorKey"/>
 </member>
 <member name="SDL_GetColorKey(SDL_SurfacePtr, out uint)">
 <summary>Get the color key (transparent pixel) for a surface.</summary>
@@ -358,6 +377,7 @@ horizontal runs of transparent pixels. See <see cref="SDL.SDL_SetSurfaceRLE">SDL
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
+<seealso cref="SDL.SDL_SetColorKey"/>
 </member>
 <member name="SDL_SetSurfaceColorMod">
 <summary>Set an additional color value multiplied into blit operations.</summary>
@@ -377,6 +397,7 @@ following formula:</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetSurfaceColorMod(SDL_SurfacePtr, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_SetSurfaceAlphaMod"/>
 </member>
 <member name="SDL_GetSurfaceColorMod">
 <summary>Get the additional color value multiplied into blit operations.</summary>
@@ -390,6 +411,7 @@ following formula:</para>
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetSurfaceAlphaMod(SDL_SurfacePtr, out byte)"/>
+<seealso cref="SDL.SDL_SetSurfaceColorMod"/>
 </member>
 <member name="SDL_GetSurfaceColorMod(SDL_SurfacePtr, out byte, out byte, out byte)">
 <summary>Get the additional color value multiplied into blit operations.</summary>
@@ -403,6 +425,7 @@ following formula:</para>
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetSurfaceAlphaMod(SDL_SurfacePtr, out byte)"/>
+<seealso cref="SDL.SDL_SetSurfaceColorMod"/>
 </member>
 <member name="SDL_SetSurfaceAlphaMod">
 <summary>Set an additional alpha value used in blit operations.</summary>
@@ -419,6 +442,7 @@ value is modulated by this alpha value according to the following formula:</para
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetSurfaceAlphaMod(SDL_SurfacePtr, out byte)"/>
+<seealso cref="SDL.SDL_SetSurfaceColorMod"/>
 </member>
 <member name="SDL_GetSurfaceAlphaMod">
 <summary>Get the additional alpha value used in blit operations.</summary>
@@ -430,6 +454,7 @@ value is modulated by this alpha value according to the following formula:</para
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetSurfaceColorMod(SDL_SurfacePtr, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_SetSurfaceAlphaMod"/>
 </member>
 <member name="SDL_GetSurfaceAlphaMod(SDL_SurfacePtr, out byte)">
 <summary>Get the additional alpha value used in blit operations.</summary>
@@ -441,6 +466,7 @@ value is modulated by this alpha value according to the following formula:</para
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetSurfaceColorMod(SDL_SurfacePtr, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_SetSurfaceAlphaMod"/>
 </member>
 <member name="SDL_SetSurfaceBlendMode">
 <summary>Set the blend mode used for blit operations.</summary>
@@ -456,6 +482,7 @@ existing data, the blendmode of the SOURCE surface should be set to
 <see cref="SDL_BlendMode.SDL_BLENDMODE_NONE">SDL_BLENDMODE_NONE</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetSurfaceBlendMode(SDL_SurfacePtr, out SDL_BlendMode)"/>
 </member>
 <member name="SDL_GetSurfaceBlendMode">
 <summary>Get the blend mode used for blit operations.</summary>
@@ -466,6 +493,7 @@ existing data, the blendmode of the SOURCE surface should be set to
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetSurfaceBlendMode"/>
 </member>
 <member name="SDL_GetSurfaceBlendMode(SDL_SurfacePtr, out SDL_BlendMode)">
 <summary>Get the blend mode used for blit operations.</summary>
@@ -476,6 +504,7 @@ existing data, the blendmode of the SOURCE surface should be set to
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetSurfaceBlendMode"/>
 </member>
 <member name="SDL_SetClipRect">
 <summary>Set the clipping rectangle for a surface.</summary>
@@ -496,6 +525,7 @@ destination surfaces.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetClipRect(SDL_SurfacePtr, out SDL_Rect)"/>
 </member>
 <member name="SDL_SetClipRect(SDL_SurfacePtr, SDL_Rect?)">
 <summary>Set the clipping rectangle for a surface.</summary>
@@ -516,6 +546,7 @@ destination surfaces.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetClipRect(SDL_SurfacePtr, out SDL_Rect)"/>
 </member>
 <member name="SDL_GetClipRect">
 <summary>Get the clipping rectangle for a surface.</summary>
@@ -533,6 +564,7 @@ rectangle is drawn into.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
+<seealso cref="SDL.SDL_SetClipRect"/>
 </member>
 <member name="SDL_GetClipRect(SDL_SurfacePtr, out SDL_Rect)">
 <summary>Get the clipping rectangle for a surface.</summary>
@@ -550,6 +582,7 @@ rectangle is drawn into.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
+<seealso cref="SDL.SDL_SetClipRect"/>
 </member>
 <member name="SDL_ConvertSurface">
 <summary>Copy an existing surface to a new surface of the specified format.</summary>
@@ -575,6 +608,7 @@ future blits, making them faster.</para>
 </remarks>
 <seealso cref="SDL.SDL_AllocFormat"/>
 <seealso cref="SDL.SDL_ConvertSurfaceFormat"/>
+<seealso cref="SDL.SDL_CreateRGBSurface"/>
 </member>
 <member name="SDL_ConvertSurfaceFormat">
 <summary>Copy an existing surface to a new surface of the specified format enum.</summary>
@@ -600,6 +634,7 @@ information for the destination surface, in case that would be important.</para>
 </remarks>
 <seealso cref="SDL.SDL_AllocFormat"/>
 <seealso cref="SDL.SDL_ConvertSurface"/>
+<seealso cref="SDL.SDL_CreateRGBSurface"/>
 </member>
 <member name="SDL_ConvertPixels">
 <summary>Copy a block of pixels of one format to another format.</summary>
@@ -659,6 +694,7 @@ information, no blending takes place.</para>
 of the clip rectangle and <c>rect</c>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_FillRects(SDL_SurfacePtr, ReadOnlySpan{SDL_Rect}, uint)"/>
 </member>
 <member name="SDL_FillRect(SDL_SurfacePtr, SDL_Rect?, uint)">
 <summary>Perform a fast fill of a rectangle with a specific color.</summary>
@@ -682,6 +718,7 @@ information, no blending takes place.</para>
 of the clip rectangle and <c>rect</c>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_FillRects(SDL_SurfacePtr, ReadOnlySpan{SDL_Rect}, uint)"/>
 </member>
 <member name="SDL_FillRects">
 <summary>Perform a fast fill of a set of rectangles with a specific color.</summary>
@@ -703,6 +740,7 @@ information, no blending takes place.</para>
 of the clip rectangle and <c>rect</c>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_FillRect"/>
 </member>
 <member name="SDL_FillRects(SDL_SurfacePtr, ReadOnlySpan{SDL_Rect}, uint)">
 <summary>Perform a fast fill of a set of rectangles with a specific color.</summary>
@@ -723,6 +761,7 @@ information, no blending takes place.</para>
 of the clip rectangle and <c>rect</c>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_FillRect"/>
 </member>
 <member name="SDL_BlitSurface">
 <summary>Performs a fast blit from the source surface to the destination surface.</summary>
@@ -783,9 +822,7 @@ works internally and how to use the other blit functions.</para>
 <returns>0 if the blit is successful, otherwise it returns -1.</returns>
 <remarks>
 <para>This assumes that the source and destination rectangles are the same size.
-If either <c>srcrect</c> or <c>dstrect</c> are NULL, the entire surface (<c>src</c> or
-<c>dst</c>) is copied. The final blit rectangle is saved in <c>dstrect</c> after
-all clipping is performed.</para>
+If <c>srcrect</c> is NULL, the entire surface is copied.</para>
 <para>The blit function should not be called on a locked surface.</para>
 <para>The blit semantics for surfaces with and without blending and colorkey are
 defined as follows:</para>
@@ -837,8 +874,7 @@ works internally and how to use the other blit functions.</para>
 <returns>0 if the blit is successful, otherwise it returns -1.</returns>
 <remarks>
 <para>This assumes that the source and destination rectangles are the same size.
-If either <c>srcrect</c> or <c>dstrect</c> are NULL, the entire surface (<c>src</c> or
-<c>dst</c>) is copied. The final blit rectangle is saved in <c>dstrect</c> after
+If <c>srcrect</c> is NULL, the entire surface is copied. The final blit rectangle is saved in <c>dstrect</c> after
 all clipping is performed.</para>
 <para>The blit function should not be called on a locked surface.</para>
 <para>The blit semantics for surfaces with and without blending and colorkey are
@@ -893,6 +929,7 @@ works internally and how to use the other blit functions.</para>
 macro for this function with a less confusing name.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
 </member>
 <member name="SDL_UpperBlit(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr)">
 <summary>Perform a fast blit from the source surface to the destination surface.</summary>
@@ -901,6 +938,7 @@ macro for this function with a less confusing name.</para>
 macro for this function with a less confusing name.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
 </member>
 <member name="SDL_UpperBlit(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)">
 <summary>Perform a fast blit from the source surface to the destination surface.</summary>
@@ -909,6 +947,7 @@ macro for this function with a less confusing name.</para>
 macro for this function with a less confusing name.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
 </member>
 <member name="SDL_LowerBlit">
 <summary>Perform low-level surface blitting only.</summary>
@@ -933,6 +972,7 @@ blitting, assuming the input rectangles have already been clipped.</para>
 instead.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
 </member>
 <member name="SDL_SoftStretch">
 <summary>
@@ -969,6 +1009,7 @@ format.
 merely a macro for this function with a less confusing name.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_BlitScaled(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
 </member>
 <member name="SDL_UpperBlitScaled(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr)">
 <summary>Perform a scaled surface copy to a destination surface.</summary>
@@ -977,6 +1018,7 @@ merely a macro for this function with a less confusing name.</para>
 merely a macro for this function with a less confusing name.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_BlitScaled(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
 </member>
 <member name="SDL_UpperBlitScaled(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)">
 <summary>Perform a scaled surface copy to a destination surface.</summary>
@@ -985,6 +1027,7 @@ merely a macro for this function with a less confusing name.</para>
 merely a macro for this function with a less confusing name.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_BlitScaled(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
 </member>
 <member name="SDL_LowerBlitScaled">
 <summary>Perform low-level surface scaled blitting only.</summary>
@@ -1007,6 +1050,7 @@ copied into.
 assuming the input rectangles have already been clipped.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_BlitScaled(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"/>
 </member>
 <member name="SDL_SetYUVConversionMode">
 <summary>Set the YUV conversion mode</summary>

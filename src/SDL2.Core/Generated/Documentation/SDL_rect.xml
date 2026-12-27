@@ -3,10 +3,12 @@
 <member name="SDL_Point">
 <summary>The structure that defines a point (integer)</summary>
 <seealso cref="SDL.SDL_EnclosePoints(ReadOnlySpan{SDL_Point}, SDL_Rect?, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_PointInRect(in SDL_Point, in SDL_Rect)"/>
 </member>
 <member name="SDL_FPoint">
 <summary>The structure that defines a point (floating point)</summary>
 <seealso cref="SDL.SDL_EncloseFPoints(ReadOnlySpan{SDL_FPoint}, SDL_FRect?, out SDL_FRect)"/>
+<seealso cref="SDL.SDL_PointInFRect(in SDL_FPoint, in SDL_FRect)"/>
 </member>
 <member name="SDL_Rect">
 <summary>A rectangle, with the origin at the upper left (integer).</summary>
@@ -16,6 +18,7 @@
 <seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
 <seealso cref="SDL.SDL_IntersectRectAndLine(in SDL_Rect, ref int, ref int, ref int, ref int)"/>
 <seealso cref="SDL.SDL_UnionRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_EnclosePoints(ReadOnlySpan{SDL_Point}, SDL_Rect?, out SDL_Rect)"/>
 </member>
 <member name="SDL_FRect">
 <summary>A rectangle, with the origin at the upper left (floating point).</summary>
@@ -27,6 +30,7 @@
 <seealso cref="SDL.SDL_IntersectFRectAndLine(in SDL_FRect, ref float, ref float, ref float, ref float)"/>
 <seealso cref="SDL.SDL_UnionFRect(in SDL_FRect, in SDL_FRect, out SDL_FRect)"/>
 <seealso cref="SDL.SDL_EncloseFPoints(ReadOnlySpan{SDL_FPoint}, SDL_FRect?, out SDL_FRect)"/>
+<seealso cref="SDL.SDL_PointInFRect(in SDL_FPoint, in SDL_FRect)"/>
 </member>
 <member name="SDL_PointInRect">
 <summary>Returns true if point resides inside a rectangle.</summary>
@@ -55,6 +59,7 @@
 <para>If either pointer is NULL the function will return SDL_FALSE.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
 </member>
 <member name="SDL_HasIntersection(in SDL_Rect, in SDL_Rect)">
 <summary>Determine whether two rectangles intersect.</summary>
@@ -62,6 +67,7 @@
 <param name="B">an <see cref="SDL_Rect">SDL_Rect</see> structure representing the second rectangle.</param>
 <returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
 </member>
 <member name="SDL_IntersectRect">
 <summary>Calculate the intersection of two rectangles.</summary>
@@ -76,6 +82,7 @@ rectangles <c>A</c> and <c>B</c>.
 <para>If <c>result</c> is NULL then this function will return SDL_FALSE.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_HasIntersection(in SDL_Rect, in SDL_Rect)"/>
 </member>
 <member name="SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)">
 <summary>Calculate the intersection of two rectangles.</summary>
@@ -87,6 +94,7 @@ rectangles <c>A</c> and <c>B</c>.
 </param>
 <returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_HasIntersection(in SDL_Rect, in SDL_Rect)"/>
 </member>
 <member name="SDL_UnionRect">
 <summary>Calculate the union of two rectangles.</summary>
@@ -222,6 +230,7 @@ coordinates saved in <c>X1</c>, <c>Y1</c>, <c>X2</c>, and/or <c>Y2</c> as necess
 <para>If either pointer is NULL the function will return SDL_FALSE.</para>
 <para>This function is available since SDL 2.0.22.</para>
 </remarks>
+<seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
 </member>
 <member name="SDL_HasIntersectionF(in SDL_FRect, in SDL_FRect)">
 <summary>Determine whether two rectangles intersect with float precision.</summary>
@@ -229,6 +238,7 @@ coordinates saved in <c>X1</c>, <c>Y1</c>, <c>X2</c>, and/or <c>Y2</c> as necess
 <param name="B">an <see cref="SDL_FRect">SDL_FRect</see> structure representing the second rectangle.</param>
 <returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+<seealso cref="SDL.SDL_IntersectRect(in SDL_Rect, in SDL_Rect, out SDL_Rect)"/>
 </member>
 <member name="SDL_IntersectFRect">
 <summary>Calculate the intersection of two rectangles with float precision.</summary>
@@ -243,6 +253,7 @@ rectangles <c>A</c> and <c>B</c>.
 <para>If <c>result</c> is NULL then this function will return SDL_FALSE.</para>
 <para>This function is available since SDL 2.0.22.</para>
 </remarks>
+<seealso cref="SDL.SDL_HasIntersectionF(in SDL_FRect, in SDL_FRect)"/>
 </member>
 <member name="SDL_IntersectFRect(in SDL_FRect, in SDL_FRect, out SDL_FRect)">
 <summary>Calculate the intersection of two rectangles with float precision.</summary>
@@ -254,6 +265,7 @@ rectangles <c>A</c> and <c>B</c>.
 </param>
 <returns>SDL_TRUE if there is an intersection, SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+<seealso cref="SDL.SDL_HasIntersectionF(in SDL_FRect, in SDL_FRect)"/>
 </member>
 <member name="SDL_UnionFRect">
 <summary>Calculate the union of two rectangles with float precision.</summary>

@@ -79,6 +79,7 @@ in an Android app's <c>assets</c>.</para>
 <seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
 <seealso cref="SDL.SDL_RWseek"/>
 <seealso cref="SDL.SDL_RWtell"/>
+<seealso cref="SDL.SDL_RWwrite(SDL_RWops, nint, nuint, nuint)"/>
 </member>
 <member name="SDL_RWFromFile(string, string)">
 <summary>
@@ -138,6 +139,7 @@ in an Android app's <c>assets</c>.</para>
 <seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
 <seealso cref="SDL.SDL_RWseek"/>
 <seealso cref="SDL.SDL_RWtell"/>
+<seealso cref="SDL.SDL_RWwrite(SDL_RWops, nint, nuint, nuint)"/>
 </member>
 <member name="SDL_RWFromMem">
 <summary>
@@ -167,6 +169,7 @@ should use <see cref="SDL.SDL_RWFromConstMem">SDL_RWFromConstMem()</see> with a 
 <seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
 <seealso cref="SDL.SDL_RWseek"/>
 <seealso cref="SDL.SDL_RWtell"/>
+<seealso cref="SDL.SDL_RWwrite(SDL_RWops, nint, nuint, nuint)"/>
 </member>
 <member name="SDL_RWFromConstMem">
 <summary>Use this function to prepare a read-only memory buffer for use with RWops.</summary>
@@ -194,6 +197,7 @@ with a writable buffer of memory instead.</para>
 <seealso cref="SDL.SDL_RWFromMem"/>
 <seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
 <seealso cref="SDL.SDL_RWseek"/>
+<seealso cref="SDL.SDL_RWtell"/>
 </member>
 <member name="SDL_AllocRW">
 <summary>Use this function to allocate an empty, unpopulated <see cref="SDL_RWops">SDL_RWops</see> structure.</summary>
@@ -215,6 +219,7 @@ method is called, all <see cref="SDL_RWops">SDL_RWops</see> must be allocated th
 they can all be freed correctly with <see cref="SDL.SDL_FreeRW">SDL_FreeRW()</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_FreeRW"/>
 </member>
 <member name="SDL_FreeRW">
 <summary>
@@ -235,6 +240,7 @@ creation of the <see cref="SDL_RWops">SDL_RWops</see> is not freed by SDL_FreeRW
 be responsible for managing that memory in their <b>close</b> method.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_AllocRW"/>
 </member>
 <member name="RW_SEEK_SET">
 <summary>Seek from the beginning of data</summary>
@@ -287,6 +293,7 @@ negative.
 <seealso cref="SDL.SDL_RWFromMem"/>
 <seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
 <seealso cref="SDL.SDL_RWtell"/>
+<seealso cref="SDL.SDL_RWwrite(SDL_RWops, nint, nuint, nuint)"/>
 </member>
 <member name="SDL_RWtell">
 <summary>Determine the current read/write offset in an <see cref="SDL_RWops">SDL_RWops</see> data stream.</summary>
@@ -311,6 +318,7 @@ application development.</para>
 <seealso cref="SDL.SDL_RWFromMem"/>
 <seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
 <seealso cref="SDL.SDL_RWseek"/>
+<seealso cref="SDL.SDL_RWwrite(SDL_RWops, nint, nuint, nuint)"/>
 </member>
 <member name="SDL_RWread">
 <summary>Read from a data source.</summary>
@@ -337,6 +345,7 @@ the data stream is completely read.</para>
 <seealso cref="SDL.SDL_RWFromFile(string, string)"/>
 <seealso cref="SDL.SDL_RWFromMem"/>
 <seealso cref="SDL.SDL_RWseek"/>
+<seealso cref="SDL.SDL_RWwrite(SDL_RWops, nint, nuint, nuint)"/>
 </member>
 <member name="SDL_RWread(SDL_RWops, Span{byte})">
 <summary>Read from a data source.</summary>
@@ -356,6 +365,7 @@ the data stream is completely read.</para>
 <seealso cref="SDL.SDL_RWFromFile(string, string)"/>
 <seealso cref="SDL.SDL_RWFromMem"/>
 <seealso cref="SDL.SDL_RWseek"/>
+<seealso cref="SDL.SDL_RWwrite(SDL_RWops, nint, nuint, nuint)"/>
 </member>
 <member name="SDL_RWwrite">
 <summary>Write to an <see cref="SDL_RWops">SDL_RWops</see> data stream.</summary>
@@ -382,6 +392,7 @@ success, it returns <c>num</c>.</para>
 <seealso cref="SDL.SDL_RWFromFile(string, string)"/>
 <seealso cref="SDL.SDL_RWFromMem"/>
 <seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+<seealso cref="SDL.SDL_RWseek"/>
 </member>
 <member name="SDL_RWwrite(SDL_RWops, ReadOnlySpan{byte})">
 <summary>Write to an <see cref="SDL_RWops">SDL_RWops</see> data stream.</summary>
@@ -400,6 +411,7 @@ success, it returns <c>num</c>.</para>
 <seealso cref="SDL.SDL_RWFromFile(string, string)"/>
 <seealso cref="SDL.SDL_RWFromMem"/>
 <seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+<seealso cref="SDL.SDL_RWseek"/>
 </member>
 <member name="SDL_RWclose">
 <summary>Close and free an allocated <see cref="SDL_RWops">SDL_RWops</see> structure.</summary>
@@ -423,6 +435,7 @@ an error, but the <see cref="SDL_RWops">SDL_RWops</see> is still invalid once th
 <seealso cref="SDL.SDL_RWFromMem"/>
 <seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
 <seealso cref="SDL.SDL_RWseek"/>
+<seealso cref="SDL.SDL_RWwrite(SDL_RWops, nint, nuint, nuint)"/>
 </member>
 <member name="SDL_LoadFile_RW">
 <summary>Load all the data from an SDL data stream.</summary>
@@ -490,6 +503,7 @@ the read byte on success or 0 on failure; call <see cref="SDL.SDL_GetError">SDL_
 more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_WriteU8"/>
 </member>
 <member name="SDL_ReadLE16">
 <summary>
@@ -503,6 +517,7 @@ and return in native format.
 the native byte order.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ReadBE16"/>
 </member>
 <member name="SDL_ReadBE16">
 <summary>
@@ -516,6 +531,7 @@ return in native format.
 the native byte order.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ReadLE16"/>
 </member>
 <member name="SDL_ReadLE32">
 <summary>
@@ -529,6 +545,7 @@ and return in native format.
 the native byte order.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ReadBE32"/>
 </member>
 <member name="SDL_ReadBE32">
 <summary>
@@ -542,6 +559,7 @@ return in native format.
 the native byte order.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ReadLE32"/>
 </member>
 <member name="SDL_ReadLE64">
 <summary>
@@ -555,6 +573,7 @@ and return in native format.
 the native byte order.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ReadBE64"/>
 </member>
 <member name="SDL_ReadBE64">
 <summary>
@@ -568,6 +587,7 @@ return in native format.
 the native byte order.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_ReadLE64"/>
 </member>
 <member name="SDL_WriteU8">
 <summary>Use this function to write a byte to an <see cref="SDL_RWops">SDL_RWops</see>.</summary>
@@ -578,6 +598,7 @@ the native byte order.</para>
 information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_ReadU8"/>
 </member>
 <member name="SDL_WriteLE16">
 <summary>
@@ -593,6 +614,7 @@ specifies native format, and the data written will be in little-endian
 format.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_WriteBE16"/>
 </member>
 <member name="SDL_WriteBE16">
 <summary>
@@ -607,6 +629,7 @@ big-endian data.
 specifies native format, and the data written will be in big-endian format.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_WriteLE16"/>
 </member>
 <member name="SDL_WriteLE32">
 <summary>
@@ -622,6 +645,7 @@ specifies native format, and the data written will be in little-endian
 format.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_WriteBE32"/>
 </member>
 <member name="SDL_WriteBE32">
 <summary>
@@ -636,6 +660,7 @@ big-endian data.
 specifies native format, and the data written will be in big-endian format.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_WriteLE32"/>
 </member>
 <member name="SDL_WriteLE64">
 <summary>
@@ -651,6 +676,7 @@ specifies native format, and the data written will be in little-endian
 format.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_WriteBE64"/>
 </member>
 <member name="SDL_WriteBE64">
 <summary>
@@ -665,5 +691,6 @@ big-endian data.
 specifies native format, and the data written will be in big-endian format.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_WriteLE64"/>
 </member>
 </doc>

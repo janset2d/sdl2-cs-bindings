@@ -6,10 +6,10 @@ namespace Build.Targets.GenerateBindings.Documentation;
 internal static partial class CommentParser
 {
     private const string Fence = "```";
-    private static readonly string[] Known = ["brief", "param", "return", "returns", "since", "threadsafety", "deprecated", "sa"];
+    private static readonly string[] GroupCommands = ["name", "file", "defgroup"];
 
-    /// <summary>A comment about a file or a group belongs to no declaration, although Clang hands it to the next one.</summary>
-    public static bool IsAboutGroup(string comment) => GroupCommand().IsMatch(comment);
+    /// <summary>The last two say again which declaration follows.</summary>
+    private static readonly string[] Known = ["brief", "param", "return", "returns", "since", "threadsafety", "deprecated", "sa", .. GroupCommands, "typedef", "struct"];
 
     public static CommentSections Parse(string comment)
     {
@@ -24,6 +24,11 @@ internal static partial class CommentParser
             {
                 sections.Add((start.Groups["name"].Value, [start.Groups["text"].Value]));
             }
+            else if (sections[^1].Command == "sa" && line.Length == 0)
+            {
+                // What follows the names after an empty line is a part of the description.
+                sections.Add(("brief", []));
+            }
             else
             {
                 sections[^1].Lines.Add(line);
@@ -35,7 +40,7 @@ internal static partial class CommentParser
             throw new InvalidDataException("a block of code has no end");
         }
 
-        var texts = sections.ConvertAll(section => (section.Command, Text: Dedent(section.Lines)));
+        var texts = sections.ConvertAll(section => (section.Command, Text: Dedent(section.Lines).Trim('\n')));
 
         if (texts.Find(section => !Known.Contains(section.Command, StringComparer.Ordinal)).Command is { } unknown)
         {
@@ -52,7 +57,11 @@ internal static partial class CommentParser
             [.. texts
                 .Where(section => section.Command is "since" or "threadsafety" or "deprecated")
                 .Select(section => section.Command == "deprecated" ? $"Deprecated: {section.Text}" : section.Text)],
-            [.. texts.Where(section => section.Command == "sa").Select(section => section.Text.TrimEnd('(', ')'))]);
+            [.. texts
+                .Where(section => section.Command == "sa")
+                .SelectMany(section => section.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+                .Select(name => name.TrimEnd('(', ')'))],
+            texts.Exists(section => GroupCommands.Contains(section.Command, StringComparer.Ordinal)));
 
         string Join(params string[] commands) =>
             string.Join("\n\n", texts.Where(section => commands.Contains(section.Command, StringComparer.Ordinal)).Select(section => section.Text)).Trim('\n');
@@ -83,7 +92,4 @@ internal static partial class CommentParser
 
     [GeneratedRegex(@"^(?<name>\S+)\s*(?<text>.*)$", RegexOptions.ExplicitCapture | RegexOptions.Singleline, 1000)]
     private static partial Regex ParameterText();
-
-    [GeneratedRegex(@"^[ \t]*(/\*[*!]|\*)?[ \t]*[\\@](name|file|defgroup)\b", RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
-    private static partial Regex GroupCommand();
 }

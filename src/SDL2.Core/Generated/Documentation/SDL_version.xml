@@ -9,6 +9,7 @@ revision (increments with backwards-compatible changes to the major
 revision), and patchlevel (increments with fixes to the minor revision).</para>
 </remarks>
 <seealso cref="SDL.SDL_VERSION(out SDL_version)"/>
+<seealso cref="SDL.SDL_GetVersion(out SDL_version)"/>
 </member>
 <member name="SDL_version.major">
 <summary>major version</summary>
@@ -30,6 +31,7 @@ newer or older version at runtime. That version can be determined with
 <see cref="SDL.SDL_GetVersion(out SDL_version)">SDL_GetVersion()</see>, which, unlike SDL_VERSION(), is not a macro.</para>
 </remarks>
 <seealso cref="SDL_version"/>
+<seealso cref="SDL.SDL_GetVersion(out SDL_version)"/>
 </member>
 <member name="SDL_VERSION(out SDL_version)">
 <summary>Macro to determine SDL version program was compiled against.</summary>
@@ -42,6 +44,7 @@ newer or older version at runtime. That version can be determined with
 <see cref="SDL.SDL_GetVersion(out SDL_version)">SDL_GetVersion()</see>, which, unlike SDL_VERSION(), is not a macro.</para>
 </remarks>
 <seealso cref="SDL_version"/>
+<seealso cref="SDL.SDL_GetVersion(out SDL_version)"/>
 </member>
 <member name="SDL_VERSIONNUM">
 <summary>This macro turns the version numbers into a numeric value:</summary>
@@ -79,6 +82,7 @@ tells you what version you compiled with.</para>
 <para>This function may be called safely at any time, even before <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetRevision"/>
 </member>
 <member name="SDL_GetVersion(out SDL_version)">
 <summary>Get the version of SDL that is linked against your program.</summary>
@@ -91,6 +95,7 @@ tells you what version you compiled with.</para>
 <para>This function may be called safely at any time, even before <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetRevision"/>
 </member>
 <member name="SDL_GetRevision">
 <summary>Get the code revision of SDL that is linked against your program.</summary>
@@ -113,6 +118,7 @@ hash for a Mercurial repository.</para>
 purposes. The string is not intended to be reliable in any way.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetVersion(out SDL_version)"/>
 </member>
 <member name="SDL_GetRevision()">
 <summary>Get the code revision of SDL that is linked against your program.</summary>
@@ -135,6 +141,7 @@ hash for a Mercurial repository.</para>
 purposes. The string is not intended to be reliable in any way.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetVersion(out SDL_version)"/>
 </member>
 <member name="SDL_GetRevisionNumber">
 <summary>Obsolete function, do not use.</summary>
@@ -151,5 +158,6 @@ number.</para>
 will return a git hash.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetRevision"/>
 </member>
 </doc>

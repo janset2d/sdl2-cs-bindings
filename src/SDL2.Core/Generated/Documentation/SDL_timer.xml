@@ -15,6 +15,7 @@ breaking binary compatibility, though, so this function isn't officially
 deprecated.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_TICKS_PASSED"/>
 </member>
 <member name="SDL_GetTicks64">
 <summary>Get the number of milliseconds since SDL library initialization.</summary>
@@ -67,11 +68,13 @@ between values can be converted to times by using
 <see cref="SDL.SDL_GetPerformanceFrequency">SDL_GetPerformanceFrequency()</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetPerformanceFrequency"/>
 </member>
 <member name="SDL_GetPerformanceFrequency">
 <summary>Get the count per second of the high resolution counter.</summary>
 <returns>a platform-specific count per second.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GetPerformanceCounter"/>
 </member>
 <member name="SDL_Delay">
 <summary>Wait a specified number of milliseconds before returning.</summary>
@@ -111,6 +114,7 @@ time with <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see> or <see cref="SDL.SD
 callback needs to adjust for variances.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_RemoveTimer"/>
 </member>
 <member name="SDL_RemoveTimer">
 <summary>Remove a timer created with <see cref="SDL.SDL_AddTimer">SDL_AddTimer()</see>.</summary>
@@ -120,5 +124,6 @@ SDL_TRUE if the timer is removed or SDL_FALSE if the timer wasn't
 found.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_AddTimer"/>
 </member>
 </doc>

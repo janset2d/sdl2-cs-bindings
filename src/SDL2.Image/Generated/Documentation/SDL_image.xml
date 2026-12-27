@@ -96,6 +96,7 @@ behavior.</para>
 SDL_Surfaces or SDL_Textures.</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_image.IMG_Quit"/>
 </member>
 <member name="IMG_Quit">
 <summary>Deinitialize SDL_image.</summary>
@@ -114,6 +115,7 @@ While this isn't required, be aware of the risks of deviating from that
 behavior.</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_image.IMG_Init"/>
 </member>
 <member name="IMG_LoadTyped_RW">
 <summary>Load an image from an SDL data source into a software surface.</summary>
@@ -165,6 +167,7 @@ call to SDL_FreeSurface().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_Load(string)"/>
+<seealso cref="SDL_image.IMG_Load_RW"/>
 </member>
 <member name="IMG_LoadTyped_RW(SDL_RWops, int, string)">
 <summary>Load an image from an SDL data source into a software surface.</summary>
@@ -216,6 +219,7 @@ call to SDL_FreeSurface().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_Load(string)"/>
+<seealso cref="SDL_image.IMG_Load_RW"/>
 </member>
 <member name="IMG_Load">
 <summary>Load an image from a filesystem path into a software surface.</summary>
@@ -247,6 +251,7 @@ call to SDL_FreeSurface().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_LoadTyped_RW"/>
+<seealso cref="SDL_image.IMG_Load_RW"/>
 </member>
 <member name="IMG_Load(string)">
 <summary>Load an image from a filesystem path into a software surface.</summary>
@@ -278,6 +283,7 @@ call to SDL_FreeSurface().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_LoadTyped_RW"/>
+<seealso cref="SDL_image.IMG_Load_RW"/>
 </member>
 <member name="IMG_Load_RW">
 <summary>Load an image from an SDL data source into a software surface.</summary>
@@ -320,6 +326,7 @@ call to SDL_FreeSurface().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_Load(string)"/>
+<seealso cref="SDL_image.IMG_LoadTyped_RW"/>
 </member>
 <member name="IMG_LoadTexture">
 <summary>Load an image from a filesystem path into a GPU texture.</summary>
@@ -346,6 +353,7 @@ call to SDL_DestroyTexture().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_LoadTextureTyped_RW"/>
+<seealso cref="SDL_image.IMG_LoadTexture_RW"/>
 </member>
 <member name="IMG_LoadTexture(SDL_Renderer, string)">
 <summary>Load an image from a filesystem path into a GPU texture.</summary>
@@ -372,6 +380,7 @@ call to SDL_DestroyTexture().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_LoadTextureTyped_RW"/>
+<seealso cref="SDL_image.IMG_LoadTexture_RW"/>
 </member>
 <member name="IMG_LoadTexture_RW">
 <summary>Load an image from an SDL data source into a GPU texture.</summary>
@@ -409,6 +418,7 @@ call to SDL_DestroyTexture().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_LoadTexture(SDL_Renderer, string)"/>
+<seealso cref="SDL_image.IMG_LoadTextureTyped_RW"/>
 </member>
 <member name="IMG_LoadTextureTyped_RW">
 <summary>Load an image from an SDL data source into a GPU texture.</summary>
@@ -455,6 +465,7 @@ call to SDL_DestroyTexture().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_LoadTexture(SDL_Renderer, string)"/>
+<seealso cref="SDL_image.IMG_LoadTexture_RW"/>
 </member>
 <member name="IMG_LoadTextureTyped_RW(SDL_Renderer, SDL_RWops, int, string)">
 <summary>Load an image from an SDL data source into a GPU texture.</summary>
@@ -501,6 +512,7 @@ call to SDL_DestroyTexture().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_image.IMG_LoadTexture(SDL_Renderer, string)"/>
+<seealso cref="SDL_image.IMG_LoadTexture_RW"/>
 </member>
 <member name="IMG_isAVIF">
 <summary>Detect AVIF image data on a readable/seekable SDL_RWops.</summary>
@@ -537,6 +549,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isICO">
 <summary>Detect ICO image data on a readable/seekable SDL_RWops.</summary>
@@ -572,6 +585,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isCUR">
 <summary>Detect CUR image data on a readable/seekable SDL_RWops.</summary>
@@ -607,6 +621,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isBMP">
 <summary>Detect BMP image data on a readable/seekable SDL_RWops.</summary>
@@ -642,6 +657,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isGIF">
 <summary>Detect GIF image data on a readable/seekable SDL_RWops.</summary>
@@ -677,6 +693,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isJPG">
 <summary>Detect JPG image data on a readable/seekable SDL_RWops.</summary>
@@ -712,6 +729,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isJXL">
 <summary>Detect JXL image data on a readable/seekable SDL_RWops.</summary>
@@ -747,6 +765,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isLBM">
 <summary>Detect LBM image data on a readable/seekable SDL_RWops.</summary>
@@ -782,6 +801,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isPCX">
 <summary>Detect PCX image data on a readable/seekable SDL_RWops.</summary>
@@ -817,6 +837,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isPNG">
 <summary>Detect PNG image data on a readable/seekable SDL_RWops.</summary>
@@ -852,6 +873,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isPNM">
 <summary>Detect PNM image data on a readable/seekable SDL_RWops.</summary>
@@ -887,6 +909,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isSVG">
 <summary>Detect SVG image data on a readable/seekable SDL_RWops.</summary>
@@ -922,6 +945,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isQOI">
 <summary>Detect QOI image data on a readable/seekable SDL_RWops.</summary>
@@ -957,6 +981,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isTIF">
 <summary>Detect TIFF image data on a readable/seekable SDL_RWops.</summary>
@@ -992,6 +1017,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isXCF">
 <summary>Detect XCF image data on a readable/seekable SDL_RWops.</summary>
@@ -1027,6 +1053,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isTIF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isXPM">
 <summary>Detect XPM image data on a readable/seekable SDL_RWops.</summary>
@@ -1062,6 +1089,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isTIF"/>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXV"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isXV">
 <summary>Detect XV image data on a readable/seekable SDL_RWops.</summary>
@@ -1097,6 +1125,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isTIF"/>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
+<seealso cref="SDL_image.IMG_isWEBP"/>
 </member>
 <member name="IMG_isWEBP">
 <summary>Detect WEBP image data on a readable/seekable SDL_RWops.</summary>
@@ -1132,6 +1161,7 @@ determine file type in many cases in its standard load functions.</para>
 <seealso cref="SDL_image.IMG_isTIF"/>
 <seealso cref="SDL_image.IMG_isXCF"/>
 <seealso cref="SDL_image.IMG_isXPM"/>
+<seealso cref="SDL_image.IMG_isXV"/>
 </member>
 <member name="IMG_LoadAVIF_RW">
 <summary>Load a AVIF image directly.</summary>
@@ -1161,6 +1191,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadICO_RW">
 <summary>Load a ICO image directly.</summary>
@@ -1190,6 +1221,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadCUR_RW">
 <summary>Load a CUR image directly.</summary>
@@ -1219,6 +1251,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadBMP_RW">
 <summary>Load a BMP image directly.</summary>
@@ -1248,6 +1281,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadGIF_RW">
 <summary>Load a GIF image directly.</summary>
@@ -1277,6 +1311,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadJPG_RW">
 <summary>Load a JPG image directly.</summary>
@@ -1306,6 +1341,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadJXL_RW">
 <summary>Load a JXL image directly.</summary>
@@ -1335,6 +1371,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadLBM_RW">
 <summary>Load a LBM image directly.</summary>
@@ -1364,6 +1401,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadPCX_RW">
 <summary>Load a PCX image directly.</summary>
@@ -1393,6 +1431,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadPNG_RW">
 <summary>Load a PNG image directly.</summary>
@@ -1422,6 +1461,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadPNM_RW">
 <summary>Load a PNM image directly.</summary>
@@ -1451,6 +1491,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadSVG_RW">
 <summary>Load a SVG image directly.</summary>
@@ -1480,6 +1521,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadQOI_RW">
 <summary>Load a QOI image directly.</summary>
@@ -1509,6 +1551,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadTGA_RW">
 <summary>Load a TGA image directly.</summary>
@@ -1538,6 +1581,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadTIF_RW">
 <summary>Load a TIFF image directly.</summary>
@@ -1567,6 +1611,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadXCF_RW">
 <summary>Load a XCF image directly.</summary>
@@ -1596,6 +1641,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadTIF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadXPM_RW">
 <summary>Load a XPM image directly.</summary>
@@ -1625,6 +1671,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadTIF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXV_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadXV_RW">
 <summary>Load a XV image directly.</summary>
@@ -1654,6 +1701,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadTIF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
+<seealso cref="SDL_image.IMG_LoadWEBP_RW"/>
 </member>
 <member name="IMG_LoadWEBP_RW">
 <summary>Load a WEBP image directly.</summary>
@@ -1683,6 +1731,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadTIF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXCF_RW"/>
 <seealso cref="SDL_image.IMG_LoadXPM_RW"/>
+<seealso cref="SDL_image.IMG_LoadXV_RW"/>
 </member>
 <member name="IMG_LoadSizedSVG_RW">
 <summary>Load an SVG image, scaled to a specific size.</summary>
@@ -1712,6 +1761,7 @@ otherwise it will be 32bpp. If you always want 32-bit data, use
 call to SDL_FreeSurface().</para>
 <para>This function is available since SDL_image 2.0.0.</para>
 </remarks>
+<seealso cref="SDL_image.IMG_ReadXPMFromArrayToRGB888"/>
 </member>
 <member name="IMG_ReadXPMFromArrayToRGB888">
 <summary>Load an XPM image from a memory array.</summary>
@@ -1725,6 +1775,7 @@ instead.</para>
 call to SDL_FreeSurface().</para>
 <para>This function is available since SDL_image 2.6.0.</para>
 </remarks>
+<seealso cref="SDL_image.IMG_ReadXPMFromArray"/>
 </member>
 <member name="IMG_SavePNG">
 <summary>Save an SDL_Surface into a PNG image file.</summary>
@@ -1737,6 +1788,7 @@ call to SDL_FreeSurface().</para>
 </remarks>
 <seealso cref="SDL_image.IMG_SavePNG_RW"/>
 <seealso cref="SDL_image.IMG_SaveJPG(SDL_SurfacePtr, string, int)"/>
+<seealso cref="SDL_image.IMG_SaveJPG_RW"/>
 </member>
 <member name="IMG_SavePNG(SDL_SurfacePtr, string)">
 <summary>Save an SDL_Surface into a PNG image file.</summary>
@@ -1749,6 +1801,7 @@ call to SDL_FreeSurface().</para>
 </remarks>
 <seealso cref="SDL_image.IMG_SavePNG_RW"/>
 <seealso cref="SDL_image.IMG_SaveJPG(SDL_SurfacePtr, string, int)"/>
+<seealso cref="SDL_image.IMG_SaveJPG_RW"/>
 </member>
 <member name="IMG_SavePNG_RW">
 <summary>Save an SDL_Surface into PNG image data, via an SDL_RWops.</summary>
@@ -1762,6 +1815,7 @@ call to SDL_FreeSurface().</para>
 </remarks>
 <seealso cref="SDL_image.IMG_SavePNG(SDL_SurfacePtr, string)"/>
 <seealso cref="SDL_image.IMG_SaveJPG(SDL_SurfacePtr, string, int)"/>
+<seealso cref="SDL_image.IMG_SaveJPG_RW"/>
 </member>
 <member name="IMG_SaveJPG">
 <summary>Save an SDL_Surface into a JPEG image file.</summary>
@@ -1778,6 +1832,7 @@ call to SDL_FreeSurface().</para>
 </remarks>
 <seealso cref="SDL_image.IMG_SaveJPG_RW"/>
 <seealso cref="SDL_image.IMG_SavePNG(SDL_SurfacePtr, string)"/>
+<seealso cref="SDL_image.IMG_SavePNG_RW"/>
 </member>
 <member name="IMG_SaveJPG(SDL_SurfacePtr, string, int)">
 <summary>Save an SDL_Surface into a JPEG image file.</summary>
@@ -1794,6 +1849,7 @@ call to SDL_FreeSurface().</para>
 </remarks>
 <seealso cref="SDL_image.IMG_SaveJPG_RW"/>
 <seealso cref="SDL_image.IMG_SavePNG(SDL_SurfacePtr, string)"/>
+<seealso cref="SDL_image.IMG_SavePNG_RW"/>
 </member>
 <member name="IMG_SaveJPG_RW">
 <summary>Save an SDL_Surface into JPEG image data, via an SDL_RWops.</summary>
@@ -1808,6 +1864,7 @@ call to SDL_FreeSurface().</para>
 </remarks>
 <seealso cref="SDL_image.IMG_SaveJPG(SDL_SurfacePtr, string, int)"/>
 <seealso cref="SDL_image.IMG_SavePNG(SDL_SurfacePtr, string)"/>
+<seealso cref="SDL_image.IMG_SavePNG_RW"/>
 </member>
 <member name="IMG_Animation">
 <summary>Animated image support</summary>
@@ -1837,6 +1894,7 @@ call to SDL_FreeSurface().</para>
 call to <see cref="SDL_image.IMG_FreeAnimation">IMG_FreeAnimation()</see>.</para>
 <para>This function is available since SDL_image 2.6.0.</para>
 </remarks>
+<seealso cref="SDL_image.IMG_FreeAnimation"/>
 </member>
 <member name="IMG_LoadAnimation(string)">
 <summary>Load an animation from a file.</summary>
@@ -1847,6 +1905,7 @@ call to <see cref="SDL_image.IMG_FreeAnimation">IMG_FreeAnimation()</see>.</para
 call to <see cref="SDL_image.IMG_FreeAnimation">IMG_FreeAnimation()</see>.</para>
 <para>This function is available since SDL_image 2.6.0.</para>
 </remarks>
+<seealso cref="SDL_image.IMG_FreeAnimation"/>
 </member>
 <member name="IMG_LoadAnimation_RW">
 <summary>Load an animation from an SDL_RWops.</summary>
@@ -1864,6 +1923,7 @@ from the RWops during this call in any case.</para>
 call to <see cref="SDL_image.IMG_FreeAnimation">IMG_FreeAnimation()</see>.</para>
 <para>This function is available since SDL_image 2.6.0.</para>
 </remarks>
+<seealso cref="SDL_image.IMG_FreeAnimation"/>
 </member>
 <member name="IMG_LoadAnimationTyped_RW">
 <summary>Load an animation from an SDL datasource</summary>
@@ -1889,6 +1949,7 @@ call to <see cref="SDL_image.IMG_FreeAnimation">IMG_FreeAnimation()</see>.</para
 </remarks>
 <seealso cref="SDL_image.IMG_LoadAnimation(string)"/>
 <seealso cref="SDL_image.IMG_LoadAnimation_RW"/>
+<seealso cref="SDL_image.IMG_FreeAnimation"/>
 </member>
 <member name="IMG_LoadAnimationTyped_RW(SDL_RWops, int, string)">
 <summary>Load an animation from an SDL datasource</summary>
@@ -1914,6 +1975,7 @@ call to <see cref="SDL_image.IMG_FreeAnimation">IMG_FreeAnimation()</see>.</para
 </remarks>
 <seealso cref="SDL_image.IMG_LoadAnimation(string)"/>
 <seealso cref="SDL_image.IMG_LoadAnimation_RW"/>
+<seealso cref="SDL_image.IMG_FreeAnimation"/>
 </member>
 <member name="IMG_FreeAnimation">
 <summary>Dispose of an <see cref="IMG_Animation">IMG_Animation</see> and free its resources.</summary>
@@ -1924,6 +1986,7 @@ call to <see cref="SDL_image.IMG_FreeAnimation">IMG_FreeAnimation()</see>.</para
 </remarks>
 <seealso cref="SDL_image.IMG_LoadAnimation(string)"/>
 <seealso cref="SDL_image.IMG_LoadAnimation_RW"/>
+<seealso cref="SDL_image.IMG_LoadAnimationTyped_RW"/>
 </member>
 <member name="IMG_LoadGIFAnimation_RW">
 <summary>Load a GIF animation directly.</summary>
@@ -1939,6 +2002,7 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadAnimation(string)"/>
 <seealso cref="SDL_image.IMG_LoadAnimation_RW"/>
 <seealso cref="SDL_image.IMG_LoadAnimationTyped_RW"/>
+<seealso cref="SDL_image.IMG_FreeAnimation"/>
 </member>
 <member name="IMG_LoadWEBPAnimation_RW">
 <summary>Load a WEBP animation directly.</summary>
@@ -1954,5 +2018,6 @@ interface available here.</para>
 <seealso cref="SDL_image.IMG_LoadAnimation(string)"/>
 <seealso cref="SDL_image.IMG_LoadAnimation_RW"/>
 <seealso cref="SDL_image.IMG_LoadAnimationTyped_RW"/>
+<seealso cref="SDL_image.IMG_FreeAnimation"/>
 </member>
 </doc>

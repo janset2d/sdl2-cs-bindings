@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Build.Data.BindingGeneration.Models;
 using Build.Host.Cake;
 using Build.Tools.ClangSharp;
@@ -14,12 +15,13 @@ namespace Build.Targets.GenerateBindings.Documentation;
 /// Gives every finished declaration the text of SDL. The text stands once, in a file for each header, and one line above a member of each
 /// backend includes it.
 /// </summary>
-internal sealed class DocumentationWriter(ICakeContext context, BindingGenerationConfig profile, IReadOnlyDictionary<string, NativeComment> comments)
+internal sealed partial class DocumentationWriter(ICakeContext context, BindingGenerationConfig profile, IReadOnlyList<NativeComment> comments)
 {
     private const string Folder = "Documentation";
 
     private readonly DocumentationDecisions _decisions = new(profile.Documentation);
-    private readonly Dictionary<string, CommentSections?> _sections = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, (NativeComment Comment, CommentSections Sections)> _described = [with(StringComparer.Ordinal)];
+    private readonly SortedSet<string> _report = [with(StringComparer.Ordinal)];
     private readonly SortedDictionary<string, (NativeComment Comment, string Text)> _texts = [with(StringComparer.Ordinal)];
     private readonly SortedSet<string> _errors = [with(StringComparer.Ordinal)];
 
@@ -27,6 +29,7 @@ internal sealed class DocumentationWriter(ICakeContext context, BindingGeneratio
     /// <returns>What the rules and the entries of the manifest changed, for the report of the run.</returns>
     public async Task<IReadOnlyCollection<string>> WriteAsync(DirectoryPath root)
     {
+        ParseComments();
         var sources = new List<(FilePath Path, CompilationUnitSyntax Root)>();
 
         foreach (var file in context.FileSystem.GetDirectory(root).GetFiles("*.g.cs", SearchScope.Recursive).Select(file => file.Path))
@@ -65,7 +68,8 @@ internal sealed class DocumentationWriter(ICakeContext context, BindingGeneratio
             await context.WriteAllTextAsync(root.Combine(Folder).CombineWithFilePath($"{header.Key}.xml"), content);
         }
 
-        return [string.Create(CultureInfo.InvariantCulture, $"Documentation: {profile.FamilyId}; comments {comments.Count}; texts {_texts.Count}"), .. adapter.Changes];
+        var summary = string.Create(CultureInfo.InvariantCulture, $"Documentation: {profile.FamilyId}; comments {_described.Count}; texts {_texts.Count}");
+        return [summary, .. _report, .. adapter.Changes];
     }
 
     private Dictionary<MemberDeclarationSyntax, string> Describe(CompilationUnitSyntax source, DocumentationLinks links, FriendlyTextAdapter adapter, string up)
@@ -77,18 +81,19 @@ internal sealed class DocumentationWriter(ICakeContext context, BindingGeneratio
         {
             var names = DocumentedMember.NativeNames(member, profile.PrimaryClassName);
 
-            if (names.FirstOrDefault(comments.ContainsKey) is not { } name || ReadSections(name) is not { } sections)
+            if (names.FirstOrDefault(_described.ContainsKey) is not { } name)
             {
                 continue;
             }
 
+            var (comment, sections) = _described[name];
             var key = name;
             var method = member as MethodDeclarationSyntax;
 
             if (method is not null)
             {
                 string[] parameters = [.. method.ParameterList.Parameters.Select(parameter => parameter.Identifier.ValueText)];
-                sections = AddParameters(name, sections, parameters);
+                sections = AddParameters(comment, sections, parameters);
 
                 if (profile.PreformattedFunctions.Contains(name, StringComparer.Ordinal))
                 {
@@ -114,38 +119,30 @@ internal sealed class DocumentationWriter(ICakeContext context, BindingGeneratio
                 }
             }
 
-            Keep(key, comments[name], () => MemberDocumentation.Render(sections, method, links, name));
-            lines.Add(member, $"/// <include file='{up}{Folder}/{HeaderName(comments[name])}.xml' path='doc/member[@name=\"{key}\"]/*'/>");
+            Keep(key, comment, () => MemberDocumentation.Render(sections, method, links, name));
+            lines.Add(member, $"/// <include file='{up}{Folder}/{HeaderName(comment)}.xml' path='doc/member[@name=\"{key}\"]/*'/>");
         }
 
         return lines;
     }
 
-    private CommentSections? ReadSections(string name)
+    /// <summary>A comment that no member takes is read too, so that no command of SDL goes unnoticed.</summary>
+    private void ParseComments()
     {
-        if (_sections.TryGetValue(name, out var known))
+        foreach (var comment in comments)
         {
-            return known;
+            Attempt(comment, () =>
+            {
+                var sections = CommentParser.Parse(NativeGuid().Replace(_decisions.Correct(comment.Name, comment.Text), nameof(Guid)));
+
+                // The views of the platforms give the same comment again.
+                if (!sections.IsAboutGroup && !_described.TryAdd(comment.Name, (comment, sections)) && _described[comment.Name].Comment.Text != comment.Text)
+                {
+                    var first = _described[comment.Name].Comment;
+                    _report.Add($"Second comment: {comment.Name}: {comment.File}:{comment.Line} is left out, {first.File}:{first.Line} stands");
+                }
+            });
         }
-
-        _sections[name] = null;
-        Attempt(comments[name], () => _sections[name] = Parse(comments[name]));
-        return _sections[name];
-    }
-
-    private CommentSections Parse(NativeComment comment)
-    {
-        var sections = CommentParser.Parse(_decisions.Correct(comment.Name, comment.Text));
-
-        // The macros have no list of their parameters here, and the compiler finds a wrong one.
-        var described = comment.Parameters.Count == 0 ? [] : sections.Parameters.Keys.Where(parameter => parameter != "...");
-
-        foreach (var wrong in described.Except(comment.Parameters, StringComparer.Ordinal))
-        {
-            _errors.Add($"{comment.File}:{comment.Line} {comment.Name}: SDL describes '{wrong}', and the function has no such parameter");
-        }
-
-        return sections with { Parameters = sections.Parameters.ToDictionary(text => ManagedName(comment, text.Key), text => text.Value, StringComparer.Ordinal) };
     }
 
     /// <summary>A text that cannot be translated is one error among others, so that a run names them all.</summary>
@@ -161,20 +158,29 @@ internal sealed class DocumentationWriter(ICakeContext context, BindingGeneratio
         }
     }
 
-    /// <summary>The generator gives a parameter with the name <c>param</c> its position.</summary>
-    private static string ManagedName(NativeComment comment, string parameter) => parameter == "param" && comment.Parameters.ToList().IndexOf(parameter) is >= 0 and var position
-        ? string.Create(CultureInfo.InvariantCulture, $"{parameter}{position}")
-        : parameter;
-
     /// <summary>The compiler refuses a parameter without a text beside others that have one.</summary>
-    private CommentSections AddParameters(string name, CommentSections sections, string[] parameters)
+    private CommentSections AddParameters(NativeComment comment, CommentSections sections, string[] parameters)
     {
+        var name = comment.Name;
+
+        // The macros have no list of their parameters here, and the compiler finds a wrong one.
+        var described = comment.Parameters.Count == 0 ? [] : sections.Parameters.Keys.Where(parameter => parameter != "...");
+
+        foreach (var wrong in described.Except(comment.Parameters, StringComparer.Ordinal))
+        {
+            _errors.Add($"{comment.File}:{comment.Line} {name}: SDL describes '{wrong}', and the function has no such parameter");
+        }
+
         if (sections.Parameters.Count == 0 || profile.PreformattedFunctions.Contains(name, StringComparer.Ordinal))
         {
             return sections;
         }
 
-        var texts = new Dictionary<string, string>(sections.Parameters, StringComparer.Ordinal);
+        // The generator gives a parameter with the name "param" its position.
+        var texts = sections.Parameters.Where(text => text.Value.Length > 0).ToDictionary(
+            text => text.Key == "param" ? string.Create(CultureInfo.InvariantCulture, $"param{comment.Parameters.Index().First(item => item.Item == text.Key).Index}") : text.Key,
+            text => text.Value,
+            StringComparer.Ordinal);
 
         foreach (var missing in parameters.Except(texts.Keys, StringComparer.Ordinal).ToArray())
         {
@@ -219,4 +225,8 @@ internal sealed class DocumentationWriter(ICakeContext context, BindingGeneratio
         var indentation = position > 0 && trivia[position - 1].IsKind(SyntaxKind.WhitespaceTrivia) ? trivia[position - 1].ToString() : string.Empty;
         return member.WithLeadingTrivia(trivia.InsertRange(position, SyntaxFactory.ParseLeadingTrivia($"{line}\n{indentation}")));
     }
+
+    /// <summary>The generated code has the type of .NET in the place of both.</summary>
+    [GeneratedRegex(@"\bSDL_(Joystick)?GUID\b", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex NativeGuid();
 }

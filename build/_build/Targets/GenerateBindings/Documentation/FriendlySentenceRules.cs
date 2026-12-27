@@ -19,19 +19,39 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
         .SelectMany(kind => kind.HasFixedLength ? [] : new[] { kind.Length, kind.Unit })
         .Where(name => name.Length > 0 && !parameters.Contains(name, StringComparer.Ordinal))];
 
+    /// <summary>A <c>ref</c> is never null, also where C takes NULL. The form without it passes NULL.</summary>
     private readonly string[] _neverNull = [.. kinds
-        .Where(slot => slot is { Key: not FriendlyFormKind.Result, Value: { TakesNull: false, Name: not FriendlyFormKind.Pointer } })
+        .Where(slot => slot is { Key: not FriendlyFormKind.Result, Value: { Name: FriendlyFormKind.Ref } or { TakesNull: false, Name: not FriendlyFormKind.Pointer } })
+        .Select(slot => slot.Key)];
+
+    private readonly string[] _leftOut = [.. kinds
+        .Where(slot => slot.Value is { Name: FriendlyFormKind.Ref, TakesNull: true } && !parameters.Contains(slot.Key, StringComparer.Ordinal))
+        .Select(slot => slot.Key)];
+
+    /// <summary>The parameters that are a pointer in C only.</summary>
+    private readonly string[] _values = [.. kinds
+        .Where(slot => slot is { Key: not FriendlyFormKind.Result, Value.Name: not FriendlyFormKind.Pointer })
         .Select(slot => slot.Key)];
 
     /// <summary>The caller gets a copy, so the memory of SDL is no concern of theirs.</summary>
     private bool IsCopy => _result is { IsText: true } or { Name: FriendlyFormKind.Value } || kinds.Values.Any(kind => kind.Name == FriendlyFormKind.Freed);
 
+    /// <summary>A <c>string</c> comes back, whatever its encoding was in C.</summary>
+    private bool IsText => _result is { IsText: true };
+
+    private bool HasSpan => kinds.Values.Any(kind => kind.Name is FriendlyFormKind.Span or FriendlyFormKind.ReadOnlySpan);
+
     /// <summary>The rules for the description. The result keeps to them too.</summary>
     public string InBody(string sentence)
     {
         sentence = PointedTo().Replace(IsCopy ? OwnershipClause().Replace(sentence, string.Empty) : sentence, string.Empty);
+        sentence = IsText ? NativeEncoding().Replace(sentence, string.Empty) : sentence;
 
-        if ((IsCopy && Ownership().IsMatch(sentence)) || _neverNull.Contains(WhenNull().Match(sentence).Groups["name"].Value, StringComparer.Ordinal))
+        var isUntrue = (IsCopy && Ownership().IsMatch(sentence))
+            || _leftOut.Any(name => Mentions(sentence, name))
+            || _neverNull.Contains(WhenNull().Match(sentence).Groups["name"].Value, StringComparer.Ordinal);
+
+        if (isUntrue)
         {
             return string.Empty;
         }
@@ -70,7 +90,7 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
         return kind switch
         {
             { Name: FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span, TakesNull: true } => sentence.Replace("NULL", "an empty span", StringComparison.Ordinal),
-            { TakesNull: false } or { Name: FriendlyFormKind.Freed } => NullAllowed().Replace(sentence, string.Empty),
+            { TakesNull: false } or { Name: FriendlyFormKind.Freed or FriendlyFormKind.Ref } => NullAllowed().Replace(sentence, string.Empty),
             _ => sentence,
         };
     }
@@ -78,7 +98,9 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
     /// <summary>In the description and in the result, a NULL can also be what SDL returns.</summary>
     public bool IsSuspicious(string sentence) => AddressOf().IsMatch(sentence)
         || _gone.Any(name => Mentions(sentence, name))
-        || (IsCopy && (NativeMemory().IsMatch(sentence) || CopiedMemory().IsMatch(sentence)))
+        || (IsCopy && CopiedMemory().IsMatch(sentence))
+        || (IsText && sentence.Contains("UTF-8", StringComparison.Ordinal))
+        || ((IsCopy || HasSpan || _values.Any(name => Mentions(sentence, name))) && NativeMemory().IsMatch(sentence))
         || (kinds.Values.Any(kind => kind.IsText) && Terminated().IsMatch(sentence))
         || (_neverNull.Length > 0 && sentence.Contains("NULL", StringComparison.Ordinal)
             && (NullArgument().IsMatch(sentence) || _neverNull.Any(name => Mentions(sentence, name))));
@@ -91,21 +113,27 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
             || (_neverNull.Contains(parameter, StringComparer.Ordinal) && sentence.Contains("NULL", StringComparison.Ordinal));
     }
 
-    private static bool Mentions(string sentence, string name) => Regex.IsMatch(sentence, $@"\b{Regex.Escape(name)}\b", RegexOptions.None, TimeSpan.FromSeconds(1));
+    /// <summary>A single letter is a word too, so it counts between backticks only.</summary>
+    private static bool Mentions(string sentence, string name) =>
+        Regex.IsMatch(sentence, name.Length == 1 ? $"`{name}`" : $@"\b{name}\b", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     [GeneratedRegex(@", which must be freed with SDL_free\(\)| that stays valid at least until the next call to this function", RegexOptions.None, 1000)]
     private static partial Regex OwnershipClause();
 
     [GeneratedRegex(
         @"\bfreed?\b(?! to\b)|\bfree'd\b|\bSDL_free\b|\bown copy\b|\bmust copy it\b|\binternal static\b|\bowned by the caller\b"
-        + @"|\bbecomes invalid\b",
+        + @"|\bbecomes invalid\b|\bmanaged internally\b",
         RegexOptions.IgnoreCase, 1000)]
     private static partial Regex Ownership();
 
-    [GeneratedRegex(@"\bpointer|\bfree|\bowned\b", RegexOptions.IgnoreCase, 1000)]
+    /// <summary>As in <c>a UTF-8 string</c> and <c>the title in UTF-8 format</c>.</summary>
+    [GeneratedRegex(@" in UTF-8 (encoding|format)\b| UTF-8(?= (text|string)\b)| \(8-bit, multi-byte\)", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex NativeEncoding();
+
+    [GeneratedRegex(@"\bpointer|\bpointed\b|\bfreed?\b(?! to\b)|\bSDL_free\b", RegexOptions.IgnoreCase, 1000)]
     private static partial Regex NativeMemory();
 
-    [GeneratedRegex(@"\bcopy\b|\bvalid\b", RegexOptions.IgnoreCase, 1000)]
+    [GeneratedRegex(@"\bcopy\b|\bvalid\b|\bowned\b", RegexOptions.IgnoreCase, 1000)]
     private static partial Regex CopiedMemory();
 
     /// <summary>As in an example in C.</summary>

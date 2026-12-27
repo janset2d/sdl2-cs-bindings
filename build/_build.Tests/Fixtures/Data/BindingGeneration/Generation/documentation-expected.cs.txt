@@ -65,6 +65,24 @@ namespace SDL2
             return 0;
         }
 
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Move"]/*'/>
+        public static int SDL_Move(SDL_Size* place)
+        {
+            return 0;
+        }
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Move(ref SDL_Size)"]/*'/>
+        public static int SDL_Move(ref SDL_Size place)
+        {
+            return 0;
+        }
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Move()"]/*'/>
+        public static int SDL_Move()
+        {
+            return 0;
+        }
+
         /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Say"]/*'/>
         public static int SDL_Say(string message)
         {

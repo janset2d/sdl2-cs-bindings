@@ -186,5 +186,6 @@ case.</para>
 <seealso cref="SDL.SDL_SetRenderDrawBlendMode"/>
 <seealso cref="SDL.SDL_GetRenderDrawBlendMode(SDL_Renderer, out SDL_BlendMode)"/>
 <seealso cref="SDL.SDL_SetTextureBlendMode"/>
+<seealso cref="SDL.SDL_GetTextureBlendMode(SDL_Texture, out SDL_BlendMode)"/>
 </member>
 </doc>

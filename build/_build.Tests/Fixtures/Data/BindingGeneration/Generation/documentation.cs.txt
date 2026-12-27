@@ -55,6 +55,21 @@ namespace SDL2
             return 0;
         }
 
+        public static int SDL_Move(SDL_Size* place)
+        {
+            return 0;
+        }
+
+        public static int SDL_Move(ref SDL_Size place)
+        {
+            return 0;
+        }
+
+        public static int SDL_Move()
+        {
+            return 0;
+        }
+
         public static int SDL_Say(string message)
         {
             return 0;

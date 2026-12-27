@@ -42,14 +42,13 @@ pressed or not.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_ResetKeyboard"/>
 </member>
 <member name="SDL_GetKeyboardState()">
 <summary>Get a snapshot of the current state of the keyboard.</summary>
 <returns>the key states.</returns>
 <remarks>
-<para>The pointer returned is a pointer to an internal SDL array. It will be
-valid for the whole lifetime of the application and should not be freed by
-the caller.</para>
+<para>The span returned stands on an internal SDL array. It will be valid for the whole lifetime of the application.</para>
 <para>A array element with a value of 1 means that the key is pressed and a value
 of 0 means that it is not. Indexes into this array are obtained by using
 <see cref="SDL_Scancode">SDL_Scancode</see> values.</para>
@@ -63,6 +62,7 @@ pressed or not.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_ResetKeyboard"/>
 </member>
 <member name="SDL_ResetKeyboard">
 <summary>Clear the state of the keyboard</summary>
@@ -70,6 +70,7 @@ pressed or not.</para>
 <para>This function will generate key up events for all pressed keys.</para>
 <para>This function is available since SDL 2.24.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetKeyboardState()"/>
 </member>
 <member name="SDL_GetModState">
 <summary>Get the current key modifier state for the keyboard.</summary>
@@ -79,6 +80,7 @@ an OR'd combination of the modifier keys for the keyboard. See
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetKeyboardState()"/>
+<seealso cref="SDL.SDL_SetModState"/>
 </member>
 <member name="SDL_SetModState">
 <summary>Set the current key modifier state for the keyboard.</summary>
@@ -92,6 +94,7 @@ states into <c>modstate</c>. This value may be a bitwise, OR'd combination of
 SDL reports.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetModState"/>
 </member>
 <member name="SDL_GetKeyFromScancode">
 <summary>
@@ -105,6 +108,7 @@ current keyboard layout.
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetKeyName"/>
+<seealso cref="SDL.SDL_GetScancodeFromKey"/>
 </member>
 <member name="SDL_GetScancodeFromKey">
 <summary>
@@ -118,6 +122,7 @@ current keyboard layout.
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetKeyFromScancode"/>
+<seealso cref="SDL.SDL_GetScancodeName"/>
 </member>
 <member name="SDL_GetScancodeName">
 <summary>Get a human-readable name for a scancode.</summary>
@@ -139,6 +144,7 @@ strings and scancodes.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetScancodeFromKey"/>
+<seealso cref="SDL.SDL_GetScancodeFromName(string)"/>
 </member>
 <member name="SDL_GetScancodeName(SDL_Scancode)">
 <summary>Get a human-readable name for a scancode.</summary>
@@ -160,6 +166,7 @@ strings and scancodes.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetScancodeFromKey"/>
+<seealso cref="SDL.SDL_GetScancodeFromName(string)"/>
 </member>
 <member name="SDL_GetScancodeFromName">
 <summary>Get a scancode from a human-readable name.</summary>
@@ -171,6 +178,7 @@ recognized; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more info
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetKeyFromName(string)"/>
 <seealso cref="SDL.SDL_GetScancodeFromKey"/>
+<seealso cref="SDL.SDL_GetScancodeName"/>
 </member>
 <member name="SDL_GetScancodeFromName(string)">
 <summary>Get a scancode from a human-readable name.</summary>
@@ -182,6 +190,7 @@ recognized; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more info
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetKeyFromName(string)"/>
 <seealso cref="SDL.SDL_GetScancodeFromKey"/>
+<seealso cref="SDL.SDL_GetScancodeName"/>
 </member>
 <member name="SDL_GetKeyName">
 <summary>Get a human-readable name for a key.</summary>
@@ -198,12 +207,13 @@ returns an empty string ("").
 </remarks>
 <seealso cref="SDL.SDL_GetKeyFromName(string)"/>
 <seealso cref="SDL.SDL_GetKeyFromScancode"/>
+<seealso cref="SDL.SDL_GetScancodeFromKey"/>
 </member>
 <member name="SDL_GetKeyName(SDL_KeyCode)">
 <summary>Get a human-readable name for a key.</summary>
 <param name="key">the desired SDL_Keycode to query.</param>
 <returns>
-a UTF-8 string. If the key doesn't have a name, this function
+a string. If the key doesn't have a name, this function
 returns an empty string ("").
 </returns>
 <remarks>
@@ -212,6 +222,7 @@ returns an empty string ("").
 </remarks>
 <seealso cref="SDL.SDL_GetKeyFromName(string)"/>
 <seealso cref="SDL.SDL_GetKeyFromScancode"/>
+<seealso cref="SDL.SDL_GetScancodeFromKey"/>
 </member>
 <member name="SDL_GetKeyFromName">
 <summary>Get a key code from a human-readable name.</summary>
@@ -223,6 +234,7 @@ key code, or <see cref="SDL_KeyCode.SDLK_UNKNOWN">SDLK_UNKNOWN</see> if the name
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetKeyFromScancode"/>
 <seealso cref="SDL.SDL_GetKeyName"/>
+<seealso cref="SDL.SDL_GetScancodeFromName(string)"/>
 </member>
 <member name="SDL_GetKeyFromName(string)">
 <summary>Get a key code from a human-readable name.</summary>
@@ -234,6 +246,7 @@ key code, or <see cref="SDL_KeyCode.SDLK_UNKNOWN">SDLK_UNKNOWN</see> if the name
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetKeyFromScancode"/>
 <seealso cref="SDL.SDL_GetKeyName"/>
+<seealso cref="SDL.SDL_GetScancodeFromName(string)"/>
 </member>
 <member name="SDL_StartTextInput">
 <summary>Start accepting Unicode text input events.</summary>
@@ -249,20 +262,24 @@ video subsystem initialization which will cause <see cref="SDL_TextInputEvent">S
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_SetTextInputRect(in SDL_Rect)"/>
+<seealso cref="SDL.SDL_StopTextInput"/>
 </member>
 <member name="SDL_IsTextInputActive">
 <summary>Check whether or not Unicode text input events are enabled.</summary>
 <returns>SDL_TRUE if text input events are enabled else SDL_FALSE.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_StartTextInput"/>
 </member>
 <member name="SDL_StopTextInput">
 <summary>Stop receiving any text input events.</summary>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_StartTextInput"/>
 </member>
 <member name="SDL_ClearComposition">
 <summary>Dismiss the composition window/IME without disabling the subsystem.</summary>
 <remarks><para>This function is available since SDL 2.0.22.</para></remarks>
 <seealso cref="SDL.SDL_StartTextInput"/>
+<seealso cref="SDL.SDL_StopTextInput"/>
 </member>
 <member name="SDL_IsTextInputShown">
 <summary>Returns if an IME Composite or Candidate window is currently shown.</summary>
@@ -285,6 +302,7 @@ the rectangle even while text input (and a composition) is active.</para>
 any feedback.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_StartTextInput"/>
 </member>
 <member name="SDL_SetTextInputRect(in SDL_Rect)">
 <summary>Set the rectangle used to type Unicode text inputs.</summary>
@@ -300,6 +318,7 @@ the rectangle even while text input (and a composition) is active.</para>
 any feedback.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_StartTextInput"/>
 </member>
 <member name="SDL_HasScreenKeyboardSupport">
 <summary>Check whether the platform has screen keyboard support.</summary>
@@ -309,11 +328,13 @@ SDL_FALSE if not.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_StartTextInput"/>
+<seealso cref="SDL.SDL_IsScreenKeyboardShown"/>
 </member>
 <member name="SDL_IsScreenKeyboardShown">
 <summary>Check whether the screen keyboard is shown for given window.</summary>
 <param name="window">the window for which screen keyboard should be queried.</param>
 <returns>SDL_TRUE if screen keyboard is shown or SDL_FALSE if not.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_HasScreenKeyboardSupport"/>
 </member>
 </doc>

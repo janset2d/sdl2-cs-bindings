@@ -13,6 +13,7 @@ doing. Please be careful using any sort of spinlock!***</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicLock(ref int)"/>
+<seealso cref="SDL.SDL_AtomicUnlock(ref int)"/>
 </member>
 <member name="SDL_AtomicTryLock(ref int)">
 <summary>Try to lock a spin lock by setting it to a non-zero value.</summary>
@@ -27,6 +28,7 @@ doing. Please be careful using any sort of spinlock!***</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicLock(ref int)"/>
+<seealso cref="SDL.SDL_AtomicUnlock(ref int)"/>
 </member>
 <member name="SDL_AtomicLock">
 <summary>Lock a spin lock by setting it to a non-zero value.</summary>
@@ -37,6 +39,7 @@ doing. Please be careful using any sort of spinlock!***</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicTryLock(ref int)"/>
+<seealso cref="SDL.SDL_AtomicUnlock(ref int)"/>
 </member>
 <member name="SDL_AtomicLock(ref int)">
 <summary>Lock a spin lock by setting it to a non-zero value.</summary>
@@ -47,6 +50,7 @@ doing. Please be careful using any sort of spinlock!***</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicTryLock(ref int)"/>
+<seealso cref="SDL.SDL_AtomicUnlock(ref int)"/>
 </member>
 <member name="SDL_AtomicUnlock">
 <summary>Unlock a spin lock by setting it to 0.</summary>
@@ -58,6 +62,7 @@ doing. Please be careful using any sort of spinlock!***</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicLock(ref int)"/>
+<seealso cref="SDL.SDL_AtomicTryLock(ref int)"/>
 </member>
 <member name="SDL_AtomicUnlock(ref int)">
 <summary>Unlock a spin lock by setting it to 0.</summary>
@@ -69,6 +74,7 @@ doing. Please be careful using any sort of spinlock!***</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicLock(ref int)"/>
+<seealso cref="SDL.SDL_AtomicTryLock(ref int)"/>
 </member>
 <member name="SDL_MemoryBarrierReleaseFunction">
 <summary>
@@ -108,6 +114,7 @@ it!***</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
 <seealso cref="SDL.SDL_AtomicGet(ref SDL_atomic_t)"/>
+<seealso cref="SDL.SDL_AtomicSet(ref SDL_atomic_t, int)"/>
 </member>
 <member name="SDL_AtomicCAS(ref SDL_atomic_t, int, int)">
 <summary>Set an atomic variable to a new value if it is currently an old value.</summary>
@@ -122,6 +129,7 @@ it!***</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
 <seealso cref="SDL.SDL_AtomicGet(ref SDL_atomic_t)"/>
+<seealso cref="SDL.SDL_AtomicSet(ref SDL_atomic_t, int)"/>
 </member>
 <member name="SDL_AtomicSet">
 <summary>Set an atomic variable to a value.</summary>
@@ -134,6 +142,7 @@ it!***</para>
 it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
+<seealso cref="SDL.SDL_AtomicGet(ref SDL_atomic_t)"/>
 </member>
 <member name="SDL_AtomicSet(ref SDL_atomic_t, int)">
 <summary>Set an atomic variable to a value.</summary>
@@ -146,6 +155,7 @@ it!***</para>
 it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
+<seealso cref="SDL.SDL_AtomicGet(ref SDL_atomic_t)"/>
 </member>
 <member name="SDL_AtomicGet">
 <summary>Get the value of an atomic variable.</summary>
@@ -156,6 +166,7 @@ it!***</para>
 it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
+<seealso cref="SDL.SDL_AtomicSet(ref SDL_atomic_t, int)"/>
 </member>
 <member name="SDL_AtomicGet(ref SDL_atomic_t)">
 <summary>Get the value of an atomic variable.</summary>
@@ -166,6 +177,7 @@ it!***</para>
 it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
+<seealso cref="SDL.SDL_AtomicSet(ref SDL_atomic_t, int)"/>
 </member>
 <member name="SDL_AtomicAdd">
 <summary>Add to an atomic variable.</summary>
@@ -179,6 +191,7 @@ it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicDecRef(ref SDL_atomic_t)"/>
+<seealso cref="SDL.SDL_AtomicIncRef(ref SDL_atomic_t)"/>
 </member>
 <member name="SDL_AtomicAdd(ref SDL_atomic_t, int)">
 <summary>Add to an atomic variable.</summary>
@@ -192,6 +205,27 @@ it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicDecRef(ref SDL_atomic_t)"/>
+<seealso cref="SDL.SDL_AtomicIncRef(ref SDL_atomic_t)"/>
+</member>
+<member name="SDL_AtomicIncRef">
+<summary>Increment an atomic variable used as a reference count.</summary>
+</member>
+<member name="SDL_AtomicIncRef(ref SDL_atomic_t)">
+<summary>Increment an atomic variable used as a reference count.</summary>
+</member>
+<member name="SDL_AtomicDecRef">
+<summary>Decrement an atomic variable used as a reference count.</summary>
+<returns>
+SDL_TRUE if the variable reached zero after decrementing,
+SDL_FALSE otherwise
+</returns>
+</member>
+<member name="SDL_AtomicDecRef(ref SDL_atomic_t)">
+<summary>Decrement an atomic variable used as a reference count.</summary>
+<returns>
+SDL_TRUE if the variable reached zero after decrementing,
+SDL_FALSE otherwise
+</returns>
 </member>
 <member name="SDL_AtomicCASPtr">
 <summary>Set a pointer to a new value if it is currently an old value.</summary>
@@ -206,6 +240,7 @@ it!***</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicCAS(ref SDL_atomic_t, int, int)"/>
 <seealso cref="SDL.SDL_AtomicGetPtr(ref nint)"/>
+<seealso cref="SDL.SDL_AtomicSetPtr(ref nint, nint)"/>
 </member>
 <member name="SDL_AtomicCASPtr(ref nint, nint, nint)">
 <summary>Set a pointer to a new value if it is currently an old value.</summary>
@@ -220,6 +255,7 @@ it!***</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicCAS(ref SDL_atomic_t, int, int)"/>
 <seealso cref="SDL.SDL_AtomicGetPtr(ref nint)"/>
+<seealso cref="SDL.SDL_AtomicSetPtr(ref nint, nint)"/>
 </member>
 <member name="SDL_AtomicSetPtr">
 <summary>Set a pointer to a value atomically.</summary>
@@ -232,6 +268,7 @@ it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+<seealso cref="SDL.SDL_AtomicGetPtr(ref nint)"/>
 </member>
 <member name="SDL_AtomicSetPtr(ref nint, nint)">
 <summary>Set a pointer to a value atomically.</summary>
@@ -244,6 +281,7 @@ it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+<seealso cref="SDL.SDL_AtomicGetPtr(ref nint)"/>
 </member>
 <member name="SDL_AtomicGetPtr">
 <summary>Get the value of a pointer atomically.</summary>
@@ -255,6 +293,7 @@ it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+<seealso cref="SDL.SDL_AtomicSetPtr(ref nint, nint)"/>
 </member>
 <member name="SDL_AtomicGetPtr(ref nint)">
 <summary>Get the value of a pointer atomically.</summary>
@@ -266,5 +305,6 @@ it!***</para>
 <para>This function is available since SDL 2.0.2.</para>
 </remarks>
 <seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+<seealso cref="SDL.SDL_AtomicSetPtr(ref nint, nint)"/>
 </member>
 </doc>

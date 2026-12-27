@@ -8,6 +8,7 @@
 <seealso cref="SDL.SDL_GetCurrentDisplayMode(int, out SDL_DisplayMode)"/>
 <seealso cref="SDL.SDL_GetClosestDisplayMode"/>
 <seealso cref="SDL.SDL_SetWindowDisplayMode"/>
+<seealso cref="SDL.SDL_GetWindowDisplayMode(SDL_Window, out SDL_DisplayMode)"/>
 </member>
 <member name="SDL_DisplayMode.format">
 <summary>pixel format</summary>
@@ -54,9 +55,11 @@
 <seealso cref="SDL.SDL_SetWindowBordered"/>
 <seealso cref="SDL.SDL_SetWindowResizable"/>
 <seealso cref="SDL.SDL_SetWindowTitle"/>
+<seealso cref="SDL.SDL_ShowWindow"/>
 </member>
 <member name="SDL_WindowFlags">
 <summary>The flags on a window</summary>
+<seealso cref="SDL.SDL_GetWindowFlags"/>
 </member>
 <member name="SDL_WindowFlags.SDL_WINDOW_FULLSCREEN">
 <summary>fullscreen window</summary>
@@ -257,6 +260,7 @@ and position
 </member>
 <member name="SDL_GLContext">
 <summary>An opaque handle to an OpenGL context.</summary>
+<seealso cref="SDL.SDL_GL_CreateContext"/>
 </member>
 <member name="SDL_GLattr">
 <summary>OpenGL configuration attributes.</summary>
@@ -372,6 +376,7 @@ a number &gt;= 1 on success or a negative error code on failure; call
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GetVideoDriver"/>
 </member>
 <member name="SDL_GetVideoDriver">
 <summary>Get the name of a built in video driver.</summary>
@@ -382,6 +387,7 @@ a number &gt;= 1 on success or a negative error code on failure; call
 checked during initialization.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetNumVideoDrivers"/>
 </member>
 <member name="SDL_GetVideoDriver(int)">
 <summary>Get the name of a built in video driver.</summary>
@@ -392,6 +398,7 @@ checked during initialization.</para>
 checked during initialization.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetNumVideoDrivers"/>
 </member>
 <member name="SDL_VideoInit">
 <summary>Initialize the video subsystem, optionally specifying a video driver.</summary>
@@ -419,6 +426,7 @@ specific <c>driver_name</c>.</para>
 <seealso cref="SDL.SDL_GetNumVideoDrivers"/>
 <seealso cref="SDL.SDL_GetVideoDriver"/>
 <seealso cref="SDL.SDL_InitSubSystem"/>
+<seealso cref="SDL.SDL_VideoQuit"/>
 </member>
 <member name="SDL_VideoInit(string)">
 <summary>Initialize the video subsystem, optionally specifying a video driver.</summary>
@@ -446,6 +454,7 @@ specific <c>driver_name</c>.</para>
 <seealso cref="SDL.SDL_GetNumVideoDrivers"/>
 <seealso cref="SDL.SDL_GetVideoDriver"/>
 <seealso cref="SDL.SDL_InitSubSystem"/>
+<seealso cref="SDL.SDL_VideoQuit"/>
 </member>
 <member name="SDL_VideoQuit">
 <summary>Shut down the video subsystem, if initialized with <see cref="SDL.SDL_VideoInit">SDL_VideoInit()</see>.</summary>
@@ -453,6 +462,7 @@ specific <c>driver_name</c>.</para>
 <para>This function closes all windows, and restores the original video mode.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_VideoInit"/>
 </member>
 <member name="SDL_GetCurrentVideoDriver">
 <summary>Get the name of the currently initialized video driver.</summary>
@@ -462,6 +472,7 @@ initialized.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetNumVideoDrivers"/>
+<seealso cref="SDL.SDL_GetVideoDriver"/>
 </member>
 <member name="SDL_GetCurrentVideoDriver()">
 <summary>Get the name of the currently initialized video driver.</summary>
@@ -471,6 +482,7 @@ initialized.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetNumVideoDrivers"/>
+<seealso cref="SDL.SDL_GetVideoDriver"/>
 </member>
 <member name="SDL_GetNumVideoDisplays">
 <summary>Get the number of available video displays.</summary>
@@ -479,6 +491,7 @@ a number &gt;= 1 or a negative error code on failure; call
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GetDisplayBounds(int, out SDL_Rect)"/>
 </member>
 <member name="SDL_GetDisplayName">
 <summary>Get the name of a display in UTF-8 encoding.</summary>
@@ -491,9 +504,10 @@ the name of a display or NULL for an invalid display index or
 failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetDisplayName(int)">
-<summary>Get the name of a display in UTF-8 encoding.</summary>
+<summary>Get the name of a display.</summary>
 <param name="displayIndex">
 the index of display from which the name should be
 queried.
@@ -503,6 +517,7 @@ the name of a display or NULL for an invalid display index or
 failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetDisplayBounds">
 <summary>Get the desktop area represented by a display.</summary>
@@ -516,6 +531,7 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 <para>The primary display (<c>displayIndex</c> zero) is always located at 0,0.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetDisplayBounds(int, out SDL_Rect)">
 <summary>Get the desktop area represented by a display.</summary>
@@ -529,6 +545,7 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 <para>The primary display (<c>displayIndex</c> zero) is always located at 0,0.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetDisplayUsableBounds">
 <summary>Get the usable desktop area represented by a display.</summary>
@@ -555,6 +572,7 @@ range.</para>
 <para>This function is available since SDL 2.0.5.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetDisplayBounds(int, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetDisplayUsableBounds(int, out SDL_Rect)">
 <summary>Get the usable desktop area represented by a display.</summary>
@@ -580,6 +598,7 @@ range.</para>
 <para>This function is available since SDL 2.0.5.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetDisplayBounds(int, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetDisplayDPI">
 <summary>Get the dots/pixels-per-inch for a display.</summary>
@@ -618,6 +637,7 @@ rethinking how high-dpi details should be managed in SDL3 to make things
 more consistent, reliable, and clear.</para>
 <para>This function is available since SDL 2.0.4.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetDisplayDPI(int, out float, out float, out float)">
 <summary>Get the dots/pixels-per-inch for a display.</summary>
@@ -645,6 +665,7 @@ rethinking how high-dpi details should be managed in SDL3 to make things
 more consistent, reliable, and clear.</para>
 <para>This function is available since SDL 2.0.4.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetDisplayOrientation">
 <summary>Get the orientation of a display.</summary>
@@ -654,6 +675,7 @@ The <see cref="SDL_DisplayOrientation">SDL_DisplayOrientation</see> enum value o
 <see cref="SDL_DisplayOrientation.SDL_ORIENTATION_UNKNOWN">SDL_ORIENTATION_UNKNOWN</see> if it isn't available.
 </returns>
 <remarks><para>This function is available since SDL 2.0.9.</para></remarks>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetNumDisplayModes">
 <summary>Get the number of available display modes.</summary>
@@ -668,6 +690,7 @@ a number &gt;= 1 on success or a negative error code on failure; call
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetDisplayMode(int, int, out SDL_DisplayMode)"/>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetDisplayMode">
 <summary>Get information about a specific display mode.</summary>
@@ -692,6 +715,7 @@ an <see cref="SDL_DisplayMode">SDL_DisplayMode</see> structure filled in with th
 </list>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetNumDisplayModes"/>
 </member>
 <member name="SDL_GetDisplayMode(int, int, out SDL_DisplayMode)">
 <summary>Get information about a specific display mode.</summary>
@@ -716,6 +740,7 @@ an <see cref="SDL_DisplayMode">SDL_DisplayMode</see> structure filled in with th
 </list>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetNumDisplayModes"/>
 </member>
 <member name="SDL_GetDesktopDisplayMode">
 <summary>Get information about the desktop's display mode.</summary>
@@ -737,6 +762,7 @@ display mode.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetCurrentDisplayMode(int, out SDL_DisplayMode)"/>
 <seealso cref="SDL.SDL_GetDisplayMode(int, int, out SDL_DisplayMode)"/>
+<seealso cref="SDL.SDL_SetWindowDisplayMode"/>
 </member>
 <member name="SDL_GetDesktopDisplayMode(int, out SDL_DisplayMode)">
 <summary>Get information about the desktop's display mode.</summary>
@@ -758,6 +784,7 @@ display mode.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetCurrentDisplayMode(int, out SDL_DisplayMode)"/>
 <seealso cref="SDL.SDL_GetDisplayMode(int, int, out SDL_DisplayMode)"/>
+<seealso cref="SDL.SDL_SetWindowDisplayMode"/>
 </member>
 <member name="SDL_GetCurrentDisplayMode">
 <summary>Get information about the current display mode.</summary>
@@ -780,6 +807,7 @@ display mode.</para>
 <seealso cref="SDL.SDL_GetDesktopDisplayMode(int, out SDL_DisplayMode)"/>
 <seealso cref="SDL.SDL_GetDisplayMode(int, int, out SDL_DisplayMode)"/>
 <seealso cref="SDL.SDL_GetNumVideoDisplays"/>
+<seealso cref="SDL.SDL_SetWindowDisplayMode"/>
 </member>
 <member name="SDL_GetCurrentDisplayMode(int, out SDL_DisplayMode)">
 <summary>Get information about the current display mode.</summary>
@@ -802,6 +830,7 @@ display mode.</para>
 <seealso cref="SDL.SDL_GetDesktopDisplayMode(int, out SDL_DisplayMode)"/>
 <seealso cref="SDL.SDL_GetDisplayMode(int, int, out SDL_DisplayMode)"/>
 <seealso cref="SDL.SDL_GetNumVideoDisplays"/>
+<seealso cref="SDL.SDL_SetWindowDisplayMode"/>
 </member>
 <member name="SDL_GetClosestDisplayMode">
 <summary>Get the closest match to the requested display mode.</summary>
@@ -828,6 +857,7 @@ small, then NULL is returned.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetDisplayMode(int, int, out SDL_DisplayMode)"/>
+<seealso cref="SDL.SDL_GetNumDisplayModes"/>
 </member>
 <member name="SDL_GetPointDisplayIndex">
 <summary>Get the index of the display containing a point</summary>
@@ -838,6 +868,7 @@ code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
 </returns>
 <remarks><para>This function is available since SDL 2.24.0.</para></remarks>
 <seealso cref="SDL.SDL_GetDisplayBounds(int, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetPointDisplayIndex(in SDL_Point)">
 <summary>Get the index of the display containing a point</summary>
@@ -848,6 +879,7 @@ code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
 </returns>
 <remarks><para>This function is available since SDL 2.24.0.</para></remarks>
 <seealso cref="SDL.SDL_GetDisplayBounds(int, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetRectDisplayIndex">
 <summary>Get the index of the display primarily containing a rect</summary>
@@ -859,6 +891,7 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 </returns>
 <remarks><para>This function is available since SDL 2.24.0.</para></remarks>
 <seealso cref="SDL.SDL_GetDisplayBounds(int, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetRectDisplayIndex(in SDL_Rect)">
 <summary>Get the index of the display primarily containing a rect</summary>
@@ -870,6 +903,7 @@ failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more informa
 </returns>
 <remarks><para>This function is available since SDL 2.24.0.</para></remarks>
 <seealso cref="SDL.SDL_GetDisplayBounds(int, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_GetWindowDisplayIndex">
 <summary>Get the index of the display associated with a window.</summary>
@@ -881,6 +915,7 @@ for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetDisplayBounds(int, out SDL_Rect)"/>
+<seealso cref="SDL.SDL_GetNumVideoDisplays"/>
 </member>
 <member name="SDL_SetWindowDisplayMode">
 <summary>Set the display mode to use when a window is visible at fullscreen.</summary>
@@ -901,6 +936,7 @@ change the window size when the window is not fullscreen, use
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowDisplayMode(SDL_Window, out SDL_DisplayMode)"/>
+<seealso cref="SDL.SDL_SetWindowFullscreen"/>
 </member>
 <member name="SDL_SetWindowDisplayMode(SDL_Window, SDL_DisplayMode?)">
 <summary>Set the display mode to use when a window is visible at fullscreen.</summary>
@@ -921,6 +957,7 @@ change the window size when the window is not fullscreen, use
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowDisplayMode(SDL_Window, out SDL_DisplayMode)"/>
+<seealso cref="SDL.SDL_SetWindowFullscreen"/>
 </member>
 <member name="SDL_GetWindowDisplayMode">
 <summary>Query the display mode to use when a window is visible at fullscreen.</summary>
@@ -935,6 +972,7 @@ display mode.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_SetWindowDisplayMode"/>
+<seealso cref="SDL.SDL_SetWindowFullscreen"/>
 </member>
 <member name="SDL_GetWindowDisplayMode(SDL_Window, out SDL_DisplayMode)">
 <summary>Query the display mode to use when a window is visible at fullscreen.</summary>
@@ -949,6 +987,7 @@ display mode.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_SetWindowDisplayMode"/>
+<seealso cref="SDL.SDL_SetWindowFullscreen"/>
 </member>
 <member name="SDL_GetWindowICCProfile">
 <summary>Get the raw ICC profile data for the screen the window is currently on.</summary>
@@ -1052,6 +1091,7 @@ in a future version of SDL.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateWindowFrom"/>
+<seealso cref="SDL.SDL_DestroyWindow"/>
 </member>
 <member name="SDL_CreateWindow(string, int, int, int, int, SDL_WindowFlags)">
 <summary>Create a window with the specified position, dimensions, and flags.</summary>
@@ -1119,6 +1159,7 @@ in a future version of SDL.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateWindowFrom"/>
+<seealso cref="SDL.SDL_DestroyWindow"/>
 </member>
 <member name="SDL_CreateWindowFrom">
 <summary>Create an SDL window from an existing native window.</summary>
@@ -1137,6 +1178,7 @@ before using SDL_CreateWindowFrom().</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateWindow"/>
+<seealso cref="SDL.SDL_DestroyWindow"/>
 </member>
 <member name="SDL_GetWindowID">
 <summary>Get the numeric ID of a window.</summary>
@@ -1150,6 +1192,7 @@ the ID of the window on success or 0 on failure; call
 these events to specific <see cref="SDL_Window">SDL_Window</see> objects.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowFromID"/>
 </member>
 <member name="SDL_GetWindowFromID">
 <summary>Get a window from a stored ID.</summary>
@@ -1163,6 +1206,7 @@ the window associated with <c>id</c> or NULL if it doesn't exist; call
 these events to specific <see cref="SDL_Window">SDL_Window</see> objects.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowID"/>
 </member>
 <member name="SDL_GetWindowFlags">
 <summary>Get the window flags.</summary>
@@ -1175,6 +1219,7 @@ these events to specific <see cref="SDL_Window">SDL_Window</see> objects.</para>
 <seealso cref="SDL.SDL_MinimizeWindow"/>
 <seealso cref="SDL.SDL_SetWindowFullscreen"/>
 <seealso cref="SDL.SDL_SetWindowGrab"/>
+<seealso cref="SDL.SDL_ShowWindow"/>
 </member>
 <member name="SDL_SetWindowTitle">
 <summary>Set the title of a window.</summary>
@@ -1184,6 +1229,7 @@ these events to specific <see cref="SDL_Window">SDL_Window</see> objects.</para>
 <para>This string is expected to be in UTF-8 encoding.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowTitle"/>
 </member>
 <member name="SDL_SetWindowTitle(SDL_Window, string)">
 <summary>Set the title of a window.</summary>
@@ -1193,6 +1239,7 @@ these events to specific <see cref="SDL_Window">SDL_Window</see> objects.</para>
 <para>This string is expected to be in UTF-8 encoding.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowTitle"/>
 </member>
 <member name="SDL_GetWindowTitle">
 <summary>Get the title of a window.</summary>
@@ -1202,15 +1249,14 @@ the title of the window in UTF-8 format or "" if there is no
 title.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowTitle"/>
 </member>
 <member name="SDL_GetWindowTitle(SDL_Window)">
 <summary>Get the title of a window.</summary>
 <param name="window">the window to query.</param>
-<returns>
-the title of the window in UTF-8 format or "" if there is no
-title.
-</returns>
+<returns>the title of the window or "" if there is no title.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowTitle"/>
 </member>
 <member name="SDL_SetWindowIcon">
 <summary>Set the icon for a window.</summary>
@@ -1228,6 +1274,7 @@ title.
 <para><c>name</c> is case-sensitive.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowData(SDL_Window, string)"/>
 </member>
 <member name="SDL_SetWindowData(SDL_Window, string, nint)">
 <summary>Associate an arbitrary named pointer with a window.</summary>
@@ -1239,6 +1286,7 @@ title.
 <para><c>name</c> is case-sensitive.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowData(SDL_Window, string)"/>
 </member>
 <member name="SDL_GetWindowData">
 <summary>Retrieve the data pointer associated with a window.</summary>
@@ -1246,6 +1294,7 @@ title.
 <param name="name">the name of the pointer.</param>
 <returns>the value associated with <c>name</c>.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowData(SDL_Window, string, nint)"/>
 </member>
 <member name="SDL_GetWindowData(SDL_Window, string)">
 <summary>Retrieve the data pointer associated with a window.</summary>
@@ -1253,6 +1302,7 @@ title.
 <param name="name">the name of the pointer.</param>
 <returns>the value associated with <c>name</c>.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowData(SDL_Window, string, nint)"/>
 </member>
 <member name="SDL_SetWindowPosition">
 <summary>Set the position of a window.</summary>
@@ -1269,6 +1319,7 @@ the y coordinate of the window in screen coordinates, or
 <para>The window coordinate origin is the upper left of the display.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowPosition(SDL_Window, out int, out int)"/>
 </member>
 <member name="SDL_GetWindowPosition">
 <summary>Get the position of a window.</summary>
@@ -1286,6 +1337,7 @@ coordinates, may be NULL.
 in the <c>x</c> or <c>y</c> parameter.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetWindowPosition"/>
 </member>
 <member name="SDL_GetWindowPosition(SDL_Window, out int, out int)">
 <summary>Get the position of a window.</summary>
@@ -1293,6 +1345,7 @@ in the <c>x</c> or <c>y</c> parameter.</para>
 <param name="x">filled in with the x position of the window, in screen coordinates.</param>
 <param name="y">filled in with the y position of the window, in screen coordinates.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowPosition"/>
 </member>
 <member name="SDL_SetWindowSize">
 <summary>Set the size of a window's client area.</summary>
@@ -1315,6 +1368,7 @@ you should use <see cref="SDL.SDL_SetWindowDisplayMode">SDL_SetWindowDisplayMode
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_SetWindowDisplayMode"/>
 </member>
 <member name="SDL_GetWindowSize">
 <summary>Get the size of a window's client area.</summary>
@@ -1339,6 +1393,7 @@ real client area size in pixels.</para>
 </remarks>
 <seealso cref="SDL.SDL_GL_GetDrawableSize(SDL_Window, out int, out int)"/>
 <seealso cref="SDL.SDL_Vulkan_GetDrawableSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_SetWindowSize"/>
 </member>
 <member name="SDL_GetWindowSize(SDL_Window, out int, out int)">
 <summary>Get the size of a window's client area.</summary>
@@ -1355,6 +1410,7 @@ real client area size in pixels.</para>
 </remarks>
 <seealso cref="SDL.SDL_GL_GetDrawableSize(SDL_Window, out int, out int)"/>
 <seealso cref="SDL.SDL_Vulkan_GetDrawableSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_SetWindowSize"/>
 </member>
 <member name="SDL_GetWindowBordersSize">
 <summary>Get the size of a window's borders (decorations) around the client area.</summary>
@@ -1394,6 +1450,7 @@ chance to decorate the window and provide the border dimensions to SDL.</para>
 <para>This function also returns -1 if getting the information is not supported.</para>
 <para>This function is available since SDL 2.0.5.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
 </member>
 <member name="SDL_GetWindowBordersSize(SDL_Window, out int, out int, out int, out int)">
 <summary>Get the size of a window's borders (decorations) around the client area.</summary>
@@ -1419,6 +1476,7 @@ chance to decorate the window and provide the border dimensions to SDL.</para>
 <para>This function also returns -1 if getting the information is not supported.</para>
 <para>This function is available since SDL 2.0.5.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
 </member>
 <member name="SDL_GetWindowSizeInPixels">
 <summary>Get the size of a window in pixels.</summary>
@@ -1439,6 +1497,7 @@ disabled by the <see cref="SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED">SDL_HINT_VIDEO_H
 <para>This function is available since SDL 2.26.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateWindow"/>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
 </member>
 <member name="SDL_GetWindowSizeInPixels(SDL_Window, out int, out int)">
 <summary>Get the size of a window in pixels.</summary>
@@ -1453,6 +1512,7 @@ disabled by the <see cref="SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED">SDL_HINT_VIDEO_H
 <para>This function is available since SDL 2.26.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateWindow"/>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
 </member>
 <member name="SDL_SetWindowMinimumSize">
 <summary>Set the minimum size of a window's client area.</summary>
@@ -1461,6 +1521,7 @@ disabled by the <see cref="SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED">SDL_HINT_VIDEO_H
 <param name="min_h">the minimum height of the window in pixels.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowMinimumSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_SetWindowMaximumSize"/>
 </member>
 <member name="SDL_GetWindowMinimumSize">
 <summary>Get the minimum size of a window's client area.</summary>
@@ -1475,6 +1536,7 @@ NULL.
 </param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowMaximumSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_SetWindowMinimumSize"/>
 </member>
 <member name="SDL_GetWindowMinimumSize(SDL_Window, out int, out int)">
 <summary>Get the minimum size of a window's client area.</summary>
@@ -1483,6 +1545,7 @@ NULL.
 <param name="h">filled in with the minimum height of the window.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowMaximumSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_SetWindowMinimumSize"/>
 </member>
 <member name="SDL_SetWindowMaximumSize">
 <summary>Set the maximum size of a window's client area.</summary>
@@ -1491,6 +1554,7 @@ NULL.
 <param name="max_h">the maximum height of the window in pixels.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowMaximumSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_SetWindowMinimumSize"/>
 </member>
 <member name="SDL_GetWindowMaximumSize">
 <summary>Get the maximum size of a window's client area.</summary>
@@ -1505,6 +1569,7 @@ NULL.
 </param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowMinimumSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_SetWindowMaximumSize"/>
 </member>
 <member name="SDL_GetWindowMaximumSize(SDL_Window, out int, out int)">
 <summary>Get the maximum size of a window's client area.</summary>
@@ -1513,6 +1578,7 @@ NULL.
 <param name="h">filled in with the maximum height of the window.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowMinimumSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_SetWindowMaximumSize"/>
 </member>
 <member name="SDL_SetWindowBordered">
 <summary>Set the border state of a window.</summary>
@@ -1525,6 +1591,7 @@ window's border already matches the requested state.</para>
 <para>You can't change the border state of a fullscreen window.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowFlags"/>
 </member>
 <member name="SDL_SetWindowResizable">
 <summary>Set the user-resizable state of a window.</summary>
@@ -1537,6 +1604,7 @@ resizable state already matches the requested state.</para>
 <para>You can't change the resizable state of a fullscreen window.</para>
 <para>This function is available since SDL 2.0.5.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowFlags"/>
 </member>
 <member name="SDL_SetWindowAlwaysOnTop">
 <summary>Set the window to always be above the others.</summary>
@@ -1550,17 +1618,20 @@ disable.
 will bring the window to the front and keep the window above the rest.</para>
 <para>This function is available since SDL 2.0.16.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowFlags"/>
 </member>
 <member name="SDL_ShowWindow">
 <summary>Show a window.</summary>
 <param name="window">the window to show.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_HideWindow"/>
+<seealso cref="SDL.SDL_RaiseWindow"/>
 </member>
 <member name="SDL_HideWindow">
 <summary>Hide a window.</summary>
 <param name="window">the window to hide.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_ShowWindow"/>
 </member>
 <member name="SDL_RaiseWindow">
 <summary>Raise a window above other windows and set the input focus.</summary>
@@ -1572,18 +1643,21 @@ will bring the window to the front and keep the window above the rest.</para>
 <param name="window">the window to maximize.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_MinimizeWindow"/>
+<seealso cref="SDL.SDL_RestoreWindow"/>
 </member>
 <member name="SDL_MinimizeWindow">
 <summary>Minimize a window to an iconic representation.</summary>
 <param name="window">the window to minimize.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_MaximizeWindow"/>
+<seealso cref="SDL.SDL_RestoreWindow"/>
 </member>
 <member name="SDL_RestoreWindow">
 <summary>Restore the size and position of a minimized or maximized window.</summary>
 <param name="window">the window to restore.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_MaximizeWindow"/>
+<seealso cref="SDL.SDL_MinimizeWindow"/>
 </member>
 <member name="SDL_SetWindowFullscreen">
 <summary>Set a window's fullscreen state.</summary>
@@ -1603,6 +1677,7 @@ handle this event by reuploading textures!</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowDisplayMode(SDL_Window, out SDL_DisplayMode)"/>
+<seealso cref="SDL.SDL_SetWindowDisplayMode"/>
 </member>
 <member name="SDL_HasWindowSurface">
 <summary>Return whether the window has a surface associated with it.</summary>
@@ -1611,6 +1686,7 @@ SDL_TRUE if there is a surface associated with the window, or
 SDL_FALSE otherwise.
 </returns>
 <remarks><para>This function is available since SDL 2.28.0.</para></remarks>
+<seealso cref="SDL.SDL_GetWindowSurface"/>
 </member>
 <member name="SDL_GetWindowSurface">
 <summary>Get the SDL surface associated with the window.</summary>
@@ -1635,6 +1711,7 @@ code can implement efficient double or triple buffering.</para>
 <seealso cref="SDL.SDL_DestroyWindowSurface"/>
 <seealso cref="SDL.SDL_HasWindowSurface"/>
 <seealso cref="SDL.SDL_UpdateWindowSurface"/>
+<seealso cref="SDL.SDL_UpdateWindowSurfaceRects(SDL_Window, ReadOnlySpan{SDL_Rect})"/>
 </member>
 <member name="SDL_UpdateWindowSurface">
 <summary>Copy the window surface to the screen.</summary>
@@ -1650,6 +1727,7 @@ screen.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowSurface"/>
+<seealso cref="SDL.SDL_UpdateWindowSurfaceRects(SDL_Window, ReadOnlySpan{SDL_Rect})"/>
 </member>
 <member name="SDL_UpdateWindowSurfaceRects">
 <summary>Copy areas of the window surface to the screen.</summary>
@@ -1674,6 +1752,7 @@ SDL uses to send pixels to the system.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowSurface"/>
+<seealso cref="SDL.SDL_UpdateWindowSurface"/>
 </member>
 <member name="SDL_UpdateWindowSurfaceRects(SDL_Window, ReadOnlySpan{SDL_Rect})">
 <summary>Copy areas of the window surface to the screen.</summary>
@@ -1697,6 +1776,7 @@ SDL uses to send pixels to the system.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowSurface"/>
+<seealso cref="SDL.SDL_UpdateWindowSurface"/>
 </member>
 <member name="SDL_DestroyWindowSurface">
 <summary>Destroy the surface associated with the window.</summary>
@@ -1707,6 +1787,7 @@ SDL uses to send pixels to the system.</para>
 </returns>
 <remarks><para>This function is available since SDL 2.28.0.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowSurface"/>
+<seealso cref="SDL.SDL_HasWindowSurface"/>
 </member>
 <member name="SDL_SetWindowGrab">
 <summary>Set a window's input grab mode.</summary>
@@ -1721,6 +1802,7 @@ other window loses its grab in favor of the caller's window.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetGrabbedWindow"/>
+<seealso cref="SDL.SDL_GetWindowGrab"/>
 </member>
 <member name="SDL_SetWindowKeyboardGrab">
 <summary>Set a window's keyboard grab mode.</summary>
@@ -1743,6 +1825,7 @@ other window loses its grab in favor of the caller's window.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowKeyboardGrab"/>
 <seealso cref="SDL.SDL_SetWindowMouseGrab"/>
+<seealso cref="SDL.SDL_SetWindowGrab"/>
 </member>
 <member name="SDL_SetWindowMouseGrab">
 <summary>Set a window's mouse grab mode.</summary>
@@ -1754,12 +1837,14 @@ other window loses its grab in favor of the caller's window.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowMouseGrab"/>
 <seealso cref="SDL.SDL_SetWindowKeyboardGrab"/>
+<seealso cref="SDL.SDL_SetWindowGrab"/>
 </member>
 <member name="SDL_GetWindowGrab">
 <summary>Get a window's input grab mode.</summary>
 <param name="window">the window to query.</param>
 <returns>SDL_TRUE if input is grabbed, SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowGrab"/>
 </member>
 <member name="SDL_GetWindowKeyboardGrab">
 <summary>Get a window's keyboard grab mode.</summary>
@@ -1767,6 +1852,7 @@ other window loses its grab in favor of the caller's window.</para>
 <returns>SDL_TRUE if keyboard is grabbed, and SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.16.</para></remarks>
 <seealso cref="SDL.SDL_SetWindowKeyboardGrab"/>
+<seealso cref="SDL.SDL_GetWindowGrab"/>
 </member>
 <member name="SDL_GetWindowMouseGrab">
 <summary>Get a window's mouse grab mode.</summary>
@@ -1774,12 +1860,14 @@ other window loses its grab in favor of the caller's window.</para>
 <returns>SDL_TRUE if mouse is grabbed, and SDL_FALSE otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.16.</para></remarks>
 <seealso cref="SDL.SDL_SetWindowKeyboardGrab"/>
+<seealso cref="SDL.SDL_GetWindowGrab"/>
 </member>
 <member name="SDL_GetGrabbedWindow">
 <summary>Get the window that currently has an input grab enabled.</summary>
 <returns>the window if input is grabbed or NULL otherwise.</returns>
 <remarks><para>This function is available since SDL 2.0.4.</para></remarks>
 <seealso cref="SDL.SDL_GetWindowGrab"/>
+<seealso cref="SDL.SDL_SetWindowGrab"/>
 </member>
 <member name="SDL_SetWindowMouseRect">
 <summary>Confines the cursor to the specified area of a window.</summary>
@@ -1798,6 +1886,7 @@ is restricted to when the window has mouse focus.</para>
 <para>This function is available since SDL 2.0.18.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowMouseRect"/>
+<seealso cref="SDL.SDL_SetWindowMouseGrab"/>
 </member>
 <member name="SDL_SetWindowMouseRect(SDL_Window, SDL_Rect?)">
 <summary>Confines the cursor to the specified area of a window.</summary>
@@ -1816,6 +1905,7 @@ is restricted to when the window has mouse focus.</para>
 <para>This function is available since SDL 2.0.18.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowMouseRect"/>
+<seealso cref="SDL.SDL_SetWindowMouseGrab"/>
 </member>
 <member name="SDL_GetWindowMouseRect">
 <summary>Get the mouse confinement rectangle of a window.</summary>
@@ -1825,12 +1915,14 @@ A pointer to the mouse confinement rectangle of a window, or NULL
 if there isn't one.
 </returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowMouseRect"/>
 </member>
 <member name="SDL_GetWindowMouseRect(SDL_Window)">
 <summary>Get the mouse confinement rectangle of a window.</summary>
 <param name="window">The window to query.</param>
 <returns>the mouse confinement rectangle of a window, or NULL if there isn't one.</returns>
 <remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+<seealso cref="SDL.SDL_SetWindowMouseRect"/>
 </member>
 <member name="SDL_SetWindowBrightness">
 <summary>Set the brightness (gamma multiplier) for a given window's display.</summary>
@@ -1859,6 +1951,7 @@ something similar.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetWindowBrightness"/>
+<seealso cref="SDL.SDL_SetWindowGammaRamp"/>
 </member>
 <member name="SDL_GetWindowBrightness">
 <summary>Get the brightness (gamma multiplier) for a given window's display.</summary>
@@ -1877,6 +1970,7 @@ owned by the display that contains the window's center pixel. (The index of
 this display can be retrieved using <see cref="SDL.SDL_GetWindowDisplayIndex">SDL_GetWindowDisplayIndex()</see>.)</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetWindowBrightness"/>
 </member>
 <member name="SDL_SetWindowOpacity">
 <summary>Set the opacity for a window.</summary>
@@ -1892,6 +1986,7 @@ this display can be retrieved using <see cref="SDL.SDL_GetWindowDisplayIndex">SD
 <para>This function also returns -1 if setting the opacity isn't supported.</para>
 <para>This function is available since SDL 2.0.5.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowOpacity(SDL_Window, out float)"/>
 </member>
 <member name="SDL_GetWindowOpacity">
 <summary>Get the opacity of a window.</summary>
@@ -1908,6 +2003,7 @@ as 1.0f without error.</para>
 <para>This function also returns -1 if an invalid window was provided.</para>
 <para>This function is available since SDL 2.0.5.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetWindowOpacity"/>
 </member>
 <member name="SDL_GetWindowOpacity(SDL_Window, out float)">
 <summary>Get the opacity of a window.</summary>
@@ -1923,6 +2019,7 @@ as 1.0f without error.</para>
 <para>This function also returns -1 if an invalid window was provided.</para>
 <para>This function is available since SDL 2.0.5.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetWindowOpacity"/>
 </member>
 <member name="SDL_SetWindowModalFor">
 <summary>Set the window as a modal for another window.</summary>
@@ -1947,6 +2044,7 @@ this with caution, as you might give focus to a window that is completely
 obscured by other windows.</para>
 <para>This function is available since SDL 2.0.5.</para>
 </remarks>
+<seealso cref="SDL.SDL_RaiseWindow"/>
 </member>
 <member name="SDL_SetWindowGammaRamp">
 <summary>Set the gamma ramp for the display that owns a given window.</summary>
@@ -1983,6 +2081,7 @@ this display can be retrieved using <see cref="SDL.SDL_GetWindowDisplayIndex">SD
 ramp set will not follow the window if it is moved to another display.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowGammaRamp"/>
 </member>
 <member name="SDL_SetWindowGammaRamp(SDL_Window, ReadOnlySpan{ushort}, ReadOnlySpan{ushort}, ReadOnlySpan{ushort})">
 <summary>Set the gamma ramp for the display that owns a given window.</summary>
@@ -2013,6 +2112,7 @@ this display can be retrieved using <see cref="SDL.SDL_GetWindowDisplayIndex">SD
 ramp set will not follow the window if it is moved to another display.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GetWindowGammaRamp"/>
 </member>
 <member name="SDL_GetWindowGammaRamp">
 <summary>Get the gamma ramp for a given window's display.</summary>
@@ -2043,6 +2143,7 @@ owned by the display that contains the window's center pixel. (The index of
 this display can be retrieved using <see cref="SDL.SDL_GetWindowDisplayIndex">SDL_GetWindowDisplayIndex()</see>.)</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetWindowGammaRamp"/>
 </member>
 <member name="SDL_GetWindowGammaRamp(SDL_Window, Span{ushort}, Span{ushort}, Span{ushort})">
 <summary>Get the gamma ramp for a given window's display.</summary>
@@ -2067,6 +2168,7 @@ owned by the display that contains the window's center pixel. (The index of
 this display can be retrieved using <see cref="SDL.SDL_GetWindowDisplayIndex">SDL_GetWindowDisplayIndex()</see>.)</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_SetWindowGammaRamp"/>
 </member>
 <member name="SDL_HitTestResult">
 <summary>Possible return values from the SDL_HitTest callback.</summary>
@@ -2132,6 +2234,7 @@ the SDL error message to "Invalid window". See <see cref="SDL.SDL_GetError">SDL_
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateWindow"/>
+<seealso cref="SDL.SDL_CreateWindowFrom"/>
 </member>
 <member name="SDL_IsScreenSaverEnabled">
 <summary>Check whether the screensaver is currently enabled.</summary>
@@ -2146,11 +2249,13 @@ the screensaver was enabled by default.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_DisableScreenSaver"/>
+<seealso cref="SDL.SDL_EnableScreenSaver"/>
 </member>
 <member name="SDL_EnableScreenSaver">
 <summary>Allow the screen to be blanked by a screen saver.</summary>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_DisableScreenSaver"/>
+<seealso cref="SDL.SDL_IsScreenSaverEnabled"/>
 </member>
 <member name="SDL_DisableScreenSaver">
 <summary>Prevent the screen from being blanked by a screen saver.</summary>
@@ -2162,6 +2267,7 @@ the screensaver was enabled by default.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_EnableScreenSaver"/>
+<seealso cref="SDL.SDL_IsScreenSaverEnabled"/>
 </member>
 <member name="SDL_GL_LoadLibrary">
 <summary>Dynamically load an OpenGL library.</summary>
@@ -2182,6 +2288,7 @@ program from the dynamic library using <see cref="SDL.SDL_GL_GetProcAddress(stri
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GL_GetProcAddress(string)"/>
+<seealso cref="SDL.SDL_GL_UnloadLibrary"/>
 </member>
 <member name="SDL_GL_GetProcAddress">
 <summary>Get an OpenGL function by name.</summary>
@@ -2232,6 +2339,7 @@ platforms where this matters (Win32) thereby avoiding stack corruption.</descrip
 </remarks>
 <seealso cref="SDL.SDL_GL_ExtensionSupported(string)"/>
 <seealso cref="SDL.SDL_GL_LoadLibrary"/>
+<seealso cref="SDL.SDL_GL_UnloadLibrary"/>
 </member>
 <member name="SDL_GL_GetProcAddress(string)">
 <summary>Get an OpenGL function by name.</summary>
@@ -2282,10 +2390,12 @@ platforms where this matters (Win32) thereby avoiding stack corruption.</descrip
 </remarks>
 <seealso cref="SDL.SDL_GL_ExtensionSupported(string)"/>
 <seealso cref="SDL.SDL_GL_LoadLibrary"/>
+<seealso cref="SDL.SDL_GL_UnloadLibrary"/>
 </member>
 <member name="SDL_GL_UnloadLibrary">
 <summary>Unload the OpenGL library previously loaded by <see cref="SDL.SDL_GL_LoadLibrary">SDL_GL_LoadLibrary()</see>.</summary>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GL_LoadLibrary"/>
 </member>
 <member name="SDL_GL_ExtensionSupported">
 <summary>Check if an OpenGL extension is supported for the current context.</summary>
@@ -2325,6 +2435,7 @@ every time you need to know.</para>
 <summary>Reset all previously set OpenGL context attributes to their default values.</summary>
 <remarks><para>This function is available since SDL 2.0.2.</para></remarks>
 <seealso cref="SDL.SDL_GL_GetAttribute(SDL_GLattr, out int)"/>
+<seealso cref="SDL.SDL_GL_SetAttribute"/>
 </member>
 <member name="SDL_GL_SetAttribute">
 <summary>Set an OpenGL window attribute before window creation.</summary>
@@ -2345,6 +2456,7 @@ context, since the values obtained can differ from the requested ones.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GL_GetAttribute(SDL_GLattr, out int)"/>
+<seealso cref="SDL.SDL_GL_ResetAttributes"/>
 </member>
 <member name="SDL_GL_GetAttribute">
 <summary>Get the actual value for an attribute from the current context.</summary>
@@ -2359,6 +2471,7 @@ get.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GL_ResetAttributes"/>
+<seealso cref="SDL.SDL_GL_SetAttribute"/>
 </member>
 <member name="SDL_GL_GetAttribute(SDL_GLattr, out int)">
 <summary>Get the actual value for an attribute from the current context.</summary>
@@ -2373,6 +2486,7 @@ get.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_GL_ResetAttributes"/>
+<seealso cref="SDL.SDL_GL_SetAttribute"/>
 </member>
 <member name="SDL_GL_CreateContext">
 <summary>Create an OpenGL context for an OpenGL window, and make it current.</summary>
@@ -2391,6 +2505,7 @@ functions.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GL_DeleteContext"/>
+<seealso cref="SDL.SDL_GL_MakeCurrent"/>
 </member>
 <member name="SDL_GL_MakeCurrent">
 <summary>Set up an OpenGL context for rendering into an OpenGL window.</summary>
@@ -2404,6 +2519,7 @@ functions.</para>
 <para>The context must have been created with a compatible window.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GL_CreateContext"/>
 </member>
 <member name="SDL_GL_GetCurrentWindow">
 <summary>Get the currently active OpenGL window.</summary>
@@ -2420,6 +2536,7 @@ the currently active OpenGL context or NULL on failure; call
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GL_MakeCurrent"/>
 </member>
 <member name="SDL_GL_GetDrawableSize">
 <summary>Get the size of a window's underlying drawable in pixels.</summary>
@@ -2441,6 +2558,7 @@ disabled by the <see cref="SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED">SDL_HINT_VIDEO_H
 <para>This function is available since SDL 2.0.1.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateWindow"/>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
 </member>
 <member name="SDL_GL_GetDrawableSize(SDL_Window, out int, out int)">
 <summary>Get the size of a window's underlying drawable in pixels.</summary>
@@ -2456,6 +2574,7 @@ disabled by the <see cref="SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED">SDL_HINT_VIDEO_H
 <para>This function is available since SDL 2.0.1.</para>
 </remarks>
 <seealso cref="SDL.SDL_CreateWindow"/>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
 </member>
 <member name="SDL_GL_SetSwapInterval">
 <summary>Set the swap interval for the current OpenGL context.</summary>
@@ -2482,6 +2601,7 @@ WGL_EXT_swap_control_tear.</para>
 https://www.khronos.org/opengl/wiki/Swap_Interval#Adaptive_Vsync</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GL_GetSwapInterval"/>
 </member>
 <member name="SDL_GL_GetSwapInterval">
 <summary>Get the swap interval for the current OpenGL context.</summary>
@@ -2496,6 +2616,7 @@ call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 current context, this function will return 0 as a safe default.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
+<seealso cref="SDL.SDL_GL_SetSwapInterval"/>
 </member>
 <member name="SDL_GL_SwapWindow">
 <summary>Update a window with OpenGL rendering.</summary>
@@ -2513,5 +2634,6 @@ extra.</para>
 <summary>Delete an OpenGL context.</summary>
 <param name="context">the OpenGL context to be deleted.</param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GL_CreateContext"/>
 </member>
 </doc>
