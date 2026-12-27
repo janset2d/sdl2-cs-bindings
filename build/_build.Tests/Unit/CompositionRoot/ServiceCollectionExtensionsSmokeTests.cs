@@ -7,7 +7,6 @@ using Build.Targets.NativeSmoke;
 using Build.Targets.Package;
 using Build.Targets.PackageConsumerSmoke;
 using Build.Targets.PreFlightCheck;
-using Build.Targets.PublishStaging;
 using Build.Tests.Fixtures;
 using Build.Validation;
 using Build.Validation.BindingGeneration;
@@ -110,14 +109,6 @@ public sealed class ServiceCollectionExtensionsSmokeTests
             services.AddData();
             services.AddConsolidateHarvest();
         });
-    }
-
-    [Test]
-    public async Task AddPublishStaging_Should_Register_All_Collaborator_Types()
-    {
-        // PublishStagingTask is discovered by Cake; AddPublishStaging registers
-        // INuGetFeedClient itself and the publish-stage collaborators it owns.
-        await AssertAllRegisteredTypesResolve(services => services.AddPublishStaging());
     }
 
     [Test]

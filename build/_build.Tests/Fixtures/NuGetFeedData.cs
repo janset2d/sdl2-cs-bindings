@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.IO.Compression;
-using Build.Targets.PublishStaging.Services;
+using Build.Data.PackageFeed;
 using Cake.Core;
 using Cake.Core.IO;
 using Cake.Testing;

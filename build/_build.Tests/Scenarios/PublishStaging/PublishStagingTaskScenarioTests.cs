@@ -1,6 +1,6 @@
 using Build.Data;
+using Build.Data.PackageFeed;
 using Build.Targets.PublishStaging;
-using Build.Targets.PublishStaging.Services;
 using Build.Tests.Fixtures;
 using Cake.Core.IO;
 using Microsoft.Extensions.DependencyInjection;
@@ -142,7 +142,6 @@ public sealed class PublishStagingTaskScenarioTests
             .WithServices(services =>
             {
                 services.AddData();
-                services.AddPublishStaging();
                 services.AddSingleton(feedClient);
             });
     }

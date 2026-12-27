@@ -1,15 +1,11 @@
 using Build.Data.Manifest;
-using Build.Data.Manifest.Models;
+using Build.Data.PackageFeed;
 using Build.Data.Versions;
 using Build.Host;
-using Build.Host.Paths;
-using Build.Targets.PublishStaging.Services;
 using Build.Validation.Conventions;
 using Cake.Common;
-using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
-using Cake.Core.IO;
 using Cake.Frosting;
 using NuGet.Versioning;
 
@@ -36,7 +32,7 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
     private readonly ICakeContext _cakeContext;
     private readonly ICakeLog _log;
     private readonly INuGetFeedClient _feedClient;
-    private readonly IPathService _pathService;
+    private readonly PackedPackageLocator _locator;
     private readonly IManifestRepository _manifestRepository;
     private readonly IVersionFileRepository _versionFileRepository;
 
@@ -44,14 +40,14 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
         ICakeContext cakeContext,
         ICakeLog log,
         INuGetFeedClient feedClient,
-        IPathService pathService,
+        PackedPackageLocator locator,
         IManifestRepository manifestRepository,
         IVersionFileRepository versionFileRepository)
     {
         _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
         _log = log ?? throw new ArgumentNullException(nameof(log));
         _feedClient = feedClient ?? throw new ArgumentNullException(nameof(feedClient));
-        _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
+        _locator = locator ?? throw new ArgumentNullException(nameof(locator));
         _manifestRepository = manifestRepository ?? throw new ArgumentNullException(nameof(manifestRepository));
         _versionFileRepository = versionFileRepository ?? throw new ArgumentNullException(nameof(versionFileRepository));
     }
@@ -79,7 +75,7 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 
         var authToken = ResolveAuthToken();
         var manifest = _manifestRepository.Load();
-        var concreteFamilies = ResolveConcreteFamiliesInScope(manifest, familyVersions);
+        var concreteFamilies = PackedPackageLocator.ResolveFamilies(manifest, familyVersions);
         var ct = context.CancellationToken;
 
         foreach (var familyName in concreteFamilies.Select(family => family.Name))
@@ -90,8 +86,8 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
             var managedPackageId = FamilyIdentifierConventions.ManagedPackageId(familyName);
             var nativePackageId = FamilyIdentifierConventions.NativePackageId(familyName);
 
-            var managedNupkg = ResolveAndEnsureNupkg(_pathService.PackagesOutput, managedPackageId, version);
-            var nativeNupkg = ResolveAndEnsureNupkg(_pathService.PackagesOutput, nativePackageId, version);
+            var managedNupkg = _locator.Require(managedPackageId, version);
+            var nativeNupkg = _locator.Require(nativePackageId, version);
 
             _log.Information(
                 "PublishStaging pushing '{0}' = {1} ({2} + {3}).",
@@ -125,31 +121,6 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
             "Local escape hatch: 'gh auth token' produces a usable value (PAT with write:packages scope works too).");
     }
 
-    private static List<PackageFamilyConfig> ResolveConcreteFamiliesInScope(ManifestConfig manifestConfig, PackageFamilyVersionSet versions)
-    {
-        var selected = new List<PackageFamilyConfig>(versions.Count);
-
-        foreach (var entry in versions)
-        {
-            var familyName = entry.Family.Value;
-            var family = manifestConfig.PackageFamilies.SingleOrDefault(c =>
-                string.Equals(c.Name, familyName, StringComparison.OrdinalIgnoreCase))
-                ?? throw new CakeException(
-                    $"PublishStaging received unknown family '{familyName}'. Add it to manifest.json package_families[] or fix the explicit-version mapping.");
-
-            if (string.IsNullOrWhiteSpace(family.ManagedProject) || string.IsNullOrWhiteSpace(family.NativeProject))
-            {
-                throw new CakeException(
-                    $"PublishStaging cannot publish family '{family.Name}': manifest.json does not declare both managed_project and native_project. " +
-                    "Placeholder families cannot be pushed.");
-            }
-
-            selected.Add(family);
-        }
-
-        return selected;
-    }
-
     private static void EnsureNotLocalSuffix(string familyName, NuGetVersion version)
     {
         // local.<timestamp> is the suffix shape ResolveVersions stamps onto local-pack
@@ -162,19 +133,5 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
                 $"PublishStaging refused to push '{familyName}' at version '{version.ToNormalizedString()}': prerelease label starts with 'local.'. " +
                 "Local-pack output (--source=local) must never reach the staging feed. Run a fresh CI pack or re-pack with a non-local --explicit-version suffix.");
         }
-    }
-
-    private FilePath ResolveAndEnsureNupkg(DirectoryPath packagesDir, string packageId, NuGetVersion version)
-    {
-        var nupkgFile = packagesDir.CombineWithFilePath($"{packageId}.{version.ToNormalizedString()}.nupkg");
-
-        if (!_cakeContext.FileExists(nupkgFile))
-        {
-            throw new CakeException(
-                $"PublishStaging expected '{nupkgFile.GetFilename().FullPath}' in '{packagesDir.FullPath}' but it was not found. " +
-                "Run --target Package first or fix the --explicit-version / --versions-file mapping.");
-        }
-
-        return nupkgFile;
     }
 }

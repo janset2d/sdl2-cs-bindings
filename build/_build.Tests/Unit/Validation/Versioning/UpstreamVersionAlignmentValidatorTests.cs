@@ -59,6 +59,17 @@ public sealed class UpstreamVersionAlignmentValidatorTests
     }
 
     [Test]
+    public async Task Validate_Should_Return_Error_When_The_Version_Has_A_Fourth_Part()
+    {
+        var versions = new PackageFamilyVersionSet([new PackageFamilyVersion(new PackageFamilyId("sdl2-image"), NuGetVersion.Parse("2.8.0.1-preview.1"))]);
+
+        var result = new UpstreamVersionAlignmentValidator().Validate(ManifestFixture.CreateTestManifestConfig(), versions);
+
+        await Assert.That(result.HasErrors).IsTrue();
+        await Assert.That(result.Checks.Single().ErrorMessage!).Contains("'sdl2-image' version '2.8.0.1-preview.1' has a fourth part");
+    }
+
+    [Test]
     public async Task Validate_Should_Return_Error_When_Minor_Differs_For_Single_Family()
     {
         var manifest = ManifestFixture.CreateTestManifestConfig();

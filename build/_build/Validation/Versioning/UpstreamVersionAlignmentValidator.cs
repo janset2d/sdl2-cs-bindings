@@ -24,7 +24,7 @@ public sealed class UpstreamVersionAlignmentValidator : IUpstreamVersionAlignmen
 
         foreach (var entry in versions)
         {
-            checks.Add(ValidateEntry(manifestConfig, entry.Family.Value, entry.Version));
+            checks.Add(entry.Version.Revision == 0 ? ValidateEntry(manifestConfig, entry.Family.Value, entry.Version) : RefuseFourthPart(entry));
         }
 
         return new UpstreamVersionAlignmentValidation(checks);
@@ -64,6 +64,16 @@ public sealed class UpstreamVersionAlignmentValidator : IUpstreamVersionAlignmen
 
         return checks;
     }
+
+    private static UpstreamVersionAlignmentCheck RefuseFourthPart(PackageFamilyVersion entry) => new(
+        FamilyIdentifier: entry.Family.Value,
+        LibraryRef: null,
+        FamilyVersion: entry.Version.ToNormalizedString(),
+        UpstreamVersion: null,
+        Status: UpstreamVersionAlignmentCheckStatus.FourthVersionPart,
+        ErrorMessage:
+        $"[G54] family '{entry.Family.Value}' version '{entry.Version.ToNormalizedString()}' has a fourth part. A family version is " +
+        "<upstream major>.<upstream minor>.<family patch>, with or without a prerelease label.");
 
     private static UpstreamVersionAlignmentCheck ValidateEntry(ManifestConfig manifestConfig, string requestedFamily, NuGetVersion parsedFamilyVersion)
     {
