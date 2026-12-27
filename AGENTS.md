@@ -40,8 +40,9 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
   change over a broad refactor.
 - When implementation contradicts current canon, stop the affected work and follow
   [Deviation](docs/engineering/workflow.md#deviation); never silently code around the contradiction.
-- Before expanding the agreed scope materially or changing the architecture, show Deniz the
-  problem, evidence, options and recommendation. Wait for his decision on that change.
+- Before expanding the agreed scope materially or changing the architecture, answer the questions of a
+  [design proposal](docs/engineering/workflow.md#design-proposals) and show Deniz the answers with a
+  recommendation. Wait for his decision on that change.
 - Hand-written behaviour follows upstream's first-party behaviour at the pin. Any divergence from it is the
   maintainer's decision, recorded with its reason in the canon it concerns; propose one, never ship one on
   your own judgement.

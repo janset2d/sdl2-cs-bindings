@@ -1,6 +1,6 @@
 # Repository Workflow
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 Claims, temporary work, Deviation and Documentation sessions are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -61,6 +61,20 @@ companion repository.
 A declined finding gets one line with its reason in the pull request, and only when a later reader
 would find the same thing again. A reading without a pull request puts that line where the reading
 was asked for. Scratch notes, session messages, and review reports are evidence, not records.
+
+## Design proposals
+
+A question about the design reaches the maintainer with these answers, in plain words. Without them he has to ask
+for each one, and the proposal looks like a shortcut.
+
+1. **What is it?** For a reader who has not seen it, with a short example of the code before and after.
+2. **What do the standards say?** The .NET guideline and the contract in SDL's header, with their source.
+3. **What do the peers do?** Read in their code for this question, not remembered from an earlier study.
+4. **Why do we want it?** The line of the [purpose](../../AGENTS.md#purpose) or of the plan that it serves.
+5. **Which recorded decision does it touch?** Quote the rule, ADR or plan line, and say how a conflict goes away.
+   "None" is the result of a search.
+
+The price and the plain alternative stand beside the recommendation.
 
 ## Claims about SDL and the tools
 
