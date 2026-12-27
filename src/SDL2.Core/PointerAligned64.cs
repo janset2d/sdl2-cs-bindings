@@ -8,21 +8,30 @@ namespace Janset.SDL2;
 internal struct PointerAligned64
 {
     [FieldOffset(0)]
-    private readonly nint _alignment;
+    private readonly unsafe nint _alignment;
 
     [FieldOffset(0)]
-    private uint _low;
+    private unsafe uint _low;
 
     [FieldOffset(4)]
-    private uint _high;
+    private unsafe uint _high;
 
     public ulong Value
     {
-        readonly get => Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<PointerAligned64, byte>(ref Unsafe.AsRef(in this)));
+        readonly get
+        {
+            unsafe
+            {
+                return Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<PointerAligned64, byte>(ref Unsafe.AsRef(in this)));
+            }
+        }
         set
         {
-            _low = (uint)value;
-            _high = (uint)(value >> 32);
+            unsafe
+            {
+                _low = (uint)value;
+                _high = (uint)(value >> 32);
+            }
         }
     }
 }

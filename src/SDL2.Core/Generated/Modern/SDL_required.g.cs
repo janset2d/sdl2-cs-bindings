@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Janset.SDL2
 {
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [NativeTypeName("#define SDL_INIT_TIMER 0x00000001U")]
         public const uint SDL_INIT_TIMER = 0x00000001U;
@@ -37,23 +37,23 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_Init([NativeTypeName("Uint32")] uint flags);
+        public static safe partial int SDL_Init([NativeTypeName("Uint32")] uint flags);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_InitSubSystem([NativeTypeName("Uint32")] uint flags);
+        public static safe partial int SDL_InitSubSystem([NativeTypeName("Uint32")] uint flags);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_QuitSubSystem([NativeTypeName("Uint32")] uint flags);
+        public static safe partial void SDL_QuitSubSystem([NativeTypeName("Uint32")] uint flags);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_WasInit([NativeTypeName("Uint32")] uint flags);
+        public static safe partial uint SDL_WasInit([NativeTypeName("Uint32")] uint flags);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_Quit();
+        public static safe partial void SDL_Quit();
     }
 }

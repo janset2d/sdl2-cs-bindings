@@ -6,37 +6,37 @@ namespace Janset.SDL2
     #nullable enable
     public delegate uint SDL_TimerCallback(uint interval);
 
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_GetTicks();
+        public static safe partial uint SDL_GetTicks();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint64")]
-        public static partial ulong SDL_GetTicks64();
+        public static safe partial ulong SDL_GetTicks64();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint64")]
-        public static partial ulong SDL_GetPerformanceCounter();
+        public static safe partial ulong SDL_GetPerformanceCounter();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint64")]
-        public static partial ulong SDL_GetPerformanceFrequency();
+        public static safe partial ulong SDL_GetPerformanceFrequency();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_Delay([NativeTypeName("Uint32")] uint ms);
+        public static safe partial void SDL_Delay([NativeTypeName("Uint32")] uint ms);
 
         /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_TimerID")]
-        public static partial int SDL_AddTimer([NativeTypeName("Uint32")] uint interval, [NativeTypeName("SDL_TimerCallback")] delegate* unmanaged[Cdecl]<uint, nint, uint> callback, [NativeTypeName("void*")] nint param2);
+        public static unsafe partial int SDL_AddTimer([NativeTypeName("Uint32")] uint interval, [NativeTypeName("SDL_TimerCallback")] delegate* unmanaged[Cdecl]<uint, nint, uint> callback, [NativeTypeName("void*")] nint param2);
 
         /// <summary>
         /// Takes a method or a lambda and keeps it alive until it returns zero or <c>SDL_RemoveTimer</c> ends it.
@@ -44,35 +44,41 @@ namespace Janset.SDL2
         /// </summary>
         public static int SDL_AddTimer(uint interval, SDL_TimerCallback callback)
         {
-            var number = SDL_AddTimerCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)));
-            SDL_RemoveTimer_Removed ??= SDL_AddTimerCallbacks.Table.RemoveResult;
-            var result = SDL_AddTimer(interval, SDL_AddTimerCallbacks.Pointer, number);
-            SDL_AddTimerCallbacks.Table.SetResult(number, result);
-            return result;
+            unsafe
+            {
+                var number = SDL_AddTimerCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)));
+                SDL_RemoveTimer_Removed ??= SDL_AddTimerCallbacks.Table.RemoveResult;
+                var result = SDL_AddTimer(interval, SDL_AddTimerCallbacks.Pointer, number);
+                SDL_AddTimerCallbacks.Table.SetResult(number, result);
+                return result;
+            }
         }
 
         private static class SDL_AddTimerCallbacks
         {
             internal static readonly CallbackTable<SDL_TimerCallback> Table = new CallbackTable<SDL_TimerCallback>();
-            internal static delegate* unmanaged[Cdecl]<uint, nint, uint> Pointer => &Run;
+            internal static delegate* unmanaged[Cdecl]<uint, nint, uint> Pointer => unsafe(&Run);
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
             private static uint Run(uint interval, nint userdata)
             {
-                try
+                unsafe
                 {
-                    var next = Table.Find(userdata)?.Invoke(interval) ?? default;
-                    if (next == 0)
+                    try
                     {
-                        Table.Remove(userdata);
-                    }
+                        var next = Table.Find(userdata)?.Invoke(interval) ?? default;
+                        if (next == 0)
+                        {
+                            Table.Remove(userdata);
+                        }
 
-                    return next;
-                }
-                catch (Exception error)
-                {
-                    CallbackFailure.End("SDL_AddTimer", error);
-                    throw;
+                        return next;
+                    }
+                    catch (Exception error)
+                    {
+                        CallbackFailure.End("SDL_AddTimer", error);
+                        throw;
+                    }
                 }
             }
         }
@@ -88,7 +94,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2", EntryPoint = "SDL_RemoveTimer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial SDL_bool SDL_RemoveTimer_Import([NativeTypeName("SDL_TimerID")] int id);
+        private static safe partial SDL_bool SDL_RemoveTimer_Import([NativeTypeName("SDL_TimerID")] int id);
     }
     #nullable restore
 }

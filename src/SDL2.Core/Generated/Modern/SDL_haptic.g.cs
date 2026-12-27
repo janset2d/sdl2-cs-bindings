@@ -5,7 +5,7 @@ namespace Janset.SDL2
 {
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_HapticDirection
+    public partial struct SDL_HapticDirection
     {
         [NativeTypeName("Uint8")]
         public byte type;
@@ -96,7 +96,7 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_HapticCondition
+    public partial struct SDL_HapticCondition
     {
         [NativeTypeName("Uint16")]
         public ushort type;
@@ -190,7 +190,7 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_HapticCustom
+    public partial struct SDL_HapticCustom
     {
         [NativeTypeName("Uint16")]
         public ushort type;
@@ -219,7 +219,7 @@ namespace Janset.SDL2
         public ushort samples;
 
         [NativeTypeName("Uint16 *")]
-        public ushort* data;
+        public unsafe ushort* data;
 
         [NativeTypeName("Uint16")]
         public ushort attack_length;
@@ -239,175 +239,184 @@ namespace Janset.SDL2
     {
         [FieldOffset(0)]
         [NativeTypeName("Uint16")]
-        public ushort type;
+        public safe ushort type;
 
         [FieldOffset(0)]
-        public SDL_HapticConstant constant;
+        public safe SDL_HapticConstant constant;
 
         [FieldOffset(0)]
-        public SDL_HapticPeriodic periodic;
+        public safe SDL_HapticPeriodic periodic;
 
         [FieldOffset(0)]
-        public SDL_HapticCondition condition;
+        public safe SDL_HapticCondition condition;
 
         [FieldOffset(0)]
-        public SDL_HapticRamp ramp;
+        public safe SDL_HapticRamp ramp;
 
         [FieldOffset(0)]
-        public SDL_HapticLeftRight leftright;
+        public safe SDL_HapticLeftRight leftright;
 
         [FieldOffset(0)]
-        public SDL_HapticCustom custom;
+        public safe SDL_HapticCustom custom;
     }
 
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_NumHaptics();
+        public static safe partial int SDL_NumHaptics();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_HapticName(int device_index);
+        public static safe partial byte* SDL_HapticName(int device_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Haptic SDL_HapticOpen(int device_index);
+        public static safe partial SDL_Haptic SDL_HapticOpen(int device_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticOpened(int device_index);
+        public static safe partial int SDL_HapticOpened(int device_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticIndex(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticIndex(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_MouseIsHaptic();
+        public static safe partial int SDL_MouseIsHaptic();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Haptic SDL_HapticOpenFromMouse();
+        public static safe partial SDL_Haptic SDL_HapticOpenFromMouse();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_JoystickIsHaptic(SDL_Joystick joystick);
+        public static safe partial int SDL_JoystickIsHaptic(SDL_Joystick joystick);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Haptic SDL_HapticOpenFromJoystick(SDL_Joystick joystick);
+        public static safe partial SDL_Haptic SDL_HapticOpenFromJoystick(SDL_Joystick joystick);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_HapticClose(SDL_Haptic haptic);
+        public static unsafe partial void SDL_HapticClose(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticNumEffects(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticNumEffects(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticNumEffectsPlaying(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticNumEffectsPlaying(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("unsigned int")]
-        public static partial uint SDL_HapticQuery(SDL_Haptic haptic);
+        public static safe partial uint SDL_HapticQuery(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticNumAxes(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticNumAxes(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticEffectSupported(SDL_Haptic haptic, SDL_HapticEffect* effect);
+        public static unsafe partial int SDL_HapticEffectSupported(SDL_Haptic haptic, SDL_HapticEffect* effect);
 
         public static int SDL_HapticEffectSupported(SDL_Haptic haptic, ref SDL_HapticEffect effect)
         {
-            fixed (SDL_HapticEffect* effectPointer = &effect)
+            unsafe
             {
-                return SDL_HapticEffectSupported(haptic, effectPointer);
+                fixed (SDL_HapticEffect* effectPointer = &effect)
+                {
+                    return SDL_HapticEffectSupported(haptic, effectPointer);
+                }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticNewEffect(SDL_Haptic haptic, SDL_HapticEffect* effect);
+        public static unsafe partial int SDL_HapticNewEffect(SDL_Haptic haptic, SDL_HapticEffect* effect);
 
         public static int SDL_HapticNewEffect(SDL_Haptic haptic, ref SDL_HapticEffect effect)
         {
-            fixed (SDL_HapticEffect* effectPointer = &effect)
+            unsafe
             {
-                return SDL_HapticNewEffect(haptic, effectPointer);
+                fixed (SDL_HapticEffect* effectPointer = &effect)
+                {
+                    return SDL_HapticNewEffect(haptic, effectPointer);
+                }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticUpdateEffect(SDL_Haptic haptic, int effect, SDL_HapticEffect* data);
+        public static unsafe partial int SDL_HapticUpdateEffect(SDL_Haptic haptic, int effect, SDL_HapticEffect* data);
 
         public static int SDL_HapticUpdateEffect(SDL_Haptic haptic, int effect, ref SDL_HapticEffect data)
         {
-            fixed (SDL_HapticEffect* dataPointer = &data)
+            unsafe
             {
-                return SDL_HapticUpdateEffect(haptic, effect, dataPointer);
+                fixed (SDL_HapticEffect* dataPointer = &data)
+                {
+                    return SDL_HapticUpdateEffect(haptic, effect, dataPointer);
+                }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticRunEffect(SDL_Haptic haptic, int effect, [NativeTypeName("Uint32")] uint iterations);
+        public static safe partial int SDL_HapticRunEffect(SDL_Haptic haptic, int effect, [NativeTypeName("Uint32")] uint iterations);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticStopEffect(SDL_Haptic haptic, int effect);
+        public static safe partial int SDL_HapticStopEffect(SDL_Haptic haptic, int effect);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_HapticDestroyEffect(SDL_Haptic haptic, int effect);
+        public static safe partial void SDL_HapticDestroyEffect(SDL_Haptic haptic, int effect);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticGetEffectStatus(SDL_Haptic haptic, int effect);
+        public static safe partial int SDL_HapticGetEffectStatus(SDL_Haptic haptic, int effect);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticSetGain(SDL_Haptic haptic, int gain);
+        public static safe partial int SDL_HapticSetGain(SDL_Haptic haptic, int gain);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticSetAutocenter(SDL_Haptic haptic, int autocenter);
+        public static safe partial int SDL_HapticSetAutocenter(SDL_Haptic haptic, int autocenter);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticPause(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticPause(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticUnpause(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticUnpause(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticStopAll(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticStopAll(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticRumbleSupported(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticRumbleSupported(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticRumbleInit(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticRumbleInit(SDL_Haptic haptic);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticRumblePlay(SDL_Haptic haptic, float strength, [NativeTypeName("Uint32")] uint length);
+        public static safe partial int SDL_HapticRumblePlay(SDL_Haptic haptic, float strength, [NativeTypeName("Uint32")] uint length);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_HapticRumbleStop(SDL_Haptic haptic);
+        public static safe partial int SDL_HapticRumbleStop(SDL_Haptic haptic);
 
         [NativeTypeName("#define SDL_HAPTIC_CONSTANT (1u<<0)")]
         public const uint SDL_HAPTIC_CONSTANT = (1U << 0);

@@ -7,30 +7,30 @@ namespace Janset.SDL2
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_IsTablet();
+        public static safe partial SDL_bool SDL_IsTablet();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_OnApplicationWillTerminate();
+        public static safe partial void SDL_OnApplicationWillTerminate();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_OnApplicationDidReceiveMemoryWarning();
+        public static safe partial void SDL_OnApplicationDidReceiveMemoryWarning();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_OnApplicationWillResignActive();
+        public static safe partial void SDL_OnApplicationWillResignActive();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_OnApplicationDidEnterBackground();
+        public static safe partial void SDL_OnApplicationDidEnterBackground();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_OnApplicationWillEnterForeground();
+        public static safe partial void SDL_OnApplicationWillEnterForeground();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_OnApplicationDidBecomeActive();
+        public static safe partial void SDL_OnApplicationDidBecomeActive();
     }
 }

@@ -17,100 +17,106 @@ namespace Janset.SDL2
     }
 
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LockSensors();
+        public static safe partial void SDL_LockSensors();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_UnlockSensors();
+        public static safe partial void SDL_UnlockSensors();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_NumSensors();
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_SensorGetDeviceName(int device_index);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_SensorType SDL_SensorGetDeviceType(int device_index);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_SensorGetDeviceNonPortableType(int device_index);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        [return: NativeTypeName("SDL_SensorID")]
-        public static partial int SDL_SensorGetDeviceInstanceID(int device_index);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Sensor SDL_SensorOpen(int device_index);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Sensor SDL_SensorFromInstanceID([NativeTypeName("SDL_SensorID")] int instance_id);
+        public static safe partial int SDL_NumSensors();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_SensorGetName(SDL_Sensor sensor);
+        public static safe partial byte* SDL_SensorGetDeviceName(int device_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_SensorType SDL_SensorGetType(SDL_Sensor sensor);
+        public static safe partial SDL_SensorType SDL_SensorGetDeviceType(int device_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_SensorGetNonPortableType(SDL_Sensor sensor);
+        public static safe partial int SDL_SensorGetDeviceNonPortableType(int device_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_SensorID")]
-        public static partial int SDL_SensorGetInstanceID(SDL_Sensor sensor);
+        public static safe partial int SDL_SensorGetDeviceInstanceID(int device_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_SensorGetData(SDL_Sensor sensor, float* data, int num_values);
+        public static safe partial SDL_Sensor SDL_SensorOpen(int device_index);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial SDL_Sensor SDL_SensorFromInstanceID([NativeTypeName("SDL_SensorID")] int instance_id);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("const char *")]
+        public static safe partial byte* SDL_SensorGetName(SDL_Sensor sensor);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial SDL_SensorType SDL_SensorGetType(SDL_Sensor sensor);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial int SDL_SensorGetNonPortableType(SDL_Sensor sensor);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("SDL_SensorID")]
+        public static safe partial int SDL_SensorGetInstanceID(SDL_Sensor sensor);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static unsafe partial int SDL_SensorGetData(SDL_Sensor sensor, float* data, int num_values);
 
         public static int SDL_SensorGetData(SDL_Sensor sensor, Span<float> data)
         {
-            float dataEmpty = default;
-            fixed (float* dataPointer = data)
+            unsafe
             {
-                return SDL_SensorGetData(sensor, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+                float dataEmpty = default;
+                fixed (float* dataPointer = data)
+                {
+                    return SDL_SensorGetData(sensor, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+                }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_SensorGetDataWithTimestamp(SDL_Sensor sensor, [NativeTypeName("Uint64 *")] ulong* timestamp, float* data, int num_values);
+        public static unsafe partial int SDL_SensorGetDataWithTimestamp(SDL_Sensor sensor, [NativeTypeName("Uint64 *")] ulong* timestamp, float* data, int num_values);
 
         public static int SDL_SensorGetDataWithTimestamp(SDL_Sensor sensor, out ulong timestamp, Span<float> data)
         {
-            ulong timestampValue = default;
-            float dataEmpty = default;
-            fixed (float* dataPointer = data)
+            unsafe
             {
-                var result = SDL_SensorGetDataWithTimestamp(sensor, &timestampValue, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
-                timestamp = timestampValue;
-                return result;
+                ulong timestampValue = default;
+                float dataEmpty = default;
+                fixed (float* dataPointer = data)
+                {
+                    var result = SDL_SensorGetDataWithTimestamp(sensor, &timestampValue, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+                    timestamp = timestampValue;
+                    return result;
+                }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_SensorClose(SDL_Sensor sensor);
+        public static unsafe partial void SDL_SensorClose(SDL_Sensor sensor);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_SensorUpdate();
+        public static safe partial void SDL_SensorUpdate();
 
         [NativeTypeName("#define SDL_STANDARD_GRAVITY 9.80665f")]
         public const float SDL_STANDARD_GRAVITY = 9.80665f;

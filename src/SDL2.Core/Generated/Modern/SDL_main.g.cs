@@ -7,6 +7,6 @@ namespace Janset.SDL2
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_SetMainReady();
+        public static safe partial void SDL_SetMainReady();
     }
 }

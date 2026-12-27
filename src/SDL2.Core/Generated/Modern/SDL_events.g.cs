@@ -165,7 +165,7 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_TextEditingEvent
+    public partial struct SDL_TextEditingEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -187,7 +187,7 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_TextEditingExtEvent
+    public partial struct SDL_TextEditingExtEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -199,7 +199,7 @@ namespace Janset.SDL2
         public uint windowID;
 
         [NativeTypeName("char *")]
-        public byte* text;
+        public unsafe byte* text;
 
         [NativeTypeName("Sint32")]
         public int start;
@@ -209,7 +209,7 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_TextInputEvent
+    public partial struct SDL_TextInputEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -559,7 +559,7 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_ControllerSensorEvent
+    public partial struct SDL_ControllerSensorEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -581,8 +581,14 @@ namespace Janset.SDL2
         [NativeTypeName("Uint64")]
         public ulong timestamp_us
         {
-            readonly get => _timestamp_us.Value;
-            set => _timestamp_us.Value = value;
+            readonly get => unsafe(_timestamp_us.Value);
+            set 
+            {
+                unsafe
+                {
+                    _timestamp_us.Value = value;
+                }
+            }
         }
     }
 
@@ -625,8 +631,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_TouchID")]
         public long touchId
         {
-            readonly get => (long)_touchId.Value;
-            set => _touchId.Value = (ulong)value;
+            readonly get => unsafe((long)_touchId.Value);
+            set 
+            {
+                unsafe
+                {
+                    _touchId.Value = (ulong)value;
+                }
+            }
         }
 
         private PointerAligned64 _fingerId;
@@ -634,8 +646,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_FingerID")]
         public long fingerId
         {
-            readonly get => (long)_fingerId.Value;
-            set => _fingerId.Value = (ulong)value;
+            readonly get => unsafe((long)_fingerId.Value);
+            set 
+            {
+                unsafe
+                {
+                    _fingerId.Value = (ulong)value;
+                }
+            }
         }
 
         public float x;
@@ -666,8 +684,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_TouchID")]
         public long touchId
         {
-            readonly get => (long)_touchId.Value;
-            set => _touchId.Value = (ulong)value;
+            readonly get => unsafe((long)_touchId.Value);
+            set 
+            {
+                unsafe
+                {
+                    _touchId.Value = (ulong)value;
+                }
+            }
         }
 
         public float dTheta;
@@ -699,8 +723,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_TouchID")]
         public long touchId
         {
-            readonly get => (long)_touchId.Value;
-            set => _touchId.Value = (ulong)value;
+            readonly get => unsafe((long)_touchId.Value);
+            set 
+            {
+                unsafe
+                {
+                    _touchId.Value = (ulong)value;
+                }
+            }
         }
 
         private PointerAligned64 _gestureId;
@@ -708,8 +738,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_GestureID")]
         public long gestureId
         {
-            readonly get => (long)_gestureId.Value;
-            set => _gestureId.Value = (ulong)value;
+            readonly get => unsafe((long)_gestureId.Value);
+            set 
+            {
+                unsafe
+                {
+                    _gestureId.Value = (ulong)value;
+                }
+            }
         }
 
         [NativeTypeName("Uint32")]
@@ -723,7 +759,7 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_DropEvent
+    public partial struct SDL_DropEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -732,14 +768,14 @@ namespace Janset.SDL2
         public uint timestamp;
 
         [NativeTypeName("char *")]
-        public byte* file;
+        public unsafe byte* file;
 
         [NativeTypeName("Uint32")]
         public uint windowID;
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_SensorEvent
+    public partial struct SDL_SensorEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -758,8 +794,14 @@ namespace Janset.SDL2
         [NativeTypeName("Uint64")]
         public ulong timestamp_us
         {
-            readonly get => _timestamp_us.Value;
-            set => _timestamp_us.Value = value;
+            readonly get => unsafe(_timestamp_us.Value);
+            set 
+            {
+                unsafe
+                {
+                    _timestamp_us.Value = value;
+                }
+            }
         }
     }
 
@@ -789,14 +831,14 @@ namespace Janset.SDL2
         public int code;
 
         [NativeTypeName("void*")]
-        public nint data1;
+        public unsafe nint data1;
 
         [NativeTypeName("void*")]
-        public nint data2;
+        public unsafe nint data2;
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_SysWMEvent
+    public partial struct SDL_SysWMEvent
     {
         [NativeTypeName("Uint32")]
         public uint type;
@@ -808,105 +850,105 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Explicit)]
-    public unsafe partial struct SDL_Event
+    public partial struct SDL_Event
     {
         [FieldOffset(0)]
         [NativeTypeName("Uint32")]
-        public uint type;
+        public safe uint type;
 
         [FieldOffset(0)]
-        public SDL_CommonEvent common;
+        public safe SDL_CommonEvent common;
 
         [FieldOffset(0)]
-        public SDL_DisplayEvent display;
+        public safe SDL_DisplayEvent display;
 
         [FieldOffset(0)]
-        public SDL_WindowEvent window;
+        public safe SDL_WindowEvent window;
 
         [FieldOffset(0)]
-        public SDL_KeyboardEvent key;
+        public safe SDL_KeyboardEvent key;
 
         [FieldOffset(0)]
-        public SDL_TextEditingEvent edit;
+        public safe SDL_TextEditingEvent edit;
 
         [FieldOffset(0)]
-        public SDL_TextEditingExtEvent editExt;
+        public safe SDL_TextEditingExtEvent editExt;
 
         [FieldOffset(0)]
-        public SDL_TextInputEvent text;
+        public safe SDL_TextInputEvent text;
 
         [FieldOffset(0)]
-        public SDL_MouseMotionEvent motion;
+        public safe SDL_MouseMotionEvent motion;
 
         [FieldOffset(0)]
-        public SDL_MouseButtonEvent button;
+        public safe SDL_MouseButtonEvent button;
 
         [FieldOffset(0)]
-        public SDL_MouseWheelEvent wheel;
+        public safe SDL_MouseWheelEvent wheel;
 
         [FieldOffset(0)]
-        public SDL_JoyAxisEvent jaxis;
+        public safe SDL_JoyAxisEvent jaxis;
 
         [FieldOffset(0)]
-        public SDL_JoyBallEvent jball;
+        public safe SDL_JoyBallEvent jball;
 
         [FieldOffset(0)]
-        public SDL_JoyHatEvent jhat;
+        public safe SDL_JoyHatEvent jhat;
 
         [FieldOffset(0)]
-        public SDL_JoyButtonEvent jbutton;
+        public safe SDL_JoyButtonEvent jbutton;
 
         [FieldOffset(0)]
-        public SDL_JoyDeviceEvent jdevice;
+        public safe SDL_JoyDeviceEvent jdevice;
 
         [FieldOffset(0)]
-        public SDL_JoyBatteryEvent jbattery;
+        public safe SDL_JoyBatteryEvent jbattery;
 
         [FieldOffset(0)]
-        public SDL_ControllerAxisEvent caxis;
+        public safe SDL_ControllerAxisEvent caxis;
 
         [FieldOffset(0)]
-        public SDL_ControllerButtonEvent cbutton;
+        public safe SDL_ControllerButtonEvent cbutton;
 
         [FieldOffset(0)]
-        public SDL_ControllerDeviceEvent cdevice;
+        public safe SDL_ControllerDeviceEvent cdevice;
 
         [FieldOffset(0)]
-        public SDL_ControllerTouchpadEvent ctouchpad;
+        public safe SDL_ControllerTouchpadEvent ctouchpad;
 
         [FieldOffset(0)]
-        public SDL_ControllerSensorEvent csensor;
+        public safe SDL_ControllerSensorEvent csensor;
 
         [FieldOffset(0)]
-        public SDL_AudioDeviceEvent adevice;
+        public safe SDL_AudioDeviceEvent adevice;
 
         [FieldOffset(0)]
-        public SDL_SensorEvent sensor;
+        public safe SDL_SensorEvent sensor;
 
         [FieldOffset(0)]
-        public SDL_QuitEvent quit;
+        public safe SDL_QuitEvent quit;
 
         [FieldOffset(0)]
-        public SDL_UserEvent user;
+        public safe SDL_UserEvent user;
 
         [FieldOffset(0)]
-        public SDL_SysWMEvent syswm;
+        public safe SDL_SysWMEvent syswm;
 
         [FieldOffset(0)]
-        public SDL_TouchFingerEvent tfinger;
+        public safe SDL_TouchFingerEvent tfinger;
 
         [FieldOffset(0)]
-        public SDL_MultiGestureEvent mgesture;
+        public safe SDL_MultiGestureEvent mgesture;
 
         [FieldOffset(0)]
-        public SDL_DollarGestureEvent dgesture;
+        public safe SDL_DollarGestureEvent dgesture;
 
         [FieldOffset(0)]
-        public SDL_DropEvent drop;
+        public safe SDL_DropEvent drop;
 
         [FieldOffset(0)]
         [NativeTypeName("Uint8[56]")]
-        public fixed byte padding[56];
+        public safe fixed byte padding[56];
     }
 
     public enum SDL_eventaction : int
@@ -919,92 +961,107 @@ namespace Janset.SDL2
     #nullable enable
     public delegate bool SDL_EventFilter(ref SDL_Event @event);
 
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_PumpEvents();
+        public static safe partial void SDL_PumpEvents();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_PeepEvents(SDL_Event* events, int numevents, SDL_eventaction action, [NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+        public static unsafe partial int SDL_PeepEvents(SDL_Event* events, int numevents, SDL_eventaction action, [NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
 
         public static int SDL_PeepEvents(Span<SDL_Event> events, SDL_eventaction action, uint minType, uint maxType)
         {
-            fixed (SDL_Event* eventsPointer = events)
+            unsafe
             {
-                return SDL_PeepEvents(eventsPointer, events.Length, action, minType, maxType);
+                fixed (SDL_Event* eventsPointer = events)
+                {
+                    return SDL_PeepEvents(eventsPointer, events.Length, action, minType, maxType);
+                }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_HasEvent([NativeTypeName("Uint32")] uint type);
+        public static safe partial SDL_bool SDL_HasEvent([NativeTypeName("Uint32")] uint type);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_HasEvents([NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+        public static safe partial SDL_bool SDL_HasEvents([NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_FlushEvent([NativeTypeName("Uint32")] uint type);
+        public static safe partial void SDL_FlushEvent([NativeTypeName("Uint32")] uint type);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_FlushEvents([NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+        public static safe partial void SDL_FlushEvents([NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_PollEvent(SDL_Event* @event);
+        public static unsafe partial int SDL_PollEvent(SDL_Event* @event);
 
         public static int SDL_PollEvent(out SDL_Event @event)
         {
-            SDL_Event eventValue = default;
-            var result = SDL_PollEvent(&eventValue);
-            @event = eventValue;
-            return result;
+            unsafe
+            {
+                SDL_Event eventValue = default;
+                var result = SDL_PollEvent(&eventValue);
+                @event = eventValue;
+                return result;
+            }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_WaitEvent(SDL_Event* @event);
+        public static unsafe partial int SDL_WaitEvent(SDL_Event* @event);
 
         public static int SDL_WaitEvent(out SDL_Event @event)
         {
-            SDL_Event eventValue = default;
-            var result = SDL_WaitEvent(&eventValue);
-            @event = eventValue;
-            return result;
+            unsafe
+            {
+                SDL_Event eventValue = default;
+                var result = SDL_WaitEvent(&eventValue);
+                @event = eventValue;
+                return result;
+            }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_WaitEventTimeout(SDL_Event* @event, int timeout);
+        public static unsafe partial int SDL_WaitEventTimeout(SDL_Event* @event, int timeout);
 
         public static int SDL_WaitEventTimeout(out SDL_Event @event, int timeout)
         {
-            SDL_Event eventValue = default;
-            var result = SDL_WaitEventTimeout(&eventValue, timeout);
-            @event = eventValue;
-            return result;
+            unsafe
+            {
+                SDL_Event eventValue = default;
+                var result = SDL_WaitEventTimeout(&eventValue, timeout);
+                @event = eventValue;
+                return result;
+            }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_PushEvent(SDL_Event* @event);
+        public static unsafe partial int SDL_PushEvent(SDL_Event* @event);
 
         public static int SDL_PushEvent(ref SDL_Event @event)
         {
-            fixed (SDL_Event* eventPointer = &@event)
+            unsafe
             {
-                return SDL_PushEvent(eventPointer);
+                fixed (SDL_Event* eventPointer = &@event)
+                {
+                    return SDL_PushEvent(eventPointer);
+                }
             }
         }
 
         /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_SetEventFilter([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
+        public static unsafe partial void SDL_SetEventFilter([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
 
         /// <summary>
         /// Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
@@ -1012,45 +1069,51 @@ namespace Janset.SDL2
         /// </summary>
         public static void SDL_SetEventFilter(SDL_EventFilter? filter)
         {
-            if (filter is null)
+            unsafe
             {
-                SDL_SetEventFilter(null, 0);
-                SDL_SetEventFilterCallbacks.Current = null;
-                return;
-            }
+                if (filter is null)
+                {
+                    SDL_SetEventFilter(null, 0);
+                    SDL_SetEventFilterCallbacks.Current = null;
+                    return;
+                }
 
-            SDL_SetEventFilterCallbacks.Current = filter;
-            SDL_SetEventFilter(SDL_SetEventFilterCallbacks.Pointer, 0);
+                SDL_SetEventFilterCallbacks.Current = filter;
+                SDL_SetEventFilter(SDL_SetEventFilterCallbacks.Pointer, 0);
+            }
         }
 
         private static class SDL_SetEventFilterCallbacks
         {
             internal static volatile SDL_EventFilter? Current;
-            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => &Run;
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => unsafe(&Run);
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-            private static int Run(nint userdata, SDL_Event* @event)
+            private static unsafe int Run(nint userdata, SDL_Event* @event)
             {
-                try
+                unsafe
                 {
-                    return Current?.Invoke(ref *@event) == false ? 0 : 1;
-                }
-                catch (Exception error)
-                {
-                    CallbackFailure.End("SDL_SetEventFilter", error);
-                    throw;
+                    try
+                    {
+                        return Current?.Invoke(ref *@event) == false ? 0 : 1;
+                    }
+                    catch (Exception error)
+                    {
+                        CallbackFailure.End("SDL_SetEventFilter", error);
+                        throw;
+                    }
                 }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GetEventFilter([NativeTypeName("SDL_EventFilter *")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>* filter, [NativeTypeName("void **")] nint* userdata);
+        public static unsafe partial SDL_bool SDL_GetEventFilter([NativeTypeName("SDL_EventFilter *")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>* filter, [NativeTypeName("void **")] nint* userdata);
 
         /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_AddEventWatch([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
+        public static unsafe partial void SDL_AddEventWatch([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
 
         /// <summary>
         /// Takes a method or a lambda and keeps it alive until <c>SDL_DelEventWatch</c> ends it.
@@ -1058,26 +1121,32 @@ namespace Janset.SDL2
         /// </summary>
         public static void SDL_AddEventWatch(SDL_EventFilter filter)
         {
-            var number = SDL_AddEventWatchCallbacks.Table.Add(filter ?? throw new ArgumentNullException(nameof(filter)));
-            SDL_AddEventWatch(SDL_AddEventWatchCallbacks.Pointer, number);
+            unsafe
+            {
+                var number = SDL_AddEventWatchCallbacks.Table.Add(filter ?? throw new ArgumentNullException(nameof(filter)));
+                SDL_AddEventWatch(SDL_AddEventWatchCallbacks.Pointer, number);
+            }
         }
 
         private static class SDL_AddEventWatchCallbacks
         {
             internal static readonly CallbackTable<SDL_EventFilter> Table = new CallbackTable<SDL_EventFilter>();
-            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => &Run;
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => unsafe(&Run);
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-            private static int Run(nint userdata, SDL_Event* @event)
+            private static unsafe int Run(nint userdata, SDL_Event* @event)
             {
-                try
+                unsafe
                 {
-                    return Table.Find(userdata)?.Invoke(ref *@event) == false ? 0 : 1;
-                }
-                catch (Exception error)
-                {
-                    CallbackFailure.End("SDL_AddEventWatch", error);
-                    throw;
+                    try
+                    {
+                        return Table.Find(userdata)?.Invoke(ref *@event) == false ? 0 : 1;
+                    }
+                    catch (Exception error)
+                    {
+                        CallbackFailure.End("SDL_AddEventWatch", error);
+                        throw;
+                    }
                 }
             }
         }
@@ -1085,22 +1154,25 @@ namespace Janset.SDL2
         /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_DelEventWatch([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
+        public static unsafe partial void SDL_DelEventWatch([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
 
         /// <summary>Ends what <c>SDL_AddEventWatch</c> began with an equal delegate, and lets that go.</summary>
         public static void SDL_DelEventWatch(SDL_EventFilter filter)
         {
-            var number = SDL_AddEventWatchCallbacks.Table.Take(filter);
-            if (number != 0)
+            unsafe
             {
-                SDL_DelEventWatch(SDL_AddEventWatchCallbacks.Pointer, number);
+                var number = SDL_AddEventWatchCallbacks.Table.Take(filter);
+                if (number != 0)
+                {
+                    SDL_DelEventWatch(SDL_AddEventWatchCallbacks.Pointer, number);
+                }
             }
         }
 
         /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_FilterEvents([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
+        public static unsafe partial void SDL_FilterEvents([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
 
         /// <summary>
         /// Takes a method or a lambda and keeps it alive during the call.
@@ -1108,27 +1180,33 @@ namespace Janset.SDL2
         /// </summary>
         public static void SDL_FilterEvents(SDL_EventFilter filter)
         {
-            var number = SDL_FilterEventsCallbacks.Table.Add(filter ?? throw new ArgumentNullException(nameof(filter)));
-            SDL_FilterEvents(SDL_FilterEventsCallbacks.Pointer, number);
-            SDL_FilterEventsCallbacks.Table.Remove(number);
+            unsafe
+            {
+                var number = SDL_FilterEventsCallbacks.Table.Add(filter ?? throw new ArgumentNullException(nameof(filter)));
+                SDL_FilterEvents(SDL_FilterEventsCallbacks.Pointer, number);
+                SDL_FilterEventsCallbacks.Table.Remove(number);
+            }
         }
 
         private static class SDL_FilterEventsCallbacks
         {
             internal static readonly CallbackTable<SDL_EventFilter> Table = new CallbackTable<SDL_EventFilter>();
-            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => &Run;
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => unsafe(&Run);
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-            private static int Run(nint userdata, SDL_Event* @event)
+            private static unsafe int Run(nint userdata, SDL_Event* @event)
             {
-                try
+                unsafe
                 {
-                    return Table.Find(userdata)?.Invoke(ref *@event) == false ? 0 : 1;
-                }
-                catch (Exception error)
-                {
-                    CallbackFailure.End("SDL_FilterEvents", error);
-                    throw;
+                    try
+                    {
+                        return Table.Find(userdata)?.Invoke(ref *@event) == false ? 0 : 1;
+                    }
+                    catch (Exception error)
+                    {
+                        CallbackFailure.End("SDL_FilterEvents", error);
+                        throw;
+                    }
                 }
             }
         }
@@ -1136,12 +1214,12 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint8")]
-        public static partial byte SDL_EventState([NativeTypeName("Uint32")] uint type, int state);
+        public static safe partial byte SDL_EventState([NativeTypeName("Uint32")] uint type, int state);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_RegisterEvents(int numevents);
+        public static safe partial uint SDL_RegisterEvents(int numevents);
 
         [NativeTypeName("#define SDL_RELEASED 0")]
         public const int SDL_RELEASED = 0;

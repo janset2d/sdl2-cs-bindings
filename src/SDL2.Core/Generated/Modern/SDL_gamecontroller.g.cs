@@ -44,14 +44,14 @@ namespace Janset.SDL2
         public partial struct _value_e__Union
         {
             [FieldOffset(0)]
-            public int button;
+            public safe int button;
 
             [FieldOffset(0)]
-            public int axis;
+            public safe int axis;
 
             [FieldOffset(0)]
             [NativeTypeName("__AnonymousRecord_SDL_gamecontroller_L100_C9")]
-            public _hat_e__Struct hat;
+            public safe _hat_e__Struct hat;
 
             [StructLayout(LayoutKind.Sequential)]
             public partial struct _hat_e__Struct
@@ -103,43 +103,49 @@ namespace Janset.SDL2
     }
 
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerAddMappingsFromRW(SDL_RWops rw, int freerw);
+        public static unsafe partial int SDL_GameControllerAddMappingsFromRW(SDL_RWops rw, int freerw);
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerAddMapping")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerAddMappingPtr([NativeTypeName("const char *")] byte* mappingString);
+        public static unsafe partial int SDL_GameControllerAddMappingPtr([NativeTypeName("const char *")] byte* mappingString);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static int SDL_GameControllerAddMapping(string mappingString)
         {
-            using var mappingStringText = new NativeText(mappingString ?? throw new ArgumentNullException(nameof(mappingString)), stackalloc byte[NativeText.StackSize]);
-            fixed (byte* mappingStringPointer = mappingStringText)
+            unsafe
             {
-                return SDL_GameControllerAddMappingPtr(mappingStringPointer);
+                using var mappingStringText = new NativeText(mappingString ?? throw new ArgumentNullException(nameof(mappingString)), stackalloc byte[NativeText.StackSize]);
+                fixed (byte* mappingStringPointer = mappingStringText)
+                {
+                    return SDL_GameControllerAddMappingPtr(mappingStringPointer);
+                }
             }
         }
 
         public static int SDL_GameControllerAddMapping(ReadOnlySpan<byte> mappingString)
         {
-            using var mappingStringText = new NativeText(mappingString, stackalloc byte[NativeText.StackSize]);
-            fixed (byte* mappingStringPointer = mappingStringText)
+            unsafe
             {
-                return SDL_GameControllerAddMappingPtr(mappingStringPointer);
+                using var mappingStringText = new NativeText(mappingString, stackalloc byte[NativeText.StackSize]);
+                fixed (byte* mappingStringPointer = mappingStringText)
+                {
+                    return SDL_GameControllerAddMappingPtr(mappingStringPointer);
+                }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerNumMappings();
+        public static safe partial int SDL_GameControllerNumMappings();
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMappingForIndex")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GameControllerMappingForIndexPtr(int mapping_index);
+        public static safe partial byte* SDL_GameControllerMappingForIndexPtr(int mapping_index);
 
         public static string? SDL_GameControllerMappingForIndex(int mapping_index)
         {
@@ -150,7 +156,7 @@ namespace Janset.SDL2
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMappingForGUID")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GameControllerMappingForGUIDPtr([NativeTypeName("SDL_JoystickGUID")] Guid guid);
+        public static safe partial byte* SDL_GameControllerMappingForGUIDPtr([NativeTypeName("SDL_JoystickGUID")] Guid guid);
 
         public static string? SDL_GameControllerMappingForGUID(Guid guid)
         {
@@ -161,7 +167,7 @@ namespace Janset.SDL2
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMapping")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GameControllerMappingPtr(SDL_GameController gamecontroller);
+        public static safe partial byte* SDL_GameControllerMappingPtr(SDL_GameController gamecontroller);
 
         public static string? SDL_GameControllerMapping(SDL_GameController gamecontroller)
         {
@@ -171,26 +177,26 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_IsGameController(int joystick_index);
+        public static safe partial SDL_bool SDL_IsGameController(int joystick_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GameControllerNameForIndex(int joystick_index);
+        public static safe partial byte* SDL_GameControllerNameForIndex(int joystick_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GameControllerPathForIndex(int joystick_index);
+        public static safe partial byte* SDL_GameControllerPathForIndex(int joystick_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_GameControllerType SDL_GameControllerTypeForIndex(int joystick_index);
+        public static safe partial SDL_GameControllerType SDL_GameControllerTypeForIndex(int joystick_index);
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMappingForDeviceIndex")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GameControllerMappingForDeviceIndexPtr(int joystick_index);
+        public static safe partial byte* SDL_GameControllerMappingForDeviceIndexPtr(int joystick_index);
 
         public static string? SDL_GameControllerMappingForDeviceIndex(int joystick_index)
         {
@@ -200,111 +206,117 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_GameController SDL_GameControllerOpen(int joystick_index);
+        public static safe partial SDL_GameController SDL_GameControllerOpen(int joystick_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_GameController SDL_GameControllerFromInstanceID([NativeTypeName("SDL_JoystickID")] int joyid);
+        public static safe partial SDL_GameController SDL_GameControllerFromInstanceID([NativeTypeName("SDL_JoystickID")] int joyid);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_GameController SDL_GameControllerFromPlayerIndex(int player_index);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GameControllerName(SDL_GameController gamecontroller);
+        public static safe partial SDL_GameController SDL_GameControllerFromPlayerIndex(int player_index);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GameControllerPath(SDL_GameController gamecontroller);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_GameControllerType SDL_GameControllerGetType(SDL_GameController gamecontroller);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerGetPlayerIndex(SDL_GameController gamecontroller);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_GameControllerSetPlayerIndex(SDL_GameController gamecontroller, int player_index);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        [return: NativeTypeName("Uint16")]
-        public static partial ushort SDL_GameControllerGetVendor(SDL_GameController gamecontroller);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        [return: NativeTypeName("Uint16")]
-        public static partial ushort SDL_GameControllerGetProduct(SDL_GameController gamecontroller);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        [return: NativeTypeName("Uint16")]
-        public static partial ushort SDL_GameControllerGetProductVersion(SDL_GameController gamecontroller);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        [return: NativeTypeName("Uint16")]
-        public static partial ushort SDL_GameControllerGetFirmwareVersion(SDL_GameController gamecontroller);
+        public static safe partial byte* SDL_GameControllerName(SDL_GameController gamecontroller);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GameControllerGetSerial(SDL_GameController gamecontroller);
+        public static safe partial byte* SDL_GameControllerPath(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial SDL_GameControllerType SDL_GameControllerGetType(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial int SDL_GameControllerGetPlayerIndex(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial void SDL_GameControllerSetPlayerIndex(SDL_GameController gamecontroller, int player_index);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("Uint16")]
+        public static safe partial ushort SDL_GameControllerGetVendor(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("Uint16")]
+        public static safe partial ushort SDL_GameControllerGetProduct(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("Uint16")]
+        public static safe partial ushort SDL_GameControllerGetProductVersion(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("Uint16")]
+        public static safe partial ushort SDL_GameControllerGetFirmwareVersion(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("const char *")]
+        public static safe partial byte* SDL_GameControllerGetSerial(SDL_GameController gamecontroller);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint64")]
-        public static partial ulong SDL_GameControllerGetSteamHandle(SDL_GameController gamecontroller);
+        public static safe partial ulong SDL_GameControllerGetSteamHandle(SDL_GameController gamecontroller);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GameControllerGetAttached(SDL_GameController gamecontroller);
+        public static safe partial SDL_bool SDL_GameControllerGetAttached(SDL_GameController gamecontroller);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Joystick SDL_GameControllerGetJoystick(SDL_GameController gamecontroller);
+        public static safe partial SDL_Joystick SDL_GameControllerGetJoystick(SDL_GameController gamecontroller);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerEventState(int state);
+        public static safe partial int SDL_GameControllerEventState(int state);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_GameControllerUpdate();
+        public static safe partial void SDL_GameControllerUpdate();
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerGetAxisFromString")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_GameControllerAxis SDL_GameControllerGetAxisFromStringPtr([NativeTypeName("const char *")] byte* str);
+        public static unsafe partial SDL_GameControllerAxis SDL_GameControllerGetAxisFromStringPtr([NativeTypeName("const char *")] byte* str);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static SDL_GameControllerAxis SDL_GameControllerGetAxisFromString(string str)
         {
-            using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
-            fixed (byte* strPointer = strText)
+            unsafe
             {
-                return SDL_GameControllerGetAxisFromStringPtr(strPointer);
+                using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
+                fixed (byte* strPointer = strText)
+                {
+                    return SDL_GameControllerGetAxisFromStringPtr(strPointer);
+                }
             }
         }
 
         public static SDL_GameControllerAxis SDL_GameControllerGetAxisFromString(ReadOnlySpan<byte> str)
         {
-            using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
-            fixed (byte* strPointer = strText)
+            unsafe
             {
-                return SDL_GameControllerGetAxisFromStringPtr(strPointer);
+                using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
+                fixed (byte* strPointer = strText)
+                {
+                    return SDL_GameControllerGetAxisFromStringPtr(strPointer);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerGetStringForAxis")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GameControllerGetStringForAxisPtr(SDL_GameControllerAxis axis);
+        public static safe partial byte* SDL_GameControllerGetStringForAxisPtr(SDL_GameControllerAxis axis);
 
         public static string? SDL_GameControllerGetStringForAxis(SDL_GameControllerAxis axis)
         {
@@ -314,44 +326,50 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_GameControllerButtonBind SDL_GameControllerGetBindForAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
+        public static safe partial SDL_GameControllerButtonBind SDL_GameControllerGetBindForAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GameControllerHasAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
+        public static safe partial SDL_bool SDL_GameControllerHasAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Sint16")]
-        public static partial short SDL_GameControllerGetAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
+        public static safe partial short SDL_GameControllerGetAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerGetButtonFromString")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_GameControllerButton SDL_GameControllerGetButtonFromStringPtr([NativeTypeName("const char *")] byte* str);
+        public static unsafe partial SDL_GameControllerButton SDL_GameControllerGetButtonFromStringPtr([NativeTypeName("const char *")] byte* str);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static SDL_GameControllerButton SDL_GameControllerGetButtonFromString(string str)
         {
-            using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
-            fixed (byte* strPointer = strText)
+            unsafe
             {
-                return SDL_GameControllerGetButtonFromStringPtr(strPointer);
+                using var strText = new NativeText(str ?? throw new ArgumentNullException(nameof(str)), stackalloc byte[NativeText.StackSize]);
+                fixed (byte* strPointer = strText)
+                {
+                    return SDL_GameControllerGetButtonFromStringPtr(strPointer);
+                }
             }
         }
 
         public static SDL_GameControllerButton SDL_GameControllerGetButtonFromString(ReadOnlySpan<byte> str)
         {
-            using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
-            fixed (byte* strPointer = strText)
+            unsafe
             {
-                return SDL_GameControllerGetButtonFromStringPtr(strPointer);
+                using var strText = new NativeText(str, stackalloc byte[NativeText.StackSize]);
+                fixed (byte* strPointer = strText)
+                {
+                    return SDL_GameControllerGetButtonFromStringPtr(strPointer);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerGetStringForButton")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GameControllerGetStringForButtonPtr(SDL_GameControllerButton button);
+        public static safe partial byte* SDL_GameControllerGetStringForButtonPtr(SDL_GameControllerButton button);
 
         public static string? SDL_GameControllerGetStringForButton(SDL_GameControllerButton button)
         {
@@ -361,133 +379,145 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_GameControllerButtonBind SDL_GameControllerGetBindForButton(SDL_GameController gamecontroller, SDL_GameControllerButton button);
+        public static safe partial SDL_GameControllerButtonBind SDL_GameControllerGetBindForButton(SDL_GameController gamecontroller, SDL_GameControllerButton button);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GameControllerHasButton(SDL_GameController gamecontroller, SDL_GameControllerButton button);
+        public static safe partial SDL_bool SDL_GameControllerHasButton(SDL_GameController gamecontroller, SDL_GameControllerButton button);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint8")]
-        public static partial byte SDL_GameControllerGetButton(SDL_GameController gamecontroller, SDL_GameControllerButton button);
+        public static safe partial byte SDL_GameControllerGetButton(SDL_GameController gamecontroller, SDL_GameControllerButton button);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerGetNumTouchpads(SDL_GameController gamecontroller);
+        public static safe partial int SDL_GameControllerGetNumTouchpads(SDL_GameController gamecontroller);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerGetNumTouchpadFingers(SDL_GameController gamecontroller, int touchpad);
+        public static safe partial int SDL_GameControllerGetNumTouchpadFingers(SDL_GameController gamecontroller, int touchpad);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerGetTouchpadFinger(SDL_GameController gamecontroller, int touchpad, int finger, [NativeTypeName("Uint8 *")] byte* state, float* x, float* y, float* pressure);
+        public static unsafe partial int SDL_GameControllerGetTouchpadFinger(SDL_GameController gamecontroller, int touchpad, int finger, [NativeTypeName("Uint8 *")] byte* state, float* x, float* y, float* pressure);
 
         public static int SDL_GameControllerGetTouchpadFinger(SDL_GameController gamecontroller, int touchpad, int finger, out byte state, out float x, out float y, out float pressure)
         {
-            byte stateValue = default;
-            float xValue = default;
-            float yValue = default;
-            float pressureValue = default;
-            var result = SDL_GameControllerGetTouchpadFinger(gamecontroller, touchpad, finger, &stateValue, &xValue, &yValue, &pressureValue);
-            state = stateValue;
-            x = xValue;
-            y = yValue;
-            pressure = pressureValue;
-            return result;
-        }
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GameControllerHasSensor(SDL_GameController gamecontroller, SDL_SensorType type);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerSetSensorEnabled(SDL_GameController gamecontroller, SDL_SensorType type, SDL_bool enabled);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GameControllerIsSensorEnabled(SDL_GameController gamecontroller, SDL_SensorType type);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial float SDL_GameControllerGetSensorDataRate(SDL_GameController gamecontroller, SDL_SensorType type);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerGetSensorData(SDL_GameController gamecontroller, SDL_SensorType type, float* data, int num_values);
-
-        public static int SDL_GameControllerGetSensorData(SDL_GameController gamecontroller, SDL_SensorType type, Span<float> data)
-        {
-            float dataEmpty = default;
-            fixed (float* dataPointer = data)
+            unsafe
             {
-                return SDL_GameControllerGetSensorData(gamecontroller, type, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
-            }
-        }
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerGetSensorDataWithTimestamp(SDL_GameController gamecontroller, SDL_SensorType type, [NativeTypeName("Uint64 *")] ulong* timestamp, float* data, int num_values);
-
-        public static int SDL_GameControllerGetSensorDataWithTimestamp(SDL_GameController gamecontroller, SDL_SensorType type, out ulong timestamp, Span<float> data)
-        {
-            ulong timestampValue = default;
-            float dataEmpty = default;
-            fixed (float* dataPointer = data)
-            {
-                var result = SDL_GameControllerGetSensorDataWithTimestamp(gamecontroller, type, &timestampValue, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
-                timestamp = timestampValue;
+                byte stateValue = default;
+                float xValue = default;
+                float yValue = default;
+                float pressureValue = default;
+                var result = SDL_GameControllerGetTouchpadFinger(gamecontroller, touchpad, finger, &stateValue, &xValue, &yValue, &pressureValue);
+                state = stateValue;
+                x = xValue;
+                y = yValue;
+                pressure = pressureValue;
                 return result;
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerRumble(SDL_GameController gamecontroller, [NativeTypeName("Uint16")] ushort low_frequency_rumble, [NativeTypeName("Uint16")] ushort high_frequency_rumble, [NativeTypeName("Uint32")] uint duration_ms);
+        public static safe partial SDL_bool SDL_GameControllerHasSensor(SDL_GameController gamecontroller, SDL_SensorType type);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerRumbleTriggers(SDL_GameController gamecontroller, [NativeTypeName("Uint16")] ushort left_rumble, [NativeTypeName("Uint16")] ushort right_rumble, [NativeTypeName("Uint32")] uint duration_ms);
+        public static safe partial int SDL_GameControllerSetSensorEnabled(SDL_GameController gamecontroller, SDL_SensorType type, SDL_bool enabled);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GameControllerHasLED(SDL_GameController gamecontroller);
+        public static safe partial SDL_bool SDL_GameControllerIsSensorEnabled(SDL_GameController gamecontroller, SDL_SensorType type);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GameControllerHasRumble(SDL_GameController gamecontroller);
+        public static safe partial float SDL_GameControllerGetSensorDataRate(SDL_GameController gamecontroller, SDL_SensorType type);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GameControllerHasRumbleTriggers(SDL_GameController gamecontroller);
+        public static unsafe partial int SDL_GameControllerGetSensorData(SDL_GameController gamecontroller, SDL_SensorType type, float* data, int num_values);
 
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerSetLED(SDL_GameController gamecontroller, [NativeTypeName("Uint8")] byte red, [NativeTypeName("Uint8")] byte green, [NativeTypeName("Uint8")] byte blue);
-
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GameControllerSendEffect(SDL_GameController gamecontroller, [NativeTypeName("const void *")] nint data, int size);
-
-        public static int SDL_GameControllerSendEffect(SDL_GameController gamecontroller, ReadOnlySpan<byte> data)
+        public static int SDL_GameControllerGetSensorData(SDL_GameController gamecontroller, SDL_SensorType type, Span<float> data)
         {
-            byte dataEmpty = default;
-            fixed (byte* dataPointer = data)
+            unsafe
             {
-                return SDL_GameControllerSendEffect(gamecontroller, (nint)(dataPointer != null ? dataPointer : &dataEmpty), data.Length);
+                float dataEmpty = default;
+                fixed (float* dataPointer = data)
+                {
+                    return SDL_GameControllerGetSensorData(gamecontroller, type, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+                }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_GameControllerClose(SDL_GameController gamecontroller);
+        public static unsafe partial int SDL_GameControllerGetSensorDataWithTimestamp(SDL_GameController gamecontroller, SDL_SensorType type, [NativeTypeName("Uint64 *")] ulong* timestamp, float* data, int num_values);
+
+        public static int SDL_GameControllerGetSensorDataWithTimestamp(SDL_GameController gamecontroller, SDL_SensorType type, out ulong timestamp, Span<float> data)
+        {
+            unsafe
+            {
+                ulong timestampValue = default;
+                float dataEmpty = default;
+                fixed (float* dataPointer = data)
+                {
+                    var result = SDL_GameControllerGetSensorDataWithTimestamp(gamecontroller, type, &timestampValue, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+                    timestamp = timestampValue;
+                    return result;
+                }
+            }
+        }
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial int SDL_GameControllerRumble(SDL_GameController gamecontroller, [NativeTypeName("Uint16")] ushort low_frequency_rumble, [NativeTypeName("Uint16")] ushort high_frequency_rumble, [NativeTypeName("Uint32")] uint duration_ms);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial int SDL_GameControllerRumbleTriggers(SDL_GameController gamecontroller, [NativeTypeName("Uint16")] ushort left_rumble, [NativeTypeName("Uint16")] ushort right_rumble, [NativeTypeName("Uint32")] uint duration_ms);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial SDL_bool SDL_GameControllerHasLED(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial SDL_bool SDL_GameControllerHasRumble(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial SDL_bool SDL_GameControllerHasRumbleTriggers(SDL_GameController gamecontroller);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static safe partial int SDL_GameControllerSetLED(SDL_GameController gamecontroller, [NativeTypeName("Uint8")] byte red, [NativeTypeName("Uint8")] byte green, [NativeTypeName("Uint8")] byte blue);
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static unsafe partial int SDL_GameControllerSendEffect(SDL_GameController gamecontroller, [NativeTypeName("const void *")] nint data, int size);
+
+        public static int SDL_GameControllerSendEffect(SDL_GameController gamecontroller, ReadOnlySpan<byte> data)
+        {
+            unsafe
+            {
+                byte dataEmpty = default;
+                fixed (byte* dataPointer = data)
+                {
+                    return SDL_GameControllerSendEffect(gamecontroller, (nint)(dataPointer != null ? dataPointer : &dataEmpty), data.Length);
+                }
+            }
+        }
+
+        [LibraryImport("SDL2")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        public static unsafe partial void SDL_GameControllerClose(SDL_GameController gamecontroller);
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerGetAppleSFSymbolsNameForButton")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GameControllerGetAppleSFSymbolsNameForButtonPtr(SDL_GameController gamecontroller, SDL_GameControllerButton button);
+        public static safe partial byte* SDL_GameControllerGetAppleSFSymbolsNameForButtonPtr(SDL_GameController gamecontroller, SDL_GameControllerButton button);
 
         public static string? SDL_GameControllerGetAppleSFSymbolsNameForButton(SDL_GameController gamecontroller, SDL_GameControllerButton button)
         {
@@ -498,7 +528,7 @@ namespace Janset.SDL2
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerGetAppleSFSymbolsNameForAxis")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GameControllerGetAppleSFSymbolsNameForAxisPtr(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
+        public static safe partial byte* SDL_GameControllerGetAppleSFSymbolsNameForAxisPtr(SDL_GameController gamecontroller, SDL_GameControllerAxis axis);
 
         public static string? SDL_GameControllerGetAppleSFSymbolsNameForAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis)
         {

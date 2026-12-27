@@ -9,31 +9,43 @@ using static Janset.SDL2.WindowShapeMode;
 namespace Janset.SDL2
 {
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
-        public static int SDL_AtomicIncRef(SDL_atomic_t* a)
+        public static unsafe int SDL_AtomicIncRef(SDL_atomic_t* a)
         {
-            return SDL_AtomicAdd(a, 1);
+            unsafe
+            {
+                return SDL_AtomicAdd(a, 1);
+            }
         }
 
         public static int SDL_AtomicIncRef(ref SDL_atomic_t a)
         {
-            fixed (SDL_atomic_t* aPointer = &a)
+            unsafe
             {
-                return SDL_AtomicIncRef(aPointer);
+                fixed (SDL_atomic_t* aPointer = &a)
+                {
+                    return SDL_AtomicIncRef(aPointer);
+                }
             }
         }
 
-        public static SDL_bool SDL_AtomicDecRef(SDL_atomic_t* a)
+        public static unsafe SDL_bool SDL_AtomicDecRef(SDL_atomic_t* a)
         {
-            return (SDL_AtomicAdd(a, -1) == 1) ? SDL_TRUE : SDL_FALSE;
+            unsafe
+            {
+                return (SDL_AtomicAdd(a, -1) == 1) ? SDL_TRUE : SDL_FALSE;
+            }
         }
 
         public static SDL_bool SDL_AtomicDecRef(ref SDL_atomic_t a)
         {
-            fixed (SDL_atomic_t* aPointer = &a)
+            unsafe
             {
-                return SDL_AtomicDecRef(aPointer);
+                fixed (SDL_atomic_t* aPointer = &a)
+                {
+                    return SDL_AtomicDecRef(aPointer);
+                }
             }
         }
 
@@ -111,57 +123,90 @@ namespace Janset.SDL2
 
         public static int SDL_PIXELFLAG(SDL_PixelFormatEnum format)
         {
-            return ((((int)(format)) >> 28) & 0x0F);
+            unsafe
+            {
+                return ((((int)(format)) >> 28) & 0x0F);
+            }
         }
 
         public static SDL_PixelType SDL_PIXELTYPE(SDL_PixelFormatEnum format)
         {
-            return (SDL_PixelType)((((int)(format)) >> 24) & 0x0F);
+            unsafe
+            {
+                return (SDL_PixelType)((((int)(format)) >> 24) & 0x0F);
+            }
         }
 
         public static int SDL_PIXELORDER(SDL_PixelFormatEnum format)
         {
-            return ((((int)(format)) >> 20) & 0x0F);
+            unsafe
+            {
+                return ((((int)(format)) >> 20) & 0x0F);
+            }
         }
 
         public static SDL_PackedLayout SDL_PIXELLAYOUT(SDL_PixelFormatEnum format)
         {
-            return (SDL_PackedLayout)((((int)(format)) >> 16) & 0x0F);
+            unsafe
+            {
+                return (SDL_PackedLayout)((((int)(format)) >> 16) & 0x0F);
+            }
         }
 
         public static int SDL_BITSPERPIXEL(SDL_PixelFormatEnum format)
         {
-            return ((((int)(format)) >> 8) & 0xFF);
+            unsafe
+            {
+                return ((((int)(format)) >> 8) & 0xFF);
+            }
         }
 
         public static int SDL_BYTESPERPIXEL(SDL_PixelFormatEnum format)
         {
-            return ((((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) ? ((((int)((int)(format)) == (int)SDL_PIXELFORMAT_YUY2) || ((int)((int)(format)) == (int)SDL_PIXELFORMAT_UYVY) || ((int)((int)(format)) == (int)SDL_PIXELFORMAT_YVYU)) ? 2 : 1) : ((((int)(format)) >> 0) & 0xFF));
+            unsafe
+            {
+                return ((((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) ? ((((int)((int)(format)) == (int)SDL_PIXELFORMAT_YUY2) || ((int)((int)(format)) == (int)SDL_PIXELFORMAT_UYVY) || ((int)((int)(format)) == (int)SDL_PIXELFORMAT_YVYU)) ? 2 : 1) : ((((int)(format)) >> 0) & 0xFF));
+            }
         }
 
         public static SDL_bool SDL_ISPIXELFORMAT_INDEXED(SDL_PixelFormatEnum format)
         {
-            return (!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_INDEX1) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_INDEX2) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_INDEX4) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_INDEX8))) ? SDL_TRUE : SDL_FALSE;
+            unsafe
+            {
+                return (!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_INDEX1) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_INDEX2) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_INDEX4) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_INDEX8))) ? SDL_TRUE : SDL_FALSE;
+            }
         }
 
         public static SDL_bool SDL_ISPIXELFORMAT_PACKED(SDL_PixelFormatEnum format)
         {
-            return (!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED8) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED32))) ? SDL_TRUE : SDL_FALSE;
+            unsafe
+            {
+                return (!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED8) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED32))) ? SDL_TRUE : SDL_FALSE;
+            }
         }
 
         public static SDL_bool SDL_ISPIXELFORMAT_ARRAY(SDL_PixelFormatEnum format)
         {
-            return (!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU8) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU32) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYF16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYF32))) ? SDL_TRUE : SDL_FALSE;
+            unsafe
+            {
+                return (!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU8) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU32) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYF16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYF32))) ? SDL_TRUE : SDL_FALSE;
+            }
         }
 
         public static SDL_bool SDL_ISPIXELFORMAT_ALPHA(SDL_PixelFormatEnum format)
         {
-            return (((!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED8) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED32))) && (((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_PACKEDORDER_ARGB) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_PACKEDORDER_RGBA) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_PACKEDORDER_ABGR) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_PACKEDORDER_BGRA))) || ((!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU8) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU32) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYF16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYF32))) && (((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_ARRAYORDER_ARGB) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_ARRAYORDER_RGBA) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_ARRAYORDER_ABGR) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_ARRAYORDER_BGRA)))) ? SDL_TRUE : SDL_FALSE;
+            unsafe
+            {
+                return (((!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED8) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_PACKED32))) && (((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_PACKEDORDER_ARGB) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_PACKEDORDER_RGBA) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_PACKEDORDER_ABGR) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_PACKEDORDER_BGRA))) || ((!(((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) && (((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU8) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYU32) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYF16) || ((int)((((int)(format)) >> 24) & 0x0F) == (int)SDL_PIXELTYPE_ARRAYF32))) && (((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_ARRAYORDER_ARGB) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_ARRAYORDER_RGBA) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_ARRAYORDER_ABGR) || ((int)((((int)(format)) >> 20) & 0x0F) == (int)SDL_ARRAYORDER_BGRA)))) ? SDL_TRUE : SDL_FALSE;
+            }
         }
 
         public static SDL_bool SDL_ISPIXELFORMAT_FOURCC(SDL_PixelFormatEnum format)
         {
-            return (((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) ? SDL_TRUE : SDL_FALSE;
+            unsafe
+            {
+                return (((int)(format)) != 0 && (((((int)(format)) >> 28) & 0x0F) != 1)) ? SDL_TRUE : SDL_FALSE;
+            }
         }
 
         public static SDL_bool SDL_SHAPEMODEALPHA(WindowShapeMode mode)
@@ -177,47 +222,68 @@ namespace Janset.SDL2
 
         public static SDL_bool SDL_MUSTLOCK(SDL_SurfacePtr S)
         {
-            return ((((SDL_Surface*)(S))->flags & 0x00000002) != 0) ? SDL_TRUE : SDL_FALSE;
+            unsafe
+            {
+                return ((((SDL_Surface*)(S))->flags & 0x00000002) != 0) ? SDL_TRUE : SDL_FALSE;
+            }
         }
 
-        public static int SDL_BlitSurface(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect)
+        public static unsafe int SDL_BlitSurface(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect)
         {
-            return SDL_UpperBlit(src, srcrect, dst, dstrect);
+            unsafe
+            {
+                return SDL_UpperBlit(src, srcrect, dst, dstrect);
+            }
         }
 
         public static int SDL_BlitSurface(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
         {
-            var srcrectValue = srcrect.GetValueOrDefault();
-            fixed (SDL_Rect* dstrectPointer = &dstrect)
+            unsafe
             {
-                return SDL_BlitSurface(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
+                var srcrectValue = srcrect.GetValueOrDefault();
+                fixed (SDL_Rect* dstrectPointer = &dstrect)
+                {
+                    return SDL_BlitSurface(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
+                }
             }
         }
 
         public static int SDL_BlitSurface(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst)
         {
-            var srcrectValue = srcrect.GetValueOrDefault();
-            return SDL_BlitSurface(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
+            unsafe
+            {
+                var srcrectValue = srcrect.GetValueOrDefault();
+                return SDL_BlitSurface(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
+            }
         }
 
-        public static int SDL_BlitScaled(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect)
+        public static unsafe int SDL_BlitScaled(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect)
         {
-            return SDL_UpperBlitScaled(src, srcrect, dst, dstrect);
+            unsafe
+            {
+                return SDL_UpperBlitScaled(src, srcrect, dst, dstrect);
+            }
         }
 
         public static int SDL_BlitScaled(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
         {
-            var srcrectValue = srcrect.GetValueOrDefault();
-            fixed (SDL_Rect* dstrectPointer = &dstrect)
+            unsafe
             {
-                return SDL_BlitScaled(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
+                var srcrectValue = srcrect.GetValueOrDefault();
+                fixed (SDL_Rect* dstrectPointer = &dstrect)
+                {
+                    return SDL_BlitScaled(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
+                }
             }
         }
 
         public static int SDL_BlitScaled(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst)
         {
-            var srcrectValue = srcrect.GetValueOrDefault();
-            return SDL_BlitScaled(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
+            unsafe
+            {
+                var srcrectValue = srcrect.GetValueOrDefault();
+                return SDL_BlitScaled(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
+            }
         }
 
         public static SDL_bool SDL_TICKS_PASSED([NativeTypeName("Uint32")] uint A, [NativeTypeName("Uint32")] uint B)
@@ -225,20 +291,26 @@ namespace Janset.SDL2
             return ((int)((B) - (A)) <= 0) ? SDL_TRUE : SDL_FALSE;
         }
 
-        public static void SDL_VERSION(SDL_version* x)
+        public static unsafe void SDL_VERSION(SDL_version* x)
         {
+            unsafe
             {
-                (x)->major = 2;
-                (x)->minor = 32;
-                (x)->patch = 10;
-            };
+                {
+                    (x)->major = 2;
+                    (x)->minor = 32;
+                    (x)->patch = 10;
+                };
+            }
         }
 
         public static void SDL_VERSION(out SDL_version x)
         {
-            SDL_version xValue = default;
-            SDL_VERSION(&xValue);
-            x = xValue;
+            unsafe
+            {
+                SDL_version xValue = default;
+                SDL_VERSION(&xValue);
+                x = xValue;
+            }
         }
 
         public static int SDL_VERSIONNUM(int X, int Y, int Z)

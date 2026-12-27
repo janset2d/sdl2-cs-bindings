@@ -18,23 +18,26 @@ namespace Janset.SDL2
     }
 
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_GetVersion(SDL_version* ver);
+        public static unsafe partial void SDL_GetVersion(SDL_version* ver);
 
         public static void SDL_GetVersion(out SDL_version ver)
         {
-            SDL_version verValue = default;
-            SDL_GetVersion(&verValue);
-            ver = verValue;
+            unsafe
+            {
+                SDL_version verValue = default;
+                SDL_GetVersion(&verValue);
+                ver = verValue;
+            }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GetRevision")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_GetRevisionPtr();
+        public static safe partial byte* SDL_GetRevisionPtr();
 
         public static string SDL_GetRevision()
         {
@@ -45,7 +48,7 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [Obsolete]
-        public static partial int SDL_GetRevisionNumber();
+        public static safe partial int SDL_GetRevisionNumber();
 
         [NativeTypeName("#define SDL_MAJOR_VERSION 2")]
         public const int SDL_MAJOR_VERSION = 2;

@@ -28,108 +28,117 @@ namespace Janset.SDL2
     }
 
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Window SDL_GetMouseFocus();
+        public static safe partial SDL_Window SDL_GetMouseFocus();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_GetMouseState(int* x, int* y);
+        public static unsafe partial uint SDL_GetMouseState(int* x, int* y);
 
         public static uint SDL_GetMouseState(out int x, out int y)
         {
-            int xValue = default;
-            int yValue = default;
-            var result = SDL_GetMouseState(&xValue, &yValue);
-            x = xValue;
-            y = yValue;
-            return result;
+            unsafe
+            {
+                int xValue = default;
+                int yValue = default;
+                var result = SDL_GetMouseState(&xValue, &yValue);
+                x = xValue;
+                y = yValue;
+                return result;
+            }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_GetGlobalMouseState(int* x, int* y);
+        public static unsafe partial uint SDL_GetGlobalMouseState(int* x, int* y);
 
         public static uint SDL_GetGlobalMouseState(out int x, out int y)
         {
-            int xValue = default;
-            int yValue = default;
-            var result = SDL_GetGlobalMouseState(&xValue, &yValue);
-            x = xValue;
-            y = yValue;
-            return result;
+            unsafe
+            {
+                int xValue = default;
+                int yValue = default;
+                var result = SDL_GetGlobalMouseState(&xValue, &yValue);
+                x = xValue;
+                y = yValue;
+                return result;
+            }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_GetRelativeMouseState(int* x, int* y);
+        public static unsafe partial uint SDL_GetRelativeMouseState(int* x, int* y);
 
         public static uint SDL_GetRelativeMouseState(out int x, out int y)
         {
-            int xValue = default;
-            int yValue = default;
-            var result = SDL_GetRelativeMouseState(&xValue, &yValue);
-            x = xValue;
-            y = yValue;
-            return result;
+            unsafe
+            {
+                int xValue = default;
+                int yValue = default;
+                var result = SDL_GetRelativeMouseState(&xValue, &yValue);
+                x = xValue;
+                y = yValue;
+                return result;
+            }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_WarpMouseInWindow(SDL_Window window, int x, int y);
+        public static safe partial void SDL_WarpMouseInWindow(SDL_Window window, int x, int y);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_WarpMouseGlobal(int x, int y);
+        public static safe partial int SDL_WarpMouseGlobal(int x, int y);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_SetRelativeMouseMode(SDL_bool enabled);
+        public static safe partial int SDL_SetRelativeMouseMode(SDL_bool enabled);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_CaptureMouse(SDL_bool enabled);
+        public static safe partial int SDL_CaptureMouse(SDL_bool enabled);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_GetRelativeMouseMode();
+        public static safe partial SDL_bool SDL_GetRelativeMouseMode();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Cursor SDL_CreateCursor([NativeTypeName("const Uint8 *")] byte* data, [NativeTypeName("const Uint8 *")] byte* mask, int w, int h, int hot_x, int hot_y);
+        public static unsafe partial SDL_Cursor SDL_CreateCursor([NativeTypeName("const Uint8 *")] byte* data, [NativeTypeName("const Uint8 *")] byte* mask, int w, int h, int hot_x, int hot_y);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Cursor SDL_CreateColorCursor(SDL_SurfacePtr surface, int hot_x, int hot_y);
+        public static safe partial SDL_Cursor SDL_CreateColorCursor(SDL_SurfacePtr surface, int hot_x, int hot_y);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Cursor SDL_CreateSystemCursor(SDL_SystemCursor id);
+        public static safe partial SDL_Cursor SDL_CreateSystemCursor(SDL_SystemCursor id);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_SetCursor(SDL_Cursor cursor);
+        public static safe partial void SDL_SetCursor(SDL_Cursor cursor);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Cursor SDL_GetCursor();
+        public static safe partial SDL_Cursor SDL_GetCursor();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Cursor SDL_GetDefaultCursor();
+        public static safe partial SDL_Cursor SDL_GetDefaultCursor();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_FreeCursor(SDL_Cursor cursor);
+        public static unsafe partial void SDL_FreeCursor(SDL_Cursor cursor);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_ShowCursor(int toggle);
+        public static safe partial int SDL_ShowCursor(int toggle);
 
         [NativeTypeName("#define SDL_BUTTON_LEFT 1")]
         public const int SDL_BUTTON_LEFT = 1;

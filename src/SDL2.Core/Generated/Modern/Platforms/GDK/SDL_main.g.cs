@@ -6,7 +6,7 @@ using System.Runtime.Versioning;
 
 namespace Janset.SDL2
 {
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
 
         #if NET5_0_OR_GREATER
@@ -15,6 +15,6 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_GDKSuspendComplete();
+        public static safe partial void SDL_GDKSuspendComplete();
     }
 }

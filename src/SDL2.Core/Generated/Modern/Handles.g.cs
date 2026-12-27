@@ -12,342 +12,418 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_AudioStream : IEquatable<SDL_AudioStream>
     {
-        public SDL_AudioStream(nint value) { Value = value; }
+        public unsafe SDL_AudioStream(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_AudioStream Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_AudioStream other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_AudioStream other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_AudioStream other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_AudioStream other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_AudioStream left, SDL_AudioStream right) => left.Equals(right);
         public static bool operator !=(SDL_AudioStream left, SDL_AudioStream right) => !left.Equals(right);
-        public static explicit operator nint(SDL_AudioStream value) => value.Value;
-        public static explicit operator SDL_AudioStream(nint value) => new(value);
+        public static explicit operator nint(SDL_AudioStream value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_AudioStream(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Cursor : IEquatable<SDL_Cursor>
     {
-        public SDL_Cursor(nint value) { Value = value; }
+        public unsafe SDL_Cursor(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_Cursor Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_Cursor other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_Cursor other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_Cursor other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_Cursor other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_Cursor left, SDL_Cursor right) => left.Equals(right);
         public static bool operator !=(SDL_Cursor left, SDL_Cursor right) => !left.Equals(right);
-        public static explicit operator nint(SDL_Cursor value) => value.Value;
-        public static explicit operator SDL_Cursor(nint value) => new(value);
+        public static explicit operator nint(SDL_Cursor value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_Cursor(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_GLContext : IEquatable<SDL_GLContext>
     {
-        public SDL_GLContext(nint value) { Value = value; }
+        public unsafe SDL_GLContext(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_GLContext Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_GLContext other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_GLContext other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_GLContext other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_GLContext other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_GLContext left, SDL_GLContext right) => left.Equals(right);
         public static bool operator !=(SDL_GLContext left, SDL_GLContext right) => !left.Equals(right);
-        public static explicit operator nint(SDL_GLContext value) => value.Value;
-        public static explicit operator SDL_GLContext(nint value) => new(value);
+        public static explicit operator nint(SDL_GLContext value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_GLContext(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_GameController : IEquatable<SDL_GameController>
     {
-        public SDL_GameController(nint value) { Value = value; }
+        public unsafe SDL_GameController(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_GameController Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_GameController other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_GameController other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_GameController other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_GameController other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_GameController left, SDL_GameController right) => left.Equals(right);
         public static bool operator !=(SDL_GameController left, SDL_GameController right) => !left.Equals(right);
-        public static explicit operator nint(SDL_GameController value) => value.Value;
-        public static explicit operator SDL_GameController(nint value) => new(value);
+        public static explicit operator nint(SDL_GameController value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_GameController(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Haptic : IEquatable<SDL_Haptic>
     {
-        public SDL_Haptic(nint value) { Value = value; }
+        public unsafe SDL_Haptic(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_Haptic Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_Haptic other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_Haptic other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_Haptic other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_Haptic other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_Haptic left, SDL_Haptic right) => left.Equals(right);
         public static bool operator !=(SDL_Haptic left, SDL_Haptic right) => !left.Equals(right);
-        public static explicit operator nint(SDL_Haptic value) => value.Value;
-        public static explicit operator SDL_Haptic(nint value) => new(value);
+        public static explicit operator nint(SDL_Haptic value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_Haptic(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Joystick : IEquatable<SDL_Joystick>
     {
-        public SDL_Joystick(nint value) { Value = value; }
+        public unsafe SDL_Joystick(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_Joystick Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_Joystick other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_Joystick other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_Joystick other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_Joystick other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_Joystick left, SDL_Joystick right) => left.Equals(right);
         public static bool operator !=(SDL_Joystick left, SDL_Joystick right) => !left.Equals(right);
-        public static explicit operator nint(SDL_Joystick value) => value.Value;
-        public static explicit operator SDL_Joystick(nint value) => new(value);
+        public static explicit operator nint(SDL_Joystick value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_Joystick(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_MetalView : IEquatable<SDL_MetalView>
     {
-        public SDL_MetalView(nint value) { Value = value; }
+        public unsafe SDL_MetalView(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_MetalView Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_MetalView other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_MetalView other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_MetalView other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_MetalView other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_MetalView left, SDL_MetalView right) => left.Equals(right);
         public static bool operator !=(SDL_MetalView left, SDL_MetalView right) => !left.Equals(right);
-        public static explicit operator nint(SDL_MetalView value) => value.Value;
-        public static explicit operator SDL_MetalView(nint value) => new(value);
+        public static explicit operator nint(SDL_MetalView value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_MetalView(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_RWops : IEquatable<SDL_RWops>
     {
-        public SDL_RWops(nint value) { Value = value; }
+        public unsafe SDL_RWops(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_RWops Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_RWops other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_RWops other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_RWops other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_RWops other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_RWops left, SDL_RWops right) => left.Equals(right);
         public static bool operator !=(SDL_RWops left, SDL_RWops right) => !left.Equals(right);
-        public static explicit operator nint(SDL_RWops value) => value.Value;
-        public static explicit operator SDL_RWops(nint value) => new(value);
+        public static explicit operator nint(SDL_RWops value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_RWops(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Renderer : IEquatable<SDL_Renderer>
     {
-        public SDL_Renderer(nint value) { Value = value; }
+        public unsafe SDL_Renderer(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_Renderer Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_Renderer other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_Renderer other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_Renderer other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_Renderer other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_Renderer left, SDL_Renderer right) => left.Equals(right);
         public static bool operator !=(SDL_Renderer left, SDL_Renderer right) => !left.Equals(right);
-        public static explicit operator nint(SDL_Renderer value) => value.Value;
-        public static explicit operator SDL_Renderer(nint value) => new(value);
+        public static explicit operator nint(SDL_Renderer value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_Renderer(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Sensor : IEquatable<SDL_Sensor>
     {
-        public SDL_Sensor(nint value) { Value = value; }
+        public unsafe SDL_Sensor(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_Sensor Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_Sensor other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_Sensor other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_Sensor other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_Sensor other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_Sensor left, SDL_Sensor right) => left.Equals(right);
         public static bool operator !=(SDL_Sensor left, SDL_Sensor right) => !left.Equals(right);
-        public static explicit operator nint(SDL_Sensor value) => value.Value;
-        public static explicit operator SDL_Sensor(nint value) => new(value);
+        public static explicit operator nint(SDL_Sensor value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_Sensor(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_SysWMinfo : IEquatable<SDL_SysWMinfo>
     {
-        public SDL_SysWMinfo(nint value) { Value = value; }
+        public unsafe SDL_SysWMinfo(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_SysWMinfo Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_SysWMinfo other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_SysWMinfo other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_SysWMinfo other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_SysWMinfo other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_SysWMinfo left, SDL_SysWMinfo right) => left.Equals(right);
         public static bool operator !=(SDL_SysWMinfo left, SDL_SysWMinfo right) => !left.Equals(right);
-        public static explicit operator nint(SDL_SysWMinfo value) => value.Value;
-        public static explicit operator SDL_SysWMinfo(nint value) => new(value);
+        public static explicit operator nint(SDL_SysWMinfo value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_SysWMinfo(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_SysWMmsg : IEquatable<SDL_SysWMmsg>
     {
-        public SDL_SysWMmsg(nint value) { Value = value; }
+        public unsafe SDL_SysWMmsg(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_SysWMmsg Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_SysWMmsg other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_SysWMmsg other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_SysWMmsg other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_SysWMmsg other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_SysWMmsg left, SDL_SysWMmsg right) => left.Equals(right);
         public static bool operator !=(SDL_SysWMmsg left, SDL_SysWMmsg right) => !left.Equals(right);
-        public static explicit operator nint(SDL_SysWMmsg value) => value.Value;
-        public static explicit operator SDL_SysWMmsg(nint value) => new(value);
+        public static explicit operator nint(SDL_SysWMmsg value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_SysWMmsg(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Texture : IEquatable<SDL_Texture>
     {
-        public SDL_Texture(nint value) { Value = value; }
+        public unsafe SDL_Texture(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_Texture Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_Texture other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_Texture other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_Texture other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_Texture other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_Texture left, SDL_Texture right) => left.Equals(right);
         public static bool operator !=(SDL_Texture left, SDL_Texture right) => !left.Equals(right);
-        public static explicit operator nint(SDL_Texture value) => value.Value;
-        public static explicit operator SDL_Texture(nint value) => new(value);
+        public static explicit operator nint(SDL_Texture value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_Texture(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Thread : IEquatable<SDL_Thread>
     {
-        public SDL_Thread(nint value) { Value = value; }
+        public unsafe SDL_Thread(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_Thread Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_Thread other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_Thread other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_Thread other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_Thread other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_Thread left, SDL_Thread right) => left.Equals(right);
         public static bool operator !=(SDL_Thread left, SDL_Thread right) => !left.Equals(right);
-        public static explicit operator nint(SDL_Thread value) => value.Value;
-        public static explicit operator SDL_Thread(nint value) => new(value);
+        public static explicit operator nint(SDL_Thread value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_Thread(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_Window : IEquatable<SDL_Window>
     {
-        public SDL_Window(nint value) { Value = value; }
+        public unsafe SDL_Window(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_Window Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_Window other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_Window other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_Window other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_Window other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_Window left, SDL_Window right) => left.Equals(right);
         public static bool operator !=(SDL_Window left, SDL_Window right) => !left.Equals(right);
-        public static explicit operator nint(SDL_Window value) => value.Value;
-        public static explicit operator SDL_Window(nint value) => new(value);
+        public static explicit operator nint(SDL_Window value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_Window(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_cond : IEquatable<SDL_cond>
     {
-        public SDL_cond(nint value) { Value = value; }
+        public unsafe SDL_cond(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_cond Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_cond other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_cond other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_cond other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_cond other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_cond left, SDL_cond right) => left.Equals(right);
         public static bool operator !=(SDL_cond left, SDL_cond right) => !left.Equals(right);
-        public static explicit operator nint(SDL_cond value) => value.Value;
-        public static explicit operator SDL_cond(nint value) => new(value);
+        public static explicit operator nint(SDL_cond value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_cond(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_hid_device : IEquatable<SDL_hid_device>
     {
-        public SDL_hid_device(nint value) { Value = value; }
+        public unsafe SDL_hid_device(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_hid_device Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_hid_device other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_hid_device other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_hid_device other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_hid_device other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_hid_device left, SDL_hid_device right) => left.Equals(right);
         public static bool operator !=(SDL_hid_device left, SDL_hid_device right) => !left.Equals(right);
-        public static explicit operator nint(SDL_hid_device value) => value.Value;
-        public static explicit operator SDL_hid_device(nint value) => new(value);
+        public static explicit operator nint(SDL_hid_device value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_hid_device(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_mutex : IEquatable<SDL_mutex>
     {
-        public SDL_mutex(nint value) { Value = value; }
+        public unsafe SDL_mutex(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_mutex Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_mutex other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_mutex other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_mutex other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_mutex other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_mutex left, SDL_mutex right) => left.Equals(right);
         public static bool operator !=(SDL_mutex left, SDL_mutex right) => !left.Equals(right);
-        public static explicit operator nint(SDL_mutex value) => value.Value;
-        public static explicit operator SDL_mutex(nint value) => new(value);
+        public static explicit operator nint(SDL_mutex value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_mutex(nint value) => unsafe(new(value));
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_sem : IEquatable<SDL_sem>
     {
-        public SDL_sem(nint value) { Value = value; }
+        public unsafe SDL_sem(nint value) {
+            unsafe
+            {
+    Value = value;             }
+        }
         public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
+        public bool IsNull => unsafe(Value == 0);
+        public bool IsNotNull => unsafe(Value != 0);
         public static SDL_sem Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_sem other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_sem other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
+        public nint DangerousGetHandle() => unsafe(Value);
+        public bool Equals(SDL_sem other) => unsafe(Value == other.Value);
+        public override bool Equals(object obj) => unsafe(obj is SDL_sem other && Equals(other));
+        public override int GetHashCode() => unsafe(Value.GetHashCode());
         public static bool operator ==(SDL_sem left, SDL_sem right) => left.Equals(right);
         public static bool operator !=(SDL_sem left, SDL_sem right) => !left.Equals(right);
-        public static explicit operator nint(SDL_sem value) => value.Value;
-        public static explicit operator SDL_sem(nint value) => new(value);
+        public static explicit operator nint(SDL_sem value) => unsafe(value.Value);
+        public static unsafe explicit operator SDL_sem(nint value) => unsafe(new(value));
     }
 }

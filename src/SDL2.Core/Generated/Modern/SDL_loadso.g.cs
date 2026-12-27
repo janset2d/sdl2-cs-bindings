@@ -4,40 +4,46 @@ using System.Runtime.CompilerServices;
 namespace Janset.SDL2
 {
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
-        public static partial nint SDL_LoadObject([NativeTypeName("const char *")] byte* sofile);
+        public static unsafe partial nint SDL_LoadObject([NativeTypeName("const char *")] byte* sofile);
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LoadFunction")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
-        public static partial nint SDL_LoadFunctionPtr([NativeTypeName("void*")] nint handle, [NativeTypeName("const char *")] byte* name);
+        public static unsafe partial nint SDL_LoadFunctionPtr([NativeTypeName("void*")] nint handle, [NativeTypeName("const char *")] byte* name);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static nint SDL_LoadFunction(nint handle, string name)
+        public static unsafe nint SDL_LoadFunction(nint handle, string name)
         {
-            using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
-            fixed (byte* namePointer = nameText)
+            unsafe
             {
-                return SDL_LoadFunctionPtr(handle, namePointer);
+                using var nameText = new NativeText(name ?? throw new ArgumentNullException(nameof(name)), stackalloc byte[NativeText.StackSize]);
+                fixed (byte* namePointer = nameText)
+                {
+                    return SDL_LoadFunctionPtr(handle, namePointer);
+                }
             }
         }
 
-        public static nint SDL_LoadFunction(nint handle, ReadOnlySpan<byte> name)
+        public static unsafe nint SDL_LoadFunction(nint handle, ReadOnlySpan<byte> name)
         {
-            using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
-            fixed (byte* namePointer = nameText)
+            unsafe
             {
-                return SDL_LoadFunctionPtr(handle, namePointer);
+                using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
+                fixed (byte* namePointer = nameText)
+                {
+                    return SDL_LoadFunctionPtr(handle, namePointer);
+                }
             }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_UnloadObject([NativeTypeName("void*")] nint handle);
+        public static unsafe partial void SDL_UnloadObject([NativeTypeName("void*")] nint handle);
     }
     #nullable restore
 }

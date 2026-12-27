@@ -4,48 +4,54 @@ using System.Runtime.CompilerServices;
 namespace Janset.SDL2
 {
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_Vulkan_LoadLibrary([NativeTypeName("const char *")] byte* path);
+        public static unsafe partial int SDL_Vulkan_LoadLibrary([NativeTypeName("const char *")] byte* path);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
-        public static partial nint SDL_Vulkan_GetVkGetInstanceProcAddr();
+        public static safe partial nint SDL_Vulkan_GetVkGetInstanceProcAddr();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_Vulkan_UnloadLibrary();
+        public static safe partial void SDL_Vulkan_UnloadLibrary();
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_Vulkan_GetInstanceExtensions(SDL_Window window, [NativeTypeName("unsigned int *")] uint* pCount, [NativeTypeName("const char **")] byte** pNames);
+        public static unsafe partial SDL_bool SDL_Vulkan_GetInstanceExtensions(SDL_Window window, [NativeTypeName("unsigned int *")] uint* pCount, [NativeTypeName("const char **")] byte** pNames);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_Vulkan_CreateSurface(SDL_Window window, [NativeTypeName("VkInstance")] nint instance, [NativeTypeName("VkSurfaceKHR *")] ulong* surface);
+        public static unsafe partial SDL_bool SDL_Vulkan_CreateSurface(SDL_Window window, [NativeTypeName("VkInstance")] nint instance, [NativeTypeName("VkSurfaceKHR *")] ulong* surface);
 
-        public static SDL_bool SDL_Vulkan_CreateSurface(SDL_Window window, nint instance, out ulong surface)
+        public static unsafe SDL_bool SDL_Vulkan_CreateSurface(SDL_Window window, nint instance, out ulong surface)
         {
-            ulong surfaceValue = default;
-            var result = SDL_Vulkan_CreateSurface(window, instance, &surfaceValue);
-            surface = surfaceValue;
-            return result;
+            unsafe
+            {
+                ulong surfaceValue = default;
+                var result = SDL_Vulkan_CreateSurface(window, instance, &surfaceValue);
+                surface = surfaceValue;
+                return result;
+            }
         }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_Vulkan_GetDrawableSize(SDL_Window window, int* w, int* h);
+        public static unsafe partial void SDL_Vulkan_GetDrawableSize(SDL_Window window, int* w, int* h);
 
         public static void SDL_Vulkan_GetDrawableSize(SDL_Window window, out int w, out int h)
         {
-            int wValue = default;
-            int hValue = default;
-            SDL_Vulkan_GetDrawableSize(window, &wValue, &hValue);
-            w = wValue;
-            h = hValue;
+            unsafe
+            {
+                int wValue = default;
+                int hValue = default;
+                SDL_Vulkan_GetDrawableSize(window, &wValue, &hValue);
+                w = wValue;
+                h = hValue;
+            }
         }
     }
     #nullable restore

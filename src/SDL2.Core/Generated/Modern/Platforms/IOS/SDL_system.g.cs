@@ -6,7 +6,7 @@ using System.Runtime.Versioning;
 
 namespace Janset.SDL2
 {
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         #if NET5_0_OR_GREATER
@@ -14,7 +14,7 @@ namespace Janset.SDL2
         #endif
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_iPhoneSetAnimationCallback(SDL_Window window, int interval, [NativeTypeName("SDL_iOSAnimationCallback")] delegate* unmanaged[Cdecl]<nint, void> callback, [NativeTypeName("void*")] nint callbackParam);
+        public static unsafe partial int SDL_iPhoneSetAnimationCallback(SDL_Window window, int interval, [NativeTypeName("SDL_iOSAnimationCallback")] delegate* unmanaged[Cdecl]<nint, void> callback, [NativeTypeName("void*")] nint callbackParam);
 
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("ios")]
@@ -22,7 +22,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_iPhoneSetEventPump(SDL_bool enabled);
+        public static safe partial void SDL_iPhoneSetEventPump(SDL_bool enabled);
 
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("ios")]
@@ -30,6 +30,6 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_OnApplicationDidChangeStatusBarOrientation();
+        public static safe partial void SDL_OnApplicationDidChangeStatusBarOrientation();
     }
 }

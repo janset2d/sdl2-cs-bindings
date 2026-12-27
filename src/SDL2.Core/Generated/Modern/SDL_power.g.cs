@@ -13,20 +13,23 @@ namespace Janset.SDL2
     }
 
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_PowerState SDL_GetPowerInfo(int* seconds, int* percent);
+        public static unsafe partial SDL_PowerState SDL_GetPowerInfo(int* seconds, int* percent);
 
         public static SDL_PowerState SDL_GetPowerInfo(out int seconds, out int percent)
         {
-            int secondsValue = default;
-            int percentValue = default;
-            var result = SDL_GetPowerInfo(&secondsValue, &percentValue);
-            seconds = secondsValue;
-            percent = percentValue;
-            return result;
+            unsafe
+            {
+                int secondsValue = default;
+                int percentValue = default;
+                var result = SDL_GetPowerInfo(&secondsValue, &percentValue);
+                seconds = secondsValue;
+                percent = percentValue;
+                return result;
+            }
         }
     }
     #nullable restore

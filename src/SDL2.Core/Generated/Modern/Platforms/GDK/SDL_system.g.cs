@@ -7,7 +7,7 @@ using System.Runtime.Versioning;
 namespace Janset.SDL2
 {
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
 
         #if NET5_0_OR_GREATER
@@ -16,7 +16,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GDKGetTaskQueue([NativeTypeName("XTaskQueueHandle *")] nint* outTaskQueue);
+        public static unsafe partial int SDL_GDKGetTaskQueue([NativeTypeName("XTaskQueueHandle *")] nint* outTaskQueue);
 
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
@@ -24,10 +24,13 @@ namespace Janset.SDL2
 
         public static int SDL_GDKGetTaskQueue(out nint outTaskQueue)
         {
-            nint outTaskQueueValue = default;
-            var result = SDL_GDKGetTaskQueue(&outTaskQueueValue);
-            outTaskQueue = outTaskQueueValue;
-            return result;
+            unsafe
+            {
+                nint outTaskQueueValue = default;
+                var result = SDL_GDKGetTaskQueue(&outTaskQueueValue);
+                outTaskQueue = outTaskQueueValue;
+                return result;
+            }
         }
 
         #if NET5_0_OR_GREATER
@@ -36,7 +39,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GDKGetDefaultUser([NativeTypeName("XUserHandle *")] nint* outUserHandle);
+        public static unsafe partial int SDL_GDKGetDefaultUser([NativeTypeName("XUserHandle *")] nint* outUserHandle);
 
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
@@ -44,10 +47,13 @@ namespace Janset.SDL2
 
         public static int SDL_GDKGetDefaultUser(out nint outUserHandle)
         {
-            nint outUserHandleValue = default;
-            var result = SDL_GDKGetDefaultUser(&outUserHandleValue);
-            outUserHandle = outUserHandleValue;
-            return result;
+            unsafe
+            {
+                nint outUserHandleValue = default;
+                var result = SDL_GDKGetDefaultUser(&outUserHandleValue);
+                outUserHandle = outUserHandleValue;
+                return result;
+            }
         }
     }
     #nullable restore

@@ -21,7 +21,7 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_MessageBoxButtonData
+    public partial struct SDL_MessageBoxButtonData
     {
         [NativeTypeName("Uint32")]
         public SDL_MessageBoxButtonFlags flags;
@@ -29,7 +29,7 @@ namespace Janset.SDL2
         public int buttonid;
 
         [NativeTypeName("const char *")]
-        public byte* text;
+        public unsafe byte* text;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -74,17 +74,23 @@ namespace Janset.SDL2
             {
                 readonly get
                 {
-                    fixed (SDL_MessageBoxColor* first = &e0)
+                    unsafe
                     {
-                        return first[(uint)index < 5 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                        fixed (SDL_MessageBoxColor* first = &e0)
+                        {
+                            return first[(uint)index < 5 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                        }
                     }
                 }
 
                 set
                 {
-                    fixed (SDL_MessageBoxColor* first = &e0)
+                    unsafe
                     {
-                        first[(uint)index < 5 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                        fixed (SDL_MessageBoxColor* first = &e0)
+                        {
+                            first[(uint)index < 5 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                        }
                     }
                 }
             }
@@ -92,7 +98,7 @@ namespace Janset.SDL2
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    public unsafe partial struct SDL_MessageBoxData
+    public partial struct SDL_MessageBoxData
     {
         [NativeTypeName("Uint32")]
         public SDL_MessageBoxFlags flags;
@@ -100,50 +106,56 @@ namespace Janset.SDL2
         public SDL_Window window;
 
         [NativeTypeName("const char *")]
-        public byte* title;
+        public unsafe byte* title;
 
         [NativeTypeName("const char *")]
-        public byte* message;
+        public unsafe byte* message;
 
         public int numbuttons;
 
         [NativeTypeName("const SDL_MessageBoxButtonData *")]
-        public SDL_MessageBoxButtonData* buttons;
+        public unsafe SDL_MessageBoxButtonData* buttons;
 
         [NativeTypeName("const SDL_MessageBoxColorScheme *")]
-        public SDL_MessageBoxColorScheme* colorScheme;
+        public unsafe SDL_MessageBoxColorScheme* colorScheme;
     }
 
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_ShowMessageBox([NativeTypeName("const SDL_MessageBoxData *")] SDL_MessageBoxData* messageboxdata, int* buttonid);
+        public static unsafe partial int SDL_ShowMessageBox([NativeTypeName("const SDL_MessageBoxData *")] SDL_MessageBoxData* messageboxdata, int* buttonid);
 
         public static int SDL_ShowMessageBox(in SDL_MessageBoxData messageboxdata, out int buttonid)
         {
-            int buttonidValue = default;
-            fixed (SDL_MessageBoxData* messageboxdataPointer = &messageboxdata)
+            unsafe
             {
-                var result = SDL_ShowMessageBox(messageboxdataPointer, &buttonidValue);
-                buttonid = buttonidValue;
-                return result;
+                int buttonidValue = default;
+                fixed (SDL_MessageBoxData* messageboxdataPointer = &messageboxdata)
+                {
+                    var result = SDL_ShowMessageBox(messageboxdataPointer, &buttonidValue);
+                    buttonid = buttonidValue;
+                    return result;
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_ShowSimpleMessageBox")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_ShowSimpleMessageBoxPtr([NativeTypeName("Uint32")] SDL_MessageBoxFlags flags, [NativeTypeName("const char *")] byte* title, [NativeTypeName("const char *")] byte* message, SDL_Window window);
+        public static unsafe partial int SDL_ShowSimpleMessageBoxPtr([NativeTypeName("Uint32")] SDL_MessageBoxFlags flags, [NativeTypeName("const char *")] byte* title, [NativeTypeName("const char *")] byte* message, SDL_Window window);
 
         public static int SDL_ShowSimpleMessageBox(SDL_MessageBoxFlags flags, string? title, string? message, SDL_Window window)
         {
-            using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);
-            using var messageText = new NativeText(message, stackalloc byte[NativeText.StackSize]);
-            fixed (byte* titlePointer = titleText)
-            fixed (byte* messagePointer = messageText)
+            unsafe
             {
-                return SDL_ShowSimpleMessageBoxPtr(flags, titlePointer, messagePointer, window);
+                using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);
+                using var messageText = new NativeText(message, stackalloc byte[NativeText.StackSize]);
+                fixed (byte* titlePointer = titleText)
+                fixed (byte* messagePointer = messageText)
+                {
+                    return SDL_ShowSimpleMessageBoxPtr(flags, titlePointer, messagePointer, window);
+                }
             }
         }
     }

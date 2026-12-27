@@ -114,11 +114,21 @@ internal static class BindingPostProcess
                 await RecordTypesRewriter.ApplyAsync(files, directory, profile, config.RecordNames(family));
                 break;
             case "friendly-forms":
-                await FriendlyFormsRewriter.ApplyAsync(files, directory, profile);
-                await CallbackFormsRewriter.ApplyAsync(files, directory, profile);
+                await ApplyFormsAsync(files, directory, profile, config.RecordNames(family));
                 break;
             default:
                 throw new InvalidOperationException($"Unknown postprocess mode '{mode}'.");
+        }
+    }
+
+    private static async Task ApplyFormsAsync(GeneratedSyntaxFiles files, DirectoryPath directory, BindingGenerationConfig profile, IReadOnlySet<string> records)
+    {
+        await FriendlyFormsRewriter.ApplyAsync(files, directory, profile);
+        await CallbackFormsRewriter.ApplyAsync(files, directory, profile);
+
+        if (directory.GetDirectoryName() == "Modern")
+        {
+            await MemorySafetyRewriter.ApplyAsync(files, directory, records.Select(record => record + "Ptr"));
         }
     }
 }

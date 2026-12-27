@@ -41,136 +41,160 @@ namespace Janset.SDL2
     #nullable enable
     public delegate void SDL_LogOutputFunction(int category, SDL_LogPriority priority, string message);
 
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogSetAllPriority(SDL_LogPriority priority);
+        public static safe partial void SDL_LogSetAllPriority(SDL_LogPriority priority);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogSetPriority(int category, SDL_LogPriority priority);
+        public static safe partial void SDL_LogSetPriority(int category, SDL_LogPriority priority);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_LogPriority SDL_LogGetPriority(int category);
+        public static safe partial SDL_LogPriority SDL_LogGetPriority(int category);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogResetPriorities();
+        public static safe partial void SDL_LogResetPriorities();
 
         public static void SDL_Log(string message)
         {
-            using var text = new PreformattedText(message);
-            fixed (byte* fmt = text.Format)
+            unsafe
             {
-                SDL_Log_FixedPrefix(fmt);
+                using var text = new PreformattedText(message);
+                fixed (byte* fmt = text.Format)
+                {
+                    SDL_Log_FixedPrefix(fmt);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_Log")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_Log_FixedPrefix([NativeTypeName("const char *")] byte* fmt);
+        private static unsafe partial void SDL_Log_FixedPrefix([NativeTypeName("const char *")] byte* fmt);
 
         public static void SDL_LogVerbose(int category, string message)
         {
-            using var text = new PreformattedText(message);
-            fixed (byte* fmt = text.Format)
+            unsafe
             {
-                SDL_LogVerbose_FixedPrefix(category, fmt);
+                using var text = new PreformattedText(message);
+                fixed (byte* fmt = text.Format)
+                {
+                    SDL_LogVerbose_FixedPrefix(category, fmt);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogVerbose")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogVerbose_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static unsafe partial void SDL_LogVerbose_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
 
         public static void SDL_LogDebug(int category, string message)
         {
-            using var text = new PreformattedText(message);
-            fixed (byte* fmt = text.Format)
+            unsafe
             {
-                SDL_LogDebug_FixedPrefix(category, fmt);
+                using var text = new PreformattedText(message);
+                fixed (byte* fmt = text.Format)
+                {
+                    SDL_LogDebug_FixedPrefix(category, fmt);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogDebug")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogDebug_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static unsafe partial void SDL_LogDebug_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
 
         public static void SDL_LogInfo(int category, string message)
         {
-            using var text = new PreformattedText(message);
-            fixed (byte* fmt = text.Format)
+            unsafe
             {
-                SDL_LogInfo_FixedPrefix(category, fmt);
+                using var text = new PreformattedText(message);
+                fixed (byte* fmt = text.Format)
+                {
+                    SDL_LogInfo_FixedPrefix(category, fmt);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogInfo")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogInfo_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static unsafe partial void SDL_LogInfo_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
 
         public static void SDL_LogWarn(int category, string message)
         {
-            using var text = new PreformattedText(message);
-            fixed (byte* fmt = text.Format)
+            unsafe
             {
-                SDL_LogWarn_FixedPrefix(category, fmt);
+                using var text = new PreformattedText(message);
+                fixed (byte* fmt = text.Format)
+                {
+                    SDL_LogWarn_FixedPrefix(category, fmt);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogWarn")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogWarn_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static unsafe partial void SDL_LogWarn_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
 
         public static void SDL_LogError(int category, string message)
         {
-            using var text = new PreformattedText(message);
-            fixed (byte* fmt = text.Format)
+            unsafe
             {
-                SDL_LogError_FixedPrefix(category, fmt);
+                using var text = new PreformattedText(message);
+                fixed (byte* fmt = text.Format)
+                {
+                    SDL_LogError_FixedPrefix(category, fmt);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogError")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogError_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static unsafe partial void SDL_LogError_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
 
         public static void SDL_LogCritical(int category, string message)
         {
-            using var text = new PreformattedText(message);
-            fixed (byte* fmt = text.Format)
+            unsafe
             {
-                SDL_LogCritical_FixedPrefix(category, fmt);
+                using var text = new PreformattedText(message);
+                fixed (byte* fmt = text.Format)
+                {
+                    SDL_LogCritical_FixedPrefix(category, fmt);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogCritical")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogCritical_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static unsafe partial void SDL_LogCritical_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
 
         public static void SDL_LogMessage(int category, SDL_LogPriority priority, string message)
         {
-            using var text = new PreformattedText(message);
-            fixed (byte* fmt = text.Format)
+            unsafe
             {
-                SDL_LogMessage_FixedPrefix(category, priority, fmt);
+                using var text = new PreformattedText(message);
+                fixed (byte* fmt = text.Format)
+                {
+                    SDL_LogMessage_FixedPrefix(category, priority, fmt);
+                }
             }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogMessage")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogMessage_FixedPrefix(int category, SDL_LogPriority priority, [NativeTypeName("const char *")] byte* fmt);
+        private static unsafe partial void SDL_LogMessage_FixedPrefix(int category, SDL_LogPriority priority, [NativeTypeName("const char *")] byte* fmt);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogGetOutputFunction([NativeTypeName("SDL_LogOutputFunction *")] delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void>* callback, [NativeTypeName("void **")] nint* userdata);
+        public static unsafe partial void SDL_LogGetOutputFunction([NativeTypeName("SDL_LogOutputFunction *")] delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void>* callback, [NativeTypeName("void **")] nint* userdata);
 
         /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogSetOutputFunction([NativeTypeName("SDL_LogOutputFunction")] delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
+        public static unsafe partial void SDL_LogSetOutputFunction([NativeTypeName("SDL_LogOutputFunction")] delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
 
         /// <summary>
         /// Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
@@ -178,33 +202,39 @@ namespace Janset.SDL2
         /// </summary>
         public static void SDL_LogSetOutputFunction(SDL_LogOutputFunction? callback)
         {
-            if (callback is null)
+            unsafe
             {
-                SDL_LogSetOutputFunction(null, 0);
-                SDL_LogSetOutputFunctionCallbacks.Current = null;
-                return;
-            }
+                if (callback is null)
+                {
+                    SDL_LogSetOutputFunction(null, 0);
+                    SDL_LogSetOutputFunctionCallbacks.Current = null;
+                    return;
+                }
 
-            SDL_LogSetOutputFunctionCallbacks.Current = callback;
-            SDL_LogSetOutputFunction(SDL_LogSetOutputFunctionCallbacks.Pointer, 0);
+                SDL_LogSetOutputFunctionCallbacks.Current = callback;
+                SDL_LogSetOutputFunction(SDL_LogSetOutputFunctionCallbacks.Pointer, 0);
+            }
         }
 
         private static class SDL_LogSetOutputFunctionCallbacks
         {
             internal static volatile SDL_LogOutputFunction? Current;
-            internal static delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> Pointer => &Run;
+            internal static delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> Pointer => unsafe(&Run);
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-            private static void Run(nint userdata, int category, SDL_LogPriority priority, byte* message)
+            private static unsafe void Run(nint userdata, int category, SDL_LogPriority priority, byte* message)
             {
-                try
+                unsafe
                 {
-                    Current?.Invoke(category, priority, NativeText.Read((nint)message));
-                }
-                catch (Exception error)
-                {
-                    CallbackFailure.End("SDL_LogSetOutputFunction", error);
-                    throw;
+                    try
+                    {
+                        Current?.Invoke(category, priority, NativeText.Read((nint)message));
+                    }
+                    catch (Exception error)
+                    {
+                        CallbackFailure.End("SDL_LogSetOutputFunction", error);
+                        throw;
+                    }
                 }
             }
         }

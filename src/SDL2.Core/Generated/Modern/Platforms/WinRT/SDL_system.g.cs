@@ -23,7 +23,7 @@ namespace Janset.SDL2
     }
 
     #nullable enable
-    public static unsafe partial class SDL
+    public static partial class SDL
     {
 
         #if NET5_0_OR_GREATER
@@ -33,7 +33,7 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const wchar_t *")]
-        public static partial nint SDL_WinRTGetFSPathUNICODE(SDL_WinRT_Path pathType);
+        public static safe partial nint SDL_WinRTGetFSPathUNICODE(SDL_WinRT_Path pathType);
 
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows10.0.10240.0")]
@@ -42,7 +42,7 @@ namespace Janset.SDL2
         [LibraryImport("SDL2", EntryPoint = "SDL_WinRTGetFSPathUTF8")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
-        public static partial byte* SDL_WinRTGetFSPathUTF8Ptr(SDL_WinRT_Path pathType);
+        public static safe partial byte* SDL_WinRTGetFSPathUTF8Ptr(SDL_WinRT_Path pathType);
 
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows10.0.10240.0")]
@@ -60,7 +60,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_WinRT_DeviceFamily SDL_WinRTGetDeviceFamily();
+        public static safe partial SDL_WinRT_DeviceFamily SDL_WinRTGetDeviceFamily();
     }
     #nullable restore
 }

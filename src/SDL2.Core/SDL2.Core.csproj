@@ -9,6 +9,12 @@
     <RootNamespace>Janset.SDL2</RootNamespace>
   </PropertyGroup>
 
+  <!-- Trial: the updated memory-safety rules of C#, which need the preview of the language. -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetFrameworkIdentifier('$(TargetFramework)')) == '.NETCoreApp'">
+    <LangVersion>preview</LangVersion>
+    <Features>$(Features);updated-memory-safety-rules</Features>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../native/SDL2.Core.Native/SDL2.Core.Native.csproj"
                       IncludeAssets="all"
