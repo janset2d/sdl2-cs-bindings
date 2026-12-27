@@ -172,8 +172,10 @@ public sealed class CallbackLifetimeTests
     public async Task SdlAddTimer_Should_Keep_The_Callback_Until_It_Returns_Zero_Or_SdlRemoveTimer(bool endsItself)
     {
         using CountdownEvent calls = new(3);
+        using ManualResetEventSlim hasAnswered = new();
         Listener.Reference listener;
         bool wasCalled;
+        bool isKept;
         bool removed;
 
         // The end of the scope waits for the timer thread, so no call is under way behind it.
@@ -182,12 +184,21 @@ public sealed class CallbackLifetimeTests
             var id = 0;
             listener = Listener.Register([], listener => id = SDL_AddTimer(200, interval => listener.OnTimer(calls, interval, endsItself)));
             wasCalled = calls.Wait(TimeSpan.FromSeconds(10));
+
+            // One thread runs all timers, so this one comes after SDL has seen what the last call answered.
+            _ = SDL_AddTimer(1, _ =>
+            {
+                hasAnswered.Set();
+                return 0;
+            });
+            wasCalled &= hasAnswered.Wait(TimeSpan.FromSeconds(10));
+            isKept = listener.IsAlive;
             removed = SDL_RemoveTimer(id);
         }
 
         await Assert.That(wasCalled).IsTrue();
+        await Assert.That((isKept, removed)).IsEqualTo((!endsItself, !endsItself));
         await Assert.That(listener.IsAlive).IsFalse();
-        await Assert.That(removed).IsEqualTo(!endsItself);
     }
 
     [Test]
