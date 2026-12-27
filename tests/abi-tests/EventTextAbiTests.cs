@@ -56,6 +56,11 @@ public sealed class EventTextAbiTests
     {
         using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
         var before = 0;
+        var drop = Allocated(SDL_EventType.SDL_DROPFILE, "a.wav").drop;
+        var held = SDL_GetNumAllocations();
+        _ = drop.GetFile();
+        await Assert.That(SDL_GetNumAllocations()).IsEqualTo(held).Because("reading frees nothing");
+        drop.FreeFile();
 
         // The first round leaves the entries of the queue behind.
         for (var i = 0; i < 20; i++)
@@ -65,14 +70,8 @@ public sealed class EventTextAbiTests
             before = i == 0 ? SDL_GetNumAllocations() : before;
         }
 
-        var left = SDL_GetNumAllocations() - before;
-        var drop = Allocated(SDL_EventType.SDL_DROPFILE, "a.wav").drop;
-        _ = drop.GetFile();
-        var held = SDL_GetNumAllocations() - before;
-
         await Assert.That(before).IsGreaterThan(0).Because("a build of SDL that counts nothing would prove nothing");
-        await Assert.That((left, held)).IsEqualTo((0, 1)).Because("reading frees nothing");
-        drop.FreeFile();
+        await Assert.That(SDL_GetNumAllocations() - before).IsEqualTo(0);
     }
 
     [Test]
