@@ -176,7 +176,7 @@ namespace Janset.SDL2
 
         public int ncolors => Value->ncolors;
 
-        public Span<SDL_Color> colors => new Span<SDL_Color>(Value->colors, checked((int)Value->ncolors));
+        public ReadOnlySpan<SDL_Color> colors => new ReadOnlySpan<SDL_Color>(Value->colors, checked((int)Value->ncolors));
 
         public uint version => Value->version;
 

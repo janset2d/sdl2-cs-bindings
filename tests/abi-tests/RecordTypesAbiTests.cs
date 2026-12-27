@@ -77,11 +77,34 @@ public sealed class RecordTypesAbiTests
         var animation = SDL_image.IMG_LoadAnimation(TestAssetFile.Path("animation", "red-green.gif"));
         var widths = animation.frames.ToArray().Select(frame => frame.w).ToArray();
         var delays = animation.delays.ToArray();
-        var width = animation.w;
         SDL_image.IMG_FreeAnimation(animation);
 
-        await Assert.That(widths).IsEquivalentTo([width, width], CollectionOrdering.Matching);
-        await Assert.That(delays).Count().IsEqualTo(2);
+        await Assert.That(widths).IsEquivalentTo([1, 1], CollectionOrdering.Matching);
+        await Assert.That(delays).IsEquivalentTo([100, 200], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.SdlRender)]
+    public async Task Texture_Should_Hand_Out_Its_Pixels_As_A_Surface_Only_When_It_Can_Be_Locked()
+    {
+        var target = SDL_CreateRGBSurfaceWithFormat(0, 40, 30, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
+        var renderer = SDL_CreateSoftwareRenderer(target);
+        const SDL_PixelFormatEnum format = SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888;
+        var streaming = SDL_CreateTexture(renderer, format, SDL_TextureAccess.SDL_TEXTUREACCESS_STREAMING, 16, 8);
+        var fixedTexture = SDL_CreateTexture(renderer, format, SDL_TextureAccess.SDL_TEXTUREACCESS_STATIC, 16, 8);
+
+        var locked = SDL_LockTextureToSurface(streaming, new SDL_Rect { x = 2, y = 1, w = 5, h = 3 }, out var pixels);
+        var size = pixels.IsNull ? default : (pixels.w, pixels.h);
+        SDL_UnlockTexture(streaming);
+        var refused = SDL_LockTextureToSurface(fixedTexture, rect: null, out var nothing);
+        SDL_DestroyRenderer(renderer);
+        SDL_FreeSurface(target);
+
+        await Assert.That(locked).IsEqualTo(0);
+        await Assert.That(size).IsEqualTo((5, 3));
+        await Assert.That(refused).IsEqualTo(-1);
+        await Assert.That(nothing.IsNull).IsTrue();
     }
 
     [Test]

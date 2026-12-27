@@ -1201,10 +1201,10 @@
         "records": {
           "SDL_Surface": { "userdata": "set", "list_blitmap": "hidden", "map": "hidden" },
           "SDL_PixelFormat": { "padding": "hidden", "next": "hidden" },
-          "SDL_Palette": { "colors": "Span(ncolors)" },
+          "SDL_Palette": { "colors": "ReadOnlySpan(ncolors)" },
           "SDL_AssertData": { "condition": "text", "filename": "text", "function": "text" },
           "SDL_Finger": {},
-          "SDL_hid_device_info": { "path": "text" }
+          "SDL_hid_device_info": { "path": "text?" }
         },
         "friendly_forms": {
           "SDL_GetAudioDriver": { "return": "utf8?" },
@@ -1406,8 +1406,6 @@
           "SDL_LockTextureToSurface": { "rect": "in?", "surface": "out" },
           "SDL_UpperBlit": { "srcrect": "in?", "dstrect": "ref?" },
           "SDL_UpperBlitScaled": { "srcrect": "in?", "dstrect": "ref?" },
-          "SDL_LowerBlit": { "srcrect": "ref", "dstrect": "ref" },
-          "SDL_LowerBlitScaled": { "srcrect": "ref", "dstrect": "ref" },
           "SDL_SoftStretch": { "srcrect": "in?", "dstrect": "in?" },
           "SDL_SoftStretchLinear": { "srcrect": "in?", "dstrect": "in?" },
           "SDL_SetPaletteColors": { "colors": "ReadOnlySpan(ncolors)" },
@@ -1415,6 +1413,10 @@
           "SDL_GetWindowMouseRect": { "return": "value?" }
         },
         "raw_forms": {
+          "SDL writes outside the surface unless the caller has clipped the rectangles. The upper blits clip.": [
+            "SDL_LowerBlit",
+            "SDL_LowerBlitScaled"
+          ],
           "The caller frees the result.": [
             "SDL_GetClipboardText",
             "SDL_GetPrimarySelectionText",

@@ -281,15 +281,6 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_LowerBlit(SDL_SurfacePtr src, SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
 
-        public static int SDL_LowerBlit(SDL_SurfacePtr src, ref SDL_Rect srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
-        {
-            fixed (SDL_Rect* srcrectPointer = &srcrect)
-            fixed (SDL_Rect* dstrectPointer = &dstrect)
-            {
-                return SDL_LowerBlit(src, srcrectPointer, dst, dstrectPointer);
-            }
-        }
-
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SoftStretch")]
         public static extern int SDL_SoftStretchPtr(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* dstrect);
 
@@ -330,15 +321,6 @@ namespace Janset.SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_LowerBlitScaled(SDL_SurfacePtr src, SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
-
-        public static int SDL_LowerBlitScaled(SDL_SurfacePtr src, ref SDL_Rect srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
-        {
-            fixed (SDL_Rect* srcrectPointer = &srcrect)
-            fixed (SDL_Rect* dstrectPointer = &dstrect)
-            {
-                return SDL_LowerBlitScaled(src, srcrectPointer, dst, dstrectPointer);
-            }
-        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetYUVConversionMode(SDL_YUV_CONVERSION_MODE mode);

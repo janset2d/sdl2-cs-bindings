@@ -93,6 +93,8 @@ for the indices of `SDL_RenderGeometry` or the events of `SDL_PeepEvents`, the e
 `out` value does stays with the pointer form: `SDL_PollEvent(null)` only asks whether an event waits.
 None of these forms allocates. The memory is only valid during the call, so a function that keeps the pointer gets none of them. Neither does
 one that can go past the length it was given, such as the HID functions, whose backends move the report by a byte.
+A friendly form guards the memory that the caller passes and nothing else. Where C trusts another argument, the form trusts it too:
+`SDL_SetPaletteColors` writes wherever `firstcolor` points.
 An untyped `default` for an `in` parameter means the pointer form; write `default(SDL_Rect)`.
 A pointer that C calls `void *` is a `nint` here. The roster does not ask about it, and the caller pins the memory.
 
@@ -214,8 +216,13 @@ SDL_Surface* pointer = surface;             // converts both ways, for code that
 
 - It has the size of the pointer, so it stands in the import itself and costs nothing. A property reads the record now and keeps
   no copy. It keeps nothing alive either: reading after `SDL_FreeSurface` is the error that it is in C.
+- Who frees a record, and when SDL gives it up, stays SDL's rule. The surface of `SDL_GetWindowSurface` belongs to the window and goes with
+  a resize, that of `SDL_LockTextureToSurface` belongs to the texture until the unlock, and the frames of an `IMG_Animation` belong to the
+  animation: the caller frees none of them. `Mix_GetChunk` can name a chunk that was freed, and playing a chunk can shorten its `alen`,
+  while a span that was taken before keeps the old length.
 - Every public field has a property, read-only like the header says. The manifest names the exceptions under `records`: what SDL keeps
-  to itself is hidden, and only what SDL lets the caller write has a setter.
+  to itself is hidden, and only what SDL lets the caller write has a setter. The colors of a palette change through `SDL_SetPaletteColors`,
+  because SDL has to notice.
 - A pointer to another record gives its type. A pointer with a count gives a span over SDL's memory. A text gives the UTF-8
   bytes in place, and a `Get` method makes the string: `filename` and `GetFilename()`.
 - The record itself keeps its C layout and its pointers. A record that the caller owns, such as `SDL_Rect` or `SDL_Event`, has no such type;

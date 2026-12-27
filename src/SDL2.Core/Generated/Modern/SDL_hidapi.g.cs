@@ -64,7 +64,7 @@ namespace Janset.SDL2
 
         public ReadOnlySpan<byte> path => new ReadOnlySpan<byte>(Value->path, NativeText.Length((nint)Value->path));
 
-        public string GetPath() => Value->path == null ? string.Empty : NativeText.Read((nint)Value->path);
+        public string? GetPath() => Value->path == null ? null : NativeText.Read((nint)Value->path);
 
         public ushort vendor_id => Value->vendor_id;
 

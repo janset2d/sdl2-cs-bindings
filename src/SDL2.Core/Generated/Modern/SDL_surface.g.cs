@@ -314,15 +314,6 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_LowerBlit(SDL_SurfacePtr src, SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
 
-        public static int SDL_LowerBlit(SDL_SurfacePtr src, ref SDL_Rect srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
-        {
-            fixed (SDL_Rect* srcrectPointer = &srcrect)
-            fixed (SDL_Rect* dstrectPointer = &dstrect)
-            {
-                return SDL_LowerBlit(src, srcrectPointer, dst, dstrectPointer);
-            }
-        }
-
         [LibraryImport("SDL2", EntryPoint = "SDL_SoftStretch")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_SoftStretchPtr(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* dstrect);
@@ -367,15 +358,6 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_LowerBlitScaled(SDL_SurfacePtr src, SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
-
-        public static int SDL_LowerBlitScaled(SDL_SurfacePtr src, ref SDL_Rect srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
-        {
-            fixed (SDL_Rect* srcrectPointer = &srcrect)
-            fixed (SDL_Rect* dstrectPointer = &dstrect)
-            {
-                return SDL_LowerBlitScaled(src, srcrectPointer, dst, dstrectPointer);
-            }
-        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

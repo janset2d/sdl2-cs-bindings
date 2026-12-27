@@ -1003,9 +1003,7 @@ namespace Janset.SDL2
         public static void SDL_LogSetPriority(int category, Janset.SDL2.SDL_LogPriority priority) { }
         public static void SDL_LogVerbose(int category, string message) { }
         public static void SDL_LogWarn(int category, string message) { }
-        public static int SDL_LowerBlit(Janset.SDL2.SDL_SurfacePtr src, ref Janset.SDL2.SDL_Rect srcrect, Janset.SDL2.SDL_SurfacePtr dst, ref Janset.SDL2.SDL_Rect dstrect) { }
         public static unsafe int SDL_LowerBlit(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* dstrect) { }
-        public static int SDL_LowerBlitScaled(Janset.SDL2.SDL_SurfacePtr src, ref Janset.SDL2.SDL_Rect srcrect, Janset.SDL2.SDL_SurfacePtr dst, ref Janset.SDL2.SDL_Rect dstrect) { }
         public static unsafe int SDL_LowerBlitScaled(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* dstrect) { }
         public static uint SDL_MapRGB(Janset.SDL2.SDL_PixelFormatPtr format, byte r, byte g, byte b) { }
         public static uint SDL_MapRGBA(Janset.SDL2.SDL_PixelFormatPtr format, byte r, byte g, byte b, byte a) { }
@@ -2845,7 +2843,7 @@ namespace Janset.SDL2
         public bool IsNotNull { get; }
         public bool IsNull { get; }
         public unsafe Janset.SDL2.SDL_Palette* Value { get; }
-        public System.Span<Janset.SDL2.SDL_Color> colors { get; }
+        public System.ReadOnlySpan<Janset.SDL2.SDL_Color> colors { get; }
         public int ncolors { get; }
         public int refcount { get; }
         public uint version { get; }
@@ -3872,7 +3870,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_hid_device_infoPtr other) { }
         public override bool Equals(object? obj) { }
         public override int GetHashCode() { }
-        public string GetPath() { }
+        public string? GetPath() { }
         public static nint op_Explicit(Janset.SDL2.SDL_hid_device_infoPtr value) { }
         public static Janset.SDL2.SDL_hid_device_infoPtr op_Explicit(nint value) { }
         public static unsafe Janset.SDL2.SDL_hid_device_infoPtr op_Implicit(Janset.SDL2.SDL_hid_device_info* value) { }
