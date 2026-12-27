@@ -54,7 +54,8 @@ Product, test and documentation findings become GitHub issues. Capture current r
 matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
 an optional `platform:*` label, and an existing milestone. A new issue starts at `needs-triage`;
 [the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
-Deferred work has an explicit backlog issue or operational-state entry. Close a declined issue as not
+A review or an audit that finds two rules in conflict files the issue before it ends: a report that only mentions it is
+read once. Deferred work has an explicit backlog issue or operational-state entry. Close a declined issue as not
 planned, with the reason. A finding about process alone, and process records such as plans, handoffs and ledgers, live in the private
 companion repository.
 
