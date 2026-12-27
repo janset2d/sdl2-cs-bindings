@@ -4,6 +4,7 @@
 # and invoke a single Cake target for each behavior boundary.
 #
 # Current flow:
+# - check-inputs refuses a run for both feeds.
 # - build-cake-host builds, tests, and publishes the Cake host artifact.
 # - resolve-versions writes artifacts/resolve-versions/versions.json.
 # - preflight validates manifest and packaging invariants against that resolved mapping.
@@ -63,10 +64,21 @@ env:
   VERSIONS_FILE: artifacts/resolve-versions/versions.json
 
 jobs:
-  build-cake-host:
-    # Every downstream job depends on this host build, so the schedule gate skips
-    # the full matrix while the repository variable is unset.
+  check-inputs:
+    # Every other job depends on this one, so the schedule gate skips the full matrix
+    # while the repository variable is unset.
+    name: Check Inputs
     if: github.event_name != 'schedule' || vars.RELEASE_SCHEDULE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Refuse one run for both feeds
+        if: ${{ inputs.publish-staging && inputs.publish-public }}
+        run: |
+          echo "::error::Choose publish-staging or publish-public, not both. GitHub Packages could take versions that nuget.org then refuses."
+          exit 1
+
+  build-cake-host:
+    needs: [check-inputs]
     uses: ./.github/workflows/build-cake-host.yml
     with:
       runner: ubuntu-24.04

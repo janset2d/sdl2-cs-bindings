@@ -17,7 +17,9 @@ public sealed class PublishPublicTaskScenarioTests
 {
     private const string NuGetOrg = "https://api.nuget.org/v3/index.json";
     private const string ApiKey = "oy2-secret-key";
-    private const string GroupId = "sdl2-core-2.32.0-preview.1";
+
+    /// <summary>The last part starts the SHA-256 of "sdl2-core=2.32.0-preview.1,sdl2-gfx=1.1.0-preview.1,…", the whole version mapping.</summary>
+    private const string GroupId = "sdl2-core-2.32.0-preview.1-c9b0dabe";
     private const string VersionsFile = "artifacts/resolve-versions/versions.json";
     private const string SummaryFile = "C:/runner/summary.md";
 
@@ -87,17 +89,18 @@ public sealed class PublishPublicTaskScenarioTests
     }
 
     [Test]
-    [Arguments("2.8.0-preview.1")]
-    [Arguments("2.8.0-preview.2")]
-    public async Task RunAsync_Should_Upload_Nothing_When_The_Feed_Holds_The_Version_Or_A_Higher_One(string published)
+    [Arguments("Janset.SDL2.Image", "2.8.0-preview.1")]
+    [Arguments("Janset.SDL2.Image", "2.8.0-preview.2")]
+    [Arguments("Janset.SDL2.Image.Native", "2.8.0-preview.1")]
+    public async Task RunAsync_Should_Upload_Nothing_When_The_Feed_Holds_The_Version_Or_A_Higher_One(string packageId, string published)
     {
-        _feed.GetVersionsAsync(NuGetOrg, "Janset.SDL2.Image", Arg.Any<CancellationToken>()).Returns([NuGetVersion.Parse(published)]);
+        _feed.GetVersionsAsync(NuGetOrg, packageId, Arg.Any<CancellationToken>()).Returns([NuGetVersion.Parse(published)]);
 
         var result = await RunAsync();
 
         await Assert.That(result.Exception).IsTypeOf<CakeException>();
         await Assert.That(result.Exception!.Message)
-            .Contains($"nuget.org already holds Janset.SDL2.Image {published}; this run has 2.8.0-preview.1.");
+            .Contains($"nuget.org already holds {packageId} {published}; this run has 2.8.0-preview.1.");
         await Assert.That(_staged).IsEmpty();
     }
 
@@ -126,9 +129,9 @@ public sealed class PublishPublicTaskScenarioTests
 
         await Assert.That(failed.Exception).IsTypeOf<CakeException>();
         await Assert.That(failed.Exception!.Message)
-            .Contains($"did not take '{UploadOrder[2]}': 503")
+            .Contains($"did not confirm '{UploadOrder[2]}': 503")
             .And
-            .Contains($"staging group '{GroupId}': {UploadOrder[0]}, {UploadOrder[1]}. Nothing is public.");
+            .Contains($"Confirmed uploads to staging group '{GroupId}': {UploadOrder[0]}, {UploadOrder[1]}. Nothing is public.");
         await Assert.That(_staged).IsEquivalentTo(UploadOrder[..2], CollectionOrdering.Matching);
 
         _staged.Clear();

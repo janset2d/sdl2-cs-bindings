@@ -69,4 +69,5 @@ jobs:
           name: cake-host
           path: ./out/cake-host
           if-no-files-found: error
-          retention-days: 1
+          # As long as the packages of a release run, so that its failed job can be repeated.
+          retention-days: 7

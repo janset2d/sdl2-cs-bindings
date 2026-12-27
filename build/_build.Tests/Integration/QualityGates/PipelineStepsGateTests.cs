@@ -55,6 +55,15 @@ public sealed partial class PipelineStepsGateTests
         await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}");
     }
 
+    [Test]
+    public async Task OneRun_Should_Not_Publish_To_Both_Feeds()
+    {
+        var release = Commands(".github/workflows/release.yml").ReplaceLineEndings("\n");
+
+        await Assert.That(Job(release, "check-inputs")).Contains("if: ${{ inputs.publish-staging && inputs.publish-public }}").And.Contains("exit 1");
+        await Assert.That(Job(release, "build-cake-host")).Contains("needs: [check-inputs]");
+    }
+
     private static string Job(string workflow, string name) => JobStart().Split(workflow).Single(job => job.StartsWith($"{name}:", StringComparison.Ordinal));
 
     /// <summary>The files that the path service names, as far as the code of one of these targets asks for them.</summary>

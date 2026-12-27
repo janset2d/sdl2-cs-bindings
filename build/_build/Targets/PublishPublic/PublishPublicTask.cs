@@ -1,3 +1,4 @@
+using System.Text;
 using Build.Data.Manifest;
 using Build.Data.PackageFeed;
 using Build.Data.Versions;
@@ -58,7 +59,7 @@ public sealed class PublishPublicTask(
         // Core depends on no family, so it goes first.
         var families = PackedPackageLocator.ResolveFamilies(_manifestRepository.Load(), versions).OrderBy(family => family.DependsOn.Count).ToArray();
         var packages = families.SelectMany(family => FindPackages(family.Name, versions.RequireVersion(new PackageFamilyId(family.Name)))).ToArray();
-        var groupId = $"{families[0].Name}-{packages[0].Version.ToNormalizedString()}";
+        var groupId = $"{families[0].Name}-{packages[0].Version.ToNormalizedString()}-{HashOf(versions)}";
 
         await EnsurePublicVersionsAsync(packages, context.CancellationToken);
         await StageAsync(context, packages, groupId, apiKey);
@@ -69,6 +70,13 @@ public sealed class PublishPublicTask(
         {
             context.GitHubActions().Commands.SetStepSummary(ComposeSummary(context, packages, groupId));
         }
+    }
+
+    /// <summary>The same versions find their group again, and a changed one gets a group without the old files.</summary>
+    private static string HashOf(PackageFamilyVersionSet versions)
+    {
+        var mapping = string.Join(',', versions.Select(entry => $"{entry.Family.Value}={entry.Version.ToNormalizedString()}"));
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(mapping)))[..8];
     }
 
     /// <summary>The native package goes first, because the managed one depends on it; symbols need their package.</summary>
@@ -110,12 +118,12 @@ public sealed class PublishPublicTask(
             }
             catch (Exception ex) when (!context.CancellationToken.IsCancellationRequested)
             {
-                var staged = index == 0 ? "nothing" : string.Join(", ", packages.Take(index).Select(package => package.File.GetFilename().FullPath));
+                var staged = index == 0 ? "none" : string.Join(", ", packages.Take(index).Select(package => package.File.GetFilename().FullPath));
 
                 throw new CakeException(
-                    $"nuget.org did not take '{name}': {ex.Message} " +
-                    $"This run put into staging group '{groupId}': {staged}. Nothing is public. Do not promote the group; " +
-                    "re-run the failed job, or fix the cause and dispatch again with the same versions.",
+                    $"nuget.org did not confirm '{name}': {ex.Message} " +
+                    $"Confirmed uploads to staging group '{groupId}': {staged}. Nothing is public. Do not promote the group; look whether " +
+                    "the last file arrived, then re-run the failed job, or fix the cause and dispatch again with the same versions.",
                     ex);
             }
 

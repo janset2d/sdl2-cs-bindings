@@ -19,7 +19,20 @@ public sealed class PublicVersionPolicyTests
     }
 
     [Test]
+    public async Task Validate_Should_Refuse_A_Version_Between_Two_Published_Ones()
+    {
+        var report = PublicVersionPolicy.Validate(
+            "Janset.SDL2.Image",
+            NuGetVersion.Parse("2.8.0-preview.2"),
+            [NuGetVersion.Parse("2.8.0-preview.1"), NuGetVersion.Parse("2.8.0-preview.3")]);
+
+        await Assert.That(report.Errors.Single().Message)
+            .IsEqualTo("nuget.org already holds Janset.SDL2.Image 2.8.0-preview.3; this run has 2.8.0-preview.2.");
+    }
+
+    [Test]
     [Arguments("ci.5.1")]
+    [Arguments("local.1")]
     [Arguments("beta.1")]
     [Arguments("preview")]
     [Arguments("preview.x")]
