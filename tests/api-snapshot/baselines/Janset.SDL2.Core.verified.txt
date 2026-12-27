@@ -457,6 +457,7 @@ namespace Janset.SDL2
         public static int SDL_CondWaitTimeout(Janset.SDL2.SDL_cond cond, Janset.SDL2.SDL_mutex mutex, uint ms) { }
         public static unsafe int SDL_ConvertAudio(Janset.SDL2.SDL_AudioCVTNative* cvt) { }
         public static int SDL_ConvertPixels(int width, int height, Janset.SDL2.SDL_PixelFormatEnum src_format, nint src, int src_pitch, Janset.SDL2.SDL_PixelFormatEnum dst_format, nint dst, int dst_pitch) { }
+        public static int SDL_ConvertPixels(int width, int height, Janset.SDL2.SDL_PixelFormatEnum src_format, System.ReadOnlySpan<byte> src, int src_pitch, Janset.SDL2.SDL_PixelFormatEnum dst_format, System.Span<byte> dst, int dst_pitch) { }
         public static Janset.SDL2.SDL_SurfacePtr SDL_ConvertSurface(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_PixelFormatPtr fmt, uint flags) { }
         public static Janset.SDL2.SDL_SurfacePtr SDL_ConvertSurfaceFormat(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_PixelFormatEnum pixel_format, uint flags) { }
         public static Janset.SDL2.SDL_Cursor SDL_CreateColorCursor(Janset.SDL2.SDL_SurfacePtr surface, int hot_x, int hot_y) { }
@@ -1130,6 +1131,7 @@ namespace Janset.SDL2
         public static int SDL_PollEvent(out Janset.SDL2.SDL_Event @event) { }
         public static unsafe int SDL_PollEvent(Janset.SDL2.SDL_Event* @event) { }
         public static int SDL_PremultiplyAlpha(int width, int height, Janset.SDL2.SDL_PixelFormatEnum src_format, nint src, int src_pitch, Janset.SDL2.SDL_PixelFormatEnum dst_format, nint dst, int dst_pitch) { }
+        public static int SDL_PremultiplyAlpha(int width, int height, Janset.SDL2.SDL_PixelFormatEnum src_format, System.ReadOnlySpan<byte> src, int src_pitch, Janset.SDL2.SDL_PixelFormatEnum dst_format, System.Span<byte> dst, int dst_pitch) { }
         public static void SDL_PumpEvents() { }
         public static int SDL_PushEvent(ref Janset.SDL2.SDL_Event @event) { }
         public static unsafe int SDL_PushEvent(Janset.SDL2.SDL_Event* @event) { }
@@ -1237,6 +1239,7 @@ namespace Janset.SDL2
         public static unsafe void SDL_RenderLogicalToWindow(Janset.SDL2.SDL_Renderer renderer, float logicalX, float logicalY, int* windowX, int* windowY) { }
         public static void SDL_RenderPresent(Janset.SDL2.SDL_Renderer renderer) { }
         public static int SDL_RenderReadPixels(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect? rect, Janset.SDL2.SDL_PixelFormatEnum format, nint pixels, int pitch) { }
+        public static int SDL_RenderReadPixels(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect? rect, Janset.SDL2.SDL_PixelFormatEnum format, System.Span<byte> pixels, int pitch) { }
         public static unsafe int SDL_RenderReadPixelsPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect, Janset.SDL2.SDL_PixelFormatEnum format, nint pixels, int pitch) { }
         public static int SDL_RenderSetClipRect(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect? rect = default) { }
         public static unsafe int SDL_RenderSetClipRectPtr(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Rect* rect) { }
@@ -1402,12 +1405,15 @@ namespace Janset.SDL2
         public static void SDL_UnregisterApp() { }
         public static int SDL_Unsupported() { }
         public static unsafe int SDL_UpdateNVTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, byte* Yplane, int Ypitch, byte* UVplane, int UVpitch) { }
+        public static int SDL_UpdateNVTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? rect, System.ReadOnlySpan<byte> Yplane, int Ypitch, System.ReadOnlySpan<byte> UVplane, int UVpitch) { }
         public static int SDL_UpdateTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? rect, nint pixels, int pitch) { }
+        public static int SDL_UpdateTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? rect, System.ReadOnlySpan<byte> pixels, int pitch) { }
         public static unsafe int SDL_UpdateTexturePtr(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, nint pixels, int pitch) { }
         public static int SDL_UpdateWindowSurface(Janset.SDL2.SDL_Window window) { }
         public static int SDL_UpdateWindowSurfaceRects(Janset.SDL2.SDL_Window window, System.ReadOnlySpan<Janset.SDL2.SDL_Rect> rects) { }
         public static unsafe int SDL_UpdateWindowSurfaceRects(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_Rect* rects, int numrects) { }
         public static unsafe int SDL_UpdateYUVTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, byte* Yplane, int Ypitch, byte* Uplane, int Upitch, byte* Vplane, int Vpitch) { }
+        public static int SDL_UpdateYUVTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? rect, System.ReadOnlySpan<byte> Yplane, int Ypitch, System.ReadOnlySpan<byte> Uplane, int Upitch, System.ReadOnlySpan<byte> Vplane, int Vpitch) { }
         public static int SDL_UpperBlit(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_Rect? srcrect, Janset.SDL2.SDL_SurfacePtr dst) { }
         public static unsafe int SDL_UpperBlit(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* dstrect) { }
         public static int SDL_UpperBlit(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_Rect? srcrect, Janset.SDL2.SDL_SurfacePtr dst, ref Janset.SDL2.SDL_Rect dstrect) { }

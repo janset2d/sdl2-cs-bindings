@@ -37,7 +37,8 @@ public sealed record BindingGenerationConfig
     /// <summary>
     /// Function, then parameter or <c>return</c>, then what stands for the pointer: <c>utf8</c>, <c>latin1</c> or <c>utf16</c> for a text;
     /// <c>in</c>, <c>ref</c> or <c>out</c> for one value; <c>Span(count)</c> or <c>ReadOnlySpan(count)</c> for many, with the parameter or the number that
-    /// holds the length; <c>pointer</c> for a slot that keeps it. A <c>?</c> as in <c>utf8?</c>, <c>in?</c> or <c>Span?(count)</c> says that NULL has a meaning in C.
+    /// holds the length; <c>Pixels(format,width,height,pitch)</c> for pixels, whose length <c>PixelBuffer</c> computes; <c>pointer</c> for a slot that keeps it.
+    /// A <c>?</c> as in <c>utf8?</c>, <c>in?</c> or <c>Span?(count)</c> says that NULL has a meaning in C.
     /// </summary>
     [JsonPropertyName("friendly_forms")] public ImmutableDictionary<string, ImmutableDictionary<string, string>> FriendlyForms { get; init; } = [];
 

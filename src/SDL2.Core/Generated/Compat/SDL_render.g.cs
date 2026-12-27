@@ -236,11 +236,53 @@ namespace Janset.SDL2
             return SDL_UpdateTexturePtr(texture, rect.HasValue ? &rectValue : null, pixels, pitch);
         }
 
+        public static int SDL_UpdateTexture(SDL_Texture texture, SDL_Rect? rect, ReadOnlySpan<byte> pixels, int pitch)
+        {
+            PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(texture, ref rect, pitch), nameof(pixels));
+            var rectValue = rect.GetValueOrDefault();
+            byte pixelsEmpty = default;
+            fixed (byte* pixelsPointer = pixels)
+            {
+                return SDL_UpdateTexturePtr(texture, rect.HasValue ? &rectValue : null, (nint)(pixelsPointer != null ? pixelsPointer : &pixelsEmpty), pitch);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_UpdateYUVTexture(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("const Uint8 *")] byte* Yplane, int Ypitch, [NativeTypeName("const Uint8 *")] byte* Uplane, int Upitch, [NativeTypeName("const Uint8 *")] byte* Vplane, int Vpitch);
 
+        public static int SDL_UpdateYUVTexture(SDL_Texture texture, SDL_Rect? rect, ReadOnlySpan<byte> Yplane, int Ypitch, ReadOnlySpan<byte> Uplane, int Upitch, ReadOnlySpan<byte> Vplane, int Vpitch)
+        {
+            PixelBuffer.Require(Yplane.Length, PixelBuffer.LumaPlane(texture, ref rect, Ypitch), nameof(Yplane));
+            PixelBuffer.Require(Uplane.Length, PixelBuffer.ChromaPlane(texture, ref rect, Upitch), nameof(Uplane));
+            PixelBuffer.Require(Vplane.Length, PixelBuffer.ChromaPlane(texture, ref rect, Vpitch), nameof(Vplane));
+            var rectValue = rect.GetValueOrDefault();
+            byte YplaneEmpty = default;
+            byte UplaneEmpty = default;
+            byte VplaneEmpty = default;
+            fixed (byte* YplanePointer = Yplane)
+            fixed (byte* UplanePointer = Uplane)
+            fixed (byte* VplanePointer = Vplane)
+            {
+                return SDL_UpdateYUVTexture(texture, rect.HasValue ? &rectValue : null, YplanePointer != null ? YplanePointer : &YplaneEmpty, Ypitch, UplanePointer != null ? UplanePointer : &UplaneEmpty, Upitch, VplanePointer != null ? VplanePointer : &VplaneEmpty, Vpitch);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_UpdateNVTexture(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("const Uint8 *")] byte* Yplane, int Ypitch, [NativeTypeName("const Uint8 *")] byte* UVplane, int UVpitch);
+
+        public static int SDL_UpdateNVTexture(SDL_Texture texture, SDL_Rect? rect, ReadOnlySpan<byte> Yplane, int Ypitch, ReadOnlySpan<byte> UVplane, int UVpitch)
+        {
+            PixelBuffer.Require(Yplane.Length, PixelBuffer.LumaPlane(texture, ref rect, Ypitch), nameof(Yplane));
+            PixelBuffer.Require(UVplane.Length, PixelBuffer.ChromaPairs(texture, ref rect, UVpitch), nameof(UVplane));
+            var rectValue = rect.GetValueOrDefault();
+            byte YplaneEmpty = default;
+            byte UVplaneEmpty = default;
+            fixed (byte* YplanePointer = Yplane)
+            fixed (byte* UVplanePointer = UVplane)
+            {
+                return SDL_UpdateNVTexture(texture, rect.HasValue ? &rectValue : null, YplanePointer != null ? YplanePointer : &YplaneEmpty, Ypitch, UVplanePointer != null ? UVplanePointer : &UVplaneEmpty, UVpitch);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_LockTexture(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("void **")] nint* pixels, int* pitch);
@@ -627,6 +669,17 @@ namespace Janset.SDL2
         {
             var rectValue = rect.GetValueOrDefault();
             return SDL_RenderReadPixelsPtr(renderer, rect.HasValue ? &rectValue : null, format, pixels, pitch);
+        }
+
+        public static int SDL_RenderReadPixels(SDL_Renderer renderer, SDL_Rect? rect, SDL_PixelFormatEnum format, Span<byte> pixels, int pitch)
+        {
+            PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(renderer, ref rect, format, pitch), nameof(pixels));
+            var rectValue = rect.GetValueOrDefault();
+            byte pixelsEmpty = default;
+            fixed (byte* pixelsPointer = pixels)
+            {
+                return SDL_RenderReadPixelsPtr(renderer, rect.HasValue ? &rectValue : null, format, (nint)(pixelsPointer != null ? pixelsPointer : &pixelsEmpty), pitch);
+            }
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

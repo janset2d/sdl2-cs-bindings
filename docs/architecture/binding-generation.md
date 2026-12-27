@@ -164,6 +164,10 @@ The kinds of `friendly_forms` are `utf8`, `latin1` and `utf16` for a text, `free
 `ReadOnlySpan(count)` for many, and `pointer` for a slot that keeps its pointer. The brackets name the parameter that holds
 the length, or the number of elements. In `Span(maxnum*size)` the second one is the size of an element, and the form passes 1 for it. `value` returns a copy of what the result points to. A `?` as in `utf8?`, `in?` or `Span?(count)` says that NULL has a meaning in C.
 `in` and `ReadOnlySpan` need a `const` in the header, `ref`, `out` and `Span` its absence.
+`Pixels(src_format,width,height,src_pitch)` is a span of pixels whose length follows from the arguments in the brackets, and the header says whether SDL
+reads or writes it. The form hands them to the method of that name in [`PixelBuffer`](../../src/SDL2.Core/PixelBuffer.cs), which holds the
+formulas; `LumaPlane`, `ChromaPlane` and `ChromaPairs` are those for one plane of YUV. The compiler picks the overload, so a texture or a
+renderer in the brackets stands for the format and the size. A `void *` keeps its form with the address beside it.
 
 Each `enum_typing` entry gives `symbol`, `source_header` and ordered `slots`. A slot gives `slot`
 (an exact parameter or field name, or `$return`), `enum` and `enum_header`. Cite native header

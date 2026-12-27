@@ -118,8 +118,9 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             return [method];
         }
 
-        // A keyword or a missing count tells two forms apart. Without one, a null fits both the pointer and what stands for it.
-        var isDistinct = form.Values.Any(kind => kind.Name is FriendlyFormKind.Ref or FriendlyFormKind.Out || kind is { Length.Length: > 0, HasFixedLength: false });
+        // A keyword, a missing count or a span for a typed pointer tells two forms apart. Without one, a null fits both the pointer and what stands for it.
+        var isDistinct = form.Values.Any(kind => kind.Name is FriendlyFormKind.Ref or FriendlyFormKind.Out || kind is { Length.Length: > 0, HasFixedLength: false }) ||
+            method.ParameterList.Parameters.Any(parameter => parameter.Type is PointerTypeSyntax && form[parameter.Identifier.ValueText].IsPixels);
         var takesNull = form.Values.Any(kind => kind is { Name: FriendlyFormKind.In, TakesNull: true } || kind.HasFixedLength);
         var isRenamed = form.Values.Any(kind => kind.IsText || kind.Name == FriendlyFormKind.Value) || (takesNull && !isDistinct);
         var pointerName = isRenamed ? name + "Ptr" : name;
@@ -131,6 +132,13 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         if (form.Values.Any(kind => kind is { Name: FriendlyFormKind.Ref, TakesNull: true }))
         {
             friendly = friendly.Append(FriendlyForm(method, form, pointerName, byteSpans: false, leavesOutLast: true));
+        }
+
+        // Pixels behind an address keep a form of their own, because the address may come from SDL_LockTexture.
+        if (isRenamed && form.Values.Any(kind => kind.IsPixels))
+        {
+            var addresses = form.ToDictionary(slot => slot.Key, slot => slot.Value.IsPixels ? new FriendlyFormKind(FriendlyFormKind.Pointer) : slot.Value, StringComparer.Ordinal);
+            friendly = friendly.Prepend(FriendlyForm(method, addresses, pointerName, byteSpans: false));
         }
 
         var pointerForm = isRenamed ? PointerForm(method, pointerName) : method;
@@ -179,10 +187,12 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         var isConstant = nativeType.StartsWith("const ", StringComparison.Ordinal);
         var isValue = !isText && type is PointerTypeSyntax { ElementType: not (PointerTypeSyntax or FunctionPointerTypeSyntax) };
         var length = parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == kind.Length)?.Type?.ToString();
+        var names = parameters.Select(parameter => parameter.Identifier.ValueText);
         var isArray = IsCounted(kind, parameters) && (isText ? !isConstant : isValue || type is not PointerTypeSyntax);
 
         return kind switch
         {
+            { IsPixels: true, TakesNull: false } => IsAddressOfPixels(nativeType) && kind.Arguments.Split(',').All(names.Contains),
             { Name: not (FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span), Length.Length: > 0 } => false,
             { Name: FriendlyFormKind.Pointer, TakesNull: false } => !isText,
             { Name: FriendlyFormKind.Utf8 } when parameter is null => isText,
@@ -200,6 +210,9 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             _ => false,
         };
     }
+
+    private static bool IsAddressOfPixels(string nativeType) =>
+        nativeType.Replace(" ", string.Empty, StringComparison.Ordinal) is "constvoid*" or "void*" or "constUint8*" or "Uint8*";
 
     private static bool IsCounted(FriendlyFormKind kind, SeparatedSyntaxList<ParameterSyntax> parameters)
     {
@@ -278,6 +291,12 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             else if (form.Values.Any(kind => kind.Unit == name))
             {
                 parts.AddUnit();
+            }
+            else if (form.GetValueOrDefault(name) is { IsPixels: true } pixels)
+            {
+                // The rectangle goes on to SDL as the part that lies in the texture or the viewport.
+                var arguments = pixels.Arguments.Split(',').Select(argument => form.ContainsKey(argument) ? $"ref {argument}" : argument);
+                parts.AddPixels(parameter, pixels, string.Join(", ", arguments));
             }
             else if (form.Values.Any(kind => kind.Length == name))
             {

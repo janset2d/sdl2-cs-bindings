@@ -236,8 +236,34 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_ConvertPixels(int width, int height, [NativeTypeName("Uint32")] SDL_PixelFormatEnum src_format, [NativeTypeName("const void *")] nint src, int src_pitch, [NativeTypeName("Uint32")] SDL_PixelFormatEnum dst_format, [NativeTypeName("void*")] nint dst, int dst_pitch);
 
+        public static int SDL_ConvertPixels(int width, int height, SDL_PixelFormatEnum src_format, ReadOnlySpan<byte> src, int src_pitch, SDL_PixelFormatEnum dst_format, Span<byte> dst, int dst_pitch)
+        {
+            PixelBuffer.Require(src.Length, PixelBuffer.Pixels(src_format, width, height, src_pitch), nameof(src));
+            PixelBuffer.Require(dst.Length, PixelBuffer.Pixels(dst_format, width, height, dst_pitch), nameof(dst));
+            byte srcEmpty = default;
+            byte dstEmpty = default;
+            fixed (byte* srcPointer = src)
+            fixed (byte* dstPointer = dst)
+            {
+                return SDL_ConvertPixels(width, height, src_format, (nint)(srcPointer != null ? srcPointer : &srcEmpty), src_pitch, dst_format, (nint)(dstPointer != null ? dstPointer : &dstEmpty), dst_pitch);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_PremultiplyAlpha(int width, int height, [NativeTypeName("Uint32")] SDL_PixelFormatEnum src_format, [NativeTypeName("const void *")] nint src, int src_pitch, [NativeTypeName("Uint32")] SDL_PixelFormatEnum dst_format, [NativeTypeName("void*")] nint dst, int dst_pitch);
+
+        public static int SDL_PremultiplyAlpha(int width, int height, SDL_PixelFormatEnum src_format, ReadOnlySpan<byte> src, int src_pitch, SDL_PixelFormatEnum dst_format, Span<byte> dst, int dst_pitch)
+        {
+            PixelBuffer.Require(src.Length, PixelBuffer.Pixels(src_format, width, height, src_pitch), nameof(src));
+            PixelBuffer.Require(dst.Length, PixelBuffer.Pixels(dst_format, width, height, dst_pitch), nameof(dst));
+            byte srcEmpty = default;
+            byte dstEmpty = default;
+            fixed (byte* srcPointer = src)
+            fixed (byte* dstPointer = dst)
+            {
+                return SDL_PremultiplyAlpha(width, height, src_format, (nint)(srcPointer != null ? srcPointer : &srcEmpty), src_pitch, dst_format, (nint)(dstPointer != null ? dstPointer : &dstEmpty), dst_pitch);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_FillRect")]
         public static extern int SDL_FillRectPtr(SDL_SurfacePtr dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("Uint32")] uint color);

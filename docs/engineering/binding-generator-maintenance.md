@@ -152,7 +152,8 @@ its shape checks do not require installed headers, but the other checks require 
   fills or changes the value, what NULL means, what holds the length, and which encoding a text has. Any doubt means `raw_forms` with the reason.
   The header is not enough for a span: look at every backend, because one that goes past the length damages foreign memory without
   an error. The [guarded buffers](../../tests/abi-tests/GuardedBuffersAbiTests.cs) call each function whose parameter has a `Span` or `ReadOnlySpan` kind, with memory
-  between two forbidden pages; where the dummy drivers never reach the memory, the test names the lines of SDL that keep to the length. A reviewer from another model family compares
+  between two forbidden pages; where the dummy drivers never reach the memory, the test names the lines of SDL that keep to the length.
+  A function with pixels gets its cases in [`GuardedPixels`](../../tests/abi-tests/GuardedPixels.cs). A reviewer from another model family compares
   every changed entry with SDL's source.
 - **Callbacks:** a new callback stops the generation until it stands in `callback_forms` or `raw_callbacks`. Read in SDL's source how long it keeps
   the callback, on which thread it calls, whether a removal waits, and what the removal compares: one that compares the function alone
