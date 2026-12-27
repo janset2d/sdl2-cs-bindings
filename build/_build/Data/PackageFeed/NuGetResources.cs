@@ -1,6 +1,6 @@
 using NuGet.Protocol.Core.Types;
 
-namespace Build.Targets.PublishStaging.Services;
+namespace Build.Data.PackageFeed;
 
 internal static class NuGetResources
 {

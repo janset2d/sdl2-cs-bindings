@@ -1,4 +1,4 @@
-using Build.Targets.PublishStaging.Services;
+using Build.Data.PackageFeed;
 using Build.Tests.Fixtures;
 using Cake.Core;
 using Cake.Core.IO;
@@ -6,7 +6,7 @@ using NuGet.Versioning;
 using TUnit.Assertions.Enums;
 using static Build.Tests.Fixtures.NuGetFeedData;
 
-namespace Build.Tests.Integration.PublishStaging;
+namespace Build.Tests.Integration.PackageFeed;
 
 /// <summary>
 /// Drives <see cref="NuGetProtocolFeedClient"/> against a real local folder NuGet feed.

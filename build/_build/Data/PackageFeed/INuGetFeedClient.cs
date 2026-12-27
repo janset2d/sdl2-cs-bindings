@@ -1,7 +1,7 @@
 using Cake.Core.IO;
 using NuGet.Versioning;
 
-namespace Build.Targets.PublishStaging.Services;
+namespace Build.Data.PackageFeed;
 
 public interface INuGetFeedClient
 {

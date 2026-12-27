@@ -2,6 +2,7 @@ using Build.Data.BindingGeneration;
 using Build.Data.Harvest;
 using Build.Data.Manifest;
 using Build.Data.NativePackageMetadata;
+using Build.Data.PackageFeed;
 using Build.Data.Versions;
 using Build.Host.Paths;
 using Cake.Core;
@@ -36,6 +37,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IHarvestStatusRepository, HarvestStatusRepository>();
         services.AddSingleton<IHarvestManifestRepository, HarvestManifestRepository>();
         services.AddSingleton<INativePackageMetadataRepository, NativePackageMetadataRepository>();
+        services.AddSingleton<INuGetFeedClient, NuGetProtocolFeedClient>();
+        services.AddSingleton<PackedPackageLocator>();
 
         return services;
     }

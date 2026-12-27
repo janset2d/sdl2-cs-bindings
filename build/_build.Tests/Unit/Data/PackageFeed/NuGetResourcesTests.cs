@@ -1,9 +1,9 @@
-using Build.Targets.PublishStaging.Services;
+using Build.Data.PackageFeed;
 using Build.Tests.Fixtures;
 using NSubstitute;
 using NuGet.Protocol.Core.Types;
 
-namespace Build.Tests.Unit.Targets.PublishStaging.Services;
+namespace Build.Tests.Unit.Data.PackageFeed;
 
 public sealed class NuGetResourcesTests
 {

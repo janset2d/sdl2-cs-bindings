@@ -8,7 +8,7 @@ using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
 
-namespace Build.Targets.PublishStaging.Services;
+namespace Build.Data.PackageFeed;
 
 public sealed class NuGetProtocolFeedClient(ICakeContext cakeContext, ICakeLog log) : INuGetFeedClient
 {
