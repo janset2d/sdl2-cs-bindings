@@ -69,6 +69,16 @@ namespace SDL2
         public static extern int SDL_GetDefault([NativeTypeName("char **")] byte** name, SDL_Rect* place, int capture);
 
         [DllImport("SDL2")]
+        public static extern int SDL_Queue(uint dev, [NativeTypeName("const void *")] nint data, [NativeTypeName("Uint32")] uint len);
+
+        [DllImport("SDL2")]
+        [return: NativeTypeName("size_t")]
+        public static extern nuint SDL_Read(SDL_RWops context, [NativeTypeName("void*")] nint ptr, [NativeTypeName("size_t")] nuint size, [NativeTypeName("size_t")] nuint maxnum);
+
+        [DllImport("SDL2")]
+        public static extern int SDL_SetData(SDL_Window window, [NativeTypeName("void*")] nint userdata);
+
+        [DllImport("SDL2")]
         public static extern void SDL_GetFilter(delegate* unmanaged[Cdecl]<nint, void>* filter);
 
         [NativeTypeName("#define SDL_HINT_KEY \"SDL_KEY\"")]

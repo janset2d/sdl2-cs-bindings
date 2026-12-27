@@ -405,7 +405,9 @@ namespace Janset.SDL2
         public static int SDL_AudioStreamAvailable(Janset.SDL2.SDL_AudioStream stream) { }
         public static void SDL_AudioStreamClear(Janset.SDL2.SDL_AudioStream stream) { }
         public static int SDL_AudioStreamFlush(Janset.SDL2.SDL_AudioStream stream) { }
+        public static int SDL_AudioStreamGet(Janset.SDL2.SDL_AudioStream stream, System.Span<byte> buf) { }
         public static int SDL_AudioStreamGet(Janset.SDL2.SDL_AudioStream stream, nint buf, int len) { }
+        public static int SDL_AudioStreamPut(Janset.SDL2.SDL_AudioStream stream, System.ReadOnlySpan<byte> buf) { }
         public static int SDL_AudioStreamPut(Janset.SDL2.SDL_AudioStream stream, nint buf, int len) { }
         public static unsafe int SDL_BuildAudioCVT(Janset.SDL2.SDL_AudioCVTNative* cvt, ushort src_format, byte src_channels, int src_rate, ushort dst_format, byte dst_channels, int dst_rate) { }
         public static void SDL_CalculateGammaRamp(float gamma, System.Span<ushort> ramp) { }
@@ -457,6 +459,7 @@ namespace Janset.SDL2
         public static void SDL_DelHintCallback(string name, method callback, nint userdata) { }
         public static unsafe void SDL_DelHintCallbackPtr(byte* name, method callback, nint userdata) { }
         public static void SDL_Delay(uint ms) { }
+        public static uint SDL_DequeueAudio(uint dev, System.Span<byte> data) { }
         public static uint SDL_DequeueAudio(uint dev, nint data, uint len) { }
         public static void SDL_DestroyCond(Janset.SDL2.SDL_cond cond) { }
         public static void SDL_DestroyMutex(Janset.SDL2.SDL_mutex mutex) { }
@@ -612,6 +615,7 @@ namespace Janset.SDL2
         public static unsafe byte* SDL_GameControllerPathForIndex(int joystick_index) { }
         public static int SDL_GameControllerRumble(Janset.SDL2.SDL_GameController gamecontroller, ushort low_frequency_rumble, ushort high_frequency_rumble, uint duration_ms) { }
         public static int SDL_GameControllerRumbleTriggers(Janset.SDL2.SDL_GameController gamecontroller, ushort left_rumble, ushort right_rumble, uint duration_ms) { }
+        public static int SDL_GameControllerSendEffect(Janset.SDL2.SDL_GameController gamecontroller, System.ReadOnlySpan<byte> data) { }
         public static int SDL_GameControllerSendEffect(Janset.SDL2.SDL_GameController gamecontroller, nint data, int size) { }
         public static int SDL_GameControllerSetLED(Janset.SDL2.SDL_GameController gamecontroller, byte red, byte green, byte blue) { }
         public static void SDL_GameControllerSetPlayerIndex(Janset.SDL2.SDL_GameController gamecontroller, int player_index) { }
@@ -965,6 +969,7 @@ namespace Janset.SDL2
         public static unsafe byte* SDL_JoystickPathForIndex(int device_index) { }
         public static int SDL_JoystickRumble(Janset.SDL2.SDL_Joystick joystick, ushort low_frequency_rumble, ushort high_frequency_rumble, uint duration_ms) { }
         public static int SDL_JoystickRumbleTriggers(Janset.SDL2.SDL_Joystick joystick, ushort left_rumble, ushort right_rumble, uint duration_ms) { }
+        public static int SDL_JoystickSendEffect(Janset.SDL2.SDL_Joystick joystick, System.ReadOnlySpan<byte> data) { }
         public static int SDL_JoystickSendEffect(Janset.SDL2.SDL_Joystick joystick, nint data, int size) { }
         public static int SDL_JoystickSetLED(Janset.SDL2.SDL_Joystick joystick, byte red, byte green, byte blue) { }
         public static void SDL_JoystickSetPlayerIndex(Janset.SDL2.SDL_Joystick joystick, int player_index) { }
@@ -1071,6 +1076,7 @@ namespace Janset.SDL2
         public static unsafe int SDL_PushEvent(Janset.SDL2.SDL_Event* @event) { }
         public static int SDL_QueryTexture(Janset.SDL2.SDL_Texture texture, out uint format, out int access, out int w, out int h) { }
         public static unsafe int SDL_QueryTexture(Janset.SDL2.SDL_Texture texture, uint* format, int* access, int* w, int* h) { }
+        public static int SDL_QueueAudio(uint dev, System.ReadOnlySpan<byte> data) { }
         public static int SDL_QueueAudio(uint dev, nint data, uint len) { }
         public static void SDL_Quit() { }
         public static void SDL_QuitSubSystem(uint flags) { }
@@ -1081,10 +1087,12 @@ namespace Janset.SDL2
         public static unsafe Janset.SDL2.SDL_RWops SDL_RWFromFilePtr(byte* file, byte* mode) { }
         public static Janset.SDL2.SDL_RWops SDL_RWFromMem(nint mem, int size) { }
         public static int SDL_RWclose(Janset.SDL2.SDL_RWops context) { }
+        public static nuint SDL_RWread(Janset.SDL2.SDL_RWops context, System.Span<byte> ptr) { }
         public static nuint SDL_RWread(Janset.SDL2.SDL_RWops context, nint ptr, nuint size, nuint maxnum) { }
         public static long SDL_RWseek(Janset.SDL2.SDL_RWops context, long offset, int whence) { }
         public static long SDL_RWsize(Janset.SDL2.SDL_RWops context) { }
         public static long SDL_RWtell(Janset.SDL2.SDL_RWops context) { }
+        public static nuint SDL_RWwrite(Janset.SDL2.SDL_RWops context, System.ReadOnlySpan<byte> ptr) { }
         public static nuint SDL_RWwrite(Janset.SDL2.SDL_RWops context, nint ptr, nuint size, nuint num) { }
         public static void SDL_RaiseWindow(Janset.SDL2.SDL_Window window) { }
         public static ushort SDL_ReadBE16(Janset.SDL2.SDL_RWops src) { }
@@ -1395,7 +1403,9 @@ namespace Janset.SDL2
         public static float SDL_copysignf(float x, float y) { }
         public static double SDL_cos(double x) { }
         public static float SDL_cosf(float x) { }
+        public static ushort SDL_crc16(ushort crc, System.ReadOnlySpan<byte> data) { }
         public static ushort SDL_crc16(ushort crc, nint data, nuint len) { }
+        public static uint SDL_crc32(uint crc, System.ReadOnlySpan<byte> data) { }
         public static uint SDL_crc32(uint crc, nint data, nuint len) { }
         public static double SDL_exp(double x) { }
         public static float SDL_expf(float x) { }

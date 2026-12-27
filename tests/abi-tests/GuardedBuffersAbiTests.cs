@@ -6,6 +6,8 @@ namespace Janset.SDL2.AbiTests;
 
 public sealed class GuardedBuffersAbiTests
 {
+    private const string Effect = "SDL_hidapi_ps3.c:298, SDL_hidapi_ps4.c:866, SDL_hidapi_ps5.c:1002 and SDL_hidapi_shield.c:147 read no more than size";
+
     /// <summary>
     /// They need a device or a real screen, so the line of SDL 2.32.10 that keeps to the length stands here in place of a run.
     /// </summary>
@@ -13,6 +15,8 @@ public sealed class GuardedBuffersAbiTests
     {
         ["SDL.SDL_GameControllerGetSensorData"] = "SDL_gamecontroller.c:2634 takes the smaller of num_values and its own array",
         ["SDL.SDL_GameControllerGetSensorDataWithTimestamp"] = "SDL_gamecontroller.c:2634 takes the smaller of num_values and its own array",
+        ["SDL.SDL_GameControllerSendEffect"] = Effect,
+        ["SDL.SDL_JoystickSendEffect"] = Effect,
         ["SDL.SDL_SensorGetData"] = "SDL_sensor.c:375 takes the smaller of num_values and its own array",
         ["SDL.SDL_SensorGetDataWithTimestamp"] = "SDL_sensor.c:375 takes the smaller of num_values and its own array",
         ["SDL.SDL_SetWindowGammaRamp"] = "SDL_video.c:2939 copies 256 values of each table",

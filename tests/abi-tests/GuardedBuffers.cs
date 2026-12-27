@@ -50,8 +50,12 @@ internal static unsafe class GuardedBuffers
             throw new InvalidOperationException(SDL_GetError());
         }
 
-        var handles = new Dictionary<Type, object>
+        const uint playback = 1; // What SDL_OpenAudio opens has this number.
+        var capture = OpenCapture();
+        var handles = new Dictionary<object, object>
         {
+            [typeof(SDL_AudioStream)] = OpenStream(),
+            [typeof(SDL_RWops)] = OpenMemory(),
             [typeof(SDL_Renderer)] = renderer,
             [typeof(SDL_Window)] = window,
             [typeof(SDL_SurfacePtr)] = surface,
@@ -67,7 +71,8 @@ internal static unsafe class GuardedBuffers
             var pointerForm = classes[name[0]]
                 .GetMethods(BindingFlags.Public | BindingFlags.Static)
                 .Single(method => (method.Name == name[1] || method.Name == name[1] + "Ptr") &&
-                    method.GetParameters().Count(parameter => parameter.ParameterType.IsPointer && function.Value.ContainsKey(parameter.Name!)) == function.Value.Count);
+                    method.GetParameters().Count(parameter => IsAddress(parameter.ParameterType) && function.Value.ContainsKey(parameter.Name!)) == function.Value.Count);
+            handles["dev"] = name[1] == nameof(SDL_DequeueAudio) ? capture : playback;
             report[function.Key] = Run(pointerForm, function.Value, handles);
         }
 
@@ -106,7 +111,7 @@ internal static unsafe class GuardedBuffers
         return functions;
     }
 
-    private static bool Run(MethodInfo pointerForm, IReadOnlyDictionary<string, string> spans, Dictionary<Type, object> handles)
+    private static bool Run(MethodInfo pointerForm, IReadOnlyDictionary<string, string> spans, Dictionary<object, object> handles)
     {
         // Events go in first, so that there is something to read afterwards.
         var isCounted = pointerForm.Name == nameof(SDL_PeepEvents);
@@ -133,7 +138,7 @@ internal static unsafe class GuardedBuffers
         return works;
     }
 
-    private static bool Call(MethodInfo pointerForm, IReadOnlyDictionary<string, string> spans, int length, bool atEnd, Dictionary<Type, object> handles)
+    private static bool Call(MethodInfo pointerForm, IReadOnlyDictionary<string, string> spans, int length, bool atEnd, Dictionary<object, object> handles)
     {
         var parameters = pointerForm.GetParameters();
         var arguments = new object[parameters.Length];
@@ -144,16 +149,17 @@ internal static unsafe class GuardedBuffers
         {
             var (name, type) = (parameters[i].Name!, parameters[i].ParameterType);
 
-            if (type.IsPointer)
+            var kind = spans.TryGetValue(name, out var span) ? span : string.Empty;
+
+            if (type.IsPointer || kind.Length > 0)
             {
-                var kind = spans.TryGetValue(name, out var span) ? span : string.Empty;
-                var element = type.GetElementType()!;
+                var element = type.GetElementType() ?? typeof(byte);
                 var size = checked((kind.Length > 0 ? length : 1) * Marshal.SizeOf(element));
                 var buffer = new GuardedMemory(size);
                 var address = atEnd ? buffer.Last(size) : buffer.First;
                 buffers.Add(buffer);
                 Fill(address, size, length, i, HoldsFloats(element));
-                arguments[i] = Pointer.Box((void*)address, type);
+                arguments[i] = type.IsPointer ? Pointer.Box((void*)address, type) : address;
 
                 // The header of SDL2_gfx says of no array that it is only read, but calls those Src.
                 if (kind.StartsWith("Span", StringComparison.Ordinal) && !name.StartsWith("Src", StringComparison.Ordinal))
@@ -162,13 +168,15 @@ internal static unsafe class GuardedBuffers
                     outputs.Add(() => !new ReadOnlySpan<byte>((void*)address, size).SequenceEqual(before));
                 }
             }
-            else if (spans.Values.Any(kind => kind.EndsWith($"({name})", StringComparison.Ordinal)))
+            else if (spans.Values.Any(other => Counts(other).Contains(name, StringComparer.Ordinal)))
             {
-                arguments[i] = Convert.ChangeType(length, type, CultureInfo.InvariantCulture);
+                // Of two counts the first one is the length, and the other one says how many bytes each element has.
+                var count = spans.Values.Any(other => Counts(other)[0] == name) ? length : 1;
+                arguments[i] = type == typeof(nuint) ? (nuint)count : Convert.ChangeType(count, type, CultureInfo.InvariantCulture);
             }
             else
             {
-                arguments[i] = handles.TryGetValue(type, out var handle) ? handle : Value(name, type, i);
+                arguments[i] = handles.TryGetValue(name, out var handle) || handles.TryGetValue(type, out handle) ? handle : Value(name, type, i);
             }
         }
 
@@ -182,10 +190,51 @@ internal static unsafe class GuardedBuffers
             int count when pointerForm.Name == nameof(SDL_PeepEvents) => count == length && (isReading || hasWritten || length != TypicalLength),
             int code => code >= 0 && (outputs.Count == 0 || hasWritten),
             SDL_bool found => found == SDL_bool.SDL_TRUE,
+            nuint count => count == (nuint)length && (outputs.Count == 0 || hasWritten),
+            uint or ushort when outputs.Count == 0 => Convert.ToUInt32(result, CultureInfo.InvariantCulture) != 0,
             _ => hasWritten,
         };
         buffers.ForEach(buffer => buffer.Dispose());
         return hasWorked;
+    }
+
+    private static bool IsAddress(Type type) => type.IsPointer || type == typeof(nint);
+
+    private static string[] Counts(string kind) => kind.TrimEnd(')').Split('(')[1].Split('*');
+
+    /// <summary>Every byte is a frame, so that every length fits, and the conversion has something to do.</summary>
+    private static SDL_AudioStream OpenStream()
+    {
+        var stream = SDL_NewAudioStream(AUDIO_U8, 1, 22050, AUDIO_U8, 1, 44100);
+        return SDL_AudioStreamPut(stream, new byte[1 << 16]) == 0 ? stream : throw new InvalidOperationException(SDL_GetError());
+    }
+
+    private static SDL_RWops OpenMemory()
+    {
+        const int size = 1 << 16;
+        var memory = Marshal.AllocHGlobal(size);
+        new Span<byte>((void*)memory, size).Fill(1);
+        return SDL_RWFromMem(memory, size);
+    }
+
+    /// <summary>It has no callback, so that SDL puts what it records into a queue.</summary>
+    private static uint OpenCapture()
+    {
+        const uint enough = 1 << 14;
+        var device = SDL_OpenAudioDevice(null, 1, new SDL_AudioSpec { freq = 48000, format = AUDIO_S16LSB, channels = 2, samples = 512 }, out _, 0);
+
+        if (device == 0)
+        {
+            throw new InvalidOperationException(SDL_GetError());
+        }
+
+        SDL_PauseAudioDevice(device, 0);
+        var isReady = Enumerable.Range(0, 500).Any(_ =>
+        {
+            SDL_Delay(10);
+            return SDL_GetQueuedAudioSize(device) >= enough;
+        });
+        return isReady ? device : throw new InvalidOperationException("The device records nothing.");
     }
 
     /// <summary>Small numbers, so that points lie on the picture and indices stay below the number of vertices. Each array gets others.</summary>

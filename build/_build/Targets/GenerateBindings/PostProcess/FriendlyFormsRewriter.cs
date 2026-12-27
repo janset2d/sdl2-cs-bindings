@@ -155,7 +155,9 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
 
     private static IEnumerable<string> PointerSlots(MethodDeclarationSyntax method)
     {
-        foreach (var parameter in method.ParameterList.Parameters.Where(parameter => parameter.Type is PointerTypeSyntax))
+        var parameters = method.ParameterList.Parameters;
+
+        foreach (var parameter in parameters.Where(parameter => parameter.Type is PointerTypeSyntax || IsBuffer(parameter, parameters)))
         {
             yield return parameter.Identifier.ValueText;
         }
@@ -166,19 +168,24 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         }
     }
 
+    /// <summary>A <c>void *</c> with something that says how long it is. Without that, it is a value that SDL only hands on.</summary>
+    private static bool IsBuffer(ParameterSyntax parameter, SeparatedSyntaxList<ParameterSyntax> parameters) =>
+        NativeType(parameter.AttributeLists).Replace(" ", string.Empty, StringComparison.Ordinal) is "void*" or "constvoid*" &&
+        parameters.Any(other => other.Identifier.ValueText is "len" or "size" || other.Identifier.ValueText.EndsWith("pitch", StringComparison.Ordinal));
+
     /// <summary>The header decides which kinds can stand for a slot. A wrong one would hide a write or invent a text.</summary>
     private static bool Fits(MethodDeclarationSyntax method, string slot, Dictionary<string, FriendlyFormKind> form)
     {
         var kind = form[slot];
         var parameters = method.ParameterList.Parameters;
         var parameter = parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == slot);
-        var type = (PointerTypeSyntax)(parameter?.Type ?? method.ReturnType);
+        var type = parameter?.Type ?? method.ReturnType;
         var nativeType = NativeType(parameter?.AttributeLists ?? method.AttributeLists.Where(list => list.Target?.Identifier.ValueText == Result));
         var isText = type.ToString() == "byte*" && nativeType is "const char *" or "char *";
         var isConstant = nativeType.StartsWith("const ", StringComparison.Ordinal);
-        var isValue = !isText && type.ElementType is not (PointerTypeSyntax or FunctionPointerTypeSyntax);
+        var isValue = !isText && type is PointerTypeSyntax { ElementType: not (PointerTypeSyntax or FunctionPointerTypeSyntax) };
         var length = parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == kind.Length)?.Type?.ToString();
-        var isCounted = kind.HasFixedLength || length is "int" or "uint" or "nuint";
+        var isArray = IsCounted(kind, parameters) && (isText ? !isConstant : isValue || type is not PointerTypeSyntax);
 
         return kind switch
         {
@@ -195,10 +202,17 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             { Name: FriendlyFormKind.In } => isValue && isConstant,
             { Name: FriendlyFormKind.Ref, TakesNull: true } => isValue && !isConstant && parameter == parameters.Last(),
             { Name: FriendlyFormKind.Ref or FriendlyFormKind.Out, TakesNull: false } => isValue && !isConstant,
-            { Name: FriendlyFormKind.ReadOnlySpan } => isValue && isConstant && isCounted,
-            { Name: FriendlyFormKind.Span } => (isValue || isText) && !isConstant && isCounted,
+            { Name: FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span } => isArray && isConstant == (kind.Name == FriendlyFormKind.ReadOnlySpan),
             _ => false,
         };
+    }
+
+    private static bool IsCounted(FriendlyFormKind kind, SeparatedSyntaxList<ParameterSyntax> parameters)
+    {
+        return (kind.HasFixedLength || IsCount(kind.Length)) && (kind.Unit.Length == 0 || IsCount(kind.Unit));
+
+        bool IsCount(string name) =>
+            parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == name)?.Type?.ToString() is "int" or "uint" or "nuint";
     }
 
     /// <summary>The type as the header spells it, or nothing when C# spells it the same.</summary>
@@ -239,6 +253,10 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             if (leavesOutLast && parameter == parameters.Last())
             {
                 parts.LeaveOut();
+            }
+            else if (form.Values.Any(kind => kind.Unit == name))
+            {
+                parts.AddUnit();
             }
             else if (form.Values.Any(kind => kind.Length == name))
             {
