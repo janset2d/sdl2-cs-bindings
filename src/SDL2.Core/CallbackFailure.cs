@@ -9,6 +9,7 @@ internal static class CallbackFailure
     public static void End(string function, Exception error)
     {
         var message = $"An exception left the callback of {function}.";
+
 #if NET
         Environment.FailFast(message, error);
 #else

@@ -162,7 +162,7 @@ namespace Janset.SDL2
         public static void SDL_AddHintCallback(string name, SDL_HintCallback callback)
         {
             SDL_DelHintCallback(name, callback);
-            var number = SDL_AddHintCallbackCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)), name);
+            var number = SDL_AddHintCallbackCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)), name ?? throw new ArgumentNullException(nameof(name)));
             SDL_AddHintCallback(name, SDL_AddHintCallbackCallbacks.Pointer, number);
         }
 

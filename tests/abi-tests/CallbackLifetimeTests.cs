@@ -237,7 +237,7 @@ public sealed class CallbackLifetimeTests
         await Assert.That(() => SDL_AddTimer(1, null!)).Throws<ArgumentNullException>();
         await Assert.That(() => SDL_FilterEvents(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => SDL_AddHintCallback("JANSET_CALLBACK", null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => SDL_AddHintCallback((string)null!, (_, _, _) => { })).Throws<ArgumentNullException>();
+        await Assert.That(() => SDL_AddHintCallback(null!, (_, _, _) => { })).Throws<ArgumentNullException>();
         await Assert.That(() => SDL_DelEventWatch(null!)).ThrowsNothing();
     }
 
