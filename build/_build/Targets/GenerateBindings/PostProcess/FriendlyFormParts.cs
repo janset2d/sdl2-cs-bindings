@@ -46,6 +46,7 @@ internal sealed class FriendlyFormParts
         var identifier = parameter.Identifier.Text;
         var local = parameter.Identifier.ValueText;
         var element = (parameter.Type as PointerTypeSyntax)?.ElementType.ToString();
+        var isBuffer = element is null;
 
         switch (kind.Name)
         {
@@ -77,7 +78,7 @@ internal sealed class FriendlyFormParts
                 Line(_outputs, $"{identifier} = {local}Value;");
                 break;
             case FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span:
-                AddSpan(identifier, local, kind, element!);
+                AddSpan(identifier, local, kind, element ?? "byte", isBuffer ? "(nint)" : string.Empty);
                 break;
             default:
                 Add(parameter.WithAttributeLists(default).ToString(), identifier);
@@ -86,6 +87,9 @@ internal sealed class FriendlyFormParts
     }
 
     public void LeaveOut() => _arguments.Add("null");
+
+    /// <summary>The span counts bytes.</summary>
+    public void AddUnit() => _arguments.Add("1");
 
     /// <summary>The spans know their length, so its parameter goes.</summary>
     public void AddLength(ParameterSyntax parameter, IReadOnlyList<string> spans)
@@ -120,11 +124,12 @@ internal sealed class FriendlyFormParts
         Pin($"byte* {local}Pointer = {local}Text");
     }
 
-    private void AddSpan(string identifier, string local, FriendlyFormKind kind, string element)
+    private void AddSpan(string identifier, string local, FriendlyFormKind kind, string element, string cast)
     {
         // An empty span has no address. Where NULL is an error in C, it stands on a value of its own: nothing to draw is no error.
         var needsAddress = !kind.TakesNull && !kind.HasFixedLength;
-        Add($"{kind.Name}<{element}> {identifier}", needsAddress ? $"{local}Pointer != null ? {local}Pointer : &{local}Empty" : $"{local}Pointer");
+        var address = needsAddress ? $"{local}Pointer != null ? {local}Pointer : &{local}Empty" : $"{local}Pointer";
+        Add($"{kind.Name}<{element}> {identifier}", cast.Length > 0 ? $"{cast}({address})" : address);
         Pin($"{element}* {local}Pointer = {identifier}");
 
         if (needsAddress)

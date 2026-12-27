@@ -13,6 +13,8 @@ public sealed class GuardedBuffersAbiTests
     {
         ["SDL.SDL_GameControllerGetSensorData"] = "SDL_gamecontroller.c:2634 takes the smaller of num_values and its own array",
         ["SDL.SDL_GameControllerGetSensorDataWithTimestamp"] = "SDL_gamecontroller.c:2634 takes the smaller of num_values and its own array",
+        ["SDL.SDL_GameControllerSendEffect"] = "SDL_hidapi_ps3.c:298, SDL_hidapi_ps4.c:866 and SDL_hidapi_ps5.c:1002 copy the smaller of size and their own report",
+        ["SDL.SDL_JoystickSendEffect"] = "SDL_hidapi_ps3.c:298, SDL_hidapi_ps4.c:866 and SDL_hidapi_ps5.c:1002 copy the smaller of size and their own report",
         ["SDL.SDL_SensorGetData"] = "SDL_sensor.c:375 takes the smaller of num_values and its own array",
         ["SDL.SDL_SensorGetDataWithTimestamp"] = "SDL_sensor.c:375 takes the smaller of num_values and its own array",
         ["SDL.SDL_SetWindowGammaRamp"] = "SDL_video.c:2939 copies 256 values of each table",

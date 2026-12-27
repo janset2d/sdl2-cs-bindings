@@ -1438,8 +1438,8 @@
           "SDL_RenderFillRectF": { "rect": "in?" },
           "SDL_RenderSetClipRect": { "rect": "in?" },
           "SDL_RenderSetViewport": { "rect": "in?" },
-          "SDL_RenderReadPixels": { "rect": "in?" },
-          "SDL_UpdateTexture": { "rect": "in?" },
+          "SDL_RenderReadPixels": { "rect": "in?", "pixels": "pointer" },
+          "SDL_UpdateTexture": { "rect": "in?", "pixels": "pointer" },
           "SDL_SetWindowMouseRect": { "rect": "in?" },
           "SDL_RenderGeometry": { "vertices": "ReadOnlySpan(num_vertices)", "indices": "ReadOnlySpan?(num_indices)" },
           "SDL_RenderGetScale": { "scaleX": "out", "scaleY": "out" },
@@ -1477,9 +1477,35 @@
           "SDL_GameControllerMappingForGUID": { "return": "freed?" },
           "SDL_GameControllerMapping": { "return": "freed?" },
           "SDL_GameControllerMappingForDeviceIndex": { "return": "freed?" },
-          "SDL_GetDefaultAudioInfo": { "name": "freed?", "spec": "out" }
+          "SDL_GetDefaultAudioInfo": { "name": "freed?", "spec": "out" },
+          "SDL_QueueAudio": { "data": "ReadOnlySpan(len)" },
+          "SDL_DequeueAudio": { "data": "Span(len)" },
+          "SDL_AudioStreamPut": { "buf": "ReadOnlySpan(len)" },
+          "SDL_AudioStreamGet": { "buf": "Span(len)" },
+          "SDL_GameControllerSendEffect": { "data": "ReadOnlySpan(size)" },
+          "SDL_JoystickSendEffect": { "data": "ReadOnlySpan(size)" },
+          "SDL_RWread": { "ptr": "Span(maxnum*size)" },
+          "SDL_RWwrite": { "ptr": "ReadOnlySpan(num*size)" },
+          "SDL_crc16": { "data": "ReadOnlySpan(len)" },
+          "SDL_crc32": { "data": "ReadOnlySpan(len)" }
         },
         "raw_forms": {
+          "SDL keeps the memory after the call.": [
+            "SDL_CreateRGBSurfaceFrom",
+            "SDL_CreateRGBSurfaceWithFormatFrom",
+            "SDL_RWFromConstMem",
+            "SDL_RWFromMem"
+          ],
+          "A span of .NET has the same, or the memory belongs to the allocator of SDL.": [
+            "SDL_SIMDRealloc",
+            "SDL_bsearch",
+            "SDL_memcmp",
+            "SDL_memcpy",
+            "SDL_memmove",
+            "SDL_memset",
+            "SDL_qsort",
+            "SDL_realloc"
+          ],
           "A first color behind the palette makes the length negative, and SDL copies without an end.": [
             "SDL_SetPaletteColors"
           ],
@@ -1576,7 +1602,9 @@
             "SDL_CreateCursor",
             "SDL_RenderGeometryRaw",
             "SDL_UpdateNVTexture",
-            "SDL_UpdateYUVTexture"
+            "SDL_UpdateYUVTexture",
+            "SDL_ConvertPixels",
+            "SDL_PremultiplyAlpha"
           ],
           "The conversion record has a view of its own.": [
             "SDL_BuildAudioCVT",

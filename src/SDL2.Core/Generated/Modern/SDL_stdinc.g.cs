@@ -146,10 +146,28 @@ namespace Janset.SDL2
         [return: NativeTypeName("Uint16")]
         public static partial ushort SDL_crc16([NativeTypeName("Uint16")] ushort crc, [NativeTypeName("const void *")] nint data, [NativeTypeName("size_t")] nuint len);
 
+        public static ushort SDL_crc16(ushort crc, ReadOnlySpan<byte> data)
+        {
+            byte dataEmpty = default;
+            fixed (byte* dataPointer = data)
+            {
+                return SDL_crc16(crc, (nint)(dataPointer != null ? dataPointer : &dataEmpty), (nuint)data.Length);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
         public static partial uint SDL_crc32([NativeTypeName("Uint32")] uint crc, [NativeTypeName("const void *")] nint data, [NativeTypeName("size_t")] nuint len);
+
+        public static uint SDL_crc32(uint crc, ReadOnlySpan<byte> data)
+        {
+            byte dataEmpty = default;
+            fixed (byte* dataPointer = data)
+            {
+                return SDL_crc32(crc, (nint)(dataPointer != null ? dataPointer : &dataEmpty), (nuint)data.Length);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

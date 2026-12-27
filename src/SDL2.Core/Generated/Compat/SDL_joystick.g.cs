@@ -429,6 +429,15 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_JoystickSendEffect(SDL_Joystick joystick, [NativeTypeName("const void *")] nint data, int size);
 
+        public static int SDL_JoystickSendEffect(SDL_Joystick joystick, ReadOnlySpan<byte> data)
+        {
+            byte dataEmpty = default;
+            fixed (byte* dataPointer = data)
+            {
+                return SDL_JoystickSendEffect(joystick, (nint)(dataPointer != null ? dataPointer : &dataEmpty), data.Length);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_JoystickClose(SDL_Joystick joystick);
 
