@@ -76,6 +76,9 @@ for each one, and the proposal looks like a shortcut.
 
 The price and the plain alternative stand beside the recommendation.
 
+When a recorded decision is reopened, an agent that is new to the question does the research. It reads that decision
+last, after it wrote down its own conclusion, because whoever knows the decision tends to confirm it.
+
 ## Claims about SDL and the tools
 
 This rule covers every new claim that SDL, a satellite library, ClangSharp, vcpkg or another tool we build
