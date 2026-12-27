@@ -121,9 +121,15 @@ namespace Janset.SDL2
         [NativeTypeName("Uint16")]
         public ushort version;
 
+        private ushort _type;
+
         /// <include file='../Documentation/SDL_joystick.xml' path='doc/member[@name="SDL_VirtualJoystickDesc.type"]/*'/>
         [NativeTypeName("Uint16")]
-        public ushort type;
+        public SDL_JoystickType type
+        {
+            readonly get => (SDL_JoystickType)_type;
+            set => _type = unchecked((ushort)value);
+        }
 
         /// <include file='../Documentation/SDL_joystick.xml' path='doc/member[@name="SDL_VirtualJoystickDesc.naxes"]/*'/>
         [NativeTypeName("Uint16")]

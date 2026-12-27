@@ -13,9 +13,7 @@ internal static class EnumTyping
 
     public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory, BindingGenerationConfig profile)
     {
-        var roster = profile.EnumTyping ?? throw new InvalidOperationException($"enum-typing: {profile.FamilyId}: roster is required.");
-
-        if (roster.Count == 0)
+        if (profile.EnumTyping.Count == 0)
         {
             return;
         }
@@ -32,19 +30,61 @@ internal static class EnumTyping
         }
 
         var declarations = roots.SelectMany(file => file.Root.DescendantNodes()).ToList();
-        var edits = new EnumSlotEdits(declarations, profile).Find();
+        var slots = new EnumSlotEdits(declarations, profile);
 
         foreach (var (path, root) in roots)
         {
-            var types = root.DescendantNodes().OfType<TypeSyntax>().Where(edits.ContainsKey).ToList();
+            var rewriter = new SlotRewriter(slots.Types, slots.Fields);
+            var updated = rewriter.Visit(root)!;
 
-            if (types.Count == 0)
+            if (!rewriter.AnyChanges)
             {
                 continue;
             }
 
-            var updated = root.ReplaceNodes(types, (type, _) => SyntaxFactory.IdentifierName(edits[type]).WithTriviaFrom(type));
             await files.WriteAllTextLfAsync(path, updated.ToFullString());
+        }
+    }
+
+    private sealed class SlotRewriter(
+        IReadOnlyDictionary<TypeSyntax, SyntaxToken> types, IReadOnlyDictionary<FieldDeclarationSyntax, SyntaxToken> fields) : GeneratedCodeRewriter
+    {
+        public override SyntaxNode? Visit(SyntaxNode? node)
+        {
+            if (node is not TypeSyntax type || !types.TryGetValue(type, out var name))
+            {
+                return base.Visit(node);
+            }
+
+            AnyChanges = true;
+            return SyntaxFactory.IdentifierName(name).WithTriviaFrom(type);
+        }
+
+        public override SyntaxNode? VisitStructDeclaration(StructDeclarationSyntax node)
+        {
+            var members = new List<MemberDeclarationSyntax>();
+
+            foreach (var member in node.Members)
+            {
+                if (member is FieldDeclarationSyntax field && fields.TryGetValue(field, out var type))
+                {
+                    members.AddRange(field.Modifiers.Any(SyntaxKind.FixedKeyword) ? FixedBufferRewriter.WithIndexer(field, type.Text) : Split(field, type.Text));
+                    AnyChanges = true;
+                }
+                else
+                {
+                    members.Add((MemberDeclarationSyntax)Visit(member)!);
+                }
+            }
+
+            return node.WithMembers(SyntaxFactory.List(members));
+        }
+
+        /// <summary>The number of C stays where it is, and the enum stands in front of it.</summary>
+        private static IEnumerable<MemberDeclarationSyntax> Split(FieldDeclarationSyntax field, string type)
+        {
+            var stored = field.Declaration.Type.ToString();
+            return PointerAlignedFieldRewriter.BehindProperty(field, stored, type, storage => $"({type}){storage}", storage => $"{storage} = unchecked(({stored})value)");
         }
     }
 }

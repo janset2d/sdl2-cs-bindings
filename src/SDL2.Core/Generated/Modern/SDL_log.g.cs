@@ -42,7 +42,7 @@ namespace Janset.SDL2
 
     #nullable enable
     /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogOutputFunction"]/*'/>
-    public delegate void SDL_LogOutputFunction(int category, SDL_LogPriority priority, string message);
+    public delegate void SDL_LogOutputFunction(SDL_LogCategory category, SDL_LogPriority priority, string message);
 
     public static unsafe partial class SDL
     {
@@ -54,12 +54,12 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogSetPriority"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_LogSetPriority(int category, SDL_LogPriority priority);
+        public static partial void SDL_LogSetPriority(SDL_LogCategory category, SDL_LogPriority priority);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogGetPriority"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_LogPriority SDL_LogGetPriority(int category);
+        public static partial SDL_LogPriority SDL_LogGetPriority(SDL_LogCategory category);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogResetPriorities"]/*'/>
         [LibraryImport("SDL2")]
@@ -81,7 +81,7 @@ namespace Janset.SDL2
         private static partial void SDL_Log_FixedPrefix([NativeTypeName("const char *")] byte* fmt);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogVerbose"]/*'/>
-        public static void SDL_LogVerbose(int category, string message)
+        public static void SDL_LogVerbose(SDL_LogCategory category, string message)
         {
             using var text = new PreformattedText(message);
             fixed (byte* fmt = text.Format)
@@ -92,10 +92,10 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogVerbose")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogVerbose_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogVerbose_FixedPrefix(SDL_LogCategory category, [NativeTypeName("const char *")] byte* fmt);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogDebug"]/*'/>
-        public static void SDL_LogDebug(int category, string message)
+        public static void SDL_LogDebug(SDL_LogCategory category, string message)
         {
             using var text = new PreformattedText(message);
             fixed (byte* fmt = text.Format)
@@ -106,10 +106,10 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogDebug")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogDebug_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogDebug_FixedPrefix(SDL_LogCategory category, [NativeTypeName("const char *")] byte* fmt);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogInfo"]/*'/>
-        public static void SDL_LogInfo(int category, string message)
+        public static void SDL_LogInfo(SDL_LogCategory category, string message)
         {
             using var text = new PreformattedText(message);
             fixed (byte* fmt = text.Format)
@@ -120,10 +120,10 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogInfo")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogInfo_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogInfo_FixedPrefix(SDL_LogCategory category, [NativeTypeName("const char *")] byte* fmt);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogWarn"]/*'/>
-        public static void SDL_LogWarn(int category, string message)
+        public static void SDL_LogWarn(SDL_LogCategory category, string message)
         {
             using var text = new PreformattedText(message);
             fixed (byte* fmt = text.Format)
@@ -134,10 +134,10 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogWarn")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogWarn_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogWarn_FixedPrefix(SDL_LogCategory category, [NativeTypeName("const char *")] byte* fmt);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogError"]/*'/>
-        public static void SDL_LogError(int category, string message)
+        public static void SDL_LogError(SDL_LogCategory category, string message)
         {
             using var text = new PreformattedText(message);
             fixed (byte* fmt = text.Format)
@@ -148,10 +148,10 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogError")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogError_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogError_FixedPrefix(SDL_LogCategory category, [NativeTypeName("const char *")] byte* fmt);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogCritical"]/*'/>
-        public static void SDL_LogCritical(int category, string message)
+        public static void SDL_LogCritical(SDL_LogCategory category, string message)
         {
             using var text = new PreformattedText(message);
             fixed (byte* fmt = text.Format)
@@ -162,10 +162,10 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogCritical")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogCritical_FixedPrefix(int category, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogCritical_FixedPrefix(SDL_LogCategory category, [NativeTypeName("const char *")] byte* fmt);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogMessage"]/*'/>
-        public static void SDL_LogMessage(int category, SDL_LogPriority priority, string message)
+        public static void SDL_LogMessage(SDL_LogCategory category, SDL_LogPriority priority, string message)
         {
             using var text = new PreformattedText(message);
             fixed (byte* fmt = text.Format)
@@ -176,7 +176,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LogMessage")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        private static partial void SDL_LogMessage_FixedPrefix(int category, SDL_LogPriority priority, [NativeTypeName("const char *")] byte* fmt);
+        private static partial void SDL_LogMessage_FixedPrefix(SDL_LogCategory category, SDL_LogPriority priority, [NativeTypeName("const char *")] byte* fmt);
 
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogGetOutputFunction"]/*'/>
         [LibraryImport("SDL2")]
@@ -212,7 +212,7 @@ namespace Janset.SDL2
             {
                 try
                 {
-                    Current?.Invoke(category, priority, NativeText.Read((nint)message));
+                    Current?.Invoke((SDL_LogCategory)category, priority, NativeText.Read((nint)message));
                 }
                 catch (Exception error)
                 {

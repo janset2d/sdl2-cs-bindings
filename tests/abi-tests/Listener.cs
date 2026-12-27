@@ -26,11 +26,11 @@ internal sealed class Listener(List<string> seen)
     public void OnHint(string name, string? oldValue, string? newValue) => seen.Add($"{name}:{oldValue ?? "null"}>{newValue ?? "null"}");
 
     /// <summary>The output function is one for the process, and other tests log on their own threads.</summary>
-    public void OnLog(int category, SDL_LogPriority priority, string message)
+    public void OnLog(SDL_LogCategory category, SDL_LogPriority priority, string message)
     {
         if (Environment.CurrentManagedThreadId == _thread)
         {
-            seen.Add(string.Join(" ", Text(category), priority, message));
+            seen.Add(string.Join(" ", category, priority, message));
         }
     }
 
@@ -84,9 +84,10 @@ internal sealed class Listener(List<string> seen)
 
     internal sealed class Reference(WeakReference<Listener> target)
     {
-        /// <summary>Whether the object survives a collection.</summary>
+        /// <summary>Whether the object survives a collection. Inlined, the answer would itself keep the object in the frame of the test on 32-bit .NET Framework.</summary>
         public bool IsAlive
         {
+            [MethodImpl(MethodImplOptions.NoInlining)]
             get
             {
                 Collect();

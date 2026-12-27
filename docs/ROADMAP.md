@@ -18,7 +18,7 @@ without regenerating. No published package carries the generated bindings yet.
 
 The milestone [First SDL2 preview](https://github.com/janset2d/sdl2-cs-bindings/milestone/16) shows how far it is. In this order:
 
-1. **Everyday calls without `unsafe`:** event types ([#298](https://github.com/janset2d/sdl2-cs-bindings/issues/298)).
+1. **Everyday calls without `unsafe`:** the text and the dropped file of an event ([#312](https://github.com/janset2d/sdl2-cs-bindings/issues/312)).
 2. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
 3. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It

@@ -1,6 +1,5 @@
+using System.Collections.Immutable;
 using System.Text;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 using Build.Data.BindingGeneration.Models;
 using Build.Targets.GenerateBindings;
 using Build.Tests.Fixtures;
@@ -10,12 +9,9 @@ namespace Build.Tests.Scenarios.GenerateBindings;
 
 public sealed class EnumTypingTests
 {
-    private const string RendererHeader = "SDL_render.h";
-    private const string Method = "SDL_TestEnum";
-    private const string FieldOwner = "SDL_RendererInfo";
+    private const string Flags = "SDL_TestEnum.flags";
     private const string RendererEnum = "SDL_RendererFlags";
     private const string PixelEnum = "SDL_PixelFormatEnum";
-    private const string PixelsHeader = "SDL_pixels.h";
     private const string CompatFixture = "BindingGeneration/Generation/enum-typing-compat.cs.txt";
     private const string PixelFixture = "BindingGeneration/Generation/enum-typing-pixels.cs.txt";
 
@@ -68,41 +64,40 @@ public sealed class EnumTypingTests
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => ApplyTypedAsync(world, root));
 
         await Assert.That(error?.Message).IsEqualTo("""
-            enum-typing: sdl2-core SDL_TestEnum.$return: slot already has type 'SDL_PixelFormatEnum'.
-            enum-typing: sdl2-core SDL_TestEnum.flags: slot already has type 'SDL_RendererFlags'.
-            enum-typing: sdl2-core SDL_RendererInfo.flags: slot already has type 'SDL_RendererFlags'.
+            enum-typing: sdl2-core: 'SDL_TestEnum.return' already has the type 'SDL_PixelFormatEnum'.
+            enum-typing: sdl2-core: 'SDL_TestEnum.flags' already has the type 'SDL_RendererFlags'.
+            enum-typing: sdl2-core: 'SDL_*Info.flags' already has the type 'SDL_RendererFlags'.
             """);
         await AssertBytesAsync(world, $"{root}/SDL_render.g.cs", input);
         await AssertBytesAsync(world, $"{root}/SDL_pixels.g.cs", enumText);
     }
 
     [Test]
-    public async Task ApplyAsync_Should_Refuse_An_Invalid_Roster_Without_Writing()
+    public async Task ApplyAsync_Should_Refuse_An_Entry_That_Is_Empty_Or_Fits_Nothing_Or_Fits_Twice()
     {
-        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
-        {
-            FamilyId = "sdl2-core",
-            EnumTyping =
-            [
-                Entry(FieldOwner, new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
-                Entry("SDL_KeepInteger"),
-                Entry("SDL_Missing", new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
-                Entry(Method, new() { Slot = "flags", EnumHeader = RendererHeader },
-                    new() { Slot = "keep", Enum = "SDL_MissingEnum", EnumHeader = RendererHeader },
-                    new() { Slot = "keep", Enum = RendererEnum, EnumHeader = RendererHeader },
-                    new() { Slot = "missing", Enum = RendererEnum, EnumHeader = RendererHeader }),
-                Entry(Method, new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
-            ],
-        };
+        var profile = Profile(
+            ("SDL_EmptyEnum", []),
+            ("SDL_MissingEnum", ["SDL_TestEnum.keep"]),
+            (RendererEnum, ["SDL_TestEnum.flags", "SDL_Test*.flags", "SDL_TestEnum.missing", "SDL_Gone*.flags", "sdl_testenum.keep"]));
 
-        await AssertRefusedAsync(profile, FixtureLoader.Load(CompatFixture),
-            "enum-typing: sdl2-core SDL_KeepInteger: at least one slot is required.\n" +
-            "enum-typing: sdl2-core SDL_Missing: expected one generated symbol in 'SDL_render.h'.\n" +
-            "enum-typing: sdl2-core SDL_TestEnum.flags: enum is required.\n" +
-            "enum-typing: sdl2-core SDL_TestEnum.keep: expected one generated enum 'SDL_MissingEnum' in 'SDL_render.h'.\n" +
-            "enum-typing: sdl2-core SDL_TestEnum.keep: slot is listed twice.\n" +
-            "enum-typing: sdl2-core SDL_TestEnum.missing: generated slot was not found.\n" +
-            "enum-typing: sdl2-core SDL_TestEnum: symbol is listed twice.");
+        await AssertRefusedAsync(profile, FixtureLoader.Load(CompatFixture), """
+            enum-typing: sdl2-core: 'SDL_EmptyEnum' names no parameter, result or field.
+            enum-typing: sdl2-core: expected one generated enum 'SDL_MissingEnum'.
+            enum-typing: sdl2-core: SDL_TestEnum.flags: the roster names it twice.
+            enum-typing: sdl2-core: 'SDL_TestEnum.missing' fits no parameter, result or field.
+            enum-typing: sdl2-core: 'SDL_Gone*.flags' fits no parameter, result or field.
+            enum-typing: sdl2-core: 'sdl_testenum.keep' fits no parameter, result or field.
+            """);
+    }
+
+    [Test]
+    public async Task ApplyAsync_Should_Put_The_Enum_In_Front_Of_A_Smaller_Number_And_An_Array()
+    {
+        var root = "Janset.SDL2.Core/Generated/Modern";
+        var world = TypedWorld(root, SmallNumbersInput, string.Empty);
+        await ApplyAsync(world, root, Profile((RendererEnum, ["SDL_*Event.kind", "SDL_Log*.kind", "SDL_FlagsEvent.many"])));
+
+        await Assert.That(world.ReadAllText($"{root}/SDL_render.g.cs")).IsEqualTo(SmallNumbersExpected);
     }
 
     [Test]
@@ -119,24 +114,13 @@ public sealed class EnumTypingTests
                 .Replace("static extern", "static partial", StringComparison.Ordinal);
         }
 
-        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
-        {
-            FamilyId = "sdl2-core",
-            EnumTyping =
-            [
-                Entry(Method,
-                    new() { Slot = "index", Enum = RendererEnum, EnumHeader = RendererHeader },
-                    new() { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader },
-                    new() { Slot = "$return", Enum = RendererEnum, EnumHeader = RendererHeader }),
-                Entry(FieldOwner, new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
-            ],
-        };
+        var profile = Profile((RendererEnum, ["SDL_TestEnum.index", "SDL_TestEnum.flags", "SDL_TestEnum.return", "SDL_RendererInfo.flags"]));
 
         await AssertRefusedAsync(profile, input,
             """
-            enum-typing: sdl2-core SDL_TestEnum.flags: native type 'unsigned long' has a platform-dependent width.
-            enum-typing: sdl2-core SDL_TestEnum.$return: native type 'long' has a platform-dependent width.
-            enum-typing: sdl2-core SDL_RendererInfo.flags: native type 'unsigned long' has a platform-dependent width.
+            enum-typing: sdl2-core: SDL_TestEnum.flags: native type 'unsigned long' has a platform-dependent width.
+            enum-typing: sdl2-core: SDL_TestEnum.return: native type 'long' has a platform-dependent width.
+            enum-typing: sdl2-core: SDL_RendererInfo.flags: native type 'unsigned long' has a platform-dependent width.
             """, codegen);
     }
 
@@ -156,16 +140,11 @@ public sealed class EnumTypingTests
         };
         var input = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}.cs.txt")
             .Replace("[NativeTypeName(\"Uint32\")] uint flags,", $"[NativeTypeName(\"{annotation}\")] {managedType} flags,", StringComparison.Ordinal);
-        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
-        {
-            FamilyId = "sdl2-core",
-            EnumTyping = [Entry(Method, new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader })],
-        };
         var message = annotation == "long long"
             ? "'long' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width."
             : $"native type '{annotation}' has a platform-dependent width.";
 
-        await AssertRefusedAsync(profile, input, $"enum-typing: sdl2-core SDL_TestEnum.flags: {message}", codegen);
+        await AssertRefusedAsync(Profile((RendererEnum, [Flags])), input, $"enum-typing: sdl2-core: {Flags}: {message}", codegen);
     }
 
     [Test]
@@ -189,51 +168,17 @@ public sealed class EnumTypingTests
     }
 
     [Test]
-    [Arguments(
-        "byte", "SDL_RendererFlags", "SDL_render.h",
-        "enum-typing: sdl2-core SDL_TestEnum.flags: 'byte' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
-    [Arguments(
-        "uint**", "SDL_RendererFlags", "SDL_render.h",
-        "enum-typing: sdl2-core SDL_TestEnum.flags: 'uint**' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
-    [Arguments(
-        "[NativeTypeName(\"Uint32[4]\")] uint*", "SDL_RendererFlags", "SDL_render.h",
-        "enum-typing: sdl2-core SDL_TestEnum.flags: 'uint*' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
-    [Arguments(
-        "[NativeTypeName(\"unsigned long *\")] uint*", "SDL_RendererFlags", "SDL_render.h",
-        "enum-typing: sdl2-core SDL_TestEnum.flags: 'uint*' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
-    [Arguments(
-        "uint", "SDL_RendererFlags", "SDL_pixels.h",
-        "enum-typing: sdl2-core SDL_TestEnum.flags: expected one generated enum 'SDL_RendererFlags' in 'SDL_pixels.h'.")]
-    public async Task ApplyAsync_Should_Refuse_An_Unsupported_Slot_Or_Wrong_Header(string oldType, string enumName, string header, string message)
+    [Arguments("byte", "byte")]
+    [Arguments("uint**", "uint**")]
+    [Arguments("[NativeTypeName(\"Uint32[4]\")] uint*", "uint*")]
+    [Arguments("[NativeTypeName(\"unsigned long *\")] uint*", "uint*")]
+    public async Task ApplyAsync_Should_Refuse_A_Parameter_Of_Another_Width(string parameter, string type)
     {
         var input = FixtureLoader.Load(CompatFixture)
-            .Replace("[NativeTypeName(\"Uint32\")] uint flags, uint keep", $"{oldType} flags, uint keep", StringComparison.Ordinal);
-        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
-        {
-            FamilyId = "sdl2-core",
-            EnumTyping = [Entry(Method, new EnumTypingSlot { Slot = "flags", Enum = enumName, EnumHeader = header })],
-        };
+            .Replace("[NativeTypeName(\"Uint32\")] uint flags, uint keep", $"{parameter} flags, uint keep", StringComparison.Ordinal);
 
-        await AssertRefusedAsync(profile, input, message);
-    }
-
-    [Test]
-    [Arguments("null", "enum-typing: sdl2-core: roster is required.")]
-    [Arguments("[null]", "enum-typing: sdl2-core: roster entry is required.")]
-    [Arguments(
-        """[{"symbol":"SDL_TestEnum","source_header":"SDL_render.h","slots":null}]""",
-        "enum-typing: sdl2-core SDL_TestEnum: at least one slot is required.")]
-    [Arguments(
-        """[{"symbol":"SDL_TestEnum","source_header":"SDL_render.h","slots":[null]}]""",
-        "enum-typing: sdl2-core SDL_TestEnum: slot entry is required.")]
-    public async Task ApplyAsync_Should_Refuse_Explicit_Json_Nulls(string roster, string message)
-    {
-        var json = JsonSerializer.SerializeToNode(ManifestFixture.RealCoreLibrary.BindingGeneration) ??
-            throw new InvalidOperationException("Core profile serialized as null.");
-        json["enum_typing"] = JsonNode.Parse(roster);
-        var profile = json.Deserialize<BindingGenerationConfig>() ?? throw new InvalidOperationException("Core profile deserialized as null.");
-
-        await AssertRefusedAsync(profile with { FamilyId = "sdl2-core" }, FixtureLoader.Load(CompatFixture), message);
+        await AssertRefusedAsync(Profile((RendererEnum, [Flags])), input,
+            $"enum-typing: sdl2-core: {Flags}: '{type}' and enum '{RendererEnum}' with underlying type 'int' do not have the same ABI width.");
     }
 
     private static FakeCakeWorld TypedWorld(string root, string input, string enumText) =>
@@ -241,20 +186,12 @@ public sealed class EnumTypingTests
             .WithTextFile($"{root}/SDL_render.g.cs", input)
             .WithTextFile($"{root}/SDL_pixels.g.cs", enumText);
 
-    private static async Task ApplyTypedAsync(FakeCakeWorld world, string root)
+    private static Task ApplyTypedAsync(FakeCakeWorld world, string root) =>
+        ApplyAsync(world, root, Profile((PixelEnum, ["SDL_TestEnum.return"]), (RendererEnum, ["SDL_TestEnum.flags", "SDL_*Info.flags"])));
+
+    private static async Task ApplyAsync(FakeCakeWorld world, string root, BindingGenerationConfig profile)
     {
         var config = await PostProcessFixture.ConfigAsync(world);
-        var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
-        {
-            FamilyId = "sdl2-core",
-            EnumTyping =
-            [
-                Entry(Method, new() { Slot = "$return", Enum = PixelEnum, EnumHeader = PixelsHeader },
-                    new() { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
-                Entry(FieldOwner, new EnumTypingSlot { Slot = "flags", Enum = RendererEnum, EnumHeader = RendererHeader }),
-            ],
-        };
-
         await BindingPostProcess.ApplyAsync(world.CakeContext, config, profile, world.RepoRoot.Combine(root), "enum-typing");
     }
 
@@ -272,20 +209,106 @@ public sealed class EnumTypingTests
         var root = $"Janset.SDL2.Core/Generated/{codegen}";
         var source = $"{root}/SDL_render.g.cs";
         var world = PostProcessFixture.World().WithTextFile(source, input);
-        var config = await PostProcessFixture.ConfigAsync(world);
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            BindingPostProcess.ApplyAsync(world.CakeContext, config, profile, world.RepoRoot.Combine(root), "enum-typing"));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => ApplyAsync(world, root, profile));
 
         await Assert.That(error?.Message).IsEqualTo(message);
         await Assert.That(world.ReadAllText(source)).IsEqualTo(input);
     }
 
-    private static EnumTypingEntry Entry(string symbol, params EnumTypingSlot[] slots) => new()
+    private static BindingGenerationConfig Profile(params (string Enum, string[] Slots)[] roster) => ManifestFixture.RealCoreLibrary.BindingGeneration with
     {
-        Symbol = symbol,
-        SourceHeader = RendererHeader,
-        Slots = [.. slots],
+        FamilyId = "sdl2-core",
+        EnumTyping = roster.ToImmutableDictionary(entry => entry.Enum, entry => entry.Slots.ToImmutableList(), StringComparer.Ordinal),
     };
+
+    /// <summary>A variadic function is a public method over a private import, and the second record has the enum in C already.</summary>
+    private const string SmallNumbersInput = """
+        namespace SDL2
+        {
+            public enum SDL_RendererFlags { One }
+
+            public unsafe struct SDL_FlagsEvent
+            {
+                [NativeTypeName("Uint8")]
+                public byte @kind;
+
+                [NativeTypeName("Uint32[2]")]
+                public fixed uint many[2];
+            }
+
+            public struct SDL_TypedEvent
+            {
+                public SDL_RendererFlags kind;
+            }
+
+            public static unsafe partial class SDL
+            {
+                public static void SDL_Log(int kind, string message) => SDL_Log_FixedPrefix(kind, null);
+
+                private static extern void SDL_Log_FixedPrefix(int kind, byte* fmt);
+            }
+        }
+        """;
+
+    private const string SmallNumbersExpected = """
+        namespace SDL2
+        {
+            public enum SDL_RendererFlags { One }
+
+            public unsafe struct SDL_FlagsEvent
+            {
+                private byte _kind;
+
+                [NativeTypeName("Uint8")]
+                public SDL_RendererFlags @kind
+                {
+                    readonly get => (SDL_RendererFlags)_kind;
+                    set => _kind = unchecked((byte)value);
+                }
+
+                [NativeTypeName("Uint32[2]")]
+                public _many_e__FixedBuffer many;
+
+                [StructLayout(LayoutKind.Sequential)]
+                public partial struct _many_e__FixedBuffer
+                {
+                    public SDL_RendererFlags e0;
+                    public SDL_RendererFlags e1;
+
+                    public unsafe SDL_RendererFlags this[int index]
+                    {
+                        readonly get
+                        {
+                            fixed (SDL_RendererFlags* first = &e0)
+                            {
+                                return first[(uint)index < 2 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                            }
+                        }
+
+                        set
+                        {
+                            fixed (SDL_RendererFlags* first = &e0)
+                            {
+                                first[(uint)index < 2 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                            }
+                        }
+                    }
+                }
+            }
+
+            public struct SDL_TypedEvent
+            {
+                public SDL_RendererFlags kind;
+            }
+
+            public static unsafe partial class SDL
+            {
+                public static void SDL_Log(SDL_RendererFlags kind, string message) => SDL_Log_FixedPrefix(kind, null);
+
+                private static extern void SDL_Log_FixedPrefix(SDL_RendererFlags kind, byte* fmt);
+            }
+        }
+        """;
 
     private const string EnumBasisInput = """
         namespace SDL2.Image;

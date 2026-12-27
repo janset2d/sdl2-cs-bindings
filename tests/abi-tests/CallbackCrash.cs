@@ -18,7 +18,7 @@ internal static class CallbackCrash
 
         try
         {
-            SDL_Event @event = new() { type = (uint)SDL_EventType.SDL_USEREVENT };
+            SDL_Event @event = new() { type = SDL_EventType.SDL_USEREVENT };
             SDL_PushEvent(ref @event);
         }
         catch (InvalidOperationException error)

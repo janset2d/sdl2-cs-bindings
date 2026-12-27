@@ -62,6 +62,21 @@ public sealed class CallbackFormsRewriterTests
     }
 
     [Test]
+    public async Task Rewrite_Should_Give_The_Delegate_An_Enum_That_The_Roster_Of_Enums_Knows()
+    {
+        var typed = Profile with
+        {
+            CallbackTypes = Profile.CallbackTypes.SetItem("SDL_FinishedCallback", "void (SDL_LogCategory channel)"),
+            EnumTyping = ImmutableDictionary<string, ImmutableList<string>>.Empty.Add("SDL_LogCategory", ["SDL_Log*.category"]),
+        };
+        var output = PostProcessFixture.RewriteToLf(FixtureLoader.Load(Source), new CallbackFormsRewriter(typed, isModern: true));
+
+        await Assert.That(output).Contains("public delegate void SDL_FinishedCallback(SDL_LogCategory channel);");
+        await Assert.That(output).Contains("Current?.Invoke((SDL_LogCategory)channel);");
+        await Assert.That(Errors(typed with { EnumTyping = [] })).Contains("callback_types describes another callback than the header");
+    }
+
+    [Test]
     public async Task Rewrite_Should_Ask_For_A_Decision_About_A_Function_And_About_A_Field()
     {
         var undecided = Profile with { RawCallbacks = Profile.RawCallbacks.SetItem("A reason.", ["SDL_GetHook"]) };

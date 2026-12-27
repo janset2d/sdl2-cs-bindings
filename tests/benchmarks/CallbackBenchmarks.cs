@@ -27,7 +27,7 @@ public class CallbackBenchmarks
 
         for (var i = 0; i < Events; i++)
         {
-            SDL_Event @event = new() { type = (uint)SDL_EventType.SDL_USEREVENT };
+            SDL_Event @event = new() { type = SDL_EventType.SDL_USEREVENT };
             SDL_PushEvent(ref @event);
         }
     }

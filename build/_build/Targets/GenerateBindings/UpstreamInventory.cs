@@ -1,8 +1,10 @@
+using System.Collections.Immutable;
 using System.Text.RegularExpressions;
 using Build.Data.BindingGeneration;
 using Build.Data.BindingGeneration.Models;
 using Build.Host;
 using Build.Host.Cake;
+using Build.Targets.GenerateBindings.PostProcess;
 using Build.Tools.ClangSharp;
 using Cake.Common.Diagnostics;
 using Cake.Core;
@@ -59,7 +61,8 @@ internal sealed partial class UpstreamInventory(
         IReadOnlyCollection<string> exports = family.Dynapi is not null && (await exportLists.LoadAsync(context.CancellationToken)).TryGetValue(out var list)
             ? list.PublicSymbols
             : [];
-        var source = Comment().Replace(await ReadAsync(headers), " ");
+        var commented = await ReadAsync(headers);
+        var source = Comment().Replace(commented, " ");
         var code = await ReadAsync(context.FileSystem.GetDirectory(generated).GetFiles("*.cs", SearchScope.Recursive).Select(file => file.Path));
         var project = context.Paths.RepoRoot.CombineWithFilePath(family.GenerationProject).GetDirectory();
         var byHand = await ReadAsync(context.FileSystem.GetDirectory(project).GetFiles("*.cs", SearchScope.Current).Select(file => file.Path));
@@ -69,6 +72,7 @@ internal sealed partial class UpstreamInventory(
             .. CheckTypes(source, code, excluded, [.. family.LeftOutTypes.Values.SelectMany(names => names)]),
             .. CheckMacros(source, code + '\n' + byHand, [.. family.LeftOutMacros.Values.SelectMany(names => names)]),
             .. CheckHandles(source, family.OpaqueHandles.AutoDetectWellKnown.Select(handle => handle.Name)),
+            .. CheckEnums(commented, family.EnumTyping),
         ];
 
         foreach (var declaration in undecided)
@@ -166,6 +170,43 @@ internal sealed partial class UpstreamInventory(
         .Where(handle => Regex.IsMatch(headers, $@"\bstruct\s+_?{handle}\s*\{{", RegexOptions.None, TimeSpan.FromSeconds(1)))
         .Select(handle => $"The handle '{handle}' has fields now: decide in opaque_handles whether it stays one.");
 
+    /// <summary>C keeps an enumerator in a plain integer and says in the comment of which enum it is.</summary>
+    /// <param name="headers">The headers that the family generates from, with their comments.</param>
+    /// <param name="roster">The enums and the numbers that have them, as <c>enum_typing</c> spells them.</param>
+    public static IEnumerable<string> CheckEnums(string headers, IReadOnlyDictionary<string, ImmutableList<string>> roster)
+    {
+        var enums = EnumDeclaration().Matches(Comment().Replace(headers, " ")).Select(match => match.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
+
+        foreach (var (slot, comment) in PlainIntegers(headers.ReplaceLineEndings("\n")).OrderBy(integer => integer.Slot, StringComparer.Ordinal))
+        {
+            var named = Word().Matches(comment).Select(word => word.Value).FirstOrDefault(enums.Contains);
+            var given = roster.Where(entry => entry.Value.Any(pattern => EnumSlotEdits.Fits(pattern, slot))).Select(entry => entry.Key).ToList();
+
+            if (named is not null && !given.Contains(named, StringComparer.Ordinal))
+            {
+                yield return given.Count == 0
+                    ? $"'{slot}' is a plain integer, and its comment names '{named}': give it that enum in enum_typing."
+                    : $"enum_typing gives '{slot}' the enum '{given[0]}', and its comment names '{named}'.";
+            }
+        }
+    }
+
+    private static IEnumerable<(string Slot, string Comment)> PlainIntegers(string headers)
+    {
+        var fields = Record().Matches(headers).SelectMany(record => IntegerField()
+            .Matches(record.Groups["fields"].Value)
+            .Select(field => ($"{record.Groups["name"].Value}.{field.Groups["name"].Value}", field.Groups["comment"].Value)));
+        return fields.Concat(DocumentedFunction().Matches(headers).SelectMany(function =>
+        {
+            var signature = $"{function.Groups["result"].Value} return,{function.Groups["parameters"].Value}";
+            var integers = Integer().Matches(signature).Select(integer => integer.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
+            return SlotNote()
+                .Matches(function.Groups["comment"].Value)
+                .Where(note => integers.Contains(note.Groups["name"].Value))
+                .Select(note => ($"{function.Groups["name"].Value}.{note.Groups["name"].Value}", note.Groups["text"].Value));
+        }));
+    }
+
     private async Task<string> ReadAsync(IEnumerable<FilePath> files)
     {
         var texts = new List<string>();
@@ -203,6 +244,29 @@ internal sealed partial class UpstreamInventory(
 
     [GeneratedRegex(@"^\s*public static [^=;{(]*?\b(?<name>\w+)\(", RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
     private static partial Regex PublicMethod();
+
+    private const string PlainInteger = @"\b(Uint8|Uint16|Uint32|Sint8|Sint16|Sint32|int)[ \t]*\*?[ \t]*";
+
+    [GeneratedRegex(@"\btypedef\s+enum\b[^;{]*\{[^}]*\}\s*(?<name>\w+)\s*;", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex EnumDeclaration();
+
+    [GeneratedRegex(@"^typedef\s+struct\b[^;{]*\{(?<fields>.*?)^\}\s*(?<name>\w+)\s*;", RegexOptions.ExplicitCapture | RegexOptions.Multiline | RegexOptions.Singleline, 1000)]
+    private static partial Regex Record();
+
+    [GeneratedRegex(PlainInteger + @"(?<name>\w+)(\[\w+\])?;[ \t]*(?<comment>/\*.*?\*/)", RegexOptions.ExplicitCapture | RegexOptions.Singleline, 1000)]
+    private static partial Regex IntegerField();
+
+    [GeneratedRegex(
+        @"/\*\*(?<comment>([^*]|\*(?!/))*)\*/\s*extern\s+DECLSPEC\s+(?<result>[^;(]*?)\s*SDLCALL\s+(?<name>\w+)\s*\((?<parameters>[^;]*);",
+        RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex DocumentedFunction();
+
+    [GeneratedRegex(PlainInteger + @"(?<name>\w+)\s*(?=[,)])", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex Integer();
+
+    /// <summary>What a comment says about one parameter or about the result, up to the next command.</summary>
+    [GeneratedRegex(@"\\(param(\[[\w,]+\])?\s+(?<name>\w+)|(?<name>return)s?)\s(?<text>[^\\]*)", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex SlotNote();
 
     [GeneratedRegex(@"\w+", RegexOptions.None, 1000)]
     private static partial Regex Word();

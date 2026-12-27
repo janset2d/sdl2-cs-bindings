@@ -139,6 +139,7 @@ internal static class LayoutMappings
         Add<SDL_RendererFlags>,
         Add<SDL_RendererFlip>,
         Add<SDL_RendererInfo>,
+        Add<SDL_RendererInfo._texture_formats_e__FixedBuffer>,
         Add<SDL_SYSWM_TYPE>,
         Add<SDL_ScaleMode>,
         Add<SDL_Scancode>,
@@ -255,7 +256,8 @@ internal static class LayoutMappings
 
     internal static readonly Dictionary<Type, Type> WrapperElements = new()
     {
-        [typeof(SDL_MessageBoxColorScheme._colors_e__FixedBuffer)] = typeof(SDL_MessageBoxColor)
+        [typeof(SDL_MessageBoxColorScheme._colors_e__FixedBuffer)] = typeof(SDL_MessageBoxColor),
+        [typeof(SDL_RendererInfo._texture_formats_e__FixedBuffer)] = typeof(SDL_PixelFormatEnum),
     };
 
     /// <summary>The bindings keep a 64-bit member of a record in private storage of this type, behind a property.</summary>

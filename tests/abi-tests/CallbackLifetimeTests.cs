@@ -224,20 +224,21 @@ public sealed class CallbackLifetimeTests
     }
 
     [Test]
+    [NotInParallel]
     [Category(AbiCategories.SdlError)]
     public async Task SdlLogSetOutputFunction_Should_Keep_The_Callback_Until_Another_One()
     {
         using var restored = Infrastructure.Sdl.Callbacks.SdlLogCapture.AtEveryPriority();
         List<string> seen = [];
         var first = Listener.Register(seen, listener => SDL_LogSetOutputFunction(listener.OnLog));
-        SDL_LogWarn(1, "ğ 100%");
+        SDL_LogWarn(SDL_LogCategory.SDL_LOG_CATEGORY_ERROR, "ğ 100%");
         _ = Listener.Register(seen, listener => SDL_LogSetOutputFunction(listener.OnLog));
         var isReplaced = !first.IsAlive;
-        SDL_LogError(2, "b");
+        SDL_LogError(SDL_LogCategory.SDL_LOG_CATEGORY_CUSTOM + 1, "b");
         SDL_LogSetOutputFunction(null);
-        SDL_LogError(3, "silent");
+        SDL_LogError(SDL_LogCategory.SDL_LOG_CATEGORY_SYSTEM, "silent");
 
-        await Assert.That(string.Join('|', seen)).IsEqualTo("1 SDL_LOG_PRIORITY_WARN ğ 100%|2 SDL_LOG_PRIORITY_ERROR b");
+        await Assert.That(string.Join('|', seen)).IsEqualTo("SDL_LOG_CATEGORY_ERROR SDL_LOG_PRIORITY_WARN ğ 100%|20 SDL_LOG_PRIORITY_ERROR b");
         await Assert.That(isReplaced).IsTrue();
     }
 
@@ -266,7 +267,7 @@ public sealed class CallbackLifetimeTests
     private static int Push(int code)
     {
         SDL_Event @event = default;
-        @event.type = (uint)SDL_EventType.SDL_USEREVENT;
+        @event.type = SDL_EventType.SDL_USEREVENT;
         @event.user.code = code;
         return SDL_PushEvent(ref @event);
     }

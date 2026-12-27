@@ -18,13 +18,13 @@ public sealed class PreformattedTextAbiTests
     private static readonly Dictionary<string, Action<string>> LogFunctions = new(StringComparer.Ordinal)
     {
         ["SDL_Log"] = SDL_Log,
-        ["SDL_LogVerbose"] = text => SDL_LogVerbose(1, text),
-        ["SDL_LogDebug"] = text => SDL_LogDebug(2, text),
-        ["SDL_LogInfo"] = text => SDL_LogInfo(3, text),
-        ["SDL_LogWarn"] = text => SDL_LogWarn(4, text),
-        ["SDL_LogError"] = text => SDL_LogError(5, text),
-        ["SDL_LogCritical"] = text => SDL_LogCritical(6, text),
-        ["SDL_LogMessage"] = text => SDL_LogMessage(19, SDL_LogPriority.SDL_LOG_PRIORITY_WARN, text),
+        ["SDL_LogVerbose"] = text => SDL_LogVerbose(SDL_LogCategory.SDL_LOG_CATEGORY_ERROR, text),
+        ["SDL_LogDebug"] = text => SDL_LogDebug(SDL_LogCategory.SDL_LOG_CATEGORY_ASSERT, text),
+        ["SDL_LogInfo"] = text => SDL_LogInfo(SDL_LogCategory.SDL_LOG_CATEGORY_SYSTEM, text),
+        ["SDL_LogWarn"] = text => SDL_LogWarn(SDL_LogCategory.SDL_LOG_CATEGORY_AUDIO, text),
+        ["SDL_LogError"] = text => SDL_LogError(SDL_LogCategory.SDL_LOG_CATEGORY_VIDEO, text),
+        ["SDL_LogCritical"] = text => SDL_LogCritical(SDL_LogCategory.SDL_LOG_CATEGORY_RENDER, text),
+        ["SDL_LogMessage"] = text => SDL_LogMessage(SDL_LogCategory.SDL_LOG_CATEGORY_CUSTOM, SDL_LogPriority.SDL_LOG_PRIORITY_WARN, text),
     };
 
     [Test]

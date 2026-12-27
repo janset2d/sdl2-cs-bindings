@@ -39,7 +39,7 @@ internal sealed unsafe class SdlEventWatchCounter : IDisposable
 
     private static int EventWatchCallback(nint userdata, SDL_Event* @event)
     {
-        if (@event->type == (uint)SDL_EventType.SDL_USEREVENT)
+        if (@event->type == SDL_EventType.SDL_USEREVENT)
         {
             (*(int*)userdata)++;
         }

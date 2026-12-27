@@ -3,12 +3,12 @@ using System.Runtime.InteropServices;
 namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
 
 /// <summary>
-/// Raises the predefined categories to verbose and puts back exactly the priorities they had.
+/// Raises the predefined categories and the first two of a program to verbose and puts back exactly the priorities they had.
 /// The output function is process-wide, so only lines logged on the capturing thread are kept.
 /// </summary>
 internal sealed unsafe partial class SdlLogCapture : IDisposable
 {
-    private const int CategoryCount = (int)SDL_LogCategory.SDL_LOG_CATEGORY_CUSTOM + 1;
+    private const int CategoryCount = (int)SDL_LogCategory.SDL_LOG_CATEGORY_CUSTOM + 2;
 
     private static readonly ThreadLocal<nint> ActiveUserdata = new();
 
@@ -48,7 +48,7 @@ internal sealed unsafe partial class SdlLogCapture : IDisposable
         // SDL2 cannot remove one override, so restoring an inherited priority makes it explicit.
         for (int category = 0; category < CategoryCount; category++)
         {
-            SDL.SDL_LogSetPriority(category, _previousPriorities[category]);
+            SDL.SDL_LogSetPriority((SDL_LogCategory)category, _previousPriorities[category]);
         }
 
         ActiveUserdata.Value = 0;
@@ -62,12 +62,12 @@ internal sealed unsafe partial class SdlLogCapture : IDisposable
 
         for (int category = 0; category < CategoryCount; category++)
         {
-            previous[category] = SDL.SDL_LogGetPriority(category);
+            previous[category] = SDL.SDL_LogGetPriority((SDL_LogCategory)category);
         }
 
         for (int category = 0; category < CategoryCount; category++)
         {
-            SDL.SDL_LogSetPriority(category, SDL_LogPriority.SDL_LOG_PRIORITY_VERBOSE);
+            SDL.SDL_LogSetPriority((SDL_LogCategory)category, SDL_LogPriority.SDL_LOG_PRIORITY_VERBOSE);
         }
 
         return previous;

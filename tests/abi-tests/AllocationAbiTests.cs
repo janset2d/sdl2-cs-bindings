@@ -51,7 +51,7 @@ public sealed class AllocationAbiTests
         var watched = Allocated(PushEvent);
         SDL_DelEventWatch(pass);
         SDL_LogSetOutputFunction((_, _, _) => ++calls);
-        var logged = Allocated(() => SDL_LogInfo(0, Text));
+        var logged = Allocated(() => SDL_LogInfo(SDL_LogCategory.SDL_LOG_CATEGORY_APPLICATION, Text));
 
         await Assert.That((filtered, watched, logged)).IsEqualTo((0L, 0L, Calls * SizeOf(Text)));
         await Assert.That(calls).IsEqualTo(3 * (Calls + 1));
@@ -86,7 +86,7 @@ public sealed class AllocationAbiTests
         yield return ("text in a record, as bytes", ReadTextOfRecord, null);
 
         yield return ("timer removed, given as a function pointer", () => SDL_RemoveTimer(0), null);
-        yield return ("log call that SDL filters out", () => SDL_LogDebug(0, "100% done: %d %x %s %% é✓😀"), null);
+        yield return ("log call that SDL filters out", () => SDL_LogDebug(SDL_LogCategory.SDL_LOG_CATEGORY_APPLICATION, "100% done: %d %x %s %% é✓😀"), null);
 
         var points = new SDL_Point[] { new() { x = 2, y = 3 }, new() { x = 6, y = 9 } };
         var samples = new byte[64];
@@ -135,7 +135,7 @@ public sealed class AllocationAbiTests
 
     private static void PushEvent()
     {
-        SDL_Event @event = new() { type = (uint)SDL_EventType.SDL_USEREVENT };
+        SDL_Event @event = new() { type = SDL_EventType.SDL_USEREVENT };
         SDL_PushEvent(ref @event);
     }
 

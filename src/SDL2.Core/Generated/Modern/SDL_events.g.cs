@@ -128,7 +128,7 @@ namespace Janset.SDL2
     public partial struct SDL_CommonEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_CommonEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -141,7 +141,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DisplayEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DisplayEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -151,9 +151,15 @@ namespace Janset.SDL2
         [NativeTypeName("Uint32")]
         public uint display;
 
+        private byte _event;
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DisplayEvent.event"]/*'/>
         [NativeTypeName("Uint8")]
-        public byte @event;
+        public SDL_DisplayEventID @event
+        {
+            readonly get => (SDL_DisplayEventID)_event;
+            set => _event = unchecked((byte)value);
+        }
 
         [NativeTypeName("Uint8")]
         public byte padding1;
@@ -175,7 +181,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_WindowEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_WindowEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -185,9 +191,15 @@ namespace Janset.SDL2
         [NativeTypeName("Uint32")]
         public uint windowID;
 
+        private byte _event;
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_WindowEvent.event"]/*'/>
         [NativeTypeName("Uint8")]
-        public byte @event;
+        public SDL_WindowEventID @event
+        {
+            readonly get => (SDL_WindowEventID)_event;
+            set => _event = unchecked((byte)value);
+        }
 
         [NativeTypeName("Uint8")]
         public byte padding1;
@@ -213,7 +225,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_KeyboardEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_KeyboardEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -247,7 +259,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextEditingEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextEditingEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -276,7 +288,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextEditingExtEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextEditingExtEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -305,7 +317,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextInputEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextInputEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -326,7 +338,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MouseMotionEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MouseMotionEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -367,7 +379,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MouseButtonEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MouseButtonEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -411,7 +423,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MouseWheelEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MouseWheelEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -458,7 +470,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyAxisEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyAxisEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -495,7 +507,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyBallEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyBallEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -533,7 +545,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyHatEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyHatEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -564,7 +576,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyButtonEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyButtonEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -595,7 +607,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyDeviceEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyDeviceEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -612,7 +624,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyBatteryEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_JoyBatteryEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -632,7 +644,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerAxisEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerAxisEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -642,9 +654,15 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_JoystickID")]
         public int which;
 
+        private byte _axis;
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerAxisEvent.axis"]/*'/>
         [NativeTypeName("Uint8")]
-        public byte axis;
+        public SDL_GameControllerAxis axis
+        {
+            readonly get => (SDL_GameControllerAxis)_axis;
+            set => _axis = unchecked((byte)value);
+        }
 
         [NativeTypeName("Uint8")]
         public byte padding1;
@@ -669,7 +687,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerButtonEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerButtonEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -679,9 +697,15 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_JoystickID")]
         public int which;
 
+        private byte _button;
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerButtonEvent.button"]/*'/>
         [NativeTypeName("Uint8")]
-        public byte button;
+        public SDL_GameControllerButton button
+        {
+            readonly get => (SDL_GameControllerButton)_button;
+            set => _button = unchecked((byte)value);
+        }
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerButtonEvent.state"]/*'/>
         [NativeTypeName("Uint8")]
@@ -700,7 +724,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerDeviceEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerDeviceEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -717,7 +741,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerTouchpadEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerTouchpadEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -751,7 +775,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerSensorEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerSensorEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -786,7 +810,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_AudioDeviceEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_AudioDeviceEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -816,7 +840,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TouchFingerEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TouchFingerEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -867,7 +891,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MultiGestureEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MultiGestureEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -904,7 +928,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DollarGestureEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DollarGestureEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -947,7 +971,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DropEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DropEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -968,7 +992,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_SensorEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_SensorEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -999,7 +1023,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_QuitEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_QuitEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -1012,7 +1036,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_UserEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_UserEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -1041,7 +1065,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_SysWMEvent.type"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_SysWMEvent.timestamp"]/*'/>
         [NativeTypeName("Uint32")]
@@ -1058,7 +1082,7 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_Event.type"]/*'/>
         [FieldOffset(0)]
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_Event.common"]/*'/>
         [FieldOffset(0)]
@@ -1206,10 +1230,10 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_PeepEvents"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_PeepEvents(SDL_Event* events, int numevents, SDL_eventaction action, [NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+        public static partial int SDL_PeepEvents(SDL_Event* events, int numevents, SDL_eventaction action, [NativeTypeName("Uint32")] SDL_EventType minType, [NativeTypeName("Uint32")] SDL_EventType maxType);
 
-        /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"]/*'/>
-        public static int SDL_PeepEvents(Span<SDL_Event> events, SDL_eventaction action, uint minType, uint maxType)
+        /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"]/*'/>
+        public static int SDL_PeepEvents(Span<SDL_Event> events, SDL_eventaction action, SDL_EventType minType, SDL_EventType maxType)
         {
             fixed (SDL_Event* eventsPointer = events)
             {
@@ -1220,22 +1244,22 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_HasEvent"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_HasEvent([NativeTypeName("Uint32")] uint type);
+        public static partial SDL_bool SDL_HasEvent([NativeTypeName("Uint32")] SDL_EventType type);
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_HasEvents"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_HasEvents([NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+        public static partial SDL_bool SDL_HasEvents([NativeTypeName("Uint32")] SDL_EventType minType, [NativeTypeName("Uint32")] SDL_EventType maxType);
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_FlushEvent"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_FlushEvent([NativeTypeName("Uint32")] uint type);
+        public static partial void SDL_FlushEvent([NativeTypeName("Uint32")] SDL_EventType type);
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_FlushEvents"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_FlushEvents([NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+        public static partial void SDL_FlushEvents([NativeTypeName("Uint32")] SDL_EventType minType, [NativeTypeName("Uint32")] SDL_EventType maxType);
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_PollEvent"]/*'/>
         [LibraryImport("SDL2")]
@@ -1421,13 +1445,13 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint8")]
-        public static partial byte SDL_EventState([NativeTypeName("Uint32")] uint type, int state);
+        public static partial byte SDL_EventState([NativeTypeName("Uint32")] SDL_EventType type, int state);
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_RegisterEvents"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_RegisterEvents(int numevents);
+        public static partial SDL_EventType SDL_RegisterEvents(int numevents);
 
         [NativeTypeName("#define SDL_RELEASED 0")]
         public const int SDL_RELEASED = 0;

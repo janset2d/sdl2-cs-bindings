@@ -65,7 +65,7 @@ internal static class Program
     private static unsafe int PushThroughEventFilter(int code, nint userdata)
     {
         SDL.SDL_SetEventFilter(&OnEvent, userdata);
-        var pushed = new SDL_Event { user = new SDL_UserEvent { type = (uint)SDL_EventType.SDL_USEREVENT, code = code } };
+        var pushed = new SDL_Event { user = new SDL_UserEvent { type = SDL_EventType.SDL_USEREVENT, code = code } };
         Expect(1, SDL.SDL_PushEvent(ref pushed));
         return _seenByFilter;
     }
@@ -73,7 +73,7 @@ internal static class Program
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static unsafe int OnEvent(nint userdata, SDL_Event* pushed)
     {
-        if (pushed->type == (uint)SDL_EventType.SDL_USEREVENT)
+        if (pushed->type == SDL_EventType.SDL_USEREVENT)
         {
             _seenByFilter = (int)userdata + pushed->user.code;
         }

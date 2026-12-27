@@ -252,7 +252,7 @@ internal sealed class CallbackFormsRewriter(BindingGenerationConfig profile, boo
 
     private CallbackSignature? Signature(string name, FunctionPointerTypeSyntax pointer)
     {
-        if (!profile.CallbackTypes.TryGetValue(name, out var roster) || CallbackSignature.Match(name, roster, pointer) is not { } signature)
+        if (!profile.CallbackTypes.TryGetValue(name, out var roster) || CallbackSignature.Match(name, roster, pointer, profile.EnumTyping.Keys) is not { } signature)
         {
             return null;
         }

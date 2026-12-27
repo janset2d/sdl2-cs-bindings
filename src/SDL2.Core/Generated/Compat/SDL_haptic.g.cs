@@ -497,51 +497,51 @@ namespace Janset.SDL2
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_CONSTANT"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_CONSTANT (1u<<0)")]
-        public const uint SDL_HAPTIC_CONSTANT = (1U << 0);
+        public const int SDL_HAPTIC_CONSTANT = 1;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_SINE"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_SINE (1u<<1)")]
-        public const uint SDL_HAPTIC_SINE = (1U << 1);
+        public const int SDL_HAPTIC_SINE = 2;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_LEFTRIGHT"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_LEFTRIGHT (1u<<2)")]
-        public const uint SDL_HAPTIC_LEFTRIGHT = (1U << 2);
+        public const int SDL_HAPTIC_LEFTRIGHT = 4;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_TRIANGLE"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_TRIANGLE (1u<<3)")]
-        public const uint SDL_HAPTIC_TRIANGLE = (1U << 3);
+        public const int SDL_HAPTIC_TRIANGLE = 8;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_SAWTOOTHUP"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_SAWTOOTHUP (1u<<4)")]
-        public const uint SDL_HAPTIC_SAWTOOTHUP = (1U << 4);
+        public const int SDL_HAPTIC_SAWTOOTHUP = 16;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_SAWTOOTHDOWN"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_SAWTOOTHDOWN (1u<<5)")]
-        public const uint SDL_HAPTIC_SAWTOOTHDOWN = (1U << 5);
+        public const int SDL_HAPTIC_SAWTOOTHDOWN = 32;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_RAMP"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_RAMP (1u<<6)")]
-        public const uint SDL_HAPTIC_RAMP = (1U << 6);
+        public const int SDL_HAPTIC_RAMP = 64;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_SPRING"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_SPRING (1u<<7)")]
-        public const uint SDL_HAPTIC_SPRING = (1U << 7);
+        public const int SDL_HAPTIC_SPRING = 128;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_DAMPER"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_DAMPER (1u<<8)")]
-        public const uint SDL_HAPTIC_DAMPER = (1U << 8);
+        public const int SDL_HAPTIC_DAMPER = 256;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_INERTIA"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_INERTIA (1u<<9)")]
-        public const uint SDL_HAPTIC_INERTIA = (1U << 9);
+        public const int SDL_HAPTIC_INERTIA = 512;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_FRICTION"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_FRICTION (1u<<10)")]
-        public const uint SDL_HAPTIC_FRICTION = (1U << 10);
+        public const int SDL_HAPTIC_FRICTION = 1024;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_CUSTOM"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_CUSTOM (1u<<11)")]
-        public const uint SDL_HAPTIC_CUSTOM = (1U << 11);
+        public const int SDL_HAPTIC_CUSTOM = 2048;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_GAIN"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_GAIN (1u<<12)")]

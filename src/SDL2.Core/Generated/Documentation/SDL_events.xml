@@ -973,7 +973,7 @@ SDL_PeepEvents().</para>
 <seealso cref="SDL.SDL_PumpEvents"/>
 <seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 </member>
-<member name="SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)">
+<member name="SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">
 <summary>Check the event queue for messages and optionally return them.</summary>
 <param name="events">destination buffer for the retrieved events.</param>
 <param name="action">action to take; see [[#action|Remarks]] for details.</param>
@@ -1113,7 +1113,7 @@ while (game_is_still_running) {
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetEventFilter"/>
-<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
 <seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 <seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
 <seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
@@ -1148,7 +1148,7 @@ while (game_is_still_running)
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_GetEventFilter"/>
-<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
 <seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 <seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
 <seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
@@ -1264,13 +1264,13 @@ caller may dispose of the memory pointed to after SDL_PushEvent() returns.</para
 of the device within SDL.</para>
 <para>This function is thread-safe, and can be called from other threads safely.</para>
 <para>Note: Events pushed onto the queue with SDL_PushEvent() get passed through
-the event filter but events added with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)">SDL_PeepEvents()</see> do not.</para>
+the event filter but events added with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see> do not.</para>
 <para>For pushing application-specific events, please use <see cref="SDL.SDL_RegisterEvents">SDL_RegisterEvents()</see> to
 get an event type that does not conflict with other code that also wants
 its own custom event types.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
-<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
 <seealso cref="SDL.SDL_RegisterEvents"/>
 </member>
@@ -1290,13 +1290,13 @@ their own events onto it. <c>event</c> is the event structure you wish to push o
 of the device within SDL.</para>
 <para>This function is thread-safe, and can be called from other threads safely.</para>
 <para>Note: Events pushed onto the queue with SDL_PushEvent() get passed through
-the event filter but events added with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)">SDL_PeepEvents()</see> do not.</para>
+the event filter but events added with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see> do not.</para>
 <para>For pushing application-specific events, please use <see cref="SDL.SDL_RegisterEvents">SDL_RegisterEvents()</see> to
 get an event type that does not conflict with other code that also wants
 its own custom event types.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
-<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
 <seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
 <seealso cref="SDL.SDL_RegisterEvents"/>
 </member>
@@ -1337,14 +1337,14 @@ closed, otherwise the window will remain open if possible.</para>
 <para>Note: If you just want to inspect events without filtering, you should use
 <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see> instead.</para>
 <para>Note: Events pushed onto the queue with <see cref="SDL.SDL_PushEvent(ref SDL_Event)">SDL_PushEvent()</see> get passed through
-the event filter, but events pushed onto the queue with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)">SDL_PeepEvents()</see> do
+the event filter, but events pushed onto the queue with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see> do
 not.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_AddEventWatch(SDL_EventFilter)"/>
 <seealso cref="SDL.SDL_EventState"/>
 <seealso cref="SDL.SDL_GetEventFilter"/>
-<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
 <seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 </member>
 <member name="SDL_SetEventFilter(SDL_EventFilter?)">
@@ -1371,14 +1371,14 @@ application window. If the event filter returns true, then the window will be cl
 <para>Note: If you just want to inspect events without filtering, you should use
 <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see> instead.</para>
 <para>Note: Events pushed onto the queue with <see cref="SDL.SDL_PushEvent(ref SDL_Event)">SDL_PushEvent()</see> get passed through
-the event filter, but events pushed onto the queue with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)">SDL_PeepEvents()</see> do
+the event filter, but events pushed onto the queue with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see> do
 not.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_AddEventWatch(SDL_EventFilter)"/>
 <seealso cref="SDL.SDL_EventState"/>
 <seealso cref="SDL.SDL_GetEventFilter"/>
-<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
 <seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
 </member>
 <member name="SDL_GetEventFilter">
@@ -1412,7 +1412,7 @@ arrive at the next event poll.</para>
 <para>Note: the callback is called for events posted by the user through
 <see cref="SDL.SDL_PushEvent(ref SDL_Event)">SDL_PushEvent()</see>, but not for disabled events, nor for events by a filter
 callback set with <see cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)">SDL_SetEventFilter()</see>, nor for events posted by the user
-through <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)">SDL_PeepEvents()</see>.</para>
+through <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_DelEventWatch(SDL_EventFilter)"/>
@@ -1434,7 +1434,7 @@ arrive at the next event poll.</para>
 <para>Note: the callback is called for events posted by the user through
 <see cref="SDL.SDL_PushEvent(ref SDL_Event)">SDL_PushEvent()</see>, but not for disabled events, nor for events by a filter
 callback set with <see cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)">SDL_SetEventFilter()</see>, nor for events posted by the user
-through <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, uint, uint)">SDL_PeepEvents()</see>.</para>
+through <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see>.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 <seealso cref="SDL.SDL_DelEventWatch(SDL_EventFilter)"/>

@@ -13,9 +13,15 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_Keycode")]
         public SDL_KeyCode sym;
 
+        private ushort _mod;
+
         /// <include file='../Documentation/SDL_keyboard.xml' path='doc/member[@name="SDL_Keysym.mod"]/*'/>
         [NativeTypeName("Uint16")]
-        public ushort mod;
+        public SDL_Keymod mod
+        {
+            readonly get => (SDL_Keymod)_mod;
+            set => _mod = unchecked((ushort)value);
+        }
 
         [NativeTypeName("Uint32")]
         public uint unused;

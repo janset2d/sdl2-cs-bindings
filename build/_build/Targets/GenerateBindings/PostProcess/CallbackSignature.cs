@@ -18,8 +18,11 @@ internal sealed record CallbackSignature(DelegateDeclarationSyntax Delegate, str
 {
     private const string UserData = "userdata";
 
-    /// <summary>Pairs the two, or says nothing when the roster describes another callback than the header.</summary>
-    public static CallbackSignature? Match(string name, string roster, FunctionPointerTypeSyntax pointer)
+    /// <summary>
+    /// Pairs the two, or says nothing when the roster describes another callback than the header. One of the <paramref name="enums"/> can stand
+    /// for a number.
+    /// </summary>
+    public static CallbackSignature? Match(string name, string roster, FunctionPointerTypeSyntax pointer, IEnumerable<string> enums)
     {
         var declaration = SyntaxFactory.ParseMemberDeclaration($"public delegate {roster.Replace("(", $"{name}(", StringComparison.Ordinal)};");
 
@@ -40,7 +43,7 @@ internal sealed record CallbackSignature(DelegateDeclarationSyntax Delegate, str
                 TakeUserData(types, native);
             }
 
-            if (Argument(parameter, types, native) is not { } argument)
+            if (Argument(parameter, types, native, enums) is not { } argument)
             {
                 return null;
             }
@@ -96,7 +99,7 @@ internal sealed record CallbackSignature(DelegateDeclarationSyntax Delegate, str
         }
     }
 
-    private static string? Argument(ParameterSyntax parameter, Queue<string> types, List<(string Type, string Name)> native)
+    private static string? Argument(ParameterSyntax parameter, Queue<string> types, List<(string Type, string Name)> native, IEnumerable<string> enums)
     {
         if (!types.TryDequeue(out var type))
         {
@@ -121,6 +124,8 @@ internal sealed record CallbackSignature(DelegateDeclarationSyntax Delegate, str
                 return name;
             case var managed when managed == type && parameter.Modifiers.Count == 0:
                 return name;
+            case var managed when type is "int" or "uint" && parameter.Modifiers.Count == 0 && enums.Contains(managed, StringComparer.Ordinal):
+                return $"({managed}){name}";
             default:
                 return null;
         }

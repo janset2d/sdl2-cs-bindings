@@ -26,7 +26,7 @@ public sealed class EventsAbiTests
 
         await Assert.That(result.PushResult).IsEqualTo(1);
         await Assert.That(result.PeepResult).IsEqualTo(1);
-        await Assert.That(result.EventType).IsEqualTo((uint)SDL_EventType.SDL_USEREVENT);
+        await Assert.That(result.EventType).IsEqualTo(SDL_EventType.SDL_USEREVENT);
         await Assert.That(result.Code).IsEqualTo(42);
     }
 
@@ -69,7 +69,7 @@ public sealed class EventsAbiTests
     {
         using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
 
-        uint userEventType = (uint)SDL_EventType.SDL_USEREVENT;
+        SDL_EventType userEventType = SDL_EventType.SDL_USEREVENT;
         SDL_FlushEvents(userEventType, userEventType);
 
         SDL_Event pushed = CreateUserEvent(42);
@@ -87,7 +87,7 @@ public sealed class EventsAbiTests
     {
         using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
 
-        uint userEventType = (uint)SDL_EventType.SDL_USEREVENT;
+        SDL_EventType userEventType = SDL_EventType.SDL_USEREVENT;
         SDL_FlushEvents(userEventType, userEventType);
 
         NullUserdataWatchCount = 0;
@@ -125,7 +125,7 @@ public sealed class EventsAbiTests
     {
         using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
 
-        uint userEventType = (uint)SDL_EventType.SDL_USEREVENT;
+        SDL_EventType userEventType = SDL_EventType.SDL_USEREVENT;
         SDL_FlushEvents(userEventType, userEventType);
 
         EventWatchUserdataState state = new(7);
@@ -215,7 +215,7 @@ public sealed class EventsAbiTests
 #endif
     private static unsafe int NullUserdataEventWatchCallback(nint userdata, SDL_Event* @event)
     {
-        if (userdata == 0 && @event->type == (uint)SDL_EventType.SDL_USEREVENT)
+        if (userdata == 0 && @event->type == SDL_EventType.SDL_USEREVENT)
         {
             NullUserdataWatchCount++;
         }
@@ -233,7 +233,7 @@ public sealed class EventsAbiTests
 #endif
     private static unsafe int UserdataEventWatchCallback(nint userdata, SDL_Event* @event)
     {
-        if (@event->type == (uint)SDL_EventType.SDL_USEREVENT)
+        if (@event->type == SDL_EventType.SDL_USEREVENT)
         {
             GCHandle handle = GCHandle.FromIntPtr(userdata);
             EventWatchUserdataState state = (EventWatchUserdataState)handle.Target!;
@@ -248,7 +248,7 @@ public sealed class EventsAbiTests
 
     private static SDL_Event CreateUserEvent(int code)
     {
-        uint userEventType = (uint)SDL_EventType.SDL_USEREVENT;
+        SDL_EventType userEventType = SDL_EventType.SDL_USEREVENT;
         SDL_Event @event = default;
         @event.type = userEventType;
         @event.user.type = userEventType;
@@ -257,7 +257,7 @@ public sealed class EventsAbiTests
         return @event;
     }
 
-    private sealed record EventPollResult(int PushResult, int PeepResult, uint EventType, int Code);
+    private sealed record EventPollResult(int PushResult, int PeepResult, SDL_EventType EventType, int Code);
 
     private sealed record EventWatchResult(
         int FirstPushResult,
