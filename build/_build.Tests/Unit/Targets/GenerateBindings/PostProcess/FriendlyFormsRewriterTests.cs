@@ -28,7 +28,9 @@ public sealed class FriendlyFormsRewriterTests
             ("SDL_Measure", "text utf16, width out"),
             ("SDL_Load", "file utf8, target pointer, return pointer"),
             ("SDL_Take", "text utf8, return freed?"),
-            ("SDL_GetDefault", "name freed?, place out")),
+            ("SDL_GetDefault", "name freed?, place out"),
+            ("SDL_Queue", "data ReadOnlySpan(len)"),
+            ("SDL_Read", "ptr Span(maxnum*size)")),
         RawForms = ImmutableDictionary<string, ImmutableList<string>>.Empty
             .Add("The caller frees the result.", ["SDL_Copy"])
             .Add("A function pointer needs unsafe in every form.", ["SDL_GetFilter"]),
@@ -60,6 +62,10 @@ public sealed class FriendlyFormsRewriterTests
     [Arguments("SDL_Take", "text freed?, return freed?", "freed?", "text")]
     [Arguments("SDL_Find", "name utf8, default utf8?, return freed?", "freed?", "return")]
     [Arguments("SDL_GetDefault", "name freed, place out", "freed", "name")]
+    [Arguments("SDL_Queue", "data Span(len)", "Span(len)", "data")]
+    [Arguments("SDL_Queue", "data in", "in", "data")]
+    [Arguments("SDL_Read", "ptr ReadOnlySpan(maxnum*size)", "ReadOnlySpan(maxnum*size)", "ptr")]
+    [Arguments("SDL_Read", "ptr Span(maxnum*bytes)", "Span(maxnum*bytes)", "ptr")]
     [Arguments("SDL_Overlap", "a out, b in", "out", "a")]
     [Arguments("SDL_DrawLines", "points Span(count)", "Span(count)", "points")]
     [Arguments("SDL_DrawLines", "points ReadOnlySpan(length)", "ReadOnlySpan(length)", "points")]

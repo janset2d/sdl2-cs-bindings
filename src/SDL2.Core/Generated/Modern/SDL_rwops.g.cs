@@ -70,10 +70,28 @@ namespace Janset.SDL2
         [return: NativeTypeName("size_t")]
         public static partial nuint SDL_RWread(SDL_RWops context, [NativeTypeName("void*")] nint ptr, [NativeTypeName("size_t")] nuint size, [NativeTypeName("size_t")] nuint maxnum);
 
+        public static nuint SDL_RWread(SDL_RWops context, Span<byte> ptr)
+        {
+            byte ptrEmpty = default;
+            fixed (byte* ptrPointer = ptr)
+            {
+                return SDL_RWread(context, (nint)(ptrPointer != null ? ptrPointer : &ptrEmpty), 1, (nuint)ptr.Length);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("size_t")]
         public static partial nuint SDL_RWwrite(SDL_RWops context, [NativeTypeName("const void *")] nint ptr, [NativeTypeName("size_t")] nuint size, [NativeTypeName("size_t")] nuint num);
+
+        public static nuint SDL_RWwrite(SDL_RWops context, ReadOnlySpan<byte> ptr)
+        {
+            byte ptrEmpty = default;
+            fixed (byte* ptrPointer = ptr)
+            {
+                return SDL_RWwrite(context, (nint)(ptrPointer != null ? ptrPointer : &ptrEmpty), 1, (nuint)ptr.Length);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

@@ -348,9 +348,27 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_AudioStreamPut(SDL_AudioStream stream, [NativeTypeName("const void *")] nint buf, int len);
 
+        public static int SDL_AudioStreamPut(SDL_AudioStream stream, ReadOnlySpan<byte> buf)
+        {
+            byte bufEmpty = default;
+            fixed (byte* bufPointer = buf)
+            {
+                return SDL_AudioStreamPut(stream, (nint)(bufPointer != null ? bufPointer : &bufEmpty), buf.Length);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_AudioStreamGet(SDL_AudioStream stream, [NativeTypeName("void*")] nint buf, int len);
+
+        public static int SDL_AudioStreamGet(SDL_AudioStream stream, Span<byte> buf)
+        {
+            byte bufEmpty = default;
+            fixed (byte* bufPointer = buf)
+            {
+                return SDL_AudioStreamGet(stream, (nint)(bufPointer != null ? bufPointer : &bufEmpty), buf.Length);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -412,10 +430,28 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_QueueAudio([NativeTypeName("SDL_AudioDeviceID")] uint dev, [NativeTypeName("const void *")] nint data, [NativeTypeName("Uint32")] uint len);
 
+        public static int SDL_QueueAudio(uint dev, ReadOnlySpan<byte> data)
+        {
+            byte dataEmpty = default;
+            fixed (byte* dataPointer = data)
+            {
+                return SDL_QueueAudio(dev, (nint)(dataPointer != null ? dataPointer : &dataEmpty), (uint)data.Length);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
         public static partial uint SDL_DequeueAudio([NativeTypeName("SDL_AudioDeviceID")] uint dev, [NativeTypeName("void*")] nint data, [NativeTypeName("Uint32")] uint len);
+
+        public static uint SDL_DequeueAudio(uint dev, Span<byte> data)
+        {
+            byte dataEmpty = default;
+            fixed (byte* dataPointer = data)
+            {
+                return SDL_DequeueAudio(dev, (nint)(dataPointer != null ? dataPointer : &dataEmpty), (uint)data.Length);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

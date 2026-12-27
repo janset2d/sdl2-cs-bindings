@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:680465b07289956574762a8443c1ae296f236a9dc3ed1f3b3bf14ba00075d63d",
+  "config_fingerprint": "sha256:ecb35e427c2be33ab42b09d6bbc5e68c837947e0c0081e5c2b07a3b41fe635f1",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -795,6 +795,12 @@
         "SDL_AudioInit": {
           "driver_name": "utf8?"
         },
+        "SDL_AudioStreamGet": {
+          "buf": "Span(len)"
+        },
+        "SDL_AudioStreamPut": {
+          "buf": "ReadOnlySpan(len)"
+        },
         "SDL_CalculateGammaRamp": {
           "ramp": "Span(256)"
         },
@@ -814,6 +820,9 @@
         },
         "SDL_DelHintCallback": {
           "name": "utf8"
+        },
+        "SDL_DequeueAudio": {
+          "data": "Span(len)"
         },
         "SDL_EncloseFPoints": {
           "clip": "in?",
@@ -916,6 +925,9 @@
         },
         "SDL_GameControllerMappingForIndex": {
           "return": "freed?"
+        },
+        "SDL_GameControllerSendEffect": {
+          "data": "ReadOnlySpan(size)"
         },
         "SDL_GetAudioDeviceName": {
           "return": "utf8?"
@@ -1215,6 +1227,9 @@
         "SDL_JoystickGetGUIDString": {
           "pszGUID": "Span(cbGUID)"
         },
+        "SDL_JoystickSendEffect": {
+          "data": "ReadOnlySpan(size)"
+        },
         "SDL_LoadFile": {
           "datasize": "out",
           "file": "utf8"
@@ -1288,9 +1303,18 @@
           "h": "out",
           "w": "out"
         },
+        "SDL_QueueAudio": {
+          "data": "ReadOnlySpan(len)"
+        },
         "SDL_RWFromFile": {
           "file": "utf8",
           "mode": "utf8"
+        },
+        "SDL_RWread": {
+          "ptr": "Span(maxnum*size)"
+        },
+        "SDL_RWwrite": {
+          "ptr": "ReadOnlySpan(num*size)"
         },
         "SDL_RectEmpty": {
           "r": "in"
@@ -1379,6 +1403,7 @@
           "windowY": "out"
         },
         "SDL_RenderReadPixels": {
+          "pixels": "pointer",
           "rect": "in?"
         },
         "SDL_RenderSetClipRect": {
@@ -1468,6 +1493,7 @@
           "result": "out"
         },
         "SDL_UpdateTexture": {
+          "pixels": "pointer",
           "rect": "in?"
         },
         "SDL_UpdateWindowSurfaceRects": {
@@ -1505,6 +1531,12 @@
         },
         "SDL_atoi": {
           "str": "utf8"
+        },
+        "SDL_crc16": {
+          "data": "ReadOnlySpan(len)"
+        },
+        "SDL_crc32": {
+          "data": "ReadOnlySpan(len)"
         },
         "SDL_utf8strlen": {
           "str": "utf8"
@@ -2053,6 +2085,22 @@
           "SDL_strtoull",
           "SDL_strtod"
         ],
+        "A span of .NET has the same, or the memory belongs to the allocator of SDL.": [
+          "SDL_SIMDRealloc",
+          "SDL_bsearch",
+          "SDL_memcmp",
+          "SDL_memcpy",
+          "SDL_memmove",
+          "SDL_memset",
+          "SDL_qsort",
+          "SDL_realloc"
+        ],
+        "SDL keeps the memory after the call.": [
+          "SDL_CreateRGBSurfaceFrom",
+          "SDL_CreateRGBSurfaceWithFormatFrom",
+          "SDL_RWFromConstMem",
+          "SDL_RWFromMem"
+        ],
         "SDL owns the audio buffer, and it goes back to SDL.": [
           "SDL_LoadWAV_RW",
           "SDL_FreeWAV"
@@ -2115,7 +2163,9 @@
           "SDL_CreateCursor",
           "SDL_RenderGeometryRaw",
           "SDL_UpdateNVTexture",
-          "SDL_UpdateYUVTexture"
+          "SDL_UpdateYUVTexture",
+          "SDL_ConvertPixels",
+          "SDL_PremultiplyAlpha"
         ],
         "The text has a byte limit of its own.": [
           "SDL_utf8strnlen"
@@ -2309,7 +2359,7 @@
     "Compat/Platforms/WindowsDesktop/SDL_system.g.cs": "sha256:2e205a0bb369a2d03d5c79d6655e3451116a514cb780e329f3218f39b2fdc89f",
     "Compat/SDL_assert.g.cs": "sha256:faee63beba7162c5eb768adaee9bed09a006725a765115ea4ef420cf6a34c5c4",
     "Compat/SDL_atomic.g.cs": "sha256:b60c34adfd2d5a2905c701cbbdda157f3219d3383413a0f958a3dbdd247bdd21",
-    "Compat/SDL_audio.g.cs": "sha256:220f7375fe9e1e4117d51f1b4e43031e92c807c74d13681853751e96e7780143",
+    "Compat/SDL_audio.g.cs": "sha256:9a35ac44580be46449fd40741e250a9c466f59aba257d0bed42385b950e4c878",
     "Compat/SDL_bits.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Compat/SDL_blendmode.g.cs": "sha256:acd708a9708b804802cb2a3c487ae4c4c40aff6bb786b23ce1f99d5d21663b2e",
     "Compat/SDL_clipboard.g.cs": "sha256:1ed459685533818ed7f1f702b5bb48964119913df2178117181dadfab968071d",
@@ -2318,13 +2368,13 @@
     "Compat/SDL_error.g.cs": "sha256:76e7a987aed516f610114bb79c57430543edb941d04af34f2820b61cbb56bbc7",
     "Compat/SDL_events.g.cs": "sha256:d0e6ae5c76350bd467b6b5f92457378efdaa111686130f10191556351309ab6d",
     "Compat/SDL_filesystem.g.cs": "sha256:de7e55d645f3de7f9a90dd8209f5f481b267d8c8ae58e819c68a4b99c963895d",
-    "Compat/SDL_gamecontroller.g.cs": "sha256:cc98ea66228c1c5990bef46249fa31e9a67cb6652a458a1b159293f724e3398e",
+    "Compat/SDL_gamecontroller.g.cs": "sha256:1b540f72a34ab2f379ac6ae90f8dc4cb50ac8689be6f029fd2c749e31f628822",
     "Compat/SDL_gesture.g.cs": "sha256:6a1b6a7141bd5838751a385b91afe74a2379569d618c590d86fd94ef908cde2c",
     "Compat/SDL_guid.g.cs": "sha256:389a0b14b083540a1580b98b912e297a6093a53e16771fbc403f405a77efc77c",
     "Compat/SDL_haptic.g.cs": "sha256:aff410a1ccccb63a525dc60600a79fb87996729db1a1a6dad59865b696d08fcf",
     "Compat/SDL_hidapi.g.cs": "sha256:3092596aeaf5c9a9dbc22ed410092d9a29537c057e12c2caa361b1764c4a424a",
     "Compat/SDL_hints.g.cs": "sha256:aa599276954781194983f3b80c42fbf0c2caf06d15c1b05ca228ed13f89d5e13",
-    "Compat/SDL_joystick.g.cs": "sha256:ed1023a69dfce3e3d490e7511429d0ee263d6b61d07a02697e06e338208d653f",
+    "Compat/SDL_joystick.g.cs": "sha256:cf48c2dddbec8e63963d8eca13242ee9235f558a88581ac62bdcb6d53a5cbbe3",
     "Compat/SDL_keyboard.g.cs": "sha256:9bf4f7bdf11da81d1b40a28451740b215ba19af6c1665a5a4537019db8693cdd",
     "Compat/SDL_keycode.g.cs": "sha256:d1f128aae96bd2df32a1754ba572ddc1aec6efc7f5c590d3bb1840d1e96e9d7a",
     "Compat/SDL_loadso.g.cs": "sha256:cab5cf1c99a19db3a8f4d21651a92b306cd21d014105a8643f57104e79606503",
@@ -2344,11 +2394,11 @@
     "Compat/SDL_render.g.cs": "sha256:ab777c93d28514e6f1dbb7793b7aae827c834865d6975b732c6c41062f820261",
     "Compat/SDL_required.g.cs": "sha256:6549adf0a78825b2b29e3b25de5e4889307b87392385eae080f7f3e7957778cd",
     "Compat/SDL_revision.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "Compat/SDL_rwops.g.cs": "sha256:7e05d1a17a8ef4f97531758440b89927d1c0ef2964e7eac8e18271f8e0186d15",
+    "Compat/SDL_rwops.g.cs": "sha256:6333d684bd038fb8a251c930ac840d8ccc68e43273a18f2db97b88d462c5e17c",
     "Compat/SDL_scancode.g.cs": "sha256:b54c48dd6f6d26da45d1be2c44786f7555f621993f95012ded681ae35056a026",
     "Compat/SDL_sensor.g.cs": "sha256:b54faccf0340195a6ff9f957078c60101f6e241a2da98bacb931a474a637da96",
     "Compat/SDL_shape.g.cs": "sha256:fe7f0579e67c90a501129dc56f17f479d468ebc7a1bc8b93c7e933e5e7f59d85",
-    "Compat/SDL_stdinc.g.cs": "sha256:3767389e6481c3515643e567cefce0c0f73240cc84ed0ceb5dfe625e37705eb6",
+    "Compat/SDL_stdinc.g.cs": "sha256:82572892012ad8c808abd8876c35aae6b2870f1f6cac5ada48b80325449d7acd",
     "Compat/SDL_surface.g.cs": "sha256:564dd98d0da7882ca42d2b8a2b757b64321da28eaf71ddbf6a6975cd8acc21f1",
     "Compat/SDL_system.g.cs": "sha256:743e152d9adc5b4e7996ceccb786c884e55b8a220d3bc34aa091438d04a011a7",
     "Compat/SDL_syswm.g.cs": "sha256:e93480cfad25920e1757248d55938efbc379b9f4bbc3476e69ab09355b1cc182",
@@ -2376,7 +2426,7 @@
     "Modern/Platforms/WindowsDesktop/SDL_system.g.cs": "sha256:341bae4462cfaca28c1d17a854395c0ee82f05f747810cd8c3ad180b6aca11cf",
     "Modern/SDL_assert.g.cs": "sha256:206f1d967f3e2f683886534f9e7d16bf9bda8420d5c53955ec1c197917c7a21c",
     "Modern/SDL_atomic.g.cs": "sha256:00748b22c4af8521915824a639e08eea80dd47824a53b4d11f6febb10ffa040f",
-    "Modern/SDL_audio.g.cs": "sha256:f6ec554ce392a4a67ffd98500816c1938b5497c3b3d110e58bbefa287409ba54",
+    "Modern/SDL_audio.g.cs": "sha256:b79020e27088c19bc8cd029cc3b334e50c3df40ee7c81c4568d317332110d782",
     "Modern/SDL_bits.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Modern/SDL_blendmode.g.cs": "sha256:9c9d94989e97c1ae7dd542fc9bec2fee3e7cdd6d86b389042e5dd65fb40e2d3f",
     "Modern/SDL_clipboard.g.cs": "sha256:f07022bb606c6abe76853c538ab012c343b80ba7ed6b07718476b0423c8b0bf0",
@@ -2385,13 +2435,13 @@
     "Modern/SDL_error.g.cs": "sha256:1fe7ef6486f4fe7341bb01a04b0a35b4e7f94f02f9923dffae679330eb652499",
     "Modern/SDL_events.g.cs": "sha256:9f19ee447efcaea19e1b4932695eb4d5400405beee4378644b4bc15e46a36b6a",
     "Modern/SDL_filesystem.g.cs": "sha256:c56360cb677ff8aad639d21e3b84fa579438af69a7a7abc687250b21f9d92f41",
-    "Modern/SDL_gamecontroller.g.cs": "sha256:919bceeef3ae6799c70a465abc39a179b8ec1eec01de4010dd92e3c90f644390",
+    "Modern/SDL_gamecontroller.g.cs": "sha256:8eb6d33de1c81f3252bc8c72ff47eebb8f99bd0f1e8fd01924c36c47332d2df4",
     "Modern/SDL_gesture.g.cs": "sha256:b7d8ea045108a5430b4f68c5648a486e86b096b8e58463b978fc665e8f2796ff",
     "Modern/SDL_guid.g.cs": "sha256:de54cfdf81bafcb853114d415818b5e4c3a41fa0d582da637fa0c7f4957222fe",
     "Modern/SDL_haptic.g.cs": "sha256:02252af970d2ebfe83d84e39141ad9f73634b1585487faa340873651cb598d75",
     "Modern/SDL_hidapi.g.cs": "sha256:cc3885d6052e0e9b2038456d9b7eeb17d06cb9e43f341dc6ade58705b910eabb",
     "Modern/SDL_hints.g.cs": "sha256:710ec1343cc619ed95ce7d037692bb41f91a5fafb1c1012ad0a5c3e75f50cde2",
-    "Modern/SDL_joystick.g.cs": "sha256:11b9844d433d82ab73ba3e9781edc55b584cb694aa7664442d4eb85c0df7a291",
+    "Modern/SDL_joystick.g.cs": "sha256:6343fc89b8cfdb713b724f0e55d32b5c8dd4fc7a8a209ebef44123857dc97891",
     "Modern/SDL_keyboard.g.cs": "sha256:4ace42647c5c914e7e0908b1bc7a91b6373986c1ee9c2a8bad7488051a8048e6",
     "Modern/SDL_keycode.g.cs": "sha256:d1f128aae96bd2df32a1754ba572ddc1aec6efc7f5c590d3bb1840d1e96e9d7a",
     "Modern/SDL_loadso.g.cs": "sha256:5852d251add24d09324add64fb3fb9d0f70d36fe99ab141a8ed57a7b98392f11",
@@ -2411,11 +2461,11 @@
     "Modern/SDL_render.g.cs": "sha256:7e1986510a40cdc5a53982380de6bb42e18e8606fe59f3f45b96b06ee6e9d9ff",
     "Modern/SDL_required.g.cs": "sha256:5953d7725096d5d9e233d3b8a4136a50d07cb1d622026e3bd2a86ce0bf37981a",
     "Modern/SDL_revision.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "Modern/SDL_rwops.g.cs": "sha256:cad46cbe649303224560d460646c7d576e60eb1adca71c073b69b45cf7067a8d",
+    "Modern/SDL_rwops.g.cs": "sha256:97d6a86148cd784b24587a02cec92e016fb2aea7413836ba34a85cc4bdb48dba",
     "Modern/SDL_scancode.g.cs": "sha256:b54c48dd6f6d26da45d1be2c44786f7555f621993f95012ded681ae35056a026",
     "Modern/SDL_sensor.g.cs": "sha256:c8687c5330089843d5abc08271b2fa044c764b694714cc6d731433d2e9289a46",
     "Modern/SDL_shape.g.cs": "sha256:0c05d038ba4edcad9e7c276504852734e2c230006b212c2fbbe86dca01bfc656",
-    "Modern/SDL_stdinc.g.cs": "sha256:8a11b3ff941beaffe3c7516f8c32698117688c6aad191ada252a22b61617e5e5",
+    "Modern/SDL_stdinc.g.cs": "sha256:4a29ba7e4ee8f52d0d4895101ec2118c351573631c4c428471fd582502fcb5c2",
     "Modern/SDL_surface.g.cs": "sha256:fb7008f6afee0c7431e31bad71ddccf45349ffdfb438c72a715a96a824cdf56f",
     "Modern/SDL_system.g.cs": "sha256:b031ff416057956bbc414989c0735a8f39f146cb8a1ba40b6b15ec0278aa7791",
     "Modern/SDL_syswm.g.cs": "sha256:66d1294645a5fb9995219df9450e62826ee0e5440809c9092a0de966696ceec6",
@@ -2569,9 +2619,9 @@
     "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
     "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:2ddd17f31df7e2f3471150820203da105accb353a3fce979213ddf225e840ec9",
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:0deb16302382bb335b58d07119381950a310c387bd317a2393bde0504b43fc25",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:77e14c19a210575bfc18bacbebed319352748ff9681e1442c33e6c4b076532ec",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:9e5acca7bf9a2f411cdd61654b66f9c7155b637146b82c7611e4808ac0874d33",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:db08fbc8f5163544d0cdf2a09764d6b8fd553bfda56cafa74f11f95362ab1a8b",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:9f54e548721b31cfb77fccee32a3996b5d9b295f1acbdda460b1cc0d05f1a8f1",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:2b76f6e87055baa5bd9642ed7c3ac9df59980cda796d0ca3e50372dab5d26939",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -2603,7 +2653,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Core/SDL2.Core.csproj": "sha256:0cdc7750ceb02896350f86c4a1ed9e70050e42821a789acec032fb633289f2d8"
   },
-  "generator_source_fingerprint": "sha256:346c74e644751342f587819979b3694c7334afbe66309c6d41f5e5632593dce7",
+  "generator_source_fingerprint": "sha256:a6c33f9e1d0633a676df2387535a10710a473bc3435bdc486a8ef238322e5758",
   "header_count": 51,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,

@@ -7,7 +7,8 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// <param name="Name">The kind without the mark for NULL and without a length.</param>
 /// <param name="TakesNull">C gives NULL a meaning here.</param>
 /// <param name="Length">The parameter that holds the length of a span, or its number of elements.</param>
-internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = false, string Length = "")
+/// <param name="Unit">The parameter that says how many bytes one of them has, as in <c>Span(maxnum*size)</c>. The form passes 1.</param>
+internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = false, string Length = "", string Unit = "")
 {
     public const string Utf8 = "utf8";
     public const string Latin1 = "latin1";
@@ -33,9 +34,9 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     public bool HasFixedLength => Length is [>= '1' and <= '9', ..] && int.TryParse(Length, NumberStyles.None, CultureInfo.InvariantCulture, out _);
 
     public static FriendlyFormKind Parse(string text) => Shape().Match(text) is { Success: true } kind
-        ? new FriendlyFormKind(kind.Groups["name"].Value, kind.Groups["null"].Success, kind.Groups["length"].Value)
+        ? new FriendlyFormKind(kind.Groups["name"].Value, kind.Groups["null"].Success, kind.Groups["length"].Value, kind.Groups["unit"].Value)
         : new FriendlyFormKind(text);
 
-    [GeneratedRegex(@"^(?<name>\w+)(?<null>\?)?(\((?<length>\w+)\))?$", RegexOptions.ExplicitCapture)]
+    [GeneratedRegex(@"^(?<name>\w+)(?<null>\?)?(\((?<length>\w+)(\*(?<unit>\w+))?\))?$", RegexOptions.ExplicitCapture)]
     private static partial Regex Shape();
 }

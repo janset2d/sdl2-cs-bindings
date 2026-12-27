@@ -161,7 +161,7 @@ IDs against production registrations. It never resolves installed headers or run
 
 The kinds of `friendly_forms` are `utf8`, `latin1` and `utf16` for a text, `freed` for a text that SDL allocates for the caller, `in`, `ref` and `out` for one value, `Span(count)` and
 `ReadOnlySpan(count)` for many, and `pointer` for a slot that keeps its pointer. The brackets name the parameter that holds
-the length, or the number of elements. `value` returns a copy of what the result points to. A `?` as in `utf8?`, `in?` or `Span?(count)` says that NULL has a meaning in C.
+the length, or the number of elements. In `Span(maxnum*size)` the second one is the size of an element, and the form passes 1 for it. `value` returns a copy of what the result points to. A `?` as in `utf8?`, `in?` or `Span?(count)` says that NULL has a meaning in C.
 `in` and `ReadOnlySpan` need a `const` in the header, `ref`, `out` and `Span` its absence.
 
 Each `enum_typing` entry gives `symbol`, `source_header` and ordered `slots`. A slot gives `slot`
@@ -192,7 +192,7 @@ SDL adds headers, functions and types. Each one is generated or stands in a list
 | A function that a header declares, or that Core exports | Generated, or excluded in a response file with the reason above it |
 | A struct, union, enum or callback type | Generated, or `left_out_types` with the reason |
 | A pointer to a struct without fields | `opaque_handles` |
-| A text or a pointer in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
+| A text, a pointer or a `void *` with a length in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
 
 A decision about something that SDL no longer has stops the generation as well. The headers are checked before the parse, the rest after it.
 The check reads the text of the headers, so it also sees what stands behind the condition of another platform. It does not see a new
