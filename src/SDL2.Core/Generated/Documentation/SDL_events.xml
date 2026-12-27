@@ -1,0 +1,1536 @@
+<!-- Adapted from the comments of SDL_events.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_EventType">
+<summary>The types of events that can be delivered.</summary>
+</member>
+<member name="SDL_EventType.SDL_FIRSTEVENT">
+<summary>Unused (do not remove)</summary>
+</member>
+<member name="SDL_EventType.SDL_QUIT">
+<summary>User-requested quit</summary>
+</member>
+<member name="SDL_EventType.SDL_APP_TERMINATING">
+<summary>
+The application is being terminated by the OS
+Called on iOS in applicationWillTerminate()
+Called on Android in onDestroy()
+</summary>
+</member>
+<member name="SDL_EventType.SDL_APP_LOWMEMORY">
+<summary>
+The application is low on memory, free memory if possible.
+Called on iOS in applicationDidReceiveMemoryWarning()
+Called on Android in onLowMemory()
+</summary>
+</member>
+<member name="SDL_EventType.SDL_APP_WILLENTERBACKGROUND">
+<summary>
+The application is about to enter the background
+Called on iOS in applicationWillResignActive()
+Called on Android in onPause()
+</summary>
+</member>
+<member name="SDL_EventType.SDL_APP_DIDENTERBACKGROUND">
+<summary>
+The application did enter the background and may not get CPU for some time
+Called on iOS in applicationDidEnterBackground()
+Called on Android in onPause()
+</summary>
+</member>
+<member name="SDL_EventType.SDL_APP_WILLENTERFOREGROUND">
+<summary>
+The application is about to enter the foreground
+Called on iOS in applicationWillEnterForeground()
+Called on Android in onResume()
+</summary>
+</member>
+<member name="SDL_EventType.SDL_APP_DIDENTERFOREGROUND">
+<summary>
+The application is now interactive
+Called on iOS in applicationDidBecomeActive()
+Called on Android in onResume()
+</summary>
+</member>
+<member name="SDL_EventType.SDL_LOCALECHANGED">
+<summary>The user's locale preferences have changed.</summary>
+</member>
+<member name="SDL_EventType.SDL_DISPLAYEVENT">
+<summary>Display state change</summary>
+</member>
+<member name="SDL_EventType.SDL_WINDOWEVENT">
+<summary>Window state change</summary>
+</member>
+<member name="SDL_EventType.SDL_SYSWMEVENT">
+<summary>System specific event</summary>
+</member>
+<member name="SDL_EventType.SDL_KEYDOWN">
+<summary>Key pressed</summary>
+</member>
+<member name="SDL_EventType.SDL_KEYUP">
+<summary>Key released</summary>
+</member>
+<member name="SDL_EventType.SDL_TEXTEDITING">
+<summary>Keyboard text editing (composition)</summary>
+</member>
+<member name="SDL_EventType.SDL_TEXTINPUT">
+<summary>Keyboard text input</summary>
+</member>
+<member name="SDL_EventType.SDL_KEYMAPCHANGED">
+<summary>
+Keymap changed due to a system event such as an
+input language or keyboard layout change.
+</summary>
+</member>
+<member name="SDL_EventType.SDL_TEXTEDITING_EXT">
+<summary>Extended keyboard text editing (composition)</summary>
+</member>
+<member name="SDL_EventType.SDL_MOUSEMOTION">
+<summary>Mouse moved</summary>
+</member>
+<member name="SDL_EventType.SDL_MOUSEBUTTONDOWN">
+<summary>Mouse button pressed</summary>
+</member>
+<member name="SDL_EventType.SDL_MOUSEBUTTONUP">
+<summary>Mouse button released</summary>
+</member>
+<member name="SDL_EventType.SDL_MOUSEWHEEL">
+<summary>Mouse wheel motion</summary>
+</member>
+<member name="SDL_EventType.SDL_JOYAXISMOTION">
+<summary>Joystick axis motion</summary>
+</member>
+<member name="SDL_EventType.SDL_JOYBALLMOTION">
+<summary>Joystick trackball motion</summary>
+</member>
+<member name="SDL_EventType.SDL_JOYHATMOTION">
+<summary>Joystick hat position change</summary>
+</member>
+<member name="SDL_EventType.SDL_JOYBUTTONDOWN">
+<summary>Joystick button pressed</summary>
+</member>
+<member name="SDL_EventType.SDL_JOYBUTTONUP">
+<summary>Joystick button released</summary>
+</member>
+<member name="SDL_EventType.SDL_JOYDEVICEADDED">
+<summary>A new joystick has been inserted into the system</summary>
+</member>
+<member name="SDL_EventType.SDL_JOYDEVICEREMOVED">
+<summary>An opened joystick has been removed</summary>
+</member>
+<member name="SDL_EventType.SDL_JOYBATTERYUPDATED">
+<summary>Joystick battery level change</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERAXISMOTION">
+<summary>Game controller axis motion</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERBUTTONDOWN">
+<summary>Game controller button pressed</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERBUTTONUP">
+<summary>Game controller button released</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERDEVICEADDED">
+<summary>A new Game controller has been inserted into the system</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERDEVICEREMOVED">
+<summary>An opened Game controller has been removed</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERDEVICEREMAPPED">
+<summary>The controller mapping was updated</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERTOUCHPADDOWN">
+<summary>Game controller touchpad was touched</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERTOUCHPADMOTION">
+<summary>Game controller touchpad finger was moved</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERTOUCHPADUP">
+<summary>Game controller touchpad finger was lifted</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERSENSORUPDATE">
+<summary>Game controller sensor was updated</summary>
+</member>
+<member name="SDL_EventType.SDL_CONTROLLERSTEAMHANDLEUPDATED">
+<summary>Game controller Steam handle has changed</summary>
+</member>
+<member name="SDL_EventType.SDL_CLIPBOARDUPDATE">
+<summary>The clipboard or primary selection changed</summary>
+</member>
+<member name="SDL_EventType.SDL_DROPFILE">
+<summary>The system requests a file open</summary>
+</member>
+<member name="SDL_EventType.SDL_DROPTEXT">
+<summary>text/plain drag-and-drop event</summary>
+</member>
+<member name="SDL_EventType.SDL_DROPBEGIN">
+<summary>A new set of drops is beginning (NULL filename)</summary>
+</member>
+<member name="SDL_EventType.SDL_DROPCOMPLETE">
+<summary>Current set of drops is now complete (NULL filename)</summary>
+</member>
+<member name="SDL_EventType.SDL_AUDIODEVICEADDED">
+<summary>A new audio device is available</summary>
+</member>
+<member name="SDL_EventType.SDL_AUDIODEVICEREMOVED">
+<summary>An audio device has been removed.</summary>
+</member>
+<member name="SDL_EventType.SDL_SENSORUPDATE">
+<summary>A sensor was updated</summary>
+</member>
+<member name="SDL_EventType.SDL_RENDER_TARGETS_RESET">
+<summary>The render targets have been reset and their contents need to be updated</summary>
+</member>
+<member name="SDL_EventType.SDL_RENDER_DEVICE_RESET">
+<summary>The device has been reset and all textures need to be recreated</summary>
+</member>
+<member name="SDL_EventType.SDL_POLLSENTINEL">
+<summary>Signals the end of an event poll cycle</summary>
+</member>
+<member name="SDL_EventType.SDL_USEREVENT">
+<summary>
+Events <see cref="SDL_EventType.SDL_USEREVENT">SDL_USEREVENT</see> through <see cref="SDL_EventType.SDL_LASTEVENT">SDL_LASTEVENT</see> are for your use,
+and should be allocated with <see cref="SDL.SDL_RegisterEvents">SDL_RegisterEvents()</see>
+</summary>
+</member>
+<member name="SDL_EventType.SDL_LASTEVENT">
+<summary>This last event is only for bounding internal arrays</summary>
+</member>
+<member name="SDL_CommonEvent">
+<summary>Fields shared by every event</summary>
+</member>
+<member name="SDL_CommonEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_DisplayEvent">
+<summary>Display state change event data (event.display.*)</summary>
+</member>
+<member name="SDL_DisplayEvent.type">
+<summary><see cref="SDL_EventType.SDL_DISPLAYEVENT">SDL_DISPLAYEVENT</see></summary>
+</member>
+<member name="SDL_DisplayEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_DisplayEvent.display">
+<summary>The associated display index</summary>
+</member>
+<member name="SDL_DisplayEvent.event">
+<summary><see cref="SDL_DisplayEventID">SDL_DisplayEventID</see></summary>
+</member>
+<member name="SDL_DisplayEvent.data1">
+<summary>event dependent data</summary>
+</member>
+<member name="SDL_WindowEvent">
+<summary>Window state change event data (event.window.*)</summary>
+</member>
+<member name="SDL_WindowEvent.type">
+<summary><see cref="SDL_EventType.SDL_WINDOWEVENT">SDL_WINDOWEVENT</see></summary>
+</member>
+<member name="SDL_WindowEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_WindowEvent.windowID">
+<summary>The associated window</summary>
+</member>
+<member name="SDL_WindowEvent.event">
+<summary><see cref="SDL_WindowEventID">SDL_WindowEventID</see></summary>
+</member>
+<member name="SDL_WindowEvent.data1">
+<summary>event dependent data</summary>
+</member>
+<member name="SDL_WindowEvent.data2">
+<summary>event dependent data</summary>
+</member>
+<member name="SDL_KeyboardEvent">
+<summary>Keyboard button event structure (event.key.*)</summary>
+</member>
+<member name="SDL_KeyboardEvent.type">
+<summary><see cref="SDL_EventType.SDL_KEYDOWN">SDL_KEYDOWN</see> or <see cref="SDL_EventType.SDL_KEYUP">SDL_KEYUP</see></summary>
+</member>
+<member name="SDL_KeyboardEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_KeyboardEvent.windowID">
+<summary>The window with keyboard focus, if any</summary>
+</member>
+<member name="SDL_KeyboardEvent.state">
+<summary><see cref="SDL.SDL_PRESSED">SDL_PRESSED</see> or <see cref="SDL.SDL_RELEASED">SDL_RELEASED</see></summary>
+</member>
+<member name="SDL_KeyboardEvent.repeat">
+<summary>Non-zero if this is a key repeat</summary>
+</member>
+<member name="SDL_KeyboardEvent.keysym">
+<summary>The key that was pressed or released</summary>
+</member>
+<member name="SDL_TextEditingEvent">
+<summary>Keyboard text editing event structure (event.edit.*)</summary>
+</member>
+<member name="SDL_TextEditingEvent.type">
+<summary><see cref="SDL_EventType.SDL_TEXTEDITING">SDL_TEXTEDITING</see></summary>
+</member>
+<member name="SDL_TextEditingEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_TextEditingEvent.windowID">
+<summary>The window with keyboard focus, if any</summary>
+</member>
+<member name="SDL_TextEditingEvent.text">
+<summary>The editing text</summary>
+</member>
+<member name="SDL_TextEditingEvent.start">
+<summary>The start cursor of selected editing text</summary>
+</member>
+<member name="SDL_TextEditingEvent.length">
+<summary>The length of selected editing text</summary>
+</member>
+<member name="SDL_TextEditingExtEvent">
+<summary>
+Extended keyboard text editing event structure (event.editExt.*) when text
+would be truncated if stored in the text buffer <see cref="SDL_TextEditingEvent">SDL_TextEditingEvent</see>
+</summary>
+</member>
+<member name="SDL_TextEditingExtEvent.type">
+<summary><see cref="SDL_EventType.SDL_TEXTEDITING_EXT">SDL_TEXTEDITING_EXT</see></summary>
+</member>
+<member name="SDL_TextEditingExtEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_TextEditingExtEvent.windowID">
+<summary>The window with keyboard focus, if any</summary>
+</member>
+<member name="SDL_TextEditingExtEvent.text">
+<summary>The editing text, which should be freed with <see cref="SDL.SDL_free">SDL_free()</see>, and will not be NULL</summary>
+</member>
+<member name="SDL_TextEditingExtEvent.start">
+<summary>The start cursor of selected editing text</summary>
+</member>
+<member name="SDL_TextEditingExtEvent.length">
+<summary>The length of selected editing text</summary>
+</member>
+<member name="SDL_TEXTINPUTEVENT_TEXT_SIZE">
+<summary>The maximum bytes of text that can be supplied in an <see cref="SDL_TextInputEvent">SDL_TextInputEvent</see>.</summary>
+</member>
+<member name="SDL_TextInputEvent">
+<summary>Keyboard text input event structure (event.text.*)</summary>
+<remarks>
+<para><c>text</c> is limited to <see cref="SDL.SDL_TEXTINPUTEVENT_TEXT_SIZE">SDL_TEXTINPUTEVENT_TEXT_SIZE</see> bytes. If the incoming
+string is larger than this, SDL will split it and send it in pieces, across
+multiple events. The string is in UTF-8 format, and if split, SDL
+guarantees that it will not split in the middle of a UTF-8 sequence, so any
+event will only contain complete codepoints. However, if there are several
+codepoints that go together into a single glyph (like an emoji "thumbs up"
+followed by a skin color), they may be split between events.</para>
+<para>This event will never be delivered unless text input is enabled by calling
+<see cref="SDL.SDL_StartTextInput">SDL_StartTextInput()</see>. Text input is enabled by default on desktop
+platforms, and disabled by default on mobile platforms!</para>
+</remarks>
+<seealso cref="SDL.SDL_StartTextInput"/>
+<seealso cref="SDL.SDL_StopTextInput"/>
+</member>
+<member name="SDL_TextInputEvent.type">
+<summary><see cref="SDL_EventType.SDL_TEXTINPUT">SDL_TEXTINPUT</see></summary>
+</member>
+<member name="SDL_TextInputEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_TextInputEvent.windowID">
+<summary>The window with keyboard focus, if any</summary>
+</member>
+<member name="SDL_TextInputEvent.text">
+<summary>The input text; UTF-8 encoded.</summary>
+</member>
+<member name="SDL_MouseMotionEvent">
+<summary>Mouse motion event structure (event.motion.*)</summary>
+</member>
+<member name="SDL_MouseMotionEvent.type">
+<summary><see cref="SDL_EventType.SDL_MOUSEMOTION">SDL_MOUSEMOTION</see></summary>
+</member>
+<member name="SDL_MouseMotionEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_MouseMotionEvent.windowID">
+<summary>The window with mouse focus, if any</summary>
+</member>
+<member name="SDL_MouseMotionEvent.which">
+<summary>The mouse instance id, or <see cref="SDL.SDL_TOUCH_MOUSEID">SDL_TOUCH_MOUSEID</see></summary>
+</member>
+<member name="SDL_MouseMotionEvent.state">
+<summary>The current button state</summary>
+</member>
+<member name="SDL_MouseMotionEvent.x">
+<summary>X coordinate, relative to window</summary>
+</member>
+<member name="SDL_MouseMotionEvent.y">
+<summary>Y coordinate, relative to window</summary>
+</member>
+<member name="SDL_MouseMotionEvent.xrel">
+<summary>The relative motion in the X direction</summary>
+</member>
+<member name="SDL_MouseMotionEvent.yrel">
+<summary>The relative motion in the Y direction</summary>
+</member>
+<member name="SDL_MouseButtonEvent">
+<summary>Mouse button event structure (event.button.*)</summary>
+</member>
+<member name="SDL_MouseButtonEvent.type">
+<summary><see cref="SDL_EventType.SDL_MOUSEBUTTONDOWN">SDL_MOUSEBUTTONDOWN</see> or <see cref="SDL_EventType.SDL_MOUSEBUTTONUP">SDL_MOUSEBUTTONUP</see></summary>
+</member>
+<member name="SDL_MouseButtonEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_MouseButtonEvent.windowID">
+<summary>The window with mouse focus, if any</summary>
+</member>
+<member name="SDL_MouseButtonEvent.which">
+<summary>The mouse instance id, or <see cref="SDL.SDL_TOUCH_MOUSEID">SDL_TOUCH_MOUSEID</see></summary>
+</member>
+<member name="SDL_MouseButtonEvent.button">
+<summary>The mouse button index</summary>
+</member>
+<member name="SDL_MouseButtonEvent.state">
+<summary><see cref="SDL.SDL_PRESSED">SDL_PRESSED</see> or <see cref="SDL.SDL_RELEASED">SDL_RELEASED</see></summary>
+</member>
+<member name="SDL_MouseButtonEvent.clicks">
+<summary>1 for single-click, 2 for double-click, etc.</summary>
+</member>
+<member name="SDL_MouseButtonEvent.x">
+<summary>X coordinate, relative to window</summary>
+</member>
+<member name="SDL_MouseButtonEvent.y">
+<summary>Y coordinate, relative to window</summary>
+</member>
+<member name="SDL_MouseWheelEvent">
+<summary>Mouse wheel event structure (event.wheel.*)</summary>
+</member>
+<member name="SDL_MouseWheelEvent.type">
+<summary><see cref="SDL_EventType.SDL_MOUSEWHEEL">SDL_MOUSEWHEEL</see></summary>
+</member>
+<member name="SDL_MouseWheelEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_MouseWheelEvent.windowID">
+<summary>The window with mouse focus, if any</summary>
+</member>
+<member name="SDL_MouseWheelEvent.which">
+<summary>The mouse instance id, or <see cref="SDL.SDL_TOUCH_MOUSEID">SDL_TOUCH_MOUSEID</see></summary>
+</member>
+<member name="SDL_MouseWheelEvent.x">
+<summary>The amount scrolled horizontally, positive to the right and negative to the left</summary>
+</member>
+<member name="SDL_MouseWheelEvent.y">
+<summary>The amount scrolled vertically, positive away from the user and negative toward the user</summary>
+</member>
+<member name="SDL_MouseWheelEvent.direction">
+<summary>Set to one of the SDL_MOUSEWHEEL_* defines. When FLIPPED the values in X and Y will be opposite. Multiply by -1 to change them back</summary>
+</member>
+<member name="SDL_MouseWheelEvent.preciseX">
+<summary>The amount scrolled horizontally, positive to the right and negative to the left, with float precision (added in 2.0.18)</summary>
+</member>
+<member name="SDL_MouseWheelEvent.preciseY">
+<summary>The amount scrolled vertically, positive away from the user and negative toward the user, with float precision (added in 2.0.18)</summary>
+</member>
+<member name="SDL_MouseWheelEvent.mouseX">
+<summary>X coordinate, relative to window (added in 2.26.0)</summary>
+</member>
+<member name="SDL_MouseWheelEvent.mouseY">
+<summary>Y coordinate, relative to window (added in 2.26.0)</summary>
+</member>
+<member name="SDL_JoyAxisEvent">
+<summary>Joystick axis motion event structure (event.jaxis.*)</summary>
+</member>
+<member name="SDL_JoyAxisEvent.type">
+<summary><see cref="SDL_EventType.SDL_JOYAXISMOTION">SDL_JOYAXISMOTION</see></summary>
+</member>
+<member name="SDL_JoyAxisEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_JoyAxisEvent.which">
+<summary>The joystick instance id</summary>
+</member>
+<member name="SDL_JoyAxisEvent.axis">
+<summary>The joystick axis index</summary>
+</member>
+<member name="SDL_JoyAxisEvent.value">
+<summary>The axis value (range: -32768 to 32767)</summary>
+</member>
+<member name="SDL_JoyBallEvent">
+<summary>Joystick trackball motion event structure (event.jball.*)</summary>
+</member>
+<member name="SDL_JoyBallEvent.type">
+<summary><see cref="SDL_EventType.SDL_JOYBALLMOTION">SDL_JOYBALLMOTION</see></summary>
+</member>
+<member name="SDL_JoyBallEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_JoyBallEvent.which">
+<summary>The joystick instance id</summary>
+</member>
+<member name="SDL_JoyBallEvent.ball">
+<summary>The joystick trackball index</summary>
+</member>
+<member name="SDL_JoyBallEvent.xrel">
+<summary>The relative motion in the X direction</summary>
+</member>
+<member name="SDL_JoyBallEvent.yrel">
+<summary>The relative motion in the Y direction</summary>
+</member>
+<member name="SDL_JoyHatEvent">
+<summary>Joystick hat position change event structure (event.jhat.*)</summary>
+</member>
+<member name="SDL_JoyHatEvent.type">
+<summary><see cref="SDL_EventType.SDL_JOYHATMOTION">SDL_JOYHATMOTION</see></summary>
+</member>
+<member name="SDL_JoyHatEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_JoyHatEvent.which">
+<summary>The joystick instance id</summary>
+</member>
+<member name="SDL_JoyHatEvent.hat">
+<summary>The joystick hat index</summary>
+</member>
+<member name="SDL_JoyHatEvent.value">
+<summary>The hat position value.</summary>
+<remarks><para>Note that zero means the POV is centered.</para></remarks>
+<seealso cref="SDL.SDL_HAT_LEFTUP"/>
+<seealso cref="SDL.SDL_HAT_UP"/>
+<seealso cref="SDL.SDL_HAT_RIGHTUP"/>
+<seealso cref="SDL.SDL_HAT_LEFT"/>
+<seealso cref="SDL.SDL_HAT_CENTERED"/>
+<seealso cref="SDL.SDL_HAT_RIGHT"/>
+<seealso cref="SDL.SDL_HAT_LEFTDOWN"/>
+<seealso cref="SDL.SDL_HAT_DOWN"/>
+<seealso cref="SDL.SDL_HAT_RIGHTDOWN"/>
+</member>
+<member name="SDL_JoyButtonEvent">
+<summary>Joystick button event structure (event.jbutton.*)</summary>
+</member>
+<member name="SDL_JoyButtonEvent.type">
+<summary><see cref="SDL_EventType.SDL_JOYBUTTONDOWN">SDL_JOYBUTTONDOWN</see> or <see cref="SDL_EventType.SDL_JOYBUTTONUP">SDL_JOYBUTTONUP</see></summary>
+</member>
+<member name="SDL_JoyButtonEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_JoyButtonEvent.which">
+<summary>The joystick instance id</summary>
+</member>
+<member name="SDL_JoyButtonEvent.button">
+<summary>The joystick button index</summary>
+</member>
+<member name="SDL_JoyButtonEvent.state">
+<summary><see cref="SDL.SDL_PRESSED">SDL_PRESSED</see> or <see cref="SDL.SDL_RELEASED">SDL_RELEASED</see></summary>
+</member>
+<member name="SDL_JoyDeviceEvent">
+<summary>Joystick device event structure (event.jdevice.*)</summary>
+<remarks>
+<para>SDL will send JOYSTICK_ADDED events for devices that are already plugged in
+during <see cref="SDL.SDL_Init">SDL_Init</see>.</para>
+</remarks>
+<seealso cref="SDL_ControllerDeviceEvent"/>
+</member>
+<member name="SDL_JoyDeviceEvent.type">
+<summary><see cref="SDL_EventType.SDL_JOYDEVICEADDED">SDL_JOYDEVICEADDED</see> or <see cref="SDL_EventType.SDL_JOYDEVICEREMOVED">SDL_JOYDEVICEREMOVED</see></summary>
+</member>
+<member name="SDL_JoyDeviceEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_JoyDeviceEvent.which">
+<summary>The joystick device index for the ADDED event, instance id for the REMOVED event</summary>
+</member>
+<member name="SDL_JoyBatteryEvent">
+<summary>Joysick battery level change event structure (event.jbattery.*)</summary>
+</member>
+<member name="SDL_JoyBatteryEvent.type">
+<summary><see cref="SDL_EventType.SDL_JOYBATTERYUPDATED">SDL_JOYBATTERYUPDATED</see></summary>
+</member>
+<member name="SDL_JoyBatteryEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_JoyBatteryEvent.which">
+<summary>The joystick instance id</summary>
+</member>
+<member name="SDL_JoyBatteryEvent.level">
+<summary>The joystick battery level</summary>
+</member>
+<member name="SDL_ControllerAxisEvent">
+<summary>Game controller axis motion event structure (event.caxis.*)</summary>
+</member>
+<member name="SDL_ControllerAxisEvent.type">
+<summary><see cref="SDL_EventType.SDL_CONTROLLERAXISMOTION">SDL_CONTROLLERAXISMOTION</see></summary>
+</member>
+<member name="SDL_ControllerAxisEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_ControllerAxisEvent.which">
+<summary>The joystick instance id</summary>
+</member>
+<member name="SDL_ControllerAxisEvent.axis">
+<summary>The controller axis (<see cref="SDL_GameControllerAxis">SDL_GameControllerAxis</see>)</summary>
+</member>
+<member name="SDL_ControllerAxisEvent.value">
+<summary>The axis value (range: -32768 to 32767)</summary>
+</member>
+<member name="SDL_ControllerButtonEvent">
+<summary>Game controller button event structure (event.cbutton.*)</summary>
+</member>
+<member name="SDL_ControllerButtonEvent.type">
+<summary><see cref="SDL_EventType.SDL_CONTROLLERBUTTONDOWN">SDL_CONTROLLERBUTTONDOWN</see> or <see cref="SDL_EventType.SDL_CONTROLLERBUTTONUP">SDL_CONTROLLERBUTTONUP</see></summary>
+</member>
+<member name="SDL_ControllerButtonEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_ControllerButtonEvent.which">
+<summary>The joystick instance id</summary>
+</member>
+<member name="SDL_ControllerButtonEvent.button">
+<summary>The controller button (<see cref="SDL_GameControllerButton">SDL_GameControllerButton</see>)</summary>
+</member>
+<member name="SDL_ControllerButtonEvent.state">
+<summary><see cref="SDL.SDL_PRESSED">SDL_PRESSED</see> or <see cref="SDL.SDL_RELEASED">SDL_RELEASED</see></summary>
+</member>
+<member name="SDL_ControllerDeviceEvent">
+<summary>Controller device event structure (event.cdevice.*)</summary>
+<remarks>
+<para>Joysticks that are supported game controllers receive both an
+<see cref="SDL_JoyDeviceEvent">SDL_JoyDeviceEvent</see> and an SDL_ControllerDeviceEvent.</para>
+<para>SDL will send CONTROLLERDEVICEADDED events for joysticks that are already
+plugged in during <see cref="SDL.SDL_Init">SDL_Init()</see> and are recognized as game controllers.</para>
+</remarks>
+</member>
+<member name="SDL_ControllerDeviceEvent.type">
+<summary><see cref="SDL_EventType.SDL_CONTROLLERDEVICEADDED">SDL_CONTROLLERDEVICEADDED</see>, <see cref="SDL_EventType.SDL_CONTROLLERDEVICEREMOVED">SDL_CONTROLLERDEVICEREMOVED</see>, <see cref="SDL_EventType.SDL_CONTROLLERDEVICEREMAPPED">SDL_CONTROLLERDEVICEREMAPPED</see>, or <see cref="SDL_EventType.SDL_CONTROLLERSTEAMHANDLEUPDATED">SDL_CONTROLLERSTEAMHANDLEUPDATED</see></summary>
+</member>
+<member name="SDL_ControllerDeviceEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_ControllerDeviceEvent.which">
+<summary>The joystick device index for the ADDED event, instance id for the REMOVED or REMAPPED event</summary>
+</member>
+<member name="SDL_ControllerTouchpadEvent">
+<summary>Game controller touchpad event structure (event.ctouchpad.*)</summary>
+</member>
+<member name="SDL_ControllerTouchpadEvent.type">
+<summary><see cref="SDL_EventType.SDL_CONTROLLERTOUCHPADDOWN">SDL_CONTROLLERTOUCHPADDOWN</see> or <see cref="SDL_EventType.SDL_CONTROLLERTOUCHPADMOTION">SDL_CONTROLLERTOUCHPADMOTION</see> or <see cref="SDL_EventType.SDL_CONTROLLERTOUCHPADUP">SDL_CONTROLLERTOUCHPADUP</see></summary>
+</member>
+<member name="SDL_ControllerTouchpadEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_ControllerTouchpadEvent.which">
+<summary>The joystick instance id</summary>
+</member>
+<member name="SDL_ControllerTouchpadEvent.touchpad">
+<summary>The index of the touchpad</summary>
+</member>
+<member name="SDL_ControllerTouchpadEvent.finger">
+<summary>The index of the finger on the touchpad</summary>
+</member>
+<member name="SDL_ControllerTouchpadEvent.x">
+<summary>Normalized in the range 0...1 with 0 being on the left</summary>
+</member>
+<member name="SDL_ControllerTouchpadEvent.y">
+<summary>Normalized in the range 0...1 with 0 being at the top</summary>
+</member>
+<member name="SDL_ControllerTouchpadEvent.pressure">
+<summary>Normalized in the range 0...1</summary>
+</member>
+<member name="SDL_ControllerSensorEvent">
+<summary>Game controller sensor event structure (event.csensor.*)</summary>
+</member>
+<member name="SDL_ControllerSensorEvent.type">
+<summary><see cref="SDL_EventType.SDL_CONTROLLERSENSORUPDATE">SDL_CONTROLLERSENSORUPDATE</see></summary>
+</member>
+<member name="SDL_ControllerSensorEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_ControllerSensorEvent.which">
+<summary>The joystick instance id</summary>
+</member>
+<member name="SDL_ControllerSensorEvent.sensor">
+<summary>The type of the sensor, one of the values of <see cref="SDL_SensorType">SDL_SensorType</see></summary>
+</member>
+<member name="SDL_ControllerSensorEvent.data">
+<summary>Up to 3 values from the sensor, as defined in SDL_sensor.h</summary>
+</member>
+<member name="SDL_ControllerSensorEvent.timestamp_us">
+<summary>The timestamp of the sensor reading in microseconds, if the hardware provides this information.</summary>
+</member>
+<member name="SDL_AudioDeviceEvent">
+<summary>Audio device event structure (event.adevice.*)</summary>
+</member>
+<member name="SDL_AudioDeviceEvent.type">
+<summary><see cref="SDL_EventType.SDL_AUDIODEVICEADDED">SDL_AUDIODEVICEADDED</see>, or <see cref="SDL_EventType.SDL_AUDIODEVICEREMOVED">SDL_AUDIODEVICEREMOVED</see></summary>
+</member>
+<member name="SDL_AudioDeviceEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_AudioDeviceEvent.which">
+<summary>The audio device index for the ADDED event (valid until next <see cref="SDL.SDL_GetNumAudioDevices">SDL_GetNumAudioDevices()</see> call), SDL_AudioDeviceID for the REMOVED event</summary>
+</member>
+<member name="SDL_AudioDeviceEvent.iscapture">
+<summary>zero if an output device, non-zero if a capture device.</summary>
+</member>
+<member name="SDL_TouchFingerEvent">
+<summary>Touch finger event structure (event.tfinger.*)</summary>
+</member>
+<member name="SDL_TouchFingerEvent.type">
+<summary><see cref="SDL_EventType.SDL_FINGERMOTION">SDL_FINGERMOTION</see> or <see cref="SDL_EventType.SDL_FINGERDOWN">SDL_FINGERDOWN</see> or <see cref="SDL_EventType.SDL_FINGERUP">SDL_FINGERUP</see></summary>
+</member>
+<member name="SDL_TouchFingerEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_TouchFingerEvent.touchId">
+<summary>The touch device id</summary>
+</member>
+<member name="SDL_TouchFingerEvent.x">
+<summary>Normalized in the range 0...1</summary>
+</member>
+<member name="SDL_TouchFingerEvent.y">
+<summary>Normalized in the range 0...1</summary>
+</member>
+<member name="SDL_TouchFingerEvent.dx">
+<summary>Normalized in the range -1...1</summary>
+</member>
+<member name="SDL_TouchFingerEvent.dy">
+<summary>Normalized in the range -1...1</summary>
+</member>
+<member name="SDL_TouchFingerEvent.pressure">
+<summary>Normalized in the range 0...1</summary>
+</member>
+<member name="SDL_TouchFingerEvent.windowID">
+<summary>The window underneath the finger, if any</summary>
+</member>
+<member name="SDL_MultiGestureEvent">
+<summary>Multiple Finger Gesture Event (event.mgesture.*)</summary>
+</member>
+<member name="SDL_MultiGestureEvent.type">
+<summary><see cref="SDL_EventType.SDL_MULTIGESTURE">SDL_MULTIGESTURE</see></summary>
+</member>
+<member name="SDL_MultiGestureEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_MultiGestureEvent.touchId">
+<summary>The touch device id</summary>
+</member>
+<member name="SDL_DollarGestureEvent">
+<summary>Dollar Gesture Event (event.dgesture.*)</summary>
+</member>
+<member name="SDL_DollarGestureEvent.type">
+<summary><see cref="SDL_EventType.SDL_DOLLARGESTURE">SDL_DOLLARGESTURE</see> or <see cref="SDL_EventType.SDL_DOLLARRECORD">SDL_DOLLARRECORD</see></summary>
+</member>
+<member name="SDL_DollarGestureEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_DollarGestureEvent.touchId">
+<summary>The touch device id</summary>
+</member>
+<member name="SDL_DollarGestureEvent.x">
+<summary>Normalized center of gesture</summary>
+</member>
+<member name="SDL_DollarGestureEvent.y">
+<summary>Normalized center of gesture</summary>
+</member>
+<member name="SDL_DropEvent">
+<summary>An event used to request a file open by the system (event.drop.*)</summary>
+<remarks>
+<para>This event is enabled by default, you can disable it with <see cref="SDL.SDL_EventState">SDL_EventState()</see>.</para>
+<para>If this event is enabled, you must free the filename in the event.</para>
+</remarks>
+</member>
+<member name="SDL_DropEvent.type">
+<summary><see cref="SDL_EventType.SDL_DROPBEGIN">SDL_DROPBEGIN</see> or <see cref="SDL_EventType.SDL_DROPFILE">SDL_DROPFILE</see> or <see cref="SDL_EventType.SDL_DROPTEXT">SDL_DROPTEXT</see> or <see cref="SDL_EventType.SDL_DROPCOMPLETE">SDL_DROPCOMPLETE</see></summary>
+</member>
+<member name="SDL_DropEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_DropEvent.file">
+<summary>The file name, which should be freed with <see cref="SDL.SDL_free">SDL_free()</see>, is NULL on begin/complete</summary>
+</member>
+<member name="SDL_DropEvent.windowID">
+<summary>The window that was dropped on, if any</summary>
+</member>
+<member name="SDL_SensorEvent">
+<summary>Sensor event structure (event.sensor.*)</summary>
+</member>
+<member name="SDL_SensorEvent.type">
+<summary><see cref="SDL_EventType.SDL_SENSORUPDATE">SDL_SENSORUPDATE</see></summary>
+</member>
+<member name="SDL_SensorEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_SensorEvent.which">
+<summary>The instance ID of the sensor</summary>
+</member>
+<member name="SDL_SensorEvent.data">
+<summary>Up to 6 values from the sensor - additional values can be queried using <see cref="SDL.SDL_SensorGetData(SDL_Sensor, Span{float})">SDL_SensorGetData()</see></summary>
+</member>
+<member name="SDL_SensorEvent.timestamp_us">
+<summary>The timestamp of the sensor reading in microseconds, if the hardware provides this information.</summary>
+</member>
+<member name="SDL_QuitEvent">
+<summary>The "quit requested" event</summary>
+</member>
+<member name="SDL_QuitEvent.type">
+<summary><see cref="SDL_EventType.SDL_QUIT">SDL_QUIT</see></summary>
+</member>
+<member name="SDL_QuitEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_UserEvent">
+<summary>A user-defined event type (event.user.*)</summary>
+</member>
+<member name="SDL_UserEvent.type">
+<summary><see cref="SDL_EventType.SDL_USEREVENT">SDL_USEREVENT</see> through <see cref="SDL_EventType.SDL_LASTEVENT">SDL_LASTEVENT</see>-1</summary>
+</member>
+<member name="SDL_UserEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_UserEvent.windowID">
+<summary>The associated window if any</summary>
+</member>
+<member name="SDL_UserEvent.code">
+<summary>User defined event code</summary>
+</member>
+<member name="SDL_UserEvent.data1">
+<summary>User defined data pointer</summary>
+</member>
+<member name="SDL_UserEvent.data2">
+<summary>User defined data pointer</summary>
+</member>
+<member name="SDL_SysWMEvent">
+<summary>A video driver dependent system event (event.syswm.*)</summary>
+<remarks>
+<para>This event is disabled by default, you can enable it with <see cref="SDL.SDL_EventState">SDL_EventState()</see></para>
+<para>If you want to use this event, you should include SDL_syswm.h.</para>
+</remarks>
+</member>
+<member name="SDL_SysWMEvent.type">
+<summary><see cref="SDL_EventType.SDL_SYSWMEVENT">SDL_SYSWMEVENT</see></summary>
+</member>
+<member name="SDL_SysWMEvent.timestamp">
+<summary>In milliseconds, populated using <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see></summary>
+</member>
+<member name="SDL_SysWMEvent.msg">
+<summary>driver dependent data, defined in SDL_syswm.h</summary>
+</member>
+<member name="SDL_Event">
+<summary>General event structure</summary>
+<remarks>
+<para>The SDL_Event structure is the core of all event handling in SDL. SDL_Event
+is a union of all event structures used in SDL.</para>
+</remarks>
+</member>
+<member name="SDL_Event.type">
+<summary>Event type, shared with all events</summary>
+</member>
+<member name="SDL_Event.common">
+<summary>Common event data</summary>
+</member>
+<member name="SDL_Event.display">
+<summary>Display event data</summary>
+</member>
+<member name="SDL_Event.window">
+<summary>Window event data</summary>
+</member>
+<member name="SDL_Event.key">
+<summary>Keyboard event data</summary>
+</member>
+<member name="SDL_Event.edit">
+<summary>Text editing event data</summary>
+</member>
+<member name="SDL_Event.editExt">
+<summary>Extended text editing event data</summary>
+</member>
+<member name="SDL_Event.text">
+<summary>Text input event data</summary>
+</member>
+<member name="SDL_Event.motion">
+<summary>Mouse motion event data</summary>
+</member>
+<member name="SDL_Event.button">
+<summary>Mouse button event data</summary>
+</member>
+<member name="SDL_Event.wheel">
+<summary>Mouse wheel event data</summary>
+</member>
+<member name="SDL_Event.jaxis">
+<summary>Joystick axis event data</summary>
+</member>
+<member name="SDL_Event.jball">
+<summary>Joystick ball event data</summary>
+</member>
+<member name="SDL_Event.jhat">
+<summary>Joystick hat event data</summary>
+</member>
+<member name="SDL_Event.jbutton">
+<summary>Joystick button event data</summary>
+</member>
+<member name="SDL_Event.jdevice">
+<summary>Joystick device change event data</summary>
+</member>
+<member name="SDL_Event.jbattery">
+<summary>Joystick battery event data</summary>
+</member>
+<member name="SDL_Event.caxis">
+<summary>Game Controller axis event data</summary>
+</member>
+<member name="SDL_Event.cbutton">
+<summary>Game Controller button event data</summary>
+</member>
+<member name="SDL_Event.cdevice">
+<summary>Game Controller device event data</summary>
+</member>
+<member name="SDL_Event.ctouchpad">
+<summary>Game Controller touchpad event data</summary>
+</member>
+<member name="SDL_Event.csensor">
+<summary>Game Controller sensor event data</summary>
+</member>
+<member name="SDL_Event.adevice">
+<summary>Audio device event data</summary>
+</member>
+<member name="SDL_Event.sensor">
+<summary>Sensor event data</summary>
+</member>
+<member name="SDL_Event.quit">
+<summary>Quit request event data</summary>
+</member>
+<member name="SDL_Event.user">
+<summary>Custom event data</summary>
+</member>
+<member name="SDL_Event.syswm">
+<summary>System dependent window event data</summary>
+</member>
+<member name="SDL_Event.tfinger">
+<summary>Touch finger event data</summary>
+</member>
+<member name="SDL_Event.mgesture">
+<summary>Gesture event data</summary>
+</member>
+<member name="SDL_Event.dgesture">
+<summary>Gesture event data</summary>
+</member>
+<member name="SDL_Event.drop">
+<summary>Drag and drop event data</summary>
+</member>
+<member name="SDL_PumpEvents">
+<summary>Pump the event loop, gathering events from the input devices.</summary>
+<remarks>
+<para>This function updates the event queue and internal input device state.</para>
+<para><b>WARNING</b>: This should only be run in the thread that initialized the
+video subsystem, and for extra safety, you should consider only doing those
+things on the main thread in any case.</para>
+<para>SDL_PumpEvents() gathers all the pending input information from devices and
+places it in the event queue. Without calls to SDL_PumpEvents() no events
+would ever be placed on the queue. Often the need for calls to
+SDL_PumpEvents() is hidden from the user since <see cref="SDL.SDL_PollEvent(out SDL_Event)">SDL_PollEvent()</see> and
+<see cref="SDL.SDL_WaitEvent(out SDL_Event)">SDL_WaitEvent()</see> implicitly call SDL_PumpEvents(). However, if you are not
+polling or waiting for events (e.g. you are filtering them), then you must
+call SDL_PumpEvents() to force an event queue update.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
+</member>
+<member name="SDL_PeepEvents">
+<summary>Check the event queue for messages and optionally return them.</summary>
+<param name="events">destination buffer for the retrieved events.</param>
+<param name="numevents">
+if action is <see cref="SDL_eventaction.SDL_ADDEVENT">SDL_ADDEVENT</see>, the number of events to add
+back to the event queue; if action is <see cref="SDL_eventaction.SDL_PEEKEVENT">SDL_PEEKEVENT</see> or
+<see cref="SDL_eventaction.SDL_GETEVENT">SDL_GETEVENT</see>, the maximum number of events to retrieve.
+</param>
+<param name="action">action to take; see [[#action|Remarks]] for details.</param>
+<param name="minType">
+minimum value of the event type to be considered;
+<see cref="SDL_EventType.SDL_FIRSTEVENT">SDL_FIRSTEVENT</see> is a safe choice.
+</param>
+<param name="maxType">
+maximum value of the event type to be considered;
+<see cref="SDL_EventType.SDL_LASTEVENT">SDL_LASTEVENT</see> is a safe choice.
+</param>
+<returns>
+the number of events actually stored or a negative error code on
+failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para><c>action</c> may be any of the following:</para>
+<list type="bullet">
+<item><description><see cref="SDL_eventaction.SDL_ADDEVENT">SDL_ADDEVENT</see>: up to <c>numevents</c> events will be added to the back of the
+event queue.</description></item>
+<item><description><see cref="SDL_eventaction.SDL_PEEKEVENT">SDL_PEEKEVENT</see>: <c>numevents</c> events at the front of the event queue,
+within the specified minimum and maximum type, will be returned to the
+caller and will <i>not</i> be removed from the queue.</description></item>
+<item><description><see cref="SDL_eventaction.SDL_GETEVENT">SDL_GETEVENT</see>: up to <c>numevents</c> events at the front of the event queue,
+within the specified minimum and maximum type, will be returned to the
+caller and will be removed from the queue.</description></item>
+</list>
+<para>You may have to call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see> before calling this function.
+Otherwise, the events may not be ready to be filtered when you call
+SDL_PeepEvents().</para>
+<para>This function is thread-safe.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
+</member>
+<member name="SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">
+<summary>Check the event queue for messages and optionally return them.</summary>
+<param name="events">destination buffer for the retrieved events.</param>
+<param name="action">action to take; see [[#action|Remarks]] for details.</param>
+<param name="minType">
+minimum value of the event type to be considered;
+<see cref="SDL_EventType.SDL_FIRSTEVENT">SDL_FIRSTEVENT</see> is a safe choice.
+</param>
+<param name="maxType">
+maximum value of the event type to be considered;
+<see cref="SDL_EventType.SDL_LASTEVENT">SDL_LASTEVENT</see> is a safe choice.
+</param>
+<returns>
+the number of events actually stored or a negative error code on
+failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para><c>action</c> may be any of the following:</para>
+<list type="bullet">
+<item><description><see cref="SDL_eventaction.SDL_ADDEVENT">SDL_ADDEVENT</see>: the events in <c>events</c> will be added to the back of the event queue, until it is full.</description></item>
+<item><description><see cref="SDL_eventaction.SDL_PEEKEVENT">SDL_PEEKEVENT</see>: as many events at the front of the event queue as <c>events</c> has room for, within the specified minimum and maximum type, will be returned to the caller and will <i>not</i> be removed from the queue. An empty span only counts them.</description></item>
+<item><description><see cref="SDL_eventaction.SDL_GETEVENT">SDL_GETEVENT</see>: as many events at the front of the event queue as <c>events</c> has room for, within the specified minimum and maximum type, will be returned to the caller and will be removed from the queue. An empty span only counts them, and they stay.</description></item>
+</list>
+<para>You may have to call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see> before calling this function.
+Otherwise, the events may not be ready to be filtered when you call
+SDL_PeepEvents().</para>
+<para>This function is thread-safe.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
+</member>
+<member name="SDL_HasEvent">
+<summary>Check for the existence of a certain event type in the event queue.</summary>
+<param name="type">the type of event to be queried; see <see cref="SDL_EventType">SDL_EventType</see> for details.</param>
+<returns>
+SDL_TRUE if events matching <c>type</c> are present, or SDL_FALSE if
+events matching <c>type</c> are not present.
+</returns>
+<remarks>
+<para>If you need to check for a range of event types, use <see cref="SDL.SDL_HasEvents">SDL_HasEvents()</see>
+instead.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_HasEvents"/>
+</member>
+<member name="SDL_HasEvents">
+<summary>Check for the existence of certain event types in the event queue.</summary>
+<param name="minType">
+the low end of event type to be queried, inclusive; see
+<see cref="SDL_EventType">SDL_EventType</see> for details.
+</param>
+<param name="maxType">
+the high end of event type to be queried, inclusive; see
+<see cref="SDL_EventType">SDL_EventType</see> for details.
+</param>
+<returns>
+SDL_TRUE if events with type &gt;= <c>minType</c> and &lt;= <c>maxType</c> are
+present, or SDL_FALSE if not.
+</returns>
+<remarks>
+<para>If you need to check for a single event type, use <see cref="SDL.SDL_HasEvent">SDL_HasEvent()</see> instead.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_HasEvents"/>
+</member>
+<member name="SDL_FlushEvent">
+<summary>Clear events of a specific type from the event queue.</summary>
+<param name="type">the type of event to be cleared; see <see cref="SDL_EventType">SDL_EventType</see> for details.</param>
+<remarks>
+<para>This will unconditionally remove any events from the queue that match
+<c>type</c>. If you need to remove a range of event types, use <see cref="SDL.SDL_FlushEvents">SDL_FlushEvents()</see>
+instead.</para>
+<para>It's also normal to just ignore events you don't care about in your event
+loop without calling this function.</para>
+<para>This function only affects currently queued events. If you want to make
+sure that all pending OS events are flushed, you can call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see>
+on the main thread immediately before the flush call.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_FlushEvents"/>
+</member>
+<member name="SDL_FlushEvents">
+<summary>Clear events of a range of types from the event queue.</summary>
+<param name="minType">
+the low end of event type to be cleared, inclusive; see
+<see cref="SDL_EventType">SDL_EventType</see> for details.
+</param>
+<param name="maxType">
+the high end of event type to be cleared, inclusive; see
+<see cref="SDL_EventType">SDL_EventType</see> for details.
+</param>
+<remarks>
+<para>This will unconditionally remove any events from the queue that are in the
+range of <c>minType</c> to <c>maxType</c>, inclusive. If you need to remove a single
+event type, use <see cref="SDL.SDL_FlushEvent">SDL_FlushEvent()</see> instead.</para>
+<para>It's also normal to just ignore events you don't care about in your event
+loop without calling this function.</para>
+<para>This function only affects currently queued events. If you want to make
+sure that all pending OS events are flushed, you can call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see>
+on the main thread immediately before the flush call.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_FlushEvent"/>
+</member>
+<member name="SDL_PollEvent">
+<summary>Poll for currently pending events.</summary>
+<param name="event">
+the <see cref="SDL_Event">SDL_Event</see> structure to be filled with the next event from
+the queue, or NULL.
+</param>
+<returns>1 if there is a pending event or 0 if there are none available.</returns>
+<remarks>
+<para>If <c>event</c> is not NULL, the next event is removed from the queue and stored
+in the <see cref="SDL_Event">SDL_Event</see> structure pointed to by <c>event</c>. The 1 returned refers to
+this event, immediately stored in the SDL Event structure -- not an event
+to follow.</para>
+<para>If <c>event</c> is NULL, it simply returns 1 if there is an event in the queue,
+but will not remove it from the queue.</para>
+<para>As this function may implicitly call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see>, you can only call
+this function in the thread that set the video mode.</para>
+<para>SDL_PollEvent() is the favored way of receiving system events since it can
+be done from the main loop and does not suspend the main loop while waiting
+on an event to be posted.</para>
+<para>The common practice is to fully process the event queue once every frame,
+usually as a first step before updating the game's state:</para>
+<code>
+while (game_is_still_running) {
+    SDL_Event event;
+    while (SDL_PollEvent(&amp;event)) {  // poll until all events are handled!
+        // decide what to do with this event.
+    }
+
+    // update game state, draw the current frame
+}
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetEventFilter"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
+<seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
+<seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_WaitEventTimeout(out SDL_Event, int)"/>
+</member>
+<member name="SDL_PollEvent(out SDL_Event)">
+<summary>Poll for currently pending events.</summary>
+<param name="event">the <see cref="SDL_Event">SDL_Event</see> structure to be filled with the next event from the queue.</param>
+<returns>1 if there is a pending event or 0 if there are none available.</returns>
+<remarks>
+<para>The next event is removed from the queue and stored in <c>event</c>. The 1 returned refers to
+this event, immediately stored in the SDL Event structure -- not an event
+to follow.</para>
+<para>As this function may implicitly call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see>, you can only call
+this function in the thread that set the video mode.</para>
+<para>SDL_PollEvent() is the favored way of receiving system events since it can
+be done from the main loop and does not suspend the main loop while waiting
+on an event to be posted.</para>
+<para>The common practice is to fully process the event queue once every frame,
+usually as a first step before updating the game's state:</para>
+<code>
+while (game_is_still_running)
+{
+    while (SDL_PollEvent(out var e) != 0)  // poll until all events are handled!
+    {
+        // decide what to do with this event.
+    }
+
+    // update game state, draw the current frame
+}
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetEventFilter"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
+<seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
+<seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_WaitEventTimeout(out SDL_Event, int)"/>
+</member>
+<member name="SDL_WaitEvent">
+<summary>Wait indefinitely for the next available event.</summary>
+<param name="event">
+the <see cref="SDL_Event">SDL_Event</see> structure to be filled in with the next event
+from the queue, or NULL.
+</param>
+<returns>
+1 on success or 0 if there was an error while waiting for events;
+call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>If <c>event</c> is not NULL, the next event is removed from the queue and stored
+in the <see cref="SDL_Event">SDL_Event</see> structure pointed to by <c>event</c>.</para>
+<para>As this function may implicitly call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see>, you can only call
+this function in the thread that initialized the video subsystem.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_WaitEventTimeout(out SDL_Event, int)"/>
+</member>
+<member name="SDL_WaitEvent(out SDL_Event)">
+<summary>Wait indefinitely for the next available event.</summary>
+<param name="event">the <see cref="SDL_Event">SDL_Event</see> structure to be filled in with the next event from the queue.</param>
+<returns>
+1 on success or 0 if there was an error while waiting for events;
+call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>The next event is removed from the queue and stored in <c>event</c>.</para>
+<para>As this function may implicitly call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see>, you can only call
+this function in the thread that initialized the video subsystem.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_WaitEventTimeout(out SDL_Event, int)"/>
+</member>
+<member name="SDL_WaitEventTimeout">
+<summary>
+Wait until the specified timeout (in milliseconds) for the next available
+event.
+</summary>
+<param name="event">
+the <see cref="SDL_Event">SDL_Event</see> structure to be filled in with the next event
+from the queue, or NULL.
+</param>
+<param name="timeout">
+the maximum number of milliseconds to wait for the next
+available event.
+</param>
+<returns>
+1 on success or 0 if there was an error while waiting for events;
+call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information. This also returns 0 if
+the timeout elapsed without an event arriving.
+</returns>
+<remarks>
+<para>If <c>event</c> is not NULL, the next event is removed from the queue and stored
+in the <see cref="SDL_Event">SDL_Event</see> structure pointed to by <c>event</c>.</para>
+<para>As this function may implicitly call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see>, you can only call
+this function in the thread that initialized the video subsystem.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
+</member>
+<member name="SDL_WaitEventTimeout(out SDL_Event, int)">
+<summary>
+Wait until the specified timeout (in milliseconds) for the next available
+event.
+</summary>
+<param name="event">the <see cref="SDL_Event">SDL_Event</see> structure to be filled in with the next event from the queue.</param>
+<param name="timeout">
+the maximum number of milliseconds to wait for the next
+available event.
+</param>
+<returns>
+1 on success or 0 if there was an error while waiting for events;
+call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information. This also returns 0 if
+the timeout elapsed without an event arriving.
+</returns>
+<remarks>
+<para>The next event is removed from the queue and stored in <c>event</c>.</para>
+<para>As this function may implicitly call <see cref="SDL.SDL_PumpEvents">SDL_PumpEvents()</see>, you can only call
+this function in the thread that initialized the video subsystem.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_PumpEvents"/>
+<seealso cref="SDL.SDL_WaitEvent(out SDL_Event)"/>
+</member>
+<member name="SDL_PushEvent">
+<summary>Add an event to the event queue.</summary>
+<param name="event">the <see cref="SDL_Event">SDL_Event</see> to be added to the queue.</param>
+<returns>
+1 on success, 0 if the event was filtered, or a negative error
+code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information. A
+common reason for error is the event queue being full.
+</returns>
+<remarks>
+<para>The event queue can actually be used as a two way communication channel.
+Not only can events be read from the queue, but the user can also push
+their own events onto it. <c>event</c> is a pointer to the event structure you
+wish to push onto the queue. The event is copied into the queue, and the
+caller may dispose of the memory pointed to after SDL_PushEvent() returns.</para>
+<para>Note: Pushing device input events onto the queue doesn't modify the state
+of the device within SDL.</para>
+<para>This function is thread-safe, and can be called from other threads safely.</para>
+<para>Note: Events pushed onto the queue with SDL_PushEvent() get passed through
+the event filter but events added with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see> do not.</para>
+<para>For pushing application-specific events, please use <see cref="SDL.SDL_RegisterEvents">SDL_RegisterEvents()</see> to
+get an event type that does not conflict with other code that also wants
+its own custom event types.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
+<seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_RegisterEvents"/>
+</member>
+<member name="SDL_PushEvent(ref SDL_Event)">
+<summary>Add an event to the event queue.</summary>
+<param name="event">the <see cref="SDL_Event">SDL_Event</see> to be added to the queue.</param>
+<returns>
+1 on success, 0 if the event was filtered, or a negative error
+code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information. A
+common reason for error is the event queue being full.
+</returns>
+<remarks>
+<para>The event queue can actually be used as a two way communication channel.
+Not only can events be read from the queue, but the user can also push
+their own events onto it. <c>event</c> is the event structure you wish to push onto the queue. The event is copied into the queue.</para>
+<para>Note: Pushing device input events onto the queue doesn't modify the state
+of the device within SDL.</para>
+<para>This function is thread-safe, and can be called from other threads safely.</para>
+<para>Note: Events pushed onto the queue with SDL_PushEvent() get passed through
+the event filter but events added with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see> do not.</para>
+<para>For pushing application-specific events, please use <see cref="SDL.SDL_RegisterEvents">SDL_RegisterEvents()</see> to
+get an event type that does not conflict with other code that also wants
+its own custom event types.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
+<seealso cref="SDL.SDL_PollEvent(out SDL_Event)"/>
+<seealso cref="SDL.SDL_RegisterEvents"/>
+</member>
+<member name="SDL_EventFilter">
+<summary>A function used for callbacks that watch the event queue.</summary>
+<param name="event">the event that triggered the callback.</param>
+<returns>
+true to permit event to be added to the queue, and false to disallow it.
+When used with <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch</see>, the return value is ignored.
+</returns>
+<seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
+<seealso cref="SDL.SDL_AddEventWatch(SDL_EventFilter)"/>
+</member>
+<member name="SDL_SetEventFilter">
+<summary>
+Set up a filter to process all events before they change internal state and
+are posted to the internal event queue.
+</summary>
+<param name="filter">An <see cref="SDL_EventFilter">SDL_EventFilter</see> function to call when an event happens.</param>
+<param name="userdata">a pointer that is passed to <c>filter</c>.</param>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>If the filter function returns 1 when called, then the event will be added
+to the internal queue. If it returns 0, then the event will be dropped from
+the queue, but the internal state will still be updated. This allows
+selective filtering of dynamically arriving events.</para>
+<para><b>WARNING</b>: Be very careful of what you do in the event filter function,
+as it may run in a different thread!</para>
+<para>On platforms that support it, if the quit event is generated by an
+interrupt signal (e.g. pressing Ctrl-C), it will be delivered to the
+application at the next event poll.</para>
+<para>There is one caveat when dealing with the <see cref="SDL_QuitEvent">SDL_QuitEvent</see> event type. The
+event filter is only called when the window manager desires to close the
+application window. If the event filter returns 1, then the window will be
+closed, otherwise the window will remain open if possible.</para>
+<para>Note: Disabled events never make it to the event filter function; see
+<see cref="SDL.SDL_EventState">SDL_EventState()</see>.</para>
+<para>Note: If you just want to inspect events without filtering, you should use
+<see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see> instead.</para>
+<para>Note: Events pushed onto the queue with <see cref="SDL.SDL_PushEvent(ref SDL_Event)">SDL_PushEvent()</see> get passed through
+the event filter, but events pushed onto the queue with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see> do
+not.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AddEventWatch(SDL_EventFilter)"/>
+<seealso cref="SDL.SDL_EventState"/>
+<seealso cref="SDL.SDL_GetEventFilter"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
+</member>
+<member name="SDL_SetEventFilter(SDL_EventFilter?)">
+<summary>
+Set up a filter to process all events before they change internal state and
+are posted to the internal event queue.
+</summary>
+<param name="filter">An <see cref="SDL_EventFilter">SDL_EventFilter</see> function to call when an event happens.</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+An exception that leaves it ends the process.</para>
+<para>If the filter function returns true when called, then the event will be added to the internal queue. If it returns false, then the event will be dropped from the queue, but the internal state will still be updated. This allows
+selective filtering of dynamically arriving events.</para>
+<para><b>WARNING</b>: Be very careful of what you do in the event filter function,
+as it may run in a different thread!</para>
+<para>On platforms that support it, if the quit event is generated by an
+interrupt signal (e.g. pressing Ctrl-C), it will be delivered to the
+application at the next event poll.</para>
+<para>There is one caveat when dealing with the <see cref="SDL_QuitEvent">SDL_QuitEvent</see> event type. The
+event filter is only called when the window manager desires to close the
+application window. If the event filter returns true, then the window will be closed, otherwise the window will remain open if possible.</para>
+<para>Note: Disabled events never make it to the event filter function; see
+<see cref="SDL.SDL_EventState">SDL_EventState()</see>.</para>
+<para>Note: If you just want to inspect events without filtering, you should use
+<see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see> instead.</para>
+<para>Note: Events pushed onto the queue with <see cref="SDL.SDL_PushEvent(ref SDL_Event)">SDL_PushEvent()</see> get passed through
+the event filter, but events pushed onto the queue with <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see> do
+not.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AddEventWatch(SDL_EventFilter)"/>
+<seealso cref="SDL.SDL_EventState"/>
+<seealso cref="SDL.SDL_GetEventFilter"/>
+<seealso cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)"/>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
+</member>
+<member name="SDL_GetEventFilter">
+<summary>Query the current event filter.</summary>
+<param name="filter">the current callback function will be stored here.</param>
+<param name="userdata">
+the pointer that is passed to the current event filter will
+be stored here.
+</param>
+<returns>SDL_TRUE on success or SDL_FALSE if there is no event filter set.</returns>
+<remarks>
+<para>This function can be used to "chain" filters, by saving the existing filter
+before replacing it with a function that will call that saved filter.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
+</member>
+<member name="SDL_AddEventWatch">
+<summary>Add a callback to be triggered when an event is added to the event queue.</summary>
+<param name="filter">an <see cref="SDL_EventFilter">SDL_EventFilter</see> function to call when an event happens.</param>
+<param name="userdata">a pointer that is passed to <c>filter</c>.</param>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para><c>filter</c> will be called when an event happens, and its return value is
+ignored.</para>
+<para><b>WARNING</b>: Be very careful of what you do in the event filter function,
+as it may run in a different thread!</para>
+<para>If the quit event is generated by a signal (e.g. SIGINT), it will bypass
+the internal queue and be delivered to the watch callback immediately, and
+arrive at the next event poll.</para>
+<para>Note: the callback is called for events posted by the user through
+<see cref="SDL.SDL_PushEvent(ref SDL_Event)">SDL_PushEvent()</see>, but not for disabled events, nor for events by a filter
+callback set with <see cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)">SDL_SetEventFilter()</see>, nor for events posted by the user
+through <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DelEventWatch(SDL_EventFilter)"/>
+<seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
+</member>
+<member name="SDL_AddEventWatch(SDL_EventFilter)">
+<summary>Add a callback to be triggered when an event is added to the event queue.</summary>
+<param name="filter">an <see cref="SDL_EventFilter">SDL_EventFilter</see> function to call when an event happens.</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until <c>SDL_DelEventWatch</c> ends it.
+An exception that leaves it ends the process.</para>
+<para><c>filter</c> will be called when an event happens, and its return value is
+ignored.</para>
+<para><b>WARNING</b>: Be very careful of what you do in the event filter function,
+as it may run in a different thread!</para>
+<para>If the quit event is generated by a signal (e.g. SIGINT), it will bypass
+the internal queue and be delivered to the watch callback immediately, and
+arrive at the next event poll.</para>
+<para>Note: the callback is called for events posted by the user through
+<see cref="SDL.SDL_PushEvent(ref SDL_Event)">SDL_PushEvent()</see>, but not for disabled events, nor for events by a filter
+callback set with <see cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)">SDL_SetEventFilter()</see>, nor for events posted by the user
+through <see cref="SDL.SDL_PeepEvents(Span{SDL_Event}, SDL_eventaction, SDL_EventType, SDL_EventType)">SDL_PeepEvents()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DelEventWatch(SDL_EventFilter)"/>
+<seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
+</member>
+<member name="SDL_DelEventWatch">
+<summary>Remove an event watch callback added with <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see>.</summary>
+<param name="filter">the function originally passed to <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see>.</param>
+<param name="userdata">the pointer originally passed to <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see>.</param>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function takes the same input as <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see> to identify and
+delete the corresponding callback.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AddEventWatch(SDL_EventFilter)"/>
+</member>
+<member name="SDL_DelEventWatch(SDL_EventFilter)">
+<summary>Remove an event watch callback added with <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see>.</summary>
+<param name="filter">the function originally passed to <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see>.</param>
+<remarks>
+<para>Ends what <c>SDL_AddEventWatch</c> began with an equal delegate, and lets that go.</para>
+<para>This function takes the same input as <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see> to identify and
+delete the corresponding callback.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AddEventWatch(SDL_EventFilter)"/>
+</member>
+<member name="SDL_FilterEvents">
+<summary>
+Run a specific filter function on the current event queue, removing any
+events for which the filter returns 0.
+</summary>
+<param name="filter">the <see cref="SDL_EventFilter">SDL_EventFilter</see> function to call when an event happens.</param>
+<param name="userdata">a pointer that is passed to <c>filter</c>.</param>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>See <see cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)">SDL_SetEventFilter()</see> for more information. Unlike <see cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)">SDL_SetEventFilter()</see>,
+this function does not change the filter permanently, it only uses the
+supplied filter until this function returns.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetEventFilter"/>
+<seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
+</member>
+<member name="SDL_FilterEvents(SDL_EventFilter)">
+<summary>Run a specific filter function on the current event queue, removing any events for which the filter returns false.</summary>
+<param name="filter">the <see cref="SDL_EventFilter">SDL_EventFilter</see> function to call when an event happens.</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive during the call.
+An exception that leaves it ends the process.</para>
+<para>See <see cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)">SDL_SetEventFilter()</see> for more information. Unlike <see cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)">SDL_SetEventFilter()</see>,
+this function does not change the filter permanently, it only uses the
+supplied filter until this function returns.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetEventFilter"/>
+<seealso cref="SDL.SDL_SetEventFilter(SDL_EventFilter?)"/>
+</member>
+<member name="SDL_EventState">
+<summary>Set the state of processing events by type.</summary>
+<param name="type">the type of event; see <see cref="SDL_EventType">SDL_EventType</see> for details.</param>
+<param name="state">how to process the event.</param>
+<returns>
+<see cref="SDL.SDL_DISABLE">SDL_DISABLE</see> or <see cref="SDL.SDL_ENABLE">SDL_ENABLE</see>, representing the processing state
+of the event before this function makes any changes to it.
+</returns>
+<remarks>
+<para><c>state</c> may be any of the following:</para>
+<list type="bullet">
+<item><description><see cref="SDL.SDL_QUERY">SDL_QUERY</see>: returns the current processing state of the specified event</description></item>
+<item><description><see cref="SDL.SDL_IGNORE">SDL_IGNORE</see> (aka <see cref="SDL.SDL_DISABLE">SDL_DISABLE</see>): the event will automatically be dropped
+from the event queue and will not be filtered</description></item>
+<item><description><see cref="SDL.SDL_ENABLE">SDL_ENABLE</see>: the event will be processed normally</description></item>
+</list>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetEventState"/>
+</member>
+<member name="SDL_RegisterEvents">
+<summary>
+Allocate a set of user-defined events, and return the beginning event
+number for that set of events.
+</summary>
+<param name="numevents">the number of events to be allocated.</param>
+<returns>
+the beginning event number, or (Uint32)-1 if there are not enough
+user-defined events left.
+</returns>
+<remarks>
+<para>Calling this function with <c>numevents</c> &lt;= 0 is an error and will return
+(Uint32)-1.</para>
+<para>Note, (Uint32)-1 means the maximum unsigned 32-bit integer value (or
+0xFFFFFFFF), but is clearer to write.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_PushEvent(ref SDL_Event)"/>
+</member>
+</doc>

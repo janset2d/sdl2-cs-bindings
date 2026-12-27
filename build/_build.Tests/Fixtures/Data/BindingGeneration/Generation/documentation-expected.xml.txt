@@ -1,0 +1,148 @@
+<!-- Adapted from the comments of SDL_door.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_Size">
+<summary>A size.</summary>
+<remarks>
+<code>
+| w | h |
+|---|---|
+</code>
+</remarks>
+</member>
+<member name="SDL_Size.w">
+<summary>the width, &lt; 10 &amp; &gt; 0</summary>
+<remarks><para>Zero is empty.</para></remarks>
+<seealso cref="SDL_Size"/>
+<seealso cref="SDL_Flags"/>
+</member>
+<member name="SDL_Flags">
+<summary>What a door does.</summary>
+<seealso cref="SDL_Flags.SDL_FLAG_OPEN"/>
+</member>
+<member name="SDL_Flags.SDL_FLAG_OPEN">
+<summary>open</summary>
+</member>
+<member name="SDL_HINT_SPEED">
+<summary>A variable for the speed.</summary>
+<remarks>
+<para>The values are:</para>
+<list type="bullet">
+<item><description>"0": <i>slow</i>,
+the default</description></item>
+<item><description>"1": <c>fast</c></description></item>
+</list>
+</remarks>
+</member>
+<member name="SDL_GetName">
+<summary>Get a name, which must be freed with SDL_free().</summary>
+<param name="key">the key to look up.</param>
+<returns>a pointer to a name in UTF-8 encoding. Call SDL_free() on it.</returns>
+<remarks>
+<para>The pointer returned is owned by the caller. It is
+never <c>NULL</c>.</para>
+<code>
+SDL_GetName("a");
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+<para>It is safe to call it on any thread.</para>
+</remarks>
+<seealso cref="SDL.SDL_Measure(ReadOnlySpan{byte}, out SDL_Size)"/>
+</member>
+<member name="SDL_GetName(string)">
+<summary>Get a name.</summary>
+<param name="key">the key to look up.</param>
+<returns>a name.</returns>
+<remarks>
+<para>It is
+never <c>NULL</c>.</para>
+<code>
+SDL_GetName("a");
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+<para>It is safe to call it on any thread.</para>
+</remarks>
+<seealso cref="SDL.SDL_Measure(ReadOnlySpan{byte}, out SDL_Size)"/>
+</member>
+<member name="SDL_Measure">
+<summary>Measure <c>count</c> points into an <see cref="SDL_Size">SDL_Size</see>.</summary>
+<param name="points">a pointer to an array of points.</param>
+<param name="count">the number of points.</param>
+<param name="size">a pointer filled in with the size, may be NULL.</param>
+<returns>0 or -1.</returns>
+<remarks>
+<para>NULL can be passed as <c>size</c>. If <c>size</c> is NULL, nothing happens. If <c>size</c> is not NULL, it is
+filled.</para>
+</remarks>
+</member>
+<member name="SDL_Measure(ReadOnlySpan{byte}, out SDL_Size)">
+<summary>Measure points into an <see cref="SDL_Size">SDL_Size</see>.</summary>
+<param name="points">an array of points.</param>
+<param name="size">filled in with the size.</param>
+<returns>0 or -1.</returns>
+<exception cref="System.ArgumentException"><paramref name="points"/>: It needs 4 elements.</exception>
+<remarks><para>It is filled.</para></remarks>
+</member>
+<member name="SDL_Move">
+<summary>Move to an Guid.</summary>
+<param name="place">the place, or NULL.</param>
+<remarks>
+<para><c>place</c> is written.
+If <c>place</c> is NULL, nothing moves.</para>
+</remarks>
+</member>
+<member name="SDL_Move()">
+<summary>Move to an Guid.</summary>
+</member>
+<member name="SDL_Move(ref SDL_Size)">
+<summary>Move to an Guid.</summary>
+<param name="place">the place.</param>
+<remarks><para><c>place</c> is written.</para></remarks>
+</member>
+<member name="SDL_Paint(ReadOnlySpan{byte}, int, int, int)">
+<summary>Paint.</summary>
+<param name="pixels">the pixels.</param>
+<param name="width">the width.</param>
+<param name="height">the height.</param>
+<param name="pitch">the bytes of a row.</param>
+<exception cref="System.ArgumentException"><paramref name="pixels"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="pitch"/>: It is negative or shorter than a row.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="width"/>: It is negative, or it is zero for a YUV format.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="height"/>: It is negative, or it is zero for a YUV format.</exception>
+</member>
+<member name="SDL_Paint(nint, int, int, int)">
+<summary>Paint.</summary>
+<param name="pixels">a pointer to the pixels.</param>
+<param name="width">the width.</param>
+<param name="height">the height.</param>
+<param name="pitch">the bytes of a row.</param>
+</member>
+<member name="SDL_Watcher">
+<summary>A function that watches.</summary>
+<param name="place">the place.</param>
+<param name="name">the name, or NULL.</param>
+<returns>true to go on, or false to stop.</returns>
+</member>
+<member name="SDL_Watch">
+<summary>Watch until the watcher returns 0.</summary>
+<param name="watcher">an <see cref="SDL_Watcher">SDL_Watcher</see>, or NULL.</param>
+<param name="userdata">a pointer for the watcher.</param>
+<remarks>
+<para>Ours: it must not throw.</para>
+<para>A NULL pointer ends it. The watcher gets <c>userdata</c> back.</para>
+</remarks>
+</member>
+<member name="SDL_Watch(SDL_Watcher?)">
+<summary>Watch until the watcher returns false.</summary>
+<param name="watcher">an <see cref="SDL_Watcher">SDL_Watcher</see>, or NULL.</param>
+<remarks>
+<para>Ours: it stays alive.
+<see langword="null"/> ends that.</para>
+<para>NULL ends it.</para>
+</remarks>
+</member>
+<member name="SDL_Say">
+<summary>Say something.</summary>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<returns>0.</returns>
+</member>
+</doc>

@@ -1,0 +1,33 @@
+<!-- Adapted from the comments of SDL_stdinc.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_GetOriginalMemoryFunctions">
+<summary>Get the original set of SDL memory functions</summary>
+<remarks><para>This function is available since SDL 2.24.0.</para></remarks>
+</member>
+<member name="SDL_GetMemoryFunctions">
+<summary>Get the current set of SDL memory functions</summary>
+<remarks><para>This function is available since SDL 2.0.7.</para></remarks>
+</member>
+<member name="SDL_SetMemoryFunctions">
+<summary>Replace SDL's memory allocation functions with a custom set</summary>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.7.</para>
+</remarks>
+</member>
+<member name="SDL_GetNumAllocations">
+<summary>Get the number of outstanding (unfreed) allocations</summary>
+<remarks><para>This function is available since SDL 2.0.7.</para></remarks>
+</member>
+<member name="SDL_acos">
+<summary>Use this function to compute arc cosine of <c>x</c>.</summary>
+<param name="x">floating point value, in radians.</param>
+<returns>arc cosine of <c>x</c>.</returns>
+<remarks>
+<para>The definition of <c>y = acos(x)</c> is <c>x = cos(y)</c>.</para>
+<para>Domain: <c>-1 &lt;= x &lt;= 1</c></para>
+<para>Range: <c>0 &lt;= y &lt;= Pi</c></para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+</doc>

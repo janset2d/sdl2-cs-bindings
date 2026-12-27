@@ -245,7 +245,9 @@ an `IsEquivalentTo` that does not name its `CollectionOrdering`, an `Assert.That
 a new `DOTNET_CLI_HOME`, a file over 800 lines, a unit test in another folder than its subject's, and a use of the real clock in the ABI
 suite. In every other project the analyzer bans the real clock; [Directory.Build.props](../../Directory.Build.props) names the
 two exceptions. The baseline shrinks only. Beside it, one test each caps the size of the test infrastructure, refuses a merge marker
-in any tracked text, refuses a hand-written file in a `Generated` folder and compares the README's version table with the manifest.
+in any tracked text, refuses a hand-written file in a `Generated` folder and compares the README's version table with the manifest. Another
+[gate](../../build/_build.Tests/Integration/RepositoryGates/HandWrittenBindingsGateTests.cs) asks for the reason of every hand-written C# file
+below `src/`, and turns red when a pinned library moves to a version whose source nobody has read for what no tool compares.
 
 The [suppression ledger](../../build/_build.Tests/Integration/QualityGates/SuppressionLedgerTests.cs) counts every suppression.
 It also refuses a rule that one file silences through two channels, and an `.editorconfig` section that is declared twice or

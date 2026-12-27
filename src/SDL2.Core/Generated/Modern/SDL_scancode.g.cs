@@ -1,5 +1,6 @@
 namespace Janset.SDL2
 {
+    /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode"]/*'/>
     public enum SDL_Scancode : int
     {
         SDL_SCANCODE_UNKNOWN = 0,
@@ -48,10 +49,13 @@ namespace Janset.SDL2
         SDL_SCANCODE_EQUALS = 46,
         SDL_SCANCODE_LEFTBRACKET = 47,
         SDL_SCANCODE_RIGHTBRACKET = 48,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_BACKSLASH"]/*'/>
         SDL_SCANCODE_BACKSLASH = 49,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_NONUSHASH"]/*'/>
         SDL_SCANCODE_NONUSHASH = 50,
         SDL_SCANCODE_SEMICOLON = 51,
         SDL_SCANCODE_APOSTROPHE = 52,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_GRAVE"]/*'/>
         SDL_SCANCODE_GRAVE = 53,
         SDL_SCANCODE_COMMA = 54,
         SDL_SCANCODE_PERIOD = 55,
@@ -72,6 +76,7 @@ namespace Janset.SDL2
         SDL_SCANCODE_PRINTSCREEN = 70,
         SDL_SCANCODE_SCROLLLOCK = 71,
         SDL_SCANCODE_PAUSE = 72,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_INSERT"]/*'/>
         SDL_SCANCODE_INSERT = 73,
         SDL_SCANCODE_HOME = 74,
         SDL_SCANCODE_PAGEUP = 75,
@@ -82,6 +87,7 @@ namespace Janset.SDL2
         SDL_SCANCODE_LEFT = 80,
         SDL_SCANCODE_DOWN = 81,
         SDL_SCANCODE_UP = 82,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_NUMLOCKCLEAR"]/*'/>
         SDL_SCANCODE_NUMLOCKCLEAR = 83,
         SDL_SCANCODE_KP_DIVIDE = 84,
         SDL_SCANCODE_KP_MULTIPLY = 85,
@@ -99,8 +105,11 @@ namespace Janset.SDL2
         SDL_SCANCODE_KP_9 = 97,
         SDL_SCANCODE_KP_0 = 98,
         SDL_SCANCODE_KP_PERIOD = 99,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_NONUSBACKSLASH"]/*'/>
         SDL_SCANCODE_NONUSBACKSLASH = 100,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_APPLICATION"]/*'/>
         SDL_SCANCODE_APPLICATION = 101,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_POWER"]/*'/>
         SDL_SCANCODE_POWER = 102,
         SDL_SCANCODE_KP_EQUALS = 103,
         SDL_SCANCODE_F13 = 104,
@@ -116,23 +125,34 @@ namespace Janset.SDL2
         SDL_SCANCODE_F23 = 114,
         SDL_SCANCODE_F24 = 115,
         SDL_SCANCODE_EXECUTE = 116,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_HELP"]/*'/>
         SDL_SCANCODE_HELP = 117,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_MENU"]/*'/>
         SDL_SCANCODE_MENU = 118,
         SDL_SCANCODE_SELECT = 119,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_STOP"]/*'/>
         SDL_SCANCODE_STOP = 120,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_AGAIN"]/*'/>
         SDL_SCANCODE_AGAIN = 121,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_UNDO"]/*'/>
         SDL_SCANCODE_UNDO = 122,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_CUT"]/*'/>
         SDL_SCANCODE_CUT = 123,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_COPY"]/*'/>
         SDL_SCANCODE_COPY = 124,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_PASTE"]/*'/>
         SDL_SCANCODE_PASTE = 125,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_FIND"]/*'/>
         SDL_SCANCODE_FIND = 126,
         SDL_SCANCODE_MUTE = 127,
         SDL_SCANCODE_VOLUMEUP = 128,
         SDL_SCANCODE_VOLUMEDOWN = 129,
         SDL_SCANCODE_KP_COMMA = 133,
         SDL_SCANCODE_KP_EQUALSAS400 = 134,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_INTERNATIONAL1"]/*'/>
         SDL_SCANCODE_INTERNATIONAL1 = 135,
         SDL_SCANCODE_INTERNATIONAL2 = 136,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_INTERNATIONAL3"]/*'/>
         SDL_SCANCODE_INTERNATIONAL3 = 137,
         SDL_SCANCODE_INTERNATIONAL4 = 138,
         SDL_SCANCODE_INTERNATIONAL5 = 139,
@@ -140,17 +160,28 @@ namespace Janset.SDL2
         SDL_SCANCODE_INTERNATIONAL7 = 141,
         SDL_SCANCODE_INTERNATIONAL8 = 142,
         SDL_SCANCODE_INTERNATIONAL9 = 143,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LANG1"]/*'/>
         SDL_SCANCODE_LANG1 = 144,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LANG2"]/*'/>
         SDL_SCANCODE_LANG2 = 145,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LANG3"]/*'/>
         SDL_SCANCODE_LANG3 = 146,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LANG4"]/*'/>
         SDL_SCANCODE_LANG4 = 147,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LANG5"]/*'/>
         SDL_SCANCODE_LANG5 = 148,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LANG6"]/*'/>
         SDL_SCANCODE_LANG6 = 149,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LANG7"]/*'/>
         SDL_SCANCODE_LANG7 = 150,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LANG8"]/*'/>
         SDL_SCANCODE_LANG8 = 151,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LANG9"]/*'/>
         SDL_SCANCODE_LANG9 = 152,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_ALTERASE"]/*'/>
         SDL_SCANCODE_ALTERASE = 153,
         SDL_SCANCODE_SYSREQ = 154,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_CANCEL"]/*'/>
         SDL_SCANCODE_CANCEL = 155,
         SDL_SCANCODE_CLEAR = 156,
         SDL_SCANCODE_PRIOR = 157,
@@ -209,12 +240,17 @@ namespace Janset.SDL2
         SDL_SCANCODE_KP_HEXADECIMAL = 221,
         SDL_SCANCODE_LCTRL = 224,
         SDL_SCANCODE_LSHIFT = 225,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LALT"]/*'/>
         SDL_SCANCODE_LALT = 226,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_LGUI"]/*'/>
         SDL_SCANCODE_LGUI = 227,
         SDL_SCANCODE_RCTRL = 228,
         SDL_SCANCODE_RSHIFT = 229,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_RALT"]/*'/>
         SDL_SCANCODE_RALT = 230,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_RGUI"]/*'/>
         SDL_SCANCODE_RGUI = 231,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_MODE"]/*'/>
         SDL_SCANCODE_MODE = 257,
         SDL_SCANCODE_AUDIONEXT = 258,
         SDL_SCANCODE_AUDIOPREV = 259,
@@ -222,33 +258,49 @@ namespace Janset.SDL2
         SDL_SCANCODE_AUDIOPLAY = 261,
         SDL_SCANCODE_AUDIOMUTE = 262,
         SDL_SCANCODE_MEDIASELECT = 263,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_WWW"]/*'/>
         SDL_SCANCODE_WWW = 264,
         SDL_SCANCODE_MAIL = 265,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_CALCULATOR"]/*'/>
         SDL_SCANCODE_CALCULATOR = 266,
         SDL_SCANCODE_COMPUTER = 267,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_AC_SEARCH"]/*'/>
         SDL_SCANCODE_AC_SEARCH = 268,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_AC_HOME"]/*'/>
         SDL_SCANCODE_AC_HOME = 269,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_AC_BACK"]/*'/>
         SDL_SCANCODE_AC_BACK = 270,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_AC_FORWARD"]/*'/>
         SDL_SCANCODE_AC_FORWARD = 271,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_AC_STOP"]/*'/>
         SDL_SCANCODE_AC_STOP = 272,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_AC_REFRESH"]/*'/>
         SDL_SCANCODE_AC_REFRESH = 273,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_AC_BOOKMARKS"]/*'/>
         SDL_SCANCODE_AC_BOOKMARKS = 274,
         SDL_SCANCODE_BRIGHTNESSDOWN = 275,
         SDL_SCANCODE_BRIGHTNESSUP = 276,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_DISPLAYSWITCH"]/*'/>
         SDL_SCANCODE_DISPLAYSWITCH = 277,
         SDL_SCANCODE_KBDILLUMTOGGLE = 278,
         SDL_SCANCODE_KBDILLUMDOWN = 279,
         SDL_SCANCODE_KBDILLUMUP = 280,
         SDL_SCANCODE_EJECT = 281,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_SLEEP"]/*'/>
         SDL_SCANCODE_SLEEP = 282,
         SDL_SCANCODE_APP1 = 283,
         SDL_SCANCODE_APP2 = 284,
         SDL_SCANCODE_AUDIOREWIND = 285,
         SDL_SCANCODE_AUDIOFASTFORWARD = 286,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_SOFTLEFT"]/*'/>
         SDL_SCANCODE_SOFTLEFT = 287,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_SOFTRIGHT"]/*'/>
         SDL_SCANCODE_SOFTRIGHT = 288,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_CALL"]/*'/>
         SDL_SCANCODE_CALL = 289,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_SCANCODE_ENDCALL"]/*'/>
         SDL_SCANCODE_ENDCALL = 290,
+        /// <include file='../Documentation/SDL_scancode.xml' path='doc/member[@name="SDL_Scancode.SDL_NUM_SCANCODES"]/*'/>
         SDL_NUM_SCANCODES = 512,
     }
 }

@@ -2,27 +2,37 @@ using System.Runtime.InteropServices;
 
 namespace Janset.SDL2
 {
+    /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererFlags"]/*'/>
     [System.Flags]
     public enum SDL_RendererFlags : int
     {
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererFlags.SDL_RENDERER_SOFTWARE"]/*'/>
         SDL_RENDERER_SOFTWARE = 0x00000001,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererFlags.SDL_RENDERER_ACCELERATED"]/*'/>
         SDL_RENDERER_ACCELERATED = 0x00000002,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererFlags.SDL_RENDERER_PRESENTVSYNC"]/*'/>
         SDL_RENDERER_PRESENTVSYNC = 0x00000004,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererFlags.SDL_RENDERER_TARGETTEXTURE"]/*'/>
         SDL_RENDERER_TARGETTEXTURE = 0x00000008,
     }
 
+    /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_RendererInfo
     {
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo.name"]/*'/>
         [NativeTypeName("const char *")]
         public byte* name;
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo.flags"]/*'/>
         [NativeTypeName("Uint32")]
         public SDL_RendererFlags flags;
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo.num_texture_formats"]/*'/>
         [NativeTypeName("Uint32")]
         public uint num_texture_formats;
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo.texture_formats"]/*'/>
         [NativeTypeName("Uint32[16]")]
         public _texture_formats_e__FixedBuffer texture_formats;
 
@@ -66,60 +76,85 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo.max_texture_width"]/*'/>
         public int max_texture_width;
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo.max_texture_height"]/*'/>
         public int max_texture_height;
     }
 
+    /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_Vertex"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public partial struct SDL_Vertex
     {
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_Vertex.position"]/*'/>
         public SDL_FPoint position;
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_Vertex.color"]/*'/>
         public SDL_Color color;
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_Vertex.tex_coord"]/*'/>
         public SDL_FPoint tex_coord;
     }
 
+    /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_ScaleMode"]/*'/>
     public enum SDL_ScaleMode : int
     {
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_ScaleMode.SDL_ScaleModeNearest"]/*'/>
         SDL_ScaleModeNearest,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_ScaleMode.SDL_ScaleModeLinear"]/*'/>
         SDL_ScaleModeLinear,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_ScaleMode.SDL_ScaleModeBest"]/*'/>
         SDL_ScaleModeBest,
     }
 
+    /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_TextureAccess"]/*'/>
     public enum SDL_TextureAccess : int
     {
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_TextureAccess.SDL_TEXTUREACCESS_STATIC"]/*'/>
         SDL_TEXTUREACCESS_STATIC,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_TextureAccess.SDL_TEXTUREACCESS_STREAMING"]/*'/>
         SDL_TEXTUREACCESS_STREAMING,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_TextureAccess.SDL_TEXTUREACCESS_TARGET"]/*'/>
         SDL_TEXTUREACCESS_TARGET,
     }
 
+    /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_TextureModulate"]/*'/>
     [System.Flags]
     public enum SDL_TextureModulate : int
     {
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_TextureModulate.SDL_TEXTUREMODULATE_NONE"]/*'/>
         SDL_TEXTUREMODULATE_NONE = 0x00000000,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_TextureModulate.SDL_TEXTUREMODULATE_COLOR"]/*'/>
         SDL_TEXTUREMODULATE_COLOR = 0x00000001,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_TextureModulate.SDL_TEXTUREMODULATE_ALPHA"]/*'/>
         SDL_TEXTUREMODULATE_ALPHA = 0x00000002,
     }
 
+    /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererFlip"]/*'/>
     [System.Flags]
     public enum SDL_RendererFlip : int
     {
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererFlip.SDL_FLIP_NONE"]/*'/>
         SDL_FLIP_NONE = 0x00000000,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererFlip.SDL_FLIP_HORIZONTAL"]/*'/>
         SDL_FLIP_HORIZONTAL = 0x00000001,
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererFlip.SDL_FLIP_VERTICAL"]/*'/>
         SDL_FLIP_VERTICAL = 0x00000002,
     }
 
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetNumRenderDrivers"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetNumRenderDrivers();
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRenderDriverInfo"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetRenderDriverInfo(int index, SDL_RendererInfo* info);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRenderDriverInfo(int, out SDL_RendererInfo)"]/*'/>
         public static int SDL_GetRenderDriverInfo(int index, out SDL_RendererInfo info)
         {
             SDL_RendererInfo infoValue = default;
@@ -128,9 +163,11 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_CreateWindowAndRenderer"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_CreateWindowAndRenderer(int width, int height, [NativeTypeName("Uint32")] SDL_WindowFlags window_flags, SDL_Window* window, SDL_Renderer* renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_CreateWindowAndRenderer(int, int, SDL_WindowFlags, out SDL_Window, out SDL_Renderer)"]/*'/>
         public static int SDL_CreateWindowAndRenderer(int width, int height, SDL_WindowFlags window_flags, out SDL_Window window, out SDL_Renderer renderer)
         {
             SDL_Window windowValue = default;
@@ -141,21 +178,27 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_CreateRenderer"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Renderer SDL_CreateRenderer(SDL_Window window, int index, [NativeTypeName("Uint32")] SDL_RendererFlags flags);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_CreateSoftwareRenderer"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Renderer SDL_CreateSoftwareRenderer(SDL_SurfacePtr surface);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRenderer"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Renderer SDL_GetRenderer(SDL_Window window);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetWindow"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Window SDL_RenderGetWindow(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRendererInfo"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetRendererInfo(SDL_Renderer renderer, SDL_RendererInfo* info);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRendererInfo(SDL_Renderer, out SDL_RendererInfo)"]/*'/>
         public static int SDL_GetRendererInfo(SDL_Renderer renderer, out SDL_RendererInfo info)
         {
             SDL_RendererInfo infoValue = default;
@@ -164,9 +207,11 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRendererOutputSize"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetRendererOutputSize(SDL_Renderer renderer, int* w, int* h);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRendererOutputSize(SDL_Renderer, out int, out int)"]/*'/>
         public static int SDL_GetRendererOutputSize(SDL_Renderer renderer, out int w, out int h)
         {
             int wValue = default;
@@ -177,15 +222,19 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_CreateTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Texture SDL_CreateTexture(SDL_Renderer renderer, [NativeTypeName("Uint32")] SDL_PixelFormatEnum format, SDL_TextureAccess access, int w, int h);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_CreateTextureFromSurface"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Texture SDL_CreateTextureFromSurface(SDL_Renderer renderer, SDL_SurfacePtr surface);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_QueryTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_QueryTexture(SDL_Texture texture, [NativeTypeName("Uint32 *")] SDL_PixelFormatEnum* format, SDL_TextureAccess* access, int* w, int* h);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_QueryTexture(SDL_Texture, out SDL_PixelFormatEnum, out SDL_TextureAccess, out int, out int)"]/*'/>
         public static int SDL_QueryTexture(SDL_Texture texture, out SDL_PixelFormatEnum format, out SDL_TextureAccess access, out int w, out int h)
         {
             SDL_PixelFormatEnum formatValue = default;
@@ -200,12 +249,15 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_SetTextureColorMod"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetTextureColorMod(SDL_Texture texture, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetTextureColorMod"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetTextureColorMod(SDL_Texture texture, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetTextureColorMod(SDL_Texture, out byte, out byte, out byte)"]/*'/>
         public static int SDL_GetTextureColorMod(SDL_Texture texture, out byte r, out byte g, out byte b)
         {
             byte rValue = default;
@@ -218,12 +270,15 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_SetTextureAlphaMod"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetTextureAlphaMod(SDL_Texture texture, [NativeTypeName("Uint8")] byte alpha);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetTextureAlphaMod"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetTextureAlphaMod(SDL_Texture texture, [NativeTypeName("Uint8 *")] byte* alpha);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetTextureAlphaMod(SDL_Texture, out byte)"]/*'/>
         public static int SDL_GetTextureAlphaMod(SDL_Texture texture, out byte alpha)
         {
             byte alphaValue = default;
@@ -232,12 +287,15 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_SetTextureBlendMode"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetTextureBlendMode(SDL_Texture texture, SDL_BlendMode blendMode);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetTextureBlendMode"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetTextureBlendMode(SDL_Texture texture, SDL_BlendMode* blendMode);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetTextureBlendMode(SDL_Texture, out SDL_BlendMode)"]/*'/>
         public static int SDL_GetTextureBlendMode(SDL_Texture texture, out SDL_BlendMode blendMode)
         {
             SDL_BlendMode blendModeValue = default;
@@ -246,12 +304,15 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_SetTextureScaleMode"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetTextureScaleMode(SDL_Texture texture, SDL_ScaleMode scaleMode);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetTextureScaleMode"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetTextureScaleMode(SDL_Texture texture, SDL_ScaleMode* scaleMode);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetTextureScaleMode(SDL_Texture, out SDL_ScaleMode)"]/*'/>
         public static int SDL_GetTextureScaleMode(SDL_Texture texture, out SDL_ScaleMode scaleMode)
         {
             SDL_ScaleMode scaleModeValue = default;
@@ -260,22 +321,27 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_SetTextureUserData"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetTextureUserData(SDL_Texture texture, [NativeTypeName("void*")] nint userdata);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetTextureUserData"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
         public static extern nint SDL_GetTextureUserData(SDL_Texture texture);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_UpdateTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_UpdateTexture")]
         public static extern int SDL_UpdateTexturePtr(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("const void *")] nint pixels, int pitch);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_UpdateTexture(SDL_Texture, SDL_Rect?, nint, int)"]/*'/>
         public static int SDL_UpdateTexture(SDL_Texture texture, SDL_Rect? rect, nint pixels, int pitch)
         {
             var rectValue = rect.GetValueOrDefault();
             return SDL_UpdateTexturePtr(texture, rect.HasValue ? &rectValue : null, pixels, pitch);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_UpdateTexture(SDL_Texture, SDL_Rect?, ReadOnlySpan{byte}, int)"]/*'/>
         public static int SDL_UpdateTexture(SDL_Texture texture, SDL_Rect? rect, ReadOnlySpan<byte> pixels, int pitch)
         {
             PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(texture, ref rect, pitch), nameof(pixels));
@@ -287,9 +353,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_UpdateYUVTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_UpdateYUVTexture(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("const Uint8 *")] byte* Yplane, int Ypitch, [NativeTypeName("const Uint8 *")] byte* Uplane, int Upitch, [NativeTypeName("const Uint8 *")] byte* Vplane, int Vpitch);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_UpdateYUVTexture(SDL_Texture, SDL_Rect?, ReadOnlySpan{byte}, int, ReadOnlySpan{byte}, int, ReadOnlySpan{byte}, int)"]/*'/>
         public static int SDL_UpdateYUVTexture(SDL_Texture texture, SDL_Rect? rect, ReadOnlySpan<byte> Yplane, int Ypitch, ReadOnlySpan<byte> Uplane, int Upitch, ReadOnlySpan<byte> Vplane, int Vpitch)
         {
             PixelBuffer.Require(Yplane.Length, PixelBuffer.LumaPlane(texture, ref rect, Ypitch), nameof(Yplane));
@@ -307,9 +375,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_UpdateNVTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_UpdateNVTexture(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("const Uint8 *")] byte* Yplane, int Ypitch, [NativeTypeName("const Uint8 *")] byte* UVplane, int UVpitch);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_UpdateNVTexture(SDL_Texture, SDL_Rect?, ReadOnlySpan{byte}, int, ReadOnlySpan{byte}, int)"]/*'/>
         public static int SDL_UpdateNVTexture(SDL_Texture texture, SDL_Rect? rect, ReadOnlySpan<byte> Yplane, int Ypitch, ReadOnlySpan<byte> UVplane, int UVpitch)
         {
             PixelBuffer.Require(Yplane.Length, PixelBuffer.LumaPlane(texture, ref rect, Ypitch), nameof(Yplane));
@@ -324,9 +394,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_LockTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_LockTexture(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("void **")] nint* pixels, int* pitch);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_LockTexture(SDL_Texture, SDL_Rect?, out nint, out int)"]/*'/>
         public static int SDL_LockTexture(SDL_Texture texture, SDL_Rect? rect, out nint pixels, out int pitch)
         {
             var rectValue = rect.GetValueOrDefault();
@@ -338,9 +410,11 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_LockTextureToSurface"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_LockTextureToSurface(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, SDL_SurfacePtr* surface);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_LockTextureToSurface(SDL_Texture, SDL_Rect?, out SDL_SurfacePtr)"]/*'/>
         public static int SDL_LockTextureToSurface(SDL_Texture texture, SDL_Rect? rect, out SDL_SurfacePtr surface)
         {
             var rectValue = rect.GetValueOrDefault();
@@ -350,24 +424,31 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_UnlockTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_UnlockTexture(SDL_Texture texture);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderTargetSupported"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_RenderTargetSupported(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_SetRenderTarget"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetRenderTarget(SDL_Renderer renderer, SDL_Texture texture);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRenderTarget"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Texture SDL_GetRenderTarget(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderSetLogicalSize"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderSetLogicalSize(SDL_Renderer renderer, int w, int h);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetLogicalSize"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_RenderGetLogicalSize(SDL_Renderer renderer, int* w, int* h);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetLogicalSize(SDL_Renderer, out int, out int)"]/*'/>
         public static void SDL_RenderGetLogicalSize(SDL_Renderer renderer, out int w, out int h)
         {
             int wValue = default;
@@ -377,24 +458,30 @@ namespace Janset.SDL2
             h = hValue;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderSetIntegerScale"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderSetIntegerScale(SDL_Renderer renderer, SDL_bool enable);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetIntegerScale"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_RenderGetIntegerScale(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderSetViewport"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderSetViewport")]
         public static extern int SDL_RenderSetViewportPtr(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderSetViewport(SDL_Renderer, SDL_Rect?)"]/*'/>
         public static int SDL_RenderSetViewport(SDL_Renderer renderer, SDL_Rect? rect = null)
         {
             var rectValue = rect.GetValueOrDefault();
             return SDL_RenderSetViewportPtr(renderer, rect.HasValue ? &rectValue : null);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetViewport"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_RenderGetViewport(SDL_Renderer renderer, SDL_Rect* rect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetViewport(SDL_Renderer, out SDL_Rect)"]/*'/>
         public static void SDL_RenderGetViewport(SDL_Renderer renderer, out SDL_Rect rect)
         {
             SDL_Rect rectValue = default;
@@ -402,18 +489,22 @@ namespace Janset.SDL2
             rect = rectValue;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderSetClipRect"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderSetClipRect")]
         public static extern int SDL_RenderSetClipRectPtr(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderSetClipRect(SDL_Renderer, SDL_Rect?)"]/*'/>
         public static int SDL_RenderSetClipRect(SDL_Renderer renderer, SDL_Rect? rect = null)
         {
             var rectValue = rect.GetValueOrDefault();
             return SDL_RenderSetClipRectPtr(renderer, rect.HasValue ? &rectValue : null);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetClipRect"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_RenderGetClipRect(SDL_Renderer renderer, SDL_Rect* rect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetClipRect(SDL_Renderer, out SDL_Rect)"]/*'/>
         public static void SDL_RenderGetClipRect(SDL_Renderer renderer, out SDL_Rect rect)
         {
             SDL_Rect rectValue = default;
@@ -421,15 +512,19 @@ namespace Janset.SDL2
             rect = rectValue;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderIsClipEnabled"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_RenderIsClipEnabled(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderSetScale"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderSetScale(SDL_Renderer renderer, float scaleX, float scaleY);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetScale"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_RenderGetScale(SDL_Renderer renderer, float* scaleX, float* scaleY);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetScale(SDL_Renderer, out float, out float)"]/*'/>
         public static void SDL_RenderGetScale(SDL_Renderer renderer, out float scaleX, out float scaleY)
         {
             float scaleXValue = default;
@@ -439,9 +534,11 @@ namespace Janset.SDL2
             scaleY = scaleYValue;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderWindowToLogical"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_RenderWindowToLogical(SDL_Renderer renderer, int windowX, int windowY, float* logicalX, float* logicalY);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderWindowToLogical(SDL_Renderer, int, int, out float, out float)"]/*'/>
         public static void SDL_RenderWindowToLogical(SDL_Renderer renderer, int windowX, int windowY, out float logicalX, out float logicalY)
         {
             float logicalXValue = default;
@@ -451,9 +548,11 @@ namespace Janset.SDL2
             logicalY = logicalYValue;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderLogicalToWindow"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_RenderLogicalToWindow(SDL_Renderer renderer, float logicalX, float logicalY, int* windowX, int* windowY);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderLogicalToWindow(SDL_Renderer, float, float, out int, out int)"]/*'/>
         public static void SDL_RenderLogicalToWindow(SDL_Renderer renderer, float logicalX, float logicalY, out int windowX, out int windowY)
         {
             int windowXValue = default;
@@ -463,12 +562,15 @@ namespace Janset.SDL2
             windowY = windowYValue;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_SetRenderDrawColor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetRenderDrawColor(SDL_Renderer renderer, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b, [NativeTypeName("Uint8")] byte a);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRenderDrawColor"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetRenderDrawColor(SDL_Renderer renderer, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b, [NativeTypeName("Uint8 *")] byte* a);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRenderDrawColor(SDL_Renderer, out byte, out byte, out byte, out byte)"]/*'/>
         public static int SDL_GetRenderDrawColor(SDL_Renderer renderer, out byte r, out byte g, out byte b, out byte a)
         {
             byte rValue = default;
@@ -483,12 +585,15 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_SetRenderDrawBlendMode"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetRenderDrawBlendMode(SDL_Renderer renderer, SDL_BlendMode blendMode);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRenderDrawBlendMode"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetRenderDrawBlendMode(SDL_Renderer renderer, SDL_BlendMode* blendMode);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GetRenderDrawBlendMode(SDL_Renderer, out SDL_BlendMode)"]/*'/>
         public static int SDL_GetRenderDrawBlendMode(SDL_Renderer renderer, out SDL_BlendMode blendMode)
         {
             SDL_BlendMode blendModeValue = default;
@@ -497,15 +602,19 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderClear"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderClear(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawPoint"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawPoint(SDL_Renderer renderer, int x, int y);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawPoints"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawPoints(SDL_Renderer renderer, [NativeTypeName("const SDL_Point *")] SDL_Point* points, int count);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawPoints(SDL_Renderer, ReadOnlySpan{SDL_Point})"]/*'/>
         public static int SDL_RenderDrawPoints(SDL_Renderer renderer, ReadOnlySpan<SDL_Point> points)
         {
             SDL_Point pointsEmpty = default;
@@ -515,12 +624,15 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawLine"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawLine(SDL_Renderer renderer, int x1, int y1, int x2, int y2);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawLines"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawLines(SDL_Renderer renderer, [NativeTypeName("const SDL_Point *")] SDL_Point* points, int count);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawLines(SDL_Renderer, ReadOnlySpan{SDL_Point})"]/*'/>
         public static int SDL_RenderDrawLines(SDL_Renderer renderer, ReadOnlySpan<SDL_Point> points)
         {
             SDL_Point pointsEmpty = default;
@@ -530,18 +642,22 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawRect"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderDrawRect")]
         public static extern int SDL_RenderDrawRectPtr(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawRect(SDL_Renderer, SDL_Rect?)"]/*'/>
         public static int SDL_RenderDrawRect(SDL_Renderer renderer, SDL_Rect? rect = null)
         {
             var rectValue = rect.GetValueOrDefault();
             return SDL_RenderDrawRectPtr(renderer, rect.HasValue ? &rectValue : null);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawRects"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawRects(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rects, int count);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawRects(SDL_Renderer, ReadOnlySpan{SDL_Rect})"]/*'/>
         public static int SDL_RenderDrawRects(SDL_Renderer renderer, ReadOnlySpan<SDL_Rect> rects)
         {
             SDL_Rect rectsEmpty = default;
@@ -551,18 +667,22 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderFillRect"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderFillRect")]
         public static extern int SDL_RenderFillRectPtr(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderFillRect(SDL_Renderer, SDL_Rect?)"]/*'/>
         public static int SDL_RenderFillRect(SDL_Renderer renderer, SDL_Rect? rect = null)
         {
             var rectValue = rect.GetValueOrDefault();
             return SDL_RenderFillRectPtr(renderer, rect.HasValue ? &rectValue : null);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderFillRects"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderFillRects(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rects, int count);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderFillRects(SDL_Renderer, ReadOnlySpan{SDL_Rect})"]/*'/>
         public static int SDL_RenderFillRects(SDL_Renderer renderer, ReadOnlySpan<SDL_Rect> rects)
         {
             SDL_Rect rectsEmpty = default;
@@ -572,9 +692,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderCopy"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderCopy")]
         public static extern int SDL_RenderCopyPtr(SDL_Renderer renderer, SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, [NativeTypeName("const SDL_Rect *")] SDL_Rect* dstrect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderCopy(SDL_Renderer, SDL_Texture, SDL_Rect?, SDL_Rect?)"]/*'/>
         public static int SDL_RenderCopy(SDL_Renderer renderer, SDL_Texture texture, SDL_Rect? srcrect = null, SDL_Rect? dstrect = null)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
@@ -582,9 +704,11 @@ namespace Janset.SDL2
             return SDL_RenderCopyPtr(renderer, texture, srcrect.HasValue ? &srcrectValue : null, dstrect.HasValue ? &dstrectValue : null);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderCopyEx"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderCopyEx")]
         public static extern int SDL_RenderCopyExPtr(SDL_Renderer renderer, SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, [NativeTypeName("const SDL_Rect *")] SDL_Rect* dstrect, [NativeTypeName("const double")] double angle, [NativeTypeName("const SDL_Point *")] SDL_Point* center, [NativeTypeName("const SDL_RendererFlip")] SDL_RendererFlip flip);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderCopyEx(SDL_Renderer, SDL_Texture, SDL_Rect?, SDL_Rect?, double, SDL_Point?, SDL_RendererFlip)"]/*'/>
         public static int SDL_RenderCopyEx(SDL_Renderer renderer, SDL_Texture texture, SDL_Rect? srcrect, SDL_Rect? dstrect, double angle, SDL_Point? center, SDL_RendererFlip flip)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
@@ -593,12 +717,15 @@ namespace Janset.SDL2
             return SDL_RenderCopyExPtr(renderer, texture, srcrect.HasValue ? &srcrectValue : null, dstrect.HasValue ? &dstrectValue : null, angle, center.HasValue ? &centerValue : null, flip);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawPointF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawPointF(SDL_Renderer renderer, float x, float y);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawPointsF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawPointsF(SDL_Renderer renderer, [NativeTypeName("const SDL_FPoint *")] SDL_FPoint* points, int count);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawPointsF(SDL_Renderer, ReadOnlySpan{SDL_FPoint})"]/*'/>
         public static int SDL_RenderDrawPointsF(SDL_Renderer renderer, ReadOnlySpan<SDL_FPoint> points)
         {
             SDL_FPoint pointsEmpty = default;
@@ -608,12 +735,15 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawLineF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawLineF(SDL_Renderer renderer, float x1, float y1, float x2, float y2);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawLinesF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawLinesF(SDL_Renderer renderer, [NativeTypeName("const SDL_FPoint *")] SDL_FPoint* points, int count);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawLinesF(SDL_Renderer, ReadOnlySpan{SDL_FPoint})"]/*'/>
         public static int SDL_RenderDrawLinesF(SDL_Renderer renderer, ReadOnlySpan<SDL_FPoint> points)
         {
             SDL_FPoint pointsEmpty = default;
@@ -623,18 +753,22 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawRectF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderDrawRectF")]
         public static extern int SDL_RenderDrawRectFPtr(SDL_Renderer renderer, [NativeTypeName("const SDL_FRect *")] SDL_FRect* rect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawRectF(SDL_Renderer, SDL_FRect?)"]/*'/>
         public static int SDL_RenderDrawRectF(SDL_Renderer renderer, SDL_FRect? rect = null)
         {
             var rectValue = rect.GetValueOrDefault();
             return SDL_RenderDrawRectFPtr(renderer, rect.HasValue ? &rectValue : null);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawRectsF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderDrawRectsF(SDL_Renderer renderer, [NativeTypeName("const SDL_FRect *")] SDL_FRect* rects, int count);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderDrawRectsF(SDL_Renderer, ReadOnlySpan{SDL_FRect})"]/*'/>
         public static int SDL_RenderDrawRectsF(SDL_Renderer renderer, ReadOnlySpan<SDL_FRect> rects)
         {
             SDL_FRect rectsEmpty = default;
@@ -644,18 +778,22 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderFillRectF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderFillRectF")]
         public static extern int SDL_RenderFillRectFPtr(SDL_Renderer renderer, [NativeTypeName("const SDL_FRect *")] SDL_FRect* rect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderFillRectF(SDL_Renderer, SDL_FRect?)"]/*'/>
         public static int SDL_RenderFillRectF(SDL_Renderer renderer, SDL_FRect? rect = null)
         {
             var rectValue = rect.GetValueOrDefault();
             return SDL_RenderFillRectFPtr(renderer, rect.HasValue ? &rectValue : null);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderFillRectsF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderFillRectsF(SDL_Renderer renderer, [NativeTypeName("const SDL_FRect *")] SDL_FRect* rects, int count);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderFillRectsF(SDL_Renderer, ReadOnlySpan{SDL_FRect})"]/*'/>
         public static int SDL_RenderFillRectsF(SDL_Renderer renderer, ReadOnlySpan<SDL_FRect> rects)
         {
             SDL_FRect rectsEmpty = default;
@@ -665,9 +803,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderCopyF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderCopyF")]
         public static extern int SDL_RenderCopyFPtr(SDL_Renderer renderer, SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, [NativeTypeName("const SDL_FRect *")] SDL_FRect* dstrect);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderCopyF(SDL_Renderer, SDL_Texture, SDL_Rect?, SDL_FRect?)"]/*'/>
         public static int SDL_RenderCopyF(SDL_Renderer renderer, SDL_Texture texture, SDL_Rect? srcrect = null, SDL_FRect? dstrect = null)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
@@ -675,9 +815,11 @@ namespace Janset.SDL2
             return SDL_RenderCopyFPtr(renderer, texture, srcrect.HasValue ? &srcrectValue : null, dstrect.HasValue ? &dstrectValue : null);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderCopyExF"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderCopyExF")]
         public static extern int SDL_RenderCopyExFPtr(SDL_Renderer renderer, SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, [NativeTypeName("const SDL_FRect *")] SDL_FRect* dstrect, [NativeTypeName("const double")] double angle, [NativeTypeName("const SDL_FPoint *")] SDL_FPoint* center, [NativeTypeName("const SDL_RendererFlip")] SDL_RendererFlip flip);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderCopyExF(SDL_Renderer, SDL_Texture, SDL_Rect?, SDL_FRect?, double, SDL_FPoint?, SDL_RendererFlip)"]/*'/>
         public static int SDL_RenderCopyExF(SDL_Renderer renderer, SDL_Texture texture, SDL_Rect? srcrect, SDL_FRect? dstrect, double angle, SDL_FPoint? center, SDL_RendererFlip flip)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
@@ -686,9 +828,11 @@ namespace Janset.SDL2
             return SDL_RenderCopyExFPtr(renderer, texture, srcrect.HasValue ? &srcrectValue : null, dstrect.HasValue ? &dstrectValue : null, angle, center.HasValue ? &centerValue : null, flip);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGeometry"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderGeometry(SDL_Renderer renderer, SDL_Texture texture, [NativeTypeName("const SDL_Vertex *")] SDL_Vertex* vertices, int num_vertices, [NativeTypeName("const int *")] int* indices, int num_indices);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGeometry(SDL_Renderer, SDL_Texture, ReadOnlySpan{SDL_Vertex}, ReadOnlySpan{int})"]/*'/>
         public static int SDL_RenderGeometry(SDL_Renderer renderer, SDL_Texture texture, ReadOnlySpan<SDL_Vertex> vertices, ReadOnlySpan<int> indices)
         {
             SDL_Vertex verticesEmpty = default;
@@ -699,18 +843,22 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGeometryRaw"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderGeometryRaw(SDL_Renderer renderer, SDL_Texture texture, [NativeTypeName("const float *")] float* xy, int xy_stride, [NativeTypeName("const SDL_Color *")] SDL_Color* color, int color_stride, [NativeTypeName("const float *")] float* uv, int uv_stride, int num_vertices, [NativeTypeName("const void *")] nint indices, int num_indices, int size_indices);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderReadPixels"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_RenderReadPixels")]
         public static extern int SDL_RenderReadPixelsPtr(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("Uint32")] SDL_PixelFormatEnum format, [NativeTypeName("void*")] nint pixels, int pitch);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderReadPixels(SDL_Renderer, SDL_Rect?, SDL_PixelFormatEnum, nint, int)"]/*'/>
         public static int SDL_RenderReadPixels(SDL_Renderer renderer, SDL_Rect? rect, SDL_PixelFormatEnum format, nint pixels, int pitch)
         {
             var rectValue = rect.GetValueOrDefault();
             return SDL_RenderReadPixelsPtr(renderer, rect.HasValue ? &rectValue : null, format, pixels, pitch);
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderReadPixels(SDL_Renderer, SDL_Rect?, SDL_PixelFormatEnum, Span{byte}, int)"]/*'/>
         public static int SDL_RenderReadPixels(SDL_Renderer renderer, SDL_Rect? rect, SDL_PixelFormatEnum format, Span<byte> pixels, int pitch)
         {
             PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(renderer, ref rect, format, pitch), nameof(pixels));
@@ -722,21 +870,27 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderPresent"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_RenderPresent(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_DestroyTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_DestroyTexture(SDL_Texture texture);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_DestroyRenderer"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_DestroyRenderer(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderFlush"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderFlush(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GL_BindTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GL_BindTexture(SDL_Texture texture, float* texw, float* texh);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GL_BindTexture(SDL_Texture, out float, out float)"]/*'/>
         public static int SDL_GL_BindTexture(SDL_Texture texture, out float texw, out float texh)
         {
             float texwValue = default;
@@ -747,17 +901,21 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_GL_UnbindTexture"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GL_UnbindTexture(SDL_Texture texture);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetMetalLayer"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
         public static extern nint SDL_RenderGetMetalLayer(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderGetMetalCommandEncoder"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
         public static extern nint SDL_RenderGetMetalCommandEncoder(SDL_Renderer renderer);
 
+        /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RenderSetVSync"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_RenderSetVSync(SDL_Renderer renderer, int vsync);
     }

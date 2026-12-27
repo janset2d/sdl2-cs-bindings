@@ -56,9 +56,11 @@ namespace Janset.SDL2.Gfx
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_SurfacePtr rotateSurface90Degrees(SDL_SurfacePtr src, int numClockwiseTurns);
 
+        /// <include file='../Documentation/SDL2_rotozoom.xml' path='doc/member[@name="SMOOTHING_OFF"]/*'/>
         [NativeTypeName("#define SMOOTHING_OFF 0")]
         public const int SMOOTHING_OFF = 0;
 
+        /// <include file='../Documentation/SDL2_rotozoom.xml' path='doc/member[@name="SMOOTHING_ON"]/*'/>
         [NativeTypeName("#define SMOOTHING_ON 1")]
         public const int SMOOTHING_ON = 1;
     }

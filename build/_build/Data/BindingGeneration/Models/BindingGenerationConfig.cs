@@ -75,6 +75,7 @@ public sealed record BindingGenerationConfig
     /// <summary>Function-like macros that a header defines and the code does not have, by the reason.</summary>
     [JsonPropertyName("left_out_macros")] public ImmutableDictionary<string, ImmutableList<string>> LeftOutMacros { get; init; } = [];
 
+    [JsonPropertyName("documentation")] public DocumentationConfig Documentation { get; init; } = new();
     [JsonPropertyName("clong_methods")] public ImmutableList<string> ClongMethods { get; init; } = [];
     [JsonPropertyName("excluded_functions")] public ImmutableHashSet<string> ExcludedFunctions { get; init; } = DefaultExcludedFunctions;
     [JsonPropertyName("required_functions")] public ImmutableList<RequiredFunctionConfig> RequiredFunctions { get; init; } = [];

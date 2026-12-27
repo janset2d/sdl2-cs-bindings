@@ -3,35 +3,49 @@ using System.Runtime.InteropServices;
 
 namespace Janset.SDL2
 {
+    /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxFlags"]/*'/>
     [System.Flags]
     public enum SDL_MessageBoxFlags : int
     {
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR"]/*'/>
         SDL_MESSAGEBOX_ERROR = 0x00000010,
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_WARNING"]/*'/>
         SDL_MESSAGEBOX_WARNING = 0x00000020,
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_INFORMATION"]/*'/>
         SDL_MESSAGEBOX_INFORMATION = 0x00000040,
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT"]/*'/>
         SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT = 0x00000080,
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_BUTTONS_RIGHT_TO_LEFT"]/*'/>
         SDL_MESSAGEBOX_BUTTONS_RIGHT_TO_LEFT = 0x00000100,
     }
 
+    /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxButtonFlags"]/*'/>
     [System.Flags]
     public enum SDL_MessageBoxButtonFlags : int
     {
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxButtonFlags.SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT"]/*'/>
         SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT = 0x00000001,
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxButtonFlags.SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT"]/*'/>
         SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT = 0x00000002,
     }
 
+    /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxButtonData"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_MessageBoxButtonData
     {
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxButtonData.flags"]/*'/>
         [NativeTypeName("Uint32")]
         public SDL_MessageBoxButtonFlags flags;
 
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxButtonData.buttonid"]/*'/>
         public int buttonid;
 
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxButtonData.text"]/*'/>
         [NativeTypeName("const char *")]
         public byte* text;
     }
 
+    /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxColor"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public partial struct SDL_MessageBoxColor
     {
@@ -55,6 +69,7 @@ namespace Janset.SDL2
         SDL_MESSAGEBOX_COLOR_MAX,
     }
 
+    /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxColorScheme"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public partial struct SDL_MessageBoxColorScheme
     {
@@ -91,17 +106,22 @@ namespace Janset.SDL2
         }
     }
 
+    /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxData"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_MessageBoxData
     {
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxData.flags"]/*'/>
         [NativeTypeName("Uint32")]
         public SDL_MessageBoxFlags flags;
 
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxData.window"]/*'/>
         public SDL_Window window;
 
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxData.title"]/*'/>
         [NativeTypeName("const char *")]
         public byte* title;
 
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxData.message"]/*'/>
         [NativeTypeName("const char *")]
         public byte* message;
 
@@ -110,6 +130,7 @@ namespace Janset.SDL2
         [NativeTypeName("const SDL_MessageBoxButtonData *")]
         public SDL_MessageBoxButtonData* buttons;
 
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxData.colorScheme"]/*'/>
         [NativeTypeName("const SDL_MessageBoxColorScheme *")]
         public SDL_MessageBoxColorScheme* colorScheme;
     }
@@ -117,10 +138,12 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_ShowMessageBox"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_ShowMessageBox([NativeTypeName("const SDL_MessageBoxData *")] SDL_MessageBoxData* messageboxdata, int* buttonid);
 
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_ShowMessageBox(in SDL_MessageBoxData, out int)"]/*'/>
         public static int SDL_ShowMessageBox(in SDL_MessageBoxData messageboxdata, out int buttonid)
         {
             int buttonidValue = default;
@@ -132,10 +155,12 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_ShowSimpleMessageBox"]/*'/>
         [LibraryImport("SDL2", EntryPoint = "SDL_ShowSimpleMessageBox")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_ShowSimpleMessageBoxPtr([NativeTypeName("Uint32")] SDL_MessageBoxFlags flags, [NativeTypeName("const char *")] byte* title, [NativeTypeName("const char *")] byte* message, SDL_Window window);
 
+        /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_ShowSimpleMessageBox(SDL_MessageBoxFlags, string, string, SDL_Window)"]/*'/>
         public static int SDL_ShowSimpleMessageBox(SDL_MessageBoxFlags flags, string? title, string? message, SDL_Window window)
         {
             using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);

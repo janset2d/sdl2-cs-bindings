@@ -16,17 +16,16 @@ without regenerating. No published package carries the generated bindings yet.
 
 ## Next
 
-In this order:
+The milestone [First SDL2 preview](https://github.com/janset2d/sdl2-cs-bindings/milestone/16) shows how far it is. In this order:
 
 1. **Everyday calls without `unsafe`:** a WAV file ([#301](https://github.com/janset2d/sdl2-cs-bindings/issues/301)) and the callbacks that are left ([#304](https://github.com/janset2d/sdl2-cs-bindings/issues/304)). The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
    are a preview.
-2. **SDL's documentation in the editor** ([#279](https://github.com/janset2d/sdl2-cs-bindings/issues/279)).
-3. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
+2. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
-4. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
+3. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
    keeps the older frameworks.
-5. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
-   ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), duplicate Core-type diagnostics and pack symbol checks.
+4. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
+   ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), a text in the editor for the functions of SDL2_gfx ([#307](https://github.com/janset2d/sdl2-cs-bindings/issues/307)), duplicate Core-type diagnostics and pack symbol checks.
 
 New platforms follow with SDL3. Android serves a game library first; Alpine's musl ([#82](https://github.com/janset2d/sdl2-cs-bindings/issues/82)) comes after it.
 

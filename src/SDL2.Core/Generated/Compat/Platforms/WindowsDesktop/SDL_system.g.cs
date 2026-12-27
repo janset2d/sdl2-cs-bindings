@@ -10,13 +10,14 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
-        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_SetWindowsMessageHook"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetWindowsMessageHook([NativeTypeName("SDL_WindowsMessageHook")] delegate* unmanaged[Cdecl]<nint, nint, uint, ulong, long, void> callback, [NativeTypeName("void*")] nint userdata);
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_Direct3D9GetAdapterIndex"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
@@ -24,6 +25,7 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_Direct3D9GetAdapterIndex(int displayIndex);
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_RenderGetD3D9Device"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
@@ -32,6 +34,7 @@ namespace Janset.SDL2
         [return: NativeTypeName("IDirect3DDevice9*")]
         public static extern nint SDL_RenderGetD3D9Device(SDL_Renderer renderer);
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_RenderGetD3D11Device"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
@@ -40,6 +43,7 @@ namespace Janset.SDL2
         [return: NativeTypeName("ID3D11Device*")]
         public static extern nint SDL_RenderGetD3D11Device(SDL_Renderer renderer);
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_RenderGetD3D12Device"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
@@ -48,6 +52,7 @@ namespace Janset.SDL2
         [return: NativeTypeName("ID3D12Device*")]
         public static extern nint SDL_RenderGetD3D12Device(SDL_Renderer renderer);
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_DXGIGetOutputInfo"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif
@@ -55,6 +60,7 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, int* adapterIndex, int* outputIndex);
 
+        /// <include file='../../../Documentation/SDL_system.xml' path='doc/member[@name="SDL_DXGIGetOutputInfo(int, out int, out int)"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif

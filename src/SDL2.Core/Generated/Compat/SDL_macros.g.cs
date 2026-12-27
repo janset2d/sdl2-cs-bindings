@@ -11,11 +11,13 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_atomic.xml' path='doc/member[@name="SDL_AtomicIncRef"]/*'/>
         public static int SDL_AtomicIncRef(SDL_atomic_t* a)
         {
             return SDL_AtomicAdd(a, 1);
         }
 
+        /// <include file='../Documentation/SDL_atomic.xml' path='doc/member[@name="SDL_AtomicIncRef(ref SDL_atomic_t)"]/*'/>
         public static int SDL_AtomicIncRef(ref SDL_atomic_t a)
         {
             fixed (SDL_atomic_t* aPointer = &a)
@@ -24,11 +26,13 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_atomic.xml' path='doc/member[@name="SDL_AtomicDecRef"]/*'/>
         public static SDL_bool SDL_AtomicDecRef(SDL_atomic_t* a)
         {
             return (SDL_AtomicAdd(a, -1) == 1) ? SDL_TRUE : SDL_FALSE;
         }
 
+        /// <include file='../Documentation/SDL_atomic.xml' path='doc/member[@name="SDL_AtomicDecRef(ref SDL_atomic_t)"]/*'/>
         public static SDL_bool SDL_AtomicDecRef(ref SDL_atomic_t a)
         {
             fixed (SDL_atomic_t* aPointer = &a)
@@ -93,6 +97,7 @@ namespace Janset.SDL2
             return (SDL_KeyCode)((int)(X) | (1 << 30));
         }
 
+        /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_BUTTON"]/*'/>
         [return: NativeTypeName("Uint32")]
         public static uint SDL_BUTTON(int X)
         {
@@ -175,16 +180,19 @@ namespace Janset.SDL2
             return (((uint)((byte)(A)) << 0) | ((uint)((byte)(B)) << 8) | ((uint)((byte)(C)) << 16) | ((uint)((byte)(D)) << 24));
         }
 
+        /// <include file='../Documentation/SDL_surface.xml' path='doc/member[@name="SDL_MUSTLOCK"]/*'/>
         public static SDL_bool SDL_MUSTLOCK(SDL_SurfacePtr S)
         {
             return ((((SDL_Surface*)(S))->flags & 0x00000002) != 0) ? SDL_TRUE : SDL_FALSE;
         }
 
+        /// <include file='../Documentation/SDL_surface.xml' path='doc/member[@name="SDL_BlitSurface"]/*'/>
         public static int SDL_BlitSurface(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect)
         {
             return SDL_UpperBlit(src, srcrect, dst, dstrect);
         }
 
+        /// <include file='../Documentation/SDL_surface.xml' path='doc/member[@name="SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr, ref SDL_Rect)"]/*'/>
         public static int SDL_BlitSurface(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
@@ -194,6 +202,7 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_surface.xml' path='doc/member[@name="SDL_BlitSurface(SDL_SurfacePtr, SDL_Rect?, SDL_SurfacePtr)"]/*'/>
         public static int SDL_BlitSurface(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
@@ -220,11 +229,13 @@ namespace Janset.SDL2
             return SDL_BlitScaled(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
         }
 
+        /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_TICKS_PASSED"]/*'/>
         public static SDL_bool SDL_TICKS_PASSED([NativeTypeName("Uint32")] uint A, [NativeTypeName("Uint32")] uint B)
         {
             return ((int)((B) - (A)) <= 0) ? SDL_TRUE : SDL_FALSE;
         }
 
+        /// <include file='../Documentation/SDL_version.xml' path='doc/member[@name="SDL_VERSION"]/*'/>
         public static void SDL_VERSION(SDL_version* x)
         {
             {
@@ -234,6 +245,7 @@ namespace Janset.SDL2
             };
         }
 
+        /// <include file='../Documentation/SDL_version.xml' path='doc/member[@name="SDL_VERSION(out SDL_version)"]/*'/>
         public static void SDL_VERSION(out SDL_version x)
         {
             SDL_version xValue = default;
@@ -241,11 +253,13 @@ namespace Janset.SDL2
             x = xValue;
         }
 
+        /// <include file='../Documentation/SDL_version.xml' path='doc/member[@name="SDL_VERSIONNUM"]/*'/>
         public static int SDL_VERSIONNUM(int X, int Y, int Z)
         {
             return ((X) * 1000 + (Y) * 100 + (Z));
         }
 
+        /// <include file='../Documentation/SDL_version.xml' path='doc/member[@name="SDL_VERSION_ATLEAST"]/*'/>
         public static SDL_bool SDL_VERSION_ATLEAST(int X, int Y, int Z)
         {
             return ((2 >= X) && (2 > X || 32 >= Y) && (2 > X || 32 > Y || 10 >= Z)) ? SDL_TRUE : SDL_FALSE;

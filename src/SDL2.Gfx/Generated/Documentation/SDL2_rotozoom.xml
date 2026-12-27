@@ -1,0 +1,9 @@
+<!-- Adapted from the comments of SDL2_rotozoom.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SMOOTHING_OFF">
+<summary>Disable anti-aliasing (no smoothing).</summary>
+</member>
+<member name="SMOOTHING_ON">
+<summary>Enable anti-aliasing (smoothing).</summary>
+</member>
+</doc>

@@ -1,4 +1,10 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
   <Import Project="$(MSBuildThisFileDirectory)../build/msbuild/Janset.PackageValidation.props" />
+  <!-- The XML documentation of these packages is an altered version of the comments in SDL's headers. -->
+  <ItemGroup>
+    <!-- The compiler reads them through the include lines, so a change in one of them has to start it. -->
+    <CustomAdditionalCompileInputs Include="$(MSBuildProjectDirectory)/Generated/Documentation/*.xml" />
+    <None Include="$(MSBuildThisFileDirectory)../THIRD-PARTY-NOTICES.txt" Visible="False" Pack="true" PackagePath="" />
+  </ItemGroup>
 </Project>

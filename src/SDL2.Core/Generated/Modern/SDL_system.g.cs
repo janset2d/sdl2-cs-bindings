@@ -5,6 +5,7 @@ namespace Janset.SDL2
 {
     public static partial class SDL
     {
+        /// <include file='../Documentation/SDL_system.xml' path='doc/member[@name="SDL_IsTablet"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool SDL_IsTablet();

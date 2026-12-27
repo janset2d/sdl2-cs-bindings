@@ -5,6 +5,7 @@ using Build.Host;
 using Build.Host.Cake;
 using Build.Host.Paths;
 using Build.Host.Processes;
+using Build.Targets.GenerateBindings.Documentation;
 using Build.Targets.GenerateBindings.HeaderSet;
 using Build.Targets.GenerateBindings.Oracle;
 using Build.Tools.ClangSharp;
@@ -135,7 +136,8 @@ public sealed class GenerateBindingsTask(
         var inventory = new UpstreamInventory(context, plan, configurations, dynapiRepository);
         inventory.RefuseUndecidedHeaders();
         var staging = new DirectoryPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "janset-binding-generation", Guid.NewGuid().ToString("N")));
-        var clangSharp = new ClangSharpHeaderGeneration(context, diagnostics, nativeReader ?? new ClangSharpNativeReader(context, processRunner));
+        var reader = nativeReader ?? new ClangSharpNativeReader(context, processRunner);
+        var clangSharp = new ClangSharpHeaderGeneration(context, diagnostics, reader);
 
         try
         {
@@ -151,7 +153,8 @@ public sealed class GenerateBindingsTask(
             await clangSharp.GenerateNeutralAsync(plan, staging);
             var requiredFailed = await GenerateRequiredSurfaceAsync(context, plan, staging, diagnostics);
             await clangSharp.GeneratePlatformViewsAsync(plan, staging);
-            var postprocessFailed = await ApplyPostProcessAsync(context, plan, staging, diagnostics);
+            var postprocessFailed = await ApplyPostProcessAsync(context, plan, staging, diagnostics)
+                || await AddDocumentationAsync(context, new HeaderComments(context, plan, reader, diagnostics), plan, staging, diagnostics);
             var validationFailed = await ValidateStagedAsync(context, plan, staging, inventory, diagnostics);
             var exitCode = ClangSharpOutputClassifier.ExitCode(clangSharp.HasFailure, requiredFailed || postprocessFailed, clangSharp.HasEmptyOutput);
 
@@ -303,6 +306,28 @@ public sealed class GenerateBindingsTask(
             {
                 failed = true;
                 diagnostics.Add($"Postprocess failure: {mode}: {error.Message}");
+            }
+        }
+
+        return failed;
+    }
+
+    /// <summary>It runs after every pass, because the text of a member follows from its final form.</summary>
+    private static async Task<bool> AddDocumentationAsync(BuildContext context, HeaderComments comments, GenerationPlan plan, DirectoryPath staging, List<string> diagnostics)
+    {
+        var failed = false;
+
+        foreach (var family in plan.Families)
+        {
+            try
+            {
+                var writer = new DocumentationWriter(context, family, await comments.ReadAsync(family, staging));
+                diagnostics.AddRange(await writer.WriteAsync(GenerationPlan.StagedRoot(staging, family)));
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                failed = true;
+                diagnostics.Add($"Documentation failure: {error.Message}");
             }
         }
 
