@@ -14,6 +14,8 @@ Provide a clear and concise description of the changes.
 - Closes #(issue number)
 - Related to #(issue number)
 
+**Size:** The approved lines and the real ones, product and tests apart, or "not priced".
+
 **Proposed squash:**
 
 ```text
