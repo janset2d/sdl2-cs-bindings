@@ -135,7 +135,7 @@ its shape checks do not require installed headers, but the other checks require 
   include directory, family RSP and owner mode. The generated root is derived, not a new knob.
   Owner families may also consume Core handles. An empty local ownership roster emits no handle file,
   even when inherited Core names are used for rewriting. Update versions only in existing library entries.
-- **Headers:** dependency-ordered entries and platform-sensitive header selection. Required surface
+- **Headers:** dependency-ordered entries, the headers that are left out by their reason, and platform-sensitive header selection. Required surface
   covers intentionally unreachable umbrella declarations; it is not the ordinary header inventory.
 - **Handles:** audited discovered names, force-opaque exceptions and excluded candidates. Record
   typedef/tag evidence, header, wiki evidence, rationale and audit date. Triangulate release headers,

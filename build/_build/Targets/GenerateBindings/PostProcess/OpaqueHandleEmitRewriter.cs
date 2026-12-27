@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using Build.Data.BindingGeneration.Models;
 using Build.Targets.GenerateBindings.Oracle;
-using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -286,48 +285,25 @@ internal sealed class OpaqueHandleEmitRewriter : GeneratedCodeRewriter
     }
 
     /// <summary>
-    /// Compare the syntactic discovery set against the family's own
-    /// <c>auto_detect_well_known</c> roster section while allowing pulled handle
-    /// names that are used as rewrite data. On mismatch, write a single stderr
-    /// warning describing the drift. Non-fatal — drift surfaces as a build-time
-    /// warning for the caller to audit.
-    ///
-    /// Skipped when syntactic discovery is empty: such directories are consumers
-    /// (e.g. Janset.SDL2.Image) that reference handles declared in another project
-    /// rather than defining them. Reporting "in roster but not code" against a
-    /// consumer directory would surface every roster entry as a false-positive drift.
+    /// A pointer to a struct without fields is a handle that somebody has to audit, so one outside the roster stops the generation, and so does
+    /// an entry that the code no longer has. Code without any is not compared: a family that only uses the handles of another one has none, and
+    /// neither has code that this pass has already rewritten.
     /// </summary>
-    public static void ReportDrift(
-        HashSet<string> syntacticDetect,
-        HashSet<string> requiredAutoDetect,
-        HashSet<string> permittedHandleNames,
-        string family,
-        ICakeLog log)
+    public static void RefuseDrift(HashSet<string> discovered, HashSet<string> ownedRoster, HashSet<string> knownHandles, string family)
     {
-        if (syntacticDetect.Count == 0)
+        if (discovered.Count == 0)
         {
             return;
         }
 
-        var inCodeNotRoster = syntacticDetect.Except(permittedHandleNames, StringComparer.Ordinal).ToList();
-        var inRosterNotCode = requiredAutoDetect.Except(syntacticDetect, StringComparer.Ordinal).ToList();
+        var added = discovered.Except(knownHandles, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        var gone = ownedRoster.Except(discovered, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
 
-        if (inCodeNotRoster.Count > 0 || inRosterNotCode.Count > 0)
+        if (added.Count > 0 || gone.Count > 0)
         {
-            log.Warning($"uniform-opaque: WARNING - auto-detect roster drift detected for family '{family}'.");
-
-            if (inCodeNotRoster.Count > 0)
-            {
-                log.Warning($"  In code but not roster: {string.Join(", ", inCodeNotRoster.OrderBy(s => s, StringComparer.Ordinal))}");
-            }
-
-            if (inRosterNotCode.Count > 0)
-            {
-                log.Warning($"  In roster but not code: {string.Join(", ", inRosterNotCode.OrderBy(s => s, StringComparer.Ordinal))}");
-            }
-
-            log.Warning($"  Resolution: audit build/manifest.json library_manifests[].binding_generation opaque_handles for package family '{family}' " +
-                "and update either the JSON or the auto-detect logic to converge.");
+            throw new InvalidOperationException(
+                $"uniform-opaque: {family}: new handles: {string.Join(", ", added)}; entries that no handle matches: {string.Join(", ", gone)}. " +
+                "Audit them in opaque_handles.");
         }
     }
 

@@ -149,7 +149,7 @@ IDs against production registrations. It never resolves installed headers or run
 | Concern | Config facts | Code mechanism |
 |---|---|---|
 | Identity | Families, namespace, public class, import library, project path and owner mode | Identity resolution and validated convention derivation |
-| Headers | Ordered inventory, family/header RSP selection, required/excluded declarations | Parse, ownership and required-surface validation |
+| Headers | Ordered inventory, `left_out` headers by the reason, family/header RSP selection, required/excluded declarations | Parse, ownership and required-surface validation; [nothing of SDL goes unnoticed](#nothing-of-sdl-goes-unnoticed) |
 | Handles | Audited names, force-opaque exceptions, excluded candidates | Structural discovery, handle template, pointer rewrite and cross-family pull |
 | Flags | Family allow-list and audit provenance | Suffix match plus allow-list lookup |
 | Records | `records`: a record that SDL owns, then its fields that are not simply read, as `hidden`, `set`, `text` or a span with its length | Every public field is read or needs an entry; a function that returns the address of any other record stops at the friendly forms |
@@ -181,6 +181,22 @@ and layout remain code-owned policies. A JSON exception names declaration, categ
 rationale; no silent knob redefines a universal ABI rule. Derive identity from existing facts first.
 If derivation cannot prove a real family case, return a typed family/profile/derivation error rather
 than adding a convenient new field. One fact is read from one file, not mirrored in consumer dictionaries.
+
+### Nothing of SDL goes unnoticed
+
+SDL adds headers, functions and types. Each one is generated or stands in a list with the reason, otherwise the generation stops and names it:
+
+| What SDL brings | Where the decision stands |
+|---|---|
+| A header below the include folder | `header_set.headers`, or `header_set.left_out` with the reason, which leaves out everything in it. All families share the folder, so the lists of all count |
+| A function that a header declares, or that Core exports | Generated, or excluded in a response file with the reason above it |
+| A struct, union, enum or callback type | Generated, or `left_out_types` with the reason |
+| A pointer to a struct without fields | `opaque_handles` |
+| A text or a pointer in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
+
+A decision about something that SDL no longer has stops the generation as well. The headers are checked before the parse, the rest after it.
+The check reads the text of the headers, so it also sees what stands behind the condition of another platform. It does not see a new
+constant, a function-like macro or an inline function: those are in the macro rosters or in the parser's output, and a review finds them.
 
 ## Parser and backend mechanism
 
@@ -308,7 +324,7 @@ handle ownership and the Metal layer return type.
 
 Audits triangulate pinned release headers, wiki opacity evidence and Modern empty-struct output.
 Record library version, source and last-audited date; wiki evidence may be absent when headers and
-output agree. Compare discovery with each owner's roster and review drift rather than swallowing it.
+output agree. A handle that no roster names, and an entry that no handle matches, stop the generation.
 
 Each importing assembly has its own guarded support-file attribute:
 

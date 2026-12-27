@@ -32,7 +32,7 @@ public sealed class PlatformGenerationTests
             .WithManifestObject(manifest)
             .WithGeneration()
             .WithScope("sdl2-core")
-            .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h", "")
+            .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h", GenerationScenarioData.StartupHeader)
             .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_system.h", "")
             .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL.h", "")
             .WithToolPath("/usr/bin/dotnet")

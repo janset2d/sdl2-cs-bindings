@@ -352,7 +352,7 @@ public sealed class GenerationValidationTests
             .WithGeneration()
             .WithScope("sdl2-core")
             .WithManifestObject(manifest with { LibraryManifests = manifest.LibraryManifests.SetItem(0, manifest.CoreLibrary with { BindingGeneration = startup }) })
-            .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h", "")
+            .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h", GenerationScenarioData.StartupHeader)
             .WithTextFile(CoreGenerated + "/Compat/old.g.cs", "previous source")
             .WithTextFile(CoreGenerated + "/.generated-stamp", "previous stamp")
             .WithToolPath("/usr/bin/dotnet")
@@ -403,7 +403,6 @@ public sealed class GenerationValidationTests
             .WithManifestObject(manifest)
             .WithGeneration()
             .WithScope("sdl2-core")
-            .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h", "")
             .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL.h", FixtureLoader.Load("BindingGeneration/Generation/coherence-header.txt"))
             .WithTextFile("vcpkg_installed/vcpkg/blds/sdl2/src/version/src/dynapi/SDL2.exports", FixtureLoader.Load("BindingGeneration/Oracle/coherence.exports"))
             .WithTextFile(root + "/sentinel.g.cs", "previous bytes")
@@ -418,6 +417,9 @@ public sealed class GenerationValidationTests
             world.WithTextFile(args[Array.IndexOf(args, "--output") + 1], extraImport ? FixtureLoader.Load("BindingGeneration/Oracle/coherence.cs.txt") : "");
         });
         GeneratedStampWorld.SeedInputs(world);
+        world.WithTextFile(
+            "vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h",
+            "extern DECLSPEC int SDLCALL SDL_main(int argc);\nextern DECLSPEC int SDLCALL SDL_DYNAPI_entry(int version);");
         var host = GenerationExecutionTests.CreateHost(world, _ => extraImport
             ? [new("SDL_Init", "SDL_Init", "SDL_main.h", 1, []), new("SDL_Extra", "SDL_Extra", "SDL_main.h", 2, [])]
             : []);
@@ -435,7 +437,7 @@ public sealed class GenerationValidationTests
         }
         else
         {
-            await Assert.That(result.Exception).IsNull();
+            await Assert.That(result.Exception).IsNull().Because(report);
             await Assert.That(world.ReadAllText(root + "/Compat/SDL_required.g.cs"))
                 .Contains("public static extern int SDL_Init([NativeTypeName(\"Uint32\")] uint flags);");
             await Assert.That(world.ReadAllText(root + "/Modern/SDL_required.g.cs")).Contains("[LibraryImport(\"SDL2\"");
