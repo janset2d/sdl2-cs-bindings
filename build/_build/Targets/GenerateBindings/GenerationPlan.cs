@@ -28,9 +28,15 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
     public DirectoryPath IncludeDirectory(BindingGenerationConfig family)
         => (_stagedHeaders ?? context.Paths.GetVcpkgInstalledTripletDir(context.Runtime.Triplet)).Combine(family.HeaderSet!.IncludeDir);
 
+    /// <summary>The header of a family's macros is ours and stays in the repository. All others are SDL's.</summary>
+    public FilePath HeaderFile(BindingGenerationConfig family, string header) =>
+        family.MacroHeader is { } macros && new FilePath(macros).GetFilename().FullPath == header
+            ? context.Paths.RepoRoot.CombineWithFilePath(macros)
+            : IncludeDirectory(family).CombineWithFilePath(header);
+
     /// <summary>
     /// vcpkg writes SDL_config.h for each system, and SDL includes it from its own folder, before any include path. So the
-    /// parse reads a copy of the installed headers that has ours. The header of a family's macros stands beside them.
+    /// parse reads a copy of the installed headers that has ours.
     /// </summary>
     public void StageHeaders(DirectoryPath staging)
     {
@@ -39,15 +45,6 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
             var target = staging.Combine(family.HeaderSet!.IncludeDir);
             context.CopyDirectory(IncludeDirectory(family), target);
             context.CopyFile(ShimRoot.CombineWithFilePath("SDL_config.h"), target.CombineWithFilePath("SDL_config.h"));
-        }
-
-        foreach (var family in Families)
-        {
-            if (family.MacroHeader is { } macros)
-            {
-                var source = context.Paths.RepoRoot.CombineWithFilePath(macros);
-                context.CopyFile(source, staging.Combine(family.HeaderSet!.IncludeDir).CombineWithFilePath(source.GetFilename()));
-            }
         }
 
         _stagedHeaders = staging;
@@ -83,7 +80,7 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
             Namespace = family.ManagedNamespace,
             AccessSpecifier = family.PrimaryClassName + "=Public",
             IncludeDirectories = [ShimRoot, IncludeDirectory(family)],
-            File = IncludeDirectory(family).CombineWithFilePath(header),
+            File = HeaderFile(family, header),
             Output = output.CombineWithFilePath(new FilePath(header).GetFilenameWithoutExtension().FullPath + ".g.cs"),
             Defines = view?.Defines ?? [],
             Undefines = undefines,

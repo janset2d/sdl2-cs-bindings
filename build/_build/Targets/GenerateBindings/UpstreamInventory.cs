@@ -46,7 +46,7 @@ internal sealed partial class UpstreamInventory(
         var headers = GenerationPlan.Headers(family)
             .Append(family.RequiredSurfaceHeader)
             .OfType<string>()
-            .Select(header => plan.IncludeDirectory(family).CombineWithFilePath(header));
+            .Select(header => plan.HeaderFile(family, header));
         var excluded = new HashSet<string>(family.ExcludedFunctions, StringComparer.Ordinal);
 
         foreach (var file in GenerationPlan.Headers(family).SelectMany(header => plan.ResponseFiles(family, header)).DistinctBy(file => file.FullPath, StringComparer.Ordinal))
