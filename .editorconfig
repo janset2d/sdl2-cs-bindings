@@ -487,6 +487,13 @@ dotnet_diagnostic.CS1587.severity = error
 [src/*/{*,Support/*}.cs]
 dotnet_diagnostic.CS1591.severity = error
 
+# The macros of SDL that are written by hand keep the names and the pointers of the C header, as the generated members beside them do.
+# Winner: C names; CA1707 remains enabled for every other file.
+# Winner: native memory visibility; S6640 remains enabled for every other file.
+[src/{SDL2.Core/SDL,SDL2.Image/SDL_image,SDL2.Mixer/SDL_mixer,SDL2.Ttf/SDL_ttf}.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.S6640.severity = none
+
 # SECTION 14: GENERATED CODE
 # Generated bindings retain their compiler, oracle, snapshot, ABI and drift gates.
 [**/Generated/**.g.cs]

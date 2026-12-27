@@ -136,6 +136,7 @@ public sealed class LayoutProofTests
         string[] expected = [GuidSubstitution];
         var measurements = new LayoutMeasurements(LayoutMappings.MeasureTypes());
         await measurements.MeasureAssetsAsync(LayoutMappings.Assets);
+        measurements.Rows.AddRange(MacroValues.Measure(rows));
         var observed = LayoutComparison.Compare(LayoutMeasurements.Native(rows), measurements.Rows);
         string[] unexpected =
         [

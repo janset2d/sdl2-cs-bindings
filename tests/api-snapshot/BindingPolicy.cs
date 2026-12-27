@@ -45,7 +45,7 @@ internal static class BindingPolicy
             if (isFamily)
             {
                 familyIsPublicStatic = IsPublicStatic(type);
-                violations.AddRange(FrozenConstants(reader, type));
+                violations.AddRange(FrozenConstants(peReader, reader, type));
             }
         }
 
@@ -98,7 +98,7 @@ internal static class BindingPolicy
         return fields.Concat(methods).Where(MentionsCLong).Select(member => $"public-c-long {member}");
     }
 
-    private static IEnumerable<string> FrozenConstants(MetadataReader reader, TypeDefinition type)
+    private static IEnumerable<string> FrozenConstants(PEReader peReader, MetadataReader reader, TypeDefinition type)
     {
         var fields = type
             .GetFields()
@@ -108,11 +108,16 @@ internal static class BindingPolicy
         var properties = type
             .GetProperties()
             .Select(reader.GetPropertyDefinition)
-            .Where(property => property.GetAccessors().Getter is { IsNil: false } getter && IsPublicStatic(reader.GetMethodDefinition(getter)))
+            .Where(property => property.GetAccessors().Getter is { IsNil: false } getter && IsPublicStatic(reader.GetMethodDefinition(getter)) &&
+                !AsksAtRunTime(peReader, reader.GetMethodDefinition(getter)))
             .Select(property => reader.GetString(property.Name));
 
         return fields.Concat(properties).Where(IsFrozenConstantName).Select(name => $"frozen-constant {name}");
     }
+
+    /// <summary>The getter begins with a call or with the read of a static field, and not with a constant.</summary>
+    private static bool AsksAtRunTime(PEReader peReader, MethodDefinition getter) =>
+        (ILOpCode)peReader.GetMethodBody(getter.RelativeVirtualAddress).GetILReader().ReadByte() is ILOpCode.Call or ILOpCode.Ldsfld;
 
     private static IEnumerable<string> FunctionPointerFields(MetadataReader reader, FunctionPointerSignatures.SignatureTextProvider provider, TypeDefinition type, string typeName)
     {

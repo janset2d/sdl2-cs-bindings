@@ -28,6 +28,9 @@ namespace Janset.SDL2.Ttf
         public const int TTF_WRAPPED_ALIGN_RIGHT = 2;
         public const int UNICODE_BOM_NATIVE = 65279;
         public const int UNICODE_BOM_SWAPPED = 65534;
+        public static void SDL_TTF_VERSION(out Janset.SDL2.SDL_version X) { }
+        public static unsafe void SDL_TTF_VERSION(Janset.SDL2.SDL_version* X) { }
+        public static Janset.SDL2.SDL_bool SDL_TTF_VERSION_ATLEAST(int X, int Y, int Z) { }
         public static void TTF_ByteSwappedUNICODE(Janset.SDL2.SDL_bool swapped) { }
         public static void TTF_CloseFont(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_FontAscent(Janset.SDL2.Ttf.TTF_Font font) { }
@@ -40,6 +43,7 @@ namespace Janset.SDL2.Ttf
         public static long TTF_FontFaces(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_FontHeight(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_FontLineSkip(Janset.SDL2.Ttf.TTF_Font font) { }
+        public static string TTF_GetError() { }
         public static int TTF_GetFontHinting(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_GetFontKerning(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_GetFontKerningSizeGlyphs(Janset.SDL2.Ttf.TTF_Font font, ushort previous_ch, ushort ch) { }
@@ -162,6 +166,7 @@ namespace Janset.SDL2.Ttf
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static Janset.SDL2.SDL_SurfacePtr TTF_RenderUTF8_Solid_Wrapped(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
         public static unsafe Janset.SDL2.SDL_SurfacePtr TTF_RenderUTF8_Solid_WrappedPtr(Janset.SDL2.Ttf.TTF_Font font, byte* text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
+        public static int TTF_SetError(string message) { }
         public static int TTF_SetFontDirection(Janset.SDL2.Ttf.TTF_Font font, Janset.SDL2.Ttf.TTF_Direction direction) { }
         public static void TTF_SetFontHinting(Janset.SDL2.Ttf.TTF_Font font, int hinting) { }
         public static void TTF_SetFontKerning(Janset.SDL2.Ttf.TTF_Font font, int allowed) { }

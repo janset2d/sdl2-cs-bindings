@@ -116,23 +116,13 @@ public sealed class WavAbiTests
 
         try
         {
-            using PinnedUtf8 pinnedSamplePath = SdlUtf8.Pin(samplePath);
-            using PinnedUtf8 readMode = SdlUtf8.Pin("rb");
-
-            SDL_RWops source = SDL_RWFromFilePtr(pinnedSamplePath.Pointer, readMode.Pointer);
-
-            if (source.IsNull)
-            {
-                throw new InvalidOperationException($"SDL_RWFromFile failed for sample WAV: {SdlError.Current}");
-            }
-
             SDL_AudioSpec spec = default;
             uint audioLength = 0;
-            SDL_AudioSpec* loadedSpec = SDL_LoadWAV_RW(source, 1, &spec, &audioBuffer, &audioLength);
+            SDL_AudioSpec* loadedSpec = SDL_LoadWAV(samplePath, &spec, &audioBuffer, &audioLength);
 
             if (loadedSpec != &spec)
             {
-                throw new InvalidOperationException($"SDL_LoadWAV_RW gave another record or none: {SdlError.Current}");
+                throw new InvalidOperationException($"SDL_LoadWAV gave another record or none: {SdlError.Current}");
             }
 
             return new WavResult(spec.freq, spec.format, spec.channels, spec.samples, audioLength);

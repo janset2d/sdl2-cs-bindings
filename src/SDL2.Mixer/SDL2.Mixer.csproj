@@ -30,6 +30,7 @@
 
   <!-- The text helper of Core. It is internal there, so each family compiles its own copy of the same file. -->
   <ItemGroup>
+    <Compile Include="*.cs" />
     <Compile Include="../SDL2.Core/NativeText.cs" LinkBase="Shared" />
   </ItemGroup>
 

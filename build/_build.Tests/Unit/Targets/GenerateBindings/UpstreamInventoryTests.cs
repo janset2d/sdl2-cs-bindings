@@ -89,6 +89,34 @@ public sealed class UpstreamInventoryTests
     }
 
     [Test]
+    public async Task CheckMacros_Should_Name_A_Macro_That_No_Method_Has_And_An_Entry_That_Is_Gone()
+    {
+        const string headers = """
+            #define SDL_BUTTON(X)       (1 << ((X)-1))
+            #define SDL_BUTTON_LMASK    SDL_BUTTON(SDL_BUTTON_LEFT)
+            #  define SDL_LoadBMP(file) \
+                SDL_LoadBMP_RW(SDL_RWFromFile(file, "rb"), 1)
+            #define SDL_zero(x) SDL_memset(&(x), 0, sizeof((x)))
+            #define SDL_NEW(x) (x)
+            #define SDL_FOURCC(A) (A)
+            """;
+        const string code = """
+                [NativeTypeName("#define SDL_BUTTON_LMASK SDL_BUTTON(SDL_BUTTON_LEFT)")]
+                public const int SDL_BUTTON_LMASK = (1 << ((1) - 1));
+                public static uint SDL_FOURCC([NativeTypeName("Uint8")] byte A)
+                {
+                    return SDL_NEW(A);
+                }
+                public static unsafe Janset.SDL2.SDL_SurfacePtr SDL_LoadBMP(string file) => default;
+            """;
+
+        var undecided = UpstreamInventory.CheckMacros(headers, code, ["SDL_zero", "SDL_OLD"]);
+
+        await Assert.That(undecided).IsEquivalentTo(
+            [NewMacro("SDL_BUTTON"), NewMacro("SDL_NEW"), "left_out_macros names 'SDL_OLD', and no header defines it."], CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task CheckHandles_Should_Name_A_Handle_That_Got_Fields()
     {
         const string headers = "typedef struct TTF_Font { int size; } TTF_Font; typedef struct _TTF_Text TTF_Text;";
@@ -102,6 +130,9 @@ public sealed class UpstreamInventoryTests
 
     private static string NewType(string type) =>
         $"The type '{type}' is new or no longer generated: generate it, or name it in left_out_types with the reason.";
+
+    private static string NewMacro(string macro) =>
+        $"The macro '{macro}' is new or no longer there: wrap it in the header of macro_header, write it in C#, or name it in left_out_macros with the reason.";
 
     private static HashSet<string> Names(params string[] names) => names.ToHashSet(StringComparer.Ordinal);
 

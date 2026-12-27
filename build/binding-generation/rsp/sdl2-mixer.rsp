@@ -1,7 +1,6 @@
 # Mix_SetError / Mix_GetError / Mix_ClearError are
 # macro shortcuts that point at SDL core error helpers. ClangSharp can't
-# cross the family --method-class-name boundary, so emit these as part of a
-# later SDL2_mixer public helper layer rather than as raw bindings.
+# cross the family --method-class-name boundary, so SDL_mixer.cs has them, written by hand.
 --exclude
 Mix_SetError
 Mix_GetError

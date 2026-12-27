@@ -22,14 +22,15 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
     public static string[] Headers(BindingGenerationConfig family)
         => [.. (family.HeaderSet ?? throw new CakeException($"Family '{family.FamilyId}' has no header_set.")).Headers
             .OrderBy(header => header.Order)
-            .Select(header => header.Name)];
+            .Select(header => header.Name)
+            .Concat(family.MacroHeader is { } macros ? [new FilePath(macros).GetFilename().FullPath] : [])];
 
     public DirectoryPath IncludeDirectory(BindingGenerationConfig family)
         => (_stagedHeaders ?? context.Paths.GetVcpkgInstalledTripletDir(context.Runtime.Triplet)).Combine(family.HeaderSet!.IncludeDir);
 
     /// <summary>
     /// vcpkg writes SDL_config.h for each system, and SDL includes it from its own folder, before any include path. So the
-    /// parse reads a copy of the installed headers that has ours.
+    /// parse reads a copy of the installed headers that has ours. The header of a family's macros stands beside them.
     /// </summary>
     public void StageHeaders(DirectoryPath staging)
     {
@@ -38,6 +39,15 @@ internal sealed class GenerationPlan(BuildContext context, BindingGenerationSett
             var target = staging.Combine(family.HeaderSet!.IncludeDir);
             context.CopyDirectory(IncludeDirectory(family), target);
             context.CopyFile(ShimRoot.CombineWithFilePath("SDL_config.h"), target.CombineWithFilePath("SDL_config.h"));
+        }
+
+        foreach (var family in Families)
+        {
+            if (family.MacroHeader is { } macros)
+            {
+                var source = context.Paths.RepoRoot.CombineWithFilePath(macros);
+                context.CopyFile(source, staging.Combine(family.HeaderSet!.IncludeDir).CombineWithFilePath(source.GetFilename()));
+            }
         }
 
         _stagedHeaders = staging;
