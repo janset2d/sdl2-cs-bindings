@@ -23,7 +23,7 @@ public sealed class HandWrittenBindingsGateTests
         ["SDL2.Core/PixelBuffer.cs"] = "No header says how many bytes a pitch and a format need.",
         ["SDL2.Core/PointerAligned64.cs"] = "The generated 64-bit fields share it.",
         ["SDL2.Core/PreformattedText.cs"] = "The variadic forms share it, and a generated copy in each would be the same.",
-        ["SDL2.Core/SDL.cs"] = "The parser cannot translate a macro with a text, a comma, a variable argument or the byte order.",
+        ["SDL2.Core/SDL.cs"] = "The parser cannot translate a macro with a text, a comma, a variable argument or the byte order. Older frameworks lack PtrToStringUTF8.",
         ["SDL2.Image/SDL_image.cs"] = "The parser cannot name a class of another assembly.",
         ["SDL2.Mixer/SDL_mixer.cs"] = "The parser cannot name a class of another assembly, and one format follows the byte order.",
         ["SDL2.Ttf/SDL_ttf.cs"] = "The parser cannot name a class of another assembly.",

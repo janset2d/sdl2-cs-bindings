@@ -358,6 +358,7 @@ namespace Janset.SDL2
         public static System.ReadOnlySpan<byte> SDL_PRIs32 { get; }
         public static System.ReadOnlySpan<byte> SDL_PRIu32 { get; }
         public static System.ReadOnlySpan<byte> SDL_PRIx32 { get; }
+        public static string? PtrToStringUTF8(nint text) { }
         public static int SDL_AUDIO_BITSIZE(ushort x) { }
         public static Janset.SDL2.SDL_bool SDL_AUDIO_ISBIGENDIAN(ushort x) { }
         public static Janset.SDL2.SDL_bool SDL_AUDIO_ISFLOAT(ushort x) { }

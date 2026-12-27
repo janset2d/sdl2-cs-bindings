@@ -64,6 +64,7 @@ the replacement character, and that costs an allocation.
 A Latin-1 parameter refuses a character above U+00FF, because the font would show another one. A returned
 text is one copy, and nothing frees what SDL owns; `<CName>Ptr` gives the bytes themselves. NULL stays `null`, or is an empty text where
 the header promises a text.
+`SDL.PtrToStringUTF8` turns the pointer into a string on every framework, `null` for NULL, and frees nothing: a read that frees makes the second read an error.
 A text that SDL allocates for the caller, such as the clipboard, goes back to SDL as soon as it is copied. Only who calls
 `<CName>Ptr` frees it with `SDL_free`. The bytes are read as UTF-8, as the headers say, but SDL passes some on as the system has them:
 a path on Linux, and an old X11 clipboard. What is not UTF-8 there shows replacement characters, and the pointer form has the bytes.
@@ -442,7 +443,7 @@ translates it: the body stays SDL's, and a changed macro arrives with the next g
 the functions around it take, and a macro that answers yes or no returns `SDL_bool`. A pointer in it gets its friendly form like that of a function.
 
 Written by hand, in one file per family beside the generated code, is only what the parser cannot translate: a macro with a text inside, a
-variable argument or two expressions, a value of the byte order, and the names of a satellite for functions of Core. A macro that is in
+variable argument or two expressions, a value of the byte order, and the names of a satellite for functions of Core; in Core also `PtrToStringUTF8`, which is no macro. A macro that is in
 none of the two stands in `left_out_macros` with the reason, otherwise the [generation stops](binding-generation.md#nothing-of-sdl-goes-unnoticed).
 
 Preserve per-family version tokens, double aliases and gfx's loose version constants; avoid duplicate COMPILEDVERSION or M_PI emission.

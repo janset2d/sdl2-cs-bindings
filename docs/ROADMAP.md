@@ -18,11 +18,12 @@ without regenerating. No published package carries the generated bindings yet.
 
 The milestone [First SDL2 preview](https://github.com/janset2d/sdl2-cs-bindings/milestone/16) shows how far it is. In this order:
 
-1. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
+1. **The native handle of a window:** `SDL_GetWindowWMInfo` ([#327](https://github.com/janset2d/sdl2-cs-bindings/issues/327)).
+2. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
-2. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
+3. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
    keeps the older frameworks.
-3. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
+4. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
    ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), a text in the editor for the functions of SDL2_gfx ([#307](https://github.com/janset2d/sdl2-cs-bindings/issues/307)), a message box with
    own buttons ([#324](https://github.com/janset2d/sdl2-cs-bindings/issues/324)), duplicate Core-type diagnostics and pack symbol checks.
 
