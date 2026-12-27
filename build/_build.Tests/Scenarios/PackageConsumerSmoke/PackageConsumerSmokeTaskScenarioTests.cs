@@ -42,6 +42,39 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
         await Assert.That(commands).Matches(@"(?m)^test .*PackageConsumer\.Smoke\.csproj.*net10\.0");
         await Assert.That(commands).Matches(
             @"(?m)^test .*AbiTests\.csproj.*net10\.0.*--zero-tests-policy strict.*LocalPackageFeed=.*RestorePackagesPath=.*JansetSdl2CorePackageVersion=2\.32\.0");
+        await Assert.That(commands).Matches(
+            @"(?m)^publish .*Publish\.NativeAot\.csproj.*-f net10\.0 -r win-x64 -o .*native-aot/net10\.0.*LocalPackageFeed=.*JansetSdl2CorePackageVersion=2\.32\.0");
+        await Assert.That(world.ProcessInvocations[^1].Command.FullPath).EndsWith("native-aot/net10.0/Publish.NativeAot.exe", StringComparison.Ordinal);
+    }
+
+    [Test]
+    [Arguments("win-x86", "net11.0", "")]
+    [Arguments("win-x86", "net10.0", "Publish.NativeAot.exe")]
+    [Arguments("linux-x64", "net11.0", "Publish.NativeAot")]
+    [Arguments("win-x64", "net472", "")]
+    public async Task RunAsync_Should_Start_The_Native_Aot_Program_Only_Where_It_Can_Run(string rid, string framework, string expected)
+    {
+        var world = NewSeededWorld().WithRid(rid);
+
+        var result = await CreateHost(world, framework: framework).RunAsync();
+        var programs = world.ProcessInvocations
+            .Select(invocation => invocation.Command.GetFilename().FullPath)
+            .Where(command => command.StartsWith("Publish.NativeAot", StringComparison.Ordinal));
+
+        await Assert.That(result.Exception).IsNull();
+        await Assert.That(string.Join(", ", programs)).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Fail_With_The_Message_Of_The_Native_Aot_Program_When_It_Gets_A_Wrong_Answer()
+    {
+        var world = NewSeededWorld().WithProcessResult("Publish.NativeAot.exe", exitCode: 1, stdOut: "", stdErr: "SDL_Init gave a wrong answer.");
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Exception!.Message).Contains("exit code 1", StringComparison.Ordinal);
+        await Assert.That(result.Exception.Message).Contains("SDL_Init gave a wrong answer.", StringComparison.Ordinal);
     }
 
     [Test]
@@ -168,7 +201,17 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
             .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
             .WithVersionsFile(VersionsFilePath)
             .WithTextFile(VersionsFilePath, FixtureLoader.Load("Versions/versions-multi-family.json"))
-            .WithProcessResult("dotnet", exitCode: 0, stdOut: "");
+            .WithProcessResult("dotnet", exitCode: 0, stdOut: "")
+            .WithProcessResult("Publish.NativeAot", exitCode: 0, stdOut: "")
+            .WithProcessResult("Publish.NativeAot.exe", exitCode: 0, stdOut: "");
+    }
+
+    private static FakeCakeWorld NewSeededWorld()
+    {
+        var world = NewWorld();
+        SeedSmokeProjects(world);
+        SeedFeedNupkgs(world, ("sdl2-core", "2.32.0"), ("sdl2-image", "2.8.0"));
+        return world;
     }
 
     private static void SeedSmokeProjects(FakeCakeWorld world)
@@ -176,6 +219,7 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
         var csproj = BuildSmokeCsproj("sdl2-core", "sdl2-image");
         world.WithTextFile("tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageConsumer.Smoke.csproj", csproj);
         world.WithTextFile("tests/smoke-tests/package-smoke/Compile.NetStandard/Compile.NetStandard.csproj", csproj);
+        world.WithTextFile("tests/smoke-tests/package-smoke/Publish.NativeAot/Publish.NativeAot.csproj", csproj);
     }
 
     private static void SeedFeedNupkgs(FakeCakeWorld world, params (string Family, string Version)[] entries)

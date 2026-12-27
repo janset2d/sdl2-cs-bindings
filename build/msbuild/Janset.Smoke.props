@@ -109,7 +109,7 @@
     <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(LocalPackageFeed)</RestoreAdditionalProjectSources>
   </PropertyGroup>
 
-  <!-- Smoke executables are neither trimmed nor published with NativeAOT. -->
+  <!-- Smoke executables skip the trim and AOT analyzers of the build. Publish.NativeAot goes through the native AOT compiler instead. -->
   <PropertyGroup>
     <IsAotCompatible>false</IsAotCompatible>
     <IsTrimmable>false</IsTrimmable>

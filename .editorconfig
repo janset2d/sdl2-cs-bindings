@@ -536,7 +536,7 @@ dotnet_diagnostic.S6640.severity = none
 
 # The package consumer and the sandbox call the binding tier, whose surfaces and events are native pointers.
 # Winner: native memory visibility; S6640 remains enabled for every other file.
-[{tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs,tests/Sandbox/Program.cs}]
+[{tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs,tests/smoke-tests/package-smoke/Publish.NativeAot/Program.cs,tests/Sandbox/Program.cs}]
 dotnet_diagnostic.S6640.severity = none
 
 # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show.

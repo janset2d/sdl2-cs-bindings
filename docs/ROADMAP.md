@@ -70,7 +70,7 @@ Before the first public preview:
   still carry the SDL2-CS API, so the sandbox and the consumer tests need `setup --source=local` until the first wave with generated bindings.
 - **Checks before publishing:** nothing refuses a version that the feed already holds, or a satellite whose Core is not there ([#285](https://github.com/janset2d/sdl2-cs-bindings/issues/285)).
 - **Recovery:** a run that published only some of the packages has no written way out ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)).
-- **Native AOT:** no published consumer proves it ([#252](https://github.com/janset2d/sdl2-cs-bindings/issues/252)).
+- **Native AOT:** the consumer smoke publishes and runs a program, but no release run has shown it on every platform yet ([#252](https://github.com/janset2d/sdl2-cs-bindings/issues/252)).
 
 Later:
 
