@@ -16,7 +16,9 @@ internal sealed class DocumentationLinks
     {
         var members = sources.SelectMany(source => source.DescendantNodes().OfType<MemberDeclarationSyntax>()).ToArray();
 
-        foreach (var type in members.OfType<BaseTypeDeclarationSyntax>().Where(type => type.Parent is BaseNamespaceDeclarationSyntax).Select(type => type.Identifier.ValueText))
+        var types = members.Where(member => member.Parent is BaseNamespaceDeclarationSyntax);
+
+        foreach (var type in types.Select(TypeName).OfType<string>())
         {
             _targets[type] = type;
         }
@@ -70,6 +72,13 @@ internal sealed class DocumentationLinks
 
     private static bool IsInClass(MemberDeclarationSyntax member, string className) =>
         member.Modifiers.Any(SyntaxKind.PublicKeyword) && member.Parent is ClassDeclarationSyntax parent && parent.Identifier.ValueText == className;
+
+    private static string? TypeName(MemberDeclarationSyntax member) => member switch
+    {
+        BaseTypeDeclarationSyntax type => type.Identifier.ValueText,
+        DelegateDeclarationSyntax callback => callback.Identifier.ValueText,
+        _ => null,
+    };
 
     private static string? ConstantName(MemberDeclarationSyntax member) => member switch
     {

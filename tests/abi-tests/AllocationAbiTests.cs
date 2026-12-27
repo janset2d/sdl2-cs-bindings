@@ -2,6 +2,8 @@
 using System.Globalization;
 using System.Text;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
+using Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
+using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 using Janset.SDL2.Image;
 using Janset.SDL2.Ttf;
 using static Janset.SDL2.SDL;
@@ -22,22 +24,37 @@ public sealed class AllocationAbiTests
     public async Task Friendly_Form_Should_Allocate_Nothing_But_The_Text_It_Returns(string form, Action call, string? returned)
     {
         ArgumentNullException.ThrowIfNull(call);
-
-        // The first call borrows the array that the others find in the pool.
-        call();
-        var before = GC.GetAllocatedBytesForCurrentThread();
-
-        for (var i = 0; i < Calls; i++)
-        {
-            call();
-        }
-
-        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        var allocated = Allocated(call);
 
         await Assert.That(allocated)
             .IsEqualTo(Calls * SizeOf(returned))
             .Because(string.Create(CultureInfo.InvariantCulture,
                 $"{Calls} calls of '{form}' allocated {allocated} bytes, and one may allocate {SizeOf(returned)}"));
+    }
+
+    /// <summary>One event reaches a slot and a table of delegates. A log line is one copy of its text.</summary>
+    [Test]
+    [NotInParallel]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.GlobalState)]
+    public async Task Callback_Should_Allocate_Nothing_But_The_Text_It_Gets()
+    {
+        using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
+        using var restored = SdlLogCapture.AtEveryPriority();
+        var calls = 0;
+        SDL_EventFilter count = (ref _) => ++calls < 0;
+        SDL_EventFilter pass = (ref _) => ++calls > 0;
+        SDL_SetEventFilter(count);
+        var filtered = Allocated(PushEvent);
+        SDL_SetEventFilter(null);
+        SDL_AddEventWatch(pass);
+        var watched = Allocated(PushEvent);
+        SDL_DelEventWatch(pass);
+        SDL_LogSetOutputFunction((_, _, _) => ++calls);
+        var logged = Allocated(() => SDL_LogInfo(0, Text));
+
+        await Assert.That((filtered, watched, logged)).IsEqualTo((0L, 0L, Calls * SizeOf(Text)));
+        await Assert.That(calls).IsEqualTo(3 * (Calls + 1));
     }
 
     public static IEnumerable<(string Form, Action Call, string? Returned)> Forms()
@@ -68,6 +85,7 @@ public sealed class AllocationAbiTests
         yield return ("freed output, without a text", () => SDL_GetDefaultAudioInfo(out _, out _, iscapture: 0), null);
         yield return ("text in a record, as bytes", ReadTextOfRecord, null);
 
+        yield return ("timer removed, given as a function pointer", () => SDL_RemoveTimer(0), null);
         yield return ("log call that SDL filters out", () => SDL_LogDebug(0, "100% done: %d %x %s %% é✓😀"), null);
 
         var points = new SDL_Point[] { new() { x = 2, y = 3 }, new() { x = 6, y = 9 } };
@@ -99,6 +117,26 @@ public sealed class AllocationAbiTests
             _ = surface.w + surface.clip_rect.w + surface.format.palette.colors.Length;
             SDL_FreeSurface(surface);
         }, null);
+    }
+
+    /// <summary>The first call borrows the array that the others find in the pool.</summary>
+    private static long Allocated(Action call)
+    {
+        call();
+        var before = GC.GetAllocatedBytesForCurrentThread();
+
+        for (var i = 0; i < Calls; i++)
+        {
+            call();
+        }
+
+        return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    private static void PushEvent()
+    {
+        SDL_Event @event = new() { type = (uint)SDL_EventType.SDL_USEREVENT };
+        SDL_PushEvent(ref @event);
     }
 
     private static unsafe void ReadTextOfRecord()

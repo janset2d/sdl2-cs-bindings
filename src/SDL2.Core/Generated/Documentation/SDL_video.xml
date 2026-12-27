@@ -2189,6 +2189,7 @@ this display can be retrieved using <see cref="SDL.SDL_GetWindowDisplayIndex">SD
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>Normally windows are dragged and resized by decorations provided by the
 system window manager (a title bar, borders, etc), but for some apps, it
 makes sense to drag them from somewhere else inside the window itself; for

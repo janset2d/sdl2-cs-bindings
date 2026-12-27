@@ -4,7 +4,10 @@
 <summary>Set a callback for every Windows message, run before TranslateMessage().</summary>
 <param name="callback">The SDL_WindowsMessageHook function to call.</param>
 <param name="userdata">a pointer to pass to every iteration of <c>callback</c>.</param>
-<remarks><para>This function is available since SDL 2.0.4.</para></remarks>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.4.</para>
+</remarks>
 </member>
 <member name="SDL_Direct3D9GetAdapterIndex">
 <summary>Get the D3D9 adapter index that matches the specified display index.</summary>
@@ -135,6 +138,7 @@ called.
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>The function prototype for <c>callback</c> is:</para>
 <code>
 void callback(void* callbackParam);

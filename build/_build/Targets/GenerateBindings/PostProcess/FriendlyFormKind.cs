@@ -30,6 +30,17 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     /// <summary>The slot keeps its pointer, although another slot of the function has a form.</summary>
     public const string Pointer = "pointer";
 
+    /// <summary>A delegate in the place of a function pointer. No roster names this kind; the type of the parameter does.</summary>
+    public const string Callback = "callback";
+
+    /// <summary>A callback that answers with a <c>bool</c>, where C returns 1 or 0.</summary>
+    public const string Predicate = "predicate";
+
+    /// <summary>What C hands to a callback again. A delegate holds that itself, so the form has no such parameter.</summary>
+    public const string UserData = "userdata";
+
+    public bool IsCallback => Name is Callback or Predicate;
+
     /// <summary>A span of pixels. The name is that of the method of <c>PixelBuffer</c> that computes how many bytes SDL reads or writes.</summary>
     public bool IsPixels => Arguments.Length > 0 && Name is "Pixels" or "LumaPlane" or "ChromaPlane" or "ChromaPairs";
 
@@ -37,7 +48,7 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     public const string Result = "return";
 
     /// <summary>The list of the kinds that the text of SDL has a rule for. A new kind stops the generation until it has one.</summary>
-    public bool IsKnown => IsText || Name is In or Ref or Out or ReadOnlySpan or Span or Value or Pointer || IsPixels;
+    public bool IsKnown => IsText || Name is In or Ref or Out or ReadOnlySpan or Span or Value or Pointer or UserData || IsPixels || IsCallback;
 
     public bool IsText => Name is Utf8 or Latin1 or Utf16 or Freed;
 

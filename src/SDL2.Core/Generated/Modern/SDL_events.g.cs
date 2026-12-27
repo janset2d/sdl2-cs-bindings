@@ -1193,6 +1193,9 @@ namespace Janset.SDL2
     }
 
     #nullable enable
+    /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_EventFilter"]/*'/>
+    public delegate bool SDL_EventFilter(ref SDL_Event @event);
+
     public static unsafe partial class SDL
     {
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_PumpEvents"]/*'/>
@@ -1295,6 +1298,40 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_SetEventFilter([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
 
+        /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_SetEventFilter(SDL_EventFilter?)"]/*'/>
+        public static void SDL_SetEventFilter(SDL_EventFilter? filter)
+        {
+            if (filter is null)
+            {
+                SDL_SetEventFilter(null, 0);
+                SDL_SetEventFilterCallbacks.Current = null;
+                return;
+            }
+
+            SDL_SetEventFilterCallbacks.Current = filter;
+            SDL_SetEventFilter(SDL_SetEventFilterCallbacks.Pointer, 0);
+        }
+
+        private static class SDL_SetEventFilterCallbacks
+        {
+            internal static volatile SDL_EventFilter? Current;
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => &Run;
+
+            [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+            private static int Run(nint userdata, SDL_Event* @event)
+            {
+                try
+                {
+                    return Current?.Invoke(ref *@event) == false ? 0 : 1;
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_SetEventFilter", error);
+                    throw;
+                }
+            }
+        }
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_GetEventFilter"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -1305,15 +1342,80 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_AddEventWatch([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
 
+        /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_AddEventWatch(SDL_EventFilter)"]/*'/>
+        public static void SDL_AddEventWatch(SDL_EventFilter filter)
+        {
+            var number = SDL_AddEventWatchCallbacks.Table.Add(filter ?? throw new ArgumentNullException(nameof(filter)));
+            SDL_AddEventWatch(SDL_AddEventWatchCallbacks.Pointer, number);
+        }
+
+        private static class SDL_AddEventWatchCallbacks
+        {
+            internal static readonly CallbackTable<SDL_EventFilter> Table = new CallbackTable<SDL_EventFilter>();
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => &Run;
+
+            [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+            private static int Run(nint userdata, SDL_Event* @event)
+            {
+                try
+                {
+                    return Table.Find(userdata)?.Invoke(ref *@event) == false ? 0 : 1;
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_AddEventWatch", error);
+                    throw;
+                }
+            }
+        }
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DelEventWatch"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_DelEventWatch([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
 
+        /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DelEventWatch(SDL_EventFilter)"]/*'/>
+        public static void SDL_DelEventWatch(SDL_EventFilter filter)
+        {
+            var number = SDL_AddEventWatchCallbacks.Table.Take(filter);
+            if (number != 0)
+            {
+                SDL_DelEventWatch(SDL_AddEventWatchCallbacks.Pointer, number);
+            }
+        }
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_FilterEvents"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_FilterEvents([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
+
+        /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_FilterEvents(SDL_EventFilter)"]/*'/>
+        public static void SDL_FilterEvents(SDL_EventFilter filter)
+        {
+            var number = SDL_FilterEventsCallbacks.Table.Add(filter ?? throw new ArgumentNullException(nameof(filter)));
+            SDL_FilterEvents(SDL_FilterEventsCallbacks.Pointer, number);
+            SDL_FilterEventsCallbacks.Table.Remove(number);
+        }
+
+        private static class SDL_FilterEventsCallbacks
+        {
+            internal static readonly CallbackTable<SDL_EventFilter> Table = new CallbackTable<SDL_EventFilter>();
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => &Run;
+
+            [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+            private static int Run(nint userdata, SDL_Event* @event)
+            {
+                try
+                {
+                    return Table.Find(userdata)?.Invoke(ref *@event) == false ? 0 : 1;
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_FilterEvents", error);
+                    throw;
+                }
+            }
+        }
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_EventState"]/*'/>
         [LibraryImport("SDL2")]

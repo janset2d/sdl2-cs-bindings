@@ -153,7 +153,8 @@ IDs against production registrations. It never resolves installed headers or run
 | Handles | Audited names, force-opaque exceptions, excluded candidates | Structural discovery, handle template, pointer rewrite and cross-family pull |
 | Flags | Family allow-list and audit provenance | Suffix match plus allow-list lookup |
 | Records | `records`: a record that SDL owns, then its fields that are not simply read, as `hidden`, `set`, `text` or a span with its length | Every public field is read or needs an entry; a function that returns the address of any other record stops at the friendly forms |
-| Friendly forms | `friendly_forms`: function, then parameter or `return`, then its kind; `raw_forms`: functions by the reason why they only have a pointer form | Every public function with a text or a data pointer needs an entry in one of the two, and a function pointer alone needs none; the header decides which kinds fit |
+| Friendly forms | `friendly_forms`: function, then parameter or `return`, then its kind; `raw_forms`: functions by the reason why they only have a pointer form | Every public function with a text or a data pointer needs an entry in one of the two; the header decides which kinds fit |
+| Callbacks | `callback_forms`: function, then how long SDL keeps the callback; `callback_types`: the delegate for each callback type of C; `raw_callbacks`: functions and fields by the reason why they only have the function pointer | Every public function and every field with a function pointer needs an entry, or one in `raw_forms`; the header decides whether the delegate and the lifetime fit |
 | Documentation | `documentation`: `mistakes` in a comment of SDL, `added_parameters` that SDL does not describe, `friendly_sentences` for what no rule can adapt | Comment translation, rules for the friendly forms, a stop at what they leave |
 | Enum typing | Optional `enum_typing` roster of C symbols, slots with one value or a pointer to one, and header citations | Staged declaration lookup, ABI width validation and type substitution |
 | C long | Affected functions | Native-type discriminator, exact-width dispatch and input range checking |
@@ -199,6 +200,7 @@ SDL adds headers, functions, types and macros. Each one is generated or stands i
 | A function-like macro | Wrapped in `macro_header`, written in C# beside the generated code, or `left_out_macros` with the reason |
 | A pointer to a struct without fields | `opaque_handles` |
 | A text, a pointer or a `void *` with a length in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
+| A callback in a function or a field | `callback_forms` with `callback_types`, or `raw_callbacks` with the reason |
 | A command in a comment, a parameter without a description, a sentence that is wrong for a friendly form | The translation in code, or `documentation` |
 
 A decision about something that SDL no longer has stops the generation as well. The headers are checked before the parse, the rest after it.
@@ -289,7 +291,7 @@ The normalization sequence is:
 | enum-typing | Substitute existing enums for the types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
 | explicit-enum-bases | Spell the implicit C# enum base as `int` and preserve existing explicit bases and enum members |
 | record-types | Emit `<Record>Ptr` behind each record of the roster and put it in the place of the pointer in the functions, for a satellite also with the records of Core. Refuse a field that it cannot read without an entry |
-| friendly-forms | Add the forms without text and data pointers over the pointer form, and rename that to `<CName>Ptr` where a `null` would fit both. Refuse a text or a pointer without an entry, an entry that matches nothing, a kind that the header rules out and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend |
+| friendly-forms | Add the forms without text and data pointers over the pointer form, and rename that to `<CName>Ptr` where a `null` would fit both. Refuse a text or a pointer without an entry, an entry that matches nothing, a kind that the header rules out and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend. Then add the [forms that take a delegate](binding-abi-policy.md#callbacks-that-take-a-delegate): refuse a callback without an entry, and one that differs from the header |
 
 Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
 import promotion. C-long rewrite precedes handle substitution, then callback typing and callback
@@ -383,8 +385,11 @@ member of each backend names it. The compiler puts it into the XML file of the p
   method throws needs a rule of its own, as the checks of `PixelBuffer` have. `SDL_GUID` is `Guid` in the texts too.
 - **Friendly forms.** The pointer form says what SDL says. A friendly form drops the parameters that it does not have, and
   [rules](../../build/_build/Targets/GenerateBindings/Documentation/FriendlySentenceRules.cs) take away what is not true for it: that a value is a pointer, that an `out` can be NULL, who
-  frees a text that the form has copied, which encoding a `string` had. `friendly_sentences` gives the words for a sentence that no rule can adapt; an empty text drops
+  frees a text that the form has copied, which encoding a `string` had. A form with a delegate, and the delegate itself, has no user data and no function pointer, and it says `true` and
+  `false` where a `bool` callback of C returns 1 and 0. `friendly_sentences` gives the words for a sentence that no rule can adapt; an empty text drops
   it, and `null` says that it is right as it stands. The run report lists every sentence that changed.
+- **Own sentences.** What an earlier pass says about its form, as the lifetime of a callback or the exception that must not leave it, becomes the first paragraph of the remarks. The sentence
+  stays with that pass. Without a text of SDL the member keeps it as it is.
 - **Build.** The compiler reads the files through the `<include>` lines, so [the build](../../src/Directory.Build.props) names them as its inputs; otherwise a change in a text alone
   would leave the old one in the package.
 - **Stops.** An unknown command, also in a comment that no member takes, a parameter without a text beside others that have one, an entry that matches nothing, a kind of form without

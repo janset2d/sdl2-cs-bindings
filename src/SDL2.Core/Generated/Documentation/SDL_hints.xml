@@ -373,7 +373,7 @@ for application developers that need better visibility into what is going
 on in the event queue. Logged events are sent through <see cref="SDL.SDL_Log">SDL_Log()</see>, which
 means by default they appear on stdout on most platforms or maybe
 OutputDebugString() on Windows, and can be funneled by the app with
-<see cref="SDL.SDL_LogSetOutputFunction">SDL_LogSetOutputFunction()</see>, etc.</para>
+<see cref="SDL.SDL_LogSetOutputFunction(SDL_LogOutputFunction?)">SDL_LogSetOutputFunction()</see>, etc.</para>
 <para>This hint can be toggled on and off at runtime, if you only need to log
 events for a small subset of program execution.</para>
 </remarks>
@@ -2702,7 +2702,7 @@ alone.  (By default, the OS sets this property to 'false', to note.)</para>
 back button is pressed, or can set it in direct-response to a back button
 being pressed.</para>
 <para>In order to get notified when a back button is pressed, SDL apps should
-register a callback function with <see cref="SDL.SDL_AddEventWatch">SDL_AddEventWatch()</see>, and have it listen
+register a callback function with <see cref="SDL.SDL_AddEventWatch(SDL_EventFilter)">SDL_AddEventWatch()</see>, and have it listen
 for <see cref="SDL_EventType.SDL_KEYDOWN">SDL_KEYDOWN</see> events that have a scancode of <see cref="SDL_Scancode.SDL_SCANCODE_AC_BACK">SDL_SCANCODE_AC_BACK</see>.
 (Alternatively, <see cref="SDL_EventType.SDL_KEYUP">SDL_KEYUP</see> events can be listened-for.  Listening for
 either event type is suitable.)  Any value of SDL_HINT_WINRT_HANDLE_BACK_BUTTON
@@ -3089,65 +3089,122 @@ hint does not exist.
 <seealso cref="SDL.SDL_GetHint(string)"/>
 <seealso cref="SDL.SDL_SetHint(string, string)"/>
 </member>
+<member name="SDL_HintCallback">
+<summary>Type definition of the hint callback function.</summary>
+<param name="name">what was passed as <c>name</c> to <see cref="SDL.SDL_AddHintCallback(string, SDL_HintCallback)">SDL_AddHintCallback()</see>.</param>
+<param name="oldValue">the previous hint value.</param>
+<param name="newValue">the new value hint is to be set to.</param>
+</member>
 <member name="SDL_AddHintCallback">
 <summary>Add a function to watch a particular hint.</summary>
 <param name="name">the hint to watch.</param>
 <param name="callback">
-An SDL_HintCallback function that will be called when the
+An <see cref="SDL_HintCallback">SDL_HintCallback</see> function that will be called when the
 hint value changes.
 </param>
 <param name="userdata">a pointer to pass to the callback function.</param>
-<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DelHintCallback(string, SDL_HintCallback)"/>
 </member>
 <member name="SDL_AddHintCallback(ReadOnlySpan{byte}, delegate* unmanaged[Cdecl]{nint, byte*, byte*, byte*, void}, nint)">
 <summary>Add a function to watch a particular hint.</summary>
 <param name="name">the hint to watch.</param>
 <param name="callback">
-An SDL_HintCallback function that will be called when the
+An <see cref="SDL_HintCallback">SDL_HintCallback</see> function that will be called when the
 hint value changes.
 </param>
 <param name="userdata">a pointer to pass to the callback function.</param>
-<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DelHintCallback(string, SDL_HintCallback)"/>
+</member>
+<member name="SDL_AddHintCallback(string, SDL_HintCallback)">
+<summary>Add a function to watch a particular hint.</summary>
+<param name="name">the hint to watch.</param>
+<param name="callback">
+An <see cref="SDL_HintCallback">SDL_HintCallback</see> function that will be called when the
+hint value changes.
+</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until <c>SDL_DelHintCallback</c> ends it.
+An exception that leaves it ends the process.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DelHintCallback(string, SDL_HintCallback)"/>
 </member>
 <member name="SDL_AddHintCallback(string, delegate* unmanaged[Cdecl]{nint, byte*, byte*, byte*, void}, nint)">
 <summary>Add a function to watch a particular hint.</summary>
 <param name="name">the hint to watch.</param>
 <param name="callback">
-An SDL_HintCallback function that will be called when the
+An <see cref="SDL_HintCallback">SDL_HintCallback</see> function that will be called when the
 hint value changes.
 </param>
 <param name="userdata">a pointer to pass to the callback function.</param>
-<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DelHintCallback(string, SDL_HintCallback)"/>
 </member>
 <member name="SDL_DelHintCallback">
 <summary>Remove a function watching a particular hint.</summary>
 <param name="name">the hint being watched.</param>
 <param name="callback">
-An SDL_HintCallback function that will be called when the
+An <see cref="SDL_HintCallback">SDL_HintCallback</see> function that will be called when the
 hint value changes.
 </param>
 <param name="userdata">a pointer being passed to the callback function.</param>
-<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AddHintCallback(string, SDL_HintCallback)"/>
 </member>
 <member name="SDL_DelHintCallback(ReadOnlySpan{byte}, delegate* unmanaged[Cdecl]{nint, byte*, byte*, byte*, void}, nint)">
 <summary>Remove a function watching a particular hint.</summary>
 <param name="name">the hint being watched.</param>
 <param name="callback">
-An SDL_HintCallback function that will be called when the
+An <see cref="SDL_HintCallback">SDL_HintCallback</see> function that will be called when the
 hint value changes.
 </param>
 <param name="userdata">a pointer being passed to the callback function.</param>
-<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AddHintCallback(string, SDL_HintCallback)"/>
+</member>
+<member name="SDL_DelHintCallback(string, SDL_HintCallback)">
+<summary>Remove a function watching a particular hint.</summary>
+<param name="name">the hint being watched.</param>
+<param name="callback">
+An <see cref="SDL_HintCallback">SDL_HintCallback</see> function that will be called when the
+hint value changes.
+</param>
+<remarks>
+<para>Ends what <c>SDL_AddHintCallback</c> began with an equal delegate, and lets that go.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AddHintCallback(string, SDL_HintCallback)"/>
 </member>
 <member name="SDL_DelHintCallback(string, delegate* unmanaged[Cdecl]{nint, byte*, byte*, byte*, void}, nint)">
 <summary>Remove a function watching a particular hint.</summary>
 <param name="name">the hint being watched.</param>
 <param name="callback">
-An SDL_HintCallback function that will be called when the
+An <see cref="SDL_HintCallback">SDL_HintCallback</see> function that will be called when the
 hint value changes.
 </param>
 <param name="userdata">a pointer being passed to the callback function.</param>
-<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AddHintCallback(string, SDL_HintCallback)"/>
 </member>
 <member name="SDL_ClearHints">
 <summary>Clear all hints.</summary>

@@ -22,6 +22,9 @@ namespace SDL2
         SDL_FLAG_SHUT = 2,
     }
 
+    /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Watcher"]/*'/>
+    public delegate bool SDL_Watcher(ref SDL_Size place, string? name);
+
     public static unsafe partial class SDL
     {
         /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_HINT_SPEED"]/*'/>
@@ -94,6 +97,15 @@ namespace SDL2
         {
             PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(default, width, height, pitch), nameof(pixels));
             return 0;
+        }
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Watch"]/*'/>
+        [DllImport("SDL2")]
+        public static extern void SDL_Watch(delegate* unmanaged[Cdecl]<nint, SDL_Size*, byte*, int> watcher, nint userdata);
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Watch(SDL_Watcher?)"]/*'/>
+        public static void SDL_Watch(SDL_Watcher? watcher)
+        {
         }
 
         /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Say"]/*'/>

@@ -70,7 +70,7 @@ SDL_GetName("a");
 <param name="size">a pointer filled in with the size, may be NULL.</param>
 <returns>0 or -1.</returns>
 <remarks>
-<para>If <c>size</c> is NULL, nothing happens. If <c>size</c> is not NULL, it is
+<para>NULL can be passed as <c>size</c>. If <c>size</c> is NULL, nothing happens. If <c>size</c> is not NULL, it is
 filled.</para>
 </remarks>
 </member>
@@ -115,6 +115,30 @@ If <c>place</c> is NULL, nothing moves.</para>
 <param name="width">the width.</param>
 <param name="height">the height.</param>
 <param name="pitch">the bytes of a row.</param>
+</member>
+<member name="SDL_Watcher">
+<summary>A function that watches.</summary>
+<param name="place">the place.</param>
+<param name="name">the name, or NULL.</param>
+<returns>true to go on, or false to stop.</returns>
+</member>
+<member name="SDL_Watch">
+<summary>Watch until the watcher returns 0.</summary>
+<param name="watcher">an <see cref="SDL_Watcher">SDL_Watcher</see>, or NULL.</param>
+<param name="userdata">a pointer for the watcher.</param>
+<remarks>
+<para>Ours: it must not throw.</para>
+<para>A NULL pointer ends it. The watcher gets <c>userdata</c> back.</para>
+</remarks>
+</member>
+<member name="SDL_Watch(SDL_Watcher?)">
+<summary>Watch until the watcher returns false.</summary>
+<param name="watcher">an <see cref="SDL_Watcher">SDL_Watcher</see>, or NULL.</param>
+<remarks>
+<para>Ours: it stays alive.
+<see langword="null"/> ends that.</para>
+<para>NULL ends it.</para>
+</remarks>
 </member>
 <member name="SDL_Say">
 <summary>Say something.</summary>

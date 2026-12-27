@@ -179,8 +179,8 @@ settings, you might have to be careful to make everything match, but your
 own data is often easier to control, so aim to open the device for what you
 need.</para>
 <para>The other reason to care about specific formats: if you plan to touch the
-mix buffer directly (with <see cref="SDL_mixer.Mix_SetPostMix">Mix_SetPostMix</see>, a registered effect, or
-<see cref="SDL_mixer.Mix_HookMusic">Mix_HookMusic</see>), you might have code that expects it to be in a specific
+mix buffer directly (with <see cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)">Mix_SetPostMix</see>, a registered effect, or
+<see cref="SDL_mixer.Mix_HookMusic(Mix_MixCallback?)">Mix_HookMusic</see>), you might have code that expects it to be in a specific
 format, and you should specify that here.</para>
 <para>The audio device frequency is specified in Hz; in modern times, 48000 is
 often a reasonable default.</para>
@@ -250,8 +250,8 @@ settings, you might have to be careful to make everything match, but your
 own data is often easier to control, so aim to open the device for what you
 need.</para>
 <para>The other reason to care about specific formats: if you plan to touch the
-mix buffer directly (with <see cref="SDL_mixer.Mix_SetPostMix">Mix_SetPostMix</see>, a registered effect, or
-<see cref="SDL_mixer.Mix_HookMusic">Mix_HookMusic</see>), you might have code that expects it to be in a specific
+mix buffer directly (with <see cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)">Mix_SetPostMix</see>, a registered effect, or
+<see cref="SDL_mixer.Mix_HookMusic(Mix_MixCallback?)">Mix_HookMusic</see>), you might have code that expects it to be in a specific
 format, and you should specify that here.</para>
 <para>The audio device frequency is specified in Hz; in modern times, 48000 is
 often a reasonable default.</para>
@@ -338,8 +338,8 @@ settings, you might have to be careful to make everything match, but your
 own data is often easier to control, so aim to open the device for what you
 need.</para>
 <para>The other reason to care about specific formats: if you plan to touch the
-mix buffer directly (with <see cref="SDL_mixer.Mix_SetPostMix">Mix_SetPostMix</see>, a registered effect, or
-<see cref="SDL_mixer.Mix_HookMusic">Mix_HookMusic</see>), you might have code that expects it to be in a specific
+mix buffer directly (with <see cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)">Mix_SetPostMix</see>, a registered effect, or
+<see cref="SDL_mixer.Mix_HookMusic(Mix_MixCallback?)">Mix_HookMusic</see>), you might have code that expects it to be in a specific
 format, and you should specify that here.</para>
 <para>The audio device frequency is specified in Hz; in modern times, 48000 is
 often a reasonable default.</para>
@@ -1089,6 +1089,7 @@ an empty string ("").</para>
 <param name="mix_func">the callback function to become the new post-mix callback.</param>
 <param name="arg">a pointer that is passed, untouched, to the callback.</param>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>This can be used to provide real-time visual display of the audio stream or
 add a custom mixer filter for the stream data.</para>
 <para>The callback will fire every time SDL_mixer is ready to supply more data to
@@ -1111,15 +1112,43 @@ a new one callback is set.</para>
 be prepared to handle them from a single function.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
-<seealso cref="SDL_mixer.Mix_HookMusic"/>
+<seealso cref="SDL_mixer.Mix_HookMusic(Mix_MixCallback?)"/>
+</member>
+<member name="Mix_SetPostMix(Mix_MixCallback?)">
+<summary>Set a function that is called after all mixing is performed.</summary>
+<param name="mix_func">the callback function to become the new post-mix callback.</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+An exception that leaves it ends the process.</para>
+<para>This can be used to provide real-time visual display of the audio stream or
+add a custom mixer filter for the stream data.</para>
+<para>The callback will fire every time SDL_mixer is ready to supply more data to
+the audio device, after it has finished all its mixing work. This runs
+inside an SDL audio callback, so it's important that the callback return
+quickly, or there could be problems in the audio playback.</para>
+<para>The data provided to the callback is in the format that the audio device
+was opened in, and it represents the exact waveform SDL_mixer has mixed
+from all playing chunks and music for playback. You are allowed to modify
+the data, but it cannot be resized (so you can't add a reverb effect that
+goes past the end of the buffer without saving some state between runs to
+add it into the next callback, or resample the buffer to a smaller size to
+speed it up, etc).</para>
+<para>Passing a NULL callback disables the post-mix callback until such a time as
+a new one callback is set.</para>
+<para>There is only one callback available. If you need to mix multiple inputs,
+be prepared to handle them from a single function.</para>
+<para>This function is available since SDL_mixer 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_mixer.Mix_HookMusic(Mix_MixCallback?)"/>
 </member>
 <member name="Mix_HookMusic">
 <summary>Add your own music player or additional mixer function.</summary>
 <param name="mix_func">the callback function to become the new post-mix callback.</param>
 <param name="arg">a pointer that is passed, untouched, to the callback.</param>
 <remarks>
-<para>This works something like <see cref="SDL_mixer.Mix_SetPostMix">Mix_SetPostMix()</see>, but it has some crucial
-differences. Note that an app can use this <i>and</i> <see cref="SDL_mixer.Mix_SetPostMix">Mix_SetPostMix()</see> at the
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This works something like <see cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)">Mix_SetPostMix()</see>, but it has some crucial
+differences. Note that an app can use this <i>and</i> <see cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)">Mix_SetPostMix()</see> at the
 same time. This allows an app to replace the built-in music playback,
 either with it's own music decoder or with some sort of
 procedurally-generated audio output.</para>
@@ -1147,7 +1176,41 @@ available. If you need to mix multiple inputs, be prepared to handle them
 from a single function.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
-<seealso cref="SDL_mixer.Mix_SetPostMix"/>
+<seealso cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)"/>
+</member>
+<member name="Mix_HookMusic(Mix_MixCallback?)">
+<summary>Add your own music player or additional mixer function.</summary>
+<param name="mix_func">the callback function to become the new post-mix callback.</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+An exception that leaves it ends the process.</para>
+<para>This works something like <see cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)">Mix_SetPostMix()</see>, but it has some crucial
+differences. Note that an app can use this <i>and</i> <see cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)">Mix_SetPostMix()</see> at the
+same time. This allows an app to replace the built-in music playback,
+either with it's own music decoder or with some sort of
+procedurally-generated audio output.</para>
+<para>The supplied callback will fire every time SDL_mixer is preparing to supply
+more data to the audio device. This runs inside an SDL audio callback, so
+it's important that the callback return quickly, or there could be problems
+in the audio playback.</para>
+<para>Running this callback is the first thing SDL_mixer will do when starting to
+mix more audio. The buffer will contain silence upon entry, so the callback
+does not need to mix into existing data or initialize the buffer.</para>
+<para>Note that while a callback is set through this function, SDL_mixer will not
+mix any playing music; this callback is used instead. To disable this
+callback (and thus reenable built-in music playback) call this function
+with a NULL callback.</para>
+<para>The data written to by the callback is in the format that the audio device
+was opened in, and upon return from the callback, SDL_mixer will mix any
+playing chunks (but not music!) into the buffer. The callback cannot resize
+the buffer (so you must be prepared to provide exactly the amount of data
+demanded or leave it as silence).</para>
+<para>As there is only one music "channel" mixed, there is only one callback
+available. If you need to mix multiple inputs, be prepared to handle them
+from a single function.</para>
+<para>This function is available since SDL_mixer 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)"/>
 </member>
 <member name="Mix_HookMusicFinished">
 <summary>Set a callback that runs when a music object has stopped playing.</summary>
@@ -1156,6 +1219,7 @@ the callback function to become the new notification
 mechanism.
 </param>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>This callback will fire when the currently-playing music has completed, or
 when it has been explicitly stopped from a call to <see cref="SDL_mixer.Mix_HaltMusic">Mix_HaltMusic</see>. As such,
 this callback might fire from an arbitrary background thread at almost any
@@ -1170,11 +1234,34 @@ calling your callback.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 </member>
+<member name="Mix_HookMusicFinished(Mix_MusicFinishedCallback?)">
+<summary>Set a callback that runs when a music object has stopped playing.</summary>
+<param name="music_finished">
+the callback function to become the new notification
+mechanism.
+</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+An exception that leaves it ends the process.</para>
+<para>This callback will fire when the currently-playing music has completed, or
+when it has been explicitly stopped from a call to <see cref="SDL_mixer.Mix_HaltMusic">Mix_HaltMusic</see>. As such,
+this callback might fire from an arbitrary background thread at almost any
+time; try to limit what you do here.</para>
+<para>It is legal to start a new music object playing in this callback (or
+restart the one that just stopped). If the music finished normally, this
+can be used to loop the music without a gap in the audio playback.</para>
+<para>Do not call SDL_LockAudio() from this callback; you will either be inside
+the audio callback, or SDL_mixer will explicitly lock the audio before
+calling your callback.</para>
+<para>NULL will disable the callback.</para>
+<para>This function is available since SDL_mixer 2.0.0.</para>
+</remarks>
+</member>
 <member name="Mix_GetMusicHookData">
 <summary>Get a pointer to the user data for the current music hook.</summary>
-<returns>pointer to the user data previously passed to <see cref="SDL_mixer.Mix_HookMusic">Mix_HookMusic</see>.</returns>
+<returns>pointer to the user data previously passed to <see cref="SDL_mixer.Mix_HookMusic(Mix_MixCallback?)">Mix_HookMusic</see>.</returns>
 <remarks>
-<para>This returns the <c>arg</c> pointer last passed to <see cref="SDL_mixer.Mix_HookMusic">Mix_HookMusic()</see>, or NULL if
+<para>This returns the <c>arg</c> pointer last passed to <see cref="SDL_mixer.Mix_HookMusic(Mix_MixCallback?)">Mix_HookMusic()</see>, or NULL if
 that function has never been called.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
@@ -1186,6 +1273,7 @@ the callback function to become the new
 notification mechanism.
 </param>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>The callback may be called from the mixer's audio callback or it could be
 called as a result of <see cref="SDL_mixer.Mix_HaltChannel">Mix_HaltChannel()</see>, etc.</para>
 <para>The callback has a single parameter, <c>channel</c>, which says what mixer
@@ -1194,6 +1282,26 @@ channel has just stopped.</para>
 the audio callback, or SDL_mixer will explicitly lock the audio before
 calling your callback.</para>
 <para>A NULL pointer will disable the callback.</para>
+<para>This function is available since SDL_mixer 2.0.0.</para>
+</remarks>
+</member>
+<member name="Mix_ChannelFinished(Mix_ChannelFinishedCallback?)">
+<summary>Set a callback that runs when a channel has finished playing.</summary>
+<param name="channel_finished">
+the callback function to become the new
+notification mechanism.
+</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+An exception that leaves it ends the process.</para>
+<para>The callback may be called from the mixer's audio callback or it could be
+called as a result of <see cref="SDL_mixer.Mix_HaltChannel">Mix_HaltChannel()</see>, etc.</para>
+<para>The callback has a single parameter, <c>channel</c>, which says what mixer
+channel has just stopped.</para>
+<para>Do not call SDL_LockAudio() from this callback; you will either be inside
+the audio callback, or SDL_mixer will explicitly lock the audio before
+calling your callback.</para>
+<para>NULL will disable the callback.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 </member>
@@ -1211,6 +1319,7 @@ zero if error (no such channel), nonzero if added. Error messages
 can be retrieved from Mix_GetError().
 </returns>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>At mixing time, the channel data is copied into a buffer and passed through
 each registered effect function. After it passes through all the functions,
 it is mixed into the final output stream. The copy to buffer is performed
@@ -1247,7 +1356,7 @@ unregister them manually when you've had enough. Your callback will be told
 that the channel being mixed is <see cref="SDL_mixer.MIX_CHANNEL_POST">MIX_CHANNEL_POST</see> if the processing is
 considered a posteffect.</para>
 <para>After all these effects have finished processing, the callback registered
-through <see cref="SDL_mixer.Mix_SetPostMix">Mix_SetPostMix()</see> runs, and then the stream goes to the audio
+through <see cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)">Mix_SetPostMix()</see> runs, and then the stream goes to the audio
 device.</para>
 <para>DO NOT EVER call SDL_LockAudio() from your callback function! You are
 already running in the audio thread and the lock is already held!</para>
@@ -1266,6 +1375,7 @@ zero if error (no such channel or effect), nonzero if removed.
 Error messages can be retrieved from Mix_GetError().
 </returns>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>You may not need to call this at all, unless you need to stop an effect
 from processing in the middle of a chunk's playback.</para>
 <para>Posteffects are never implicitly unregistered as they are for channels (as
@@ -2337,6 +2447,7 @@ non-zero if callback ever returned non-zero, 0 on error or the
 callback never returned non-zero.
 </returns>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>This function will take the string reported by <see cref="SDL_mixer.Mix_GetSoundFonts">Mix_GetSoundFonts()</see>, split
 it up into separate paths, as delimited by semicolons in the string, and
 call a callback function for each separate path.</para>

@@ -18,6 +18,8 @@ namespace SDL2
         SDL_FLAG_SHUT = 2,
     }
 
+    public delegate bool SDL_Watcher(ref SDL_Size place, string? name);
+
     public static unsafe partial class SDL
     {
         [NativeTypeName("#define SDL_HINT_SPEED \"SDL_SPEED\"")]
@@ -79,6 +81,18 @@ namespace SDL2
         {
             PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(default, width, height, pitch), nameof(pixels));
             return 0;
+        }
+
+        /// <remarks>Ours: it must not throw.</remarks>
+        [DllImport("SDL2")]
+        public static extern void SDL_Watch(delegate* unmanaged[Cdecl]<nint, SDL_Size*, byte*, int> watcher, nint userdata);
+
+        /// <summary>
+        /// Ours: it stays alive.
+        /// <see langword="null"/> ends that.
+        /// </summary>
+        public static void SDL_Watch(SDL_Watcher? watcher)
+        {
         }
 
         public static int SDL_Say(string message)

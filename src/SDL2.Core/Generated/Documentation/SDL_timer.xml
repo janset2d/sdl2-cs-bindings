@@ -86,11 +86,20 @@ scheduling.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 </member>
+<member name="SDL_TimerCallback">
+<summary>Function prototype for the timer callback function.</summary>
+<remarks>
+<para>The callback function is passed the current timer interval and returns the
+next timer interval. If the returned value is the same as the one passed
+in, the periodic alarm continues, otherwise a new alarm is scheduled. If
+the callback returns 0, the periodic alarm is cancelled.</para>
+</remarks>
+</member>
 <member name="SDL_AddTimer">
 <summary>Call a callback function at a future time.</summary>
 <param name="interval">the timer delay, in milliseconds, passed to <c>callback</c>.</param>
 <param name="callback">
-the SDL_TimerCallback function to call when the specified
+the <see cref="SDL_TimerCallback">SDL_TimerCallback</see> function to call when the specified
 <c>interval</c> elapses.
 </param>
 <param name="param2">a pointer that is passed to <c>callback</c>.</param>
@@ -99,6 +108,7 @@ a timer ID or 0 if an error occurs; call <see cref="SDL.SDL_GetError">SDL_GetErr
 information.
 </returns>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>If you use this function, you must pass <see cref="SDL.SDL_INIT_TIMER">SDL_INIT_TIMER</see> to <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
 <para>The callback function is passed the current timer interval and the user
 supplied parameter from the SDL_AddTimer() call and should return the next
@@ -116,14 +126,43 @@ callback needs to adjust for variances.</para>
 </remarks>
 <seealso cref="SDL.SDL_RemoveTimer"/>
 </member>
+<member name="SDL_AddTimer(uint, SDL_TimerCallback)">
+<summary>Call a callback function at a future time.</summary>
+<param name="interval">the timer delay, in milliseconds, passed to <c>callback</c>.</param>
+<param name="callback">
+the <see cref="SDL_TimerCallback">SDL_TimerCallback</see> function to call when the specified
+<c>interval</c> elapses.
+</param>
+<returns>
+a timer ID or 0 if an error occurs; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
+information.
+</returns>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until it returns zero or <c>SDL_RemoveTimer</c> ends it.
+An exception that leaves it ends the process.</para>
+<para>If you use this function, you must pass <see cref="SDL.SDL_INIT_TIMER">SDL_INIT_TIMER</see> to <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
+<para>The callback function is passed the current timer interval and should return the next timer interval. If the value returned from the callback is 0, the timer is
+canceled.</para>
+<para>The callback is run on a separate thread.</para>
+<para>Timers take into account the amount of time it took to execute the
+callback. For example, if the callback took 250 ms to execute and returned
+1000 (ms), the timer would only wait another 750 ms before its next
+iteration.</para>
+<para>Timing may be inexact due to OS scheduling. Be sure to note the current
+time with <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see> or <see cref="SDL.SDL_GetPerformanceCounter">SDL_GetPerformanceCounter()</see> in case your
+callback needs to adjust for variances.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_RemoveTimer"/>
+</member>
 <member name="SDL_RemoveTimer">
-<summary>Remove a timer created with <see cref="SDL.SDL_AddTimer">SDL_AddTimer()</see>.</summary>
+<summary>Remove a timer created with <see cref="SDL.SDL_AddTimer(uint, SDL_TimerCallback)">SDL_AddTimer()</see>.</summary>
 <param name="id">the ID of the timer to remove.</param>
 <returns>
 SDL_TRUE if the timer is removed or SDL_FALSE if the timer wasn't
 found.
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
-<seealso cref="SDL.SDL_AddTimer"/>
+<seealso cref="SDL.SDL_AddTimer(uint, SDL_TimerCallback)"/>
 </member>
 </doc>

@@ -1417,25 +1417,20 @@
             "SDL_hid_open_path": { "bExclusive": "non-zero to keep other programs from opening the device at the same time. Only Windows does this; the other systems ignore it." }
           },
           "friendly_sentences": {
+            "SDL_AddTimer": {
+              "The callback function is passed the current timer interval and the user supplied parameter from the SDL_AddTimer() call and should return the next timer interval.": "The callback function is passed the current timer interval and should return the next timer interval."
+            },
             "SDL_AtomicCASPtr": { "a pointer to a pointer.": "the pointer to change." },
             "SDL_AtomicGetPtr": { "a pointer to a pointer.": "the pointer to read." },
             "SDL_AtomicSetPtr": { "a pointer to a pointer.": "the pointer to change." },
-            "SDL_CreateWindowAndRenderer": {
-              "a pointer filled with the window, or NULL on error.": "filled with the window, or NULL on error.",
-              "a pointer filled with the renderer, or NULL on error.": "filled with the renderer, or NULL on error."
-            },
             "SDL_DequeueAudio": { "a pointer into where audio data should be copied.": "the memory that the audio data is copied into." },
-            "SDL_EncloseFPoints": { "If `clip` is not NULL then only points inside of the clipping rectangle are considered.": null },
-            "SDL_EnclosePoints": { "If `clip` is not NULL then only points inside of the clipping rectangle are considered.": null },
             "SDL_GL_BindTexture": { "If not NULL, `texw` and `texh` will be filled with the width and height values suitable for the provided texture.": "`texw` and `texh` will be filled with the width and height values suitable for the provided texture." },
             "SDL_GL_GetProcAddress": { "This means that, for at least some common OpenGL implementations, if you look up a function that doesn't exist, you'll get a non-NULL result that is _NOT_ safe to call.": null },
             "SDL_GetAudioDeviceName": { "This function is only valid after successfully initializing the audio subsystem.": null },
             "SDL_GetClipboardText": { "This functions returns empty string if there was not enough memory left for a copy of the clipboard's content.": null },
             "SDL_GetDefaultAudioInfo": { "If `name` is provided, will be filled with either a dynamically-allocated UTF-8 string or NULL.": "`name` will be filled with either a string or NULL." },
             "SDL_GetDisplayDPI": { "Diagonal, horizontal and vertical DPI can all be optionally returned if the appropriate parameter is non-NULL.": "" },
-            "SDL_GetMouseState": { "You can pass NULL for either `x` or `y`.": "" },
             "SDL_GetPrimarySelectionText": { "This functions returns empty string if there was not enough memory left for a copy of the primary selection's content.": null },
-            "SDL_GetRelativeMouseState": { "You can pass NULL for either `x` or `y`.": "" },
             "SDL_GetShapedWindowMode": {
               "An empty shape-mode structure to fill, or NULL to check whether the window has a shape.": "filled with the shape mode of the window.",
               "0 if the window has a shape and, provided shape_mode was not NULL, shape_mode has been filled with the mode data, SDL_NONSHAPEABLE_WINDOW if the SDL_Window given is not a shaped window, or SDL_WINDOW_LACKS_SHAPE if the SDL_Window given is a shapeable window currently lacking a shape.": "0 if `shape_mode` has been filled with the mode data, or SDL_NONSHAPEABLE_WINDOW if the SDL_Window given is not a shaped window."
@@ -1443,10 +1438,6 @@
             "SDL_GetWindowBordersSize": { "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0 (if a non-NULL pointer is provided), as if the window in question was borderless.": "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0, as if the window in question was borderless." },
             "SDL_GetWindowData": { "the name of the pointer.": null },
             "SDL_GetWindowOpacity": { "The parameter `opacity` is ignored if it is NULL.": "" },
-            "SDL_GetWindowPosition": { "If you do not need the value for one of the positions a NULL may be passed in the `x` or `y` parameter.": "" },
-            "SDL_GetWindowSize": { "NULL can safely be passed as the `w` or `h` parameter if the width or height value is not desired.": "" },
-            "SDL_HasIntersection": { "If either pointer is NULL the function will return SDL_FALSE.": "" },
-            "SDL_HasIntersectionF": { "If either pointer is NULL the function will return SDL_FALSE.": "" },
             "SDL_LoadFile": { "The data is allocated with a zero byte at the end (null terminated) for convenience.": null },
             "SDL_LockTextureToSurface": { "The returned surface is freed internally after calling SDL_UnlockTexture() or SDL_DestroyTexture().": null },
             "SDL_LockTexture": { "this is filled in with a pointer to the locked pixels, appropriately offset by the locked area.": null },
@@ -1739,6 +1730,51 @@
           "SDL_RWwrite": { "ptr": "ReadOnlySpan(num*size)" },
           "SDL_crc16": { "data": "ReadOnlySpan(len)" },
           "SDL_crc32": { "data": "ReadOnlySpan(len)" }
+        },
+        "callback_types": {
+          "SDL_EventFilter": "bool (ref SDL_Event @event)",
+          "SDL_HintCallback": "void (string name, string? oldValue, string? newValue)",
+          "SDL_LogOutputFunction": "void (int category, SDL_LogPriority priority, string message)",
+          "SDL_TimerCallback": "uint (uint interval)"
+        },
+        "callback_forms": {
+          "SDL_SetEventFilter": "slot",
+          "SDL_AddEventWatch": "until SDL_DelEventWatch",
+          "SDL_FilterEvents": "call",
+          "SDL_AddHintCallback": "once until SDL_DelHintCallback",
+          "SDL_LogSetOutputFunction": "slot",
+          "SDL_AddTimer": "until zero or SDL_RemoveTimer"
+        },
+        "raw_callbacks": {
+          "Its form comes with the second group of callbacks (#304).": [
+            "SDL_AudioCallback",
+            "SDL_SetAssertionHandler",
+            "SDL_SetWindowHitTest",
+            "SDL_SetWindowsMessageHook"
+          ],
+          "SDL gives out a function of its own.": [
+            "SDL_GetDefaultAssertionHandler"
+          ],
+          "SDL allocates on every thread and until the process ends.": [
+            "SDL_SetMemoryFunctions"
+          ],
+          "It runs while its thread ends, and .NET has thread-local values of its own.": [
+            "SDL_TLSSet"
+          ],
+          "It exists only on iOS, and no package serves that.": [
+            "SDL_iPhoneSetAnimationCallback"
+          ],
+          "The conversion record has a view of its own.": [
+            "SDL_AudioFilter"
+          ],
+          "The record of a virtual joystick holds six of them with one value of the caller.": [
+            "SDL_VirtualJoystickDesc_Rumble",
+            "SDL_VirtualJoystickDesc_RumbleTriggers",
+            "SDL_VirtualJoystickDesc_SendEffect",
+            "SDL_VirtualJoystickDesc_SetLED",
+            "SDL_VirtualJoystickDesc_SetPlayerIndex",
+            "SDL_VirtualJoystickDesc_Update"
+          ]
         },
         "raw_forms": {
           "SDL keeps the memory after the call.": [
@@ -2107,6 +2143,24 @@
           "Mix_GetTimidityCfg": { "return": "utf8?" },
           "Mix_QuerySpec": { "frequency": "out", "format": "out", "channels": "out" },
           "Mix_Linked_Version": { "return": "value" }
+        },
+        "callback_types": {
+          "Mix_ChannelFinishedCallback": "void (int channel)",
+          "Mix_MixCallback": "void (Span<byte> stream)",
+          "Mix_MusicFinishedCallback": "void ()"
+        },
+        "callback_forms": {
+          "Mix_ChannelFinished": "slot",
+          "Mix_HookMusic": "slot",
+          "Mix_HookMusicFinished": "slot",
+          "Mix_SetPostMix": "slot"
+        },
+        "raw_callbacks": {
+          "Its form comes with the second group of callbacks (#304).": [
+            "Mix_EachSoundFont",
+            "Mix_RegisterEffect",
+            "Mix_UnregisterEffect"
+          ]
         },
         "raw_forms": {
           "The encoding depends on the platform, the driver or the file.": [

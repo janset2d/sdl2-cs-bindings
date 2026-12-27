@@ -40,6 +40,10 @@ namespace Janset.SDL2
         SDL_NUM_LOG_PRIORITIES,
     }
 
+    #nullable enable
+    /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogOutputFunction"]/*'/>
+    public delegate void SDL_LogOutputFunction(int category, SDL_LogPriority priority, string message);
+
     public static unsafe partial class SDL
     {
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogSetAllPriority"]/*'/>
@@ -170,8 +174,45 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_LogSetOutputFunction([NativeTypeName("SDL_LogOutputFunction")] delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
 
+        /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_LogSetOutputFunction(SDL_LogOutputFunction?)"]/*'/>
+        public static void SDL_LogSetOutputFunction(SDL_LogOutputFunction? callback)
+        {
+            if (callback is null)
+            {
+                SDL_LogSetOutputFunction(null, 0);
+                SDL_LogSetOutputFunctionCallbacks.Current = null;
+                return;
+            }
+
+            SDL_LogSetOutputFunctionCallbacks.Current = callback;
+            SDL_LogSetOutputFunction(SDL_LogSetOutputFunctionCallbacks.Pointer, 0);
+        }
+
+        private static class SDL_LogSetOutputFunctionCallbacks
+        {
+            internal static volatile SDL_LogOutputFunction? Current;
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate void Native(nint userdata, int category, SDL_LogPriority priority, byte* message);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> Pointer => (delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static void Run(nint userdata, int category, SDL_LogPriority priority, byte* message)
+            {
+                try
+                {
+                    Current?.Invoke(category, priority, NativeText.Read((nint)message));
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_LogSetOutputFunction", error);
+                    throw;
+                }
+            }
+        }
+
         /// <include file='../Documentation/SDL_log.xml' path='doc/member[@name="SDL_MAX_LOG_MESSAGE"]/*'/>
         [NativeTypeName("#define SDL_MAX_LOG_MESSAGE 4096")]
         public const int SDL_MAX_LOG_MESSAGE = 4096;
     }
+    #nullable restore
 }

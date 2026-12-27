@@ -21,11 +21,13 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
 
     /// <summary>A <c>ref</c> is never null, also where C takes NULL. The form without it passes NULL.</summary>
     private readonly string[] _neverNull = [.. kinds
-        .Where(slot => slot is { Key: not FriendlyFormKind.Result, Value: { Name: FriendlyFormKind.Ref } or { TakesNull: false, Name: not FriendlyFormKind.Pointer } })
+        .Where(slot => slot.Key != FriendlyFormKind.Result
+            && slot.Value is { Name: FriendlyFormKind.Ref } or { TakesNull: false, Name: not (FriendlyFormKind.Pointer or FriendlyFormKind.UserData) })
         .Select(slot => slot.Key)];
 
     private readonly string[] _leftOut = [.. kinds
-        .Where(slot => slot.Value is { Name: FriendlyFormKind.Ref, TakesNull: true } && !parameters.Contains(slot.Key, StringComparer.Ordinal))
+        .Where(slot => slot.Value is { Name: FriendlyFormKind.UserData } or { Name: FriendlyFormKind.Ref, TakesNull: true }
+            && !parameters.Contains(slot.Key, StringComparer.Ordinal))
         .Select(slot => slot.Key)];
 
     /// <summary>The parameters that are a pointer in C only.</summary>
@@ -39,6 +41,11 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
     /// <summary>A <c>string</c> comes back, whatever its encoding was in C.</summary>
     private bool IsText => _result is { IsText: true };
 
+    private bool HasCallback => kinds.Values.Any(kind => kind.IsCallback);
+
+    /// <summary>The callback says <c>true</c> and <c>false</c> where C returns 1 and 0.</summary>
+    private bool HasPredicate => kinds.Values.Any(kind => kind.Name == FriendlyFormKind.Predicate);
+
     private bool HasSpan => kinds.Values.Any(kind => kind.Name is FriendlyFormKind.Span or FriendlyFormKind.ReadOnlySpan);
 
     /// <summary>The rules for the description. The result keeps to them too.</summary>
@@ -46,9 +53,12 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
     {
         sentence = PointedTo().Replace(IsCopy ? OwnershipClause().Replace(sentence, string.Empty) : sentence, string.Empty);
         sentence = IsText ? NativeEncoding().Replace(sentence, string.Empty) : sentence;
+        sentence = HasCallback ? CallbackPointer().Replace(sentence, "${word}") : sentence;
+        sentence = HasPredicate ? Answer().Replace(sentence, answer => answer.Value == "1" ? "true" : "false") : sentence;
 
         var isUntrue = (IsCopy && Ownership().IsMatch(sentence))
             || _leftOut.Any(name => Mentions(sentence, name))
+            || (_values.All(name => _neverNull.Contains(name, StringComparer.Ordinal)) && NullPassed().IsMatch(sentence))
             || _neverNull.Contains(WhenNull().Match(sentence).Groups["name"].Value, StringComparer.Ordinal);
 
         if (isUntrue)
@@ -100,9 +110,12 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
         || _gone.Any(name => Mentions(sentence, name))
         || (IsCopy && CopiedMemory().IsMatch(sentence))
         || (IsText && sentence.Contains("UTF-8", StringComparison.Ordinal))
+        || (HasCallback && (SuppliedByCaller().IsMatch(sentence) || NativeMemory().IsMatch(sentence)))
+        || (HasPredicate && Number().IsMatch(sentence))
         || ((IsCopy || HasSpan || _values.Any(name => Mentions(sentence, name))) && NativeMemory().IsMatch(sentence))
         || (kinds.Values.Any(kind => kind.IsText) && Terminated().IsMatch(sentence))
         || (_neverNull.Length > 0 && sentence.Contains("NULL", StringComparison.Ordinal)
+            && !kinds.GetValueOrDefault(WhenNotNull().Match(sentence).Groups["name"].Value, new FriendlyFormKind(FriendlyFormKind.Pointer)).TakesNull
             && (NullArgument().IsMatch(sentence) || _neverNull.Any(name => Mentions(sentence, name))));
 
     public bool IsSuspiciousInParameter(string parameter, string sentence)
@@ -110,7 +123,7 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
         var kind = kinds.GetValueOrDefault(parameter);
         return _gone.Any(name => Mentions(sentence, name))
             || (kind is not (null or { Name: FriendlyFormKind.Pointer }) && (NativeMemory().IsMatch(sentence) || Terminated().IsMatch(sentence)))
-            || (_neverNull.Contains(parameter, StringComparer.Ordinal) && sentence.Contains("NULL", StringComparison.Ordinal));
+            || (_neverNull.Contains(parameter, StringComparer.Ordinal) && NullFromCaller().IsMatch(sentence));
     }
 
     /// <summary>A single letter is a word too, so it counts between backticks only.</summary>
@@ -125,6 +138,22 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
         + @"|\bbecomes invalid\b|\bmanaged internally\b",
         RegexOptions.IgnoreCase, 1000)]
     private static partial Regex Ownership();
+
+    /// <summary>As in <c>a function pointer used for callbacks</c> and <c>a NULL pointer will disable the callback</c>.</summary>
+    [GeneratedRegex(@"\b(?<word>function) pointer\b|\b(A )?(?<word>NULL) pointer\b", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex CallbackPointer();
+
+    /// <summary>As in <c>the filter returns 0</c> and <c>1 to permit the event</c>.</summary>
+    [GeneratedRegex(@"(?<=\breturns )[01]\b|\b[01](?= to )", RegexOptions.None, 1000)]
+    private static partial Regex Answer();
+
+    /// <summary>A 1 or a 0 that is no part of a version.</summary>
+    [GeneratedRegex(@"(?<!\.)\b[01]\b(?!\.\d)", RegexOptions.None, 1000)]
+    private static partial Regex Number();
+
+    /// <summary>The user data without the name of its parameter.</summary>
+    [GeneratedRegex(@"\buser[- ](supplied|data)\b", RegexOptions.ExplicitCapture | RegexOptions.IgnoreCase, 1000)]
+    private static partial Regex SuppliedByCaller();
 
     /// <summary>As in <c>a UTF-8 string</c> and <c>the title in UTF-8 format</c>.</summary>
     [GeneratedRegex(@" in UTF-8 (encoding|format)\b| UTF-8(?= (text|string)\b)| \(8-bit, multi-byte\)", RegexOptions.ExplicitCapture, 1000)]
@@ -145,6 +174,14 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
 
     [GeneratedRegex(@"\bpass|\bpointer is\b|\bparameter|\bprovided\b|\bnot NULL\b|\bnon-NULL\b|\bbe NULL\b", RegexOptions.IgnoreCase, 1000)]
     private static partial Regex NullArgument();
+
+    /// <summary>As in <c>You can pass NULL for either `x` or `y`</c>. It names several parameters or none.</summary>
+    [GeneratedRegex(@"\bpass NULL for\b|\bNULL (may|can)( safely)? be passed\b|^If either pointer is NULL\b", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex NullPassed();
+
+    /// <summary>SDL itself writes the one in <c>filled with the window, or NULL on error</c>.</summary>
+    [GeneratedRegex(@"NULL(?! on error\b)", RegexOptions.None, 1000)]
+    private static partial Regex NullFromCaller();
 
     [GeneratedRegex(@"^(If|The parameter) `?(?<name>\w+)`? is (NULL\b|ignored if it is NULL\b)", RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex WhenNull();

@@ -6,17 +6,18 @@ namespace Build.Targets.GenerateBindings.Documentation;
 internal static class MemberDocumentation
 {
     /// <param name="sections">What the member says.</param>
-    /// <param name="method">The method, when the member is one.</param>
+    /// <param name="member">The member as the last pass leaves it.</param>
     /// <param name="links">The names of the family.</param>
     /// <param name="name">The C name of the member. It gets no link to itself.</param>
-    public static string Render(CommentSections sections, MethodDeclarationSyntax? method, DocumentationLinks links, string name)
+    public static string Render(CommentSections sections, MemberDeclarationSyntax member, DocumentationLinks links, string name)
     {
         var markup = new CommentMarkup(target => target == name ? null : links.Find(target));
         var body = markup.Blocks(sections.Body).ToArray();
-        var remarks = body.Skip(1).Concat(sections.Closing.SelectMany(markup.Blocks)).ToArray();
+        var own = DocumentedMember.OwnText(member).Select(text => $"<para>{text}</para>");
+        var remarks = own.Concat(body.Skip(1)).Concat(sections.Closing.SelectMany(markup.Blocks)).ToArray();
         var parts = new List<string> { Tag("summary", markup.Text(MarkdownBlock.Join(MarkdownBlock.Split(sections.Body).Take(1)))) };
 
-        foreach (var parameter in method?.ParameterList.Parameters.Select(parameter => parameter.Identifier.ValueText) ?? [])
+        foreach (var parameter in DocumentedMember.Parameters(member)?.Parameters.Select(parameter => parameter.Identifier.ValueText) ?? [])
         {
             if (sections.Parameters.GetValueOrDefault(parameter) is { Length: > 0 } text)
             {
@@ -29,7 +30,7 @@ internal static class MemberDocumentation
             parts.Add(Tag("returns", markup.Text(sections.Returns)));
         }
 
-        parts.AddRange(method is null ? [] : Exceptions(method).Concat(PixelExceptions(method)).Distinct(StringComparer.Ordinal));
+        parts.AddRange(member is not MethodDeclarationSyntax method ? [] : Exceptions(method).Concat(PixelExceptions(method)).Distinct(StringComparer.Ordinal));
 
         if (remarks.Length > 0)
         {

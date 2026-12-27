@@ -25,6 +25,7 @@ public sealed class DocumentationWriterTests
             ("SDL_Measure", "size", "out"),
             ("SDL_Move", "place", "ref?"),
             ("SDL_Paint", "pixels", "Pixels(format,width,height,pitch)")),
+        CallbackTypes = ImmutableDictionary<string, string>.Empty.Add("SDL_Watcher", "bool (ref SDL_Size place, string? name)"),
         Documentation = new DocumentationConfig
         {
             AddedParameters = Entries(("SDL_Measure", "count", "the number of points.")),
@@ -65,6 +66,8 @@ public sealed class DocumentationWriterTests
     [Arguments("SDL_Measure", "returns 0 or -1.", "threadsafety A pointer `size`.",
         "SDL_Measure: decide in friendly_sentences what its friendly forms say for \"A pointer `size`.\"")]
     [Arguments("SDL_Move", "Move to", "`place` or NULL, move to", "SDL_Move: decide in friendly_sentences what its friendly forms say for \"`place` or NULL, move to an Guid.\"")]
+    [Arguments("SDL_Watch", "watcher returns 0", "answer is 0", "SDL_Watch: decide in friendly_sentences what its friendly forms say for \"Watch until the answer is 0.\"")]
+    [Arguments("SDL_Watch", "`userdata` back", "the user data", "SDL_Watch: decide in friendly_sentences what its friendly forms say for \"The watcher gets the user data.\"")]
     [Arguments("SDL_Say", "Say something", "Say 100%d", "SDL_Say: decide in friendly_sentences what its friendly forms say for \"Say 100%d.\"")]
     public async Task WriteAsync_Should_Stop_At_What_Nobody_Has_Decided(string name, string text, string changed, string error)
     {
@@ -86,7 +89,7 @@ public sealed class DocumentationWriterTests
         var failing = new DocumentationWriter(world.CakeContext, Profile, [.. Comments("", "", ""), .. unread]);
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => failing.WriteAsync(world.RepoRoot.Combine(Root)));
 
-        await Assert.That(report).Contains("Second comment: SDL_Say: SDL_door.h:40 is left out, SDL_door.h:10 stands");
+        await Assert.That(report).Contains("Second comment: SDL_Say: SDL_door.h:40 is left out, SDL_door.h:12 stands");
         await Assert.That(Lines(error)).Contains("SDL_door.h:40 SDL_Say: the command '\\blink' has no translation");
         await Assert.That(Lines(error)).Contains("SDL_door.h:41 SDL_Gone: the command '\\gone' has no translation");
     }
@@ -154,6 +157,7 @@ public sealed class DocumentationWriterTests
             {
                 "SDL_GetName" => ["key"],
                 "SDL_Measure" => ["points", "count", "size"],
+                "SDL_Watch" => ["watcher", "userdata"],
                 _ => [],
             }))];
 

@@ -12,6 +12,9 @@ namespace Janset.SDL2
     }
 
     #nullable enable
+    /// <include file='../Documentation/SDL_hints.xml' path='doc/member[@name="SDL_HintCallback"]/*'/>
+    public delegate void SDL_HintCallback(string name, string? oldValue, string? newValue);
+
     public static unsafe partial class SDL
     {
         /// <include file='../Documentation/SDL_hints.xml' path='doc/member[@name="SDL_SetHintWithPriority"]/*'/>
@@ -169,6 +172,37 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_hints.xml' path='doc/member[@name="SDL_AddHintCallback(string, SDL_HintCallback)"]/*'/>
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_AddHintCallback(string name, SDL_HintCallback callback)
+        {
+            SDL_DelHintCallback(name, callback);
+            var number = SDL_AddHintCallbackCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)), name ?? throw new ArgumentNullException(nameof(name)));
+            SDL_AddHintCallback(name, SDL_AddHintCallbackCallbacks.Pointer, number);
+        }
+
+        private static class SDL_AddHintCallbackCallbacks
+        {
+            internal static readonly CallbackTable<SDL_HintCallback> Table = new CallbackTable<SDL_HintCallback>();
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate void Native(nint userdata, byte* name, byte* oldValue, byte* newValue);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> Pointer => (delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static void Run(nint userdata, byte* name, byte* oldValue, byte* newValue)
+            {
+                try
+                {
+                    Table.Find(userdata)?.Invoke(NativeText.Read((nint)name), oldValue == null ? null : NativeText.Read((nint)oldValue), newValue == null ? null : NativeText.Read((nint)newValue));
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_AddHintCallback", error);
+                    throw;
+                }
+            }
+        }
+
         /// <include file='../Documentation/SDL_hints.xml' path='doc/member[@name="SDL_AddHintCallback(ReadOnlySpan{byte}, delegate* unmanaged[Cdecl]{nint, byte*, byte*, byte*, void}, nint)"]/*'/>
         public static void SDL_AddHintCallback(ReadOnlySpan<byte> name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
         {
@@ -177,6 +211,14 @@ namespace Janset.SDL2
             {
                 SDL_AddHintCallbackPtr(namePointer, callback, userdata);
             }
+        }
+
+        /// <inheritdoc cref="SDL_AddHintCallback(string, SDL_HintCallback)"/>
+        public static void SDL_AddHintCallback(ReadOnlySpan<byte> name, SDL_HintCallback callback)
+        {
+            SDL_DelHintCallback(name, callback);
+            var number = SDL_AddHintCallbackCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)), NativeText.Read(name));
+            SDL_AddHintCallback(name, SDL_AddHintCallbackCallbacks.Pointer, number);
         }
 
         /// <include file='../Documentation/SDL_hints.xml' path='doc/member[@name="SDL_DelHintCallback"]/*'/>
@@ -194,6 +236,17 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_hints.xml' path='doc/member[@name="SDL_DelHintCallback(string, SDL_HintCallback)"]/*'/>
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_DelHintCallback(string name, SDL_HintCallback callback)
+        {
+            var number = SDL_AddHintCallbackCallbacks.Table.Take(callback, name);
+            if (number != 0)
+            {
+                SDL_DelHintCallback(name, SDL_AddHintCallbackCallbacks.Pointer, number);
+            }
+        }
+
         /// <include file='../Documentation/SDL_hints.xml' path='doc/member[@name="SDL_DelHintCallback(ReadOnlySpan{byte}, delegate* unmanaged[Cdecl]{nint, byte*, byte*, byte*, void}, nint)"]/*'/>
         public static void SDL_DelHintCallback(ReadOnlySpan<byte> name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
         {
@@ -201,6 +254,16 @@ namespace Janset.SDL2
             fixed (byte* namePointer = nameText)
             {
                 SDL_DelHintCallbackPtr(namePointer, callback, userdata);
+            }
+        }
+
+        /// <inheritdoc cref="SDL_DelHintCallback(string, SDL_HintCallback)"/>
+        public static void SDL_DelHintCallback(ReadOnlySpan<byte> name, SDL_HintCallback callback)
+        {
+            var number = SDL_AddHintCallbackCallbacks.Table.Take(callback, NativeText.Read(name));
+            if (number != 0)
+            {
+                SDL_DelHintCallback(name, SDL_AddHintCallbackCallbacks.Pointer, number);
             }
         }
 

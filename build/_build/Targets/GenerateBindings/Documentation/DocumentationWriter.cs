@@ -38,7 +38,7 @@ internal sealed partial class DocumentationWriter(ICakeContext context, BindingG
         }
 
         var links = new DocumentationLinks(sources.Select(source => source.Root), profile.PrimaryClassName);
-        var adapter = new FriendlyTextAdapter(profile, _decisions);
+        var adapter = new FriendlyTextAdapter(_decisions);
 
         foreach (var (path, source) in sources)
         {
@@ -88,23 +88,27 @@ internal sealed partial class DocumentationWriter(ICakeContext context, BindingG
 
             var (comment, sections) = _described[name];
             var key = name;
-            var method = member as MethodDeclarationSyntax;
 
-            if (method is not null)
+            if (DocumentedMember.Parameters(member) is { } list)
             {
-                string[] parameters = [.. method.ParameterList.Parameters.Select(parameter => parameter.Identifier.ValueText)];
+                string[] parameters = [.. list.Parameters.Select(parameter => parameter.Identifier.ValueText)];
+                var nativeNames = sections.Parameters.Keys.Concat(comment.Parameters).Distinct(StringComparer.Ordinal);
                 sections = AddParameters(comment, sections, parameters);
 
                 if (profile.PreformattedFunctions.Contains(name, StringComparer.Ordinal))
                 {
                     sections = adapter.AdaptPreformatted(name, sections);
                 }
-                else if (profile.FriendlyForms.TryGetValue(name, out var kinds) && DocumentedMember.IsFriendlyForm(method, kinds))
+                else if (member is DelegateDeclarationSyntax)
+                {
+                    sections = adapter.Adapt(name, sections, FormKinds.OfDelegate(profile, name, list, nativeNames), parameters);
+                }
+                else if (member is MethodDeclarationSyntax method && DocumentedMember.IsFriendlyForm(method, name, profile))
                 {
                     key = DocumentationLinks.Reference(method);
 
                     // The form with bytes differs from the one with a string in the type of its texts only.
-                    if (DocumentedMember.TakesTextAsBytes(method, kinds) && stringForms.TryGetValue(string.Join(',', parameters.Prepend(name)), out var stringForm))
+                    if (DocumentedMember.TakesTextAsBytes(method, name, profile) && stringForms.TryGetValue(string.Join(',', parameters.Prepend(name)), out var stringForm))
                     {
                         lines.Add(member, $"/// <inheritdoc cref=\"{stringForm}\"/>");
                         continue;
@@ -115,12 +119,11 @@ internal sealed partial class DocumentationWriter(ICakeContext context, BindingG
                         stringForms.TryAdd(string.Join(',', parameters.Prepend(name)), key);
                     }
 
-                    sections = adapter.Adapt(name, sections, method.ParameterList.Parameters.ToDictionary(
-                        parameter => parameter.Identifier.ValueText, parameter => parameter.Type!.ToString(), StringComparer.Ordinal));
+                    sections = adapter.Adapt(name, sections, FormKinds.OfFunction(profile, name, list, nativeNames), parameters);
                 }
             }
 
-            Keep(key, comment, () => MemberDocumentation.Render(sections, method, links, name));
+            Keep(key, comment, () => MemberDocumentation.Render(sections, member, links, name));
             lines.Add(member, $"/// <include file='{up}{Folder}/{HeaderName(comment)}.xml' path='doc/member[@name=\"{key}\"]/*'/>");
         }
 
@@ -221,6 +224,13 @@ internal sealed partial class DocumentationWriter(ICakeContext context, BindingG
     private static MemberDeclarationSyntax WithComment(MemberDeclarationSyntax member, string line)
     {
         var trivia = member.GetLeadingTrivia();
+        var own = trivia.FirstOrDefault(DocumentedMember.IsDocumentation);
+
+        if (own.HasStructure)
+        {
+            return member.WithLeadingTrivia(trivia.ReplaceRange(own, SyntaxFactory.ParseLeadingTrivia($"{line}\n")));
+        }
+
         var condition = trivia.IndexOf(SyntaxKind.IfDirectiveTrivia);
         var position = condition < 0 ? trivia.Count : condition;
         var indentation = position > 0 && trivia[position - 1].IsKind(SyntaxKind.WhitespaceTrivia) ? trivia[position - 1].ToString() : string.Empty;

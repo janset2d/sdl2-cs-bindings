@@ -23,6 +23,7 @@ fails or NULL for the default handler.
 </param>
 <param name="userdata">a pointer that is passed to <c>handler</c>.</param>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>This function allows an application to show its own assertion UI and/or
 force the response to an assertion failure. If the application doesn't
 provide this, SDL will try to do the right thing, popping up a

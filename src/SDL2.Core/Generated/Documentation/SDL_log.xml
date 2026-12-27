@@ -149,10 +149,17 @@ VERBOSE level and all other categories are enabled at the ERROR level.</para>
 <seealso cref="SDL.SDL_LogVerbose"/>
 <seealso cref="SDL.SDL_LogWarn"/>
 </member>
+<member name="SDL_LogOutputFunction">
+<summary>The prototype for the log output callback function.</summary>
+<param name="category">the category of the message.</param>
+<param name="priority">the priority of the message.</param>
+<param name="message">the message being output.</param>
+<remarks><para>This function is called by SDL when there is new text to be logged.</para></remarks>
+</member>
 <member name="SDL_LogGetOutputFunction">
 <summary>Get the current log output function.</summary>
 <param name="callback">
-an SDL_LogOutputFunction filled in with the current log
+an <see cref="SDL_LogOutputFunction">SDL_LogOutputFunction</see> filled in with the current log
 callback.
 </param>
 <param name="userdata">
@@ -160,13 +167,26 @@ a pointer filled in with the pointer that is passed to
 <c>callback</c>.
 </param>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
-<seealso cref="SDL.SDL_LogSetOutputFunction"/>
+<seealso cref="SDL.SDL_LogSetOutputFunction(SDL_LogOutputFunction?)"/>
 </member>
 <member name="SDL_LogSetOutputFunction">
 <summary>Replace the default log output function with one of your own.</summary>
-<param name="callback">an SDL_LogOutputFunction to call instead of the default.</param>
+<param name="callback">an <see cref="SDL_LogOutputFunction">SDL_LogOutputFunction</see> to call instead of the default.</param>
 <param name="userdata">a pointer that is passed to <c>callback</c>.</param>
-<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_LogGetOutputFunction"/>
+</member>
+<member name="SDL_LogSetOutputFunction(SDL_LogOutputFunction?)">
+<summary>Replace the default log output function with one of your own.</summary>
+<param name="callback">an <see cref="SDL_LogOutputFunction">SDL_LogOutputFunction</see> to call instead of the default.</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+An exception that leaves it ends the process.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
 <seealso cref="SDL.SDL_LogGetOutputFunction"/>
 </member>
 </doc>

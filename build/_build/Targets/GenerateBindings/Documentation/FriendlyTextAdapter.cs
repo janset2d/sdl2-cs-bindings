@@ -1,10 +1,9 @@
-using Build.Data.BindingGeneration.Models;
 using Build.Targets.GenerateBindings.PostProcess;
 
 namespace Build.Targets.GenerateBindings.Documentation;
 
 /// <summary>Gives the comment of a function in the words of one of its friendly forms, and keeps what it changed and what nobody has decided about.</summary>
-internal sealed class FriendlyTextAdapter(BindingGenerationConfig profile, DocumentationDecisions decisions)
+internal sealed class FriendlyTextAdapter(DocumentationDecisions decisions)
 {
     private readonly SortedSet<string> _changes = [with(StringComparer.Ordinal)];
     private readonly SortedSet<string> _errors = [with(StringComparer.Ordinal)];
@@ -15,15 +14,10 @@ internal sealed class FriendlyTextAdapter(BindingGenerationConfig profile, Docum
 
     /// <param name="function">The C name.</param>
     /// <param name="sections">What SDL says.</param>
-    /// <param name="types">The parameters that the form has, with their types.</param>
-    public CommentSections Adapt(string function, CommentSections sections, IReadOnlyDictionary<string, string> types)
+    /// <param name="kinds">What stands for each pointer of C.</param>
+    /// <param name="parameters">The parameters that the form has.</param>
+    public CommentSections Adapt(string function, CommentSections sections, IReadOnlyDictionary<string, FriendlyFormKind> kinds, IReadOnlyCollection<string> parameters)
     {
-        // A function with pixels also has a form that keeps their address.
-        var kinds = profile.FriendlyForms[function].ToDictionary(
-            slot => slot.Key,
-            slot => FriendlyFormKind.Parse(slot.Value) is var kind && kind.IsPixels && types[slot.Key] == "nint" ? new FriendlyFormKind(FriendlyFormKind.Pointer) : kind,
-            StringComparer.Ordinal);
-        string[] parameters = [.. types.Keys];
         _errors.UnionWith(kinds.Values.Where(kind => !kind.IsKnown).Select(kind => $"{function}: no rule says how the text of a '{kind.Name}' differs from C"));
         var rules = new FriendlySentenceRules(kinds, parameters);
 

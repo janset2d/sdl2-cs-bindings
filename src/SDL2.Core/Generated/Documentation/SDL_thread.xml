@@ -189,6 +189,7 @@ value.
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks>
+<para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
 <para>The function prototype for <c>destructor</c> is:</para>
 <code>
 void destructor(void *value)
