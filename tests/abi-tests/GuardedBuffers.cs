@@ -64,7 +64,13 @@ internal static unsafe class GuardedBuffers
         var report = new Dictionary<string, bool>(StringComparer.Ordinal);
         Console.Error.WriteLine(Ready);
 
-        foreach (var function in SpanParameters())
+        foreach (var function in Parameters("pitch").Keys)
+        {
+            Console.Error.WriteLine(function);
+            report[function] = GuardedPixels.Run(function.Split('.')[1], renderer);
+        }
+
+        foreach (var function in Parameters("Span"))
         {
             Console.Error.WriteLine(function.Key);
             var name = function.Key.Split('.');
@@ -79,8 +85,8 @@ internal static unsafe class GuardedBuffers
         return report;
     }
 
-    /// <summary>The functions of the roster that take a span, each with the kinds of its spans.</summary>
-    private static SortedDictionary<string, Dictionary<string, string>> SpanParameters()
+    /// <summary>The functions of the roster that have a parameter whose kind contains the text, each with those kinds.</summary>
+    private static SortedDictionary<string, Dictionary<string, string>> Parameters(string text)
     {
         using var manifest = JsonDocument.Parse(Manifest);
         var functions = new SortedDictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
@@ -98,7 +104,7 @@ internal static unsafe class GuardedBuffers
             {
                 var spans = form.Value
                     .EnumerateObject()
-                    .Where(slot => slot.Name != "return" && slot.Value.GetString()!.Contains("Span", StringComparison.Ordinal))
+                    .Where(slot => slot.Name != "return" && slot.Value.GetString()!.Contains(text, StringComparison.Ordinal))
                     .ToDictionary(slot => slot.Name, slot => slot.Value.GetString()!, StringComparer.Ordinal);
 
                 if (spans.Count > 0)

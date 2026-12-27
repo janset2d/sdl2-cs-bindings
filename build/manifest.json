@@ -1585,8 +1585,12 @@
           "SDL_RenderFillRectF": { "rect": "in?" },
           "SDL_RenderSetClipRect": { "rect": "in?" },
           "SDL_RenderSetViewport": { "rect": "in?" },
-          "SDL_RenderReadPixels": { "rect": "in?", "pixels": "pointer" },
-          "SDL_UpdateTexture": { "rect": "in?", "pixels": "pointer" },
+          "SDL_RenderReadPixels": { "rect": "in?", "pixels": "Pixels(renderer,rect,format,pitch)" },
+          "SDL_UpdateTexture": { "rect": "in?", "pixels": "Pixels(texture,rect,pitch)" },
+          "SDL_UpdateYUVTexture": { "rect": "in?", "Yplane": "LumaPlane(texture,rect,Ypitch)", "Uplane": "ChromaPlane(texture,rect,Upitch)", "Vplane": "ChromaPlane(texture,rect,Vpitch)" },
+          "SDL_UpdateNVTexture": { "rect": "in?", "Yplane": "LumaPlane(texture,rect,Ypitch)", "UVplane": "ChromaPairs(texture,rect,UVpitch)" },
+          "SDL_ConvertPixels": { "src": "Pixels(src_format,width,height,src_pitch)", "dst": "Pixels(dst_format,width,height,dst_pitch)" },
+          "SDL_PremultiplyAlpha": { "src": "Pixels(src_format,width,height,src_pitch)", "dst": "Pixels(dst_format,width,height,dst_pitch)" },
           "SDL_SetWindowMouseRect": { "rect": "in?" },
           "SDL_RenderGeometry": { "vertices": "ReadOnlySpan(num_vertices)", "indices": "ReadOnlySpan?(num_indices)" },
           "SDL_RenderGetScale": { "scaleX": "out", "scaleY": "out" },
@@ -1749,11 +1753,7 @@
           ],
           "The size of the buffer follows from other arguments.": [
             "SDL_CreateCursor",
-            "SDL_RenderGeometryRaw",
-            "SDL_UpdateNVTexture",
-            "SDL_UpdateYUVTexture",
-            "SDL_ConvertPixels",
-            "SDL_PremultiplyAlpha"
+            "SDL_RenderGeometryRaw"
           ],
           "The conversion record has a view of its own.": [
             "SDL_BuildAudioCVT",

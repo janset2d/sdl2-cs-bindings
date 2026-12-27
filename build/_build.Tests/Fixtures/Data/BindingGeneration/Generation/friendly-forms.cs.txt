@@ -76,6 +76,9 @@ namespace SDL2
         public static extern nuint SDL_Read(SDL_RWops context, [NativeTypeName("void*")] nint ptr, [NativeTypeName("size_t")] nuint size, [NativeTypeName("size_t")] nuint maxnum);
 
         [DllImport("SDL2")]
+        public static extern int SDL_ReadPixels(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("void*")] nint pixels, int pitch);
+
+        [DllImport("SDL2")]
         public static extern int SDL_SetData(SDL_Window window, [NativeTypeName("void*")] nint userdata);
 
         [DllImport("SDL2")]
