@@ -35,31 +35,31 @@ namespace Janset.SDL2.Mixer
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct Mix_ChunkPtr : IEquatable<Mix_ChunkPtr>
     {
-        private readonly Mix_Chunk* _value;
+        private readonly nint _value;
 
-        public Mix_ChunkPtr(Mix_Chunk* value) => _value = value;
+        public Mix_ChunkPtr(Mix_Chunk* value) => _value = (nint)value;
 
         public static Mix_ChunkPtr Null => default;
 
-        public Mix_Chunk* Value => _value;
+        public Mix_Chunk* Value => (Mix_Chunk*)_value;
 
-        public bool IsNull => _value == null;
+        public bool IsNull => _value == 0;
 
-        public bool IsNotNull => _value != null;
+        public bool IsNotNull => _value != 0;
 
-        public int allocated => _value->allocated;
+        public int allocated => Value->allocated;
 
-        public Span<byte> abuf => new Span<byte>(_value->abuf, checked((int)_value->alen));
+        public Span<byte> abuf => new Span<byte>(Value->abuf, checked((int)Value->alen));
 
-        public uint alen => _value->alen;
+        public uint alen => Value->alen;
 
-        public byte volume => _value->volume;
+        public byte volume => Value->volume;
 
         public bool Equals(Mix_ChunkPtr other) => _value == other._value;
 
         public override bool Equals(object? obj) => obj is Mix_ChunkPtr other && Equals(other);
 
-        public override int GetHashCode() => ((nint)_value).GetHashCode();
+        public override int GetHashCode() => _value.GetHashCode();
 
         public static bool operator ==(Mix_ChunkPtr left, Mix_ChunkPtr right) => left.Equals(right);
 
@@ -67,7 +67,7 @@ namespace Janset.SDL2.Mixer
 
         public static implicit operator Mix_ChunkPtr(Mix_Chunk* value) => new Mix_ChunkPtr(value);
 
-        public static implicit operator Mix_Chunk*(Mix_ChunkPtr value) => value._value;
+        public static implicit operator Mix_Chunk*(Mix_ChunkPtr value) => value.Value;
     }
     #nullable restore
 

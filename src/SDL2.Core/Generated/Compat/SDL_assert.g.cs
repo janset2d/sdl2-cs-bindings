@@ -39,43 +39,43 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct SDL_AssertDataPtr : IEquatable<SDL_AssertDataPtr>
     {
-        private readonly SDL_AssertData* _value;
+        private readonly nint _value;
 
-        public SDL_AssertDataPtr(SDL_AssertData* value) => _value = value;
+        public SDL_AssertDataPtr(SDL_AssertData* value) => _value = (nint)value;
 
         public static SDL_AssertDataPtr Null => default;
 
-        public SDL_AssertData* Value => _value;
+        public SDL_AssertData* Value => (SDL_AssertData*)_value;
 
-        public bool IsNull => _value == null;
+        public bool IsNull => _value == 0;
 
-        public bool IsNotNull => _value != null;
+        public bool IsNotNull => _value != 0;
 
-        public int always_ignore => _value->always_ignore;
+        public int always_ignore => Value->always_ignore;
 
-        public uint trigger_count => _value->trigger_count;
+        public uint trigger_count => Value->trigger_count;
 
-        public ReadOnlySpan<byte> condition => new ReadOnlySpan<byte>(_value->condition, NativeText.Length((nint)_value->condition));
+        public ReadOnlySpan<byte> condition => new ReadOnlySpan<byte>(Value->condition, NativeText.Length((nint)Value->condition));
 
-        public string GetCondition() => _value->condition == null ? string.Empty : NativeText.Read((nint)_value->condition);
+        public string GetCondition() => Value->condition == null ? string.Empty : NativeText.Read((nint)Value->condition);
 
-        public ReadOnlySpan<byte> filename => new ReadOnlySpan<byte>(_value->filename, NativeText.Length((nint)_value->filename));
+        public ReadOnlySpan<byte> filename => new ReadOnlySpan<byte>(Value->filename, NativeText.Length((nint)Value->filename));
 
-        public string GetFilename() => _value->filename == null ? string.Empty : NativeText.Read((nint)_value->filename);
+        public string GetFilename() => Value->filename == null ? string.Empty : NativeText.Read((nint)Value->filename);
 
-        public int linenum => _value->linenum;
+        public int linenum => Value->linenum;
 
-        public ReadOnlySpan<byte> function => new ReadOnlySpan<byte>(_value->function, NativeText.Length((nint)_value->function));
+        public ReadOnlySpan<byte> function => new ReadOnlySpan<byte>(Value->function, NativeText.Length((nint)Value->function));
 
-        public string GetFunction() => _value->function == null ? string.Empty : NativeText.Read((nint)_value->function);
+        public string GetFunction() => Value->function == null ? string.Empty : NativeText.Read((nint)Value->function);
 
-        public SDL_AssertDataPtr next => _value->next;
+        public SDL_AssertDataPtr next => Value->next;
 
         public bool Equals(SDL_AssertDataPtr other) => _value == other._value;
 
         public override bool Equals(object? obj) => obj is SDL_AssertDataPtr other && Equals(other);
 
-        public override int GetHashCode() => ((nint)_value).GetHashCode();
+        public override int GetHashCode() => _value.GetHashCode();
 
         public static bool operator ==(SDL_AssertDataPtr left, SDL_AssertDataPtr right) => left.Equals(right);
 
@@ -83,7 +83,7 @@ namespace Janset.SDL2
 
         public static implicit operator SDL_AssertDataPtr(SDL_AssertData* value) => new SDL_AssertDataPtr(value);
 
-        public static implicit operator SDL_AssertData*(SDL_AssertDataPtr value) => value._value;
+        public static implicit operator SDL_AssertData*(SDL_AssertDataPtr value) => value.Value;
     }
     #nullable restore
 

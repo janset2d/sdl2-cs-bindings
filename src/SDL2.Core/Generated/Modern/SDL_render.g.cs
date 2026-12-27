@@ -283,18 +283,17 @@ namespace Janset.SDL2
             return result;
         }
 
-        [LibraryImport("SDL2", EntryPoint = "SDL_LockTextureToSurface")]
+        [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_LockTextureToSurfacePtr(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, SDL_SurfacePtr* surface);
+        public static partial int SDL_LockTextureToSurface(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, SDL_SurfacePtr* surface);
 
         public static int SDL_LockTextureToSurface(SDL_Texture texture, SDL_Rect? rect, out SDL_SurfacePtr surface)
         {
             var rectValue = rect.GetValueOrDefault();
-            surface = default;
-            fixed (SDL_SurfacePtr* surfacePointer = &surface)
-            {
-                return SDL_LockTextureToSurfacePtr(texture, rect.HasValue ? &rectValue : null, surfacePointer);
-            }
+            SDL_SurfacePtr surfaceValue = default;
+            var result = SDL_LockTextureToSurface(texture, rect.HasValue ? &rectValue : null, &surfaceValue);
+            surface = surfaceValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]

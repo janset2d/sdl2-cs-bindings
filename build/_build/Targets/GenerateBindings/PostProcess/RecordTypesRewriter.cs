@@ -11,7 +11,8 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 
 /// <summary>
 /// Gives each record that SDL owns a struct over its address, <c>&lt;Record&gt;Ptr</c>, and puts it in the place of the pointer in the
-/// functions. It has the size of the pointer, reads the fields where they are and converts to and from the pointer.
+/// functions. It has the size of the pointer, reads the fields where they are and converts to and from the pointer. It holds the address as
+/// a number, because a span on .NET Framework takes no type with a pointer in it.
 /// </summary>
 /// <param name="profile">Its family declares the records.</param>
 /// <param name="recordNames">The records of the family and of Core.</param>
@@ -116,23 +117,23 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
             [StructLayout(LayoutKind.Sequential)]
             public readonly unsafe partial struct {{type}} : IEquatable<{{type}}>
             {
-                private readonly {{name}}* _value;
+                private readonly nint _value;
 
-                public {{type}}({{name}}* value) => _value = value;
+                public {{type}}({{name}}* value) => _value = (nint)value;
 
                 public static {{type}} Null => default;
 
-                public {{name}}* Value => _value;
+                public {{name}}* Value => ({{name}}*)_value;
 
-                public bool IsNull => _value == null;
+                public bool IsNull => _value == 0;
 
-                public bool IsNotNull => _value != null;
+                public bool IsNotNull => _value != 0;
 
             {{members}}    public bool Equals({{type}} other) => _value == other._value;
 
                 public override bool Equals(object? obj) => obj is {{type}} other && Equals(other);
 
-                public override int GetHashCode() => ((nint)_value).GetHashCode();
+                public override int GetHashCode() => _value.GetHashCode();
 
                 public static bool operator ==({{type}} left, {{type}} right) => left.Equals(right);
 
@@ -140,7 +141,7 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
 
                 public static implicit operator {{type}}({{name}}* value) => new {{type}}(value);
 
-                public static implicit operator {{name}}*({{type}} value) => value._value;
+                public static implicit operator {{name}}*({{type}} value) => value.Value;
             }
             """;
         var indented = string.Join('\n', source.ReplaceLineEndings("\n").Split('\n').Select(line => line.Length == 0 ? line : "    " + line));
@@ -167,7 +168,7 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
 
     private void AppendMember(StringBuilder members, string record, (string Name, TypeSyntax Type, string NativeType) field, string? kind)
     {
-        var value = $"_value->{field.Name}";
+        var value = $"Value->{field.Name}";
         var type = field.Type.ToString();
         var readType = Replace(field.Type);
         var span = FriendlyFormKind.Parse(kind ?? string.Empty);
@@ -188,7 +189,7 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
         else if (span.Name is FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span && span.Length.Length > 0 && field.Type is PointerTypeSyntax many)
         {
             var element = Replace(many.ElementType).ToString();
-            var length = $"checked((int)_value->{span.Length})";
+            var length = $"checked((int)Value->{span.Length})";
             Line(members, $"public {span.Name}<{element}> {field.Name} => new {span.Name}<{element}>({value}, {length});");
         }
         else if (readType is PointerTypeSyntax || field.NativeType == Buffer || kind is not (null or Writable))

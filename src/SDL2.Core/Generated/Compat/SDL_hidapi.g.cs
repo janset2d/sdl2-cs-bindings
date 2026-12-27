@@ -49,53 +49,53 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct SDL_hid_device_infoPtr : IEquatable<SDL_hid_device_infoPtr>
     {
-        private readonly SDL_hid_device_info* _value;
+        private readonly nint _value;
 
-        public SDL_hid_device_infoPtr(SDL_hid_device_info* value) => _value = value;
+        public SDL_hid_device_infoPtr(SDL_hid_device_info* value) => _value = (nint)value;
 
         public static SDL_hid_device_infoPtr Null => default;
 
-        public SDL_hid_device_info* Value => _value;
+        public SDL_hid_device_info* Value => (SDL_hid_device_info*)_value;
 
-        public bool IsNull => _value == null;
+        public bool IsNull => _value == 0;
 
-        public bool IsNotNull => _value != null;
+        public bool IsNotNull => _value != 0;
 
-        public ReadOnlySpan<byte> path => new ReadOnlySpan<byte>(_value->path, NativeText.Length((nint)_value->path));
+        public ReadOnlySpan<byte> path => new ReadOnlySpan<byte>(Value->path, NativeText.Length((nint)Value->path));
 
-        public string GetPath() => _value->path == null ? string.Empty : NativeText.Read((nint)_value->path);
+        public string GetPath() => Value->path == null ? string.Empty : NativeText.Read((nint)Value->path);
 
-        public ushort vendor_id => _value->vendor_id;
+        public ushort vendor_id => Value->vendor_id;
 
-        public ushort product_id => _value->product_id;
+        public ushort product_id => Value->product_id;
 
-        public nint serial_number => _value->serial_number;
+        public nint serial_number => Value->serial_number;
 
-        public ushort release_number => _value->release_number;
+        public ushort release_number => Value->release_number;
 
-        public nint manufacturer_string => _value->manufacturer_string;
+        public nint manufacturer_string => Value->manufacturer_string;
 
-        public nint product_string => _value->product_string;
+        public nint product_string => Value->product_string;
 
-        public ushort usage_page => _value->usage_page;
+        public ushort usage_page => Value->usage_page;
 
-        public ushort usage => _value->usage;
+        public ushort usage => Value->usage;
 
-        public int interface_number => _value->interface_number;
+        public int interface_number => Value->interface_number;
 
-        public int interface_class => _value->interface_class;
+        public int interface_class => Value->interface_class;
 
-        public int interface_subclass => _value->interface_subclass;
+        public int interface_subclass => Value->interface_subclass;
 
-        public int interface_protocol => _value->interface_protocol;
+        public int interface_protocol => Value->interface_protocol;
 
-        public SDL_hid_device_infoPtr next => _value->next;
+        public SDL_hid_device_infoPtr next => Value->next;
 
         public bool Equals(SDL_hid_device_infoPtr other) => _value == other._value;
 
         public override bool Equals(object? obj) => obj is SDL_hid_device_infoPtr other && Equals(other);
 
-        public override int GetHashCode() => ((nint)_value).GetHashCode();
+        public override int GetHashCode() => _value.GetHashCode();
 
         public static bool operator ==(SDL_hid_device_infoPtr left, SDL_hid_device_infoPtr right) => left.Equals(right);
 
@@ -103,11 +103,10 @@ namespace Janset.SDL2
 
         public static implicit operator SDL_hid_device_infoPtr(SDL_hid_device_info* value) => new SDL_hid_device_infoPtr(value);
 
-        public static implicit operator SDL_hid_device_info*(SDL_hid_device_infoPtr value) => value._value;
+        public static implicit operator SDL_hid_device_info*(SDL_hid_device_infoPtr value) => value.Value;
     }
     #nullable restore
 
-    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -135,38 +134,11 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_hid_write(SDL_hid_device dev, [NativeTypeName("const unsigned char *")] byte* data, [NativeTypeName("size_t")] nuint length);
 
-        public static int SDL_hid_write(SDL_hid_device dev, ReadOnlySpan<byte> data)
-        {
-            byte dataEmpty = default;
-            fixed (byte* dataPointer = data)
-            {
-                return SDL_hid_write(dev, dataPointer != null ? dataPointer : &dataEmpty, (nuint)data.Length);
-            }
-        }
-
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_hid_read_timeout(SDL_hid_device dev, [NativeTypeName("unsigned char *")] byte* data, [NativeTypeName("size_t")] nuint length, int milliseconds);
 
-        public static int SDL_hid_read_timeout(SDL_hid_device dev, Span<byte> data, int milliseconds)
-        {
-            byte dataEmpty = default;
-            fixed (byte* dataPointer = data)
-            {
-                return SDL_hid_read_timeout(dev, dataPointer != null ? dataPointer : &dataEmpty, (nuint)data.Length, milliseconds);
-            }
-        }
-
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_hid_read(SDL_hid_device dev, [NativeTypeName("unsigned char *")] byte* data, [NativeTypeName("size_t")] nuint length);
-
-        public static int SDL_hid_read(SDL_hid_device dev, Span<byte> data)
-        {
-            byte dataEmpty = default;
-            fixed (byte* dataPointer = data)
-            {
-                return SDL_hid_read(dev, dataPointer != null ? dataPointer : &dataEmpty, (nuint)data.Length);
-            }
-        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_hid_set_nonblocking(SDL_hid_device dev, int nonblock);
@@ -174,26 +146,8 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_hid_send_feature_report(SDL_hid_device dev, [NativeTypeName("const unsigned char *")] byte* data, [NativeTypeName("size_t")] nuint length);
 
-        public static int SDL_hid_send_feature_report(SDL_hid_device dev, ReadOnlySpan<byte> data)
-        {
-            byte dataEmpty = default;
-            fixed (byte* dataPointer = data)
-            {
-                return SDL_hid_send_feature_report(dev, dataPointer != null ? dataPointer : &dataEmpty, (nuint)data.Length);
-            }
-        }
-
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_hid_get_feature_report(SDL_hid_device dev, [NativeTypeName("unsigned char *")] byte* data, [NativeTypeName("size_t")] nuint length);
-
-        public static int SDL_hid_get_feature_report(SDL_hid_device dev, Span<byte> data)
-        {
-            byte dataEmpty = default;
-            fixed (byte* dataPointer = data)
-            {
-                return SDL_hid_get_feature_report(dev, dataPointer != null ? dataPointer : &dataEmpty, (nuint)data.Length);
-            }
-        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_hid_close(SDL_hid_device dev);
@@ -213,5 +167,4 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_hid_ble_scan(SDL_bool active);
     }
-    #nullable restore
 }

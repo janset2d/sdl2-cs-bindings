@@ -162,31 +162,31 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct SDL_PalettePtr : IEquatable<SDL_PalettePtr>
     {
-        private readonly SDL_Palette* _value;
+        private readonly nint _value;
 
-        public SDL_PalettePtr(SDL_Palette* value) => _value = value;
+        public SDL_PalettePtr(SDL_Palette* value) => _value = (nint)value;
 
         public static SDL_PalettePtr Null => default;
 
-        public SDL_Palette* Value => _value;
+        public SDL_Palette* Value => (SDL_Palette*)_value;
 
-        public bool IsNull => _value == null;
+        public bool IsNull => _value == 0;
 
-        public bool IsNotNull => _value != null;
+        public bool IsNotNull => _value != 0;
 
-        public int ncolors => _value->ncolors;
+        public int ncolors => Value->ncolors;
 
-        public Span<SDL_Color> colors => new Span<SDL_Color>(_value->colors, checked((int)_value->ncolors));
+        public Span<SDL_Color> colors => new Span<SDL_Color>(Value->colors, checked((int)Value->ncolors));
 
-        public uint version => _value->version;
+        public uint version => Value->version;
 
-        public int refcount => _value->refcount;
+        public int refcount => Value->refcount;
 
         public bool Equals(SDL_PalettePtr other) => _value == other._value;
 
         public override bool Equals(object? obj) => obj is SDL_PalettePtr other && Equals(other);
 
-        public override int GetHashCode() => ((nint)_value).GetHashCode();
+        public override int GetHashCode() => _value.GetHashCode();
 
         public static bool operator ==(SDL_PalettePtr left, SDL_PalettePtr right) => left.Equals(right);
 
@@ -194,7 +194,7 @@ namespace Janset.SDL2
 
         public static implicit operator SDL_PalettePtr(SDL_Palette* value) => new SDL_PalettePtr(value);
 
-        public static implicit operator SDL_Palette*(SDL_PalettePtr value) => value._value;
+        public static implicit operator SDL_Palette*(SDL_PalettePtr value) => value.Value;
     }
     #nullable restore
 
@@ -261,57 +261,57 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct SDL_PixelFormatPtr : IEquatable<SDL_PixelFormatPtr>
     {
-        private readonly SDL_PixelFormat* _value;
+        private readonly nint _value;
 
-        public SDL_PixelFormatPtr(SDL_PixelFormat* value) => _value = value;
+        public SDL_PixelFormatPtr(SDL_PixelFormat* value) => _value = (nint)value;
 
         public static SDL_PixelFormatPtr Null => default;
 
-        public SDL_PixelFormat* Value => _value;
+        public SDL_PixelFormat* Value => (SDL_PixelFormat*)_value;
 
-        public bool IsNull => _value == null;
+        public bool IsNull => _value == 0;
 
-        public bool IsNotNull => _value != null;
+        public bool IsNotNull => _value != 0;
 
-        public uint format => _value->format;
+        public uint format => Value->format;
 
-        public SDL_PalettePtr palette => _value->palette;
+        public SDL_PalettePtr palette => Value->palette;
 
-        public byte BitsPerPixel => _value->BitsPerPixel;
+        public byte BitsPerPixel => Value->BitsPerPixel;
 
-        public byte BytesPerPixel => _value->BytesPerPixel;
+        public byte BytesPerPixel => Value->BytesPerPixel;
 
-        public uint Rmask => _value->Rmask;
+        public uint Rmask => Value->Rmask;
 
-        public uint Gmask => _value->Gmask;
+        public uint Gmask => Value->Gmask;
 
-        public uint Bmask => _value->Bmask;
+        public uint Bmask => Value->Bmask;
 
-        public uint Amask => _value->Amask;
+        public uint Amask => Value->Amask;
 
-        public byte Rloss => _value->Rloss;
+        public byte Rloss => Value->Rloss;
 
-        public byte Gloss => _value->Gloss;
+        public byte Gloss => Value->Gloss;
 
-        public byte Bloss => _value->Bloss;
+        public byte Bloss => Value->Bloss;
 
-        public byte Aloss => _value->Aloss;
+        public byte Aloss => Value->Aloss;
 
-        public byte Rshift => _value->Rshift;
+        public byte Rshift => Value->Rshift;
 
-        public byte Gshift => _value->Gshift;
+        public byte Gshift => Value->Gshift;
 
-        public byte Bshift => _value->Bshift;
+        public byte Bshift => Value->Bshift;
 
-        public byte Ashift => _value->Ashift;
+        public byte Ashift => Value->Ashift;
 
-        public int refcount => _value->refcount;
+        public int refcount => Value->refcount;
 
         public bool Equals(SDL_PixelFormatPtr other) => _value == other._value;
 
         public override bool Equals(object? obj) => obj is SDL_PixelFormatPtr other && Equals(other);
 
-        public override int GetHashCode() => ((nint)_value).GetHashCode();
+        public override int GetHashCode() => _value.GetHashCode();
 
         public static bool operator ==(SDL_PixelFormatPtr left, SDL_PixelFormatPtr right) => left.Equals(right);
 
@@ -319,7 +319,7 @@ namespace Janset.SDL2
 
         public static implicit operator SDL_PixelFormatPtr(SDL_PixelFormat* value) => new SDL_PixelFormatPtr(value);
 
-        public static implicit operator SDL_PixelFormat*(SDL_PixelFormatPtr value) => value._value;
+        public static implicit operator SDL_PixelFormat*(SDL_PixelFormatPtr value) => value.Value;
     }
     #nullable restore
 
@@ -399,15 +399,13 @@ namespace Janset.SDL2
 
         public static void SDL_GetRGB(uint pixel, SDL_PixelFormatPtr format, out byte r, out byte g, out byte b)
         {
-            r = default;
-            g = default;
-            b = default;
-            fixed (byte* rPointer = &r)
-            fixed (byte* gPointer = &g)
-            fixed (byte* bPointer = &b)
-            {
-                SDL_GetRGB(pixel, format, rPointer, gPointer, bPointer);
-            }
+            byte rValue = default;
+            byte gValue = default;
+            byte bValue = default;
+            SDL_GetRGB(pixel, format, &rValue, &gValue, &bValue);
+            r = rValue;
+            g = gValue;
+            b = bValue;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -415,17 +413,15 @@ namespace Janset.SDL2
 
         public static void SDL_GetRGBA(uint pixel, SDL_PixelFormatPtr format, out byte r, out byte g, out byte b, out byte a)
         {
-            r = default;
-            g = default;
-            b = default;
-            a = default;
-            fixed (byte* rPointer = &r)
-            fixed (byte* gPointer = &g)
-            fixed (byte* bPointer = &b)
-            fixed (byte* aPointer = &a)
-            {
-                SDL_GetRGBA(pixel, format, rPointer, gPointer, bPointer, aPointer);
-            }
+            byte rValue = default;
+            byte gValue = default;
+            byte bValue = default;
+            byte aValue = default;
+            SDL_GetRGBA(pixel, format, &rValue, &gValue, &bValue, &aValue);
+            r = rValue;
+            g = gValue;
+            b = bValue;
+            a = aValue;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_CalculateGammaRamp")]

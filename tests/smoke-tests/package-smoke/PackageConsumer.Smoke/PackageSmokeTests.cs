@@ -272,7 +272,7 @@ public sealed class PackageSmokeTests
         }
     }
 
-    private static unsafe byte[] LinkedMajors()
+    private static byte[] LinkedMajors()
     {
         SDL.SDL_GetVersion(out var core);
         return [core.major, SDL_image.IMG_Linked_Version().major, SDL_mixer.Mix_Linked_Version().major, SDL_ttf.TTF_Linked_Version().major];

@@ -40,47 +40,47 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct SDL_SurfacePtr : IEquatable<SDL_SurfacePtr>
     {
-        private readonly SDL_Surface* _value;
+        private readonly nint _value;
 
-        public SDL_SurfacePtr(SDL_Surface* value) => _value = value;
+        public SDL_SurfacePtr(SDL_Surface* value) => _value = (nint)value;
 
         public static SDL_SurfacePtr Null => default;
 
-        public SDL_Surface* Value => _value;
+        public SDL_Surface* Value => (SDL_Surface*)_value;
 
-        public bool IsNull => _value == null;
+        public bool IsNull => _value == 0;
 
-        public bool IsNotNull => _value != null;
+        public bool IsNotNull => _value != 0;
 
-        public uint flags => _value->flags;
+        public uint flags => Value->flags;
 
-        public SDL_PixelFormatPtr format => _value->format;
+        public SDL_PixelFormatPtr format => Value->format;
 
-        public int w => _value->w;
+        public int w => Value->w;
 
-        public int h => _value->h;
+        public int h => Value->h;
 
-        public int pitch => _value->pitch;
+        public int pitch => Value->pitch;
 
-        public nint pixels => _value->pixels;
+        public nint pixels => Value->pixels;
 
         public nint userdata
         {
-            get => _value->userdata;
-            set => _value->userdata = value;
+            get => Value->userdata;
+            set => Value->userdata = value;
         }
 
-        public int locked => _value->locked;
+        public int locked => Value->locked;
 
-        public SDL_Rect clip_rect => _value->clip_rect;
+        public SDL_Rect clip_rect => Value->clip_rect;
 
-        public int refcount => _value->refcount;
+        public int refcount => Value->refcount;
 
         public bool Equals(SDL_SurfacePtr other) => _value == other._value;
 
         public override bool Equals(object? obj) => obj is SDL_SurfacePtr other && Equals(other);
 
-        public override int GetHashCode() => ((nint)_value).GetHashCode();
+        public override int GetHashCode() => _value.GetHashCode();
 
         public static bool operator ==(SDL_SurfacePtr left, SDL_SurfacePtr right) => left.Equals(right);
 
@@ -88,7 +88,7 @@ namespace Janset.SDL2
 
         public static implicit operator SDL_SurfacePtr(SDL_Surface* value) => new SDL_SurfacePtr(value);
 
-        public static implicit operator SDL_Surface*(SDL_SurfacePtr value) => value._value;
+        public static implicit operator SDL_Surface*(SDL_SurfacePtr value) => value.Value;
     }
     #nullable restore
 
@@ -165,11 +165,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetColorKey(SDL_SurfacePtr surface, out uint key)
         {
-            key = default;
-            fixed (uint* keyPointer = &key)
-            {
-                return SDL_GetColorKey(surface, keyPointer);
-            }
+            uint keyValue = default;
+            var result = SDL_GetColorKey(surface, &keyValue);
+            key = keyValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -182,15 +181,14 @@ namespace Janset.SDL2
 
         public static int SDL_GetSurfaceColorMod(SDL_SurfacePtr surface, out byte r, out byte g, out byte b)
         {
-            r = default;
-            g = default;
-            b = default;
-            fixed (byte* rPointer = &r)
-            fixed (byte* gPointer = &g)
-            fixed (byte* bPointer = &b)
-            {
-                return SDL_GetSurfaceColorMod(surface, rPointer, gPointer, bPointer);
-            }
+            byte rValue = default;
+            byte gValue = default;
+            byte bValue = default;
+            var result = SDL_GetSurfaceColorMod(surface, &rValue, &gValue, &bValue);
+            r = rValue;
+            g = gValue;
+            b = bValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -203,11 +201,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetSurfaceAlphaMod(SDL_SurfacePtr surface, out byte alpha)
         {
-            alpha = default;
-            fixed (byte* alphaPointer = &alpha)
-            {
-                return SDL_GetSurfaceAlphaMod(surface, alphaPointer);
-            }
+            byte alphaValue = default;
+            var result = SDL_GetSurfaceAlphaMod(surface, &alphaValue);
+            alpha = alphaValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -220,11 +217,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetSurfaceBlendMode(SDL_SurfacePtr surface, out SDL_BlendMode blendMode)
         {
-            blendMode = default;
-            fixed (SDL_BlendMode* blendModePointer = &blendMode)
-            {
-                return SDL_GetSurfaceBlendMode(surface, blendModePointer);
-            }
+            SDL_BlendMode blendModeValue = default;
+            var result = SDL_GetSurfaceBlendMode(surface, &blendModeValue);
+            blendMode = blendModeValue;
+            return result;
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_SetClipRect")]
@@ -243,11 +239,9 @@ namespace Janset.SDL2
 
         public static void SDL_GetClipRect(SDL_SurfacePtr surface, out SDL_Rect rect)
         {
-            rect = default;
-            fixed (SDL_Rect* rectPointer = &rect)
-            {
-                SDL_GetClipRect(surface, rectPointer);
-            }
+            SDL_Rect rectValue = default;
+            SDL_GetClipRect(surface, &rectValue);
+            rect = rectValue;
         }
 
         [LibraryImport("SDL2")]
@@ -293,23 +287,23 @@ namespace Janset.SDL2
             }
         }
 
-        [LibraryImport("SDL2", EntryPoint = "SDL_UpperBlit")]
+        [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_UpperBlitPtr(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
+        public static partial int SDL_UpperBlit(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
 
         public static int SDL_UpperBlit(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
             fixed (SDL_Rect* dstrectPointer = &dstrect)
             {
-                return SDL_UpperBlitPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
+                return SDL_UpperBlit(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
             }
         }
 
         public static int SDL_UpperBlit(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
-            return SDL_UpperBlitPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
+            return SDL_UpperBlit(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
         }
 
         [LibraryImport("SDL2")]
@@ -347,23 +341,23 @@ namespace Janset.SDL2
             return SDL_SoftStretchLinearPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrect.HasValue ? &dstrectValue : null);
         }
 
-        [LibraryImport("SDL2", EntryPoint = "SDL_UpperBlitScaled")]
+        [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_UpperBlitScaledPtr(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
+        public static partial int SDL_UpperBlitScaled(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
 
         public static int SDL_UpperBlitScaled(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
             fixed (SDL_Rect* dstrectPointer = &dstrect)
             {
-                return SDL_UpperBlitScaledPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
+                return SDL_UpperBlitScaled(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
             }
         }
 
         public static int SDL_UpperBlitScaled(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst)
         {
             var srcrectValue = srcrect.GetValueOrDefault();
-            return SDL_UpperBlitScaledPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
+            return SDL_UpperBlitScaled(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
         }
 
         [LibraryImport("SDL2")]

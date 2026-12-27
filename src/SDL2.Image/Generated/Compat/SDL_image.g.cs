@@ -31,33 +31,33 @@ namespace Janset.SDL2.Image
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct IMG_AnimationPtr : IEquatable<IMG_AnimationPtr>
     {
-        private readonly IMG_Animation* _value;
+        private readonly nint _value;
 
-        public IMG_AnimationPtr(IMG_Animation* value) => _value = value;
+        public IMG_AnimationPtr(IMG_Animation* value) => _value = (nint)value;
 
         public static IMG_AnimationPtr Null => default;
 
-        public IMG_Animation* Value => _value;
+        public IMG_Animation* Value => (IMG_Animation*)_value;
 
-        public bool IsNull => _value == null;
+        public bool IsNull => _value == 0;
 
-        public bool IsNotNull => _value != null;
+        public bool IsNotNull => _value != 0;
 
-        public int w => _value->w;
+        public int w => Value->w;
 
-        public int h => _value->h;
+        public int h => Value->h;
 
-        public int count => _value->count;
+        public int count => Value->count;
 
-        public ReadOnlySpan<SDL_SurfacePtr> frames => new ReadOnlySpan<SDL_SurfacePtr>(_value->frames, checked((int)_value->count));
+        public ReadOnlySpan<SDL_SurfacePtr> frames => new ReadOnlySpan<SDL_SurfacePtr>(Value->frames, checked((int)Value->count));
 
-        public ReadOnlySpan<int> delays => new ReadOnlySpan<int>(_value->delays, checked((int)_value->count));
+        public ReadOnlySpan<int> delays => new ReadOnlySpan<int>(Value->delays, checked((int)Value->count));
 
         public bool Equals(IMG_AnimationPtr other) => _value == other._value;
 
         public override bool Equals(object? obj) => obj is IMG_AnimationPtr other && Equals(other);
 
-        public override int GetHashCode() => ((nint)_value).GetHashCode();
+        public override int GetHashCode() => _value.GetHashCode();
 
         public static bool operator ==(IMG_AnimationPtr left, IMG_AnimationPtr right) => left.Equals(right);
 
@@ -65,7 +65,7 @@ namespace Janset.SDL2.Image
 
         public static implicit operator IMG_AnimationPtr(IMG_Animation* value) => new IMG_AnimationPtr(value);
 
-        public static implicit operator IMG_Animation*(IMG_AnimationPtr value) => value._value;
+        public static implicit operator IMG_Animation*(IMG_AnimationPtr value) => value.Value;
     }
     #nullable restore
 

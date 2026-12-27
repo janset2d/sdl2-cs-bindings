@@ -83,6 +83,8 @@ A function has one friendly form with every pointer converted, not one for each 
 | `const T *` or `T *` with a count | `ReadOnlySpan<T>` or `Span<T>` | The count is the length. Spans that share a count must have the same length |
 | A table of a fixed size | the same | Refuses a shorter one before the call |
 | `const Uint16 *` text | `string` | Passes the UTF-16 units of the string itself, which already ends with a zero. SDL_ttf reads each unit as one character, so it shows no character outside the first 65,536 |
+| `T *` that SDL changes, or NULL, as the last parameter | `ref T`, and a form without the parameter | A `ref` cannot be null, so leaving it out passes NULL |
+| A returned pointer to one value of the caller's kind | `T`, or `T?` where C returns NULL | A copy |
 | A returned array with its count | `ReadOnlySpan<T>` | A view of SDL's memory, no copy. Only where the array lives as long as SDL |
 
 A function that only tolerates NULL takes `in`: `SDL_RectEmpty` answers for a NULL, but its header describes the area of a rectangle.
@@ -196,9 +198,29 @@ assumption. Force-opaque exceptions have config entries and rationale that chang
 SDL_RWops, SDL_SysWMinfo and SDL_SysWMmsg remain quarantined rather than exposing unproven layouts.
 
 Satellite generation resolves Core handles from configuration, not another family's generated files.
-Owner families emit their own handles; consumers reuse them. SDL_Surface and SDL_version are
-transparent structs and remain pointers where the C signature is a pointer, not by-value handles.
+Owner families emit their own handles; consumers reuse them.
 The public `SDL_Surface.map` field occupies a native private pointer slot and is reserved for SDL.
+
+### Records that SDL owns
+
+SDL also hands out the address of records whose fields the header shows, `SDL_Surface` first of all. The functions take and return
+them as `<Record>Ptr`, a readonly struct over the address:
+
+```csharp
+var surface = SDL_image.IMG_Load("player.png");
+int width = surface.w;                      // reads the field where SDL keeps it
+SDL_Surface* pointer = surface;             // converts both ways, for code that wants the pointer
+```
+
+- It has the size of the pointer, so it stands in the import itself and costs nothing. A property reads the record now and keeps
+  no copy. It keeps nothing alive either: reading after `SDL_FreeSurface` is the error that it is in C.
+- Every public field has a property, read-only like the header says. The manifest names the exceptions under `records`: what SDL keeps
+  to itself is hidden, and only what SDL lets the caller write has a setter.
+- A pointer to another record gives its type. A pointer with a count gives a span over SDL's memory. A text gives the UTF-8
+  bytes in place, and a `Get` method makes the string: `filename` and `GetFilename()`.
+- The record itself keeps its C layout and its pointers. A record that the caller owns, such as `SDL_Rect` or `SDL_Event`, has no such type;
+  where SDL returns the address of one, the function returns a copy.
+- The conversion is implicit in both directions, unlike that of a handle, because the pointer names the same type.
 
 [ADR-0008](../adr/0008-no-safehandle-in-v1.md) excludes SafeHandle types from the v1 binding.
 Ownership and resource lifetime belong to Janset2D; struct handles are the only binding handle form.
