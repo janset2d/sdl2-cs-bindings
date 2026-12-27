@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Builds and checks the Linux libraries of one commit. `tools.cs harvest-linux` starts it in the builder image with:
+# Runs `tools.cs ci-sim` for one commit and hands over its Linux libraries. `tools.cs harvest-linux` starts it in the builder
+# image with:
 #   /source.git   the Git folder of the checkout, read-only
 #   /vcpkg.git    the Git folder of its vcpkg submodule, read-only
 #   /out          its artifacts folder
@@ -38,11 +39,10 @@ curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
 bash /tmp/dotnet-install.sh --jsonfile global.json --install-dir "$DOTNET_ROOT"
 bash /tmp/dotnet-install.sh --channel 10.0 --runtime dotnet --install-dir "$DOTNET_ROOT"
 
-dotnet build build/_build/Build.csproj --configuration Release
-
-for target in EnsureVcpkgDependencies Harvest VerifyGlibcFloor NativeSmoke ValidateBindingLayouts; do
-  dotnet run --no-build --project build/_build/Build.csproj --configuration Release -- --target "$target" --rid "$rid"
-done
+# The logs of the steps stay in the container, so the steps print. ci-sim leaves the glibc check out, because a developer's own
+# Linux is newer than the oldest one we support.
+dotnet run --file tools.cs -- ci-sim --verbose
+dotnet run --file tools.cs -- build --target VerifyGlibcFloor --rid "$rid"
 
 # The checkout gets the libraries only now, after every check, and from a finished copy: a run that stops here leaves no
 # half file where Package looks. Consolidation has to run again, because its result did not have these libraries.

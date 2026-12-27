@@ -1,6 +1,6 @@
 # Repository Workflow
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 Claims, temporary work, Deviation and Documentation sessions are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -37,7 +37,8 @@ or generated-with footer, regardless of harness defaults.
 On work branches agents commit and push freely, open PRs once the local check passes, and file GitHub issues
 for product, test and documentation findings. Reserved for Deniz: merging into `master`, release dispatch and publish, tags,
 history rewrites, deleting tags or branches (except as below), repository creation and settings, anything
-touching the Linux builder base or glibc floor. At a reserved action, stop that action and report the evidence.
+touching the Linux builder base or glibc floor. At a reserved action, report the evidence, ask for
+his word on that action alone, and go on with the next agreed work, on top of the open pull request where it depends on it.
 
 Agents may delete a work branch without asking once its content is verified on `master` or a tag keeps
 its tip. Record its name and tip SHA in the companion repository first, and delete it only while it still
@@ -54,13 +55,31 @@ Product, test and documentation findings become GitHub issues. Capture current r
 matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
 an optional `platform:*` label, and an existing milestone. A new issue starts at `needs-triage`;
 [the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
-Deferred work has an explicit backlog issue or operational-state entry. Close a declined issue as not
+A review or an audit that finds two rules in conflict files the issue before it ends: a report that only mentions it is
+read once. Deferred work has an explicit backlog issue or operational-state entry. Close a declined issue as not
 planned, with the reason. A finding about process alone, and process records such as plans, handoffs and ledgers, live in the private
 companion repository.
 
 A declined finding gets one line with its reason in the pull request, and only when a later reader
 would find the same thing again. A reading without a pull request puts that line where the reading
 was asked for. Scratch notes, session messages, and review reports are evidence, not records.
+
+## Design proposals
+
+A question about the design reaches the maintainer with these answers, in plain words. Without them he has to ask
+for each one, and the proposal looks like a shortcut.
+
+1. **What is it?** For a reader who has not seen it, with a short example of the code before and after.
+2. **What do the standards say?** The .NET guideline and the contract in SDL's header, with their source.
+3. **What do the peers do?** Read in their code for this question, not remembered from an earlier study.
+4. **Why do we want it?** The line of the [purpose](../../AGENTS.md#purpose) or of the plan that it serves.
+5. **Which recorded decision does it touch?** Quote the rule, ADR or plan line, and say how a conflict goes away.
+   "None" is the result of a search.
+
+The price and the plain alternative stand beside the recommendation.
+
+When a recorded decision is reopened, an agent that is new to the question does the research. It reads that decision
+last, after it wrote down its own conclusion, because whoever knows the decision tends to confirm it.
 
 ## Claims about SDL and the tools
 

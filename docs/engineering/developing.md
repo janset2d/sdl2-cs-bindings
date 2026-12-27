@@ -107,8 +107,9 @@ dotnet run --file tools.cs -- ci-sim
 ```
 
 tools.cs cleans artifacts, then runs the Cake steps in this order: ResolveVersionsFromManifest,
-PreFlightCheck, EnsureVcpkgDependencies, Harvest, NativeSmoke, ValidateBindingLayouts,
-ConsolidateHarvest, Package, PackageConsumerSmoke. It writes the consumer override again after smoke, so the IDE does not retain
+PreFlightCheck, EnsureVcpkgDependencies, GenerateBindings with `--check --require-headers`, Harvest, NativeSmoke,
+ValidateBindingLayouts, ConsolidateHarvest, Package, PackageConsumerSmoke. A gate test compares the list with the release
+workflow. It writes the consumer override again after smoke, so the IDE does not retain
 versions that cleanup removed. Every stage in the summary must pass.
 
 Logs live under `.logs/tools/`, grouped by platform, command and run ID. Each Cake step has a log;
@@ -121,18 +122,18 @@ Inspect the first failing step rather than treating a later missing package as t
 dotnet run --file tools.cs -- harvest-linux
 ```
 
-This builds the Linux libraries in the [builder image](../../docker/linux-builder.Dockerfile) of the release workflow and
-checks them there: vcpkg, Harvest, VerifyGlibcFloor, NativeSmoke and ValidateBindingLayouts. It works on Windows, Linux and
+This runs [`ci-sim`](#host-rid-ci-rehearsal) in the [builder image](../../docker/linux-builder.Dockerfile) of the release
+workflow, from version resolution to the consumer smoke, and then VerifyGlibcFloor. It works on Windows, Linux and
 macOS, from the main checkout with its vcpkg submodule. On Linux too it is the way to get libraries that load on the oldest
-glibc we support. Unlike the release run it does not compare the generation stamps with the installed headers;
-`generate-bindings --check --require-headers` does that.
+glibc we support.
 
 `--rid` chooses `linux-x64` or `linux-arm64`. The default is the one that Docker runs without emulation, which is many times
 faster than the other.
 
 The [script](../../docker/harvest-linux.sh) builds what Git sees of the checkout: the last commit and the uncommitted
 changes of tracked files. The command lists untracked files, because they are left out. The libraries go to
-`artifacts/harvest_output/`, beside those of other systems, and only when every check passed.
+`artifacts/harvest_output/`, beside those of other systems, and only when every check passed. The packages of the run hold
+nothing but Linux and stay in the container.
 
 A Docker volume for each RID, `janset-harvest-<rid>`, keeps the SDK, the NuGet packages and the vcpkg builds, so only the
 first run with an image compiles everything. `docker volume rm` clears it.

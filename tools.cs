@@ -55,7 +55,7 @@ app.Configure(config =>
     config.AddCommand<CiSimCommand>("ci-sim");
     config
         .AddCommand<HarvestLinuxCommand>("harvest-linux")
-        .WithDescription("Builds and checks the Linux libraries in the builder image and puts them into artifacts/harvest_output.");
+        .WithDescription("Runs ci-sim in the builder image and puts its Linux libraries into artifacts/harvest_output.");
     config
         .AddCommand<BuildBindingGeneratorImageCommand>("build-binding-generator-image")
         .WithDescription("Builds the Linux x64 ABI-test image with manifest-pinned vcpkg state.");
@@ -584,6 +584,12 @@ namespace Tools
         {
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "EnsureVcpkgDependencies",
                     ["--target", "EnsureVcpkgDependencies", "--rid", hostRid], verbose))
+            {
+                return false;
+            }
+
+            if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "GenerateBindings --check",
+                    ["--target", "GenerateBindings", "--check", "--require-headers", "--rid", hostRid], verbose))
             {
                 return false;
             }
