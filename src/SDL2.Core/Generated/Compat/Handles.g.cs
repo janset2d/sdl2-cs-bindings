@@ -196,25 +196,6 @@ namespace Janset.SDL2
         public static explicit operator SDL_Sensor(nint value) => new(value);
     }
 
-    /// <include file='../Documentation/SDL_syswm.xml' path='doc/member[@name="SDL_SysWMinfo"]/*'/>
-    [StructLayout(LayoutKind.Sequential)]
-    public readonly partial struct SDL_SysWMinfo : IEquatable<SDL_SysWMinfo>
-    {
-        public SDL_SysWMinfo(nint value) { Value = value; }
-        public nint Value { get; }
-        public bool IsNull => Value == 0;
-        public bool IsNotNull => Value != 0;
-        public static SDL_SysWMinfo Null => default;
-        public nint DangerousGetHandle() => Value;
-        public bool Equals(SDL_SysWMinfo other) => Value == other.Value;
-        public override bool Equals(object obj) => obj is SDL_SysWMinfo other && Equals(other);
-        public override int GetHashCode() => Value.GetHashCode();
-        public static bool operator ==(SDL_SysWMinfo left, SDL_SysWMinfo right) => left.Equals(right);
-        public static bool operator !=(SDL_SysWMinfo left, SDL_SysWMinfo right) => !left.Equals(right);
-        public static explicit operator nint(SDL_SysWMinfo value) => value.Value;
-        public static explicit operator SDL_SysWMinfo(nint value) => new(value);
-    }
-
     /// <include file='../Documentation/SDL_syswm.xml' path='doc/member[@name="SDL_SysWMmsg"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_SysWMmsg : IEquatable<SDL_SysWMmsg>

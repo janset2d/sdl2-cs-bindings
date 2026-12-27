@@ -51,6 +51,9 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     /// <summary>A span of pixels. The name is that of the method of <c>PixelBuffer</c> that computes how many bytes SDL reads or writes.</summary>
     public bool IsPixels => Arguments.Length > 0 && Name is "Pixels" or "LumaPlane" or "ChromaPlane" or "ChromaPairs";
 
+    /// <summary>One value takes no arguments, or an output two: the field that SDL reads first, and the function that fills it.</summary>
+    public bool FitsOneValue => Arguments.Length == 0 || (Name == Out && Arguments.Split(',').Length == 2);
+
     /// <summary>The key of the result among the parameters of a form.</summary>
     public const string Result = "return";
 

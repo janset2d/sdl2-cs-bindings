@@ -134,7 +134,7 @@ internal sealed class ClangSharpFrontendTests
             [
                 "comments.h:5 Tagged() /** A tagged union. */",
                 "comments.h:6 Tagged.first() /**< behind a field */",
-                "comments.h:9 Tagged.nested() /** above a field of a type without a name */",
+                "comments.h:9 Tagged.inner.nested() /** above a field of a type without a name */",
                 "comments.h:12 Tagged() /** A tagged union. */",
                 "comments.h:14 Untagged() /** Only a typedef names it. */",
                 "comments.h:15 Untagged.MEMBER() /**< behind a value */",
@@ -293,7 +293,6 @@ internal sealed class ClangSharpFrontendTests
             ["SDL2:SDL_rwops.h:SDL_RWops"] = "Quarantined subclass-dependent native state.",
             ["SDL2:SDL_stdinc.h:SDL_DUMMY_ENUM"] = "Internal enum-width sentinel for the SDL headers.",
             ["SDL2:SDL_syswm.h:SDL_SysWMmsg"] = "Quarantined platform-dependent native state.",
-            ["SDL2:SDL_syswm.h:SDL_SysWMinfo"] = "Quarantined platform-dependent native state.",
         };
         declared.UnionWith(
         [

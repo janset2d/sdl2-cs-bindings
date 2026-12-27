@@ -113,12 +113,19 @@ internal sealed class ClangSharpNativeReader(ICakeContext context, IHostProcessR
 
             if (isRecord)
             {
-                foreach (var member in ReadComments(cursor, name))
+                foreach (var member in ReadComments(cursor, name == owner ? InnerName(parent, cursor, name) : name))
                 {
                     yield return member;
                 }
             }
         }
+    }
+
+    /// <summary>A type without a name counts as the field that has it, as <c>SDL_SysWMinfo.info.win</c>, because two of them can have a field of one name.</summary>
+    private static string InnerName(CXCursor parent, CXCursor type, string owner)
+    {
+        using var field = Declarations(parent).FirstOrDefault(member => member.Kind == CXCursor_FieldDecl && member.Type.CanonicalType.Declaration == type).Spelling;
+        return field.ToString() is { Length: > 0 } name ? $"{owner}.{name}" : owner;
     }
 
     /// <summary>SDL describes an opaque type above its tag, and C# has the name of the typedef.</summary>
@@ -134,7 +141,7 @@ internal sealed class ClangSharpNativeReader(ICakeContext context, IHostProcessR
         return own.ToString().Length == 0 && tag.Kind == CXCursor_StructDecl && tag.Definition.IsNull ? tag : cursor;
     }
 
-    /// <summary>Clang names a type without a tag after its typedef. A type inside a record has neither, and its fields count as those of the record.</summary>
+    /// <summary>Clang names a type without a tag after its typedef. A type inside a record has neither.</summary>
     private static string? TypeName(CXCursor cursor)
     {
         using var spelling = cursor.Type.Spelling;

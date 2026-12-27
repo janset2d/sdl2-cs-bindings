@@ -138,6 +138,7 @@ the harvested library bytes and, where vcpkg supplies SPDX records, that the mea
 libraries match them. The byte comparison cannot identify the harvest run that
 copied those files. The compiler command describes the measurement unit. The pinned ClangSharp reader compares row kinds,
 member and enumerator names in both directions, including union arms that share an offset.
+`ABSENT` names a member that the header has on another system only, and the comparison leaves out nothing else.
 Its inventory test follows canonical record types through aliases and arrays. It rejects
 `SDL_GUID` and `SDL_JoystickGUID` embedded by value because their standalone alignment
 exception cannot establish the layout of a containing record.

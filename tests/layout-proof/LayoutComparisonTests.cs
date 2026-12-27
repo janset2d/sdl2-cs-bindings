@@ -78,6 +78,24 @@ public sealed class LayoutComparisonTests
         await Assert.That(error.Message).Contains("SDL_ControllerSensorEvent.data");
     }
 
+    /// <summary>A wrong condition in C names a member absent on the system that has to measure it, or one that every system measures.</summary>
+    [Test]
+    [Arguments("x11", "win-x64", true)]
+    [Arguments("x11", "linux-x64", false)]
+    [Arguments("win", "win-x64", false)]
+    [Arguments("wl", "win-x64", false)]
+    public async Task LeaveOutAbsent_Should_Forgive_Only_A_Member_That_Another_System_Measures(string member, string rid, bool isForgiven)
+    {
+        var path = $"SDL2/SDL_SysWMinfo.info.{member}";
+        var managed = new LayoutMeasurements([]);
+        managed.Rows.AddRange([new($"{path}.offset", 8), new($"{path}.window.offset", 16)]);
+        KeyValuePair<string, long>[] native = [new($"{path}.not-declared", 1)];
+
+        managed.LeaveOutAbsent(native, rid);
+
+        await Assert.That(LayoutComparison.Compare(native, managed.Rows).Length).IsEqualTo(isForgiven ? 0 : 3);
+    }
+
     [Test]
     public async Task Compare_Should_Refuse_A_Missing_Zero_Offset_Union_Arm()
     {

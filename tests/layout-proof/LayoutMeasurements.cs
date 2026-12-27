@@ -20,6 +20,22 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
         return row.TryGetProperty("path", out var path) ? $"{root}.{path.GetString()}" : root;
     }
 
+    /// <summary>A member that C has on another system only is no difference here. C alone does not decide that, because a wrong condition would hide it everywhere.</summary>
+    internal void LeaveOutAbsent(IEnumerable<KeyValuePair<string, long>> native, string rid)
+    {
+        const string absent = ".not-declared";
+        var named = native.Select(row => row.Key).ToHashSet(StringComparer.Ordinal);
+        var members = LayoutMappings.MeasuredOn
+            .Where(member => !rid.StartsWith(member.Value, StringComparison.Ordinal) && named.Contains(member.Key + absent))
+            .Select(member => member.Key)
+            .Where(member => Rows.Exists(row => IsBelow(row, member)))
+            .ToList();
+        Rows.RemoveAll(row => members.Exists(member => IsBelow(row, member)));
+        Rows.AddRange(members.Select(member => new KeyValuePair<string, long>(member + absent, 1)));
+
+        static bool IsBelow(KeyValuePair<string, long> row, string member) => row.Key.StartsWith(member + ".", StringComparison.Ordinal);
+    }
+
     internal static KeyValuePair<string, long>[] Native(JsonElement rows)
     {
         List<KeyValuePair<string, long>> result = [];

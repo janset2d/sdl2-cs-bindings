@@ -159,6 +159,15 @@ internal static class LayoutMappings
         Add<SDL_SurfacePtr>,
         Add<SDL_SysWMEvent>,
         Add<SDL_SysWMinfo>,
+        Add<SDL_SysWMinfo._info_e__Union>,
+        Add<SDL_SysWMinfo._info_e__Union._win_e__Struct>,
+        Add<SDL_SysWMinfo._info_e__Union._winrt_e__Struct>,
+        Add<SDL_SysWMinfo._info_e__Union._x11_e__Struct>,
+        Add<SDL_SysWMinfo._info_e__Union._cocoa_e__Struct>,
+        Add<SDL_SysWMinfo._info_e__Union._uikit_e__Struct>,
+        Add<SDL_SysWMinfo._info_e__Union._wl_e__Struct>,
+        Add<SDL_SysWMinfo._info_e__Union._android_e__Struct>,
+        Add<SDL_SysWMinfo._info_e__Union._kmsdrm_e__Struct>,
         Add<SDL_SysWMmsg>,
         Add<SDL_SystemCursor>,
         Add<SDL_TextEditingEvent>,
@@ -255,11 +264,19 @@ internal static class LayoutMappings
         "SDL_Window", "SDL_GLContext", "SDL_MetalView", "Mix_Music", "TTF_Font"
     ];
 
-    internal static readonly string[] Quarantined = ["SDL_RWops", "SDL_SysWMinfo", "SDL_SysWMmsg"];
+    internal static readonly string[] Quarantined = ["SDL_RWops", "SDL_SysWMmsg"];
 
     /// <summary>Value types that only managed code sees; no record, parameter or return value uses them.</summary>
     internal static readonly string[] ManagedOnly =
         ["SDL2/PreformattedText", "SDL2/NativeText", "SDL2_image/NativeText", "SDL2_mixer/NativeText", "SDL2_ttf/NativeText"];
+
+    /// <summary>The system whose C compiler has to measure a member that needs a header of that system. It may be absent on the others, and no other member may be.</summary>
+    internal static readonly Dictionary<string, string> MeasuredOn = new(StringComparer.Ordinal)
+    {
+        ["SDL2/SDL_SysWMinfo.info.win"] = "win",
+        ["SDL2/SDL_SysWMinfo.info.winrt"] = "win",
+        ["SDL2/SDL_SysWMinfo.info.x11"] = "linux",
+    };
 
     internal static readonly string[] ConditionalEnums = ["SDL_WinRT_DeviceFamily", "SDL_WinRT_Path"];
 

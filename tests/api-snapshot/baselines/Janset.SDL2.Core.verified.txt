@@ -876,6 +876,8 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_SurfacePtr SDL_GetWindowSurface(Janset.SDL2.SDL_Window window) { }
         public static string SDL_GetWindowTitle(Janset.SDL2.SDL_Window window) { }
         public static unsafe byte* SDL_GetWindowTitlePtr(Janset.SDL2.SDL_Window window) { }
+        public static Janset.SDL2.SDL_bool SDL_GetWindowWMInfo(Janset.SDL2.SDL_Window window, out Janset.SDL2.SDL_SysWMinfo info) { }
+        public static unsafe Janset.SDL2.SDL_bool SDL_GetWindowWMInfo(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_SysWMinfo* info) { }
         public static Janset.SDL2.SDL_YUV_CONVERSION_MODE SDL_GetYUVConversionMode() { }
         public static Janset.SDL2.SDL_YUV_CONVERSION_MODE SDL_GetYUVConversionModeForResolution(int width, int height) { }
         public static void SDL_HapticClose(Janset.SDL2.SDL_Haptic haptic) { }
@@ -3645,21 +3647,72 @@ namespace Janset.SDL2
         public uint timestamp;
         public Janset.SDL2.SDL_EventType type;
     }
-    public readonly struct SDL_SysWMinfo : System.IEquatable<Janset.SDL2.SDL_SysWMinfo>
+    public struct SDL_SysWMinfo
     {
-        public SDL_SysWMinfo(nint value) { }
-        public bool IsNotNull { get; }
-        public bool IsNull { get; }
-        public nint Value { get; }
-        public static Janset.SDL2.SDL_SysWMinfo Null { get; }
-        public nint DangerousGetHandle() { }
-        public bool Equals(Janset.SDL2.SDL_SysWMinfo other) { }
-        public override bool Equals(object obj) { }
-        public override int GetHashCode() { }
-        public static nint op_Explicit(Janset.SDL2.SDL_SysWMinfo value) { }
-        public static Janset.SDL2.SDL_SysWMinfo op_Explicit(nint value) { }
-        public static bool operator !=(Janset.SDL2.SDL_SysWMinfo left, Janset.SDL2.SDL_SysWMinfo right) { }
-        public static bool operator ==(Janset.SDL2.SDL_SysWMinfo left, Janset.SDL2.SDL_SysWMinfo right) { }
+        public Janset.SDL2.SDL_SysWMinfo._info_e__Union info;
+        public Janset.SDL2.SDL_SYSWM_TYPE subsystem;
+        public Janset.SDL2.SDL_version version;
+        public struct _info_e__Union
+        {
+            public Janset.SDL2.SDL_SysWMinfo._info_e__Union._android_e__Struct android;
+            public Janset.SDL2.SDL_SysWMinfo._info_e__Union._cocoa_e__Struct cocoa;
+            [System.Runtime.CompilerServices.FixedBuffer(typeof(byte), 64)]
+            public Janset.SDL2.SDL_SysWMinfo._info_e__Union.<dummy>e__FixedBuffer dummy;
+            public Janset.SDL2.SDL_SysWMinfo._info_e__Union._kmsdrm_e__Struct kmsdrm;
+            public Janset.SDL2.SDL_SysWMinfo._info_e__Union._uikit_e__Struct uikit;
+            public Janset.SDL2.SDL_SysWMinfo._info_e__Union._win_e__Struct win;
+            public Janset.SDL2.SDL_SysWMinfo._info_e__Union._winrt_e__Struct winrt;
+            public Janset.SDL2.SDL_SysWMinfo._info_e__Union._wl_e__Struct wl;
+            public Janset.SDL2.SDL_SysWMinfo._info_e__Union._x11_e__Struct x11;
+            public struct _android_e__Struct
+            {
+                public nint surface;
+                public nint window;
+            }
+            public struct _cocoa_e__Struct
+            {
+                public nint window;
+            }
+            public struct _kmsdrm_e__Struct
+            {
+                public int dev_index;
+                public int drm_fd;
+                public nint gbm_dev;
+            }
+            public struct _uikit_e__Struct
+            {
+                public uint colorbuffer;
+                public uint framebuffer;
+                public uint resolveFramebuffer;
+                public nint window;
+            }
+            public struct _win_e__Struct
+            {
+                public nint hdc;
+                public nint hinstance;
+                public nint window;
+            }
+            public struct _winrt_e__Struct
+            {
+                public nint window;
+            }
+            public struct _wl_e__Struct
+            {
+                public nint display;
+                public nint egl_window;
+                public nint shell_surface;
+                public nint surface;
+                public nint xdg_popup;
+                public nint xdg_positioner;
+                public nint xdg_surface;
+                public nint xdg_toplevel;
+            }
+            public struct _x11_e__Struct
+            {
+                public nint display;
+                public nuint window;
+            }
+        }
     }
     public readonly struct SDL_SysWMmsg : System.IEquatable<Janset.SDL2.SDL_SysWMmsg>
     {

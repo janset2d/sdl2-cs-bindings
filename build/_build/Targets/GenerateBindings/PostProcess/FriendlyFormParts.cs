@@ -78,6 +78,13 @@ internal sealed class FriendlyFormParts
                 // caller may pass the same variable as an input.
                 Add($"out {element} {identifier}", $"&{local}Value");
                 Line(_locals, $"{element} {local}Value = default;");
+
+                // SDL reads one field first, as in out(version,SDL_VERSION), and the function behind it fills that field.
+                if (kind.Arguments.Split(',') is [var field, var filledBy])
+                {
+                    Line(_locals, $"{filledBy}(out {local}Value.{field});");
+                }
+
                 Line(_outputs, $"{identifier} = {local}Value;");
                 break;
             case FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span:

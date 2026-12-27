@@ -19,8 +19,9 @@ internal static class DocumentedMember
             return [];
         }
 
-        // The fields of a type inside a record count as those of the record.
-        var owner = member.Ancestors().OfType<BaseTypeDeclarationSyntax>().LastOrDefault()?.Identifier.ValueText;
+        // A type inside a record counts as the field that has it, as _info_e__Union does for info.
+        var types = member.Ancestors().OfType<BaseTypeDeclarationSyntax>().Select(type => type.Identifier.ValueText).Reverse().ToArray();
+        var owner = types.Length == 0 ? null : string.Join('.', types.Select(type => type.IndexOf("_e__", StringComparison.Ordinal) is > 0 and var end ? type[1..end] : type));
         var name = member switch
         {
             BaseTypeDeclarationSyntax type => type.Identifier.ValueText,

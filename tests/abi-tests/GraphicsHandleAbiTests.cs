@@ -112,6 +112,14 @@ public sealed class GraphicsHandleAbiTests
     }
 
     [Test]
+    public async Task WindowInfo_Should_Give_The_Handle_Of_The_Window()
+    {
+        var title = await RunAsync(nameof(WindowInfo_Should_Give_The_Handle_Of_The_Window), static values => values.GetProperty("Title").GetString());
+
+        await Assert.That(title).IsEqualTo(GraphicsLifecycle.WindowTitle);
+    }
+
+    [Test]
     public async Task VulkanSurface_Should_Write_Within_The_Guarded_Output()
     {
         var result = await RunAsync(nameof(VulkanSurface_Should_Write_Within_The_Guarded_Output), static values => (

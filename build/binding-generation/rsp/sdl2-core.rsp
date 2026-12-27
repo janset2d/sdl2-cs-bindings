@@ -39,14 +39,10 @@ SDL_HAPTIC_INERTIA
 SDL_HAPTIC_FRICTION
 SDL_HAPTIC_CUSTOM
 
-# SDL_GetWindowWMInfo needs an unproven platform-specific union layout.
 # SDL_RWFromFP needs a portable C FILE mapping. SDL_DUMMY_ENUM is a compiler
 # size check, not API. SDL_LogMessageV, SDL_vsnprintf, SDL_vsscanf and
 # SDL_vasprintf take va_list, which has no portable C# P/Invoke mapping.
-# Opaque stubs used by event pointers remain generated; only the function
-# exposing the unproven union layout is deferred.
 --exclude
-SDL_GetWindowWMInfo
 SDL_RWFromFP
 SDL_DUMMY_ENUM
 SDL_LogMessageV

@@ -807,16 +807,9 @@
               "wiki_evidence": "This is the read/write operation structure -- very basic."
             },
             {
-              "name": "SDL_SysWMinfo",
-              "header": "SDL_syswm.h",
-              "reason": "Platform-dependent union (X11, Wayland, Cocoa, Win32, KMSDRM, ...). The union layout varies by build platform via #if defined(SDL_VIDEO_DRIVER_*) and is unsafe to expose in a cross-platform binding because the active member depends on runtime platform, not on the .NET caller's compile-time selection.",
-              "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMinfo",
-              "wiki_evidence": "The custom window manager information structure."
-            },
-            {
               "name": "SDL_SysWMmsg",
               "header": "SDL_syswm.h",
-              "reason": "Platform-dependent union mirroring SDL_SysWMinfo (same #if defined(SDL_VIDEO_DRIVER_*) layout variance). Same opaque rationale: cross-platform binding cannot safely expose platform-conditional union members.",
+              "reason": "The record has no common size: 40 bytes on Windows x64, 24 on Windows x86 and 200 on Linux x64, because each system puts its own message or event in its union. SDL_SetWindowsMessageHook gives the messages of Windows.",
               "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMmsg",
               "wiki_evidence": "The custom event structure."
             }
@@ -1062,7 +1055,9 @@
         },
         "documentation": {
           "mistakes": {
-            "SDL_Log": { "= * \\param fmt": "\\param fmt" }
+            "SDL_Log": { "= * \\param fmt": "\\param fmt" },
+            "SDL_GetWindowWMInfo": { "You must include SDL_syswm.h for the declaration of SDL_SysWMinfo.": "" },
+            "SDL_SysWMinfo": { "will be one of SDL_SYSWM_TYPE.": "`subsystem` is one of SDL_SYSWM_TYPE. Only the member of `info` that it names is valid." }
           },
           "added_parameters": {
             "SDL_hid_open_path": { "bExclusive": "non-zero to keep other programs from opening the device at the same time. Only Windows does this; the other systems ignore it." },
@@ -1090,6 +1085,7 @@
             "SDL_GetWindowBordersSize": { "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0 (if a non-NULL pointer is provided), as if the window in question was borderless.": "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0, as if the window in question was borderless." },
             "SDL_GetWindowData": { "the name of the pointer.": null },
             "SDL_GetWindowOpacity": { "The parameter `opacity` is ignored if it is NULL.": "" },
+            "SDL_GetWindowWMInfo": { "The caller must initialize the `info` structure's version by using `SDL_VERSION(&info.version)`, and then this function will fill in the rest of the structure with information about the given window.": "This function fills in the structure with information about the given window. The member of `info.info` that `info.subsystem` names is valid, and no other. The call hands over no ownership: free none of the handles." },
             "SDL_LoadFile": { "The data is allocated with a zero byte at the end (null terminated) for convenience.": null },
             "SDL_LoadWAV_RW": {
               "If `freesrc` is non-zero, the data source gets automatically closed and freed before the function returns.": null,
@@ -1352,6 +1348,7 @@
           "SDL_RenderLogicalToWindow": { "windowX": "out", "windowY": "out" },
           "SDL_RenderWindowToLogical": { "logicalX": "out", "logicalY": "out" },
           "SDL_SetWindowDisplayMode": { "mode": "in?" },
+          "SDL_GetWindowWMInfo": { "info": "out(version,SDL_VERSION)" },
           "SDL_ShowMessageBox": { "messageboxdata": "in", "buttonid": "out" },
           "SDL_UpdateWindowSurfaceRects": { "rects": "ReadOnlySpan(numrects)" },
           "SDL_Vulkan_CreateSurface": { "surface": "out" },

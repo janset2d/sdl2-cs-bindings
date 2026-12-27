@@ -164,6 +164,7 @@ IDs against production registrations. It never resolves installed headers or run
 The kinds of `friendly_forms` are `utf8`, `latin1` and `utf16` for a text, `freed` for a text that SDL allocates for the caller, `in`, `ref` and `out` for one value, `Span(count)` and
 `ReadOnlySpan(count)` for many, and `pointer` for a slot that keeps its pointer. The brackets name the parameter that holds
 the length, or the number of elements. In `Span(maxnum*size)` the second one is the size of an element, and the form passes 1 for it. `value` returns a copy of what the result points to. A `?` as in `utf8?`, `in?` or `Span?(count)` says that NULL has a meaning in C.
+`out(version,SDL_VERSION)` fills the field `version` of the record with that function before the call, because SDL reads it.
 `in` and `ReadOnlySpan` need a `const` in the header, `ref`, `out` and `Span` its absence.
 `bytes(datasize)` is memory that SDL allocates for the caller, as a returned `void *` or behind a `Uint8 **`, and the brackets name the output with its length. The form frees it
 with `SDL_free`, or with the function that the header names, as in `bytes(audio_len,SDL_FreeWAV)`; that one has to belong to the family, return nothing and take only the memory. Behind an output, the function has to say whether it

@@ -240,7 +240,7 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             { Name: FriendlyFormKind.Utf16, TakesNull: false } => isConstant && type.ToString() == "ushort*",
             { Name: FriendlyFormKind.In } => isValue && isConstant,
             { Name: FriendlyFormKind.Ref, TakesNull: true } => isValue && !isConstant && parameter == parameters.Last(),
-            { Name: FriendlyFormKind.Ref or FriendlyFormKind.Out, TakesNull: false } => isValue && !isConstant,
+            { Name: FriendlyFormKind.Ref or FriendlyFormKind.Out, TakesNull: false, FitsOneValue: true } => isValue && !isConstant,
             { Name: FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span } => isArray && isConstant == (kind.Name == FriendlyFormKind.ReadOnlySpan),
             _ => false,
         };

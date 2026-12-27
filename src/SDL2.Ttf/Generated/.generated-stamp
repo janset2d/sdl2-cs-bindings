@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:9c0771ab214ea13d718a9031cd35a67614ce487f3921dcd459dc4aa090984b9c",
+  "config_fingerprint": "sha256:fcf48e105e55aeacacf64f7798d544a45083f33acd48dfadd6e6b9333ccaa340",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -244,15 +244,8 @@
         },
         {
           "header": "SDL_syswm.h",
-          "name": "SDL_SysWMinfo",
-          "reason": "Platform-dependent union (X11, Wayland, Cocoa, Win32, KMSDRM, ...). The union layout varies by build platform via #if defined(SDL_VIDEO_DRIVER_*) and is unsafe to expose in a cross-platform binding because the active member depends on runtime platform, not on the .NET caller\u0027s compile-time selection.",
-          "wiki_evidence": "The custom window manager information structure.",
-          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMinfo"
-        },
-        {
-          "header": "SDL_syswm.h",
           "name": "SDL_SysWMmsg",
-          "reason": "Platform-dependent union mirroring SDL_SysWMinfo (same #if defined(SDL_VIDEO_DRIVER_*) layout variance). Same opaque rationale: cross-platform binding cannot safely expose platform-conditional union members.",
+          "reason": "The record has no common size: 40 bytes on Windows x64, 24 on Windows x86 and 200 on Linux x64, because each system puts its own message or event in its union. SDL_SetWindowsMessageHook gives the messages of Windows.",
           "wiki_evidence": "The custom event structure.",
           "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMmsg"
         }
@@ -762,7 +755,7 @@
     "build/_build/Targets/GenerateBindings/Documentation/DocumentationDecisions.cs": "sha256:7a5fedeb4c0c0faea5410b7a8349e41fa4d90183294c441606b8c2e304f4dcc2",
     "build/_build/Targets/GenerateBindings/Documentation/DocumentationLinks.cs": "sha256:2b5504fd7907a4634a06f30c5afab3b0bc140c713a184654cbba823f2675fb04",
     "build/_build/Targets/GenerateBindings/Documentation/DocumentationWriter.cs": "sha256:12aabbcd13131abe6135b90edc5eea52b1cab9555a609f730cd50a9297bf042c",
-    "build/_build/Targets/GenerateBindings/Documentation/DocumentedMember.cs": "sha256:65db83c6dab55c7e3695ccb0ff4ac093ef0dda306e9694a811245be128ff6bff",
+    "build/_build/Targets/GenerateBindings/Documentation/DocumentedMember.cs": "sha256:54386a5aab5ccf3dedaf68858860320a71a22fee19943673969ef3bc81d8ae38",
     "build/_build/Targets/GenerateBindings/Documentation/FormKinds.cs": "sha256:0a3721c35dff375af6524af433e3bca926b32f2516f0e7fa2fa4a119feb05a7d",
     "build/_build/Targets/GenerateBindings/Documentation/FriendlySentenceRules.cs": "sha256:975abdad811505a1682f57dc63502652a631b407949490be80682f560f9402f0",
     "build/_build/Targets/GenerateBindings/Documentation/FriendlyTextAdapter.cs": "sha256:02857af24397129848c3ce807dd392379d701161bbaedb57fe428199b3457a8e",
@@ -827,9 +820,9 @@
     "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
     "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:298effbaf9102ed8ea748802102f9a22397991acd776cd045c9552e0cb8b8922",
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:0064fcadb14b979b1b8910367f3f3792e205ea2c670834af45df48062855e420",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:dbc14607bc95f6a318fae3f3432e988d923f055fd116d779b13bfba9e960a82d",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:de2e9440a9162441d989fcaf70e5ddbfae9468994611e8888189bb5877e7ec8b",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:11824200b648e7be2ccfbb03e4138f0627e5f98af5ace6dbc45940305d94afae",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:0eeff759cbf4699ce53c81486601295df76b37e37e3b3c68db16d1c39caa1d5b",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:0fca2b446eae436b20d87a076e4d571d259a6aae2d20c70bf6e59fa5c8073d5f",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -850,7 +843,7 @@
     "build/_build/Targets/GenerateBindings/RequiredSdlHeader.cs": "sha256:20995a78479cf855313157005449e1f536f2977bb93bd262ce1e90b686320172",
     "build/_build/Targets/GenerateBindings/UpstreamInventory.cs": "sha256:ccc70167e167db131b2c68e341dce3926b650dbb4e5593d497a0cdc228722518",
     "build/_build/Tools/ClangSharp/ClangSharpFrontend.cs": "sha256:6d31ad762ccea71cd5e1f969169361715c127f002452e7e1001e1eadb624a961",
-    "build/_build/Tools/ClangSharp/ClangSharpNativeReader.cs": "sha256:583ad74c5af623e4c15673fcc233d2ea83324a45e8821a17e6a037c8bcc7749e",
+    "build/_build/Tools/ClangSharp/ClangSharpNativeReader.cs": "sha256:6a9c65ba9a27cb0436cb5bc1a0f51040ca9aedcdb6ab260ab6cf4c7c1fcec216",
     "build/_build/Tools/ClangSharp/ClangSharpNativeSignature.cs": "sha256:96cd87e507ed0675488fb5ca7f4c01722f2403b8e9576ea47cbb8e023ffa4c90",
     "build/_build/Tools/ClangSharp/ClangSharpNativeTool.cs": "sha256:41417a1a8971b695a9f0f228e68bfcef39fa07c838c5c4d45ed260ffbb827a61",
     "build/_build/Tools/ClangSharp/ClangSharpResult.cs": "sha256:27bee2a6f8794d9815d70f30bc19d759ee5aef1cf162ffdfe53c0e4e7462ec9c",
@@ -863,10 +856,10 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Ttf/SDL2.Ttf.csproj": "sha256:a1d87ffeb693bd868e1e88f156c2f7f589800f65cd1bc00af325943594da5b8b"
   },
-  "generator_source_fingerprint": "sha256:e5441eee879bdd079969135e1b352ed0f6480acfd28f04d4513c32f310a6eae4",
+  "generator_source_fingerprint": "sha256:a5f97b069e92dd00055ecaea47a1c6bbbe32af4668bbf057636783b39987f8d1",
   "header_count": 1,
-  "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
-  "header_input_count": 103,
+  "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
+  "header_input_count": 106,
   "header_inputs": {
     "include/SDL.h": "sha256:952e89e1dc4e0dd1a7bea6a153df632b8cdb6e433a9b3b0702c5ffe15b9b9360",
     "include/SDL2_framerate.h": "sha256:67d1aa91c86f76d71f46ed34abc548af16aee151ded97b554e8b20e09c994990",
@@ -955,8 +948,11 @@
     "include/begin_code.h": "sha256:9803dab29fb4522ce3500ab789260e9622df6307ce90f92ad20c1808e19c4e7b",
     "include/close_code.h": "sha256:4599e9cedba7451ff07a6306f0b7531beed05b1c5a65b1a2613d1b771be43fda",
     "shim/build/binding-generation/shims/platform-headers/AvailabilityMacros.h": "sha256:518ecd9ec4ce945e4486d9c1fc949a084c7f16225a23e722f410a9a800fc3e17",
+    "shim/build/binding-generation/shims/platform-headers/Inspectable.h": "sha256:fafdfa6ed93355e5d012e912e207e90521ea6f88d11a2a94dc2d729ed6d72dc1",
     "shim/build/binding-generation/shims/platform-headers/SDL_config.h": "sha256:482be39892879bc20f1b7c99d29d39100690ef3b5339bba35c8c2f77ce093774",
     "shim/build/binding-generation/shims/platform-headers/TargetConditionals.h": "sha256:d3f144158c3f5ad9831440f3901a996715a0726813b215415388cea4978306e8",
+    "shim/build/binding-generation/shims/platform-headers/X11/Xatom.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "shim/build/binding-generation/shims/platform-headers/X11/Xlib.h": "sha256:20f9fd8a5ee2298a505136b6d0534110c5bc9aa2086840d62d7f964bd03a0bbc",
     "shim/build/binding-generation/shims/platform-headers/endian.h": "sha256:5ca730656bfd1e23f36855bdacb72c8e8001c0a230bd276431cb2851e2ac6404",
     "shim/build/binding-generation/shims/platform-headers/immintrin.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
     "shim/build/binding-generation/shims/platform-headers/intrin.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
@@ -1092,8 +1088,11 @@
   ],
   "shim_inputs": {
     "build/binding-generation/shims/platform-headers/AvailabilityMacros.h": "sha256:518ecd9ec4ce945e4486d9c1fc949a084c7f16225a23e722f410a9a800fc3e17",
+    "build/binding-generation/shims/platform-headers/Inspectable.h": "sha256:fafdfa6ed93355e5d012e912e207e90521ea6f88d11a2a94dc2d729ed6d72dc1",
     "build/binding-generation/shims/platform-headers/SDL_config.h": "sha256:482be39892879bc20f1b7c99d29d39100690ef3b5339bba35c8c2f77ce093774",
     "build/binding-generation/shims/platform-headers/TargetConditionals.h": "sha256:d3f144158c3f5ad9831440f3901a996715a0726813b215415388cea4978306e8",
+    "build/binding-generation/shims/platform-headers/X11/Xatom.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "build/binding-generation/shims/platform-headers/X11/Xlib.h": "sha256:20f9fd8a5ee2298a505136b6d0534110c5bc9aa2086840d62d7f964bd03a0bbc",
     "build/binding-generation/shims/platform-headers/endian.h": "sha256:5ca730656bfd1e23f36855bdacb72c8e8001c0a230bd276431cb2851e2ac6404",
     "build/binding-generation/shims/platform-headers/immintrin.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
     "build/binding-generation/shims/platform-headers/intrin.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",

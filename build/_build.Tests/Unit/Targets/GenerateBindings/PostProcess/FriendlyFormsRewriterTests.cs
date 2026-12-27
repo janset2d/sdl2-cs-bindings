@@ -34,7 +34,8 @@ public sealed class FriendlyFormsRewriterTests
             ("SDL_LoadBytes", "file utf8, size out, return bytes(size)"),
             ("SDL_LoadSound", "spec out, samples bytes(length,SDL_FreeSound), length out, return value?"),
             ("SDL_Fetch", "data bytes(length), length out"),
-            ("SDL_ReadPixels", "rect in?, pixels Pixels(renderer,rect,pitch)")),
+            ("SDL_ReadPixels", "rect in?, pixels Pixels(renderer,rect,pitch)"),
+            ("SDL_GetInfo", "info out(version,SDL_VERSION)")),
         RawForms = ImmutableDictionary<string, ImmutableList<string>>.Empty
             .Add("The caller frees the result.", ["SDL_Copy", "SDL_Count", "SDL_FreeSound"])
             .Add("A function pointer needs unsafe in every form.", ["SDL_GetFilter"]),
@@ -97,6 +98,9 @@ public sealed class FriendlyFormsRewriterTests
     [Arguments("SDL_GetKeys", "numkeys ref, return ReadOnlySpan(numkeys)", "ReadOnlySpan(numkeys)", "return")]
     [Arguments("SDL_GetKeys", "numkeys pointer, return ReadOnlySpan(numkeys)", "ReadOnlySpan(numkeys)", "return")]
     [Arguments("SDL_GetFilter", "filter out", "out", "filter")]
+    [Arguments("SDL_GetInfo", "info out(version)", "out(version)", "info")]
+    [Arguments("SDL_GetInfo", "info out(version,SDL_VERSION,minor)", "out(version,SDL_VERSION,minor)", "info")]
+    [Arguments("SDL_GetInfo", "info ref(version,SDL_VERSION)", "ref(version,SDL_VERSION)", "info")]
     [Arguments("SDL_Ramp", "ramp out(256), red ReadOnlySpan?(256)", "out(256)", "ramp")]
     [Arguments("SDL_Ramp", "ramp Span(0), red ReadOnlySpan?(256)", "Span(0)", "ramp")]
     [Arguments("SDL_Ramp", "ramp Span(256abc), red ReadOnlySpan?(256)", "Span(256abc)", "ramp")]

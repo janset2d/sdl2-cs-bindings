@@ -215,7 +215,7 @@ pointers and out positions where required. The one-pointer storage must remain A
 Prefer the public typedef name over the struct tag: SDL_hid_device, not a second SDL_hid_device_;
 SDL_sem, not a second SDL_semaphore. Detect empty structs used as pointers without a Core-prefix
 assumption. Force-opaque exceptions have config entries and rationale that change with this policy.
-SDL_RWops, SDL_SysWMinfo and SDL_SysWMmsg remain quarantined rather than exposing unproven layouts.
+SDL_RWops and SDL_SysWMmsg remain quarantined, because neither has one layout.
 
 Satellite generation resolves Core handles from configuration, not another family's generated files.
 Owner families emit their own handles; consumers reuse them.
@@ -265,6 +265,12 @@ variable gives `null`. An `in` parameter or a `readonly` variable frees through 
 SDL copies the path of every drop for the program and never frees it, so a program that does not look at
 drops loses that memory each time, unless it calls `SDL_EventState(SDL_EventType.SDL_DROPFILE, SDL_IGNORE)`, and the same for `SDL_DROPTEXT`.
 
+### The native handle of a window
+
+`SDL_GetWindowWMInfo(window, out var info)` gives what a renderer of another library asks for. `info.subsystem` says which member of `info.info` is
+valid, such as `info.info.win.window` for the `HWND` on Windows. As with `SDL_Event`, another member reads the same bytes and means nothing. The call hands over no ownership, so nobody frees the handles.
+The form writes the version that SDL asks for; who forgets it in the pointer form gets no handle on Linux and only a part of them on Windows.
+
 [ADR-0008](../adr/0008-no-safehandle-in-v1.md) excludes SafeHandle types from the v1 binding.
 Ownership and resource lifetime belong to Janset2D; struct handles are the only binding handle form.
 Do not infer automatic disposal or a high-level resource wrapper from an opaque pointer.
@@ -301,7 +307,8 @@ no address and cannot be passed by `ref`. Verified unions use explicit layout, f
 Translate anonymous nesting from AST shape, not a name allow-list. Fixed arrays of `char` and of bytes use fixed buffers; other fixed arrays
 use deterministic wrapper structs with an indexer, not InlineArray, across the compatibility matrix.
 Prove platform-conditioned size and offsets. Never undersize storage to make compilation pass.
-Full RWops and SysWM layouts require platform proof before replacing quarantine.
+A full RWops or SDL_SysWMmsg layout requires platform proof before replacing quarantine. SDL_SysWMinfo has it: in every build of SDL its union has
+64 bytes and each member starts at the first one, and the [layout comparison](../engineering/binding-testing.md#upstream-traceability-and-actual-layout) measures all members with a C compiler.
 
 Callback parameters, pointer-to-callback slots and returns use typed `delegate* unmanaged[Cdecl]<…>`
 signatures on every TFM. Callback fields use the same pointer-sized callback struct on every TFM.

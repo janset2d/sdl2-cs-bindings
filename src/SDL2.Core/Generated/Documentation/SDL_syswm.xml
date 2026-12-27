@@ -4,7 +4,7 @@
 <summary>The custom window manager information structure.</summary>
 <remarks>
 <para>When this structure is returned, it holds information about which low level
-system it is using, and will be one of <see cref="SDL_SYSWM_TYPE">SDL_SYSWM_TYPE</see>.</para>
+system it is using, and <c>subsystem</c> is one of <see cref="SDL_SYSWM_TYPE">SDL_SYSWM_TYPE</see>. Only the member of <c>info</c> that it names is valid.</para>
 </remarks>
 </member>
 <member name="SDL_SYSWM_TYPE">
@@ -12,5 +12,101 @@ system it is using, and will be one of <see cref="SDL_SYSWM_TYPE">SDL_SYSWM_TYPE
 </member>
 <member name="SDL_SysWMmsg">
 <summary>The custom event structure.</summary>
+</member>
+<member name="SDL_SysWMinfo.info.win.window">
+<summary>The window handle</summary>
+</member>
+<member name="SDL_SysWMinfo.info.win.hdc">
+<summary>The window device context</summary>
+</member>
+<member name="SDL_SysWMinfo.info.win.hinstance">
+<summary>The instance handle</summary>
+</member>
+<member name="SDL_SysWMinfo.info.winrt.window">
+<summary>The WinRT CoreWindow</summary>
+</member>
+<member name="SDL_SysWMinfo.info.x11.display">
+<summary>The X11 display</summary>
+</member>
+<member name="SDL_SysWMinfo.info.x11.window">
+<summary>The X11 window</summary>
+</member>
+<member name="SDL_SysWMinfo.info.cocoa.window">
+<summary>The Cocoa window</summary>
+</member>
+<member name="SDL_SysWMinfo.info.uikit.window">
+<summary>The UIKit window</summary>
+</member>
+<member name="SDL_SysWMinfo.info.uikit.framebuffer">
+<summary>The GL view's Framebuffer Object. It must be bound when rendering to the screen using GL.</summary>
+</member>
+<member name="SDL_SysWMinfo.info.uikit.colorbuffer">
+<summary>The GL view's color Renderbuffer Object. It must be bound when <see cref="SDL.SDL_GL_SwapWindow">SDL_GL_SwapWindow</see> is called.</summary>
+</member>
+<member name="SDL_SysWMinfo.info.uikit.resolveFramebuffer">
+<summary>The Framebuffer Object which holds the resolve color Renderbuffer, when MSAA is used.</summary>
+</member>
+<member name="SDL_SysWMinfo.info.wl.display">
+<summary>Wayland display</summary>
+</member>
+<member name="SDL_SysWMinfo.info.wl.surface">
+<summary>Wayland surface</summary>
+</member>
+<member name="SDL_SysWMinfo.info.wl.shell_surface">
+<summary>DEPRECATED Wayland shell_surface (window manager handle)</summary>
+</member>
+<member name="SDL_SysWMinfo.info.wl.egl_window">
+<summary>Wayland EGL window (native window)</summary>
+</member>
+<member name="SDL_SysWMinfo.info.wl.xdg_surface">
+<summary>Wayland xdg surface (window manager handle)</summary>
+</member>
+<member name="SDL_SysWMinfo.info.wl.xdg_toplevel">
+<summary>Wayland xdg toplevel role</summary>
+</member>
+<member name="SDL_SysWMinfo.info.wl.xdg_popup">
+<summary>Wayland xdg popup role</summary>
+</member>
+<member name="SDL_SysWMinfo.info.wl.xdg_positioner">
+<summary>Wayland xdg positioner, for popup</summary>
+</member>
+<member name="SDL_SysWMinfo.info.kmsdrm.dev_index">
+<summary>Device index (ex: the X in /dev/dri/cardX)</summary>
+</member>
+<member name="SDL_SysWMinfo.info.kmsdrm.drm_fd">
+<summary>DRM FD (unavailable on Vulkan windows)</summary>
+</member>
+<member name="SDL_SysWMinfo.info.kmsdrm.gbm_dev">
+<summary>GBM device (unavailable on Vulkan windows)</summary>
+</member>
+<member name="SDL_GetWindowWMInfo">
+<summary>Get driver-specific information about a window.</summary>
+<param name="window">the window about which information is being requested.</param>
+<param name="info">an <see cref="SDL_SysWMinfo">SDL_SysWMinfo</see> structure filled in with window information.</param>
+<returns>
+SDL_TRUE if the function is implemented and the <c>version</c> member
+of the <c>info</c> struct is valid, or SDL_FALSE if the information
+could not be retrieved; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>The caller must initialize the <c>info</c> structure's version by using
+<c>SDL_VERSION(&amp;info.version)</c>, and then this function will fill in the rest
+of the structure with information about the given window.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetWindowWMInfo(SDL_Window, out SDL_SysWMinfo)">
+<summary>Get driver-specific information about a window.</summary>
+<param name="window">the window about which information is being requested.</param>
+<param name="info">an <see cref="SDL_SysWMinfo">SDL_SysWMinfo</see> structure filled in with window information.</param>
+<returns>
+SDL_TRUE if the function is implemented and the <c>version</c> member
+of the <c>info</c> struct is valid, or SDL_FALSE if the information
+could not be retrieved; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function fills in the structure with information about the given window. The member of <c>info.info</c> that <c>info.subsystem</c> names is valid, and no other. The call hands over no ownership: free none of the handles.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
 </member>
 </doc>
