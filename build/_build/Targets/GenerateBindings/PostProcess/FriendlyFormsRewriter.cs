@@ -184,7 +184,8 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         {
             { Name: not (FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span), Length.Length: > 0 } => false,
             { Name: FriendlyFormKind.Pointer, TakesNull: false } => !isText,
-            { Name: FriendlyFormKind.Utf8 or FriendlyFormKind.Freed } when parameter is null => isText,
+            { Name: FriendlyFormKind.Utf8 } when parameter is null => isText,
+            { Name: FriendlyFormKind.Freed } when parameter is null => isText && !isConstant,
             { Name: FriendlyFormKind.Value } when parameter is null => isValue,
             { Name: FriendlyFormKind.ReadOnlySpan, TakesNull: false } when parameter is null => isValue && length is "int*" && form[kind.Length].Name == FriendlyFormKind.Out,
             _ when parameter is null => false,

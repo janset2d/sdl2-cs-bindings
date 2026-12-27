@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Requirements;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
+using TUnit.Assertions.Enums;
 using static Janset.SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests;
@@ -19,18 +20,15 @@ public sealed class FreedTextAbiTests
     {
         using SdlDriverScope videoDriver = new("SDL_VIDEODRIVER", "dummy");
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
-        var set = SDL_SetClipboardText("Grüße, 世界");
-        var before = SDL_GetNumAllocations();
-        var texts = Enumerable.Range(0, 20).Select(_ => SDL_GetClipboardText()).Distinct(StringComparer.Ordinal).ToArray();
-        var after = SDL_GetNumAllocations();
+        SDL_SetClipboardText("Grüße, 世界");
+        var (texts, leftByTexts, allocations) = ReadClipboard();
         SDL_SetClipboardText(text: null);
-        var emptied = SDL_GetClipboardText();
+        var (empties, leftByEmpties, _) = ReadClipboard();
 
-        await Assert.That(set).IsEqualTo(0);
-        await Assert.That(string.Concat(texts)).IsEqualTo("Grüße, 世界");
-        await Assert.That(before).IsGreaterThan(0).Because("a build of SDL that counts nothing would prove nothing");
-        await Assert.That(after).IsEqualTo(before);
-        await Assert.That(emptied).IsEqualTo(string.Empty);
+        await Assert.That(texts).IsEquivalentTo(["Grüße, 世界"], CollectionOrdering.Matching);
+        await Assert.That(empties).IsEquivalentTo([string.Empty], CollectionOrdering.Matching);
+        await Assert.That(allocations).IsGreaterThan(0).Because("a build of SDL that counts nothing would prove nothing");
+        await Assert.That((leftByTexts, leftByEmpties)).IsEqualTo((0, 0));
     }
 
     [Test]
@@ -38,6 +36,7 @@ public sealed class FreedTextAbiTests
     [Category(AbiCategories.Mechanical)]
     public async Task Mapping_Should_Be_Null_For_An_Unknown_Controller()
     {
+        using SdlSubsystemScope joystick = new(SDL_INIT_JOYSTICK);
         const string text = "03000000fecaef00edfe000000000000,Test pad,a:b0,b:b1,";
         var guid = SDL_JoystickGetGUIDFromString(text[..32]);
         var unknown = SDL_GameControllerMappingForGUID(guid);
@@ -64,6 +63,7 @@ public sealed class FreedTextAbiTests
         await Assert.That((result, name, spec.freq)).IsEqualTo((-1, null, 0));
     }
 
+    /// <summary>In an app bundle of macOS it would be the folder of the resources, but no test program is one.</summary>
     [Test]
     [Category(AbiCategories.Mechanical)]
     public async Task Base_Path_Should_Be_The_Folder_Of_The_Program()
@@ -72,5 +72,12 @@ public sealed class FreedTextAbiTests
         var folder = Path.GetDirectoryName(program.MainModule!.FileName);
 
         await Assert.That(SDL_GetBasePath()).IsEqualTo(folder + Path.DirectorySeparatorChar);
+    }
+
+    private static (string[] Texts, int Left, int Allocations) ReadClipboard()
+    {
+        var before = SDL_GetNumAllocations();
+        var texts = Enumerable.Range(0, 20).Select(_ => SDL_GetClipboardText()).Distinct(StringComparer.Ordinal).ToArray();
+        return (texts, SDL_GetNumAllocations() - before, before);
     }
 }

@@ -58,6 +58,7 @@ public sealed class FriendlyFormsRewriterTests
     [Arguments("SDL_GetSize", "w in, h out", "in", "w")]
     [Arguments("SDL_GetSize", "w freed?, h out", "freed?", "w")]
     [Arguments("SDL_Take", "text freed?, return freed?", "freed?", "text")]
+    [Arguments("SDL_Find", "name utf8, default utf8?, return freed?", "freed?", "return")]
     [Arguments("SDL_GetDefault", "name freed, place out", "freed", "name")]
     [Arguments("SDL_Overlap", "a out, b in", "out", "a")]
     [Arguments("SDL_DrawLines", "points Span(count)", "Span(count)", "points")]
