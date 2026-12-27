@@ -62,6 +62,13 @@ namespace SDL2
         public static extern SDL_Surface* SDL_Load([NativeTypeName("const char *")] byte* file, SDL_Surface* target);
 
         [DllImport("SDL2")]
+        [return: NativeTypeName("char *")]
+        public static extern byte* SDL_Take([NativeTypeName("const char *")] byte* text);
+
+        [DllImport("SDL2")]
+        public static extern int SDL_GetDefault([NativeTypeName("char **")] byte** name, SDL_Rect* place, int capture);
+
+        [DllImport("SDL2")]
         public static extern void SDL_GetFilter(delegate* unmanaged[Cdecl]<nint, void>* filter);
 
         [NativeTypeName("#define SDL_HINT_KEY \"SDL_KEY\"")]

@@ -596,10 +596,14 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_GameControllerHasRumbleTriggers(Janset.SDL2.SDL_GameController gamecontroller) { }
         public static Janset.SDL2.SDL_bool SDL_GameControllerHasSensor(Janset.SDL2.SDL_GameController gamecontroller, Janset.SDL2.SDL_SensorType type) { }
         public static Janset.SDL2.SDL_bool SDL_GameControllerIsSensorEnabled(Janset.SDL2.SDL_GameController gamecontroller, Janset.SDL2.SDL_SensorType type) { }
-        public static unsafe byte* SDL_GameControllerMapping(Janset.SDL2.SDL_GameController gamecontroller) { }
-        public static unsafe byte* SDL_GameControllerMappingForDeviceIndex(int joystick_index) { }
-        public static unsafe byte* SDL_GameControllerMappingForGUID(System.Guid guid) { }
-        public static unsafe byte* SDL_GameControllerMappingForIndex(int mapping_index) { }
+        public static string? SDL_GameControllerMapping(Janset.SDL2.SDL_GameController gamecontroller) { }
+        public static string? SDL_GameControllerMappingForDeviceIndex(int joystick_index) { }
+        public static unsafe byte* SDL_GameControllerMappingForDeviceIndexPtr(int joystick_index) { }
+        public static string? SDL_GameControllerMappingForGUID(System.Guid guid) { }
+        public static unsafe byte* SDL_GameControllerMappingForGUIDPtr(System.Guid guid) { }
+        public static string? SDL_GameControllerMappingForIndex(int mapping_index) { }
+        public static unsafe byte* SDL_GameControllerMappingForIndexPtr(int mapping_index) { }
+        public static unsafe byte* SDL_GameControllerMappingPtr(Janset.SDL2.SDL_GameController gamecontroller) { }
         public static unsafe byte* SDL_GameControllerName(Janset.SDL2.SDL_GameController gamecontroller) { }
         public static unsafe byte* SDL_GameControllerNameForIndex(int joystick_index) { }
         public static int SDL_GameControllerNumMappings() { }
@@ -626,12 +630,14 @@ namespace Janset.SDL2
         public static string? SDL_GetAudioDriver(int index) { }
         public static unsafe byte* SDL_GetAudioDriverPtr(int index) { }
         public static Janset.SDL2.SDL_AudioStatus SDL_GetAudioStatus() { }
-        public static unsafe byte* SDL_GetBasePath() { }
+        public static string? SDL_GetBasePath() { }
+        public static unsafe byte* SDL_GetBasePathPtr() { }
         public static int SDL_GetCPUCacheLineSize() { }
         public static int SDL_GetCPUCount() { }
         public static void SDL_GetClipRect(Janset.SDL2.SDL_SurfacePtr surface, out Janset.SDL2.SDL_Rect rect) { }
         public static unsafe void SDL_GetClipRect(Janset.SDL2.SDL_SurfacePtr surface, Janset.SDL2.SDL_Rect* rect) { }
-        public static unsafe byte* SDL_GetClipboardText() { }
+        public static string SDL_GetClipboardText() { }
+        public static unsafe byte* SDL_GetClipboardTextPtr() { }
         public static unsafe Janset.SDL2.SDL_DisplayMode* SDL_GetClosestDisplayMode(int displayIndex, Janset.SDL2.SDL_DisplayMode* mode, Janset.SDL2.SDL_DisplayMode* closest) { }
         public static int SDL_GetColorKey(Janset.SDL2.SDL_SurfacePtr surface, out uint key) { }
         public static unsafe int SDL_GetColorKey(Janset.SDL2.SDL_SurfacePtr surface, uint* key) { }
@@ -643,7 +649,8 @@ namespace Janset.SDL2
         public static unsafe byte* SDL_GetCurrentVideoDriverPtr() { }
         public static Janset.SDL2.SDL_Cursor SDL_GetCursor() { }
         public static method SDL_GetDefaultAssertionHandler() { }
-        public static unsafe int SDL_GetDefaultAudioInfo(byte** name, Janset.SDL2.SDL_AudioSpec* spec, int iscapture) { }
+        public static int SDL_GetDefaultAudioInfo(out string? name, out Janset.SDL2.SDL_AudioSpec spec, int iscapture) { }
+        public static unsafe int SDL_GetDefaultAudioInfoPtr(byte** name, Janset.SDL2.SDL_AudioSpec* spec, int iscapture) { }
         public static Janset.SDL2.SDL_Cursor SDL_GetDefaultCursor() { }
         public static int SDL_GetDesktopDisplayMode(int displayIndex, out Janset.SDL2.SDL_DisplayMode mode) { }
         public static unsafe int SDL_GetDesktopDisplayMode(int displayIndex, Janset.SDL2.SDL_DisplayMode* mode) { }
@@ -710,9 +717,13 @@ namespace Janset.SDL2
         public static int SDL_GetPointDisplayIndex(in Janset.SDL2.SDL_Point point) { }
         public static Janset.SDL2.SDL_PowerState SDL_GetPowerInfo(out int seconds, out int percent) { }
         public static unsafe Janset.SDL2.SDL_PowerState SDL_GetPowerInfo(int* seconds, int* percent) { }
-        public static unsafe byte* SDL_GetPrefPath(byte* org, byte* app) { }
+        public static string? SDL_GetPrefPath(System.ReadOnlySpan<byte> org, System.ReadOnlySpan<byte> app) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static string? SDL_GetPrefPath(string org, string app) { }
+        public static unsafe byte* SDL_GetPrefPathPtr(byte* org, byte* app) { }
         public static unsafe Janset.SDL2.SDL_Locale* SDL_GetPreferredLocales() { }
-        public static unsafe byte* SDL_GetPrimarySelectionText() { }
+        public static string SDL_GetPrimarySelectionText() { }
+        public static unsafe byte* SDL_GetPrimarySelectionTextPtr() { }
         public static uint SDL_GetQueuedAudioSize(uint dev) { }
         public static void SDL_GetRGB(uint pixel, Janset.SDL2.SDL_PixelFormatPtr format, out byte r, out byte g, out byte b) { }
         public static unsafe void SDL_GetRGB(uint pixel, Janset.SDL2.SDL_PixelFormatPtr format, byte* r, byte* g, byte* b) { }

@@ -18,8 +18,7 @@ without regenerating. No published package carries the generated bindings yet.
 
 In this order:
 
-1. **Everyday calls without `unsafe`:** text that the caller frees such as the clipboard,
-   the error macros of the satellites, macro helpers, buffers behind a `void *` ([#283](https://github.com/janset2d/sdl2-cs-bindings/issues/283)), runtime endian aliases and Mixer callback lifetimes. The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
+1. **Everyday calls without `unsafe`:** the error macros of the satellites, macro helpers, buffers behind a `void *` ([#283](https://github.com/janset2d/sdl2-cs-bindings/issues/283)), runtime endian aliases and Mixer callback lifetimes. The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
    are a preview. Benchmarks measure speed and garbage ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)).
 2. **Nothing of SDL goes unnoticed** ([#281](https://github.com/janset2d/sdl2-cs-bindings/issues/281)): a header, function or type that SDL adds stops the generation until it is
    generated or left out with a reason.

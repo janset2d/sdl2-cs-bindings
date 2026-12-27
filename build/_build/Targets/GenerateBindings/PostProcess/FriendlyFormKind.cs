@@ -12,6 +12,10 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     public const string Utf8 = "utf8";
     public const string Latin1 = "latin1";
     public const string Utf16 = "utf16";
+
+    /// <summary>A UTF-8 text that SDL allocates for the caller. The form copies it and frees it.</summary>
+    public const string Freed = "freed";
+
     public const string In = "in";
     public const string Ref = "ref";
     public const string Out = "out";
@@ -24,7 +28,7 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     /// <summary>The slot keeps its pointer, although another slot of the function has a form.</summary>
     public const string Pointer = "pointer";
 
-    public bool IsText => Name is Utf8 or Latin1 or Utf16;
+    public bool IsText => Name is Utf8 or Latin1 or Utf16 or Freed;
 
     public bool HasFixedLength => Length is [>= '1' and <= '9', ..] && int.TryParse(Length, NumberStyles.None, CultureInfo.InvariantCulture, out _);
 

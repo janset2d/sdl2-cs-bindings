@@ -56,6 +56,11 @@ internal sealed class FriendlyFormParts
                 Add($"string {identifier}", $"(ushort*){local}Pointer");
                 Pin($"char* {local}Pointer = {identifier} ?? throw new ArgumentNullException(nameof({identifier}))");
                 break;
+            case FriendlyFormKind.Freed:
+                Add($"out string? {identifier}", $"&{local}Value");
+                Line(_locals, $"byte* {local}Value = null;");
+                Line(_outputs, $"{identifier} = {local}Value == null ? null : NativeText.ReadAndFree((nint){local}Value);");
+                break;
             case FriendlyFormKind.In when kind.TakesNull:
                 Add($"{element}? {identifier}", $"{identifier}.HasValue ? &{local}Value : null", hasDefault: true);
                 Line(_locals, $"var {local}Value = {identifier}.GetValueOrDefault();");

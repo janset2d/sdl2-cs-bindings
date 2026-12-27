@@ -136,20 +136,38 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GameControllerNumMappings();
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMappingForIndex")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GameControllerMappingForIndex(int mapping_index);
+        public static partial byte* SDL_GameControllerMappingForIndexPtr(int mapping_index);
 
-        [LibraryImport("SDL2")]
-        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GameControllerMappingForGUID([NativeTypeName("SDL_JoystickGUID")] Guid guid);
+        public static string? SDL_GameControllerMappingForIndex(int mapping_index)
+        {
+            var result = (nint)SDL_GameControllerMappingForIndexPtr(mapping_index);
+            return result == 0 ? null : NativeText.ReadAndFree(result);
+        }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMappingForGUID")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GameControllerMapping(SDL_GameController gamecontroller);
+        public static partial byte* SDL_GameControllerMappingForGUIDPtr([NativeTypeName("SDL_JoystickGUID")] Guid guid);
+
+        public static string? SDL_GameControllerMappingForGUID(Guid guid)
+        {
+            var result = (nint)SDL_GameControllerMappingForGUIDPtr(guid);
+            return result == 0 ? null : NativeText.ReadAndFree(result);
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMapping")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("char *")]
+        public static partial byte* SDL_GameControllerMappingPtr(SDL_GameController gamecontroller);
+
+        public static string? SDL_GameControllerMapping(SDL_GameController gamecontroller)
+        {
+            var result = (nint)SDL_GameControllerMappingPtr(gamecontroller);
+            return result == 0 ? null : NativeText.ReadAndFree(result);
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -169,10 +187,16 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_GameControllerType SDL_GameControllerTypeForIndex(int joystick_index);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMappingForDeviceIndex")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GameControllerMappingForDeviceIndex(int joystick_index);
+        public static partial byte* SDL_GameControllerMappingForDeviceIndexPtr(int joystick_index);
+
+        public static string? SDL_GameControllerMappingForDeviceIndex(int joystick_index)
+        {
+            var result = (nint)SDL_GameControllerMappingForDeviceIndexPtr(joystick_index);
+            return result == 0 ? null : NativeText.ReadAndFree(result);
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
