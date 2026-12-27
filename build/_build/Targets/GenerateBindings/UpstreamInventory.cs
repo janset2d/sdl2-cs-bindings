@@ -126,7 +126,7 @@ internal sealed partial class UpstreamInventory(
         }
     }
 
-    [GeneratedRegex(@"^[ \t]*(extern\s+)?\w*(DECLSPEC|SCOPE)\b[^;{(#]*?\b(?<name>\w+)\s*\(", RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
+    [GeneratedRegex(@"^[\w \t]*(DECLSPEC|SCOPE)\b[^;{(#]*?\b(?<name>\w+)\s*\(", RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
     private static partial Regex Declaration();
 
     [GeneratedRegex(@"\w+", RegexOptions.None, 1000)]

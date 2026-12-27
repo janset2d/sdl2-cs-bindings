@@ -649,7 +649,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueOwnerMode.cs": "sha256:611b9c4fa035f8d731a2678b0180dd3dbf8732f718b4b3c490858590035a3c5c",
     "build/_build/Targets/GenerateBindings/PostProcessPass.cs": "sha256:ed035b7bbf1d06dc467bfe1b99603745acf1faa3b2ee3ed3c3dbadfcf7c8d669",
     "build/_build/Targets/GenerateBindings/RequiredSdlHeader.cs": "sha256:20995a78479cf855313157005449e1f536f2977bb93bd262ce1e90b686320172",
-    "build/_build/Targets/GenerateBindings/UpstreamInventory.cs": "sha256:a99cdb7b111f74efc33f4ec41d3c61ae59e5e942d99dae20499b1185946cd32d",
+    "build/_build/Targets/GenerateBindings/UpstreamInventory.cs": "sha256:43c2cde9148fe32c7288fbe60e4ebcdd42ee854cf477810704b8ad7349520deb",
     "build/_build/Tools/ClangSharp/ClangSharpFrontend.cs": "sha256:0ee54958ea2a407f6eef15fe841e9e057739a97910b0d94b6beea9401248a6f0",
     "build/_build/Tools/ClangSharp/ClangSharpNativeReader.cs": "sha256:a599fa1c186733858f73fe222f0a8c8228ae1032289c9ea8aae09283e388707d",
     "build/_build/Tools/ClangSharp/ClangSharpNativeSignature.cs": "sha256:96cd87e507ed0675488fb5ca7f4c01722f2403b8e9576ea47cbb8e023ffa4c90",
@@ -663,7 +663,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Image/SDL2.Image.csproj": "sha256:b9f48d58c9fa935b0cdd109349f8f0264f71dc190d873718693eb645cc24b07d"
   },
-  "generator_source_fingerprint": "sha256:cb2afdfe86a01e0b34592fd827a3f99f3bb1fd5500697dfb37986770efafcd57",
+  "generator_source_fingerprint": "sha256:312b017ad34b07be2b1b80f0d142b8f3aa1064753981cdc06e7ecc5778a6a1a4",
   "header_count": 1,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,

@@ -8,6 +8,10 @@ internal static class GenerationScenarioData
     public static readonly string[] RequiredConstantNames = ["SDL_INIT_TIMER", "SDL_INIT_VIDEO", "SDL_INIT_EVERYTHING"];
     public static readonly ImmutableHashSet<string> StartupExclusions =
         [with(StringComparer.Ordinal), "SDL_main", "SDL_WinRTRunApp", "SDL_UIKitRunApp", "SDL_GDKRunApp", "SDL_DYNAPI_entry"];
+
+    /// <summary>A header that declares what the family excludes, because an exclusion of nothing stops the generation.</summary>
+    public static readonly string StartupHeader = string.Join('\n', StartupExclusions);
+
     public const string MacroWarning = "Warning (Line 86, Column 9): Function like macro definition records are not supported: 'SDL_MACRO'. Generated bindings may be incomplete.";
     public const string BuiltinWarning = "warning: undefining builtin macro [-Wbuiltin-macro-redefined]";
     public const string UnknownWarning = "warning: something else happened [-Wexample]";

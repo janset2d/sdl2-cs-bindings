@@ -1,0 +1,94 @@
+using System.Collections.Immutable;
+using Build.Data.BindingGeneration.Models;
+using Build.Targets.GenerateBindings;
+using Build.Tests.Fixtures;
+using TUnit.Assertions.Enums;
+
+namespace Build.Tests.Unit.Targets.GenerateBindings;
+
+public sealed class UpstreamInventoryTests
+{
+    private const string Headers = """
+        extern DECLSPEC int SDLCALL SDL_Init(Uint32 flags);
+        extern DECLSPEC const char *SDLCALL
+        SDL_GetNew(void);
+        extern SDL_DEPRECATED DECLSPEC int SDLCALL SDL_Old(int script);
+        SDL2_GFXPRIMITIVES_SCOPE int pixelColor(SDL_Renderer * renderer, Sint16 x);
+        #define SDL2_GFXPRIMITIVES_SCOPE extern
+        VK_DEFINE_HANDLE(VkInstance)
+        SDL_FORCE_INLINE int SDL_Inline(void) { return SDL_Init(0); }
+        """;
+
+    [Test]
+    public async Task CheckHeaders_Should_Name_A_New_Header_And_An_Entry_That_Is_Gone()
+    {
+        var core = Family("SDL.h", ["SDL_video.h"], ["SDL_test.h", "SDL_old.h"]);
+        var image = Family(requiredHeader: null, ["SDL_image.h"], []);
+
+        var undecided = UpstreamInventory.CheckHeaders(["SDL.h", "SDL_video.h", "SDL_test.h", "SDL_image.h", "SDL_new.h"], [core, image]);
+
+        await Assert.That(undecided).IsEquivalentTo(
+            [
+                "The header 'SDL_new.h' is new: name it in header_set.headers, or in header_set.left_out with the reason.",
+                "header_set.left_out names 'SDL_old.h', and no such header is installed.",
+            ],
+            CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task CheckFunctions_Should_Name_What_Is_Declared_Or_Exported_And_Not_Imported()
+    {
+        var undecided = UpstreamInventory.CheckFunctions(Headers, ["SDL_Init", "SDL_Exported"], Names("SDL_Init"), []);
+
+        await Assert.That(undecided).IsEquivalentTo([New("SDL_Exported"), New("SDL_GetNew"), New("SDL_Old"), New("pixelColor")], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task CheckFunctions_Should_Accept_Exclusions_And_Name_Those_Of_Nothing()
+    {
+        var undecided = UpstreamInventory.CheckFunctions(
+            Headers, ["SDL_Init", "SDL_Exported"], Names("SDL_Init", "SDL_Old", "pixelColor"), ["SDL_GetNew", "SDL_Exported", "VkInstance_T", "SDL_Gone"]);
+
+        await Assert.That(undecided).IsEquivalentTo(
+            ["'SDL_Gone' is excluded, and neither a header nor the list of exports names it."], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task ExcludedNames_Should_Read_Only_What_Stands_Behind_Exclude()
+    {
+        const string responseFile = """
+            # --exclude in a comment
+            --remap
+            VkInstance=nint
+
+            --exclude
+            # the reason
+            SDL_First
+            SDL_Second
+
+            --with-type
+            SDL_PixelFormatEnum=uint
+            --exclude
+            SDL_Third
+            """;
+
+        await Assert.That(UpstreamInventory.ExcludedNames(responseFile)).IsEquivalentTo(["SDL_First", "SDL_Second", "SDL_Third"], CollectionOrdering.Matching);
+    }
+
+    private static string New(string function) =>
+        $"The function '{function}' is new or no longer generated: generate it, or exclude it in a response file with the reason.";
+
+    private static HashSet<string> Names(params string[] names) => names.ToHashSet(StringComparer.Ordinal);
+
+    private static BindingGenerationConfig Family(string? requiredHeader, string[] headers, string[] leftOut) =>
+        ManifestFixture.RealCoreLibrary.BindingGeneration with
+        {
+            RequiredSurfaceHeader = requiredHeader,
+            HeaderSet = new HeaderSetConfig
+            {
+                IncludeDir = "include/SDL2",
+                Headers = [.. headers.Select((name, index) => new HeaderEntryConfig { Order = index, Name = name })],
+                LeftOut = ImmutableDictionary<string, ImmutableList<string>>.Empty.Add("A reason.", [.. leftOut]),
+            },
+        };
+}

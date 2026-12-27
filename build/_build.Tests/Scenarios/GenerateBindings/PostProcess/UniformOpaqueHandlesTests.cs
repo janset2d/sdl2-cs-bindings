@@ -18,8 +18,7 @@ public sealed class UniformOpaqueHandlesTests
         var (ownedAuto, ownedForce) = config.OpaqueHandles("ttf", false);
         var (applied, forced) = config.OpaqueHandles("ttf", true);
         applied.UnionWith(forced);
-        OpaqueHandleEmitRewriter.ReportDrift(new HashSet<string>(["TTF_Font", "SDL_RWops"], StringComparer.Ordinal), ownedAuto, applied, config.PackageFamilyId("ttf"), world.Log);
-        await Assert.That(world.Log.Entries).IsEmpty();
+        await Assert.That(() => OpaqueHandleEmitRewriter.RefuseDrift(Names("TTF_Font", "SDL_RWops"), ownedAuto, applied, "sdl2-ttf")).ThrowsNothing();
         ownedAuto.UnionWith(ownedForce);
         await UniformOpaqueOwnerMode.EmitConsolidatedHandlesFileIfOwnerAsync(files, directory, ownedAuto, true, "SDL2.Ttf");
         var content = world.ReadAllText("Janset.SDL2.Ttf/Generated/Modern/Handles.g.cs");
@@ -34,6 +33,18 @@ public sealed class UniformOpaqueHandlesTests
         await Assert.That(world.ReadAllText("Janset.SDL2.Ttf/Generated/Modern/SDL_ttf.g.cs"))
             .Contains("public static partial TTF_Font TTF_OpenFont(byte* file, int ptsize);");
         await Assert.That(world.ReadAllText("Janset.SDL2.Ttf/Generated/Modern/SDL_ttf.g.cs")).DoesNotContain("public partial struct TTF_Font");
+    }
+
+    [Test]
+    public async Task RefuseDrift_Should_Name_A_New_Handle_And_An_Entry_That_Is_Gone()
+    {
+        var roster = Names("TTF_Font", "TTF_Old");
+
+        var error = await Assert.That(() => OpaqueHandleEmitRewriter.RefuseDrift(Names("TTF_Font", "TTF_Text"), roster, roster, "sdl2-ttf"))
+            .Throws<InvalidOperationException>();
+
+        await Assert.That(error!.Message)
+            .IsEqualTo("uniform-opaque: sdl2-ttf: new handles: TTF_Text; entries that no handle matches: TTF_Old. Audit them in opaque_handles.");
     }
 
     [Test]
@@ -160,4 +171,6 @@ public sealed class UniformOpaqueHandlesTests
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => UniformOpaqueHandles.ApplyAsync(world.CakeContext, directory, directory, config, true, "SDL2"));
         await Assert.That(error?.Message).IsEqualTo("Missing handle typedef position: TestHandle MakeHandle.$return");
     }
+
+    private static HashSet<string> Names(params string[] names) => names.ToHashSet(StringComparer.Ordinal);
 }
