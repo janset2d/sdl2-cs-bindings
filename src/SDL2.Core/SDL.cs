@@ -54,6 +54,6 @@ public static partial class SDL
     public static SDL_bool SDL_QuitRequested()
     {
         SDL_PumpEvents();
-        return SDL_PeepEvents([], SDL_eventaction.SDL_PEEKEVENT, (uint)SDL_EventType.SDL_QUIT, (uint)SDL_EventType.SDL_QUIT) > 0;
+        return SDL_PeepEvents([], SDL_eventaction.SDL_PEEKEVENT, SDL_EventType.SDL_QUIT, SDL_EventType.SDL_QUIT) > 0;
     }
 }

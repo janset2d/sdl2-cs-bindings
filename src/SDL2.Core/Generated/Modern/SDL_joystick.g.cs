@@ -120,8 +120,14 @@ namespace Janset.SDL2
         [NativeTypeName("Uint16")]
         public ushort version;
 
+        private ushort _type;
+
         [NativeTypeName("Uint16")]
-        public ushort type;
+        public SDL_JoystickType type
+        {
+            readonly get => (SDL_JoystickType)_type;
+            set => _type = unchecked((ushort)value);
+        }
 
         [NativeTypeName("Uint16")]
         public ushort naxes;

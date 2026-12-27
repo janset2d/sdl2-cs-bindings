@@ -1,18 +1,4 @@
-[
-  {
-    "symbol": "SDL_TestEnum",
-    "source_header": "SDL_render.h",
-    "slots": [
-      {
-        "slot": "$return",
-        "enum": "SDL_PixelFormatEnum",
-        "enum_header": "SDL_pixels.h"
-      },
-      {
-        "slot": "flags",
-        "enum": "SDL_RendererFlags",
-        "enum_header": "SDL_render.h"
-      }
-    ]
-  }
-]
+{
+  "SDL_PixelFormatEnum": ["SDL_TestEnum.return"],
+  "SDL_RendererFlags": ["SDL_TestEnum.flags", "SDL_*Info.flags"]
+}

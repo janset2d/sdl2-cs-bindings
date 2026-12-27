@@ -25,7 +25,47 @@ namespace Janset.SDL2
         public uint num_texture_formats;
 
         [NativeTypeName("Uint32[16]")]
-        public fixed uint texture_formats[16];
+        public _texture_formats_e__FixedBuffer texture_formats;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _texture_formats_e__FixedBuffer
+        {
+            public SDL_PixelFormatEnum e0;
+            public SDL_PixelFormatEnum e1;
+            public SDL_PixelFormatEnum e2;
+            public SDL_PixelFormatEnum e3;
+            public SDL_PixelFormatEnum e4;
+            public SDL_PixelFormatEnum e5;
+            public SDL_PixelFormatEnum e6;
+            public SDL_PixelFormatEnum e7;
+            public SDL_PixelFormatEnum e8;
+            public SDL_PixelFormatEnum e9;
+            public SDL_PixelFormatEnum e10;
+            public SDL_PixelFormatEnum e11;
+            public SDL_PixelFormatEnum e12;
+            public SDL_PixelFormatEnum e13;
+            public SDL_PixelFormatEnum e14;
+            public SDL_PixelFormatEnum e15;
+
+            public unsafe SDL_PixelFormatEnum this[int index]
+            {
+                readonly get
+                {
+                    fixed (SDL_PixelFormatEnum* first = &e0)
+                    {
+                        return first[(uint)index < 16 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (SDL_PixelFormatEnum* first = &e0)
+                    {
+                        first[(uint)index < 16 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         public int max_texture_width;
 

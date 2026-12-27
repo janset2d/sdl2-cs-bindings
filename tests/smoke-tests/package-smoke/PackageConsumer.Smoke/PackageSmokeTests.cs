@@ -279,7 +279,7 @@ public sealed class PackageSmokeTests
         List<int> queued = [];
         EventFilter filter = (_, sdlEvent) =>
         {
-            if (sdlEvent->type == (uint)SDL_EventType.SDL_USEREVENT)
+            if (sdlEvent->type == SDL_EventType.SDL_USEREVENT)
             {
                 seen.Add(sdlEvent->user.code);
             }
@@ -293,7 +293,7 @@ public sealed class PackageSmokeTests
             foreach (var code in codes)
             {
                 SDL_Event pushed = default;
-                pushed.user.type = (uint)SDL_EventType.SDL_USEREVENT;
+                pushed.user.type = SDL_EventType.SDL_USEREVENT;
                 pushed.user.code = code;
                 queued.Add(SDL.SDL_PushEvent(&pushed));
             }

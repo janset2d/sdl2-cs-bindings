@@ -83,7 +83,7 @@ namespace Janset.SDL2
         }
 
         [return: NativeTypeName("Uint8")]
-        public static byte SDL_GetEventState([NativeTypeName("Uint32")] uint type)
+        public static byte SDL_GetEventState([NativeTypeName("Uint32")] SDL_EventType type)
         {
             return SDL_EventState(type, unchecked(-1));
         }

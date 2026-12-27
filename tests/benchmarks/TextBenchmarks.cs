@@ -119,7 +119,7 @@ public class TextBenchmarks
     public void Log_Raw() => LogDebug(0, _native);
 
     [Benchmark, BenchmarkCategory("filtered log")]
-    public void Log_String() => SDL_LogDebug(0, _text);
+    public void Log_String() => SDL_LogDebug(SDL_LogCategory.SDL_LOG_CATEGORY_APPLICATION, _text);
 
     /// <summary>The library keeps its own import of the log functions private.</summary>
     [DllImport("SDL2", EntryPoint = "SDL_LogDebug", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

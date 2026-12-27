@@ -9,7 +9,7 @@ namespace Janset.SDL2.AbiTests;
 /// <summary>The forms without pointers against the real library. No member of this class is unsafe.</summary>
 public sealed class FriendlyFormsAbiTests
 {
-    private const uint UserEvent = (uint)SDL_EventType.SDL_USEREVENT;
+    private const SDL_EventType UserEvent = SDL_EventType.SDL_USEREVENT;
 
     private static readonly SDL_Point[] Points = [new() { x = 2, y = 3 }, new() { x = 6, y = 9 }, new() { x = 40, y = 50 }];
 
@@ -21,7 +21,7 @@ public sealed class FriendlyFormsAbiTests
     public async Task Events_Should_Go_In_By_Ref_And_Come_Out()
     {
         using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
-        SDL_FlushEvents((uint)SDL_EventType.SDL_FIRSTEVENT, (uint)SDL_EventType.SDL_LASTEVENT);
+        SDL_FlushEvents(SDL_EventType.SDL_FIRSTEVENT, SDL_EventType.SDL_LASTEVENT);
         var sent = new SDL_Event { user = new SDL_UserEvent { type = UserEvent, code = 42 } };
 
         var pushed = SDL_PushEvent(ref sent);

@@ -117,6 +117,43 @@ public sealed class UpstreamInventoryTests
     }
 
     [Test]
+    public async Task CheckEnums_Should_Name_A_Plain_Integer_Whose_Comment_Names_An_Enum()
+    {
+        const string headers = """
+            typedef enum { SDL_KEY_A } SDL_Key; /* not SDL_Gone */
+            typedef enum SDL_Mode { SDL_MODE_ON } SDL_Mode;
+            typedef struct SDL_KeyEvent
+            {
+                Uint8 key;     /**< The key (SDL_Key) */
+                Uint8 other;   /**< see SDL_Mode for details */
+                Uint32 time;   /**< In milliseconds, like SDL_GetTicks() */
+                SDL_Key typed; /**< An SDL_Key */
+            } SDL_KeyEvent;
+            /**
+             * Ask for an SDL_Key.
+             *
+             * \param mode the mode;
+             *             see SDL_Mode for details.
+             * \param count how many SDL_GetTicks()
+             * \param typed an SDL_Key
+             * \returns the SDL_Key, or 0.
+             */
+            extern DECLSPEC Uint32 SDLCALL SDL_Ask(int mode, int count,
+                                                   SDL_Key typed);
+            /** \returns the name of an SDL_Key. */
+            extern DECLSPEC const char *SDLCALL SDL_GetName(void);
+            """;
+
+        await Assert.That(UpstreamInventory.CheckEnums(headers, ["SDL_*Event.other"])).IsEquivalentTo(
+            [
+                "'SDL_Ask.mode' is a plain integer, and its comment names 'SDL_Mode': give it that enum in enum_typing.",
+                "'SDL_Ask.return' is a plain integer, and its comment names 'SDL_Key': give it that enum in enum_typing.",
+                "'SDL_KeyEvent.key' is a plain integer, and its comment names 'SDL_Key': give it that enum in enum_typing.",
+            ],
+            CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task CheckHandles_Should_Name_A_Handle_That_Got_Fields()
     {
         const string headers = "typedef struct TTF_Font { int size; } TTF_Font; typedef struct _TTF_Text TTF_Text;";

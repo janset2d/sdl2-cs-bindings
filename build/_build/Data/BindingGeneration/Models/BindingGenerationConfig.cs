@@ -31,7 +31,13 @@ public sealed record BindingGenerationConfig
     [JsonPropertyName("platform_sensitive_headers")] public ImmutableList<string> PlatformSensitiveHeaders { get; init; } = [];
     [JsonPropertyName("opaque_handles")] public OpaqueHandlesConfig OpaqueHandles { get; init; } = new();
     [JsonPropertyName("flags_enums")] public FlagsEnumsConfig FlagsEnums { get; init; } = new();
-    [JsonPropertyName("enum_typing")] public ImmutableList<EnumTypingEntry> EnumTyping { get; init; } = [];
+
+    /// <summary>
+    /// An enum, then the numbers that have it in C: the parameter or the field behind its function or record, or <c>return</c>, as in
+    /// <c>SDL_Keysym.mod</c>. A <c>*</c> stands for any part of a name.
+    /// </summary>
+    [JsonPropertyName("enum_typing")] public ImmutableDictionary<string, ImmutableList<string>> EnumTyping { get; init; } = [];
+
     [JsonPropertyName("preformatted_functions")] public ImmutableList<string> PreformattedFunctions { get; init; } = [];
 
     /// <summary>

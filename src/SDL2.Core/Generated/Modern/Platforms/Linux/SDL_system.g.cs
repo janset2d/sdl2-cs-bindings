@@ -21,6 +21,6 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_LinuxSetThreadPriorityAndPolicy([NativeTypeName("Sint64")] long threadID, int sdlPriority, int schedPolicy);
+        public static partial int SDL_LinuxSetThreadPriorityAndPolicy([NativeTypeName("Sint64")] long threadID, SDL_ThreadPriority sdlPriority, int schedPolicy);
     }
 }

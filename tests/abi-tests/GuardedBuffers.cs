@@ -264,8 +264,8 @@ internal static unsafe class GuardedBuffers
     {
         "format" => (ushort)AUDIO_S16LSB,
         "volume" => SDL_MIX_MAXVOLUME,
-        "minType" => 0u,
-        "maxType" => (uint)SDL_EventType.SDL_LASTEVENT,
+        "minType" => SDL_EventType.SDL_FIRSTEVENT,
+        "maxType" => SDL_EventType.SDL_LASTEVENT,
         _ when type.IsPrimitive => Convert.ChangeType(position + 1, type, CultureInfo.InvariantCulture),
         _ => Activator.CreateInstance(type)!,
     };

@@ -257,12 +257,13 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
 
         foreach (var field in storage.Fields)
         {
-            var property = LayoutMappings.IsPointerAligned(field) ? storage.Properties.Single(property => "_" + property.Name == field.Name) : null;
+            // A 64-bit member and an enum in a smaller integer stand behind a property with the name of C.
+            var property = field.IsPrivate ? storage.Properties.Single(property => "_" + property.Name == field.Name) : null;
             var key = $"{prefix}.{property?.Name ?? field.Name}";
             var (relative, extent) = PhysicalLayout.Field(field);
             var offset = start + relative;
             var buffer = field.GetCustomAttribute<FixedBufferAttribute>();
-            var type = Normalize(property?.PropertyType ?? buffer?.ElementType ?? field.FieldType);
+            var type = Normalize(LayoutMappings.IsPointerAligned(field) ? property!.PropertyType : buffer?.ElementType ?? field.FieldType);
             var natural = types.TryGetValue(type, out var fieldStorage) ? fieldStorage.Alignment :
                 throw new InvalidDataException($"Unmapped managed storage {key}: {type}.");
             var address = rootAlignment | offset;

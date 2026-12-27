@@ -633,380 +633,34 @@
         },
         "dynapi": {},
         "generation_project": "src/SDL2.Core/SDL2.Core.csproj",
-        "enum_typing": [
-          {
-            "symbol": "SDL_CreateWindow",
-            "source_header": "SDL_video.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "SDL_WindowFlags",
-                "enum_header": "SDL_video.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_CreateWindowAndRenderer",
-            "source_header": "SDL_render.h",
-            "slots": [
-              {
-                "slot": "window_flags",
-                "enum": "SDL_WindowFlags",
-                "enum_header": "SDL_video.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_CreateShapedWindow",
-            "source_header": "SDL_shape.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "SDL_WindowFlags",
-                "enum_header": "SDL_video.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_SetWindowFullscreen",
-            "source_header": "SDL_video.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "SDL_WindowFlags",
-                "enum_header": "SDL_video.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_GetWindowFlags",
-            "source_header": "SDL_video.h",
-            "slots": [
-              {
-                "slot": "$return",
-                "enum": "SDL_WindowFlags",
-                "enum_header": "SDL_video.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_GetWindowPixelFormat",
-            "source_header": "SDL_video.h",
-            "slots": [
-              {
-                "slot": "$return",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_GetPixelFormatName",
-            "source_header": "SDL_pixels.h",
-            "slots": [
-              {
-                "slot": "format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_PixelFormatEnumToMasks",
-            "source_header": "SDL_pixels.h",
-            "slots": [
-              {
-                "slot": "format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_MasksToPixelFormatEnum",
-            "source_header": "SDL_pixels.h",
-            "slots": [
-              {
-                "slot": "$return",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_AllocFormat",
-            "source_header": "SDL_pixels.h",
-            "slots": [
-              {
-                "slot": "pixel_format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_PixelFormat",
-            "source_header": "SDL_pixels.h",
-            "slots": [
-              {
-                "slot": "format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_DisplayMode",
-            "source_header": "SDL_video.h",
-            "slots": [
-              {
-                "slot": "format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_QueryTexture",
-            "source_header": "SDL_render.h",
-            "slots": [
-              {
-                "slot": "format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              },
-              {
-                "slot": "access",
-                "enum": "SDL_TextureAccess",
-                "enum_header": "SDL_render.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_CreateTexture",
-            "source_header": "SDL_render.h",
-            "slots": [
-              {
-                "slot": "format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              },
-              {
-                "slot": "access",
-                "enum": "SDL_TextureAccess",
-                "enum_header": "SDL_render.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_RenderReadPixels",
-            "source_header": "SDL_render.h",
-            "slots": [
-              {
-                "slot": "format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_CreateRGBSurfaceWithFormat",
-            "source_header": "SDL_surface.h",
-            "slots": [
-              {
-                "slot": "format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_CreateRGBSurfaceWithFormatFrom",
-            "source_header": "SDL_surface.h",
-            "slots": [
-              {
-                "slot": "format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_ConvertSurfaceFormat",
-            "source_header": "SDL_surface.h",
-            "slots": [
-              {
-                "slot": "pixel_format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_ConvertPixels",
-            "source_header": "SDL_surface.h",
-            "slots": [
-              {
-                "slot": "src_format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              },
-              {
-                "slot": "dst_format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_PremultiplyAlpha",
-            "source_header": "SDL_surface.h",
-            "slots": [
-              {
-                "slot": "src_format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              },
-              {
-                "slot": "dst_format",
-                "enum": "SDL_PixelFormatEnum",
-                "enum_header": "SDL_pixels.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_GetKeyFromScancode",
-            "source_header": "SDL_keyboard.h",
-            "slots": [
-              {
-                "slot": "$return",
-                "enum": "SDL_KeyCode",
-                "enum_header": "SDL_keycode.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_GetKeyFromName",
-            "source_header": "SDL_keyboard.h",
-            "slots": [
-              {
-                "slot": "$return",
-                "enum": "SDL_KeyCode",
-                "enum_header": "SDL_keycode.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_GetKeyName",
-            "source_header": "SDL_keyboard.h",
-            "slots": [
-              {
-                "slot": "key",
-                "enum": "SDL_KeyCode",
-                "enum_header": "SDL_keycode.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_GetScancodeFromKey",
-            "source_header": "SDL_keyboard.h",
-            "slots": [
-              {
-                "slot": "key",
-                "enum": "SDL_KeyCode",
-                "enum_header": "SDL_keycode.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_Keysym",
-            "source_header": "SDL_keyboard.h",
-            "slots": [
-              {
-                "slot": "sym",
-                "enum": "SDL_KeyCode",
-                "enum_header": "SDL_keycode.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_CreateRenderer",
-            "source_header": "SDL_render.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "SDL_RendererFlags",
-                "enum_header": "SDL_render.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_RendererInfo",
-            "source_header": "SDL_render.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "SDL_RendererFlags",
-                "enum_header": "SDL_render.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_ShowSimpleMessageBox",
-            "source_header": "SDL_messagebox.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "SDL_MessageBoxFlags",
-                "enum_header": "SDL_messagebox.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_MessageBoxData",
-            "source_header": "SDL_messagebox.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "SDL_MessageBoxFlags",
-                "enum_header": "SDL_messagebox.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_MessageBoxButtonData",
-            "source_header": "SDL_messagebox.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "SDL_MessageBoxButtonFlags",
-                "enum_header": "SDL_messagebox.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_MouseWheelEvent",
-            "source_header": "SDL_events.h",
-            "slots": [
-              {
-                "slot": "direction",
-                "enum": "SDL_MouseWheelDirection",
-                "enum_header": "SDL_mouse.h"
-              }
-            ]
-          },
-          {
-            "symbol": "SDL_ControllerSensorEvent",
-            "source_header": "SDL_events.h",
-            "slots": [
-              {
-                "slot": "sensor",
-                "enum": "SDL_SensorType",
-                "enum_header": "SDL_sensor.h"
-              }
-            ]
-          }
-        ],
+        "enum_typing": {
+          "SDL_DisplayEventID": ["SDL_DisplayEvent.event"],
+          "SDL_EventType": ["SDL_*Event.type", "SDL_*EventState.type", "SDL_*Events.minType", "SDL_*Events.maxType", "SDL_RegisterEvents.return"],
+          "SDL_GameControllerAxis": ["SDL_ControllerAxisEvent.axis"],
+          "SDL_GameControllerButton": ["SDL_ControllerButtonEvent.button"],
+          "SDL_JoystickType": ["SDL_VirtualJoystickDesc.type"],
+          "SDL_KeyCode": ["SDL_GetKeyFrom*.return", "SDL_GetKeyName.key", "SDL_GetScancodeFromKey.key", "SDL_Keysym.sym"],
+          "SDL_Keymod": ["SDL_Keysym.mod"],
+          "SDL_LogCategory": ["SDL_Log*.category"],
+          "SDL_MessageBoxButtonFlags": ["SDL_MessageBoxButtonData.flags"],
+          "SDL_MessageBoxFlags": ["SDL_MessageBoxData.flags", "SDL_ShowSimpleMessageBox.flags"],
+          "SDL_MouseWheelDirection": ["SDL_MouseWheelEvent.direction"],
+          "SDL_PixelFormatEnum": [
+            "SDL_AllocFormat.pixel_format", "SDL_ConvertPixels.*_format", "SDL_ConvertSurfaceFormat.pixel_format", "SDL_CreateRGBSurfaceWithFormat*.format",
+            "SDL_CreateTexture.format", "SDL_DisplayMode.format", "SDL_GetPixelFormatName.format", "SDL_GetWindowPixelFormat.return",
+            "SDL_MasksToPixelFormatEnum.return", "SDL_PixelFormat.format", "SDL_PixelFormatEnumToMasks.format", "SDL_PremultiplyAlpha.*_format",
+            "SDL_QueryTexture.format", "SDL_RenderReadPixels.format", "SDL_RendererInfo.texture_formats"
+          ],
+          "SDL_RendererFlags": ["SDL_CreateRenderer.flags", "SDL_RendererInfo.flags"],
+          "SDL_SensorType": ["SDL_ControllerSensorEvent.sensor"],
+          "SDL_TextureAccess": ["SDL_CreateTexture.access", "SDL_QueryTexture.access"],
+          "SDL_ThreadPriority": ["SDL_LinuxSetThreadPriorityAndPolicy.sdlPriority"],
+          "SDL_WindowEventID": ["SDL_WindowEvent.event"],
+          "SDL_WindowFlags": [
+            "SDL_CreateShapedWindow.flags", "SDL_CreateWindow.flags", "SDL_CreateWindowAndRenderer.window_flags", "SDL_GetWindowFlags.return",
+            "SDL_SetWindowFullscreen.flags"
+          ]
+        },
         "rsp": "build/binding-generation/rsp/sdl2-core.rsp",
         "macro_header": "build/binding-generation/macros/SDL_macros.h",
         "owner_mode": true,
@@ -1807,24 +1461,9 @@
           "IMG_"
         ],
         "generation_project": "src/SDL2.Image/SDL2.Image.csproj",
-        "enum_typing": [
-          {
-            "symbol": "IMG_Init",
-            "source_header": "SDL_image.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "IMG_InitFlags",
-                "enum_header": "SDL_image.h"
-              },
-              {
-                "slot": "$return",
-                "enum": "IMG_InitFlags",
-                "enum_header": "SDL_image.h"
-              }
-            ]
-          }
-        ],
+        "enum_typing": {
+          "IMG_InitFlags": ["IMG_Init.flags", "IMG_Init.return"]
+        },
         "rsp": "build/binding-generation/rsp/sdl2-image.rsp",
         "macro_header": "build/binding-generation/macros/SDL_image_macros.h",
         "owner_mode": false,
@@ -1920,24 +1559,9 @@
           "Mix_"
         ],
         "generation_project": "src/SDL2.Mixer/SDL2.Mixer.csproj",
-        "enum_typing": [
-          {
-            "symbol": "Mix_Init",
-            "source_header": "SDL_mixer.h",
-            "slots": [
-              {
-                "slot": "flags",
-                "enum": "MIX_InitFlags",
-                "enum_header": "SDL_mixer.h"
-              },
-              {
-                "slot": "$return",
-                "enum": "MIX_InitFlags",
-                "enum_header": "SDL_mixer.h"
-              }
-            ]
-          }
-        ],
+        "enum_typing": {
+          "MIX_InitFlags": ["Mix_Init.flags", "Mix_Init.return"]
+        },
         "rsp": "build/binding-generation/rsp/sdl2-mixer.rsp",
         "macro_header": "build/binding-generation/macros/SDL_mixer_macros.h",
         "owner_mode": true,
