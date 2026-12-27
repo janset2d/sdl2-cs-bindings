@@ -3,21 +3,6 @@ using System.Runtime.CompilerServices;
 
 namespace Janset.SDL2
 {
-    /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCallback"]/*'/>
-    [StructLayout(LayoutKind.Sequential)]
-    public readonly unsafe partial struct SDL_AudioCallback
-    {
-        private readonly void* _value;
-
-        public SDL_AudioCallback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value) => _value = value;
-
-        public delegate* unmanaged[Cdecl]<nint, byte*, int, void> Value => (delegate* unmanaged[Cdecl]<nint, byte*, int, void>)_value;
-
-        public static implicit operator SDL_AudioCallback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value) => new SDL_AudioCallback(value);
-
-        public static implicit operator delegate* unmanaged[Cdecl]<nint, byte*, int, void>(SDL_AudioCallback value) => value.Value;
-    }
-
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct SDL_AudioFilter
     {
@@ -30,6 +15,20 @@ namespace Janset.SDL2
         public static implicit operator SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> value) => new SDL_AudioFilter(value);
 
         public static implicit operator delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void>(SDL_AudioFilter value) => value.Value;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_AudioSpec_callback
+    {
+        private readonly void* _value;
+
+        public SDL_AudioSpec_callback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value) => _value = value;
+
+        public delegate* unmanaged[Cdecl]<nint, byte*, int, void> Value => (delegate* unmanaged[Cdecl]<nint, byte*, int, void>)_value;
+
+        public static implicit operator SDL_AudioSpec_callback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value) => new SDL_AudioSpec_callback(value);
+
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, byte*, int, void>(SDL_AudioSpec_callback value) => value.Value;
     }
 
     /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec"]/*'/>
@@ -65,7 +64,7 @@ namespace Janset.SDL2
 
         /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.callback"]/*'/>
         [NativeTypeName("SDL_AudioCallback")]
-        public SDL_AudioCallback callback;
+        public SDL_AudioSpec_callback callback;
 
         /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.userdata"]/*'/>
         [NativeTypeName("void*")]
@@ -210,6 +209,9 @@ namespace Janset.SDL2
     }
 
     #nullable enable
+    /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCallback"]/*'/>
+    public delegate void SDL_AudioCallback(Span<byte> stream);
+
     public static unsafe partial class SDL
     {
         /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetNumAudioDrivers"]/*'/>
@@ -345,6 +347,41 @@ namespace Janset.SDL2
                 var result = SDL_OpenAudioDevicePtr(devicePointer, iscapture, desiredPointer, &obtainedValue, allowed_changes);
                 obtained = obtainedValue;
                 return result;
+            }
+        }
+
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_OpenAudioDevice(string, int, in SDL_AudioSpec, out SDL_AudioSpec, int, SDL_AudioCallback)"]/*'/>
+        public static uint SDL_OpenAudioDevice(string? device, int iscapture, in SDL_AudioSpec desired, out SDL_AudioSpec obtained, int allowed_changes, SDL_AudioCallback callback)
+        {
+            var number = SDL_OpenAudioDeviceCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)));
+            SDL_CloseAudioDevice_Owners ??= SDL_OpenAudioDeviceCallbacks.Table;
+            var record = desired;
+            record.callback = SDL_OpenAudioDeviceCallbacks.Pointer;
+            record.userdata = number;
+            var result = SDL_OpenAudioDevice(device, iscapture, record, out obtained, allowed_changes);
+            obtained.callback = default;
+            obtained.userdata = 0;
+            SDL_OpenAudioDeviceCallbacks.Table.SetOwner(number, (nint)result);
+            return result;
+        }
+
+        private static class SDL_OpenAudioDeviceCallbacks
+        {
+            internal static readonly CallbackTable<SDL_AudioCallback> Table = new CallbackTable<SDL_AudioCallback>();
+            internal static delegate* unmanaged[Cdecl]<nint, byte*, int, void> Pointer => &Run;
+
+            [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+            private static void Run(nint userdata, byte* stream, int streamLength)
+            {
+                try
+                {
+                    Table.Find(userdata)?.Invoke(new Span<byte>((void*)stream, streamLength));
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_OpenAudioDevice", error);
+                    throw;
+                }
             }
         }
 
@@ -578,10 +615,20 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_CloseAudio();
 
+        private static volatile ICallbackOwners? SDL_CloseAudioDevice_Owners;
+
         /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_CloseAudioDevice"]/*'/>
-        [LibraryImport("SDL2")]
+        public static void SDL_CloseAudioDevice([NativeTypeName("SDL_AudioDeviceID")] uint dev)
+        {
+            var owners = SDL_CloseAudioDevice_Owners;
+            var number = owners?.NumberOf((nint)dev) ?? 0;
+            SDL_CloseAudioDevice_Import(dev);
+            owners?.Remove(number);
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_CloseAudioDevice")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_CloseAudioDevice([NativeTypeName("SDL_AudioDeviceID")] uint dev);
+        private static partial void SDL_CloseAudioDevice_Import([NativeTypeName("SDL_AudioDeviceID")] uint dev);
 
         [NativeTypeName("#define SDL_AUDIO_MASK_BITSIZE (0xFF)")]
         public const int SDL_AUDIO_MASK_BITSIZE = (0xFF);

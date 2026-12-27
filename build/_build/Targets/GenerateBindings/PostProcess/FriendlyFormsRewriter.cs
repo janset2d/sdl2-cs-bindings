@@ -161,11 +161,14 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             _pointerForms.Add(pointerName);
         }
 
-        // The platform of a function stands above it in a conditional block, and it holds for every form.
-        return method.GetLeadingTrivia().Any(SyntaxKind.IfDirectiveTrivia)
+        return WithPlatform(method, forms);
+    }
+
+    /// <summary>The platform of a function stands above it in a conditional block, and it holds for every form.</summary>
+    internal static IEnumerable<MemberDeclarationSyntax> WithPlatform(MethodDeclarationSyntax method, IEnumerable<MemberDeclarationSyntax> forms) =>
+        method.GetLeadingTrivia().Any(SyntaxKind.IfDirectiveTrivia)
             ? forms.Select((member, index) => index == 0 ? member : member.WithLeadingTrivia(method.GetLeadingTrivia().Insert(0, SyntaxFactory.EndOfLine("\n"))))
             : forms;
-    }
 
     /// <summary>What can take memory back: a function that returns nothing and takes nothing else.</summary>
     private void NoteRelease(MethodDeclarationSyntax method)

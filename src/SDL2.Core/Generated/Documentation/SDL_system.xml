@@ -2,10 +2,19 @@
 <doc>
 <member name="SDL_SetWindowsMessageHook">
 <summary>Set a callback for every Windows message, run before TranslateMessage().</summary>
-<param name="callback">The SDL_WindowsMessageHook function to call.</param>
+<param name="callback">The <see cref="SDL_WindowsMessageHook">SDL_WindowsMessageHook</see> function to call.</param>
 <param name="userdata">a pointer to pass to every iteration of <c>callback</c>.</param>
 <remarks>
 <para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>This function is available since SDL 2.0.4.</para>
+</remarks>
+</member>
+<member name="SDL_SetWindowsMessageHook(SDL_WindowsMessageHook?)">
+<summary>Set a callback for every Windows message, run before TranslateMessage().</summary>
+<param name="callback">The <see cref="SDL_WindowsMessageHook">SDL_WindowsMessageHook</see> function to call.</param>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+An exception that leaves it ends the process.</para>
 <para>This function is available since SDL 2.0.4.</para>
 </remarks>
 </member>

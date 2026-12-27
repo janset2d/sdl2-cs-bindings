@@ -2180,13 +2180,21 @@ this display can be retrieved using <see cref="SDL.SDL_GetWindowDisplayIndex">SD
 <seealso cref="SDL.SDL_SetWindowGammaRamp"/>
 </member>
 <member name="SDL_HitTestResult">
-<summary>Possible return values from the SDL_HitTest callback.</summary>
+<summary>Possible return values from the <see cref="SDL_HitTest">SDL_HitTest</see> callback.</summary>
+<seealso cref="SDL_HitTest"/>
 </member>
 <member name="SDL_HitTestResult.SDL_HITTEST_NORMAL">
 <summary>Region is normal. No special properties.</summary>
 </member>
 <member name="SDL_HitTestResult.SDL_HITTEST_DRAGGABLE">
 <summary>Region can drag entire window.</summary>
+</member>
+<member name="SDL_HitTest">
+<summary>Callback used for hit-testing.</summary>
+<param name="win">the <see cref="SDL_Window">SDL_Window</see> where hit-testing was set on.</param>
+<param name="area">an <see cref="SDL_Point">SDL_Point</see> which should be hit-tested.</param>
+<returns>an <see cref="SDL_HitTestResult">SDL_HitTestResult</see> value.</returns>
+<seealso cref="SDL.SDL_SetWindowHitTest(SDL_Window, SDL_HitTest?)"/>
 </member>
 <member name="SDL_SetWindowHitTest">
 <summary>Provide a callback that decides if a window region has special properties.</summary>
@@ -2199,6 +2207,43 @@ this display can be retrieved using <see cref="SDL.SDL_GetWindowDisplayIndex">SD
 </returns>
 <remarks>
 <para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
+<para>Normally windows are dragged and resized by decorations provided by the
+system window manager (a title bar, borders, etc), but for some apps, it
+makes sense to drag them from somewhere else inside the window itself; for
+example, one might have a borderless window that wants to be draggable from
+any part, or simulate its own title bar, etc.</para>
+<para>This function lets the app provide a callback that designates pieces of a
+given window as special. This callback is run during event processing if we
+need to tell the OS to treat a region of the window specially; the use of
+this callback is known as "hit testing."</para>
+<para>Mouse input may not be delivered to your application if it is within a
+special area; the OS will often apply that input to moving the window or
+resizing the window and not deliver it to the application.</para>
+<para>Specifying NULL for a callback disables hit-testing. Hit-testing is
+disabled by default.</para>
+<para>Platforms that don't support this functionality will return -1
+unconditionally, even if you're attempting to disable hit-testing.</para>
+<para>Your callback may fire at any time, and its firing does not indicate any
+specific behavior (for example, on Windows, this certainly might fire when
+the OS is deciding whether to drag your window, but it fires for lots of
+other reasons, too, some unrelated to anything you probably care about _and
+when the mouse isn't actually at the location it is testing_). Since this
+can fire at any time, you should try to keep your callback efficient,
+devoid of allocations, etc.</para>
+<para>This function is available since SDL 2.0.4.</para>
+</remarks>
+</member>
+<member name="SDL_SetWindowHitTest(SDL_Window, SDL_HitTest?)">
+<summary>Provide a callback that decides if a window region has special properties.</summary>
+<param name="window">the window to set hit-testing on.</param>
+<param name="callback">the function to call when doing a hit-test.</param>
+<returns>
+0 on success or -1 on error (including unsupported); call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place for the same <c>window</c>, or <c>SDL_DestroyWindow</c> ends it.
+An exception that leaves it ends the process.</para>
 <para>Normally windows are dragged and resized by decorations provided by the
 system window manager (a title bar, borders, etc), but for some apps, it
 makes sense to drag them from somewhere else inside the window itself; for

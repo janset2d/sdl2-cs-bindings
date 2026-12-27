@@ -7,7 +7,7 @@ namespace Janset.SDL2;
 /// an entry here. A number that is gone finds nothing, so a late call from another thread is harmless.
 /// </summary>
 /// <remarks>No lock is held while SDL runs: SDL calls back with its own locks held, and the two would wait for each other.</remarks>
-internal sealed class CallbackTable<T>
+internal sealed class CallbackTable<T> : ICallbackOwners
     where T : Delegate
 {
     /// <summary>The key is an int, because looking up a nint allocates on .NET Framework.</summary>
@@ -16,10 +16,11 @@ internal sealed class CallbackTable<T>
 
     /// <param name="callback">What SDL is about to get.</param>
     /// <param name="key">The text beside the callback, such as the name of a hint.</param>
-    public nint Add(T callback, string? key = null)
+    /// <param name="last">What SDL calls once at the end.</param>
+    public nint Add(T callback, string? key = null, Delegate? last = null)
     {
         var number = Interlocked.Increment(ref _last);
-        _entries[number] = new Entry(callback, key);
+        _entries[number] = new Entry(callback, key, last);
         return number;
     }
 
@@ -53,44 +54,57 @@ internal sealed class CallbackTable<T>
         }
     }
 
-    /// <summary>Notes what SDL calls the entry. Zero says that SDL did not take the callback.</summary>
-    public void SetResult(nint number, int result)
+    /// <summary>Takes the entry out and gives the callback with which SDL ends it.</summary>
+    public Delegate? TakeLast(nint number) => _entries.TryRemove((int)number, out var entry) ? entry.Last : null;
+
+    /// <summary>
+    /// Notes the timer, device or window behind an entry. Zero says that SDL did not take the callback. SDL gives a number out again, and then
+    /// the older entry with it is over.
+    /// </summary>
+    public void SetOwner(nint number, nint owner)
     {
-        if (result == 0)
+        var older = NumberOf(owner);
+
+        if (owner == 0)
         {
             Remove(number);
         }
         else if (_entries.TryGetValue((int)number, out var entry))
         {
-            entry.Result = result;
+            entry.Owner = owner;
         }
+
+        Remove(older);
     }
 
-    /// <summary>SDL counts from one again after SDL_Quit, so an older entry can have the same number, and SDL has forgotten that one.</summary>
-    public void RemoveResult(int result)
+    public nint NumberOf(nint owner)
     {
-        // Zero is no timer, and an entry has it until SDL gives the number. Walking the table allocates, and a program can go on with function
+        // Zero is no owner, and an entry has it until SDL gives one. Walking the table allocates, and a program can go on with function
         // pointers alone.
-        if (result == 0 || _entries.IsEmpty)
+        if (owner == 0 || _entries.IsEmpty)
         {
-            return;
+            return 0;
         }
 
         foreach (var pair in _entries)
         {
-            if (pair.Value.Result == result)
+            if (pair.Value.Owner == owner)
             {
-                _entries.TryRemove(pair.Key, out _);
+                return pair.Key;
             }
         }
+
+        return 0;
     }
 
-    private sealed class Entry(T callback, string? key)
+    private sealed class Entry(T callback, string? key, Delegate? last)
     {
         public T Callback { get; } = callback;
 
         public string? Key { get; } = key;
 
-        public int Result { get; set; }
+        public Delegate? Last { get; } = last;
+
+        public nint Owner { get; set; }
     }
 }

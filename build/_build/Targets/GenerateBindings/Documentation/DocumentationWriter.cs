@@ -120,7 +120,7 @@ internal sealed partial class DocumentationWriter(ICakeContext context, BindingG
                         stringForms.TryAdd(string.Join(',', parameters.Prepend(name)), key);
                     }
 
-                    sections = adapter.Adapt(name, sections, FormKinds.OfFunction(profile, name, list, nativeNames), parameters);
+                    sections = adapter.Adapt(name, sections, FormKinds.OfFunction(profile, name, list, nativeNames), parameters, key);
                 }
             }
 

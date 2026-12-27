@@ -163,7 +163,8 @@ its shape checks do not require installed headers, but the other checks require 
   few calls to [`binding_macros.inc`](../../tests/smoke-tests/native-smoke/binding_macros.inc), so that the layout proof compares it with C. When the
   C# does not compile because of a text, a comma or a variable argument, write it by hand.
 - **Documentation:** the generation stops at a sentence of SDL that can be wrong for a friendly form and prints it. Read the form, then add the sentence to
-  `friendly_sentences` with what is true for it, with an empty text to drop it, or with `null` when it is right. Two entries that say the same are a rule. Read the lines with an
+  `friendly_sentences` with what is true for it, with an empty text to drop it, or with `null` when it is right. The key is the function, or the signature of
+  one form when the sentence differs only there. Two entries that say the same are a rule. Read the lines with an
   arrow in the run report too: they are what the rules changed. Put a parameter that SDL forgets into `added_parameters`; nothing compares that text
   with a new version of SDL, so read it again then. Put a mistake in a comment into
   `mistakes`. A new kind of friendly form needs its rule first. When a header changes its copyright, copy it into

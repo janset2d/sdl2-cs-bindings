@@ -44,6 +44,9 @@ namespace Janset.SDL2.Mixer
         public static bool operator !=(Janset.SDL2.Mixer.Mix_ChunkPtr left, Janset.SDL2.Mixer.Mix_ChunkPtr right) { }
         public static bool operator ==(Janset.SDL2.Mixer.Mix_ChunkPtr left, Janset.SDL2.Mixer.Mix_ChunkPtr right) { }
     }
+    public delegate bool Mix_EachSoundFontCallback(string path);
+    public delegate void Mix_EffectDone_t(int chan);
+    public delegate void Mix_EffectFunc_t(int chan, System.Span<byte> stream);
     public enum Mix_Fading
     {
         MIX_NO_FADING = 0,
@@ -105,6 +108,7 @@ namespace Janset.SDL2.Mixer
         public static void Mix_ChannelFinishedPtr(method channel_finished) { }
         public static void Mix_ClearError() { }
         public static void Mix_CloseAudio() { }
+        public static int Mix_EachSoundFont(Janset.SDL2.Mixer.Mix_EachSoundFontCallback function) { }
         public static int Mix_EachSoundFont(method function, nint data) { }
         public static int Mix_ExpireChannel(int channel, int ticks) { }
         public static int Mix_FadeInChannel(int channel, Janset.SDL2.Mixer.Mix_ChunkPtr chunk, int loops, int ms) { }
@@ -200,6 +204,7 @@ namespace Janset.SDL2.Mixer
         public static unsafe Janset.SDL2.Mixer.Mix_ChunkPtr Mix_QuickLoad_RAW(byte* mem, uint len) { }
         public static unsafe Janset.SDL2.Mixer.Mix_ChunkPtr Mix_QuickLoad_WAV(byte* mem) { }
         public static void Mix_Quit() { }
+        public static int Mix_RegisterEffect(int chan, Janset.SDL2.Mixer.Mix_EffectFunc_t f, Janset.SDL2.Mixer.Mix_EffectDone_t? d = null) { }
         public static int Mix_RegisterEffect(int chan, method f, method d, nint arg) { }
         public static int Mix_ReserveChannels(int num) { }
         public static void Mix_Resume(int channel) { }
