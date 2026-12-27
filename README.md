@@ -74,11 +74,48 @@ use. Use a coherent release wave for related families. There is no all-in-one me
 yet. Until public previews exist, developer dogfooding uses the local/internal package procedure in
 the [development guide](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/developing.md).
 
-Mixer intentionally excludes LGPL backends such as mpg123 and FluidSynth. MIDI uses native
-OS support on Windows/macOS; Linux Timidity needs configuration and patch data on the consuming
-machine. MP3 or OGG avoids that MIDI-specific setup. The
+Mixer intentionally excludes LGPL backends such as mpg123 and FluidSynth. The
 [codec registry](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/architecture/native-build.md#codecs-and-attribution)
 owns backend and license details.
+
+### MIDI on Linux
+
+A MIDI file holds notes, not sound. Windows and macOS have instruments for it; Linux needs them from you, and the
+packages contain none. Without them `Mix_LoadMUS` fails with `Couldn't open timidity.cfg`. MP3 and OGG need no setup.
+
+Either the user installs them:
+
+- **Debian and Ubuntu:** `sudo apt install freepats`. It lacks 56 of the 128 standard instruments, and those stay silent.
+- **Fedora:** `sudo dnf install fluid-soundfont-lite-patches`. It has all of them.
+- The packages `timidity` and `timidity++` do not help: they put their configuration where SDL does not look.
+
+Or your program brings a folder with instrument patches (`.pat` files) and a `timidity.cfg` that lists them, with paths
+relative to itself. From `freepats` that is `/usr/share/midi/freepats` and, as `timidity.cfg`, `/etc/timidity/freepats.cfg`.
+Mind the license of the instruments: FreePats is under the GPL.
+
+```csharp
+using Janset.SDL2;
+using Janset.SDL2.Mixer;
+
+// Only when the program brings its own instruments, and before Mix_OpenAudio.
+SDL_mixer.Mix_SetTimidityCfg(Path.Combine(AppContext.BaseDirectory, "instruments", "timidity.cfg"));
+
+if (SDL.SDL_Init(SDL.SDL_INIT_AUDIO) != 0
+    || SDL_mixer.Mix_OpenAudio(SDL_mixer.MIX_DEFAULT_FREQUENCY, SDL.AUDIO_S16LSB, SDL_mixer.MIX_DEFAULT_CHANNELS, 1024) != 0)
+{
+    throw new InvalidOperationException(SDL.SDL_GetError());
+}
+
+SDL_mixer.Mix_Init(MIX_InitFlags.MIX_INIT_MID);
+if (SDL_mixer.Mix_HasMusicDecoder("MIDI") != SDL_bool.SDL_TRUE)
+{
+    Console.WriteLine($"No MIDI: {SDL.SDL_GetError()}");
+}
+```
+
+`Mix_OpenAudio` and `Mix_Init` must both come before `Mix_HasMusicDecoder`. The result of `Mix_Init` is no answer: it reports MIDI without
+instruments too. With these lines Windows plays your instruments as well; call `Mix_SetTimidityCfg` on Linux only to keep the system's there.
+Sound fonts (`.sf2`) do not work yet: a configuration that only names one loads without an error and plays silence.
 
 ## Licensing and acknowledgements
 

@@ -48,7 +48,6 @@ tests ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)) are part o
 | dotnet-affected library versus CLI integration | Feasibility evidence and an ADR before integration |
 | Manual operation | A decision to implement or defer the family Pack/Smoke/Push helpers ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)) |
 | RID-specific smoke versus framework-dependent resolver coverage | Promote the runtime checkpoint only with Windows/Linux/macOS evidence |
-| Linux MIDI runtime packaging | Before first public Mixer release; Timidity configuration/patch data and native MIDI are distinct contracts |
 | Shared-native duplicate policy | Reopen only if pure-dynamic packaging returns; dormant under hybrid-static |
 | Ultimate convenience-package versioning | After a real full-train rehearsal; core-anchored, train-anchored and prerelease-only alternatives remain open. Individual package installation must remain clear without a metapackage |
 | Public dwell-time revision | Only with real consumer feedback; packaging canon owns the current rule |
@@ -77,6 +76,7 @@ Later:
 - **Packed libraries:** nothing compares their exports with the imports of the bindings ([#286](https://github.com/janset2d/sdl2-cs-bindings/issues/286)).
 - **One family alone:** a release always takes all of them. This ends before the first SDL3 preview, which would otherwise publish SDL2 again ([#287](https://github.com/janset2d/sdl2-cs-bindings/issues/287)).
 - **Linux exports:** the satellites show symbols of the libraries inside them ([#288](https://github.com/janset2d/sdl2-cs-bindings/issues/288)).
+- **MIDI on Linux:** it cannot use a sound font until SDL releases that ([#300](https://github.com/janset2d/sdl2-cs-bindings/issues/300)).
 
 ## Backlog
 
