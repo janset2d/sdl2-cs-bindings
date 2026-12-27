@@ -24,8 +24,8 @@ internal static class Program
 
         var window = SDL_CreateWindow(
             WindowTitle,
-            (int)SDL_WINDOWPOS_CENTERED,
-            (int)SDL_WINDOWPOS_CENTERED,
+            SDL_WINDOWPOS_CENTERED,
+            SDL_WINDOWPOS_CENTERED,
             WindowWidth,
             WindowHeight,
             SDL_WindowFlags.SDL_WINDOW_SHOWN);

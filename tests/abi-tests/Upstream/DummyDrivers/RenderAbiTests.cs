@@ -78,6 +78,8 @@ public sealed class RenderAbiTests
         await SdlAssert.Success(result.FillSurfaceResult, "SDL_FillRect");
         await Assert.That(result.TextureCreated).IsTrue();
         await SdlAssert.Success(result.QueryTextureResult, "SDL_QueryTexture");
+        await Assert.That((bool)SDL_ISPIXELFORMAT_ALPHA(result.TextureFormat)).IsTrue().Because("the surface has an alpha channel");
+        await Assert.That(result.TextureAccess).IsEqualTo(SDL_TextureAccess.SDL_TEXTUREACCESS_STATIC);
         await Assert.That(result.TextureWidth).IsEqualTo(16);
         await Assert.That(result.TextureHeight).IsEqualTo(16);
         await SdlAssert.Success(result.RenderCopyResult, "SDL_RenderCopy");
@@ -231,8 +233,8 @@ public sealed class RenderAbiTests
         int queryTextureResult = -1;
         int setColorModResult = 0;
         int renderCopyResult = -1;
-        uint format = 0;
-        int access = 0;
+        SDL_PixelFormatEnum format = default;
+        SDL_TextureAccess access = default;
         int width = 0;
         int height = 0;
 
@@ -329,8 +331,8 @@ public sealed class RenderAbiTests
         int FillSurfaceResult,
         bool TextureCreated,
         int QueryTextureResult,
-        uint TextureFormat,
-        int TextureAccess,
+        SDL_PixelFormatEnum TextureFormat,
+        SDL_TextureAccess TextureAccess,
         int TextureWidth,
         int TextureHeight,
         int SetColorModResult,

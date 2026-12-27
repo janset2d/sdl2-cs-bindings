@@ -169,20 +169,22 @@ public sealed class EnumTypingTests
     }
 
     [Test]
-    [Arguments("Compat", "compat")]
-    [Arguments("Modern", "modern")]
-    public async Task ApplyAsync_Should_Type_Const_Int(string codegen, string fixture)
+    [Arguments("Compat", "compat", "const int", "int", "")]
+    [Arguments("Modern", "modern", "const int", "int", "")]
+    [Arguments("Compat", "compat", "Uint32 *", "uint*", "*")]
+    [Arguments("Modern", "modern", "Uint32 *", "uint*", "*")]
+    public async Task ApplyAsync_Should_Type_Const_Int_And_The_Value_Behind_A_Pointer(string codegen, string fixture, string native, string managed, string stars)
     {
         var input = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}.cs.txt")
-            .Replace("[NativeTypeName(\"Uint32\")] uint flags,", "[NativeTypeName(\"const int\")] int flags,", StringComparison.Ordinal);
+            .Replace("[NativeTypeName(\"Uint32\")] uint flags,", $"[NativeTypeName(\"{native}\")] {managed} flags,", StringComparison.Ordinal);
         var expected = FixtureLoader.Load($"BindingGeneration/Generation/enum-typing-{fixture}-expected.cs.txt")
-            .Replace("[NativeTypeName(\"Uint32\")] SDL_RendererFlags flags,", "[NativeTypeName(\"const int\")] SDL_RendererFlags flags,", StringComparison.Ordinal);
+            .Replace("[NativeTypeName(\"Uint32\")] SDL_RendererFlags flags,", $"[NativeTypeName(\"{native}\")] SDL_RendererFlags{stars} flags,", StringComparison.Ordinal);
         var root = $"Janset.SDL2.Core/Generated/{codegen}";
         var world = TypedWorld(root, input, FixtureLoader.Load(PixelFixture));
         await ApplyTypedAsync(world, root);
         var actual = world.ReadAllText($"{root}/SDL_render.g.cs");
 
-        await Assert.That(actual).Contains("[NativeTypeName(\"const int\")] SDL_RendererFlags flags,");
+        await Assert.That(actual).Contains($"[NativeTypeName(\"{native}\")] SDL_RendererFlags{stars} flags,");
         await Assert.That(actual).IsEqualTo(expected.ReplaceLineEndings("\n"));
     }
 
@@ -191,7 +193,13 @@ public sealed class EnumTypingTests
         "byte", "SDL_RendererFlags", "SDL_render.h",
         "enum-typing: sdl2-core SDL_TestEnum.flags: 'byte' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
     [Arguments(
-        "uint*", "SDL_RendererFlags", "SDL_render.h",
+        "uint**", "SDL_RendererFlags", "SDL_render.h",
+        "enum-typing: sdl2-core SDL_TestEnum.flags: 'uint**' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
+    [Arguments(
+        "[NativeTypeName(\"Uint32[4]\")] uint*", "SDL_RendererFlags", "SDL_render.h",
+        "enum-typing: sdl2-core SDL_TestEnum.flags: 'uint*' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
+    [Arguments(
+        "[NativeTypeName(\"unsigned long *\")] uint*", "SDL_RendererFlags", "SDL_render.h",
         "enum-typing: sdl2-core SDL_TestEnum.flags: 'uint*' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
     [Arguments(
         "uint", "SDL_RendererFlags", "SDL_pixels.h",
@@ -199,7 +207,7 @@ public sealed class EnumTypingTests
     public async Task ApplyAsync_Should_Refuse_An_Unsupported_Slot_Or_Wrong_Header(string oldType, string enumName, string header, string message)
     {
         var input = FixtureLoader.Load(CompatFixture)
-            .Replace("uint flags, uint keep", $"{oldType} flags, uint keep", StringComparison.Ordinal);
+            .Replace("[NativeTypeName(\"Uint32\")] uint flags, uint keep", $"{oldType} flags, uint keep", StringComparison.Ordinal);
         var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
         {
             FamilyId = "sdl2-core",

@@ -142,7 +142,7 @@ its shape checks do not require installed headers, but the other checks require 
   wiki and generated empty-struct output. Wiki absence is explicit, not invented evidence.
 - **Flags:** allow-list entries need bitmask rationale when the case-sensitive Flags suffix is absent.
 - **Enum typing:** check the pinned C declaration and its documented domain for each selected symbol
-  and scalar slot. Cite the symbol's native header and the target enum's native header in the
+  and slot. Cite the symbol's native header and the target enum's native header in the
   [family roster](../architecture/binding-generation.md#configuration-owns-scope-code-owns-mechanism).
   Regeneration refuses a selection when a cited declaration is removed or moves to another header.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return

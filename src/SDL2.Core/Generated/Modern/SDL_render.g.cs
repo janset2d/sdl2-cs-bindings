@@ -157,12 +157,12 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_QueryTexture(SDL_Texture texture, [NativeTypeName("Uint32 *")] uint* format, int* access, int* w, int* h);
+        public static partial int SDL_QueryTexture(SDL_Texture texture, [NativeTypeName("Uint32 *")] SDL_PixelFormatEnum* format, SDL_TextureAccess* access, int* w, int* h);
 
-        public static int SDL_QueryTexture(SDL_Texture texture, out uint format, out int access, out int w, out int h)
+        public static int SDL_QueryTexture(SDL_Texture texture, out SDL_PixelFormatEnum format, out SDL_TextureAccess access, out int w, out int h)
         {
-            uint formatValue = default;
-            int accessValue = default;
+            SDL_PixelFormatEnum formatValue = default;
+            SDL_TextureAccess accessValue = default;
             int wValue = default;
             int hValue = default;
             var result = SDL_QueryTexture(texture, &formatValue, &accessValue, &wValue, &hValue);
