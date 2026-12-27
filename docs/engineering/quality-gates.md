@@ -175,6 +175,10 @@ dotnet run --project tests/benchmarks/Benchmarks.csproj -c Release -f net11.0 --
 dotnet run --project tests/benchmarks/Benchmarks.csproj -c Release -f net10.0 -- --filter "*"
 ```
 
+The cases run inside the started process, because the stable BenchmarkDotNet, 0.15.8, crashes when it starts one for .NET 11. That ends
+with the first stable version that can. Until then all cases of a run share one JIT, so an earlier case can shape the code of a later one:
+before you quote a number, run its kind alone, as in `--filter "*.Out_*"`.
+
 `--job short` gives a quick look, not a number to quote. The tables land in `BenchmarkDotNet.Artifacts/`, which Git ignores.
 Time is compared only on one machine: before and after a change that claims speed, and against the previous release before a
 public one. CI never judges time.

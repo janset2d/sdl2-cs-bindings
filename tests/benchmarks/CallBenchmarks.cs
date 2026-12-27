@@ -5,68 +5,128 @@ using static Janset.SDL2.SDL;
 
 namespace Janset.SDL2.Benchmarks;
 
-/// <summary>Spans, records and values by reference. The raw calls take addresses of memory that never moves.</summary>
+/// <summary>
+/// Spans, records and values by reference. The raw calls take native memory. The friendly ones take memory of the garbage collector and pin
+/// it, so the pin belongs to what they cost.
+/// </summary>
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
 [CategoriesColumn]
-public unsafe class CallBenchmarks
+public class CallBenchmarks
 {
     private const int Samples = 64;
+    private const int Surfaces = 256;
 
     private readonly byte[] _target = new byte[Samples];
     private readonly byte[] _source = new byte[Samples];
     private readonly SDL_Rect _area = new() { x = 10, y = 10, w = 10, h = 10 };
     private readonly SDL_Rect _other = new() { x = 15, y = 15, w = 10, h = 10 };
-    private int _x1, _y1 = 15, _x2 = 100, _y2 = 15;
+    private readonly SDL_SurfacePtr[] _surfaces = new SDL_SurfacePtr[Surfaces];
+    private readonly nint[] _surfaceAddresses = new nint[Surfaces];
 
-    private byte* _samples;
-    private SDL_Rect* _rects;
-    private int* _line;
-    private SDL_SurfacePtr _surface;
-    private SDL_Surface* _surfacePointer;
+    /// <summary>The line lies inside the area, so SDL leaves it alone and every call does the same.</summary>
+    private int _x1 = 10, _y1 = 15, _x2 = 19, _y2 = 15;
+
+    /// <summary>Native memory from Setup to Cleanup: the target samples and then the source, two rectangles and room for the result, the line.</summary>
+    private nint _nativeSamples, _nativeRects, _nativeLine;
 
     [GlobalSetup]
     public void Setup()
     {
-        _samples = (byte*)Marshal.AllocHGlobal(2 * Samples);
-        new Span<byte>(_samples, 2 * Samples).Clear();
-        _rects = (SDL_Rect*)Marshal.AllocHGlobal(3 * sizeof(SDL_Rect));
-        (_rects[0], _rects[1]) = (_area, _other);
-        _line = (int*)Marshal.AllocHGlobal(4 * sizeof(int));
-        (_line[0], _line[1], _line[2], _line[3]) = (_x1, _y1, _x2, _y2);
-        _surface = SDL_CreateRGBSurfaceWithFormat(0, 8, 8, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
-        _surfacePointer = _surface;
+        _nativeSamples = Marshal.AllocHGlobal(2 * Samples);
+        Marshal.Copy(new byte[2 * Samples], 0, _nativeSamples, 2 * Samples);
+        _nativeLine = Marshal.AllocHGlobal(4 * sizeof(int));
+        Marshal.Copy([_x1, _y1, _x2, _y2], 0, _nativeLine, 4);
+
+        unsafe
+        {
+            _nativeRects = Marshal.AllocHGlobal(3 * sizeof(SDL_Rect));
+            var rects = (SDL_Rect*)_nativeRects;
+            (rects[0], rects[1]) = (_area, _other);
+        }
+
+        for (var i = 0; i < Surfaces; i++)
+        {
+            _surfaces[i] = SDL_CreateRGBSurfaceWithFormat(0, 8, 8, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
+            _surfaceAddresses[i] = (nint)_surfaces[i];
+        }
     }
 
     [GlobalCleanup]
     public void Cleanup()
     {
-        SDL_FreeSurface(_surface);
-        Marshal.FreeHGlobal((nint)_line);
-        Marshal.FreeHGlobal((nint)_rects);
-        Marshal.FreeHGlobal((nint)_samples);
+        Array.ForEach(_surfaces, SDL_FreeSurface);
+        Marshal.FreeHGlobal(_nativeRects);
+        Marshal.FreeHGlobal(_nativeLine);
+        Marshal.FreeHGlobal(_nativeSamples);
     }
 
     [Benchmark(Baseline = true), BenchmarkCategory("spans in and out")]
-    public void Spans_Raw() => SDL_MixAudioFormat(_samples, _samples + Samples, AUDIO_S16LSB, Samples, volume: 128);
+    public void Spans_Raw()
+    {
+        unsafe
+        {
+            var samples = (byte*)_nativeSamples;
+            SDL_MixAudioFormat(samples, samples + Samples, AUDIO_S16LSB, Samples, volume: 128);
+        }
+    }
 
     [Benchmark, BenchmarkCategory("spans in and out")]
     public void Spans_Friendly() => SDL_MixAudioFormat(_target, _source, AUDIO_S16LSB, volume: 128);
 
     [Benchmark(Baseline = true), BenchmarkCategory("records by in and out")]
-    public SDL_bool InOut_Raw() => SDL_IntersectRect(_rects, _rects + 1, _rects + 2);
+    public SDL_bool InOut_Raw()
+    {
+        unsafe
+        {
+            var rects = (SDL_Rect*)_nativeRects;
+            return SDL_IntersectRect(rects, rects + 1, rects + 2);
+        }
+    }
 
     [Benchmark, BenchmarkCategory("records by in and out")]
     public SDL_bool InOut_Friendly() => SDL_IntersectRect(_area, _other, out _);
 
     [Benchmark(Baseline = true), BenchmarkCategory("values by ref")]
-    public SDL_bool Ref_Raw() => SDL_IntersectRectAndLine(_rects, _line, _line + 1, _line + 2, _line + 3);
+    public SDL_bool Ref_Raw()
+    {
+        unsafe
+        {
+            var line = (int*)_nativeLine;
+            return SDL_IntersectRectAndLine((SDL_Rect*)_nativeRects, line, line + 1, line + 2, line + 3);
+        }
+    }
 
     [Benchmark, BenchmarkCategory("values by ref")]
     public SDL_bool Ref_Friendly() => SDL_IntersectRectAndLine(_area, ref _x1, ref _y1, ref _x2, ref _y2);
 
-    [Benchmark(Baseline = true), BenchmarkCategory("record behind a pointer")]
-    public int Record_Raw() => _surfacePointer->w + _surfacePointer->format->BytesPerPixel;
+    /// <summary>One surface alone takes less time than the loop around the case, so a case reads many.</summary>
+    [Benchmark(Baseline = true), BenchmarkCategory("256 records behind pointers")]
+    public int Records_Raw()
+    {
+        var sum = 0;
 
-    [Benchmark, BenchmarkCategory("record behind a pointer")]
-    public int Record_Friendly() => _surface.w + _surface.format.BytesPerPixel;
+        foreach (var address in _surfaceAddresses)
+        {
+            unsafe
+            {
+                var surface = (SDL_Surface*)address;
+                sum += surface->w + surface->format->BytesPerPixel;
+            }
+        }
+
+        return sum;
+    }
+
+    [Benchmark, BenchmarkCategory("256 records behind pointers")]
+    public int Records_Friendly()
+    {
+        var sum = 0;
+
+        foreach (var surface in _surfaces)
+        {
+            sum += surface.w + surface.format.BytesPerPixel;
+        }
+
+        return sum;
+    }
 }
