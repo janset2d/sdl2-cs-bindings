@@ -143,6 +143,8 @@ public sealed class GenerateBindingsTask(
             }
         }
 
+        RefuseUndecidedHeaders(context, plan);
+
         var staging = new DirectoryPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "janset-binding-generation", Guid.NewGuid().ToString("N")));
         var clangSharp = new ClangSharpHeaderGeneration(context, diagnostics, nativeReader ?? new ClangSharpNativeReader(context, processRunner));
 
@@ -208,6 +210,26 @@ public sealed class GenerateBindingsTask(
             {
                 context.DeleteDirectory(staging, new DeleteDirectorySettings { Recursive = true, Force = true });
             }
+        }
+    }
+
+    /// <summary>A family outside this run still owns its headers, because all of them stand in one folder.</summary>
+    private void RefuseUndecidedHeaders(BuildContext context, GenerationPlan plan)
+    {
+        var families = configurations
+            .EnumerateEnabledFamilies()
+            .Select(family => configurations.Load(family).Value)
+            .ToLookup(family => family.HeaderSet!.IncludeDir, StringComparer.Ordinal);
+        var undecided = plan.Families
+            .DistinctBy(family => family.HeaderSet!.IncludeDir, StringComparer.Ordinal)
+            .SelectMany(family => UpstreamInventory.CheckHeaders(
+                [.. context.FileSystem.GetDirectory(plan.IncludeDirectory(family)).GetFiles("*.h", SearchScope.Current).Select(file => file.Path.GetFilename().FullPath)],
+                [.. families[family.HeaderSet!.IncludeDir]]))
+            .ToArray();
+
+        if (undecided.Length > 0)
+        {
+            throw new CakeException(string.Join('\n', undecided));
         }
     }
 
@@ -351,15 +373,25 @@ public sealed class GenerateBindingsTask(
                 diagnostics.Add($"Emitted macro: {family.FamilyId} {macro.Name} = {macro.Initializer}; {macro.SourcePath}");
             }
 
+            var entryPoints = evidence.Functions
+                .Where(function => function.IsNativeImportDeclaration && function.NativeEntryPoint.Length > 0)
+                .Select(function => function.NativeEntryPoint)
+                .ToHashSet(StringComparer.Ordinal);
+            var complete = family with { ExcludedFunctions = family.ExcludedFunctions.Union(await ReadResponseFileExclusionsAsync(context, plan, family)) };
+            var undecided = await FindUndecidedFunctionsAsync(context, plan, complete, entryPoints);
+            diagnostics.AddRange(undecided);
+            failed |= undecided.Count > 0;
+
+            foreach (var function in undecided)
+            {
+                context.Error("{0}: {1}", family.FamilyId, function);
+            }
+
             foreach (var validator in validators.Where(validator => family.Validators.TryGetValue(validator.ValidatorId, out var enabled) && enabled))
             {
                 try
                 {
-                    var entryPoints = evidence.Functions
-                        .Where(function => function.IsNativeImportDeclaration && function.NativeEntryPoint.Length > 0)
-                        .Select(function => function.NativeEntryPoint)
-                        .ToHashSet(StringComparer.Ordinal);
-                    var report = await validator.ValidateAsync(entryPoints, family, context.CancellationToken);
+                    var report = await validator.ValidateAsync(entryPoints, complete, context.CancellationToken);
                     diagnostics.Add(string.Create(CultureInfo.InvariantCulture,
                         $"Validator {validator.ValidatorId}: {family.FamilyId}; errors: {report.Errors.Count}; warnings: {report.Warnings.Count}"));
                     failed |= !report.IsValid;
@@ -379,6 +411,35 @@ public sealed class GenerateBindingsTask(
         }
 
         return failed;
+    }
+
+    private static async Task<IEnumerable<string>> ReadResponseFileExclusionsAsync(BuildContext context, GenerationPlan plan, BindingGenerationConfig family)
+    {
+        var names = new List<string>();
+
+        foreach (var file in GenerationPlan.Headers(family).SelectMany(header => plan.ResponseFiles(family, header)).DistinctBy(file => file.FullPath, StringComparer.Ordinal))
+        {
+            names.AddRange(UpstreamInventory.ExcludedNames(await context.ReadAllTextAsync(file)));
+        }
+
+        return names;
+    }
+
+    private async Task<List<string>> FindUndecidedFunctionsAsync(
+        BuildContext context, GenerationPlan plan, BindingGenerationConfig family, IReadOnlySet<string> entryPoints)
+    {
+        var headers = new List<string>();
+
+        foreach (var header in GenerationPlan.Headers(family).Append(family.RequiredSurfaceHeader).OfType<string>())
+        {
+            headers.Add(await context.ReadAllTextAsync(plan.IncludeDirectory(family).CombineWithFilePath(header)));
+        }
+
+        // A list that is missing stops the run in the validator of the exports.
+        var exports = family.Dynapi is not null && (await dynapiRepository.LoadAsync(context.CancellationToken)).TryGetValue(out var manifest)
+            ? manifest.PublicSymbols
+            : [];
+        return [.. UpstreamInventory.CheckFunctions(string.Join('\n', headers), exports, entryPoints, family.ExcludedFunctions)];
     }
 
     private async Task<ILookup<bool, string[]>> ReadFrameworkSymbolsAsync(BuildContext context, BindingGenerationConfig family)
