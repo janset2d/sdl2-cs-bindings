@@ -534,11 +534,6 @@ dotnet_diagnostic.IDE0007.severity = none
 dotnet_diagnostic.IDE0008.severity = none
 dotnet_diagnostic.S6640.severity = none
 
-# Raw native memory and typed function pointers are the subject of the .NET Framework callback fixture.
-# Winner: native memory visibility; S6640 remains enabled for every other file.
-[tests/framework-callbacks/**.cs]
-dotnet_diagnostic.S6640.severity = none
-
 # The package consumer and the sandbox call the binding tier, whose surfaces and events are native pointers.
 # Winner: native memory visibility; S6640 remains enabled for every other file.
 [{tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs,tests/Sandbox/Program.cs}]

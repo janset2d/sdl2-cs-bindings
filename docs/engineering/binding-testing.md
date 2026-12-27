@@ -16,7 +16,6 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | API review | One reviewed baseline per generated family. The asset of every library framework is rendered as metadata and must give that text, apart from the attributes that only modern .NET knows. The text ends with the function-pointer signatures read from metadata, which the renderer prints as `method`. Import attributes are not rendered. A type-based policy gate checks each asset: no public C long type, imports only in the family class, no frozen alias constant, no function-pointer instance field, explicit layout only on a union | [ApiSnapshot](../../tests/api-snapshot/) |
 | Package validation | Every pack of a generated family compares the public API of its framework assets in both directions | [Packaging and release](../architecture/packaging-and-release.md#generated-project-package-validation) |
 | ABI runtime | Widths, layouts, pointers, ownership, strings and callbacks against real natives. The release run executes it on every platform in its consumer smoke stage, and `ci-sim` on the local one; win-x86 leaves out .NET 11 ([#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229)) | [AbiTests](../../tests/abi-tests/) |
-| .NET Framework callbacks | The generated Compat bindings in a real net472 process: callbacks as parameters, through a pointer slot and in record fields, callback offsets, storage capacity versus native stride, struct-pointer imports and calls in both directions. They run in x64 and x86 processes with an explicit native file and hash per architecture | [FrameworkCallbacks](../../tests/framework-callbacks/) |
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
 | Native build and smoke | Harvest checks dependency closure; the C harness exercises the installed libraries without C# interop | [Stage responsibilities](../architecture/packaging-and-release.md#stage-routing), [native harness](../../tests/smoke-tests/native-smoke/) |
 | Native layout | Compiler sizes, alignments, offsets and enum values from the installed C headers | [Native layout receipt](../../tests/smoke-tests/native-smoke/README.md#native-layout-receipt) |
@@ -74,8 +73,8 @@ unit run require native setup. Add an opt-in lane only through an explicitly des
 
 ## ABI-suite boundary
 
-One project holds the ABI runtime tests; do not split it by subsystem. The .NET Framework callback suite is a
-separate project with its own net472 runner and explicit natives. The ABI suite references the
+One project holds the ABI runtime tests; do not split it by subsystem or by framework. .NET Framework marshals function pointers on its
+own path, so the suite also runs on `net472`, in a 64-bit and in a 32-bit process. It references the
 Core, Image, Mixer and Ttf projects in the tree and restores their matching native packages from the local feed.
 It provides evidence about the generated code alongside the package-first consumer checks. Upstream clones are
 reference-only and never runtime test dependencies. Copy selected assets with provenance and license.

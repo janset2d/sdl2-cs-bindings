@@ -48,8 +48,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scripts", "scripts", "{B4EA
 		scripts\package_sdl2_artifacts.sh = scripts\package_sdl2_artifacts.sh
 	EndProjectSection
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = ".github", ".github", "{CC52E61C-E734-49C2-A21D-C15D48DF6F3A}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Build.Tests", "build\_build.Tests\Build.Tests.csproj", "{530A1636-9204-4E8D-B494-D58FB86C34DC}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "smoke-tests", "smoke-tests", "{4418BB05-41F5-40EA-95B3-8E0B2C4902A9}"
@@ -67,8 +65,6 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiSnapshot", "tests\api-snapshot\ApiSnapshot.csproj", "{ADCAC1A7-D094-41F4-9265-09449D7C96F7}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LayoutProof", "tests\layout-proof\LayoutProof.csproj", "{7420683C-4883-4B87-A2B5-2ABB0EB40A17}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Janset.SDL2.FrameworkCallbacks.Tests", "tests\framework-callbacks\Janset.SDL2.FrameworkCallbacks.Tests\Janset.SDL2.FrameworkCallbacks.Tests.csproj", "{54138ECF-C10E-4077-BA9E-4EB8B311027D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -277,18 +273,6 @@ Global
 		{7420683C-4883-4B87-A2B5-2ABB0EB40A17}.Release|x64.Build.0 = Release|Any CPU
 		{7420683C-4883-4B87-A2B5-2ABB0EB40A17}.Release|x86.ActiveCfg = Release|Any CPU
 		{7420683C-4883-4B87-A2B5-2ABB0EB40A17}.Release|x86.Build.0 = Release|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Debug|x64.Build.0 = Debug|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Debug|x86.Build.0 = Debug|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Release|x64.ActiveCfg = Release|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Release|x64.Build.0 = Release|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Release|x86.ActiveCfg = Release|Any CPU
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -315,6 +299,5 @@ Global
 		{38E8CE24-CB90-4616-A689-413F9AAE74EA} = {3E7F1EF5-6E05-41D9-9A34-48DFD68C82FF}
 		{ADCAC1A7-D094-41F4-9265-09449D7C96F7} = {3E7F1EF5-6E05-41D9-9A34-48DFD68C82FF}
 		{7420683C-4883-4B87-A2B5-2ABB0EB40A17} = {3E7F1EF5-6E05-41D9-9A34-48DFD68C82FF}
-		{54138ECF-C10E-4077-BA9E-4EB8B311027D} = {3E7F1EF5-6E05-41D9-9A34-48DFD68C82FF}
 	EndGlobalSection
 EndGlobal

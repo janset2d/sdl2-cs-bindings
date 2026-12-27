@@ -134,7 +134,6 @@ jobs:
         src/SDL2.Mixer/SDL2.Mixer.csproj src/SDL2.Ttf/SDL2.Ttf.csproj
         tests/api-snapshot/ApiSnapshot.csproj
         tests/layout-proof/LayoutProof.csproj
-        tests/framework-callbacks/Janset.SDL2.FrameworkCallbacks.Tests/Janset.SDL2.FrameworkCallbacks.Tests.csproj
         build/analyzers/Janset.CodeStyle.Analyzers/Janset.CodeStyle.Analyzers.csproj
         build/analyzers/Janset.CodeStyle.Analyzers.Tests/Janset.CodeStyle.Analyzers.Tests.csproj
       FORMAT_EXCLUDE: external
