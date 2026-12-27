@@ -57,6 +57,9 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
     }
 
+    private FilePath NativeAotProject =>
+        _pathService.SmokeTestsRoot.CombineWithFilePath("package-smoke/Publish.NativeAot/Publish.NativeAot.csproj");
+
     private sealed record SmokePackage(string FamilyName, string ManagedPackageId, string NativePackageId, string VersionPropertyName)
     {
         public static SmokePackage FromFamily(PackageFamilyConfig family)
@@ -128,7 +131,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
 
         DeleteDirectoryIfExists(context, workingRoot);
 
-        foreach (var project in new[] { smokeProject, abiTestsProject, compileSanityProject })
+        foreach (var project in new[] { smokeProject, abiTestsProject, compileSanityProject, NativeAotProject })
         {
             DeleteDirectoryIfExists(context, project.GetDirectory().Combine("bin"));
             DeleteDirectoryIfExists(context, project.GetDirectory().Combine("obj"));
@@ -201,6 +204,15 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
                     context.BuildConfiguration);
             }
 
+            if (WhyNativeAotStaysOut(_runtimeProfile.Rid, tfm) is { } nativeAotSkipReason)
+            {
+                _reporter.ReportSkippedTfm($"{tfm}, native AOT", nativeAotSkipReason);
+            }
+            else
+            {
+                PublishAndRunNativeAot(smokePackages, familyVersions, packagesCache, feedPath, tfm, context.BuildConfiguration);
+            }
+
             _reporter.FinishTfm(tfm);
             ranCount++;
         }
@@ -257,6 +269,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         {
             (_pathService.PackageConsumerSmokeProject, "PackageConsumer.Smoke"),
             (_pathService.CompileSanityProject, "Compile.NetStandard"),
+            (NativeAotProject, "Publish.NativeAot"),
         };
 
         foreach (var (projectPath, description) in consumerProjects)
@@ -374,6 +387,36 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         _runner.RunSmokeForTfm($"test {projectPath.GetFilenameWithoutExtension()} ({tfm})", arguments, _pathService.RepoRoot, runtimeEnvironment);
     }
 
+    private void PublishAndRunNativeAot(
+        IReadOnlyList<SmokePackage> smokePackages,
+        PackageFamilyVersionSet familyVersions,
+        DirectoryPath packagesCache,
+        DirectoryPath feedPath,
+        string tfm,
+        string buildConfiguration)
+    {
+        var name = NativeAotProject.GetFilenameWithoutExtension().FullPath;
+        var publishPath = packagesCache.GetParent().Combine("native-aot").Combine(tfm);
+        var program = publishPath.CombineWithFilePath(_runtimeProfile.Family == RuntimeFamily.Windows ? $"{name}.exe" : name);
+
+        var arguments = new ProcessArgumentBuilder()
+            .Append("publish")
+            .AppendQuoted(NativeAotProject.FullPath)
+            .Append("-c")
+            .Append(buildConfiguration)
+            .Append("-f")
+            .Append(tfm)
+            .Append("-r")
+            .Append(_runtimeProfile.Rid)
+            .Append("-o")
+            .AppendQuoted(publishPath.FullPath);
+
+        AppendFeedArguments(arguments, packagesCache, feedPath);
+        AppendSmokePackageVersionProperties(arguments, smokePackages, familyVersions);
+
+        _runner.PublishAndRun($"publish {name} ({tfm})", arguments, program, _pathService.RepoRoot);
+    }
+
     private static void AppendNet4xPlatformArgument(ProcessArgumentBuilder arguments, string rid, string tfm)
     {
         if (!tfm.StartsWith("net4", StringComparison.OrdinalIgnoreCase))
@@ -459,6 +502,12 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             ? "Mono runs the consumer project only."
             : null;
     }
+
+    /// <summary>The native AOT compiler generates its code with the JIT compiler of the runtime, so it shares that bug.</summary>
+    private static string? WhyNativeAotStaysOut(string rid, string tfm) =>
+        tfm.StartsWith("net4", StringComparison.OrdinalIgnoreCase)
+            ? ".NET Framework has no native AOT."
+            : WhyAbiTestsStayOut(rid, tfm);
 
     private static void DeleteDirectoryIfExists(BuildContext context, DirectoryPath directoryPath)
     {

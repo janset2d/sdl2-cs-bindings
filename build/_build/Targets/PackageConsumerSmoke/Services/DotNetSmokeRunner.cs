@@ -31,7 +31,20 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
         ArgumentNullException.ThrowIfNull(workingDirectory);
 
         AppendBuildServerSuppressionFlags(arguments);
-        ExecuteDotNet(description, arguments, workingDirectory, echoStdout: true, environmentVariables: null);
+        Execute("dotnet", description, arguments, workingDirectory, echoStdout: true, environmentVariables: null);
+    }
+
+    /// <summary>Publishes with <c>dotnet publish</c> and then starts the published program, which must end with 0.</summary>
+    public void PublishAndRun(string description, ProcessArgumentBuilder arguments, FilePath program, DirectoryPath workingDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(description);
+        ArgumentNullException.ThrowIfNull(arguments);
+        ArgumentNullException.ThrowIfNull(program);
+        ArgumentNullException.ThrowIfNull(workingDirectory);
+
+        AppendBuildServerSuppressionFlags(arguments);
+        Execute("dotnet", description, arguments, workingDirectory, echoStdout: true, LinkerEnvironment());
+        Execute(program.FullPath, $"after {description}", new ProcessArgumentBuilder(), workingDirectory, echoStdout: true, environmentVariables: null);
     }
 
     public void RunSmokeForTfm(
@@ -48,7 +61,7 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
         // unknown SDK options. --disable-build-servers / -nodeReuse:false belong on the
         // build path; the smoke args already carry -p:UseSharedCompilation=false baked in
         // by the task-side argument builder.
-        ExecuteDotNet(description, arguments, workingDirectory, echoStdout: true, environmentVariables);
+        Execute("dotnet", description, arguments, workingDirectory, echoStdout: true, environmentVariables);
     }
 
     /// <summary>
@@ -96,18 +109,35 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
             .Append("-nodeReuse:false");
     }
 
-    private void ExecuteDotNet(
+    /// <summary>
+    /// The script that finds the Visual C++ linker calls <c>vswhere.exe</c> without a path. When that fails, the .NET 10 compiler
+    /// takes the error text for a part of the linker's own path.
+    /// </summary>
+    private Dictionary<string, string>? LinkerEnvironment()
+    {
+        var environment = _cakeContext.Environment;
+
+        return environment.Platform.IsUnix()
+            ? null
+            : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["PATH"] = $@"{environment.GetEnvironmentVariable("ProgramFiles(x86)")}\Microsoft Visual Studio\Installer;{environment.GetEnvironmentVariable("PATH")}",
+            };
+    }
+
+    private void Execute(
+        string command,
         string description,
         ProcessArgumentBuilder arguments,
         DirectoryPath workingDirectory,
         bool echoStdout,
         IReadOnlyDictionary<string, string>? environmentVariables)
     {
-        _log.Information("Running dotnet {0}", description);
-        _log.Verbose("  dotnet {0}", arguments.Render());
+        _log.Information("Running {0} {1}", command, description);
+        _log.Verbose("  {0} {1}", command, arguments.Render());
 
         var process = _cakeContext.StartAndReturnProcess(
-            "dotnet",
+            command,
             new ProcessSettings
             {
                 Arguments = arguments,
@@ -144,7 +174,7 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
         {
             var combinedOutput = string.Join(Environment.NewLine, standardOutput.Concat(standardError));
             throw new CakeException(
-                string.Create(CultureInfo.CurrentCulture, $"dotnet {description} failed with exit code {exitCode}.{Environment.NewLine}{combinedOutput}"));
+                string.Create(CultureInfo.CurrentCulture, $"{command} {description} failed with exit code {exitCode}.{Environment.NewLine}{combinedOutput}"));
         }
     }
 }

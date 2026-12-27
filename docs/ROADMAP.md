@@ -66,7 +66,6 @@ Before the first public preview:
 - **Publishing:** the upload to nuget.org has not run yet, and setup cannot read from it ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)). The newest packages on GitHub Packages
   still carry the SDL2-CS API, so the sandbox and the consumer tests need `setup --source=local` until the first wave with generated bindings.
 - **Recovery:** the [written way out](architecture/packaging-and-release.md#when-something-fails) has not been rehearsed ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)).
-- **Native AOT:** no published consumer proves it ([#252](https://github.com/janset2d/sdl2-cs-bindings/issues/252)).
 
 Later:
 
@@ -84,7 +83,7 @@ Later:
 
 | Group | Issues |
 |---|---|
-| Behaviour of the bindings | [#100](https://github.com/janset2d/sdl2-cs-bindings/issues/100), [#207](https://github.com/janset2d/sdl2-cs-bindings/issues/207), [#209](https://github.com/janset2d/sdl2-cs-bindings/issues/209), [#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211), [#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229), [#252](https://github.com/janset2d/sdl2-cs-bindings/issues/252) |
+| Behaviour of the bindings | [#100](https://github.com/janset2d/sdl2-cs-bindings/issues/100), [#207](https://github.com/janset2d/sdl2-cs-bindings/issues/207), [#209](https://github.com/janset2d/sdl2-cs-bindings/issues/209), [#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211), [#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229) |
 | Generator | [#199](https://github.com/janset2d/sdl2-cs-bindings/issues/199), [#210](https://github.com/janset2d/sdl2-cs-bindings/issues/210), [#257](https://github.com/janset2d/sdl2-cs-bindings/issues/257) |
 | Build host | [#88](https://github.com/janset2d/sdl2-cs-bindings/issues/88), [#90](https://github.com/janset2d/sdl2-cs-bindings/issues/90), [#92](https://github.com/janset2d/sdl2-cs-bindings/issues/92), [#108](https://github.com/janset2d/sdl2-cs-bindings/issues/108), [#110](https://github.com/janset2d/sdl2-cs-bindings/issues/110), [#166](https://github.com/janset2d/sdl2-cs-bindings/issues/166), [#253](https://github.com/janset2d/sdl2-cs-bindings/issues/253) |
 | Packages, feeds and supply chain | [#65](https://github.com/janset2d/sdl2-cs-bindings/issues/65), [#66](https://github.com/janset2d/sdl2-cs-bindings/issues/66), [#89](https://github.com/janset2d/sdl2-cs-bindings/issues/89), [#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119), [#120](https://github.com/janset2d/sdl2-cs-bindings/issues/120), [#173](https://github.com/janset2d/sdl2-cs-bindings/issues/173) |
