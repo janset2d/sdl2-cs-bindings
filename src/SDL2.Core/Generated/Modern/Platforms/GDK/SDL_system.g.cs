@@ -24,11 +24,10 @@ namespace Janset.SDL2
 
         public static int SDL_GDKGetTaskQueue(out nint outTaskQueue)
         {
-            outTaskQueue = default;
-            fixed (nint* outTaskQueuePointer = &outTaskQueue)
-            {
-                return SDL_GDKGetTaskQueue(outTaskQueuePointer);
-            }
+            nint outTaskQueueValue = default;
+            var result = SDL_GDKGetTaskQueue(&outTaskQueueValue);
+            outTaskQueue = outTaskQueueValue;
+            return result;
         }
 
         #if NET5_0_OR_GREATER
@@ -45,11 +44,10 @@ namespace Janset.SDL2
 
         public static int SDL_GDKGetDefaultUser(out nint outUserHandle)
         {
-            outUserHandle = default;
-            fixed (nint* outUserHandlePointer = &outUserHandle)
-            {
-                return SDL_GDKGetDefaultUser(outUserHandlePointer);
-            }
+            nint outUserHandleValue = default;
+            var result = SDL_GDKGetDefaultUser(&outUserHandleValue);
+            outUserHandle = outUserHandleValue;
+            return result;
         }
     }
     #nullable restore

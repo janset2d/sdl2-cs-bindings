@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Requirements;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
@@ -46,10 +47,39 @@ public sealed class FriendlyFormsAbiTests
         var foundInside = SDL_EnclosePoints(Points, clip, out var inside);
         var overlap = SDL_IntersectRect(all, clip, out var common);
 
-        await Assert.That(found && foundInside && overlap).IsTrue();
+        await Assert.That(found).IsEqualTo(SDL_bool.SDL_TRUE);
+        await Assert.That(foundInside).IsEqualTo(SDL_bool.SDL_TRUE);
+        await Assert.That(overlap).IsEqualTo(SDL_bool.SDL_TRUE);
         await Assert.That(Sides(all)).IsEqualTo((2, 3, 39, 48));
         await Assert.That(Sides(inside)).IsEqualTo((2, 3, 5, 7));
         await Assert.That(Sides(common)).IsEqualTo((2, 3, 18, 17));
+    }
+
+    [Test]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.Pure)]
+    public async Task An_Output_Should_Be_Allowed_To_Replace_An_Input()
+    {
+        var area = new SDL_Rect { x = 1, y = 2, w = 8, h = 8 };
+        var other = new SDL_Rect { x = 4, y = 5, w = 9, h = 9 };
+
+        var overlap = SDL_IntersectRect(area, other, out area);
+
+        await Assert.That(overlap).IsEqualTo(SDL_bool.SDL_TRUE);
+        await Assert.That(Sides(area)).IsEqualTo((4, 5, 5, 5)).Because("C allows the same rectangle on both sides, and SDL's own renderer uses it");
+    }
+
+    [Test]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.Pure)]
+    public async Task A_Ref_Should_Bring_Back_What_SDL_Changes()
+    {
+        var area = new SDL_Rect { x = 10, y = 10, w = 10, h = 10 };
+        var (x1, y1, x2, y2) = (0, 15, 100, 15);
+
+        SDL_IntersectRectAndLine(area, ref x1, ref y1, ref x2, ref y2);
+
+        await Assert.That((x1, y1, x2, y2)).IsEqualTo((10, 15, 19, 15));
     }
 
     [Test]
@@ -66,7 +96,9 @@ public sealed class FriendlyFormsAbiTests
 
         var created = SDL_CreateWindowAndRenderer(80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN, out var window, out var renderer);
         var measured = SDL_GetRendererOutputSize(renderer, out var width, out var height);
+        _ = SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
         var batch = SDL_RenderDrawPoints(renderer, Points);
+        var lastPoint = ReadPixel(renderer, Points[^1]);
         var emptyBatch = SDL_RenderDrawPoints(renderer, []);
         var everything = SDL_RenderFillRect(renderer);
         var keys = SDL_GetKeyboardState().Length;
@@ -77,6 +109,7 @@ public sealed class FriendlyFormsAbiTests
         await Assert.That(measured).IsEqualTo(0);
         await Assert.That((width, height)).IsEqualTo((80, 60));
         await Assert.That(batch).IsEqualTo(0);
+        await Assert.That(lastPoint).IsEqualTo(0xFFFF0000).Because("the length of the span is the number of points");
         await Assert.That(emptyBatch).IsEqualTo(0).Because("nothing to draw is no error, although NULL is one");
         await Assert.That(everything).IsEqualTo(0);
         await Assert.That(keys).IsEqualTo((int)SDL_Scancode.SDL_NUM_SCANCODES);
@@ -102,6 +135,16 @@ public sealed class FriendlyFormsAbiTests
         await Assert.That(() => SDL_MixAudio(new byte[4], new byte[2], volume: 128)).Throws<ArgumentException>().WithParameterName("src");
         await Assert.That(() => SDL_CalculateGammaRamp(1, new ushort[255])).Throws<ArgumentException>().WithParameterName("ramp");
         await Assert.That(() => SDL_SetWindowGammaRamp(default, [], new ushort[10], [])).Throws<ArgumentException>().WithParameterName("green");
+    }
+
+    private static uint ReadPixel(SDL_Renderer renderer, SDL_Point point)
+    {
+        var pixel = new uint[1];
+        var pin = GCHandle.Alloc(pixel, GCHandleType.Pinned);
+        var area = new SDL_Rect { x = point.x, y = point.y, w = 1, h = 1 };
+        _ = SDL_RenderReadPixels(renderer, area, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, pin.AddrOfPinnedObject(), pitch: 4);
+        pin.Free();
+        return pixel[0];
     }
 
     private static (int X, int Y, int Width, int Height) Sides(SDL_Rect rect) => (rect.x, rect.y, rect.w, rect.h);

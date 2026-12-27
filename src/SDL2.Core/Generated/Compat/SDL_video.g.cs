@@ -229,11 +229,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetDisplayBounds(int displayIndex, out SDL_Rect rect)
         {
-            rect = default;
-            fixed (SDL_Rect* rectPointer = &rect)
-            {
-                return SDL_GetDisplayBounds(displayIndex, rectPointer);
-            }
+            SDL_Rect rectValue = default;
+            var result = SDL_GetDisplayBounds(displayIndex, &rectValue);
+            rect = rectValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -241,11 +240,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetDisplayUsableBounds(int displayIndex, out SDL_Rect rect)
         {
-            rect = default;
-            fixed (SDL_Rect* rectPointer = &rect)
-            {
-                return SDL_GetDisplayUsableBounds(displayIndex, rectPointer);
-            }
+            SDL_Rect rectValue = default;
+            var result = SDL_GetDisplayUsableBounds(displayIndex, &rectValue);
+            rect = rectValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -253,15 +251,14 @@ namespace Janset.SDL2
 
         public static int SDL_GetDisplayDPI(int displayIndex, out float ddpi, out float hdpi, out float vdpi)
         {
-            ddpi = default;
-            hdpi = default;
-            vdpi = default;
-            fixed (float* ddpiPointer = &ddpi)
-            fixed (float* hdpiPointer = &hdpi)
-            fixed (float* vdpiPointer = &vdpi)
-            {
-                return SDL_GetDisplayDPI(displayIndex, ddpiPointer, hdpiPointer, vdpiPointer);
-            }
+            float ddpiValue = default;
+            float hdpiValue = default;
+            float vdpiValue = default;
+            var result = SDL_GetDisplayDPI(displayIndex, &ddpiValue, &hdpiValue, &vdpiValue);
+            ddpi = ddpiValue;
+            hdpi = hdpiValue;
+            vdpi = vdpiValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -275,11 +272,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetDisplayMode(int displayIndex, int modeIndex, out SDL_DisplayMode mode)
         {
-            mode = default;
-            fixed (SDL_DisplayMode* modePointer = &mode)
-            {
-                return SDL_GetDisplayMode(displayIndex, modeIndex, modePointer);
-            }
+            SDL_DisplayMode modeValue = default;
+            var result = SDL_GetDisplayMode(displayIndex, modeIndex, &modeValue);
+            mode = modeValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -287,11 +283,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetDesktopDisplayMode(int displayIndex, out SDL_DisplayMode mode)
         {
-            mode = default;
-            fixed (SDL_DisplayMode* modePointer = &mode)
-            {
-                return SDL_GetDesktopDisplayMode(displayIndex, modePointer);
-            }
+            SDL_DisplayMode modeValue = default;
+            var result = SDL_GetDesktopDisplayMode(displayIndex, &modeValue);
+            mode = modeValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -299,11 +294,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetCurrentDisplayMode(int displayIndex, out SDL_DisplayMode mode)
         {
-            mode = default;
-            fixed (SDL_DisplayMode* modePointer = &mode)
-            {
-                return SDL_GetCurrentDisplayMode(displayIndex, modePointer);
-            }
+            SDL_DisplayMode modeValue = default;
+            var result = SDL_GetCurrentDisplayMode(displayIndex, &modeValue);
+            mode = modeValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -348,11 +342,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetWindowDisplayMode(SDL_Window window, out SDL_DisplayMode mode)
         {
-            mode = default;
-            fixed (SDL_DisplayMode* modePointer = &mode)
-            {
-                return SDL_GetWindowDisplayMode(window, modePointer);
-            }
+            SDL_DisplayMode modeValue = default;
+            var result = SDL_GetWindowDisplayMode(window, &modeValue);
+            mode = modeValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -361,11 +354,10 @@ namespace Janset.SDL2
 
         public static nint SDL_GetWindowICCProfile(SDL_Window window, out nuint size)
         {
-            size = default;
-            fixed (nuint* sizePointer = &size)
-            {
-                return SDL_GetWindowICCProfile(window, sizePointer);
-            }
+            nuint sizeValue = default;
+            var result = SDL_GetWindowICCProfile(window, &sizeValue);
+            size = sizeValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -477,13 +469,11 @@ namespace Janset.SDL2
 
         public static void SDL_GetWindowPosition(SDL_Window window, out int x, out int y)
         {
-            x = default;
-            y = default;
-            fixed (int* xPointer = &x)
-            fixed (int* yPointer = &y)
-            {
-                SDL_GetWindowPosition(window, xPointer, yPointer);
-            }
+            int xValue = default;
+            int yValue = default;
+            SDL_GetWindowPosition(window, &xValue, &yValue);
+            x = xValue;
+            y = yValue;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -494,13 +484,11 @@ namespace Janset.SDL2
 
         public static void SDL_GetWindowSize(SDL_Window window, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                SDL_GetWindowSize(window, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            SDL_GetWindowSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -508,17 +496,16 @@ namespace Janset.SDL2
 
         public static int SDL_GetWindowBordersSize(SDL_Window window, out int top, out int left, out int bottom, out int right)
         {
-            top = default;
-            left = default;
-            bottom = default;
-            right = default;
-            fixed (int* topPointer = &top)
-            fixed (int* leftPointer = &left)
-            fixed (int* bottomPointer = &bottom)
-            fixed (int* rightPointer = &right)
-            {
-                return SDL_GetWindowBordersSize(window, topPointer, leftPointer, bottomPointer, rightPointer);
-            }
+            int topValue = default;
+            int leftValue = default;
+            int bottomValue = default;
+            int rightValue = default;
+            var result = SDL_GetWindowBordersSize(window, &topValue, &leftValue, &bottomValue, &rightValue);
+            top = topValue;
+            left = leftValue;
+            bottom = bottomValue;
+            right = rightValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -526,13 +513,11 @@ namespace Janset.SDL2
 
         public static void SDL_GetWindowSizeInPixels(SDL_Window window, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                SDL_GetWindowSizeInPixels(window, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            SDL_GetWindowSizeInPixels(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -543,13 +528,11 @@ namespace Janset.SDL2
 
         public static void SDL_GetWindowMinimumSize(SDL_Window window, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                SDL_GetWindowMinimumSize(window, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            SDL_GetWindowMinimumSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -560,13 +543,11 @@ namespace Janset.SDL2
 
         public static void SDL_GetWindowMaximumSize(SDL_Window window, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                SDL_GetWindowMaximumSize(window, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            SDL_GetWindowMaximumSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -671,11 +652,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetWindowOpacity(SDL_Window window, out float out_opacity)
         {
-            out_opacity = default;
-            fixed (float* out_opacityPointer = &out_opacity)
-            {
-                return SDL_GetWindowOpacity(window, out_opacityPointer);
-            }
+            float out_opacityValue = default;
+            var result = SDL_GetWindowOpacity(window, &out_opacityValue);
+            out_opacity = out_opacityValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -820,11 +800,10 @@ namespace Janset.SDL2
 
         public static int SDL_GL_GetAttribute(SDL_GLattr attr, out int value)
         {
-            value = default;
-            fixed (int* valuePointer = &value)
-            {
-                return SDL_GL_GetAttribute(attr, valuePointer);
-            }
+            int valueValue = default;
+            var result = SDL_GL_GetAttribute(attr, &valueValue);
+            value = valueValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -846,13 +825,11 @@ namespace Janset.SDL2
 
         public static void SDL_GL_GetDrawableSize(SDL_Window window, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                SDL_GL_GetDrawableSize(window, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            SDL_GL_GetDrawableSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

@@ -10,6 +10,15 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GUIDToString(Guid guid, [NativeTypeName("char *")] byte* pszGUID, int cbGUID);
 
+        public static void SDL_GUIDToString(Guid guid, Span<byte> pszGUID)
+        {
+            byte pszGUIDEmpty = default;
+            fixed (byte* pszGUIDPointer = pszGUID)
+            {
+                SDL_GUIDToString(guid, pszGUIDPointer != null ? pszGUIDPointer : &pszGUIDEmpty, pszGUID.Length);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GUIDFromString")]
         public static extern Guid SDL_GUIDFromStringPtr([NativeTypeName("const char *")] byte* pchGUID);
 

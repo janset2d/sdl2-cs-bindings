@@ -21,13 +21,12 @@ namespace Janset.SDL2
 
         public static SDL_PowerState SDL_GetPowerInfo(out int seconds, out int percent)
         {
-            seconds = default;
-            percent = default;
-            fixed (int* secondsPointer = &seconds)
-            fixed (int* percentPointer = &percent)
-            {
-                return SDL_GetPowerInfo(secondsPointer, percentPointer);
-            }
+            int secondsValue = default;
+            int percentValue = default;
+            var result = SDL_GetPowerInfo(&secondsValue, &percentValue);
+            seconds = secondsValue;
+            percent = percentValue;
+            return result;
         }
     }
     #nullable restore

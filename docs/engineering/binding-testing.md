@@ -199,6 +199,10 @@ architecture. For .NET Framework x86 build
 with `-p:Platform=x86`. For .NET x86 invoke the
 built test DLL with the matching x86 dotnet host.
 
+A case that may end the process, such as the guarded buffers, runs in a child process. The last function it named is the one
+that left its buffer. A new function with a span is found by reflection and needs no entry, unless it wants an argument that the
+case cannot make.
+
 The ABI suite exercises both directions of the GUID substitution through the joystick API using
 independent fixed inputs. The animation case loads, visits and frees a two-frame Image GIF and
 checks both native frame pointers, pixels and delays in order.

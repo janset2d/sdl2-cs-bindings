@@ -85,11 +85,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetRenderDriverInfo(int index, out SDL_RendererInfo info)
         {
-            info = default;
-            fixed (SDL_RendererInfo* infoPointer = &info)
-            {
-                return SDL_GetRenderDriverInfo(index, infoPointer);
-            }
+            SDL_RendererInfo infoValue = default;
+            var result = SDL_GetRenderDriverInfo(index, &infoValue);
+            info = infoValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -98,13 +97,12 @@ namespace Janset.SDL2
 
         public static int SDL_CreateWindowAndRenderer(int width, int height, SDL_WindowFlags window_flags, out SDL_Window window, out SDL_Renderer renderer)
         {
-            window = default;
-            renderer = default;
-            fixed (SDL_Window* windowPointer = &window)
-            fixed (SDL_Renderer* rendererPointer = &renderer)
-            {
-                return SDL_CreateWindowAndRenderer(width, height, window_flags, windowPointer, rendererPointer);
-            }
+            SDL_Window windowValue = default;
+            SDL_Renderer rendererValue = default;
+            var result = SDL_CreateWindowAndRenderer(width, height, window_flags, &windowValue, &rendererValue);
+            window = windowValue;
+            renderer = rendererValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -129,11 +127,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetRendererInfo(SDL_Renderer renderer, out SDL_RendererInfo info)
         {
-            info = default;
-            fixed (SDL_RendererInfo* infoPointer = &info)
-            {
-                return SDL_GetRendererInfo(renderer, infoPointer);
-            }
+            SDL_RendererInfo infoValue = default;
+            var result = SDL_GetRendererInfo(renderer, &infoValue);
+            info = infoValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -142,13 +139,12 @@ namespace Janset.SDL2
 
         public static int SDL_GetRendererOutputSize(SDL_Renderer renderer, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                return SDL_GetRendererOutputSize(renderer, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            var result = SDL_GetRendererOutputSize(renderer, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -165,17 +161,16 @@ namespace Janset.SDL2
 
         public static int SDL_QueryTexture(SDL_Texture texture, out uint format, out int access, out int w, out int h)
         {
-            format = default;
-            access = default;
-            w = default;
-            h = default;
-            fixed (uint* formatPointer = &format)
-            fixed (int* accessPointer = &access)
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                return SDL_QueryTexture(texture, formatPointer, accessPointer, wPointer, hPointer);
-            }
+            uint formatValue = default;
+            int accessValue = default;
+            int wValue = default;
+            int hValue = default;
+            var result = SDL_QueryTexture(texture, &formatValue, &accessValue, &wValue, &hValue);
+            format = formatValue;
+            access = accessValue;
+            w = wValue;
+            h = hValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -188,15 +183,14 @@ namespace Janset.SDL2
 
         public static int SDL_GetTextureColorMod(SDL_Texture texture, out byte r, out byte g, out byte b)
         {
-            r = default;
-            g = default;
-            b = default;
-            fixed (byte* rPointer = &r)
-            fixed (byte* gPointer = &g)
-            fixed (byte* bPointer = &b)
-            {
-                return SDL_GetTextureColorMod(texture, rPointer, gPointer, bPointer);
-            }
+            byte rValue = default;
+            byte gValue = default;
+            byte bValue = default;
+            var result = SDL_GetTextureColorMod(texture, &rValue, &gValue, &bValue);
+            r = rValue;
+            g = gValue;
+            b = bValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -209,11 +203,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetTextureAlphaMod(SDL_Texture texture, out byte alpha)
         {
-            alpha = default;
-            fixed (byte* alphaPointer = &alpha)
-            {
-                return SDL_GetTextureAlphaMod(texture, alphaPointer);
-            }
+            byte alphaValue = default;
+            var result = SDL_GetTextureAlphaMod(texture, &alphaValue);
+            alpha = alphaValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -226,11 +219,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetTextureBlendMode(SDL_Texture texture, out SDL_BlendMode blendMode)
         {
-            blendMode = default;
-            fixed (SDL_BlendMode* blendModePointer = &blendMode)
-            {
-                return SDL_GetTextureBlendMode(texture, blendModePointer);
-            }
+            SDL_BlendMode blendModeValue = default;
+            var result = SDL_GetTextureBlendMode(texture, &blendModeValue);
+            blendMode = blendModeValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -243,11 +235,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetTextureScaleMode(SDL_Texture texture, out SDL_ScaleMode scaleMode)
         {
-            scaleMode = default;
-            fixed (SDL_ScaleMode* scaleModePointer = &scaleMode)
-            {
-                return SDL_GetTextureScaleMode(texture, scaleModePointer);
-            }
+            SDL_ScaleMode scaleModeValue = default;
+            var result = SDL_GetTextureScaleMode(texture, &scaleModeValue);
+            scaleMode = scaleModeValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -277,20 +268,19 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_UpdateNVTexture(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("const Uint8 *")] byte* Yplane, int Ypitch, [NativeTypeName("const Uint8 *")] byte* UVplane, int UVpitch);
 
-        [LibraryImport("SDL2", EntryPoint = "SDL_LockTexture")]
+        [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_LockTexturePtr(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("void **")] nint* pixels, int* pitch);
+        public static partial int SDL_LockTexture(SDL_Texture texture, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("void **")] nint* pixels, int* pitch);
 
         public static int SDL_LockTexture(SDL_Texture texture, SDL_Rect? rect, out nint pixels, out int pitch)
         {
             var rectValue = rect.GetValueOrDefault();
-            pixels = default;
-            pitch = default;
-            fixed (nint* pixelsPointer = &pixels)
-            fixed (int* pitchPointer = &pitch)
-            {
-                return SDL_LockTexturePtr(texture, rect.HasValue ? &rectValue : null, pixelsPointer, pitchPointer);
-            }
+            nint pixelsValue = default;
+            int pitchValue = default;
+            var result = SDL_LockTexture(texture, rect.HasValue ? &rectValue : null, &pixelsValue, &pitchValue);
+            pixels = pixelsValue;
+            pitch = pitchValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -323,13 +313,11 @@ namespace Janset.SDL2
 
         public static void SDL_RenderGetLogicalSize(SDL_Renderer renderer, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                SDL_RenderGetLogicalSize(renderer, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            SDL_RenderGetLogicalSize(renderer, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
         }
 
         [LibraryImport("SDL2")]
@@ -356,11 +344,9 @@ namespace Janset.SDL2
 
         public static void SDL_RenderGetViewport(SDL_Renderer renderer, out SDL_Rect rect)
         {
-            rect = default;
-            fixed (SDL_Rect* rectPointer = &rect)
-            {
-                SDL_RenderGetViewport(renderer, rectPointer);
-            }
+            SDL_Rect rectValue = default;
+            SDL_RenderGetViewport(renderer, &rectValue);
+            rect = rectValue;
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_RenderSetClipRect")]
@@ -379,11 +365,9 @@ namespace Janset.SDL2
 
         public static void SDL_RenderGetClipRect(SDL_Renderer renderer, out SDL_Rect rect)
         {
-            rect = default;
-            fixed (SDL_Rect* rectPointer = &rect)
-            {
-                SDL_RenderGetClipRect(renderer, rectPointer);
-            }
+            SDL_Rect rectValue = default;
+            SDL_RenderGetClipRect(renderer, &rectValue);
+            rect = rectValue;
         }
 
         [LibraryImport("SDL2")]
@@ -400,13 +384,11 @@ namespace Janset.SDL2
 
         public static void SDL_RenderGetScale(SDL_Renderer renderer, out float scaleX, out float scaleY)
         {
-            scaleX = default;
-            scaleY = default;
-            fixed (float* scaleXPointer = &scaleX)
-            fixed (float* scaleYPointer = &scaleY)
-            {
-                SDL_RenderGetScale(renderer, scaleXPointer, scaleYPointer);
-            }
+            float scaleXValue = default;
+            float scaleYValue = default;
+            SDL_RenderGetScale(renderer, &scaleXValue, &scaleYValue);
+            scaleX = scaleXValue;
+            scaleY = scaleYValue;
         }
 
         [LibraryImport("SDL2")]
@@ -415,13 +397,11 @@ namespace Janset.SDL2
 
         public static void SDL_RenderWindowToLogical(SDL_Renderer renderer, int windowX, int windowY, out float logicalX, out float logicalY)
         {
-            logicalX = default;
-            logicalY = default;
-            fixed (float* logicalXPointer = &logicalX)
-            fixed (float* logicalYPointer = &logicalY)
-            {
-                SDL_RenderWindowToLogical(renderer, windowX, windowY, logicalXPointer, logicalYPointer);
-            }
+            float logicalXValue = default;
+            float logicalYValue = default;
+            SDL_RenderWindowToLogical(renderer, windowX, windowY, &logicalXValue, &logicalYValue);
+            logicalX = logicalXValue;
+            logicalY = logicalYValue;
         }
 
         [LibraryImport("SDL2")]
@@ -430,13 +410,11 @@ namespace Janset.SDL2
 
         public static void SDL_RenderLogicalToWindow(SDL_Renderer renderer, float logicalX, float logicalY, out int windowX, out int windowY)
         {
-            windowX = default;
-            windowY = default;
-            fixed (int* windowXPointer = &windowX)
-            fixed (int* windowYPointer = &windowY)
-            {
-                SDL_RenderLogicalToWindow(renderer, logicalX, logicalY, windowXPointer, windowYPointer);
-            }
+            int windowXValue = default;
+            int windowYValue = default;
+            SDL_RenderLogicalToWindow(renderer, logicalX, logicalY, &windowXValue, &windowYValue);
+            windowX = windowXValue;
+            windowY = windowYValue;
         }
 
         [LibraryImport("SDL2")]
@@ -449,17 +427,16 @@ namespace Janset.SDL2
 
         public static int SDL_GetRenderDrawColor(SDL_Renderer renderer, out byte r, out byte g, out byte b, out byte a)
         {
-            r = default;
-            g = default;
-            b = default;
-            a = default;
-            fixed (byte* rPointer = &r)
-            fixed (byte* gPointer = &g)
-            fixed (byte* bPointer = &b)
-            fixed (byte* aPointer = &a)
-            {
-                return SDL_GetRenderDrawColor(renderer, rPointer, gPointer, bPointer, aPointer);
-            }
+            byte rValue = default;
+            byte gValue = default;
+            byte bValue = default;
+            byte aValue = default;
+            var result = SDL_GetRenderDrawColor(renderer, &rValue, &gValue, &bValue, &aValue);
+            r = rValue;
+            g = gValue;
+            b = bValue;
+            a = aValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -472,11 +449,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetRenderDrawBlendMode(SDL_Renderer renderer, out SDL_BlendMode blendMode)
         {
-            blendMode = default;
-            fixed (SDL_BlendMode* blendModePointer = &blendMode)
-            {
-                return SDL_GetRenderDrawBlendMode(renderer, blendModePointer);
-            }
+            SDL_BlendMode blendModeValue = default;
+            var result = SDL_GetRenderDrawBlendMode(renderer, &blendModeValue);
+            blendMode = blendModeValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -739,13 +715,12 @@ namespace Janset.SDL2
 
         public static int SDL_GL_BindTexture(SDL_Texture texture, out float texw, out float texh)
         {
-            texw = default;
-            texh = default;
-            fixed (float* texwPointer = &texw)
-            fixed (float* texhPointer = &texh)
-            {
-                return SDL_GL_BindTexture(texture, texwPointer, texhPointer);
-            }
+            float texwValue = default;
+            float texhValue = default;
+            var result = SDL_GL_BindTexture(texture, &texwValue, &texhValue);
+            texw = texwValue;
+            texh = texhValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]

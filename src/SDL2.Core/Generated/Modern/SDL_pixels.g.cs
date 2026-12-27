@@ -238,19 +238,18 @@ namespace Janset.SDL2
 
         public static SDL_bool SDL_PixelFormatEnumToMasks(SDL_PixelFormatEnum format, out int bpp, out uint Rmask, out uint Gmask, out uint Bmask, out uint Amask)
         {
-            bpp = default;
-            Rmask = default;
-            Gmask = default;
-            Bmask = default;
-            Amask = default;
-            fixed (int* bppPointer = &bpp)
-            fixed (uint* RmaskPointer = &Rmask)
-            fixed (uint* GmaskPointer = &Gmask)
-            fixed (uint* BmaskPointer = &Bmask)
-            fixed (uint* AmaskPointer = &Amask)
-            {
-                return SDL_PixelFormatEnumToMasks(format, bppPointer, RmaskPointer, GmaskPointer, BmaskPointer, AmaskPointer);
-            }
+            int bppValue = default;
+            uint RmaskValue = default;
+            uint GmaskValue = default;
+            uint BmaskValue = default;
+            uint AmaskValue = default;
+            var result = SDL_PixelFormatEnumToMasks(format, &bppValue, &RmaskValue, &GmaskValue, &BmaskValue, &AmaskValue);
+            bpp = bppValue;
+            Rmask = RmaskValue;
+            Gmask = GmaskValue;
+            Bmask = BmaskValue;
+            Amask = AmaskValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]

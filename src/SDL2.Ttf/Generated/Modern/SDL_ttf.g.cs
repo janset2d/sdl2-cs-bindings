@@ -26,15 +26,13 @@ namespace Janset.SDL2.Ttf
 
         public static void TTF_GetFreeTypeVersion(out int major, out int minor, out int patch)
         {
-            major = default;
-            minor = default;
-            patch = default;
-            fixed (int* majorPointer = &major)
-            fixed (int* minorPointer = &minor)
-            fixed (int* patchPointer = &patch)
-            {
-                TTF_GetFreeTypeVersion(majorPointer, minorPointer, patchPointer);
-            }
+            int majorValue = default;
+            int minorValue = default;
+            int patchValue = default;
+            TTF_GetFreeTypeVersion(&majorValue, &minorValue, &patchValue);
+            major = majorValue;
+            minor = minorValue;
+            patch = patchValue;
         }
 
         [LibraryImport("SDL2_ttf")]
@@ -43,15 +41,13 @@ namespace Janset.SDL2.Ttf
 
         public static void TTF_GetHarfBuzzVersion(out int major, out int minor, out int patch)
         {
-            major = default;
-            minor = default;
-            patch = default;
-            fixed (int* majorPointer = &major)
-            fixed (int* minorPointer = &minor)
-            fixed (int* patchPointer = &patch)
-            {
-                TTF_GetHarfBuzzVersion(majorPointer, minorPointer, patchPointer);
-            }
+            int majorValue = default;
+            int minorValue = default;
+            int patchValue = default;
+            TTF_GetHarfBuzzVersion(&majorValue, &minorValue, &patchValue);
+            major = majorValue;
+            minor = minorValue;
+            patch = patchValue;
         }
 
         [LibraryImport("SDL2_ttf")]
@@ -317,19 +313,18 @@ namespace Janset.SDL2.Ttf
 
         public static int TTF_GlyphMetrics(TTF_Font font, ushort ch, out int minx, out int maxx, out int miny, out int maxy, out int advance)
         {
-            minx = default;
-            maxx = default;
-            miny = default;
-            maxy = default;
-            advance = default;
-            fixed (int* minxPointer = &minx)
-            fixed (int* maxxPointer = &maxx)
-            fixed (int* minyPointer = &miny)
-            fixed (int* maxyPointer = &maxy)
-            fixed (int* advancePointer = &advance)
-            {
-                return TTF_GlyphMetrics(font, ch, minxPointer, maxxPointer, minyPointer, maxyPointer, advancePointer);
-            }
+            int minxValue = default;
+            int maxxValue = default;
+            int minyValue = default;
+            int maxyValue = default;
+            int advanceValue = default;
+            var result = TTF_GlyphMetrics(font, ch, &minxValue, &maxxValue, &minyValue, &maxyValue, &advanceValue);
+            minx = minxValue;
+            maxx = maxxValue;
+            miny = minyValue;
+            maxy = maxyValue;
+            advance = advanceValue;
+            return result;
         }
 
         [LibraryImport("SDL2_ttf")]
@@ -338,19 +333,18 @@ namespace Janset.SDL2.Ttf
 
         public static int TTF_GlyphMetrics32(TTF_Font font, uint ch, out int minx, out int maxx, out int miny, out int maxy, out int advance)
         {
-            minx = default;
-            maxx = default;
-            miny = default;
-            maxy = default;
-            advance = default;
-            fixed (int* minxPointer = &minx)
-            fixed (int* maxxPointer = &maxx)
-            fixed (int* minyPointer = &miny)
-            fixed (int* maxyPointer = &maxy)
-            fixed (int* advancePointer = &advance)
-            {
-                return TTF_GlyphMetrics32(font, ch, minxPointer, maxxPointer, minyPointer, maxyPointer, advancePointer);
-            }
+            int minxValue = default;
+            int maxxValue = default;
+            int minyValue = default;
+            int maxyValue = default;
+            int advanceValue = default;
+            var result = TTF_GlyphMetrics32(font, ch, &minxValue, &maxxValue, &minyValue, &maxyValue, &advanceValue);
+            minx = minxValue;
+            maxx = maxxValue;
+            miny = minyValue;
+            maxy = maxyValue;
+            advance = advanceValue;
+            return result;
         }
 
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_SizeText")]
@@ -360,13 +354,14 @@ namespace Janset.SDL2.Ttf
         public static int TTF_SizeText(TTF_Font font, string text, out int w, out int h)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
-            w = default;
-            h = default;
+            int wValue = default;
+            int hValue = default;
             fixed (byte* textPointer = textText)
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
             {
-                return TTF_SizeTextPtr(font, textPointer, wPointer, hPointer);
+                var result = TTF_SizeTextPtr(font, textPointer, &wValue, &hValue);
+                w = wValue;
+                h = hValue;
+                return result;
             }
         }
 
@@ -378,26 +373,28 @@ namespace Janset.SDL2.Ttf
         public static int TTF_SizeUTF8(TTF_Font font, string text, out int w, out int h)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
-            w = default;
-            h = default;
+            int wValue = default;
+            int hValue = default;
             fixed (byte* textPointer = textText)
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
             {
-                return TTF_SizeUTF8Ptr(font, textPointer, wPointer, hPointer);
+                var result = TTF_SizeUTF8Ptr(font, textPointer, &wValue, &hValue);
+                w = wValue;
+                h = hValue;
+                return result;
             }
         }
 
         public static int TTF_SizeUTF8(TTF_Font font, ReadOnlySpan<byte> text, out int w, out int h)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
-            w = default;
-            h = default;
+            int wValue = default;
+            int hValue = default;
             fixed (byte* textPointer = textText)
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
             {
-                return TTF_SizeUTF8Ptr(font, textPointer, wPointer, hPointer);
+                var result = TTF_SizeUTF8Ptr(font, textPointer, &wValue, &hValue);
+                w = wValue;
+                h = hValue;
+                return result;
             }
         }
 
@@ -407,13 +404,14 @@ namespace Janset.SDL2.Ttf
 
         public static int TTF_SizeUNICODE(TTF_Font font, string text, out int w, out int h)
         {
-            w = default;
-            h = default;
+            int wValue = default;
+            int hValue = default;
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
             {
-                return TTF_SizeUNICODEPtr(font, (ushort*)textPointer, wPointer, hPointer);
+                var result = TTF_SizeUNICODEPtr(font, (ushort*)textPointer, &wValue, &hValue);
+                w = wValue;
+                h = hValue;
+                return result;
             }
         }
 
@@ -424,13 +422,14 @@ namespace Janset.SDL2.Ttf
         public static int TTF_MeasureText(TTF_Font font, string text, int measure_width, out int extent, out int count)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
-            extent = default;
-            count = default;
+            int extentValue = default;
+            int countValue = default;
             fixed (byte* textPointer = textText)
-            fixed (int* extentPointer = &extent)
-            fixed (int* countPointer = &count)
             {
-                return TTF_MeasureTextPtr(font, textPointer, measure_width, extentPointer, countPointer);
+                var result = TTF_MeasureTextPtr(font, textPointer, measure_width, &extentValue, &countValue);
+                extent = extentValue;
+                count = countValue;
+                return result;
             }
         }
 
@@ -442,26 +441,28 @@ namespace Janset.SDL2.Ttf
         public static int TTF_MeasureUTF8(TTF_Font font, string text, int measure_width, out int extent, out int count)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
-            extent = default;
-            count = default;
+            int extentValue = default;
+            int countValue = default;
             fixed (byte* textPointer = textText)
-            fixed (int* extentPointer = &extent)
-            fixed (int* countPointer = &count)
             {
-                return TTF_MeasureUTF8Ptr(font, textPointer, measure_width, extentPointer, countPointer);
+                var result = TTF_MeasureUTF8Ptr(font, textPointer, measure_width, &extentValue, &countValue);
+                extent = extentValue;
+                count = countValue;
+                return result;
             }
         }
 
         public static int TTF_MeasureUTF8(TTF_Font font, ReadOnlySpan<byte> text, int measure_width, out int extent, out int count)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
-            extent = default;
-            count = default;
+            int extentValue = default;
+            int countValue = default;
             fixed (byte* textPointer = textText)
-            fixed (int* extentPointer = &extent)
-            fixed (int* countPointer = &count)
             {
-                return TTF_MeasureUTF8Ptr(font, textPointer, measure_width, extentPointer, countPointer);
+                var result = TTF_MeasureUTF8Ptr(font, textPointer, measure_width, &extentValue, &countValue);
+                extent = extentValue;
+                count = countValue;
+                return result;
             }
         }
 
@@ -471,13 +472,14 @@ namespace Janset.SDL2.Ttf
 
         public static int TTF_MeasureUNICODE(TTF_Font font, string text, int measure_width, out int extent, out int count)
         {
-            extent = default;
-            count = default;
+            int extentValue = default;
+            int countValue = default;
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
-            fixed (int* extentPointer = &extent)
-            fixed (int* countPointer = &count)
             {
-                return TTF_MeasureUNICODEPtr(font, (ushort*)textPointer, measure_width, extentPointer, countPointer);
+                var result = TTF_MeasureUNICODEPtr(font, (ushort*)textPointer, measure_width, &extentValue, &countValue);
+                extent = extentValue;
+                count = countValue;
+                return result;
             }
         }
 

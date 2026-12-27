@@ -472,9 +472,9 @@ namespace Janset.SDL2
         public static unsafe Janset.SDL2.SDL_Surface* SDL_DuplicateSurface(Janset.SDL2.SDL_Surface* surface) { }
         public static void SDL_EnableScreenSaver() { }
         public static Janset.SDL2.SDL_bool SDL_EncloseFPoints(System.ReadOnlySpan<Janset.SDL2.SDL_FPoint> points, Janset.SDL2.SDL_FRect? clip, out Janset.SDL2.SDL_FRect result) { }
-        public static unsafe Janset.SDL2.SDL_bool SDL_EncloseFPointsPtr(Janset.SDL2.SDL_FPoint* points, int count, Janset.SDL2.SDL_FRect* clip, Janset.SDL2.SDL_FRect* result) { }
+        public static unsafe Janset.SDL2.SDL_bool SDL_EncloseFPoints(Janset.SDL2.SDL_FPoint* points, int count, Janset.SDL2.SDL_FRect* clip, Janset.SDL2.SDL_FRect* result) { }
         public static Janset.SDL2.SDL_bool SDL_EnclosePoints(System.ReadOnlySpan<Janset.SDL2.SDL_Point> points, Janset.SDL2.SDL_Rect? clip, out Janset.SDL2.SDL_Rect result) { }
-        public static unsafe Janset.SDL2.SDL_bool SDL_EnclosePointsPtr(Janset.SDL2.SDL_Point* points, int count, Janset.SDL2.SDL_Rect* clip, Janset.SDL2.SDL_Rect* result) { }
+        public static unsafe Janset.SDL2.SDL_bool SDL_EnclosePoints(Janset.SDL2.SDL_Point* points, int count, Janset.SDL2.SDL_Rect* clip, Janset.SDL2.SDL_Rect* result) { }
         public static int SDL_Error(Janset.SDL2.SDL_errorcode code) { }
         public static byte SDL_EventState(uint type, int state) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_FRectEmpty(Janset.SDL2.SDL_FRect* r) { }
@@ -537,6 +537,7 @@ namespace Janset.SDL2
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static System.Guid SDL_GUIDFromString(string pchGUID) { }
         public static unsafe System.Guid SDL_GUIDFromStringPtr(byte* pchGUID) { }
+        public static void SDL_GUIDToString(System.Guid guid, System.Span<byte> pszGUID) { }
         public static unsafe void SDL_GUIDToString(System.Guid guid, byte* pszGUID, int cbGUID) { }
         public static int SDL_GameControllerAddMapping(System.ReadOnlySpan<byte> mappingString) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -917,6 +918,7 @@ namespace Janset.SDL2
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static System.Guid SDL_JoystickGetGUIDFromString(string pchGUID) { }
         public static unsafe System.Guid SDL_JoystickGetGUIDFromStringPtr(byte* pchGUID) { }
+        public static void SDL_JoystickGetGUIDString(System.Guid guid, System.Span<byte> pszGUID) { }
         public static unsafe void SDL_JoystickGetGUIDString(System.Guid guid, byte* pszGUID, int cbGUID) { }
         public static byte SDL_JoystickGetHat(Janset.SDL2.SDL_Joystick joystick, int hat) { }
         public static int SDL_JoystickGetPlayerIndex(Janset.SDL2.SDL_Joystick joystick) { }
@@ -973,8 +975,8 @@ namespace Janset.SDL2
         public static int SDL_LockMutex(Janset.SDL2.SDL_mutex mutex) { }
         public static void SDL_LockSensors() { }
         public static unsafe int SDL_LockSurface(Janset.SDL2.SDL_Surface* surface) { }
+        public static unsafe int SDL_LockTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, nint* pixels, int* pitch) { }
         public static int SDL_LockTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? rect, out nint pixels, out int pitch) { }
-        public static unsafe int SDL_LockTexturePtr(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, nint* pixels, int* pitch) { }
         public static unsafe int SDL_LockTextureToSurface(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, Janset.SDL2.SDL_Surface** surface) { }
         public static void SDL_Log(string message) { }
         public static void SDL_LogCritical(int category, string message) { }
@@ -1381,7 +1383,6 @@ namespace Janset.SDL2
         public static unsafe Janset.SDL2.SDL_hid_device_info* SDL_hid_enumerate(ushort vendor_id, ushort product_id) { }
         public static int SDL_hid_exit() { }
         public static unsafe void SDL_hid_free_enumeration(Janset.SDL2.SDL_hid_device_info* devs) { }
-        public static int SDL_hid_get_feature_report(Janset.SDL2.SDL_hid_device dev, System.Span<byte> data) { }
         public static unsafe int SDL_hid_get_feature_report(Janset.SDL2.SDL_hid_device dev, byte* data, nuint length) { }
         public static int SDL_hid_get_indexed_string(Janset.SDL2.SDL_hid_device dev, int string_index, nint @string, nuint maxlen) { }
         public static int SDL_hid_get_manufacturer_string(Janset.SDL2.SDL_hid_device dev, nint @string, nuint maxlen) { }
@@ -1390,14 +1391,10 @@ namespace Janset.SDL2
         public static int SDL_hid_init() { }
         public static Janset.SDL2.SDL_hid_device SDL_hid_open(ushort vendor_id, ushort product_id, nint serial_number) { }
         public static unsafe Janset.SDL2.SDL_hid_device SDL_hid_open_path(byte* path, int bExclusive) { }
-        public static int SDL_hid_read(Janset.SDL2.SDL_hid_device dev, System.Span<byte> data) { }
         public static unsafe int SDL_hid_read(Janset.SDL2.SDL_hid_device dev, byte* data, nuint length) { }
-        public static int SDL_hid_read_timeout(Janset.SDL2.SDL_hid_device dev, System.Span<byte> data, int milliseconds) { }
         public static unsafe int SDL_hid_read_timeout(Janset.SDL2.SDL_hid_device dev, byte* data, nuint length, int milliseconds) { }
-        public static int SDL_hid_send_feature_report(Janset.SDL2.SDL_hid_device dev, System.ReadOnlySpan<byte> data) { }
         public static unsafe int SDL_hid_send_feature_report(Janset.SDL2.SDL_hid_device dev, byte* data, nuint length) { }
         public static int SDL_hid_set_nonblocking(Janset.SDL2.SDL_hid_device dev, int nonblock) { }
-        public static int SDL_hid_write(Janset.SDL2.SDL_hid_device dev, System.ReadOnlySpan<byte> data) { }
         public static unsafe int SDL_hid_write(Janset.SDL2.SDL_hid_device dev, byte* data, nuint length) { }
         [System.Runtime.Versioning.SupportedOSPlatform("ios")]
         public static int SDL_iPhoneSetAnimationCallback(Janset.SDL2.SDL_Window window, int interval, method callback, nint callbackParam) { }

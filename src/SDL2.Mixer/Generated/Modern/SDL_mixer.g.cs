@@ -98,15 +98,14 @@ namespace Janset.SDL2.Mixer
 
         public static int Mix_QuerySpec(out int frequency, out ushort format, out int channels)
         {
-            frequency = default;
-            format = default;
-            channels = default;
-            fixed (int* frequencyPointer = &frequency)
-            fixed (ushort* formatPointer = &format)
-            fixed (int* channelsPointer = &channels)
-            {
-                return Mix_QuerySpec(frequencyPointer, formatPointer, channelsPointer);
-            }
+            int frequencyValue = default;
+            ushort formatValue = default;
+            int channelsValue = default;
+            var result = Mix_QuerySpec(&frequencyValue, &formatValue, &channelsValue);
+            frequency = frequencyValue;
+            format = formatValue;
+            channels = channelsValue;
+            return result;
         }
 
         [LibraryImport("SDL2_mixer")]

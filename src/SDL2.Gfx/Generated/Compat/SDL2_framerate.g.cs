@@ -28,11 +28,9 @@ namespace Janset.SDL2.Gfx
 
         public static void SDL_initFramerate(out FPSmanager manager)
         {
-            manager = default;
-            fixed (FPSmanager* managerPointer = &manager)
-            {
-                SDL_initFramerate(managerPointer);
-            }
+            FPSmanager managerValue = default;
+            SDL_initFramerate(&managerValue);
+            manager = managerValue;
         }
 
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

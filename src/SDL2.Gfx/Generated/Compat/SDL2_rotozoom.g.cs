@@ -16,13 +16,11 @@ namespace Janset.SDL2.Gfx
 
         public static void rotozoomSurfaceSize(int width, int height, double angle, double zoom, out int dstwidth, out int dstheight)
         {
-            dstwidth = default;
-            dstheight = default;
-            fixed (int* dstwidthPointer = &dstwidth)
-            fixed (int* dstheightPointer = &dstheight)
-            {
-                rotozoomSurfaceSize(width, height, angle, zoom, dstwidthPointer, dstheightPointer);
-            }
+            int dstwidthValue = default;
+            int dstheightValue = default;
+            rotozoomSurfaceSize(width, height, angle, zoom, &dstwidthValue, &dstheightValue);
+            dstwidth = dstwidthValue;
+            dstheight = dstheightValue;
         }
 
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -30,13 +28,11 @@ namespace Janset.SDL2.Gfx
 
         public static void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, double zoomy, out int dstwidth, out int dstheight)
         {
-            dstwidth = default;
-            dstheight = default;
-            fixed (int* dstwidthPointer = &dstwidth)
-            fixed (int* dstheightPointer = &dstheight)
-            {
-                rotozoomSurfaceSizeXY(width, height, angle, zoomx, zoomy, dstwidthPointer, dstheightPointer);
-            }
+            int dstwidthValue = default;
+            int dstheightValue = default;
+            rotozoomSurfaceSizeXY(width, height, angle, zoomx, zoomy, &dstwidthValue, &dstheightValue);
+            dstwidth = dstwidthValue;
+            dstheight = dstheightValue;
         }
 
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -47,13 +43,11 @@ namespace Janset.SDL2.Gfx
 
         public static void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, out int dstwidth, out int dstheight)
         {
-            dstwidth = default;
-            dstheight = default;
-            fixed (int* dstwidthPointer = &dstwidth)
-            fixed (int* dstheightPointer = &dstheight)
-            {
-                zoomSurfaceSize(width, height, zoomx, zoomy, dstwidthPointer, dstheightPointer);
-            }
+            int dstwidthValue = default;
+            int dstheightValue = default;
+            zoomSurfaceSize(width, height, zoomx, zoomy, &dstwidthValue, &dstheightValue);
+            dstwidth = dstwidthValue;
+            dstheight = dstheightValue;
         }
 
         [DllImport("SDL2_gfx", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

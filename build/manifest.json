@@ -1383,11 +1383,8 @@
           "SDL_UpdateWindowSurfaceRects": { "rects": "ReadOnlySpan(numrects)" },
           "SDL_Vulkan_CreateSurface": { "surface": "out" },
           "SDL_WaitThread": { "status": "out" },
-          "SDL_hid_get_feature_report": { "data": "Span(length)" },
-          "SDL_hid_read": { "data": "Span(length)" },
-          "SDL_hid_read_timeout": { "data": "Span(length)" },
-          "SDL_hid_send_feature_report": { "data": "ReadOnlySpan(length)" },
-          "SDL_hid_write": { "data": "ReadOnlySpan(length)" }
+          "SDL_GUIDToString": { "pszGUID": "Span(cbGUID)" },
+          "SDL_JoystickGetGUIDString": { "pszGUID": "Span(cbGUID)" }
         },
         "raw_forms": {
           "The caller frees the result.": [
@@ -1400,9 +1397,18 @@
             "SDL_GameControllerMapping",
             "SDL_GameControllerMappingForDeviceIndex",
             "SDL_strdup",
-            "SDL_GetDefaultAudioInfo",
+            "SDL_GetDefaultAudioInfo"
+          ],
+          "SDL owns the audio buffer, and it goes back to SDL.": [
             "SDL_LoadWAV_RW",
             "SDL_FreeWAV"
+          ],
+          "A backend reads or writes past the length of the caller, or keeps the buffer.": [
+            "SDL_hid_get_feature_report",
+            "SDL_hid_read",
+            "SDL_hid_read_timeout",
+            "SDL_hid_send_feature_report",
+            "SDL_hid_write"
           ],
           "The encoding depends on the platform, the driver or the file.": [
             "SDL_GameControllerNameForIndex",
@@ -1455,8 +1461,6 @@
           ],
           "The text is a buffer of the caller.": [
             "SDL_GetErrorMsg",
-            "SDL_GUIDToString",
-            "SDL_JoystickGetGUIDString",
             "SDL_strrev",
             "SDL_strupr",
             "SDL_strlwr",

@@ -121,11 +121,12 @@ namespace Janset.SDL2
 
         public static int SDL_ShowMessageBox(in SDL_MessageBoxData messageboxdata, out int buttonid)
         {
-            buttonid = default;
+            int buttonidValue = default;
             fixed (SDL_MessageBoxData* messageboxdataPointer = &messageboxdata)
-            fixed (int* buttonidPointer = &buttonid)
             {
-                return SDL_ShowMessageBox(messageboxdataPointer, buttonidPointer);
+                var result = SDL_ShowMessageBox(messageboxdataPointer, &buttonidValue);
+                buttonid = buttonidValue;
+                return result;
             }
         }
 

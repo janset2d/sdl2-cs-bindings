@@ -60,11 +60,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetShapedWindowMode(SDL_Window window, out SDL_WindowShapeMode shape_mode)
         {
-            shape_mode = default;
-            fixed (SDL_WindowShapeMode* shape_modePointer = &shape_mode)
-            {
-                return SDL_GetShapedWindowMode(window, shape_modePointer);
-            }
+            SDL_WindowShapeMode shape_modeValue = default;
+            var result = SDL_GetShapedWindowMode(window, &shape_modeValue);
+            shape_mode = shape_modeValue;
+            return result;
         }
 
         [NativeTypeName("#define SDL_NONSHAPEABLE_WINDOW -1")]

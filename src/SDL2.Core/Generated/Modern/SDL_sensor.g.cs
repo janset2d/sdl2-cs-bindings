@@ -94,12 +94,13 @@ namespace Janset.SDL2
 
         public static int SDL_SensorGetDataWithTimestamp(SDL_Sensor sensor, out ulong timestamp, Span<float> data)
         {
-            timestamp = default;
+            ulong timestampValue = default;
             float dataEmpty = default;
-            fixed (ulong* timestampPointer = &timestamp)
             fixed (float* dataPointer = data)
             {
-                return SDL_SensorGetDataWithTimestamp(sensor, timestampPointer, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+                var result = SDL_SensorGetDataWithTimestamp(sensor, &timestampValue, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+                timestamp = timestampValue;
+                return result;
             }
         }
 

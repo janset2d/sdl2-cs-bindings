@@ -638,14 +638,14 @@
   "family": "sdl2-gfx",
   "generated_file_count": 8,
   "generated_files": {
-    "Compat/SDL2_framerate.g.cs": "sha256:2ad9b7a0888607b42c04121c00823ac0e061d422b56681d98abe4b28a0fa1b66",
+    "Compat/SDL2_framerate.g.cs": "sha256:63b2a16d07ea687587a67d936601fe35f1144359ea0d4d1ded79ee08f54745c1",
     "Compat/SDL2_gfxPrimitives.g.cs": "sha256:1624c418c593c81a2e49da4b1a35385f574ca46916d013b8b9e29dce4fc5ed54",
     "Compat/SDL2_imageFilter.g.cs": "sha256:d8bd5ca9dc4bd872dcc5f9874c033303befe0a3d83b505b1b5e4d2d5561667eb",
-    "Compat/SDL2_rotozoom.g.cs": "sha256:37ed36611b46a5bab5d1cb17b90137de9d131e525865a7a636964785a8262847",
-    "Modern/SDL2_framerate.g.cs": "sha256:f8584c5b29107ba4e4a42fbca5f02e7f35a0c29e95315d11acf256a399040bd7",
+    "Compat/SDL2_rotozoom.g.cs": "sha256:c6a3efc2c53c282831cfb53e4f53b6a82571c8aae07e676aca32a86758904461",
+    "Modern/SDL2_framerate.g.cs": "sha256:4f6ce7db5289dc30644e67e02f7fdaa952c811ca77832cc947b35a1df08dc7ad",
     "Modern/SDL2_gfxPrimitives.g.cs": "sha256:28a12b7b72bbdcada92dd5a17d2ddfcdb101550b73880ff29aaa1c4d653708ca",
     "Modern/SDL2_imageFilter.g.cs": "sha256:cd1d540deba2c43f2d44b4336bcfd414d0a8ae1ddb9aec2785a474ee1543f85a",
-    "Modern/SDL2_rotozoom.g.cs": "sha256:222f7dda340a9ea6b6f245e6c1437d9d9ebf4243c67dae6d8f0157efeaaf229b"
+    "Modern/SDL2_rotozoom.g.cs": "sha256:a1b9d8974514441fd56e711b76fb1ded829eff975f0e3e35ff2e5f1adf2ada12"
   },
   "generator_inputs": {
     "Directory.Build.props": "sha256:bea9af870b5c9ab1e86a460e3fd833f24e617967271ac62fe768a3355afb8860",
@@ -789,9 +789,9 @@
     "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
     "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:2ddd17f31df7e2f3471150820203da105accb353a3fce979213ddf225e840ec9",
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:fe28ab157453eba5cd1de173f9eec066e75a0f89d70b24139c27b375cbe1e6c1",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:7e08e90563b7b2531449f0d66d04fca6cf0abf28eec5444ba93cb2ea2a27c3ef",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:bf762adfee4abec1dfec9b9fa458ecc42214c461b9bc9373a497b201bf5c0678",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:d1bf9c893980d9d7963d857fe92a225b57b7c1a7067515a247ed3e5b1e25ef5e",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:0ad7d65df6f33fe78d1fb57a6a0f4cd6a17b11b3b5731c2c69d2520e4e59d709",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:86e2cb59c9e90778a53748f2fa72185a7c3b49a5dbde11df7f056a119a4f1bb4",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -821,7 +821,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Gfx/SDL2.Gfx.csproj": "sha256:6a69092ef67700bfddb2f39a91a1d56ce93d31c7f5352c51b2be86830d5940a9"
   },
-  "generator_source_fingerprint": "sha256:678b245a62792ab10a0723564d469ac22854f4bd22548992104c7f24aac5c779",
+  "generator_source_fingerprint": "sha256:df7c30964ab731ec10d064f2d4787f5b9f79d878aabc93aec7ec4329575815c7",
   "header_count": 4,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,

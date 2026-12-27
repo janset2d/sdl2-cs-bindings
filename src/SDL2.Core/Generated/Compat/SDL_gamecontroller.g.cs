@@ -319,17 +319,16 @@ namespace Janset.SDL2
 
         public static int SDL_GameControllerGetTouchpadFinger(SDL_GameController gamecontroller, int touchpad, int finger, out byte state, out float x, out float y, out float pressure)
         {
-            state = default;
-            x = default;
-            y = default;
-            pressure = default;
-            fixed (byte* statePointer = &state)
-            fixed (float* xPointer = &x)
-            fixed (float* yPointer = &y)
-            fixed (float* pressurePointer = &pressure)
-            {
-                return SDL_GameControllerGetTouchpadFinger(gamecontroller, touchpad, finger, statePointer, xPointer, yPointer, pressurePointer);
-            }
+            byte stateValue = default;
+            float xValue = default;
+            float yValue = default;
+            float pressureValue = default;
+            var result = SDL_GameControllerGetTouchpadFinger(gamecontroller, touchpad, finger, &stateValue, &xValue, &yValue, &pressureValue);
+            state = stateValue;
+            x = xValue;
+            y = yValue;
+            pressure = pressureValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -361,12 +360,13 @@ namespace Janset.SDL2
 
         public static int SDL_GameControllerGetSensorDataWithTimestamp(SDL_GameController gamecontroller, SDL_SensorType type, out ulong timestamp, Span<float> data)
         {
-            timestamp = default;
+            ulong timestampValue = default;
             float dataEmpty = default;
-            fixed (ulong* timestampPointer = &timestamp)
             fixed (float* dataPointer = data)
             {
-                return SDL_GameControllerGetSensorDataWithTimestamp(gamecontroller, type, timestampPointer, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+                var result = SDL_GameControllerGetSensorDataWithTimestamp(gamecontroller, type, &timestampValue, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+                timestamp = timestampValue;
+                return result;
             }
         }
 

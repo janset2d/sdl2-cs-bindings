@@ -23,11 +23,10 @@ namespace Janset.SDL2
 
         public static SDL_bool SDL_Vulkan_CreateSurface(SDL_Window window, nint instance, out ulong surface)
         {
-            surface = default;
-            fixed (ulong* surfacePointer = &surface)
-            {
-                return SDL_Vulkan_CreateSurface(window, instance, surfacePointer);
-            }
+            ulong surfaceValue = default;
+            var result = SDL_Vulkan_CreateSurface(window, instance, &surfaceValue);
+            surface = surfaceValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -35,13 +34,11 @@ namespace Janset.SDL2
 
         public static void SDL_Vulkan_GetDrawableSize(SDL_Window window, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                SDL_Vulkan_GetDrawableSize(window, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            SDL_Vulkan_GetDrawableSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
         }
     }
     #nullable restore

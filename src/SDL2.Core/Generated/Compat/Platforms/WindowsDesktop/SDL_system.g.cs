@@ -60,13 +60,12 @@ namespace Janset.SDL2
 
         public static SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, out int adapterIndex, out int outputIndex)
         {
-            adapterIndex = default;
-            outputIndex = default;
-            fixed (int* adapterIndexPointer = &adapterIndex)
-            fixed (int* outputIndexPointer = &outputIndex)
-            {
-                return SDL_DXGIGetOutputInfo(displayIndex, adapterIndexPointer, outputIndexPointer);
-            }
+            int adapterIndexValue = default;
+            int outputIndexValue = default;
+            var result = SDL_DXGIGetOutputInfo(displayIndex, &adapterIndexValue, &outputIndexValue);
+            adapterIndex = adapterIndexValue;
+            outputIndex = outputIndexValue;
+            return result;
         }
     }
     #nullable restore

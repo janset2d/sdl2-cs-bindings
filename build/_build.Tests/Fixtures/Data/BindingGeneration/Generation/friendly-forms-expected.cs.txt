@@ -88,13 +88,12 @@ namespace SDL2
 
         public static int SDL_GetSize(SDL_Window window, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                return SDL_GetSize(window, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            var result = SDL_GetSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
+            return result;
         }
 
         [DllImport("SDL2")]
@@ -212,11 +211,12 @@ namespace SDL2
 
         public static int SDL_Measure(string text, out int width)
         {
-            width = default;
+            int widthValue = default;
             fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
-            fixed (int* widthPointer = &width)
             {
-                return SDL_MeasurePtr((ushort*)textPointer, widthPointer);
+                var result = SDL_MeasurePtr((ushort*)textPointer, &widthValue);
+                width = widthValue;
+                return result;
             }
         }
 

@@ -107,12 +107,13 @@ namespace Janset.SDL2
 
         public static SDL_bool SDL_IntersectRect(in SDL_Rect A, in SDL_Rect B, out SDL_Rect result)
         {
-            result = default;
+            SDL_Rect resultValue = default;
             fixed (SDL_Rect* APointer = &A)
             fixed (SDL_Rect* BPointer = &B)
-            fixed (SDL_Rect* resultPointer = &result)
             {
-                return SDL_IntersectRect(APointer, BPointer, resultPointer);
+                var returned = SDL_IntersectRect(APointer, BPointer, &resultValue);
+                result = resultValue;
+                return returned;
             }
         }
 
@@ -122,28 +123,29 @@ namespace Janset.SDL2
 
         public static void SDL_UnionRect(in SDL_Rect A, in SDL_Rect B, out SDL_Rect result)
         {
-            result = default;
+            SDL_Rect resultValue = default;
             fixed (SDL_Rect* APointer = &A)
             fixed (SDL_Rect* BPointer = &B)
-            fixed (SDL_Rect* resultPointer = &result)
             {
-                SDL_UnionRect(APointer, BPointer, resultPointer);
+                SDL_UnionRect(APointer, BPointer, &resultValue);
+                result = resultValue;
             }
         }
 
-        [LibraryImport("SDL2", EntryPoint = "SDL_EnclosePoints")]
+        [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_EnclosePointsPtr([NativeTypeName("const SDL_Point *")] SDL_Point* points, int count, [NativeTypeName("const SDL_Rect *")] SDL_Rect* clip, SDL_Rect* result);
+        public static partial SDL_bool SDL_EnclosePoints([NativeTypeName("const SDL_Point *")] SDL_Point* points, int count, [NativeTypeName("const SDL_Rect *")] SDL_Rect* clip, SDL_Rect* result);
 
         public static SDL_bool SDL_EnclosePoints(ReadOnlySpan<SDL_Point> points, SDL_Rect? clip, out SDL_Rect result)
         {
             SDL_Point pointsEmpty = default;
             var clipValue = clip.GetValueOrDefault();
-            result = default;
+            SDL_Rect resultValue = default;
             fixed (SDL_Point* pointsPointer = points)
-            fixed (SDL_Rect* resultPointer = &result)
             {
-                return SDL_EnclosePointsPtr(pointsPointer != null ? pointsPointer : &pointsEmpty, points.Length, clip.HasValue ? &clipValue : null, resultPointer);
+                var returned = SDL_EnclosePoints(pointsPointer != null ? pointsPointer : &pointsEmpty, points.Length, clip.HasValue ? &clipValue : null, &resultValue);
+                result = resultValue;
+                return returned;
             }
         }
 
@@ -237,12 +239,13 @@ namespace Janset.SDL2
 
         public static SDL_bool SDL_IntersectFRect(in SDL_FRect A, in SDL_FRect B, out SDL_FRect result)
         {
-            result = default;
+            SDL_FRect resultValue = default;
             fixed (SDL_FRect* APointer = &A)
             fixed (SDL_FRect* BPointer = &B)
-            fixed (SDL_FRect* resultPointer = &result)
             {
-                return SDL_IntersectFRect(APointer, BPointer, resultPointer);
+                var returned = SDL_IntersectFRect(APointer, BPointer, &resultValue);
+                result = resultValue;
+                return returned;
             }
         }
 
@@ -252,28 +255,29 @@ namespace Janset.SDL2
 
         public static void SDL_UnionFRect(in SDL_FRect A, in SDL_FRect B, out SDL_FRect result)
         {
-            result = default;
+            SDL_FRect resultValue = default;
             fixed (SDL_FRect* APointer = &A)
             fixed (SDL_FRect* BPointer = &B)
-            fixed (SDL_FRect* resultPointer = &result)
             {
-                SDL_UnionFRect(APointer, BPointer, resultPointer);
+                SDL_UnionFRect(APointer, BPointer, &resultValue);
+                result = resultValue;
             }
         }
 
-        [LibraryImport("SDL2", EntryPoint = "SDL_EncloseFPoints")]
+        [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_EncloseFPointsPtr([NativeTypeName("const SDL_FPoint *")] SDL_FPoint* points, int count, [NativeTypeName("const SDL_FRect *")] SDL_FRect* clip, SDL_FRect* result);
+        public static partial SDL_bool SDL_EncloseFPoints([NativeTypeName("const SDL_FPoint *")] SDL_FPoint* points, int count, [NativeTypeName("const SDL_FRect *")] SDL_FRect* clip, SDL_FRect* result);
 
         public static SDL_bool SDL_EncloseFPoints(ReadOnlySpan<SDL_FPoint> points, SDL_FRect? clip, out SDL_FRect result)
         {
             SDL_FPoint pointsEmpty = default;
             var clipValue = clip.GetValueOrDefault();
-            result = default;
+            SDL_FRect resultValue = default;
             fixed (SDL_FPoint* pointsPointer = points)
-            fixed (SDL_FRect* resultPointer = &result)
             {
-                return SDL_EncloseFPointsPtr(pointsPointer != null ? pointsPointer : &pointsEmpty, points.Length, clip.HasValue ? &clipValue : null, resultPointer);
+                var returned = SDL_EncloseFPoints(pointsPointer != null ? pointsPointer : &pointsEmpty, points.Length, clip.HasValue ? &clipValue : null, &resultValue);
+                result = resultValue;
+                return returned;
             }
         }
 

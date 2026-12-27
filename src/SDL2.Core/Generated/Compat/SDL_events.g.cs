@@ -950,11 +950,10 @@ namespace Janset.SDL2
 
         public static int SDL_PollEvent(out SDL_Event @event)
         {
-            @event = default;
-            fixed (SDL_Event* eventPointer = &@event)
-            {
-                return SDL_PollEvent(eventPointer);
-            }
+            SDL_Event eventValue = default;
+            var result = SDL_PollEvent(&eventValue);
+            @event = eventValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -962,11 +961,10 @@ namespace Janset.SDL2
 
         public static int SDL_WaitEvent(out SDL_Event @event)
         {
-            @event = default;
-            fixed (SDL_Event* eventPointer = &@event)
-            {
-                return SDL_WaitEvent(eventPointer);
-            }
+            SDL_Event eventValue = default;
+            var result = SDL_WaitEvent(&eventValue);
+            @event = eventValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -974,11 +972,10 @@ namespace Janset.SDL2
 
         public static int SDL_WaitEventTimeout(out SDL_Event @event, int timeout)
         {
-            @event = default;
-            fixed (SDL_Event* eventPointer = &@event)
-            {
-                return SDL_WaitEventTimeout(eventPointer, timeout);
-            }
+            SDL_Event eventValue = default;
+            var result = SDL_WaitEventTimeout(&eventValue, timeout);
+            @event = eventValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

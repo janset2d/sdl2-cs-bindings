@@ -24,11 +24,9 @@ namespace Janset.SDL2
 
         public static void SDL_GetVersion(out SDL_version ver)
         {
-            ver = default;
-            fixed (SDL_version* verPointer = &ver)
-            {
-                SDL_GetVersion(verPointer);
-            }
+            SDL_version verValue = default;
+            SDL_GetVersion(&verValue);
+            ver = verValue;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetRevision")]

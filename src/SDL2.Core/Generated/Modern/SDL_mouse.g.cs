@@ -41,13 +41,12 @@ namespace Janset.SDL2
 
         public static uint SDL_GetMouseState(out int x, out int y)
         {
-            x = default;
-            y = default;
-            fixed (int* xPointer = &x)
-            fixed (int* yPointer = &y)
-            {
-                return SDL_GetMouseState(xPointer, yPointer);
-            }
+            int xValue = default;
+            int yValue = default;
+            var result = SDL_GetMouseState(&xValue, &yValue);
+            x = xValue;
+            y = yValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -57,13 +56,12 @@ namespace Janset.SDL2
 
         public static uint SDL_GetGlobalMouseState(out int x, out int y)
         {
-            x = default;
-            y = default;
-            fixed (int* xPointer = &x)
-            fixed (int* yPointer = &y)
-            {
-                return SDL_GetGlobalMouseState(xPointer, yPointer);
-            }
+            int xValue = default;
+            int yValue = default;
+            var result = SDL_GetGlobalMouseState(&xValue, &yValue);
+            x = xValue;
+            y = yValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]
@@ -73,13 +71,12 @@ namespace Janset.SDL2
 
         public static uint SDL_GetRelativeMouseState(out int x, out int y)
         {
-            x = default;
-            y = default;
-            fixed (int* xPointer = &x)
-            fixed (int* yPointer = &y)
-            {
-                return SDL_GetRelativeMouseState(xPointer, yPointer);
-            }
+            int xValue = default;
+            int yValue = default;
+            var result = SDL_GetRelativeMouseState(&xValue, &yValue);
+            x = xValue;
+            y = yValue;
+            return result;
         }
 
         [LibraryImport("SDL2")]

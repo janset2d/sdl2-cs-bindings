@@ -12,6 +12,7 @@ internal sealed class FriendlyFormParts
     private readonly StringBuilder _checks = new();
     private readonly StringBuilder _locals = new();
     private readonly StringBuilder _pins = new();
+    private readonly StringBuilder _outputs = new();
 
     public string Arguments => string.Join(", ", _arguments);
 
@@ -25,7 +26,20 @@ internal sealed class FriendlyFormParts
         }
     }
 
-    public string Body(string statement) => _pins.Length == 0 ? $"{_checks}{_locals}{statement}" : $"{_checks}{_locals}{_pins}{{\n{statement}\n}}";
+    /// <summary>The body that calls the pointer form. <paramref name="result"/> says what it returns in terms of the local <paramref name="local"/>.</summary>
+    public string Body(string call, string local, string? result)
+    {
+        var statements = result is null
+            ? $"{call};\n{_outputs}"
+            : $"var {local} = {call};\n{_outputs}return {result};\n";
+
+        if (_outputs.Length == 0 && result == local)
+        {
+            statements = $"return {call};\n";
+        }
+
+        return _pins.Length == 0 ? $"{_checks}{_locals}{statements}" : $"{_checks}{_locals}{_pins}{{\n{statements}}}";
+    }
 
     public void Add(ParameterSyntax parameter, FriendlyFormKind kind, bool byteSpans)
     {
@@ -46,16 +60,16 @@ internal sealed class FriendlyFormParts
                 Add($"{element}? {identifier}", $"{identifier}.HasValue ? &{local}Value : null", hasDefault: true);
                 Line(_locals, $"var {local}Value = {identifier}.GetValueOrDefault();");
                 break;
-            case FriendlyFormKind.In or FriendlyFormKind.Ref or FriendlyFormKind.Out:
+            case FriendlyFormKind.In or FriendlyFormKind.Ref:
                 Add($"{kind.Name} {element} {identifier}", $"{local}Pointer");
                 Pin($"{element}* {local}Pointer = &{identifier}");
-
-                if (kind.Name == FriendlyFormKind.Out)
-                {
-                    // SDL leaves the value alone when it fails, and C# promises the caller one.
-                    Line(_locals, $"{identifier} = default;");
-                }
-
+                break;
+            case FriendlyFormKind.Out:
+                // SDL leaves the value alone when it fails, and C# promises the caller one. It cannot be cleared in place, because the
+                // caller may pass the same variable as an input.
+                Add($"out {element} {identifier}", $"&{local}Value");
+                Line(_locals, $"{element} {local}Value = default;");
+                Line(_outputs, $"{identifier} = {local}Value;");
                 break;
             case FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span:
                 AddSpan(identifier, local, kind, element!);

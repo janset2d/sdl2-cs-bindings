@@ -236,11 +236,12 @@ namespace Janset.SDL2
 
         public static int SDL_OpenAudio(ref SDL_AudioSpec desired, out SDL_AudioSpec obtained)
         {
-            obtained = default;
+            SDL_AudioSpec obtainedValue = default;
             fixed (SDL_AudioSpec* desiredPointer = &desired)
-            fixed (SDL_AudioSpec* obtainedPointer = &obtained)
             {
-                return SDL_OpenAudio(desiredPointer, obtainedPointer);
+                var result = SDL_OpenAudio(desiredPointer, &obtainedValue);
+                obtained = obtainedValue;
+                return result;
             }
         }
 
@@ -262,11 +263,10 @@ namespace Janset.SDL2
 
         public static int SDL_GetAudioDeviceSpec(int index, int iscapture, out SDL_AudioSpec spec)
         {
-            spec = default;
-            fixed (SDL_AudioSpec* specPointer = &spec)
-            {
-                return SDL_GetAudioDeviceSpec(index, iscapture, specPointer);
-            }
+            SDL_AudioSpec specValue = default;
+            var result = SDL_GetAudioDeviceSpec(index, iscapture, &specValue);
+            spec = specValue;
+            return result;
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -279,12 +279,13 @@ namespace Janset.SDL2
         public static uint SDL_OpenAudioDevice(string? device, int iscapture, in SDL_AudioSpec desired, out SDL_AudioSpec obtained, int allowed_changes)
         {
             using var deviceText = new NativeText(device, stackalloc byte[NativeText.StackSize]);
-            obtained = default;
+            SDL_AudioSpec obtainedValue = default;
             fixed (byte* devicePointer = deviceText)
             fixed (SDL_AudioSpec* desiredPointer = &desired)
-            fixed (SDL_AudioSpec* obtainedPointer = &obtained)
             {
-                return SDL_OpenAudioDevicePtr(devicePointer, iscapture, desiredPointer, obtainedPointer, allowed_changes);
+                var result = SDL_OpenAudioDevicePtr(devicePointer, iscapture, desiredPointer, &obtainedValue, allowed_changes);
+                obtained = obtainedValue;
+                return result;
             }
         }
 

@@ -124,15 +124,18 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             return [method];
         }
 
-        var takesNull = form.Values.Any(kind => kind.IsText || kind is { Name: FriendlyFormKind.In, TakesNull: true } || kind.HasFixedLength);
-        var pointerName = takesNull ? name + "Ptr" : name;
+        // A keyword or a missing count tells two forms apart. Without one, a null fits both the pointer and what stands for it.
+        var isDistinct = form.Values.Any(kind => kind.Name is FriendlyFormKind.Ref or FriendlyFormKind.Out || kind is { Length.Length: > 0, HasFixedLength: false });
+        var takesNull = form.Values.Any(kind => kind is { Name: FriendlyFormKind.In, TakesNull: true } || kind.HasFixedLength);
+        var isRenamed = form.Values.Any(kind => kind.IsText) || (takesNull && !isDistinct);
+        var pointerName = isRenamed ? name + "Ptr" : name;
         var hasByteSpans = form.Any(slot => slot is { Key: not Result, Value: { Name: FriendlyFormKind.Utf8, TakesNull: false } });
         IEnumerable<MethodDeclarationSyntax> friendly = hasByteSpans
             ? [FriendlyForm(method, form, pointerName, byteSpans: false).AddAttributeLists(Priority()), FriendlyForm(method, form, pointerName, byteSpans: true)]
             : [FriendlyForm(method, form, pointerName, byteSpans: false)];
         var forms = ClongDualDispatchRewriter.AttachReplacementTrivia(method, friendly.Prepend(PointerForm(method, pointerName)).Select(member => member.NormalizeWhitespace()));
 
-        if (takesNull)
+        if (isRenamed)
         {
             _pointerForms.Add(pointerName);
         }
@@ -170,20 +173,22 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         var isText = type.ToString() == "byte*" && nativeType is "const char *" or "char *";
         var isConstant = nativeType.StartsWith("const ", StringComparison.Ordinal);
         var isValue = !isText && type.ElementType is not (PointerTypeSyntax or FunctionPointerTypeSyntax);
-        var length = parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == kind.Length)?.Type;
+        var length = parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == kind.Length)?.Type?.ToString();
+        var isCounted = kind.HasFixedLength || length is "int" or "uint" or "nuint";
 
         return kind switch
         {
+            { Name: not (FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span), Length.Length: > 0 } => false,
             { Name: FriendlyFormKind.Pointer, TakesNull: false } => !isText,
             { Name: FriendlyFormKind.Utf8 } when parameter is null => isText,
-            { Name: FriendlyFormKind.ReadOnlySpan, TakesNull: false } when parameter is null => isValue && length is PointerTypeSyntax,
+            { Name: FriendlyFormKind.ReadOnlySpan, TakesNull: false } when parameter is null => isValue && length is "int*",
             _ when parameter is null => false,
             { Name: FriendlyFormKind.Utf8 } or { Name: FriendlyFormKind.Latin1, TakesNull: false } => isText && isConstant,
             { Name: FriendlyFormKind.Utf16, TakesNull: false } => isConstant && type.ToString() == "ushort*",
             { Name: FriendlyFormKind.In } => isValue && isConstant,
             { Name: FriendlyFormKind.Ref or FriendlyFormKind.Out, TakesNull: false } => isValue && !isConstant,
-            { Name: FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span } =>
-                isValue && isConstant == (kind.Name == FriendlyFormKind.ReadOnlySpan) && (kind.HasFixedLength || length is not (null or PointerTypeSyntax)),
+            { Name: FriendlyFormKind.ReadOnlySpan } => isValue && isConstant && isCounted,
+            { Name: FriendlyFormKind.Span } => (isValue || isText) && !isConstant && isCounted,
             _ => false,
         };
     }
@@ -233,24 +238,27 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
 
         var call = $"{pointerName}({parts.Arguments})";
         var returnType = method.ReturnType.ToString();
-        var statement = returnType == "void" ? $"{call};" : $"return {call};";
+        var local = parameters.Any(parameter => parameter.Identifier.ValueText == "result") ? "returned" : "result";
+        var result = returnType == "void" ? null : local;
 
         // The tests for null stand here and not in a helper. On x86, .NET 11.0.0 and 11.0.1 pass the argument of the
         // native call on instead of its result when nothing else uses the result (dotnet/runtime#137821).
         if (form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.Utf8 } text)
         {
             returnType = text.TakesNull ? "string?" : "string";
-            statement = $"var result = (nint){call};\nreturn result == 0 ? {(text.TakesNull ? "null" : "string.Empty")} : NativeText.Read(result);";
+            call = $"(nint){call}";
+            result = $"{local} == 0 ? {(text.TakesNull ? "null" : "string.Empty")} : NativeText.Read({local})";
         }
         else if (form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.ReadOnlySpan } span)
         {
             var element = ((PointerTypeSyntax)method.ReturnType).ElementType.ToString();
             returnType = $"ReadOnlySpan<{element}>";
-            statement = $"var result = (nint){call};\nreturn result == 0 ? default : new {returnType}((void*)result, {span.Length});";
+            call = $"(nint){call}";
+            result = $"{local} == 0 ? default : new {returnType}((void*){local}, {span.Length})";
         }
 
         return (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
-            $"public static {returnType} {method.Identifier.ValueText}({parts.Parameters})\n{{\n{parts.Body(statement)}\n}}")!;
+            $"public static {returnType} {method.Identifier.ValueText}({parts.Parameters})\n{{\n{parts.Body(call, local, result)}\n}}")!;
     }
 
     private static AttributeListSyntax Priority() => ((MethodDeclarationSyntax)SyntaxFactory

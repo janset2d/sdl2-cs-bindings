@@ -26,13 +26,11 @@ namespace Janset.SDL2
 
         public static void SDL_Metal_GetDrawableSize(SDL_Window window, out int w, out int h)
         {
-            w = default;
-            h = default;
-            fixed (int* wPointer = &w)
-            fixed (int* hPointer = &h)
-            {
-                SDL_Metal_GetDrawableSize(window, wPointer, hPointer);
-            }
+            int wValue = default;
+            int hValue = default;
+            SDL_Metal_GetDrawableSize(window, &wValue, &hValue);
+            w = wValue;
+            h = hValue;
         }
     }
     #nullable restore

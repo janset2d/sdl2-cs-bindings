@@ -86,11 +86,10 @@ namespace Janset.SDL2
 
         public static nint SDL_LoadFile_RW(SDL_RWops src, out nuint datasize, int freesrc)
         {
-            datasize = default;
-            fixed (nuint* datasizePointer = &datasize)
-            {
-                return SDL_LoadFile_RW(src, datasizePointer, freesrc);
-            }
+            nuint datasizeValue = default;
+            var result = SDL_LoadFile_RW(src, &datasizeValue, freesrc);
+            datasize = datasizeValue;
+            return result;
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_LoadFile")]
@@ -102,22 +101,24 @@ namespace Janset.SDL2
         public static nint SDL_LoadFile(string file, out nuint datasize)
         {
             using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
-            datasize = default;
+            nuint datasizeValue = default;
             fixed (byte* filePointer = fileText)
-            fixed (nuint* datasizePointer = &datasize)
             {
-                return SDL_LoadFilePtr(filePointer, datasizePointer);
+                var result = SDL_LoadFilePtr(filePointer, &datasizeValue);
+                datasize = datasizeValue;
+                return result;
             }
         }
 
         public static nint SDL_LoadFile(ReadOnlySpan<byte> file, out nuint datasize)
         {
             using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
-            datasize = default;
+            nuint datasizeValue = default;
             fixed (byte* filePointer = fileText)
-            fixed (nuint* datasizePointer = &datasize)
             {
-                return SDL_LoadFilePtr(filePointer, datasizePointer);
+                var result = SDL_LoadFilePtr(filePointer, &datasizeValue);
+                datasize = datasizeValue;
+                return result;
             }
         }
 
