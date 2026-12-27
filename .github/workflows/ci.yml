@@ -140,6 +140,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/dotnet-setup
+        with:
+          # This job restores the most projects, so its packages serve the others.
+          nuget-cache: save
       - run: dotnet tool restore
         id: tools
       - run: dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,.nuget/**,temp/**,**/bin/**,**/obj/**"

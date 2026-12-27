@@ -6,7 +6,7 @@ inputs:
     description: Newline-separated extra SDK channels to install alongside global.json.
     default: ''
   nuget-cache:
-    description: Restore and save the NuGet cache ('true' or 'false').
+    description: Restore the NuGet cache ('true'), also write it on master ('save'), or do nothing ('false').
     default: 'true'
 
 runs:
@@ -17,4 +17,6 @@ runs:
         global-json-file: global.json
         dotnet-version: ${{ inputs.extra-versions }}
     - uses: ./.github/actions/nuget-cache
-      if: inputs.nuget-cache == 'true'
+      if: inputs.nuget-cache != 'false'
+      with:
+        save: ${{ inputs.nuget-cache == 'save' }}
