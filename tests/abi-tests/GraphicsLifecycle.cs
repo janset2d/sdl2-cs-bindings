@@ -169,6 +169,8 @@ internal static class GraphicsLifecycle
 
         var adopted = SDL_CreateWindowFrom(handle.Value);
         var title = SDL_GetWindowTitle(adopted);
+
+        // The window of the system stays, but the first one gets no events after this. It is destroyed next.
         SDL_DestroyWindow(adopted);
         return (new { Title = title }, null);
     }
