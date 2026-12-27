@@ -1,0 +1,103 @@
+using System;
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    public partial struct SDL_Size
+    {
+        public int w;
+
+        /// <summary>Ours.</summary>
+        public int h;
+    }
+
+    [Flags]
+    public enum SDL_Flags : int
+    {
+        SDL_FLAG_OPEN = 1,
+        SDL_FLAG_SHUT = 2,
+    }
+
+    public delegate bool SDL_Watcher(ref SDL_Size place, string? name);
+
+    public static unsafe partial class SDL
+    {
+        [NativeTypeName("#define SDL_HINT_SPEED \"SDL_SPEED\"")]
+        public static ReadOnlySpan<byte> SDL_HINT_SPEED => "SDL_SPEED"u8;
+
+        [DllImport("SDL2", EntryPoint = "SDL_GetName")]
+        public static extern byte* SDL_GetNamePtr(byte* key);
+
+        public static string SDL_GetName(string key)
+        {
+            return NativeText.ReadAndFree(SDL_GetNamePtr(null));
+        }
+
+        public static string SDL_GetName(ReadOnlySpan<byte> key)
+        {
+            return NativeText.ReadAndFree(SDL_GetNamePtr(null));
+        }
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+        [DllImport("SDL2")]
+        public static extern int SDL_Measure(byte* points, int count, SDL_Size* size);
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+        public static int SDL_Measure(ReadOnlySpan<byte> points, out SDL_Size size)
+        {
+            if (points.Length < 4)
+            {
+                throw new ArgumentException("It needs 4 elements.", nameof(points));
+            }
+
+            return 0;
+        }
+
+        public static int SDL_Move(SDL_Size* place)
+        {
+            return 0;
+        }
+
+        public static int SDL_Move(ref SDL_Size place)
+        {
+            return 0;
+        }
+
+        public static int SDL_Move()
+        {
+            return 0;
+        }
+
+        public static int SDL_Paint(nint pixels, int width, int height, int pitch)
+        {
+            return 0;
+        }
+
+        public static int SDL_Paint(ReadOnlySpan<byte> pixels, int width, int height, int pitch)
+        {
+            PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(default, width, height, pitch), nameof(pixels));
+            return 0;
+        }
+
+        /// <remarks>Ours: it must not throw.</remarks>
+        [DllImport("SDL2")]
+        public static extern void SDL_Watch(delegate* unmanaged[Cdecl]<nint, SDL_Size*, byte*, int> watcher, nint userdata);
+
+        /// <summary>
+        /// Ours: it stays alive.
+        /// <see langword="null"/> ends that.
+        /// </summary>
+        public static void SDL_Watch(SDL_Watcher? watcher)
+        {
+        }
+
+        public static int SDL_Say(string message)
+        {
+            return 0;
+        }
+    }
+}

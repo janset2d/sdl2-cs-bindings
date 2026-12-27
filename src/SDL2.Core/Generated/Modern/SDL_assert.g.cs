@@ -5,10 +5,15 @@ namespace Janset.SDL2
 {
     public enum SDL_AssertState : int
     {
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_AssertState.SDL_ASSERTION_RETRY"]/*'/>
         SDL_ASSERTION_RETRY,
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_AssertState.SDL_ASSERTION_BREAK"]/*'/>
         SDL_ASSERTION_BREAK,
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_AssertState.SDL_ASSERTION_ABORT"]/*'/>
         SDL_ASSERTION_ABORT,
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_AssertState.SDL_ASSERTION_IGNORE"]/*'/>
         SDL_ASSERTION_IGNORE,
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_AssertState.SDL_ASSERTION_ALWAYS_IGNORE"]/*'/>
         SDL_ASSERTION_ALWAYS_IGNORE,
     }
 
@@ -97,25 +102,30 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_AssertState SDL_ReportAssertion(SDL_AssertDataPtr param0, [NativeTypeName("const char *")] byte* param1, [NativeTypeName("const char *")] byte* param2, int param3);
 
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_SetAssertionHandler"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_SetAssertionHandler([NativeTypeName("SDL_AssertionHandler")] delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> handler, [NativeTypeName("void*")] nint userdata);
 
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_GetDefaultAssertionHandler"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_AssertionHandler")]
         public static partial delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> SDL_GetDefaultAssertionHandler();
 
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_GetAssertionHandler"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_AssertionHandler")]
         public static partial delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> SDL_GetAssertionHandler([NativeTypeName("void **")] nint* puserdata);
 
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_GetAssertionReport"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const SDL_AssertData *")]
         public static partial SDL_AssertDataPtr SDL_GetAssertionReport();
 
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_ResetAssertionReport"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_ResetAssertionReport();

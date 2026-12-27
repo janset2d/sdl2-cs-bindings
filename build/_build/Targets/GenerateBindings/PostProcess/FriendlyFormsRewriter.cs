@@ -16,7 +16,7 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// </summary>
 internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : GeneratedCodeRewriter
 {
-    private const string Result = "return";
+    private const string Result = FriendlyFormKind.Result;
 
     /// <summary>A constant that is not text stops the generation in place of changing its bytes.</summary>
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
@@ -45,13 +45,7 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         }
 
         AnyChanges = true;
-
-        // Generated code is outside the nullable context unless it enters it itself.
-        var indentation = visited.GetLeadingTrivia().LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
-        return visited
-            .WithMembers(SyntaxFactory.List(members))
-            .WithLeadingTrivia(visited.GetLeadingTrivia().AddRange(SyntaxFactory.ParseLeadingTrivia($"#nullable enable\n{indentation}")))
-            .WithTrailingTrivia(visited.GetTrailingTrivia().AddRange(SyntaxFactory.ParseLeadingTrivia($"{indentation}#nullable restore\n")));
+        return InNullableContext(visited.WithMembers(SyntaxFactory.List(members)));
     }
 
     /// <summary>A key is the same literal on every framework, so its bytes are the same too. The array form counted the zero at the end.</summary>
@@ -248,6 +242,33 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == name)?.Type?.ToString() is "int" or "uint" or "nuint";
     }
 
+    /// <summary>Generated code is outside the nullable context unless it enters it itself.</summary>
+    internal static ClassDeclarationSyntax InNullableContext(ClassDeclarationSyntax node)
+    {
+        // The end of another context can stand above this one.
+        var directive = node.GetLeadingTrivia().LastOrDefault(trivia => trivia.IsKind(SyntaxKind.NullableDirectiveTrivia)).GetStructure();
+
+        if (directive is NullableDirectiveTriviaSyntax { SettingToken.RawKind: (int)SyntaxKind.EnableKeyword })
+        {
+            return node;
+        }
+
+        var indentation = node.GetLeadingTrivia().LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
+        return node
+            .WithLeadingTrivia(node.GetLeadingTrivia().AddRange(SyntaxFactory.ParseLeadingTrivia($"#nullable enable\n{indentation}")))
+            .WithTrailingTrivia(node.GetTrailingTrivia().AddRange(SyntaxFactory.ParseLeadingTrivia($"{indentation}#nullable restore\n")));
+    }
+
+    /// <summary>The name in C, also where a pointer form has another one.</summary>
+    internal static string NativeName(MethodDeclarationSyntax method)
+    {
+        var entryPoint = method.AttributeLists
+            .SelectMany(list => list.Attributes)
+            .SelectMany(attribute => attribute.ArgumentList?.Arguments ?? default)
+            .FirstOrDefault(argument => argument.NameEquals?.Name.Identifier.ValueText == "EntryPoint");
+        return entryPoint?.Expression is LiteralExpressionSyntax literal ? literal.Token.ValueText : method.Identifier.ValueText;
+    }
+
     /// <summary>The type as the header spells it, or nothing when C# spells it the same.</summary>
     internal static string NativeType(IEnumerable<AttributeListSyntax> attributes)
     {
@@ -259,7 +280,7 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         return literal?.Token.ValueText ?? string.Empty;
     }
 
-    private static MethodDeclarationSyntax PointerForm(MethodDeclarationSyntax method, string pointerName)
+    internal static MethodDeclarationSyntax PointerForm(MethodDeclarationSyntax method, string pointerName)
     {
         var import = method.AttributeLists
             .SelectMany(list => list.Attributes)

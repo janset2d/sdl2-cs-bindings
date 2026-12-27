@@ -1,0 +1,324 @@
+<!-- Adapted from the comments of SDL_mutex.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_MUTEX_TIMEDOUT">
+<summary>
+Synchronization functions which can time out return this value if they time
+out.
+</summary>
+</member>
+<member name="SDL_MUTEX_MAXWAIT">
+<summary>This is the timeout value which corresponds to never time out.</summary>
+</member>
+<member name="SDL_CreateMutex">
+<summary>Create a new mutex.</summary>
+<returns>
+the initialized and unlocked mutex or NULL on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>All newly-created mutexes begin in the <i>unlocked</i> state.</para>
+<para>Calls to <see cref="SDL.SDL_LockMutex">SDL_LockMutex()</see> will not return while the mutex is locked by
+another thread. See <see cref="SDL.SDL_TryLockMutex">SDL_TryLockMutex()</see> to attempt to lock without blocking.</para>
+<para>SDL mutexes are reentrant.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DestroyMutex"/>
+<seealso cref="SDL.SDL_LockMutex"/>
+<seealso cref="SDL.SDL_TryLockMutex"/>
+<seealso cref="SDL.SDL_UnlockMutex"/>
+</member>
+<member name="SDL_LockMutex">
+<summary>Lock the mutex.</summary>
+<param name="mutex">the mutex to lock.</param>
+<returns>0, or -1 on error.</returns>
+<remarks>
+<para>This will block until the mutex is available, which is to say it is in the
+unlocked state and the OS has chosen the caller as the next thread to lock
+it. Of all threads waiting to lock the mutex, only one may do so at a time.</para>
+<para>It is legal for the owning thread to lock an already-locked mutex. It must
+unlock it the same number of times before it is actually made available for
+other threads in the system (this is known as a "recursive mutex").</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_TryLockMutex">
+<summary>Try to lock a mutex without blocking.</summary>
+<param name="mutex">the mutex to try to lock.</param>
+<returns>
+0, <see cref="SDL.SDL_MUTEX_TIMEDOUT">SDL_MUTEX_TIMEDOUT</see>, or -1 on error; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for
+more information.
+</returns>
+<remarks>
+<para>This works just like <see cref="SDL.SDL_LockMutex">SDL_LockMutex()</see>, but if the mutex is not available,
+this function returns <c>SDL_MUTEX_TIMEOUT</c> immediately.</para>
+<para>This technique is useful if you need exclusive access to a resource but
+don't want to wait for it, and will return to it to try again later.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CreateMutex"/>
+<seealso cref="SDL.SDL_DestroyMutex"/>
+<seealso cref="SDL.SDL_LockMutex"/>
+<seealso cref="SDL.SDL_UnlockMutex"/>
+</member>
+<member name="SDL_UnlockMutex">
+<summary>Unlock the mutex.</summary>
+<param name="mutex">the mutex to unlock.</param>
+<returns>0, or -1 on error.</returns>
+<remarks>
+<para>It is legal for the owning thread to lock an already-locked mutex. It must
+unlock it the same number of times before it is actually made available for
+other threads in the system (this is known as a "recursive mutex").</para>
+<para>It is an error to unlock a mutex that has not been locked by the current
+thread, and doing so results in undefined behavior.</para>
+<para>It is also an error to unlock a mutex that isn't locked at all.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_DestroyMutex">
+<summary>Destroy a mutex created with <see cref="SDL.SDL_CreateMutex">SDL_CreateMutex()</see>.</summary>
+<param name="mutex">the mutex to destroy.</param>
+<remarks>
+<para>This function must be called on any mutex that is no longer needed. Failure
+to destroy a mutex will result in a system memory or resource leak. While
+it is safe to destroy a mutex that is <i>unlocked</i>, it is not safe to attempt
+to destroy a locked mutex, and may result in undefined behavior depending
+on the platform.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CreateMutex"/>
+<seealso cref="SDL.SDL_LockMutex"/>
+<seealso cref="SDL.SDL_TryLockMutex"/>
+<seealso cref="SDL.SDL_UnlockMutex"/>
+</member>
+<member name="SDL_CreateSemaphore">
+<summary>Create a semaphore.</summary>
+<param name="initial_value">the starting value of the semaphore.</param>
+<returns>
+a new semaphore or NULL on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
+information.
+</returns>
+<remarks>
+<para>This function creates a new semaphore and initializes it with the value
+<c>initial_value</c>. Each wait operation on the semaphore will atomically
+decrement the semaphore value and potentially block if the semaphore value
+is 0. Each post operation will atomically increment the semaphore value and
+wake waiting threads and allow them to retry the wait operation.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_DestroySemaphore"/>
+<seealso cref="SDL.SDL_SemPost"/>
+<seealso cref="SDL.SDL_SemTryWait"/>
+<seealso cref="SDL.SDL_SemValue"/>
+<seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
+</member>
+<member name="SDL_DestroySemaphore">
+<summary>Destroy a semaphore.</summary>
+<param name="sem">the semaphore to destroy.</param>
+<remarks>
+<para>It is not safe to destroy a semaphore if there are threads currently
+waiting on it.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CreateSemaphore"/>
+<seealso cref="SDL.SDL_SemPost"/>
+<seealso cref="SDL.SDL_SemTryWait"/>
+<seealso cref="SDL.SDL_SemValue"/>
+<seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
+</member>
+<member name="SDL_SemWait">
+<summary>Wait until a semaphore has a positive value and then decrements it.</summary>
+<param name="sem">the semaphore wait on.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function suspends the calling thread until either the semaphore
+pointed to by <c>sem</c> has a positive value or the call is interrupted by a
+signal or error. If the call is successful it will atomically decrement the
+semaphore value.</para>
+<para>This function is the equivalent of calling <see cref="SDL.SDL_SemWaitTimeout">SDL_SemWaitTimeout()</see> with a time
+length of <see cref="SDL.SDL_MUTEX_MAXWAIT">SDL_MUTEX_MAXWAIT</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CreateSemaphore"/>
+<seealso cref="SDL.SDL_DestroySemaphore"/>
+<seealso cref="SDL.SDL_SemPost"/>
+<seealso cref="SDL.SDL_SemTryWait"/>
+<seealso cref="SDL.SDL_SemValue"/>
+<seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
+</member>
+<member name="SDL_SemTryWait">
+<summary>See if a semaphore has a positive value and decrement it if it does.</summary>
+<param name="sem">the semaphore to wait on.</param>
+<returns>
+0 if the wait succeeds, <see cref="SDL.SDL_MUTEX_TIMEDOUT">SDL_MUTEX_TIMEDOUT</see> if the wait would
+block, or a negative error code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see>
+for more information.
+</returns>
+<remarks>
+<para>This function checks to see if the semaphore pointed to by <c>sem</c> has a
+positive value and atomically decrements the semaphore value if it does. If
+the semaphore doesn't have a positive value, the function immediately
+returns <see cref="SDL.SDL_MUTEX_TIMEDOUT">SDL_MUTEX_TIMEDOUT</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CreateSemaphore"/>
+<seealso cref="SDL.SDL_DestroySemaphore"/>
+<seealso cref="SDL.SDL_SemPost"/>
+<seealso cref="SDL.SDL_SemValue"/>
+<seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
+</member>
+<member name="SDL_SemWaitTimeout">
+<summary>Wait until a semaphore has a positive value and then decrements it.</summary>
+<param name="sem">the semaphore to wait on.</param>
+<param name="timeout">the length of the timeout, in milliseconds.</param>
+<returns>
+0 if the wait succeeds, <see cref="SDL.SDL_MUTEX_TIMEDOUT">SDL_MUTEX_TIMEDOUT</see> if the wait does not
+succeed in the allotted time, or a negative error code on failure;
+call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function suspends the calling thread until either the semaphore
+pointed to by <c>sem</c> has a positive value, the call is interrupted by a
+signal or error, or the specified time has elapsed. If the call is
+successful it will atomically decrement the semaphore value.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CreateSemaphore"/>
+<seealso cref="SDL.SDL_DestroySemaphore"/>
+<seealso cref="SDL.SDL_SemPost"/>
+<seealso cref="SDL.SDL_SemTryWait"/>
+<seealso cref="SDL.SDL_SemValue"/>
+<seealso cref="SDL.SDL_SemWait"/>
+</member>
+<member name="SDL_SemPost">
+<summary>Atomically increment a semaphore's value and wake waiting threads.</summary>
+<param name="sem">the semaphore to increment.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_CreateSemaphore"/>
+<seealso cref="SDL.SDL_DestroySemaphore"/>
+<seealso cref="SDL.SDL_SemTryWait"/>
+<seealso cref="SDL.SDL_SemValue"/>
+<seealso cref="SDL.SDL_SemWait"/>
+<seealso cref="SDL.SDL_SemWaitTimeout"/>
+</member>
+<member name="SDL_SemValue">
+<summary>Get the current value of a semaphore.</summary>
+<param name="sem">the semaphore to query.</param>
+<returns>the current value of the semaphore.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_CreateSemaphore"/>
+</member>
+<member name="SDL_CreateCond">
+<summary>Create a condition variable.</summary>
+<returns>
+a new condition variable or NULL on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see>
+for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_CondBroadcast"/>
+<seealso cref="SDL.SDL_CondSignal"/>
+<seealso cref="SDL.SDL_CondWait"/>
+<seealso cref="SDL.SDL_CondWaitTimeout"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
+</member>
+<member name="SDL_DestroyCond">
+<summary>Destroy a condition variable.</summary>
+<param name="cond">the condition variable to destroy.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_CondBroadcast"/>
+<seealso cref="SDL.SDL_CondSignal"/>
+<seealso cref="SDL.SDL_CondWait"/>
+<seealso cref="SDL.SDL_CondWaitTimeout"/>
+<seealso cref="SDL.SDL_CreateCond"/>
+</member>
+<member name="SDL_CondSignal">
+<summary>Restart one of the threads that are waiting on the condition variable.</summary>
+<param name="cond">the condition variable to signal.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_CondBroadcast"/>
+<seealso cref="SDL.SDL_CondWait"/>
+<seealso cref="SDL.SDL_CondWaitTimeout"/>
+<seealso cref="SDL.SDL_CreateCond"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
+</member>
+<member name="SDL_CondBroadcast">
+<summary>Restart all threads that are waiting on the condition variable.</summary>
+<param name="cond">the condition variable to signal.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_CondSignal"/>
+<seealso cref="SDL.SDL_CondWait"/>
+<seealso cref="SDL.SDL_CondWaitTimeout"/>
+<seealso cref="SDL.SDL_CreateCond"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
+</member>
+<member name="SDL_CondWait">
+<summary>Wait until a condition variable is signaled.</summary>
+<param name="cond">the condition variable to wait on.</param>
+<param name="mutex">the mutex used to coordinate thread access.</param>
+<returns>
+0 when it is signaled or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function unlocks the specified <c>mutex</c> and waits for another thread to
+call <see cref="SDL.SDL_CondSignal">SDL_CondSignal()</see> or <see cref="SDL.SDL_CondBroadcast">SDL_CondBroadcast()</see> on the condition variable
+<c>cond</c>. Once the condition variable is signaled, the mutex is re-locked and
+the function returns.</para>
+<para>The mutex must be locked before calling this function.</para>
+<para>This function is the equivalent of calling <see cref="SDL.SDL_CondWaitTimeout">SDL_CondWaitTimeout()</see> with a
+time length of <see cref="SDL.SDL_MUTEX_MAXWAIT">SDL_MUTEX_MAXWAIT</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CondBroadcast"/>
+<seealso cref="SDL.SDL_CondSignal"/>
+<seealso cref="SDL.SDL_CondWaitTimeout"/>
+<seealso cref="SDL.SDL_CreateCond"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
+</member>
+<member name="SDL_CondWaitTimeout">
+<summary>Wait until a condition variable is signaled or a certain time has passed.</summary>
+<param name="cond">the condition variable to wait on.</param>
+<param name="mutex">the mutex used to coordinate thread access.</param>
+<param name="ms">
+the maximum time to wait, in milliseconds, or <see cref="SDL.SDL_MUTEX_MAXWAIT">SDL_MUTEX_MAXWAIT</see>
+to wait indefinitely.
+</param>
+<returns>
+0 if the condition variable is signaled, <see cref="SDL.SDL_MUTEX_TIMEDOUT">SDL_MUTEX_TIMEDOUT</see> if
+the condition is not signaled in the allotted time, or a negative
+error code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function unlocks the specified <c>mutex</c> and waits for another thread to
+call <see cref="SDL.SDL_CondSignal">SDL_CondSignal()</see> or <see cref="SDL.SDL_CondBroadcast">SDL_CondBroadcast()</see> on the condition variable
+<c>cond</c>, or for the specified time to elapse. Once the condition variable is
+signaled or the time elapsed, the mutex is re-locked and the function
+returns.</para>
+<para>The mutex must be locked before calling this function.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CondBroadcast"/>
+<seealso cref="SDL.SDL_CondSignal"/>
+<seealso cref="SDL.SDL_CondWait"/>
+<seealso cref="SDL.SDL_CreateCond"/>
+<seealso cref="SDL.SDL_DestroyCond"/>
+</member>
+</doc>

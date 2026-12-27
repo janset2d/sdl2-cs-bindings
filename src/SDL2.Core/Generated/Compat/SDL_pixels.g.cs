@@ -7,6 +7,7 @@ using static Janset.SDL2.SDL_PixelType;
 
 namespace Janset.SDL2
 {
+    /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelType"]/*'/>
     public enum SDL_PixelType : int
     {
         SDL_PIXELTYPE_UNKNOWN,
@@ -24,6 +25,7 @@ namespace Janset.SDL2
         SDL_PIXELTYPE_INDEX2,
     }
 
+    /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_BitmapOrder"]/*'/>
     public enum SDL_BitmapOrder : int
     {
         SDL_BITMAPORDER_NONE,
@@ -31,6 +33,7 @@ namespace Janset.SDL2
         SDL_BITMAPORDER_1234,
     }
 
+    /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PackedOrder"]/*'/>
     public enum SDL_PackedOrder : int
     {
         SDL_PACKEDORDER_NONE,
@@ -44,6 +47,7 @@ namespace Janset.SDL2
         SDL_PACKEDORDER_BGRA,
     }
 
+    /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_ArrayOrder"]/*'/>
     public enum SDL_ArrayOrder : int
     {
         SDL_ARRAYORDER_NONE,
@@ -55,6 +59,7 @@ namespace Janset.SDL2
         SDL_ARRAYORDER_ABGR,
     }
 
+    /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PackedLayout"]/*'/>
     public enum SDL_PackedLayout : int
     {
         SDL_PACKEDLAYOUT_NONE,
@@ -119,16 +124,25 @@ namespace Janset.SDL2
         SDL_PIXELFORMAT_XRGB32 = SDL_PIXELFORMAT_BGRX8888,
         SDL_PIXELFORMAT_BGRX32 = SDL_PIXELFORMAT_XRGB8888,
         SDL_PIXELFORMAT_XBGR32 = SDL_PIXELFORMAT_RGBX8888,
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_YV12"]/*'/>
         SDL_PIXELFORMAT_YV12 = (unchecked(((uint)((byte)('Y')) << 0) | ((uint)((byte)('V')) << 8) | ((uint)((byte)('1')) << 16) | ((uint)((byte)('2')) << 24))),
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_IYUV"]/*'/>
         SDL_PIXELFORMAT_IYUV = (unchecked(((uint)((byte)('I')) << 0) | ((uint)((byte)('Y')) << 8) | ((uint)((byte)('U')) << 16) | ((uint)((byte)('V')) << 24))),
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_YUY2"]/*'/>
         SDL_PIXELFORMAT_YUY2 = (unchecked(((uint)((byte)('Y')) << 0) | ((uint)((byte)('U')) << 8) | ((uint)((byte)('Y')) << 16) | ((uint)((byte)('2')) << 24))),
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_UYVY"]/*'/>
         SDL_PIXELFORMAT_UYVY = (unchecked(((uint)((byte)('U')) << 0) | ((uint)((byte)('Y')) << 8) | ((uint)((byte)('V')) << 16) | ((uint)((byte)('Y')) << 24))),
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_YVYU"]/*'/>
         SDL_PIXELFORMAT_YVYU = (unchecked(((uint)((byte)('Y')) << 0) | ((uint)((byte)('V')) << 8) | ((uint)((byte)('Y')) << 16) | ((uint)((byte)('U')) << 24))),
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_NV12"]/*'/>
         SDL_PIXELFORMAT_NV12 = (unchecked(((uint)((byte)('N')) << 0) | ((uint)((byte)('V')) << 8) | ((uint)((byte)('1')) << 16) | ((uint)((byte)('2')) << 24))),
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_NV21"]/*'/>
         SDL_PIXELFORMAT_NV21 = (unchecked(((uint)((byte)('N')) << 0) | ((uint)((byte)('V')) << 8) | ((uint)((byte)('2')) << 16) | ((uint)((byte)('1')) << 24))),
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_EXTERNAL_OES"]/*'/>
         SDL_PIXELFORMAT_EXTERNAL_OES = (unchecked(((uint)((byte)('O')) << 0) | ((uint)((byte)('E')) << 8) | ((uint)((byte)('S')) << 16) | ((uint)((byte)(' ')) << 24))),
     }
 
+    /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_Color"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public partial struct SDL_Color
     {
@@ -202,6 +216,7 @@ namespace Janset.SDL2
     }
     #nullable restore
 
+    /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormat"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_PixelFormat
     {
@@ -262,6 +277,7 @@ namespace Janset.SDL2
     }
 
     #nullable enable
+    /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormat"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct SDL_PixelFormatPtr : IEquatable<SDL_PixelFormatPtr>
     {
@@ -334,19 +350,23 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_GetPixelFormatName"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetPixelFormatName")]
         [return: NativeTypeName("const char *")]
         public static extern byte* SDL_GetPixelFormatNamePtr([NativeTypeName("Uint32")] SDL_PixelFormatEnum format);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_GetPixelFormatName(SDL_PixelFormatEnum)"]/*'/>
         public static string SDL_GetPixelFormatName(SDL_PixelFormatEnum format)
         {
             var result = (nint)SDL_GetPixelFormatNamePtr(format);
             return result == 0 ? string.Empty : NativeText.Read(result);
         }
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnumToMasks"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_PixelFormatEnumToMasks([NativeTypeName("Uint32")] SDL_PixelFormatEnum format, int* bpp, [NativeTypeName("Uint32 *")] uint* Rmask, [NativeTypeName("Uint32 *")] uint* Gmask, [NativeTypeName("Uint32 *")] uint* Bmask, [NativeTypeName("Uint32 *")] uint* Amask);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_PixelFormatEnumToMasks(SDL_PixelFormatEnum, out int, out uint, out uint, out uint, out uint)"]/*'/>
         public static SDL_bool SDL_PixelFormatEnumToMasks(SDL_PixelFormatEnum format, out int bpp, out uint Rmask, out uint Gmask, out uint Bmask, out uint Amask)
         {
             int bppValue = default;
@@ -363,39 +383,50 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_MasksToPixelFormatEnum"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern SDL_PixelFormatEnum SDL_MasksToPixelFormatEnum(int bpp, [NativeTypeName("Uint32")] uint Rmask, [NativeTypeName("Uint32")] uint Gmask, [NativeTypeName("Uint32")] uint Bmask, [NativeTypeName("Uint32")] uint Amask);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_AllocFormat"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_PixelFormatPtr SDL_AllocFormat([NativeTypeName("Uint32")] SDL_PixelFormatEnum pixel_format);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_FreeFormat"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_FreeFormat(SDL_PixelFormatPtr format);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_AllocPalette"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_PalettePtr SDL_AllocPalette(int ncolors);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_SetPixelFormatPalette"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetPixelFormatPalette(SDL_PixelFormatPtr format, SDL_PalettePtr palette);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_SetPaletteColors"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetPaletteColors(SDL_PalettePtr palette, [NativeTypeName("const SDL_Color *")] SDL_Color* colors, int firstcolor, int ncolors);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_FreePalette"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_FreePalette(SDL_PalettePtr palette);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_MapRGB"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern uint SDL_MapRGB([NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormatPtr format, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_MapRGBA"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern uint SDL_MapRGBA([NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormatPtr format, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b, [NativeTypeName("Uint8")] byte a);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_GetRGB"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetRGB([NativeTypeName("Uint32")] uint pixel, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormatPtr format, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"]/*'/>
         public static void SDL_GetRGB(uint pixel, SDL_PixelFormatPtr format, out byte r, out byte g, out byte b)
         {
             byte rValue = default;
@@ -407,9 +438,11 @@ namespace Janset.SDL2
             b = bValue;
         }
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_GetRGBA"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetRGBA([NativeTypeName("Uint32")] uint pixel, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormatPtr format, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b, [NativeTypeName("Uint8 *")] byte* a);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"]/*'/>
         public static void SDL_GetRGBA(uint pixel, SDL_PixelFormatPtr format, out byte r, out byte g, out byte b, out byte a)
         {
             byte rValue = default;
@@ -423,9 +456,11 @@ namespace Janset.SDL2
             a = aValue;
         }
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_CalculateGammaRamp"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_CalculateGammaRamp")]
         public static extern void SDL_CalculateGammaRampPtr(float gamma, [NativeTypeName("Uint16 *")] ushort* ramp);
 
+        /// <include file='../Documentation/SDL_pixels.xml' path='doc/member[@name="SDL_CalculateGammaRamp(float, Span{ushort})"]/*'/>
         public static void SDL_CalculateGammaRamp(float gamma, Span<ushort> ramp)
         {
             if (ramp.Length < 256)

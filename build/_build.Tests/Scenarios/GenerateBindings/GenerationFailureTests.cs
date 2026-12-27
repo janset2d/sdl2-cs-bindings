@@ -176,6 +176,7 @@ public sealed class GenerationFailureTests
     [Arguments("SDL_image.h", "extern DECLSPEC int SDLCALL IMG_New(void);", "The function 'IMG_New' is new")]
     [Arguments("SDL_image.h", "typedef struct { int size; } IMG_NewRecord;", "The type 'IMG_NewRecord' is new")]
     [Arguments("SDL_new.h", "", "The header 'SDL_new.h' is new")]
+    [Arguments("SDL_image.h", "/** \\unknown text */\n#define IMG_FIXTURE 7", "SDL_image.h:2 IMG_FIXTURE: the command '\\unknown' has no translation")]
     public async Task RunAsync_Should_Publish_Nothing_When_SDL_Brings_What_Nobody_Has_Decided_About(string header, string content, string finding)
     {
         var world = ImageWorld().WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/" + header, content);

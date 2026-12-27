@@ -4,6 +4,7 @@ namespace Janset.SDL2
 {
     public static partial class SDL
     {
+        /// <include file='../Documentation/SDL_system.xml' path='doc/member[@name="SDL_IsTablet"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_IsTablet();
 

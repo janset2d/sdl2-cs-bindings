@@ -7,6 +7,7 @@ Date: 2026-12-27
 [ADR-0001](../adr/0001-d3seg-and-package-first.md) owns D-3seg, family-lock, dependency ranges and
 the package-first consumer contract. One family is a managed package and a `.Native` package at
 the same version. Consumers reference the managed package; native assets arrive transitively.
+The managed package also carries the XML file with SDL's documentation for each framework, and `THIRD-PARTY-NOTICES.txt`.
 Use the [manifest](../../build/manifest.json) for concrete families, library metadata and runtime mappings.
 Read TFMs and package metadata from [build properties](../../Directory.Build.props).
 

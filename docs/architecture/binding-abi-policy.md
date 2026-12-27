@@ -13,7 +13,7 @@ Each family has one public `static unsafe partial class`, split across partial f
 [ADR-0006](../adr/0006-one-public-class-per-family.md) records the decision. Typed, C-named public
 P/Invokes form the **binding tier**. Ergonomic overloads form the **friendly tier** in the same class.
 Use a private extern behind a public managed method only when that member's public shape cannot
-be the extern, such as platform-varying C `long`. This is **per-member ABI demotion**, not a second
+be the extern, such as platform-varying C `long`, or when the call has to let a delegate go that another call keeps alive, such as `SDL_RemoveTimer`. This is **per-member ABI demotion**, not a second
 raw container or a set of uniform forwarding wrappers.
 
 Allocation, changed arity or changed call shape identifies a friendly operation. Type substitution
@@ -294,10 +294,44 @@ implicitly to and from the typed function pointer;
 as in `spec.callback = new SDL_AudioCallback(&MyCallback)`, because C# requires a function-pointer
 target type for `&MyCallback`. Call through the field with `spec.callback.Value(userdata, stream, len)`.
 
-Callback identity does not prove rooting or registration lifetime.
-Managed callback helpers need explicit registration/unregistration, lifetime,
-thread and null-to-disable policy. Mixer persistent background callbacks and synchronous
-call-scoped callbacks are separate lifetime classes; do not silently unify them.
+Callback identity does not prove rooting or registration lifetime. The next section says who keeps what alive.
+
+### Callbacks that take a delegate
+
+A function that takes a callback has a second form with a delegate, for a method or a lambda. The binding keeps the delegate alive
+as long as SDL may call it, never shorter:
+
+```csharp
+SDL_AddEventWatch(OnEvent);                               // bool OnEvent(ref SDL_Event e)
+SDL_DelEventWatch(OnEvent);
+Mix_ChannelFinished(channel => free.Enqueue(channel));    // null switches it off
+int id = SDL_AddTimer(500, interval => interval);         // zero ends it, or SDL_RemoveTimer(id)
+```
+
+| `callback_forms` | SDL may call until | Which callback ends |
+|---|---|---|
+| `slot` | Another callback or `null` takes its place | There is only one |
+| `call` | The function returns | |
+| `until SDL_Del...` | That function gets an equal delegate, and for a hint the same name | The newest of two equal registrations. `once until` counts two as one, because SDL does |
+| `until zero or SDL_Remove...` | The callback returns zero, or that function gets the number of the timer | The one with this number |
+
+- SDL gets one static method for each function, and a table or a field leads from there to the delegate. SDL does not wait for a timer that it
+  removes, so a late call finds nothing: an event passes, and a timer ends. A callback that has begun still runs to its end.
+- The callback runs on the thread that SDL uses: the audio thread for the mixer, the thread of the timers, the thread that raises an event. The
+  binding holds no lock while SDL runs, so a callback may remove itself. Set and clear one slot from one thread.
+- A delegate brings its own state, so the form has no user data. A record comes by `ref`, a buffer as a span and a text as a copy. Apart from
+  that copy a call allocates nothing; a registration allocates its entry.
+- `SDL_Quit` forgets event watches, timers and hints without telling anyone, and so do the end of a subsystem and `SDL_ClearHints`. Their delegates
+  stay until the program removes them. A removal takes the newest of two equal ones, because after a restart SDL only knows that one. An event
+  filter goes with `SDL_Quit` as well, and its delegate stays until the next one or `null`. The log output and the callbacks of the mixer
+  stay in force.
+- **An exception that leaves the callback ends the process**, with its text and the name of the function. On Windows it would unwind through SDL
+  to the code that called SDL, and the lock of SDL would stay held: another thread then waits for ever. A callback given as a function pointer
+  has no such guard and must catch everything itself. SDL has no place that could take the exception later, so the binding does not hide it.
+- The function-pointer form stays as it is and pays nothing for the other one. Modern .NET reaches the delegate through a static method with
+  `[UnmanagedCallersOnly]`, .NET Framework and netstandard2.0 through one rooted delegate for each function.
+
+`raw_callbacks` names the callbacks without this form, with the reason.
 
 ### Audio conversion records
 

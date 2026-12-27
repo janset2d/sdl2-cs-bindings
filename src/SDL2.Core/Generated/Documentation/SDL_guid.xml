@@ -1,0 +1,48 @@
+<!-- Adapted from the comments of SDL_guid.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_GUIDToString">
+<summary>Get an ASCII string representation for a given Guid.</summary>
+<param name="guid">the Guid you wish to convert to string.</param>
+<param name="pszGUID">buffer in which to write the ASCII string.</param>
+<param name="cbGUID">the size of pszGUID.</param>
+<remarks>
+<para>You should supply at least 33 bytes for pszGUID.</para>
+<para>This function is available since SDL 2.24.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GUIDFromString(string)"/>
+</member>
+<member name="SDL_GUIDToString(Guid, Span{byte})">
+<summary>Get an ASCII string representation for a given Guid.</summary>
+<param name="guid">the Guid you wish to convert to string.</param>
+<param name="pszGUID">buffer in which to write the ASCII string.</param>
+<remarks>
+<para>You should supply at least 33 bytes for pszGUID.</para>
+<para>This function is available since SDL 2.24.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GUIDFromString(string)"/>
+</member>
+<member name="SDL_GUIDFromString">
+<summary>Convert a GUID string into a Guid structure.</summary>
+<param name="pchGUID">string containing an ASCII representation of a GUID.</param>
+<returns>a Guid structure.</returns>
+<remarks>
+<para>Performs no error checking. If this function is given a string containing
+an invalid GUID, the function will silently succeed, but the GUID generated
+will not be useful.</para>
+<para>This function is available since SDL 2.24.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GUIDToString(Guid, Span{byte})"/>
+</member>
+<member name="SDL_GUIDFromString(string)">
+<summary>Convert a GUID string into a Guid structure.</summary>
+<param name="pchGUID">string containing an ASCII representation of a GUID.</param>
+<returns>a Guid structure.</returns>
+<remarks>
+<para>Performs no error checking. If this function is given a string containing
+an invalid GUID, the function will silently succeed, but the GUID generated
+will not be useful.</para>
+<para>This function is available since SDL 2.24.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GUIDToString(Guid, Span{byte})"/>
+</member>
+</doc>

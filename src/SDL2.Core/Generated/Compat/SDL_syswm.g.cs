@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Janset.SDL2
 {
+    /// <include file='../Documentation/SDL_syswm.xml' path='doc/member[@name="SDL_SYSWM_TYPE"]/*'/>
     public enum SDL_SYSWM_TYPE : int
     {
         SDL_SYSWM_UNKNOWN,

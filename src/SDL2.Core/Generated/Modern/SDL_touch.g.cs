@@ -76,28 +76,34 @@ namespace Janset.SDL2
 
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetNumTouchDevices"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetNumTouchDevices();
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetTouchDevice"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("SDL_TouchID")]
         public static partial long SDL_GetTouchDevice(int index);
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetTouchName"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* SDL_GetTouchName(int index);
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetTouchDeviceType"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_TouchDeviceType SDL_GetTouchDeviceType([NativeTypeName("SDL_TouchID")] long touchID);
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetNumTouchFingers"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetNumTouchFingers([NativeTypeName("SDL_TouchID")] long touchID);
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetTouchFinger"]/*'/>
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_FingerPtr SDL_GetTouchFinger([NativeTypeName("SDL_TouchID")] long touchID, int index);

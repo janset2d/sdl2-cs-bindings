@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace Janset.SDL2
 {
+    /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCallback"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct SDL_AudioCallback
     {
@@ -33,32 +34,42 @@ namespace Janset.SDL2
     }
 
 
+    /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_AudioSpec
     {
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.freq"]/*'/>
         public int freq;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.format"]/*'/>
         [NativeTypeName("SDL_AudioFormat")]
         public ushort format;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.channels"]/*'/>
         [NativeTypeName("Uint8")]
         public byte channels;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.silence"]/*'/>
         [NativeTypeName("Uint8")]
         public byte silence;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.samples"]/*'/>
         [NativeTypeName("Uint16")]
         public ushort samples;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.padding"]/*'/>
         [NativeTypeName("Uint16")]
         public ushort padding;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.size"]/*'/>
         [NativeTypeName("Uint32")]
         public uint size;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.callback"]/*'/>
         [NativeTypeName("SDL_AudioCallback")]
         public SDL_AudioCallback callback;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioSpec.userdata"]/*'/>
         [NativeTypeName("void*")]
         public nint userdata;
     }
@@ -107,12 +118,14 @@ namespace Janset.SDL2
         private byte* Address => _address != null ? _address : throw new System.InvalidOperationException("Uninitialized SDL_AudioCVT view.");
         public SDL_AudioCVTNative* Pointer => (SDL_AudioCVTNative*)Address;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.needed"]/*'/>
         public int needed
         {
             get => Unsafe.ReadUnaligned<int>(Address);
             set => Unsafe.WriteUnaligned(Address, value);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.src_format"]/*'/>
         [NativeTypeName("SDL_AudioFormat")]
         public ushort src_format
         {
@@ -120,6 +133,7 @@ namespace Janset.SDL2
             set => Unsafe.WriteUnaligned(Address + 4, value);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.dst_format"]/*'/>
         [NativeTypeName("SDL_AudioFormat")]
         public ushort dst_format
         {
@@ -127,12 +141,14 @@ namespace Janset.SDL2
             set => Unsafe.WriteUnaligned(Address + 6, value);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.rate_incr"]/*'/>
         public double rate_incr
         {
             get => Unsafe.ReadUnaligned<double>(Address + 8);
             set => Unsafe.WriteUnaligned(Address + 8, value);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.buf"]/*'/>
         [NativeTypeName("Uint8 *")]
         public byte* buf
         {
@@ -140,30 +156,35 @@ namespace Janset.SDL2
             set => Unsafe.WriteUnaligned(Address + 16, (nint)value);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.len"]/*'/>
         public int len
         {
             get => Unsafe.ReadUnaligned<int>(Address + LengthOffset);
             set => Unsafe.WriteUnaligned(Address + LengthOffset, value);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.len_cvt"]/*'/>
         public int len_cvt
         {
             get => Unsafe.ReadUnaligned<int>(Address + LengthOffset + 4);
             set => Unsafe.WriteUnaligned(Address + LengthOffset + 4, value);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.len_mult"]/*'/>
         public int len_mult
         {
             get => Unsafe.ReadUnaligned<int>(Address + LengthOffset + 8);
             set => Unsafe.WriteUnaligned(Address + LengthOffset + 8, value);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.len_ratio"]/*'/>
         public double len_ratio
         {
             get => Unsafe.ReadUnaligned<double>(Address + RatioOffset);
             set => Unsafe.WriteUnaligned(Address + RatioOffset, value);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioCVT.filter_index"]/*'/>
         public int filter_index
         {
             get => Unsafe.ReadUnaligned<int>(Address + FiltersOffset + FilterCount * sizeof(nint));
@@ -193,22 +214,27 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetNumAudioDrivers"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetNumAudioDrivers();
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetAudioDriver"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetAudioDriver")]
         [return: NativeTypeName("const char *")]
         public static extern byte* SDL_GetAudioDriverPtr(int index);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetAudioDriver(int)"]/*'/>
         public static string? SDL_GetAudioDriver(int index)
         {
             var result = (nint)SDL_GetAudioDriverPtr(index);
             return result == 0 ? null : NativeText.Read(result);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioInit"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_AudioInit")]
         public static extern int SDL_AudioInitPtr([NativeTypeName("const char *")] byte* driver_name);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioInit(string)"]/*'/>
         public static int SDL_AudioInit(string? driver_name)
         {
             using var driver_nameText = new NativeText(driver_name, stackalloc byte[NativeText.StackSize]);
@@ -218,22 +244,27 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioQuit"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_AudioQuit();
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetCurrentAudioDriver"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetCurrentAudioDriver")]
         [return: NativeTypeName("const char *")]
         public static extern byte* SDL_GetCurrentAudioDriverPtr();
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetCurrentAudioDriver()"]/*'/>
         public static string? SDL_GetCurrentAudioDriver()
         {
             var result = (nint)SDL_GetCurrentAudioDriverPtr();
             return result == 0 ? null : NativeText.Read(result);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_OpenAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_OpenAudio(SDL_AudioSpec* desired, SDL_AudioSpec* obtained);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)"]/*'/>
         public static int SDL_OpenAudio(ref SDL_AudioSpec desired, out SDL_AudioSpec obtained)
         {
             SDL_AudioSpec obtainedValue = default;
@@ -245,22 +276,27 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetNumAudioDevices"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetNumAudioDevices(int iscapture);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetAudioDeviceName"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetAudioDeviceName")]
         [return: NativeTypeName("const char *")]
         public static extern byte* SDL_GetAudioDeviceNamePtr(int index, int iscapture);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetAudioDeviceName(int, int)"]/*'/>
         public static string? SDL_GetAudioDeviceName(int index, int iscapture)
         {
             var result = (nint)SDL_GetAudioDeviceNamePtr(index, iscapture);
             return result == 0 ? null : NativeText.Read(result);
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetAudioDeviceSpec"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetAudioDeviceSpec(int index, int iscapture, SDL_AudioSpec* spec);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetAudioDeviceSpec(int, int, out SDL_AudioSpec)"]/*'/>
         public static int SDL_GetAudioDeviceSpec(int index, int iscapture, out SDL_AudioSpec spec)
         {
             SDL_AudioSpec specValue = default;
@@ -269,9 +305,11 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetDefaultAudioInfo"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetDefaultAudioInfo")]
         public static extern int SDL_GetDefaultAudioInfoPtr([NativeTypeName("char **")] byte** name, SDL_AudioSpec* spec, int iscapture);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetDefaultAudioInfo(out string, out SDL_AudioSpec, int)"]/*'/>
         public static int SDL_GetDefaultAudioInfo(out string? name, out SDL_AudioSpec spec, int iscapture)
         {
             byte* nameValue = null;
@@ -282,10 +320,12 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_OpenAudioDevice"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_OpenAudioDevice")]
         [return: NativeTypeName("SDL_AudioDeviceID")]
         public static extern uint SDL_OpenAudioDevicePtr([NativeTypeName("const char *")] byte* device, int iscapture, [NativeTypeName("const SDL_AudioSpec *")] SDL_AudioSpec* desired, SDL_AudioSpec* obtained, int allowed_changes);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_OpenAudioDevice(string, int, in SDL_AudioSpec, out SDL_AudioSpec, int)"]/*'/>
         public static uint SDL_OpenAudioDevice(string? device, int iscapture, in SDL_AudioSpec desired, out SDL_AudioSpec obtained, int allowed_changes)
         {
             using var deviceText = new NativeText(device, stackalloc byte[NativeText.StackSize]);
@@ -299,21 +339,27 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetAudioStatus"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_AudioStatus SDL_GetAudioStatus();
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetAudioDeviceStatus"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_AudioStatus SDL_GetAudioDeviceStatus([NativeTypeName("SDL_AudioDeviceID")] uint dev);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_PauseAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_PauseAudio(int pause_on);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_PauseAudioDevice"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_PauseAudioDevice([NativeTypeName("SDL_AudioDeviceID")] uint dev, int pause_on);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_LoadWAV_RW"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_LoadWAV_RW")]
         public static extern SDL_AudioSpec* SDL_LoadWAV_RWPtr(SDL_RWops src, int freesrc, SDL_AudioSpec* spec, [NativeTypeName("Uint8 **")] byte** audio_buf, [NativeTypeName("Uint32 *")] uint* audio_len);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_LoadWAV_RW(SDL_RWops, int, out SDL_AudioSpec, out byte[]?)"]/*'/>
         public static SDL_AudioSpec? SDL_LoadWAV_RW(SDL_RWops src, int freesrc, out SDL_AudioSpec spec, out byte[]? audio_buf)
         {
             SDL_AudioSpec specValue = default;
@@ -337,21 +383,27 @@ namespace Janset.SDL2
             return result == 0 ? null : *(SDL_AudioSpec*)result;
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_FreeWAV"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_FreeWAV([NativeTypeName("Uint8 *")] byte* audio_buf);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_BuildAudioCVT"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_BuildAudioCVT(SDL_AudioCVTNative* cvt, [NativeTypeName("SDL_AudioFormat")] ushort src_format, [NativeTypeName("Uint8")] byte src_channels, int src_rate, [NativeTypeName("SDL_AudioFormat")] ushort dst_format, [NativeTypeName("Uint8")] byte dst_channels, int dst_rate);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_ConvertAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_ConvertAudio(SDL_AudioCVTNative* cvt);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_NewAudioStream"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_AudioStream SDL_NewAudioStream([NativeTypeName("const SDL_AudioFormat")] ushort src_format, [NativeTypeName("const Uint8")] byte src_channels, [NativeTypeName("const int")] int src_rate, [NativeTypeName("const SDL_AudioFormat")] ushort dst_format, [NativeTypeName("const Uint8")] byte dst_channels, [NativeTypeName("const int")] int dst_rate);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioStreamPut"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_AudioStreamPut(SDL_AudioStream stream, [NativeTypeName("const void *")] nint buf, int len);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioStreamPut(SDL_AudioStream, ReadOnlySpan{byte})"]/*'/>
         public static int SDL_AudioStreamPut(SDL_AudioStream stream, ReadOnlySpan<byte> buf)
         {
             byte bufEmpty = default;
@@ -361,9 +413,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioStreamGet"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_AudioStreamGet(SDL_AudioStream stream, [NativeTypeName("void*")] nint buf, int len);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioStreamGet(SDL_AudioStream, Span{byte})"]/*'/>
         public static int SDL_AudioStreamGet(SDL_AudioStream stream, Span<byte> buf)
         {
             byte bufEmpty = default;
@@ -373,21 +427,27 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioStreamAvailable"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_AudioStreamAvailable(SDL_AudioStream stream);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioStreamFlush"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_AudioStreamFlush(SDL_AudioStream stream);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AudioStreamClear"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_AudioStreamClear(SDL_AudioStream stream);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_FreeAudioStream"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_FreeAudioStream(SDL_AudioStream stream);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_MixAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_MixAudio([NativeTypeName("Uint8 *")] byte* dst, [NativeTypeName("const Uint8 *")] byte* src, [NativeTypeName("Uint32")] uint len, int volume);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_MixAudio(Span{byte}, ReadOnlySpan{byte}, int)"]/*'/>
         public static void SDL_MixAudio(Span<byte> dst, ReadOnlySpan<byte> src, int volume)
         {
             if (src.Length != dst.Length)
@@ -404,9 +464,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_MixAudioFormat"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_MixAudioFormat([NativeTypeName("Uint8 *")] byte* dst, [NativeTypeName("const Uint8 *")] byte* src, [NativeTypeName("SDL_AudioFormat")] ushort format, [NativeTypeName("Uint32")] uint len, int volume);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_MixAudioFormat(Span{byte}, ReadOnlySpan{byte}, ushort, int)"]/*'/>
         public static void SDL_MixAudioFormat(Span<byte> dst, ReadOnlySpan<byte> src, ushort format, int volume)
         {
             if (src.Length != dst.Length)
@@ -423,9 +485,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_QueueAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_QueueAudio([NativeTypeName("SDL_AudioDeviceID")] uint dev, [NativeTypeName("const void *")] nint data, [NativeTypeName("Uint32")] uint len);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_QueueAudio(uint, ReadOnlySpan{byte})"]/*'/>
         public static int SDL_QueueAudio(uint dev, ReadOnlySpan<byte> data)
         {
             byte dataEmpty = default;
@@ -435,10 +499,12 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_DequeueAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern uint SDL_DequeueAudio([NativeTypeName("SDL_AudioDeviceID")] uint dev, [NativeTypeName("void*")] nint data, [NativeTypeName("Uint32")] uint len);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_DequeueAudio(uint, Span{byte})"]/*'/>
         public static uint SDL_DequeueAudio(uint dev, Span<byte> data)
         {
             byte dataEmpty = default;
@@ -448,28 +514,36 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_GetQueuedAudioSize"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern uint SDL_GetQueuedAudioSize([NativeTypeName("SDL_AudioDeviceID")] uint dev);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_ClearQueuedAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_ClearQueuedAudio([NativeTypeName("SDL_AudioDeviceID")] uint dev);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_LockAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_LockAudio();
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_LockAudioDevice"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_LockAudioDevice([NativeTypeName("SDL_AudioDeviceID")] uint dev);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_UnlockAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_UnlockAudio();
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_UnlockAudioDevice"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_UnlockAudioDevice([NativeTypeName("SDL_AudioDeviceID")] uint dev);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_CloseAudio"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_CloseAudio();
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_CloseAudioDevice"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_CloseAudioDevice([NativeTypeName("SDL_AudioDeviceID")] uint dev);
 
@@ -485,21 +559,27 @@ namespace Janset.SDL2
         [NativeTypeName("#define SDL_AUDIO_MASK_SIGNED (1<<15)")]
         public const int SDL_AUDIO_MASK_SIGNED = (1 << 15);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_U8"]/*'/>
         [NativeTypeName("#define AUDIO_U8 0x0008")]
         public const int AUDIO_U8 = 0x0008;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_S8"]/*'/>
         [NativeTypeName("#define AUDIO_S8 0x8008")]
         public const int AUDIO_S8 = 0x8008;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_U16LSB"]/*'/>
         [NativeTypeName("#define AUDIO_U16LSB 0x0010")]
         public const int AUDIO_U16LSB = 0x0010;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_S16LSB"]/*'/>
         [NativeTypeName("#define AUDIO_S16LSB 0x8010")]
         public const int AUDIO_S16LSB = 0x8010;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_U16MSB"]/*'/>
         [NativeTypeName("#define AUDIO_U16MSB 0x1010")]
         public const int AUDIO_U16MSB = 0x1010;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_S16MSB"]/*'/>
         [NativeTypeName("#define AUDIO_S16MSB 0x9010")]
         public const int AUDIO_S16MSB = 0x9010;
 
@@ -509,18 +589,22 @@ namespace Janset.SDL2
         [NativeTypeName("#define AUDIO_S16 AUDIO_S16LSB")]
         public const int AUDIO_S16 = 0x8010;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_S32LSB"]/*'/>
         [NativeTypeName("#define AUDIO_S32LSB 0x8020")]
         public const int AUDIO_S32LSB = 0x8020;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_S32MSB"]/*'/>
         [NativeTypeName("#define AUDIO_S32MSB 0x9020")]
         public const int AUDIO_S32MSB = 0x9020;
 
         [NativeTypeName("#define AUDIO_S32 AUDIO_S32LSB")]
         public const int AUDIO_S32 = 0x8020;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_F32LSB"]/*'/>
         [NativeTypeName("#define AUDIO_F32LSB 0x8120")]
         public const int AUDIO_F32LSB = 0x8120;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="AUDIO_F32MSB"]/*'/>
         [NativeTypeName("#define AUDIO_F32MSB 0x9120")]
         public const int AUDIO_F32MSB = 0x9120;
 
@@ -542,9 +626,11 @@ namespace Janset.SDL2
         [NativeTypeName("#define SDL_AUDIO_ALLOW_ANY_CHANGE (SDL_AUDIO_ALLOW_FREQUENCY_CHANGE|SDL_AUDIO_ALLOW_FORMAT_CHANGE|SDL_AUDIO_ALLOW_CHANNELS_CHANGE|SDL_AUDIO_ALLOW_SAMPLES_CHANGE)")]
         public const int SDL_AUDIO_ALLOW_ANY_CHANGE = (0x00000001 | 0x00000002 | 0x00000004 | 0x00000008);
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_AUDIOCVT_MAX_FILTERS"]/*'/>
         [NativeTypeName("#define SDL_AUDIOCVT_MAX_FILTERS 9")]
         public const int SDL_AUDIOCVT_MAX_FILTERS = 9;
 
+        /// <include file='../Documentation/SDL_audio.xml' path='doc/member[@name="SDL_MIX_MAXVOLUME"]/*'/>
         [NativeTypeName("#define SDL_MIX_MAXVOLUME 128")]
         public const int SDL_MIX_MAXVOLUME = 128;
     }

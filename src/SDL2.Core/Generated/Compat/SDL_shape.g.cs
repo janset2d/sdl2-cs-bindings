@@ -2,17 +2,24 @@ using System.Runtime.InteropServices;
 
 namespace Janset.SDL2
 {
+    /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="WindowShapeMode"]/*'/>
     public enum WindowShapeMode : int
     {
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="WindowShapeMode.ShapeModeDefault"]/*'/>
         ShapeModeDefault,
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="WindowShapeMode.ShapeModeBinarizeAlpha"]/*'/>
         ShapeModeBinarizeAlpha,
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="WindowShapeMode.ShapeModeReverseBinarizeAlpha"]/*'/>
         ShapeModeReverseBinarizeAlpha,
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="WindowShapeMode.ShapeModeColorKey"]/*'/>
         ShapeModeColorKey,
     }
 
+    /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_WindowShapeParams"]/*'/>
     [StructLayout(LayoutKind.Explicit)]
     public partial struct SDL_WindowShapeParams
     {
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_WindowShapeParams.binarizationCutoff"]/*'/>
         [FieldOffset(0)]
         [NativeTypeName("Uint8")]
         public byte binarizationCutoff;
@@ -21,20 +28,25 @@ namespace Janset.SDL2
         public SDL_Color colorKey;
     }
 
+    /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_WindowShapeMode"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public partial struct SDL_WindowShapeMode
     {
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_WindowShapeMode.mode"]/*'/>
         public WindowShapeMode mode;
 
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_WindowShapeMode.parameters"]/*'/>
         public SDL_WindowShapeParams parameters;
     }
 
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_CreateShapedWindow"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_CreateShapedWindow")]
         public static extern SDL_Window SDL_CreateShapedWindowPtr([NativeTypeName("const char *")] byte* title, [NativeTypeName("unsigned int")] uint x, [NativeTypeName("unsigned int")] uint y, [NativeTypeName("unsigned int")] uint w, [NativeTypeName("unsigned int")] uint h, [NativeTypeName("Uint32")] SDL_WindowFlags flags);
 
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_CreateShapedWindow(string, uint, uint, uint, uint, SDL_WindowFlags)"]/*'/>
         public static SDL_Window SDL_CreateShapedWindow(string? title, uint x, uint y, uint w, uint h, SDL_WindowFlags flags)
         {
             using var titleText = new NativeText(title, stackalloc byte[NativeText.StackSize]);
@@ -44,12 +56,15 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_IsShapedWindow"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_IsShapedWindow([NativeTypeName("const SDL_Window *")] SDL_Window window);
 
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_SetWindowShape"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetWindowShape(SDL_Window window, SDL_SurfacePtr shape, SDL_WindowShapeMode* shape_mode);
 
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_SetWindowShape(SDL_Window, SDL_SurfacePtr, ref SDL_WindowShapeMode)"]/*'/>
         public static int SDL_SetWindowShape(SDL_Window window, SDL_SurfacePtr shape, ref SDL_WindowShapeMode shape_mode)
         {
             fixed (SDL_WindowShapeMode* shape_modePointer = &shape_mode)
@@ -58,9 +73,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_GetShapedWindowMode"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetShapedWindowMode(SDL_Window window, SDL_WindowShapeMode* shape_mode);
 
+        /// <include file='../Documentation/SDL_shape.xml' path='doc/member[@name="SDL_GetShapedWindowMode(SDL_Window, out SDL_WindowShapeMode)"]/*'/>
         public static int SDL_GetShapedWindowMode(SDL_Window window, out SDL_WindowShapeMode shape_mode)
         {
             SDL_WindowShapeMode shape_modeValue = default;

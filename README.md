@@ -19,6 +19,8 @@ coverage and release work. Do not treat an internal wave as a stable public API.
   SDL libraries stay dynamic; non-system dependencies are incorporated statically into satellites.
 - **Unix identity preserved.** Package-specific tar.gz archives and consumer build targets preserve
   Linux/macOS symlink identities instead of losing them in NuGet's ZIP format.
+- **SDL's documentation in the editor.** The tooltip of a function, a type or a constant shows what SDL's header says about it,
+  adapted where the C# form differs from C. SDL2_gfx documents its functions outside its headers, so they have no text.
 - **Choose the capabilities you need.** Core, image, mixer, font and graphics packages are separate
   families, each with coherent managed/native versions.
 
@@ -122,7 +124,8 @@ give the same silence.
 
 Repository-authored code is [MIT-licensed](https://github.com/janset2d/sdl2-cs-bindings/blob/master/LICENSE).
 SDL, satellite libraries and bundled dependencies retain their own licenses; native packages include
-third-party attribution. Keep those notices when redistributing. Portions of this software are copyright © The FreeType
+third-party attribution, and `THIRD-PARTY-NOTICES.txt` in the managed packages covers the documentation, which is an altered version of
+the comments in SDL's headers. Keep those notices when redistributing. Portions of this software are copyright © The FreeType
 Project ([freetype.org](https://freetype.org)), all rights reserved. This software is based in part on the work of the
 Independent JPEG Group. An LGPL-free codec choice does not
 make every component MIT-licensed.

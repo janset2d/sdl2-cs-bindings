@@ -44,8 +44,19 @@ Agents may delete a work branch without asking once its content is verified on `
 its tip. Record its name and tip SHA in the companion repository first, and delete it only while it still
 points to that SHA. Any other branch, and any branch of unknown origin, needs Deniz's word.
 
-A brief for delegated work under [build](../../build/) names [build/AGENTS.md](../../build/AGENTS.md)
-as required reading. Workers started at the repository root may not load those scoped rules.
+## Delegated work
+
+An agent in a checkout of its own sees this repository and its brief. It does not see the memory of the lead or an
+earlier conversation. So the lead sends:
+
+- **With the brief:** the pages from [Task Routing](../../AGENTS.md#task-routing) for the part, and [build/AGENTS.md](../../build/AGENTS.md)
+  for work under [build](../../build/), because workers started at the repository root may not load those scoped rules; the
+  maintainer's decisions about the part in his own words, as far as the canon does not have them; the approved price.
+- **While the work runs:** every new rule or decision of the maintainer, and every change on `master` that touches the part.
+  They go to each running agent, reviewers included, when they arrive and not with the next question. After each merge
+  the lead looks whom it touches.
+
+A correction that holds for later work too goes into the canon, not only into the memory of the lead.
 
 ## Findings
 
@@ -53,8 +64,9 @@ A finding that the change at hand does not fix gets a record before the work mov
 
 Product, test and documentation findings become GitHub issues. Capture current reality, why it
 matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
-an optional `platform:*` label, and an existing milestone. A new issue starts at `needs-triage`;
+an optional `platform:*` label, and an existing milestone; all that the next public release waits for goes into its milestone. A new issue starts at `needs-triage`;
 [the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
+An issue or a pull request that waits for a decision of the maintainer has the label `ready-for-human`, and loses it with the answer.
 A review or an audit that finds two rules in conflict files the issue before it ends: a report that only mentions it is
 read once. Deferred work has an issue, and the roadmap names it in one line under the time it belongs to. Close a declined issue as not
 planned, with the reason. A finding about process alone, and process records such as plans, handoffs and ledgers, live in the private
@@ -75,8 +87,13 @@ for each one, and the proposal looks like a shortcut.
 4. **Why do we want it?** The line of the [purpose](../../AGENTS.md#purpose) or of the plan that it serves.
 5. **Which recorded decision does it touch?** Quote the rule, ADR or plan line, and say how a conflict goes away.
    "None" is the result of a search.
+6. **Which general rule covers it?** For the bindings: how many functions use that rule today and in SDL3, what stays
+   written by hand, repeated lines of configuration included, and which check turns red when SDL changes it. Something
+   made for one function needs the reason why no rule can serve it.
 
-The price and the plain alternative stand beside the recommendation.
+The price and the plain alternative stand beside the recommendation. Count the price in the style of this repository and
+not in that of the trial. For the tests, name the cases first and count their data too. Work that passes an approved number by a
+quarter stops until the maintainer, or the lead who set it, has seen the new one.
 
 When a recorded decision is reopened, an agent that is new to the question does the research. It reads that decision
 last, after it wrote down its own conclusion, because whoever knows the decision tends to confirm it.

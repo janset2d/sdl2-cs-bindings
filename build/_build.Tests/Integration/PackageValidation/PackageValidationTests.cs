@@ -49,6 +49,26 @@ public sealed class PackageValidationTests
         }
     }
 
+    /// <summary>Without this, a build after a change in the texts alone packs the old ones.</summary>
+    [Test]
+    public async Task Every_Generated_Family_Should_Compile_Again_When_A_Text_Changes()
+    {
+        var projects = RepositoryFiles.Tracked
+            .Where(path => path.Contains("/Generated/Documentation/", StringComparison.Ordinal))
+            .GroupBy(path => path.Split("/Generated/")[0], StringComparer.Ordinal)
+            .ToArray();
+
+        await Assert.That(projects).IsNotEmpty();
+
+        foreach (var project in projects)
+        {
+            var (exitCode, output) = await DotNetAsync(["msbuild", Path.Combine(RepositoryFiles.Root, project.Key), "-getItem:CustomAdditionalCompileInputs"]);
+
+            await Assert.That(exitCode).IsEqualTo(0).Because(output);
+            await Assert.That(project.Where(text => !output.Contains(Path.GetFileName(text), StringComparison.Ordinal))).IsEmpty().Because(output);
+        }
+    }
+
     private static async Task<(int ExitCode, string Output)> PackAsync(string variant)
     {
         using var directory = new TempDirectory("janset-package-validation-");
