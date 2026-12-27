@@ -382,6 +382,25 @@ namespace Janset.SDL2
             return result;
         }
 
+        public static byte[]? SDL_GetWindowICCProfile(SDL_Window window)
+        {
+            nuint size = default;
+            var result = SDL_GetWindowICCProfile(window, &size);
+            if (result == 0)
+            {
+                return null;
+            }
+
+            try
+            {
+                return new ReadOnlySpan<byte>((void*)result, checked((int)size)).ToArray();
+            }
+            finally
+            {
+                SDL.SDL_free((nint)result);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]

@@ -324,9 +324,32 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_PauseAudioDevice([NativeTypeName("SDL_AudioDeviceID")] uint dev, int pause_on);
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_LoadWAV_RW")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_AudioSpec* SDL_LoadWAV_RW(SDL_RWops src, int freesrc, SDL_AudioSpec* spec, [NativeTypeName("Uint8 **")] byte** audio_buf, [NativeTypeName("Uint32 *")] uint* audio_len);
+        public static partial SDL_AudioSpec* SDL_LoadWAV_RWPtr(SDL_RWops src, int freesrc, SDL_AudioSpec* spec, [NativeTypeName("Uint8 **")] byte** audio_buf, [NativeTypeName("Uint32 *")] uint* audio_len);
+
+        public static SDL_AudioSpec? SDL_LoadWAV_RW(SDL_RWops src, int freesrc, out SDL_AudioSpec spec, out byte[]? audio_buf)
+        {
+            SDL_AudioSpec specValue = default;
+            byte* audio_bufValue = null;
+            uint audio_len = default;
+            var result = (nint)SDL_LoadWAV_RWPtr(src, freesrc, &specValue, &audio_bufValue, &audio_len);
+            spec = specValue;
+            audio_buf = null;
+            if (result != 0)
+            {
+                try
+                {
+                    audio_buf = new ReadOnlySpan<byte>((void*)audio_bufValue, checked((int)audio_len)).ToArray();
+                }
+                finally
+                {
+                    SDL_FreeWAV(audio_bufValue);
+                }
+            }
+
+            return result == 0 ? null : *(SDL_AudioSpec*)result;
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

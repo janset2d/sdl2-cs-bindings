@@ -1361,9 +1361,6 @@
             "SDL_disabled_assert",
             "SDL_enabled_assert"
           ],
-          "Needs a form of SDL_LoadWAV_RW without pointers first.": [
-            "SDL_LoadWAV"
-          ],
           "Another name of a function that we have.": [
             "SDL_iOSSetAnimationCallback",
             "SDL_iOSSetEventPump",
@@ -1445,7 +1442,7 @@
           "SDL_GetPixelFormatName": { "return": "utf8" },
           "SDL_GetPlatform": { "return": "utf8" },
           "SDL_RWFromFile": { "file": "utf8", "mode": "utf8" },
-          "SDL_LoadFile": { "file": "utf8", "datasize": "out" },
+          "SDL_LoadFile": { "file": "utf8", "datasize": "out", "return": "bytes(datasize)" },
           "SDL_CreateShapedWindow": { "title": "utf8?" },
           "SDL_utf8strlen": { "str": "utf8" },
           "SDL_atoi": { "str": "utf8" },
@@ -1547,7 +1544,7 @@
           "SDL_GetWindowBordersSize": { "top": "out", "left": "out", "bottom": "out", "right": "out" },
           "SDL_GetWindowGammaRamp": { "red": "Span?(256)", "green": "Span?(256)", "blue": "Span?(256)" },
           "SDL_SetWindowGammaRamp": { "red": "ReadOnlySpan?(256)", "green": "ReadOnlySpan?(256)", "blue": "ReadOnlySpan?(256)" },
-          "SDL_GetWindowICCProfile": { "size": "out" },
+          "SDL_GetWindowICCProfile": { "size": "out", "return": "bytes(size)" },
           "SDL_GetWindowOpacity": { "out_opacity": "out" },
           "SDL_HapticEffectSupported": { "effect": "ref" },
           "SDL_HapticNewEffect": { "effect": "ref" },
@@ -1555,7 +1552,8 @@
           "SDL_JoystickAttachVirtualEx": { "desc": "in" },
           "SDL_JoystickGetAxisInitialState": { "state": "out" },
           "SDL_JoystickGetBall": { "dx": "out", "dy": "out" },
-          "SDL_LoadFile_RW": { "datasize": "out" },
+          "SDL_LoadFile_RW": { "datasize": "out", "return": "bytes(datasize)" },
+          "SDL_LoadWAV_RW": { "spec": "out", "audio_buf": "bytes(audio_len,SDL_FreeWAV)", "audio_len": "out", "return": "value?" },
           "SDL_LockTexture": { "rect": "in?", "pixels": "out", "pitch": "out" },
           "SDL_MixAudio": { "dst": "Span(len)", "src": "ReadOnlySpan(len)" },
           "SDL_MixAudioFormat": { "dst": "Span(len)", "src": "ReadOnlySpan(len)" },
@@ -1669,8 +1667,7 @@
           "The result is a list that an empty entry ends, and the caller frees it.": [
             "SDL_GetPreferredLocales"
           ],
-          "SDL owns the audio buffer, and it goes back to SDL.": [
-            "SDL_LoadWAV_RW",
+          "It gives back what a pointer form allocated.": [
             "SDL_FreeWAV"
           ],
           "A backend reads or writes past the length of the caller, or keeps the buffer.": [

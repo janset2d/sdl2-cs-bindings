@@ -360,6 +360,25 @@ namespace Janset.SDL2
             return result;
         }
 
+        public static byte[]? SDL_GetWindowICCProfile(SDL_Window window)
+        {
+            nuint size = default;
+            var result = SDL_GetWindowICCProfile(window, &size);
+            if (result == 0)
+            {
+                return null;
+            }
+
+            try
+            {
+                return new ReadOnlySpan<byte>((void*)result, checked((int)size)).ToArray();
+            }
+            finally
+            {
+                SDL.SDL_free((nint)result);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern SDL_PixelFormatEnum SDL_GetWindowPixelFormat(SDL_Window window);

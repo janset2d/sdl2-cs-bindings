@@ -841,6 +841,7 @@ namespace Janset.SDL2
         public static int SDL_GetWindowGammaRamp(Janset.SDL2.SDL_Window window, System.Span<ushort> red, System.Span<ushort> green, System.Span<ushort> blue) { }
         public static unsafe int SDL_GetWindowGammaRampPtr(Janset.SDL2.SDL_Window window, ushort* red, ushort* green, ushort* blue) { }
         public static Janset.SDL2.SDL_bool SDL_GetWindowGrab(Janset.SDL2.SDL_Window window) { }
+        public static byte[]? SDL_GetWindowICCProfile(Janset.SDL2.SDL_Window window) { }
         public static nint SDL_GetWindowICCProfile(Janset.SDL2.SDL_Window window, out nuint size) { }
         public static unsafe nint SDL_GetWindowICCProfile(Janset.SDL2.SDL_Window window, nuint* size) { }
         public static uint SDL_GetWindowID(Janset.SDL2.SDL_Window window) { }
@@ -1026,10 +1027,14 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_SurfacePtr SDL_LoadBMP(string file) { }
         public static Janset.SDL2.SDL_SurfacePtr SDL_LoadBMP_RW(Janset.SDL2.SDL_RWops src, int freesrc) { }
         public static int SDL_LoadDollarTemplates(long touchId, Janset.SDL2.SDL_RWops src) { }
+        public static byte[]? SDL_LoadFile(System.ReadOnlySpan<byte> file) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static byte[]? SDL_LoadFile(string file) { }
         public static nint SDL_LoadFile(System.ReadOnlySpan<byte> file, out nuint datasize) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static nint SDL_LoadFile(string file, out nuint datasize) { }
         public static unsafe nint SDL_LoadFilePtr(byte* file, nuint* datasize) { }
+        public static byte[]? SDL_LoadFile_RW(Janset.SDL2.SDL_RWops src, int freesrc) { }
         public static nint SDL_LoadFile_RW(Janset.SDL2.SDL_RWops src, out nuint datasize, int freesrc) { }
         public static unsafe nint SDL_LoadFile_RW(Janset.SDL2.SDL_RWops src, nuint* datasize, int freesrc) { }
         public static nint SDL_LoadFunction(nint handle, System.ReadOnlySpan<byte> name) { }
@@ -1037,7 +1042,11 @@ namespace Janset.SDL2
         public static nint SDL_LoadFunction(nint handle, string name) { }
         public static unsafe nint SDL_LoadFunctionPtr(nint handle, byte* name) { }
         public static unsafe nint SDL_LoadObject(byte* sofile) { }
-        public static unsafe Janset.SDL2.SDL_AudioSpec* SDL_LoadWAV_RW(Janset.SDL2.SDL_RWops src, int freesrc, Janset.SDL2.SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) { }
+        public static Janset.SDL2.SDL_AudioSpec? SDL_LoadWAV(System.ReadOnlySpan<byte> file, out Janset.SDL2.SDL_AudioSpec spec, out byte[]? audio_buf) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static Janset.SDL2.SDL_AudioSpec? SDL_LoadWAV(string file, out Janset.SDL2.SDL_AudioSpec spec, out byte[]? audio_buf) { }
+        public static Janset.SDL2.SDL_AudioSpec? SDL_LoadWAV_RW(Janset.SDL2.SDL_RWops src, int freesrc, out Janset.SDL2.SDL_AudioSpec spec, out byte[]? audio_buf) { }
+        public static unsafe Janset.SDL2.SDL_AudioSpec* SDL_LoadWAV_RWPtr(Janset.SDL2.SDL_RWops src, int freesrc, Janset.SDL2.SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) { }
         public static void SDL_LockAudio() { }
         public static void SDL_LockAudioDevice(uint dev) { }
         public static void SDL_LockJoysticks() { }

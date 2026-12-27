@@ -325,6 +325,132 @@ namespace SDL2
             }
         }
 
+        [DllImport("SDL2", EntryPoint = "SDL_LoadBytes")]
+        [return: NativeTypeName("void*")]
+        public static extern nint SDL_LoadBytesPtr([NativeTypeName("const char *")] byte* file, [NativeTypeName("size_t *")] nuint* size);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static nint SDL_LoadBytes(string file, out nuint size)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            nuint sizeValue = default;
+            fixed (byte* filePointer = fileText)
+            {
+                var result = SDL_LoadBytesPtr(filePointer, &sizeValue);
+                size = sizeValue;
+                return result;
+            }
+        }
+
+        public static nint SDL_LoadBytes(ReadOnlySpan<byte> file, out nuint size)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            nuint sizeValue = default;
+            fixed (byte* filePointer = fileText)
+            {
+                var result = SDL_LoadBytesPtr(filePointer, &sizeValue);
+                size = sizeValue;
+                return result;
+            }
+        }
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static byte[]? SDL_LoadBytes(string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            nuint size = default;
+            fixed (byte* filePointer = fileText)
+            {
+                var result = SDL_LoadBytesPtr(filePointer, &size);
+                if (result == 0)
+                {
+                    return null;
+                }
+
+                try
+                {
+                    return new ReadOnlySpan<byte>((void*)result, checked((int)size)).ToArray();
+                }
+                finally
+                {
+                    SDL.SDL_free((nint)result);
+                }
+            }
+        }
+
+        public static byte[]? SDL_LoadBytes(ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            nuint size = default;
+            fixed (byte* filePointer = fileText)
+            {
+                var result = SDL_LoadBytesPtr(filePointer, &size);
+                if (result == 0)
+                {
+                    return null;
+                }
+
+                try
+                {
+                    return new ReadOnlySpan<byte>((void*)result, checked((int)size)).ToArray();
+                }
+                finally
+                {
+                    SDL.SDL_free((nint)result);
+                }
+            }
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_LoadSound")]
+        public static extern SDL_Rect* SDL_LoadSoundPtr(SDL_Rect* spec, [NativeTypeName("Uint8 **")] byte** samples, [NativeTypeName("Uint32 *")] uint* length);
+
+        public static SDL_Rect? SDL_LoadSound(out SDL_Rect spec, out byte[]? samples)
+        {
+            SDL_Rect specValue = default;
+            byte* samplesValue = null;
+            uint length = default;
+            var result = (nint)SDL_LoadSoundPtr(&specValue, &samplesValue, &length);
+            spec = specValue;
+            samples = null;
+            if (result != 0)
+            {
+                try
+                {
+                    samples = new ReadOnlySpan<byte>((void*)samplesValue, checked((int)length)).ToArray();
+                }
+                finally
+                {
+                    SDL_FreeSound(samplesValue);
+                }
+            }
+
+            return result == 0 ? null : *(SDL_Rect*)result;
+        }
+
+        [DllImport("SDL2")]
+        public static extern SDL_bool SDL_Fetch([NativeTypeName("Uint8 **")] byte** data, [NativeTypeName("Uint32 *")] uint* length);
+
+        public static SDL_bool SDL_Fetch(out byte[]? data)
+        {
+            byte* dataValue = null;
+            uint length = default;
+            var result = SDL_Fetch(&dataValue, &length);
+            data = null;
+            if (result)
+            {
+                try
+                {
+                    data = new ReadOnlySpan<byte>((void*)dataValue, checked((int)length)).ToArray();
+                }
+                finally
+                {
+                    SDL.SDL_free((nint)dataValue);
+                }
+            }
+
+            return result;
+        }
+
         [DllImport("SDL2")]
         public static extern int SDL_SetData(SDL_Window window, [NativeTypeName("void*")] nint userdata);
 

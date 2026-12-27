@@ -79,6 +79,16 @@ namespace SDL2
         public static extern int SDL_ReadPixels(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("void*")] nint pixels, int pitch);
 
         [DllImport("SDL2")]
+        [return: NativeTypeName("void*")]
+        public static extern nint SDL_LoadBytes([NativeTypeName("const char *")] byte* file, [NativeTypeName("size_t *")] nuint* size);
+
+        [DllImport("SDL2")]
+        public static extern SDL_Rect* SDL_LoadSound(SDL_Rect* spec, [NativeTypeName("Uint8 **")] byte** samples, [NativeTypeName("Uint32 *")] uint* length);
+
+        [DllImport("SDL2")]
+        public static extern SDL_bool SDL_Fetch([NativeTypeName("Uint8 **")] byte** data, [NativeTypeName("Uint32 *")] uint* length);
+
+        [DllImport("SDL2")]
         public static extern int SDL_SetData(SDL_Window window, [NativeTypeName("void*")] nint userdata);
 
         [DllImport("SDL2")]
