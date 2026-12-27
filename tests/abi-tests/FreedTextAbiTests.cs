@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Requirements;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
@@ -65,8 +66,11 @@ public sealed class FreedTextAbiTests
 
     [Test]
     [Category(AbiCategories.Mechanical)]
-    public async Task Base_Path_Should_Be_A_Folder_That_Exists()
+    public async Task Base_Path_Should_Be_The_Folder_Of_The_Program()
     {
-        await Assert.That(Directory.Exists(SDL_GetBasePath())).IsTrue();
+        using var program = Process.GetCurrentProcess();
+        var folder = Path.GetDirectoryName(program.MainModule!.FileName);
+
+        await Assert.That(SDL_GetBasePath()).IsEqualTo(folder + Path.DirectorySeparatorChar);
     }
 }
