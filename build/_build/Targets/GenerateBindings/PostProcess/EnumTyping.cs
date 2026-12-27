@@ -83,22 +83,8 @@ internal static class EnumTyping
         /// <summary>The number of C stays where it is, and the enum stands in front of it.</summary>
         private static IEnumerable<MemberDeclarationSyntax> Split(FieldDeclarationSyntax field, string type)
         {
-            var variable = field.Declaration.Variables.Single();
-            var (identifier, name, stored) = (variable.Identifier.Text, variable.Identifier.ValueText, field.Declaration.Type.ToString());
-            var indent = field.GetLeadingTrivia().Last(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
-            var text = $$"""
-                {{indent}}public {{type}} {{identifier}}
-                {{indent}}{
-                {{indent}}    readonly get => ({{type}})_{{name}};
-                {{indent}}    set => _{{name}} = unchecked(({{stored}})value);
-                {{indent}}}
-                """;
-
-            yield return SyntaxFactory.ParseMemberDeclaration($"private {stored} _{name};")!.WithTriviaFrom(field);
-            yield return SyntaxFactory.ParseMemberDeclaration(text)!
-                .WithAttributeLists(field.AttributeLists)
-                .WithLeadingTrivia(SyntaxFactory.ParseLeadingTrivia("\n" + indent))
-                .WithTrailingTrivia(field.GetTrailingTrivia());
+            var stored = field.Declaration.Type.ToString();
+            return PointerAlignedFieldRewriter.BehindProperty(field, stored, type, storage => $"({type}){storage}", storage => $"{storage} = unchecked(({stored})value)");
         }
     }
 }

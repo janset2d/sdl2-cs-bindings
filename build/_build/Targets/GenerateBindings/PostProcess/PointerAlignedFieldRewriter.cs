@@ -31,21 +31,32 @@ internal sealed class PointerAlignedFieldRewriter : GeneratedCodeRewriter
     private static IEnumerable<MemberDeclarationSyntax> Split(FieldDeclarationSyntax field)
     {
         var type = field.Declaration.Type.ToString();
-        var name = field.Declaration.Variables.Single().Identifier.Text;
         var (read, write) = type == "long" ? ("(long)", "(ulong)") : (string.Empty, string.Empty);
+        return BehindProperty(field, "PointerAligned64", type, storage => $"{read}{storage}.Value", storage => $"{storage}.Value = {write}value");
+    }
+
+    /// <summary>The storage of a field goes private, and a property with the name of C stands in front of it.</summary>
+    /// <param name="field">The field.</param>
+    /// <param name="storageType">What keeps the bytes of C.</param>
+    /// <param name="type">What the property gives.</param>
+    /// <param name="read">The expression that reads the storage with this name.</param>
+    /// <param name="write">The one that writes it.</param>
+    internal static IEnumerable<MemberDeclarationSyntax> BehindProperty(
+        FieldDeclarationSyntax field, string storageType, string type, Func<string, string> read, Func<string, string> write)
+    {
+        var identifier = field.Declaration.Variables.Single().Identifier;
+        var storage = $"_{identifier.ValueText}";
         var indent = field.GetLeadingTrivia().Last(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
         var text = $$"""
-            {{indent}}public {{type}} {{name}}
+            {{indent}}public {{type}} {{identifier.Text}}
             {{indent}}{
-            {{indent}}    readonly get => {{read}}_{{name}}.Value;
-            {{indent}}    set => _{{name}}.Value = {{write}}value;
+            {{indent}}    readonly get => {{read(storage)}};
+            {{indent}}    set => {{write(storage)}};
             {{indent}}}
             """;
-        var storage = SyntaxFactory.ParseMemberDeclaration($"private PointerAligned64 _{name};")!;
-        var property = (PropertyDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(text)!;
 
-        yield return storage.WithTriviaFrom(field);
-        yield return property
+        yield return SyntaxFactory.ParseMemberDeclaration($"private {storageType} {storage};")!.WithTriviaFrom(field);
+        yield return SyntaxFactory.ParseMemberDeclaration(text)!
             .WithAttributeLists(field.AttributeLists)
             .WithLeadingTrivia(SyntaxFactory.ParseLeadingTrivia("\n" + indent))
             .WithTrailingTrivia(field.GetTrailingTrivia());
