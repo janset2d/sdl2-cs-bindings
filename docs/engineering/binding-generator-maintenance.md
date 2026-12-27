@@ -166,8 +166,16 @@ its shape checks do not require installed headers, but the other checks require 
   exclude every other variadic in RSP with its reason, or generation fails.
 
 On every changed family's upstream release, recheck header inventory, opaque roster, flags, enum typing
-and C-long functions; update only that family's library version and audit dates. Untouched satellites
-retain their independent versions and dates. Use `rg --no-ignore` for installed headers so ignore
+and C-long functions; update only that family's library version and audit dates. No tool compares the following with the new source,
+so read it again there, and then write the version into the
+[gate](../../build/_build.Tests/Integration/RepositoryGates/HandWrittenBindingsGateTests.cs) that turned red:
+
+- the formulas of [`PixelBuffer`](../../src/SDL2.Core/PixelBuffer.cs), in every renderer and in the conversions between YUV formats;
+- the functions with a `Span` or `ReadOnlySpan` kind whose lines of SDL the guarded buffers name, because no test reaches those;
+- each `raw_forms` reason and each `freed` or `value` kind: what SDL keeps after the call, and who frees;
+- each callback: how long SDL keeps it, on which thread it calls, and what a removal waits for and compares.
+
+Untouched satellites retain their independent versions and dates. Use `rg --no-ignore` for installed headers so ignore
 rules do not silently hide input evidence. Review stale/unused config findings from postprocess and
 oracle; classify them, never declare an unavailable input to be a clean result.
 
