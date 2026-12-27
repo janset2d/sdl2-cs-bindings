@@ -82,7 +82,7 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G55 | Root native metadata parses and matches family, upstream version, triplets and build commit | [NativePackageMetadataValidator](../../build/_build/Validation/Packaging/NativePackageMetadataValidator.cs) |
 | G56 | Satellite dependency has the explicit next-upstream-major exclusive upper bound | [SatelliteUpperBoundValidator](../../build/_build/Validation/Packaging/SatelliteUpperBoundValidator.cs) |
 | G57 | README marker block matches manifest-driven generation | [ReadmeMappingTableValidator](../../build/_build/Validation/Packaging/ReadmeMappingTableValidator.cs) |
-| G63 | The win-x64 harvest leg checks stamps against the recorded installed header tree and refuses unavailable header evidence | Required-header check after vcpkg setup and Cake host download in [release.yml](../../.github/workflows/release.yml), using [GeneratedStampValidator](../../build/_build/Validation/BindingGeneration/GeneratedStampValidator.cs) |
+| G63 | Every harvest leg checks stamps against the installed header tree of its RID and refuses unavailable header evidence | Required-header check after vcpkg setup and Cake host download in [release.yml](../../.github/workflows/release.yml), using [GeneratedStampValidator](../../build/_build/Validation/BindingGeneration/GeneratedStampValidator.cs) |
 | G64 | Package refuses stale/missing generation stamps before README updates, output creation, metadata generation or pack | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs), using [GeneratedStampValidator](../../build/_build/Validation/BindingGeneration/GeneratedStampValidator.cs) |
 
 Native payload-only projects do not generate symbol packages; G25 covers the managed member.

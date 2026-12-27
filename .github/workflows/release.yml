@@ -195,8 +195,7 @@ jobs:
         with:
           rid: ${{ matrix.rid }}
       - name: Check installed generation headers
-        if: matrix.rid == 'win-x64'
-        run: dotnet ./cake-host/Build.dll --target GenerateBindings --check --require-headers
+        run: dotnet ./cake-host/Build.dll --target GenerateBindings --check --require-headers --rid ${{ matrix.rid }}
       - name: Run Harvest
         run: >
           dotnet ./cake-host/Build.dll

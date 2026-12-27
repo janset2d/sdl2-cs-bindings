@@ -27,6 +27,8 @@ public sealed class GenerateBindingsTask(
     IHostProcessRunner processRunner,
     IClangSharpNativeReader? nativeReader = null) : AsyncFrostingTask<BuildContext>
 {
+    private static readonly string[] HostIncludeVariables = ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH"];
+
     public override async Task RunAsync(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -128,6 +130,7 @@ public sealed class GenerateBindingsTask(
 
     private async Task GenerateAsync(BuildContext context, GenerationPlan plan, List<string> diagnostics)
     {
+        RefuseHostIncludePaths(context);
         var resolver = new HeaderSetResolver(context);
 
         foreach (var family in plan.Families)
@@ -145,6 +148,7 @@ public sealed class GenerateBindingsTask(
 
         try
         {
+            plan.StageHeaders(staging.Combine("headers"));
             await clangSharp.CheckSignaturesAsync(plan, staging);
 
             if (clangSharp.HasNativeFailure)
@@ -186,9 +190,9 @@ public sealed class GenerateBindingsTask(
 
                 var destination = context.Paths.RepoRoot.Combine(family.GeneratedRoot);
                 var inputs = new GeneratedStampInputs(context, context.Paths);
-                var stamp = await inputs.CaptureAsync(family, context.Runtime.Triplet, context.GenerateBindingsPlatformHeaderShims, files, context.CancellationToken);
-                stamp = await inputs.CaptureHeadersAsync(stamp, family, context.CancellationToken)
-                    ?? throw new CakeException($"{family.FamilyId}: installed headers disappeared before stamping.");
+                var stamp = await inputs.CaptureAsync(family, files, context.CancellationToken);
+                stamp = await inputs.CaptureHeadersAsync(stamp, family, plan.IncludeDirectory(family), context.CancellationToken)
+                    ?? throw new CakeException($"{family.FamilyId}: staged headers disappeared before stamping.");
                 snapshots.Add(new GeneratedFamilySnapshot(destination.GetParent(), destination, files, stamp));
             }
 
@@ -204,6 +208,21 @@ public sealed class GenerateBindingsTask(
             {
                 context.DeleteDirectory(staging, new DeleteDirectorySettings { Recursive = true, Force = true });
             }
+        }
+    }
+
+    /// <summary>
+    /// Clang adds the folders in these variables even with -nostdinc, so the headers of the host would reach the output.
+    /// </summary>
+    private static void RefuseHostIncludePaths(BuildContext context)
+    {
+        var variables = HostIncludeVariables
+            .Where(name => !string.IsNullOrEmpty(context.Environment.GetEnvironmentVariable(name)))
+            .ToArray();
+
+        if (variables.Length > 0)
+        {
+            throw new CakeException($"Unset {string.Join(", ", variables)}: Clang would read headers of this machine.");
         }
     }
 

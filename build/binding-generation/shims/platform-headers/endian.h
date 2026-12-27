@@ -1,9 +1,6 @@
-/*
- * Spike-only shim for Windows-local ClangSharp platform-view parsing.
- * Real Linux generation must use the native system header instead.
- */
-#ifndef JANSET_SDL2_SPIKE_ENDIAN_H_
-#define JANSET_SDL2_SPIKE_ENDIAN_H_
+/* For the Linux and Android views. */
+#ifndef JANSET_ENDIAN_H_
+#define JANSET_ENDIAN_H_
 
 #ifndef __LITTLE_ENDIAN
 #define __LITTLE_ENDIAN 1234

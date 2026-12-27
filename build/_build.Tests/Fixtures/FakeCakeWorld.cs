@@ -44,7 +44,6 @@ public sealed class FakeCakeWorld
     private CancellationToken _cancellationToken = CancellationToken.None;
     private bool _evidence;
     private bool _execute;
-    private bool _platformHeaderShims;
     private bool _check;
     private bool _requireHeaders;
 
@@ -370,10 +369,9 @@ public sealed class FakeCakeWorld
         return this;
     }
 
-    public FakeCakeWorld WithGeneration(bool execute = true, bool platformHeaderShims = false)
+    public FakeCakeWorld WithGeneration(bool execute = true)
     {
         _execute = execute;
-        _platformHeaderShims = platformHeaderShims;
         return this;
     }
 
@@ -476,7 +474,6 @@ public sealed class FakeCakeWorld
             VersionsFile: _versionsFile,
             Evidence: _evidence,
             Execute: _execute,
-            PlatformHeaderShims: _platformHeaderShims,
             Check: _check,
             RequireHeaders: _requireHeaders);
 

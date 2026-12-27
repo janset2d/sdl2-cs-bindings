@@ -8,7 +8,7 @@ internal static class CakeHostCommandLineData
     public const int CancelledProbeExitCode = 23;
     public const int HelpProbeExitCode = 41;
     public const int SuccessExitCode = 0;
-    public const int RepositoryOptionCount = 27;
+    public const int RepositoryOptionCount = 26;
     public const string RepoRootOptionName = "--repo-root";
     public const string RootDescription = "Cake build for janset2d/sdl2-cs-bindings";
     public const string Config = "Debug";
@@ -33,7 +33,7 @@ internal static class CakeHostCommandLineData
         "--dll", Dlls[0], "--dll", Dlls[1], "--suffix", Suffix,
         "--scope", Scope[0], "--scope", Scope[1], "--explicit-version", ExplicitVersion[0], "--explicit-version", ExplicitVersion[1],
         "--explicit-versions", ExplicitVersions, "--versions-file", VersionsFile,
-        "--evidence", "--execute", "--platform-header-shims",
+        "--evidence", "--execute",
     ];
 
     public static string[] UserTokens => ["--rid", Rid, "--tree"];
@@ -76,12 +76,11 @@ internal static class CakeHostCommandLineData
         ["--check"] = [],
         ["--require-headers"] = [],
         ["--execute"] = [],
-        ["--platform-header-shims"] = [],
     };
     public static string[] OptionNames =>
     [
         "--description", "--dryrun", "--exclusive", "--help", "--info", "--target", "--tree", "--verbosity", "-version", "--working",
         RepoRootOptionName, "--config", "--vcpkg-dir", "--vcpkg-installed-dir", "--library", "--rid", "--suffix", "--scope", "--explicit-version",
-        "--explicit-versions", "--versions-file", "--dll", "--evidence", "--check", "--require-headers", "--execute", "--platform-header-shims", "--version", "--help",
+        "--explicit-versions", "--versions-file", "--dll", "--evidence", "--check", "--require-headers", "--execute", "--version", "--help",
     ];
 }

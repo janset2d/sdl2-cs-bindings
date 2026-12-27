@@ -15,8 +15,7 @@ namespace Build.Data.BindingGeneration;
 
 internal sealed class GeneratedStampInputs(ICakeContext context, IPathService paths)
 {
-    public async Task<GeneratedStamp> CaptureAsync(BindingGenerationConfig family, string triplet, bool shims,
-        IReadOnlyList<GeneratedFile> generated, CancellationToken ct)
+    public async Task<GeneratedStamp> CaptureAsync(BindingGenerationConfig family, IReadOnlyList<GeneratedFile> generated, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var manifest = await ReadJsonAsync(paths.GetRepoRelativePath(paths.GetManifestFile()));
@@ -36,7 +35,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         var toolchain = await CaptureToolchainAsync();
         var headers = family.HeaderSet!.Headers.OrderBy(header => header.Order).Select(header => header.Name).ToArray();
         var rspInputs = await InventoryAsync(ResponseFiles(global, family, headers), ct);
-        var shimInputs = await InventoryAsync(shims ? Tree(global.GetProperty("platform_header_shims_dir").GetString()!) : [], ct);
+        var shimInputs = await InventoryAsync(Tree(global.GetProperty("platform_header_shims_dir").GetString()!), ct);
         var sourcePaths = new List<string>();
 
         foreach (var tree in new[] { "Targets/GenerateBindings", "Tools/ClangSharp", "Data/BindingGeneration", "Data/Manifest", "Host" })
@@ -51,12 +50,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         var vcpkgManifest = paths.GetRepoRelativePath(paths.GetVcpkgManifestFile());
         var vcpkg = await ReadJsonAsync(vcpkgManifest);
         var port = library.GetProperty("vcpkg_name").GetString()!;
-        var vcpkgInputs = await InventoryAsync([
-            vcpkgManifest,
-            paths.GetRepoRelativePath(paths.VcpkgOverlayTripletsDir.CombineWithFilePath($"{triplet}.cmake")),
-            paths.GetRepoRelativePath(paths.VcpkgOverlayTripletsDir.CombineWithFilePath("_hybrid-common.cmake")),
-            .. Tree(paths.GetRepoRelativePath(paths.VcpkgOverlayPortsDir.Combine(port)))
-        ], ct);
+        var vcpkgInputs = await InventoryAsync([vcpkgManifest, .. Tree(paths.GetRepoRelativePath(paths.VcpkgOverlayPortsDir.Combine(port)))], ct);
         var output = new SortedDictionary<string, string>(StringComparer.Ordinal);
 
         foreach (var file in generated.Where(file => file.RelativePath.EndsWith(".g.cs", StringComparison.Ordinal)))
@@ -80,8 +74,6 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
             VcpkgManifestHash = vcpkgInputs[vcpkgManifest],
             VcpkgBaseline = vcpkg.GetProperty("builtin-baseline").GetString()!,
             VcpkgInputs = vcpkgInputs,
-            VcpkgTriplet = triplet,
-            UsePlatformHeaderShims = shims,
             CodegenPasses = [.. GenerationPlan.Codegens, .. BindingPostProcess.Invocations([family]).Select(pass => pass.Mode + ":" + pass.Codegen)],
             ParseViews = Element(new { neutral = new { undefines = global.GetProperty("all_platform_macros") }, platforms = global.GetProperty("platform_views") }),
             SelectedHeaders = headers,
@@ -94,10 +86,8 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         };
     }
 
-    public async Task<GeneratedStamp?> CaptureHeadersAsync(GeneratedStamp stamp, BindingGenerationConfig family, CancellationToken ct)
+    public async Task<GeneratedStamp?> CaptureHeadersAsync(GeneratedStamp stamp, BindingGenerationConfig family, DirectoryPath include, CancellationToken ct)
     {
-        var include = paths.GetVcpkgInstalledTripletDir(stamp.VcpkgTriplet).Combine(family.HeaderSet!.IncludeDir);
-
         if (!context.DirectoryExists(include))
         {
             return null;
@@ -116,7 +106,13 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         }
 
         var shimRoot = paths.RepoRoot.Combine(stamp.ConfigInputs.GetProperty("global").GetProperty("platform_header_shims_dir").GetString()!);
-        var headerFiles = context.FileSystem.GetDirectory(include).GetFiles("*", SearchScope.Recursive).Select(file => file.Path).ToArray();
+        // vcpkg writes SDL_config.h for each system. A shim takes its place, so its content reaches no output.
+        var headerFiles = context.FileSystem
+            .GetDirectory(include)
+            .GetFiles("*", SearchScope.Recursive)
+            .Select(file => file.Path)
+            .Where(file => include.GetRelativePath(file).FullPath != "SDL_config.h")
+            .ToArray();
         var inputs = new SortedDictionary<string, string>(StringComparer.Ordinal);
 
         foreach (var file in headerFiles)
@@ -131,8 +127,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         }
 
         // The resolver's selected count remains independent of the conservative content inventory.
-        var fingerprint = await new HeaderSetFingerprintCalculator(context).ComputeAsync(new ResolvedHeaderSet(include, shimRoot, include, headerFiles),
-            stamp.UsePlatformHeaderShims ? null : [], ct);
+        var fingerprint = await new HeaderSetFingerprintCalculator(context).ComputeAsync(new ResolvedHeaderSet(include, shimRoot, include, headerFiles), ct);
         return stamp with { HeaderInputs = inputs, HeaderFingerprint = fingerprint.Hash, HeaderInputCount = inputs.Count };
     }
 

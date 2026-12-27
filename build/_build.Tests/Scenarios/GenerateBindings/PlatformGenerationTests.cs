@@ -30,7 +30,7 @@ public sealed class PlatformGenerationTests
         };
         var world = FakeCakeWorld.CreateLinux()
             .WithManifestObject(manifest)
-            .WithGeneration(platformHeaderShims: true)
+            .WithGeneration()
             .WithScope("sdl2-core")
             .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h", "")
             .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_system.h", "")

@@ -13,10 +13,10 @@ namespace Build.Tests.Unit.Host.Cli;
 public sealed class CakeHostCommandLineTests
 {
     [Test]
-    public async Task Parse_Should_Accept_Generation_And_Shims_With_Evidence()
+    public async Task Parse_Should_Accept_Generation_With_Evidence()
     {
         var root = CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(0));
-        var parsed = root.Parse(["--execute", "--platform-header-shims", "--evidence", "--scope", "sdl2-image"]);
+        var parsed = root.Parse(["--execute", "--evidence", "--scope", "sdl2-image"]);
         await Assert.That(parsed.Errors.Select(error => error.Message)).IsEmpty();
     }
 
@@ -43,7 +43,6 @@ public sealed class CakeHostCommandLineTests
         await Assert.That(result.VersionsFile).IsEqualTo(CakeHostCommandLineData.VersionsFile);
         await Assert.That(result.Evidence).IsTrue();
         await Assert.That(result.Execute).IsTrue();
-        await Assert.That(result.PlatformHeaderShims).IsTrue();
     }
 
     [Test]
@@ -67,7 +66,6 @@ public sealed class CakeHostCommandLineTests
         await Assert.That(result.VersionsFile).IsNull();
         await Assert.That(result.Evidence).IsFalse();
         await Assert.That(result.Execute).IsFalse();
-        await Assert.That(result.PlatformHeaderShims).IsFalse();
     }
 
     [Test]

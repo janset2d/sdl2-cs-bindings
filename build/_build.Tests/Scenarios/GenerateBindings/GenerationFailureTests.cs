@@ -240,6 +240,7 @@ public sealed class GenerationFailureTests
             .WithGeneration()
             .WithScope("sdl2-image")
             .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_image.h", "")
+            .WithTextFile("build/binding-generation/shims/platform-headers/SDL_config.h", "")
             .WithTextFile("src/SDL2.Image/Generated/sentinel.g.cs", "previous bytes")
             .WithToolPath("/usr/bin/dotnet")
             .WithProcessResult("dotnet", 0, "");

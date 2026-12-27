@@ -44,7 +44,7 @@ public sealed class GeneratedStampRepositoryTests
         await Assert.That(text).DoesNotContain("\r");
         var loaded = await repository.LoadAsync(output);
         await Assert.That(loaded.Family).IsEqualTo(stamp.Family);
-        await Assert.That(loaded.SchemaVersion).IsEqualTo(2);
+        await Assert.That(loaded.SchemaVersion).IsEqualTo(3);
         string?[] expectedViews = ["Neutral", "Windows"];
         await Assert.That(loaded.ParseViews.EnumerateArray().Select(view => view.GetString()))
             .IsEquivalentTo(expectedViews, TUnit.Assertions.Enums.CollectionOrdering.Matching);

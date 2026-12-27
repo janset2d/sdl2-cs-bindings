@@ -11,7 +11,7 @@ namespace Build.Tests.Scenarios.GenerateBindings;
 public sealed class StampCheckTests
 {
     private const string Generated = "src/SDL2.Image/Generated/";
-    private const string Include = "vcpkg_installed/x64-windows-hybrid/include/SDL2/";
+    private const string Include = "vcpkg_installed/x64-linux-hybrid/include/SDL2/";
     private const string Remedy = "run dotnet run --file tools.cs -- generate-bindings --execute --scope sdl2-image ... and commit the generated files and the stamp.";
     private static readonly string[] ConfigFields = ["config_fingerprint", "config_inputs", "generator_source_fingerprint"];
 
@@ -94,7 +94,7 @@ public sealed class StampCheckTests
         ArgumentNullException.ThrowIfNull(fields);
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
-        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-windows-hybrid")).Delete(true);
+        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-linux-hybrid")).Delete(true);
         world.WithTextFile(path, world.ReadAllText(path) + " ").WithStampCheck();
         var before = Snapshot(world);
         var result = await CreateHost(world).RunAsync();
@@ -106,11 +106,11 @@ public sealed class StampCheckTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task RunAsync_Should_Check_Fresh_Recorded_Windows_Inputs_On_A_Different_Host_Without_Writes(bool requireHeaders)
+    public async Task RunAsync_Should_Accept_A_Stamp_Of_Another_Host_Without_Writes(bool requireHeaders)
     {
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
-        world.WithStampCheck(requireHeaders).WithGeneration(false, platformHeaderShims: false);
+        world.WithTextFile(Include + "SDL_config.h", "windows\n").WithStampCheck(requireHeaders);
         RefuseFileWrites(world);
         var before = Snapshot(world);
         var result = await CreateHost(world).RunAsync();
@@ -132,8 +132,6 @@ public sealed class StampCheckTests
     [Arguments("build/binding-generation/shims/platform-headers/a.h", "generator_source_fingerprint,header_fingerprint,header_inputs,shim_inputs")]
     [Arguments("build/binding-generation/shims/platform-headers/nested/b.h", "generator_source_fingerprint,header_fingerprint,header_inputs,shim_inputs")]
     [Arguments("vcpkg-overlay-ports/sdl2-image/patch.diff", "vcpkg_inputs")]
-    [Arguments("vcpkg-overlay-triplets/x64-windows-hybrid.cmake", "vcpkg_inputs")]
-    [Arguments("vcpkg-overlay-triplets/_hybrid-common.cmake", "vcpkg_inputs")]
     [Arguments("vcpkg.json", "vcpkg_inputs,vcpkg_manifest_hash")]
     [Arguments(Include + "SDL.h", "header_fingerprint,header_inputs")]
     [Arguments(Include + "nested/transitive.h", "header_fingerprint,header_inputs")]
@@ -157,12 +155,12 @@ public sealed class StampCheckTests
     {
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
-        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-windows-hybrid")).Delete(true);
-        world.WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_image.h", "wrong triplet must not be compared").WithStampCheck(requireHeaders);
+        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-linux-hybrid")).Delete(true);
+        world.WithTextFile("vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_image.h", "wrong triplet must not be compared").WithStampCheck(requireHeaders);
         RefuseFileWrites(world);
         var before = Snapshot(world);
         var result = await CreateHost(world).RunAsync();
-        var message = "sdl2-image: header content not checked (header_inputs, header_fingerprint, header_input_count); recorded triplet x64-windows-hybrid is not installed.";
+        var message = "sdl2-image: header content not checked (header_inputs, header_fingerprint, header_input_count); triplet x64-linux-hybrid is not installed.";
         await Assert.That(world.Log.Entries.Where(entry => entry.Message.StartsWith("sdl2-image:", StringComparison.Ordinal)).Select(entry => entry.Message))
             .IsEquivalentTo([requireHeaders ? message + " " + Remedy : message], CollectionOrdering.Matching);
         await Assert.That(result.Exception?.Message).IsEqualTo(requireHeaders ? message + " " + Remedy : null);
@@ -219,7 +217,7 @@ public sealed class StampCheckTests
             }
             else
             {
-                world.WithTextFile(Include + "extra.h", "extra\n");
+                world.WithTextFile(Include + "nested/SDL_config.h", "only the SDL_config.h at the top is ours\n");
             }
 
             fields = ["stale header_fingerprint", "stale header_input_count", "stale header_inputs"];
@@ -253,7 +251,7 @@ public sealed class StampCheckTests
     {
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
-        world.WithTextFile(Generated + ".generated-stamp", world.ReadAllText(Generated + ".generated-stamp").Replace("\"schema_version\": 2", "\"schema_version\": " + schema,
+        world.WithTextFile(Generated + ".generated-stamp", world.ReadAllText(Generated + ".generated-stamp").Replace("\"schema_version\": 3", "\"schema_version\": " + schema,
             StringComparison.Ordinal));
         world.WithStampCheck();
         var result = await CreateHost(world).RunAsync();
@@ -279,7 +277,7 @@ public sealed class StampCheckTests
         var world = GeneratedStampWorld.Create();
         await GeneratedStampWorld.SealAsync(world);
         world.WithTextFile("build/manifest.json", world.ReadAllText("build/manifest.json").Replace("\"SDL2.Image\"", "\"SDL2.Imagx\"", StringComparison.Ordinal));
-        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-windows-hybrid")).Delete(true);
+        world.FileSystem.GetDirectory(world.RepoRoot.Combine("vcpkg_installed/x64-linux-hybrid")).Delete(true);
         world.WithStampCheck();
         var result = await CreateHost(world).RunAsync();
         await Assert.That(result.Exception?.Message.Split('\n'))

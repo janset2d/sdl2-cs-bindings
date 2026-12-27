@@ -117,7 +117,7 @@ public sealed class GenerationValidationTests
         var result = await host.RunAsync();
         var report = world.ReadAllText("artifacts/binding-generation/generation-run.md");
         var refusals = report.Split('\n').Where(line => line.StartsWith("Native declaration read failed:", StringComparison.Ordinal));
-        const string header = "/repo/vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h";
+        const string header = "SDL_main.h";
         string[] expected = failure.Length == 0 ? [] : [$"Native declaration read failed: sdl2-core Compat WindowsDesktop {header}: {failure}",
             $"Native declaration read failed: sdl2-core Modern WindowsDesktop {header}: {failure}"];
         await Assert.That(refusals).IsEquivalentTo(expected, CollectionOrdering.Matching);
@@ -349,7 +349,7 @@ public sealed class GenerationValidationTests
             PreformattedFunctions = [],
         };
         var world = FakeCakeWorld.CreateLinux()
-            .WithGeneration(platformHeaderShims: true)
+            .WithGeneration()
             .WithScope("sdl2-core")
             .WithManifestObject(manifest with { LibraryManifests = manifest.LibraryManifests.SetItem(0, manifest.CoreLibrary with { BindingGeneration = startup }) })
             .WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/SDL_main.h", "")

@@ -5,7 +5,7 @@ namespace Build.Data.BindingGeneration.Models;
 
 public sealed record GeneratedStamp
 {
-    [JsonPropertyName("schema_version")] public int SchemaVersion { get; init; } = 2;
+    [JsonPropertyName("schema_version")] public int SchemaVersion { get; init; } = 3;
     [JsonPropertyName("family")] public required string Family { get; init; }
     [JsonPropertyName("library_name")] public required string LibraryName { get; init; }
     [JsonPropertyName("library_version")] public required string LibraryVersion { get; init; }
@@ -20,8 +20,6 @@ public sealed record GeneratedStamp
     [JsonPropertyName("vcpkg_manifest_hash")] public required string VcpkgManifestHash { get; init; }
     [JsonPropertyName("vcpkg_baseline")] public required string VcpkgBaseline { get; init; }
     [JsonPropertyName("vcpkg_inputs")] public required IReadOnlyDictionary<string, string> VcpkgInputs { get; init; }
-    [JsonPropertyName("vcpkg_triplet")] public required string VcpkgTriplet { get; init; }
-    [JsonPropertyName("use_platform_header_shims")] public bool UsePlatformHeaderShims { get; init; }
     [JsonPropertyName("codegen_passes")] public required IReadOnlyList<string> CodegenPasses { get; init; }
     [JsonPropertyName("parse_views")] public required JsonElement ParseViews { get; init; }
     [JsonPropertyName("selected_headers")] public required IReadOnlyList<string> SelectedHeaders { get; init; }

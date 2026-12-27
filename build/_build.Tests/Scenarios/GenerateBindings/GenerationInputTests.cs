@@ -34,6 +34,17 @@ public sealed class GenerationInputTests
     }
 
     [Test]
+    [Arguments("CPATH")]
+    [Arguments("C_INCLUDE_PATH")]
+    [Arguments("CPLUS_INCLUDE_PATH")]
+    public async Task RunAsync_Should_Refuse_An_Include_Path_Of_The_Host_Before_Processes(string variable)
+    {
+        var world = FakeCakeWorld.CreateLinux().WithManifestObject(ManifestFixture.RealManifest).WithScope("sdl2-image").WithGeneration();
+        world.Environment.SetEnvironmentVariable(variable, "/usr/include");
+        await RefusalAsync(world, $"Unset {variable}: Clang would read headers of this machine.");
+    }
+
+    [Test]
     public async Task RunAsync_Should_Refuse_A_Missing_Required_Sdl_Header_Before_Processes()
     {
         var world = FakeCakeWorld.CreateLinux().WithManifestObject(ManifestFixture.RealManifest).WithScope("sdl2-core").WithGeneration();
