@@ -81,6 +81,7 @@ dotnet run --file tools.cs -- build --target Info
 dotnet run --file tools.cs -- build --tree
 dotnet run --file tools.cs -- setup
 dotnet run --file tools.cs -- ci-sim
+dotnet run --file tools.cs -- harvest-linux
 dotnet run --file tools.cs -- generate-bindings --check
 dotnet run --file tools.cs -- build-binding-generator-image
 
@@ -102,6 +103,7 @@ dotnet build src/SDL2.Core/SDL2.Core.csproj
 ```
 
 `setup` selects its feed with `--source=local|remote-github`.
+`harvest-linux` builds the [Linux libraries](developing.md#linux-libraries-on-any-machine) in the builder image.
 `build-binding-generator-image` builds the Linux x64 ABI-test image only.
 `generate-bindings` plans by default; [maintenance](binding-generator-maintenance.md) owns its
 generation, stamp-check and evidence procedures.

@@ -18,17 +18,15 @@ without regenerating. No published package carries the generated bindings yet.
 
 In this order:
 
-1. **Linux libraries with one command:** `tools.cs` builds them in the release builder image on any system and puts
-   them in the local folders.
-2. **Everyday calls without `unsafe`:** `out` and `ref` forms, buffers, text that the caller frees such as the clipboard,
+1. **Everyday calls without `unsafe`:** `out` and `ref` forms, buffers, text that the caller frees such as the clipboard,
    the error macros of the satellites, macro helpers, runtime endian aliases and Mixer callback lifetimes. An event loop
    needs a pointer today. The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
    are a preview. Benchmarks measure speed and garbage ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)).
-3. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
+2. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
-4. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
+3. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
    keeps the older frameworks.
-5. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
+4. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
    ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), duplicate Core-type diagnostics and pack symbol checks.
 
 New platforms follow with SDL3. Android serves a game library first; Alpine's musl ([#82](https://github.com/janset2d/sdl2-cs-bindings/issues/82)) comes after it.
@@ -73,8 +71,7 @@ research, 2026-05-12, "Package Topology Refactor Research - DEFERRED".
   ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
 - **Runtime checks in CI:** layouts and the ABI suite are proven on win-x64, linux-x64 and osx-arm64, and win-x86 has its
   layouts and its ABI suite on .NET 10 and .NET Framework. The [release workflow](../.github/workflows/release.yml)
-  compares the layouts on each platform, but no run has executed that step yet: win-arm64, linux-arm64 and osx-x64
-  have no layout evidence. No workflow runs the real-native ABI suite.
+  compares the layouts on each of the seven platforms. No workflow runs the real-native ABI suite.
 - **win-x86 on .NET 11:** .NET 11.0.0 and 11.0.1 can pass a native call's argument on instead of its
   result. The full ABI suite cannot pass there until the first runtime with the upstream fix
   ([#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229)).

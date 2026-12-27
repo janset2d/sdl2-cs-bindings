@@ -34,6 +34,7 @@ The first plan was Debian 10, whose archive had just moved. Ubuntu 20.04 followe
 
 - What a distribution lacks, the image adds: a newer autoconf, Python 3.12, the MIDI instruments for a test. Nothing that
   is added may bring a newer glibc into a library. The release run checks the harvested files with `VerifyGlibcFloor`.
-- A harvest on a developer's machine binds to the glibc of that machine. Only the release run builds for others.
+- A harvest directly on a developer's Linux binds to the glibc of that machine. The release run and `tools.cs harvest-linux`
+  build in the image, for others too.
 - The generator may run in a newer-glibc stage. Its glibc never reaches consumer natives.
 - The [Dockerfile](../../docker/linux-builder.Dockerfile) explains itself.

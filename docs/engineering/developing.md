@@ -1,6 +1,6 @@
 # Developing and Local Validation
 
-Date: 2026-12-22
+Date: 2026-12-27
 
 [tools.cs](../../tools.cs) owns local orchestration. [Quality gates](quality-gates.md) owns build/test
 commands and completion evidence; [workflow](workflow.md#isolated-checkouts) owns checkout restrictions.
@@ -12,7 +12,8 @@ checkout does not run setup, native builds or harvest merely to validate a manag
 Install the SDK selected by [global.json](../../global.json), Git with submodule support, and the
 platform's C++ build tools. Executables that target an older framework than the SDK's own also need
 that framework's runtime at its current patch level; `ExecutableTargetFrameworks` in
-[Directory.Build.props](../../Directory.Build.props) owns the list. An IDE is optional.
+[Directory.Build.props](../../Directory.Build.props) owns the list. An IDE is optional. Docker is needed only to
+[build the Linux libraries](#linux-libraries-on-any-machine) on another system.
 
 | Platform | Native prerequisites |
 |---|---|
@@ -113,6 +114,37 @@ versions that cleanup removed. Every stage in the summary must pass.
 Logs live under `.logs/tools/`, grouped by platform, command and run ID. Each Cake step has a log;
 the summary prints the failing path and duration. `-v` / `--verbose` also tees output to the console.
 Inspect the first failing step rather than treating a later missing package as the root cause.
+
+## Linux libraries on any machine
+
+```pwsh
+dotnet run --file tools.cs -- harvest-linux
+```
+
+This builds the Linux libraries in the [builder image](../../docker/linux-builder.Dockerfile) of the release workflow and
+checks them there: vcpkg, Harvest, VerifyGlibcFloor, NativeSmoke and ValidateBindingLayouts. It works on Windows, Linux and
+macOS, from the main checkout with its vcpkg submodule. On Linux too it is the way to get libraries that load on the oldest
+glibc we support. Unlike the release run it does not compare the generation stamps with the installed headers;
+`generate-bindings --check --require-headers` does that.
+
+`--rid` chooses `linux-x64` or `linux-arm64`. The default is the one that Docker runs without emulation, which is many times
+faster than the other.
+
+The [script](../../docker/harvest-linux.sh) builds what Git sees of the checkout: the last commit and the uncommitted
+changes of tracked files. The command lists untracked files, because they are left out. The libraries go to
+`artifacts/harvest_output/`, beside those of other systems, and only when every check passed.
+
+A Docker volume for each RID, `janset-harvest-<rid>`, keeps the SDK, the NuGet packages and the vcpkg builds, so only the
+first run with an image compiles everything. `docker volume rm` clears it.
+
+On Windows and macOS, setup packs these libraries together with those of the host when it keeps the harvest:
+
+```pwsh
+dotnet run --file tools.cs -- setup --source=local --no-clean
+```
+
+On Linux, setup would replace the libraries of the host's own RID with ones that need the host's glibc. Run the targets ResolveVersionsFromManifest,
+ConsolidateHarvest and Package of the [manual pipeline](#manual-pipeline-for-diagnosis) there instead.
 
 ## Manual pipeline for diagnosis
 
