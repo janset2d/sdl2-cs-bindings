@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:87b84f6a0b86a9ad12f97d8add7f65f1463fec310b06755427d52b385dff0456",
+  "config_fingerprint": "sha256:b82b210a15607c7b33b1d1017f8d78122d924af2b4365124b594cb9fb8a4326a",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -1415,9 +1415,6 @@
           "name": "utf8",
           "value": "utf8?"
         },
-        "SDL_SetPaletteColors": {
-          "colors": "ReadOnlySpan(ncolors)"
-        },
         "SDL_SetPrimarySelectionText": {
           "text": "utf8?"
         },
@@ -1977,6 +1974,9 @@
           "SDL_hid_send_feature_report",
           "SDL_hid_write"
         ],
+        "A first color behind the palette makes the length negative, and SDL copies without an end.": [
+          "SDL_SetPaletteColors"
+        ],
         "A function pointer needs unsafe in every form.": [
           "SDL_GetAssertionHandler",
           "SDL_GetEventFilter",
@@ -2277,7 +2277,7 @@
     "Compat/SDL_misc.g.cs": "sha256:c83d7130dc79be33b39e2ac5f9a4ee5ab50ac4c16bf52750d82790cbd961ad76",
     "Compat/SDL_mouse.g.cs": "sha256:2e0e6cac2a5d5c8bfff7c756eea42313e57c90c7cd52822a16f274b386be7ef6",
     "Compat/SDL_mutex.g.cs": "sha256:3c5e9be19c929558f0d34ef9041fafeb3a8f67dde22f46b5217befaa00eeee9d",
-    "Compat/SDL_pixels.g.cs": "sha256:3229e81f45858f1ce7e2837db53c901821d274db66f329a1769d73070ac4b270",
+    "Compat/SDL_pixels.g.cs": "sha256:c38306f45355fe069be37a004ac32bcd9ae6a283864f14a937d497f314e0a4fa",
     "Compat/SDL_platform.g.cs": "sha256:6c2feee86351be859b43483c5ad17e66928d99789319cd53f851511e2b9bd693",
     "Compat/SDL_power.g.cs": "sha256:f7b755eaae62b893302ab13727bf8aec148d921005b13aa66fe7216696b22454",
     "Compat/SDL_quit.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -2344,7 +2344,7 @@
     "Modern/SDL_misc.g.cs": "sha256:20f77eb6e94fd80093d3d4dc8a6feff20b66472f91b9cedaf266bd6f864cc310",
     "Modern/SDL_mouse.g.cs": "sha256:75a368a188be28c2e4248c4cd24fab278fea8e4db0a4034efd8739a72f411333",
     "Modern/SDL_mutex.g.cs": "sha256:d92fa1b0d912526d9031cf4ee6838924b77d2e7ec9bcc51c656b512d6b06d13e",
-    "Modern/SDL_pixels.g.cs": "sha256:740540ad110de17e5c55c55e429b7389efbfd32d8633a9918e38af72ab71ca5a",
+    "Modern/SDL_pixels.g.cs": "sha256:f6e862cd2e6834fd2086746c5d0f7f0d8a5079c83f4a4f2cf189042f9d890dfb",
     "Modern/SDL_platform.g.cs": "sha256:e9efd2db55d6de8f7cbd061d976e8b1318f34bc02bffa0a84929b0d7e17651c4",
     "Modern/SDL_power.g.cs": "sha256:9914aac1134bf2dd0e51c9f6cd313dfee488e0b23f5861a07599f00341dce218",
     "Modern/SDL_quit.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -2543,7 +2543,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Core/SDL2.Core.csproj": "sha256:0cdc7750ceb02896350f86c4a1ed9e70050e42821a789acec032fb633289f2d8"
   },
-  "generator_source_fingerprint": "sha256:3ffd64223c63c5427d6c99ab796bc55dc01d3be30b6f08c37f16424ff7e2d8cd",
+  "generator_source_fingerprint": "sha256:ca88304b1957604e5715b1f8e7d846e7e1140e19b36098ac7fe8f680cce9f3b9",
   "header_count": 51,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,
