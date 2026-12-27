@@ -171,9 +171,10 @@ so read it again there, and then write the version into the
 [gate](../../build/_build.Tests/Integration/RepositoryGates/HandWrittenBindingsGateTests.cs) that turned red:
 
 - the formulas of [`PixelBuffer`](../../src/SDL2.Core/PixelBuffer.cs), in every renderer and in the conversions between YUV formats;
-- the functions with a `Span` or `ReadOnlySpan` kind whose lines of SDL the guarded buffers name, because no test reaches those;
-- each `raw_forms` reason and each `freed` or `value` kind: what SDL keeps after the call, and who frees;
-- each callback: how long SDL keeps it, on which thread it calls, and what a removal waits for and compares.
+- the entries of `friendly_forms`, `raw_forms` and `records`: whether SDL keeps to a length, what it keeps after the call, who frees, how long
+  a returned text or span stays valid, its encoding, and what NULL means;
+- each callback: how long SDL keeps it, on which thread it calls, and what a removal waits for and compares;
+- every line of SDL that code, a test or a page cites: `git grep` for the old version number finds them.
 
 Untouched satellites retain their independent versions and dates. Use `rg --no-ignore` for installed headers so ignore
 rules do not silently hide input evidence. Review stale/unused config findings from postprocess and

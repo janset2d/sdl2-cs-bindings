@@ -8,32 +8,37 @@ namespace Build.Tests.Integration.RepositoryGates;
 [GitWorkTreeOnly]
 public sealed class HandWrittenBindingsGateTests
 {
-    /// <summary>The files of the packages that no generation renews, each with the reason why no rule of the generator writes it.</summary>
+    /// <summary>
+    /// The files of the packages that no generation renews, each with the reason why no rule of the generator writes it. A file in
+    /// <c>Support</c> stands in every family with the same content.
+    /// </summary>
     private static readonly Dictionary<string, string> Reasons = new(StringComparer.Ordinal)
     {
-        ["DisableRuntimeMarshalling.cs"] = "An attribute of the assembly.",
-        ["NativeText.cs"] = "Every text of the generated forms goes through it.",
-        ["NativeTypeNameAttribute.cs"] = "The attribute that the generated code carries.",
-        ["PixelBuffer.cs"] = "No header says how many bytes a pitch and a format need.",
-        ["PointerAligned64.cs"] = "The storage of the generated 64-bit fields.",
-        ["PreformattedText.cs"] = "Every variadic form goes through it.",
-        ["SDL.cs"] = "Macros with a text, a comma, a variable argument or the byte order.",
-        ["SDL_image.cs"] = "Macros that name a class of Core.",
-        ["SDL_mixer.cs"] = "Macros that name a class of Core.",
-        ["SDL_ttf.cs"] = "Macros that name a class of Core.",
+        ["*/Support/DisableRuntimeMarshalling.cs"] = "It belongs to the assembly and to no declaration of a header.",
+        ["*/Support/NativeTypeNameAttribute.cs"] = "The generated code only uses it.",
+        ["SDL2.Core/CallbackFailure.cs"] = "Every callback form shares it, and a generated copy in each would be the same.",
+        ["SDL2.Core/CallbackTable.cs"] = "Every callback form shares it, and a generated copy in each would be the same.",
+        ["SDL2.Core/NativeText.cs"] = "The forms with UTF-8 and Latin-1 share it, and a generated copy in each would be the same.",
+        ["SDL2.Core/PixelBuffer.cs"] = "No header says how many bytes a pitch and a format need.",
+        ["SDL2.Core/PointerAligned64.cs"] = "The generated 64-bit fields share it.",
+        ["SDL2.Core/PreformattedText.cs"] = "The variadic forms share it, and a generated copy in each would be the same.",
+        ["SDL2.Core/SDL.cs"] = "The parser cannot translate a macro with a text, a comma, a variable argument or the byte order.",
+        ["SDL2.Image/SDL_image.cs"] = "The parser cannot name a class of another assembly.",
+        ["SDL2.Mixer/SDL_mixer.cs"] = "The parser cannot name a class of another assembly, and one format follows the byte order.",
+        ["SDL2.Ttf/SDL_ttf.cs"] = "The parser cannot name a class of another assembly.",
     };
 
     /// <summary>
-    /// The version at which somebody read the source of a library for what no tool compares: the lengths of spans and pixels, what SDL keeps
-    /// after a call, who frees, and which thread calls back.
+    /// The version and the port revision at which somebody read the source of a library for what no tool compares: the lengths of spans and
+    /// pixels, what SDL keeps after a call, who frees, and which thread calls back. A port revision can bring a patch of the source.
     /// </summary>
     private static readonly Dictionary<string, string> ReadAt = new(StringComparer.Ordinal)
     {
-        ["SDL2"] = "2.32.10",
-        ["SDL2_image"] = "2.8.12",
-        ["SDL2_mixer"] = "2.8.2",
-        ["SDL2_ttf"] = "2.24.0",
-        ["SDL2_gfx"] = "1.1.0",
+        ["SDL2"] = "2.32.10#1",
+        ["SDL2_image"] = "2.8.12#0",
+        ["SDL2_mixer"] = "2.8.2#1",
+        ["SDL2_ttf"] = "2.24.0#0",
+        ["SDL2_gfx"] = "1.1.0#0",
     };
 
     [Test]
@@ -43,7 +48,7 @@ public sealed class HandWrittenBindingsGateTests
             .Where(path => path.StartsWith("src/", StringComparison.Ordinal)
                 && path.EndsWith(".cs", StringComparison.Ordinal)
                 && !path.Contains("/Generated/", StringComparison.Ordinal))
-            .Select(path => Path.GetFileName(path))
+            .Select(path => path.Contains("/Support/", StringComparison.Ordinal) ? $"*/Support/{Path.GetFileName(path)}" : path["src/".Length..])
             .ToHashSet(StringComparer.Ordinal);
 
         await Assert.That(files.Except(Reasons.Keys, StringComparer.Ordinal))
@@ -59,7 +64,7 @@ public sealed class HandWrittenBindingsGateTests
         var unread = manifest.RootElement
             .GetProperty("library_manifests")
             .EnumerateArray()
-            .Select(library => (Name: library.GetProperty("name").GetString()!, Version: library.GetProperty("vcpkg_version").GetString()!))
+            .Select(library => (Name: library.GetProperty("name").GetString()!, Version: $"{library.GetProperty("vcpkg_version")}#{library.GetProperty("vcpkg_port_version")}"))
             .Where(library => ReadAt.GetValueOrDefault(library.Name) != library.Version)
             .Select(library => $"{library.Name} {library.Version}");
 

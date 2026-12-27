@@ -9,7 +9,7 @@ rest describe where it went from there.
 |---|---|
 | `needs-triage` | Filed, not yet evaluated. The maintainer decides what it is and where it goes. |
 | `needs-info` | Evaluated, but it cannot move until the reporter answers something. Stale ones are closed. |
-| `ready-for-human` | Specified enough to work on, and it needs a person: a design call, a canon change, or a judgement the issue cannot state for you. |
+| `ready-for-human` | It needs a person: a design call, a canon change, or a judgement that the issue cannot state for you. A pull request that waits for a decision of the maintainer has it too, until the answer. |
 | `ready-for-agent` | Specified enough that the work is mechanical — the change, the files, and the passing condition are all named in the issue. |
 | `type:bug` | Behaviour that contradicts what is documented. |
 | `type:enhancement` | Something the packages do not do yet. |
@@ -19,5 +19,5 @@ rest describe where it went from there.
 | `type:help wanted` | Would be welcome from anyone; not on the maintainer's own queue. |
 | `type:duplicate`, `type:invalid`, `type:wontfix` | Closed, with the reason in a comment. |
 
-`ready-for-human` and `ready-for-agent` split the same state — specified and actionable — by what
+`ready-for-human` and `ready-for-agent` split what can move on by what
 kind of attention the work needs, not by who is allowed to take it. Anyone may pick up either.
