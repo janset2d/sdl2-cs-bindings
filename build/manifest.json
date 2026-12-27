@@ -1015,9 +1015,6 @@
             "SDL_disabled_assert",
             "SDL_enabled_assert"
           ],
-          "Needs a form of SDL_LoadWAV_RW without pointers first.": [
-            "SDL_LoadWAV"
-          ],
           "Another name of a function that we have.": [
             "SDL_iOSSetAnimationCallback",
             "SDL_iOSSetEventPump",
@@ -1094,6 +1091,11 @@
             "SDL_GetWindowData": { "the name of the pointer.": null },
             "SDL_GetWindowOpacity": { "The parameter `opacity` is ignored if it is NULL.": "" },
             "SDL_LoadFile": { "The data is allocated with a zero byte at the end (null terminated) for convenience.": null },
+            "SDL_LoadWAV_RW": {
+              "If `freesrc` is non-zero, the data source gets automatically closed and freed before the function returns.": null,
+              "SDL_LoadWAV_RW(SDL_RWFromFile(\"sample.wav\", \"rb\"), 1, &spec, &buf, &len);": "SDL_LoadWAV_RW(SDL_RWFromFile(\"sample.wav\", \"rb\"), 1, out var spec, out var samples);",
+              "SDL_LoadWAV(\"sample.wav\", &spec, &buf, &len);": "SDL_LoadWAV(\"sample.wav\", out var spec, out var samples);"
+            },
             "SDL_LockTextureToSurface": { "The returned surface is freed internally after calling SDL_UnlockTexture() or SDL_DestroyTexture().": null },
             "SDL_LockTexture": { "this is filled in with a pointer to the locked pixels, appropriately offset by the locked area.": null },
             "SDL_MixAudio": { "SDL_MixAudioFormat(dst, src, format, len, volume);": "SDL_MixAudioFormat(dst, src, format, volume);" },
@@ -1197,7 +1199,7 @@
           "SDL_GetPixelFormatName": { "return": "utf8" },
           "SDL_GetPlatform": { "return": "utf8" },
           "SDL_RWFromFile": { "file": "utf8", "mode": "utf8" },
-          "SDL_LoadFile": { "file": "utf8", "datasize": "out" },
+          "SDL_LoadFile": { "file": "utf8", "datasize": "out", "return": "bytes(datasize)" },
           "SDL_CreateShapedWindow": { "title": "utf8?" },
           "SDL_utf8strlen": { "str": "utf8" },
           "SDL_atoi": { "str": "utf8" },
@@ -1299,7 +1301,7 @@
           "SDL_GetWindowBordersSize": { "top": "out", "left": "out", "bottom": "out", "right": "out" },
           "SDL_GetWindowGammaRamp": { "red": "Span?(256)", "green": "Span?(256)", "blue": "Span?(256)" },
           "SDL_SetWindowGammaRamp": { "red": "ReadOnlySpan?(256)", "green": "ReadOnlySpan?(256)", "blue": "ReadOnlySpan?(256)" },
-          "SDL_GetWindowICCProfile": { "size": "out" },
+          "SDL_GetWindowICCProfile": { "size": "out", "return": "bytes(size)" },
           "SDL_GetWindowOpacity": { "out_opacity": "out" },
           "SDL_HapticEffectSupported": { "effect": "ref" },
           "SDL_HapticNewEffect": { "effect": "ref" },
@@ -1307,7 +1309,8 @@
           "SDL_JoystickAttachVirtualEx": { "desc": "in" },
           "SDL_JoystickGetAxisInitialState": { "state": "out" },
           "SDL_JoystickGetBall": { "dx": "out", "dy": "out" },
-          "SDL_LoadFile_RW": { "datasize": "out" },
+          "SDL_LoadFile_RW": { "datasize": "out", "return": "bytes(datasize)" },
+          "SDL_LoadWAV_RW": { "spec": "out", "audio_buf": "bytes(audio_len,SDL_FreeWAV)", "audio_len": "out", "return": "value?" },
           "SDL_LockTexture": { "rect": "in?", "pixels": "out", "pitch": "out" },
           "SDL_MixAudio": { "dst": "Span(len)", "src": "ReadOnlySpan(len)" },
           "SDL_MixAudioFormat": { "dst": "Span(len)", "src": "ReadOnlySpan(len)" },
@@ -1471,8 +1474,7 @@
           "The result is a list that an empty entry ends, and the caller frees it.": [
             "SDL_GetPreferredLocales"
           ],
-          "SDL owns the audio buffer, and it goes back to SDL.": [
-            "SDL_LoadWAV_RW",
+          "It gives back what a pointer form allocated.": [
             "SDL_FreeWAV"
           ],
           "A backend reads or writes past the length of the caller, or keeps the buffer.": [

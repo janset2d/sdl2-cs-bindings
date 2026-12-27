@@ -496,6 +496,26 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_GetWindowICCProfile(SDL_Window)"]/*'/>
+        public static byte[]? SDL_GetWindowICCProfile(SDL_Window window)
+        {
+            nuint size = default;
+            var result = SDL_GetWindowICCProfile(window, &size);
+            if (result == 0)
+            {
+                return null;
+            }
+
+            try
+            {
+                return new ReadOnlySpan<byte>((void*)result, checked((int)size)).ToArray();
+            }
+            finally
+            {
+                SDL.SDL_free((nint)result);
+            }
+        }
+
         /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_GetWindowPixelFormat"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]

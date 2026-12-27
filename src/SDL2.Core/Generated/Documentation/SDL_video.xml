@@ -1002,6 +1002,15 @@ the raw ICC profile data on success or NULL on failure; call
 <para>This function is available since SDL 2.0.18.</para>
 </remarks>
 </member>
+<member name="SDL_GetWindowICCProfile(SDL_Window)">
+<summary>Get the raw ICC profile data for the screen the window is currently on.</summary>
+<param name="window">the window to query.</param>
+<returns>
+the raw ICC profile data on success or NULL on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.18.</para></remarks>
+</member>
 <member name="SDL_GetWindowICCProfile(SDL_Window, out nuint)">
 <summary>Get the raw ICC profile data for the screen the window is currently on.</summary>
 <param name="window">the window to query.</param>

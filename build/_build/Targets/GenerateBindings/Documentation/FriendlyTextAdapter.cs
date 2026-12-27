@@ -26,7 +26,7 @@ internal sealed class FriendlyTextAdapter(DocumentationDecisions decisions)
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
 
         // The next paragraph would take the place of the summary in silence.
-        if (MarkdownBlock.Split(sections.Body) is [var summary, ..] && Change((function, form), summary.Text, rules.InBody, rules.IsSuspicious).Length == 0)
+        if (MarkdownBlock.Split(sections.Body) is [var summary, ..] && Change((function, form), summary.Text, rules.InBody, rules.IsSuspicious, rules.IsAboutMemory).Length == 0)
         {
             _errors.Add($"{function}: no rule leaves a summary for its friendly forms");
         }
@@ -38,9 +38,10 @@ internal sealed class FriendlyTextAdapter(DocumentationDecisions decisions)
 
         return sections with
         {
-            Body = Change((function, form), sections.Body, rules.InBody, rules.IsSuspicious),
-            Returns = Change((function, form), sections.Returns, rules.InResult, rules.IsSuspicious),
+            Body = Change((function, form), sections.Body, rules.InBody, rules.IsSuspicious, rules.IsAboutMemory),
+            Returns = Change((function, form), sections.Returns, rules.InResult, rules.IsSuspicious, rules.IsAboutMemory),
             Closing = [.. sections.Closing.Select(text => Change((function, form), text, rules.InBody, rules.IsSuspicious))],
+            SeeAlso = [.. sections.SeeAlso.Where(name => !rules.IsAboutMemory(name))],
             Parameters = texts,
         };
     }
@@ -59,11 +60,15 @@ internal sealed class FriendlyTextAdapter(DocumentationDecisions decisions)
         static bool IsAboutFormat(string sentence) => sentence.Contains('%', StringComparison.Ordinal) || sentence.Contains("printf", StringComparison.Ordinal);
     }
 
-    private string Change((string Function, string Form) member, string text, Func<string, string> rule, Func<string, bool> isSuspicious) => Sentences.Change(text, sentence =>
+    private string Change(
+        (string Function, string Form) member, string text, Func<string, string> rule, Func<string, bool> isSuspicious,
+        Func<string, bool>? isGone = null) => Sentences.Change(text, sentence =>
     {
         var normalized = Sentences.Normalize(sentence);
+        var changed = string.Empty;
 
-        if (!decisions.TryDecide(member.Form, sentence, out var changed) && !decisions.TryDecide(member.Function, sentence, out changed))
+        if (isGone?.Invoke(normalized) != true &&
+            !decisions.TryDecide(member.Form, sentence, out changed) && !decisions.TryDecide(member.Function, sentence, out changed))
         {
             // Only a sentence that a rule changes loses the line breaks of SDL.
             changed = rule(normalized) is var ruled && ruled == normalized ? sentence : ruled;

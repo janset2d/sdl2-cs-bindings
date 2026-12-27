@@ -983,19 +983,74 @@ SDL_LoadWAV("sample.wav", &amp;spec, &amp;buf, &amp;len);
 </remarks>
 <seealso cref="SDL.SDL_FreeWAV"/>
 </member>
+<member name="SDL_LoadWAV_RW(SDL_RWops, int, out SDL_AudioSpec, out byte[]?)">
+<summary>Load the audio data of a WAVE file into memory.</summary>
+<param name="src">The data source for the WAVE data.</param>
+<param name="freesrc">If non-zero, SDL will <i>always</i> free the data source.</param>
+<param name="spec">
+An <see cref="SDL_AudioSpec">SDL_AudioSpec</see> that will be filled in with the wave file's
+format details.
+</param>
+<param name="audio_buf">filled with the audio data, allocated by the function.</param>
+<returns>
+<para>This function, if successfully called, returns <c>spec</c>, which will
+be filled with the audio data format of the wave source data.</para>
+<para>This function returns NULL if the .WAV file cannot be opened, uses
+an unknown data format, or is corrupt; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for
+more information.</para>
+</returns>
+<remarks>
+<para>The entire data portion of the file is then loaded into
+memory and decoded if necessary.</para>
+<para>If <c>freesrc</c> is non-zero, the data source gets automatically closed and
+freed before the function returns.</para>
+<para>Supported formats are RIFF WAVE files with the formats PCM (8, 16, 24, and
+32 bits), IEEE Float (32 bits), Microsoft ADPCM and IMA ADPCM (4 bits), and
+A-law and mu-law (8 bits). Other formats are currently unsupported and
+cause an error.</para>
+<para>The <see cref="SDL_AudioSpec">SDL_AudioSpec</see>
+members <c>freq</c>, <c>channels</c>, and <c>format</c> are set to the values of the audio
+data in the buffer. The <c>samples</c> member is set to a sane default and all
+others are set to zero.</para>
+<para>Because of the underspecification of the .WAV format, there are many
+problematic files in the wild that cause issues with strict decoders. To
+provide compatibility with these files, this decoder is lenient in regards
+to the truncation of the file, the fact chunk, and the size of the RIFF
+chunk. The hints <see cref="SDL.SDL_HINT_WAVE_RIFF_CHUNK_SIZE">SDL_HINT_WAVE_RIFF_CHUNK_SIZE</see>,
+<see cref="SDL.SDL_HINT_WAVE_TRUNCATION">SDL_HINT_WAVE_TRUNCATION</see>, and <see cref="SDL.SDL_HINT_WAVE_FACT_CHUNK">SDL_HINT_WAVE_FACT_CHUNK</see> can be used to
+tune the behavior of the loading process.</para>
+<para>Any file that is invalid (due to truncation, corruption, or wrong values in
+the headers), too big, or unsupported causes an error. Additionally, any
+critical I/O error from the data source will terminate the loading process
+with an error. The function returns NULL on error and in all cases (with
+the exception of <c>src</c> being NULL), an appropriate error message will be
+set.</para>
+<para>It is required that the data source supports seeking.</para>
+<para>Example:</para>
+<code>
+SDL_LoadWAV_RW(SDL_RWFromFile("sample.wav", "rb"), 1, out var spec, out var samples);
+</code>
+<para>Note that the SDL_LoadWAV macro does this same thing for you, but in a less
+messy way:</para>
+<code>
+SDL_LoadWAV("sample.wav", out var spec, out var samples);
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
 <member name="SDL_FreeWAV">
-<summary>Free data previously allocated with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RW">SDL_LoadWAV_RW()</see>.</summary>
+<summary>Free data previously allocated with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RWPtr">SDL_LoadWAV_RW()</see>.</summary>
 <param name="audio_buf">
 a pointer to the buffer created by SDL_LoadWAV() or
-<see cref="SDL.SDL_LoadWAV_RW">SDL_LoadWAV_RW()</see>.
+<see cref="SDL.SDL_LoadWAV_RWPtr">SDL_LoadWAV_RW()</see>.
 </param>
 <remarks>
-<para>After a WAVE file has been opened with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RW">SDL_LoadWAV_RW()</see>
+<para>After a WAVE file has been opened with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RWPtr">SDL_LoadWAV_RW()</see>
 its data can eventually be freed with SDL_FreeWAV(). It is safe to call
 this function with a NULL pointer.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
-<seealso cref="SDL.SDL_LoadWAV_RW"/>
+<seealso cref="SDL.SDL_LoadWAV_RWPtr"/>
 </member>
 <member name="SDL_BuildAudioCVT">
 <summary>Initialize an <see cref="SDL_AudioCVT">SDL_AudioCVT</see> structure for conversion.</summary>
