@@ -7,7 +7,7 @@ namespace Janset.SDL2
     public partial struct SDL_DisplayMode
     {
         [NativeTypeName("Uint32")]
-        public uint format;
+        public SDL_PixelFormatEnum format;
 
         public int w;
 
@@ -951,13 +951,13 @@ namespace Janset.SDL2
         public const uint SDL_WINDOWPOS_UNDEFINED_MASK = 0x1FFF0000U;
 
         [NativeTypeName("#define SDL_WINDOWPOS_UNDEFINED SDL_WINDOWPOS_UNDEFINED_DISPLAY(0)")]
-        public const uint SDL_WINDOWPOS_UNDEFINED = (0x1FFF0000U | (0));
+        public const int SDL_WINDOWPOS_UNDEFINED = 536805376;
 
         [NativeTypeName("#define SDL_WINDOWPOS_CENTERED_MASK 0x2FFF0000u")]
         public const uint SDL_WINDOWPOS_CENTERED_MASK = 0x2FFF0000U;
 
         [NativeTypeName("#define SDL_WINDOWPOS_CENTERED SDL_WINDOWPOS_CENTERED_DISPLAY(0)")]
-        public const uint SDL_WINDOWPOS_CENTERED = (0x2FFF0000U | (0));
+        public const int SDL_WINDOWPOS_CENTERED = 805240832;
     }
     #nullable restore
 }

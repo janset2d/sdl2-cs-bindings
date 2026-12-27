@@ -174,7 +174,7 @@ public sealed class SurfaceAbiTests
                 throw new InvalidOperationException($"SDL_ConvertSurfaceFormat failed: {SdlError.Current}");
             }
 
-            return new ConversionResult(source->w, source->h, converted->w, converted->h, converted->pitch, converted->format->format);
+            return new ConversionResult(source->w, source->h, converted->w, converted->h, converted->pitch, (uint)converted->format->format);
         }
         finally
         {

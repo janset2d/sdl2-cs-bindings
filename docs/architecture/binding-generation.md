@@ -154,7 +154,7 @@ IDs against production registrations. It never resolves installed headers or run
 | Flags | Family allow-list and audit provenance | Suffix match plus allow-list lookup |
 | Records | `records`: a record that SDL owns, then its fields that are not simply read, as `hidden`, `set`, `text` or a span with its length | Every public field is read or needs an entry; a function that returns the address of any other record stops at the friendly forms |
 | Friendly forms | `friendly_forms`: function, then parameter or `return`, then its kind; `raw_forms`: functions by the reason why they only have a pointer form | Every public function with a text or a data pointer needs an entry in one of the two, and a function pointer alone needs none; the header decides which kinds fit |
-| Enum typing | Optional `enum_typing` roster of C symbols, scalar slots and header citations | Staged declaration lookup, ABI width validation and type substitution |
+| Enum typing | Optional `enum_typing` roster of C symbols, slots with one value or a pointer to one, and header citations | Staged declaration lookup, ABI width validation and type substitution |
 | C long | Affected functions | Native-type discriminator, exact-width dispatch and input range checking |
 | Platforms | Views, defines, complete undefine inventory and OS attribution tokens | View merge, neutral subtraction and incompatible-signature refusal |
 | Macros | `macro_header`: our C header that wraps the function-like macros of the family; `left_out_macros`: macros by the reason | The parser translates the inline functions and takes the prefix `Macro_` off; a comparison with an enumerator gets the casts that C# asks for |
@@ -170,7 +170,7 @@ basenames. Omission means an empty roster. The pass matches names with ordinal c
 staged files of one family and backend. It requires one public import on the family class or one
 public struct in the cited source header, and one existing public enum in the family namespace and
 cited enum header. Only fixed-width scalar integer parameters, returns and individually declared
-public instance fields are eligible. The enum backing type must have the same width.
+public instance fields are eligible, and a parameter that points to one `int` or `Uint32` for C to fill. The enum backing type must have the same width.
 The pass refuses a native annotation naming C `long` with any signedness and any `const` or `volatile` qualifier.
 The pass runs on generator output only. It refuses a slot that already has the roster's enum, which
 also reports a roster entry made redundant when a header adopts the enum. Its repeat-application test pins that refusal.
@@ -280,7 +280,7 @@ The normalization sequence is:
 | pointer-aligned | Turn each public `long` or `ulong` field of a record into a property over private pointer-aligned storage |
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
-| enum-typing | Substitute existing enums for the scalar types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
+| enum-typing | Substitute existing enums for the types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
 | explicit-enum-bases | Spell the implicit C# enum base as `int` and preserve existing explicit bases and enum members |
 | record-types | Emit `<Record>Ptr` behind each record of the roster and put it in the place of the pointer in the functions, for a satellite also with the records of Core. Refuse a field that it cannot read without an entry |
 | friendly-forms | Add the forms without text and data pointers over the pointer form, and rename that to `<CName>Ptr` where a `null` would fit both. Refuse a text or a pointer without an entry, an entry that matches nothing, a kind that the header rules out and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend |
