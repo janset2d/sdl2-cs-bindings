@@ -224,6 +224,7 @@ public sealed class CallbackLifetimeTests
     }
 
     [Test]
+    [NotInParallel]
     [Category(AbiCategories.SdlError)]
     public async Task SdlLogSetOutputFunction_Should_Keep_The_Callback_Until_Another_One()
     {

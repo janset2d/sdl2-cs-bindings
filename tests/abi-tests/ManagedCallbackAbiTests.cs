@@ -35,7 +35,7 @@ public sealed class ManagedCallbackAbiTests
     }
 
     [Test]
-    [NotInParallel(AbiParallelKeys.SdlGlobalState)]
+    [NotInParallel]
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.GlobalState)]
     public async Task SdlLogGetOutputFunction_Should_Return_The_Registered_Callback_Through_Its_Slot()
