@@ -31,7 +31,8 @@ internal sealed class FixedBufferRewriter : GeneratedCodeRewriter
 
             if (buffer.Element.ToString() is not ("bool" or "byte" or "sbyte" or "short" or "ushort" or "int" or "uint" or "long" or "ulong" or "char" or "float" or "double"))
             {
-                members[members.IndexOf(nested)] = Wrapper(nested, buffer.Element.ToString(), buffer.Length);
+                var indent = nested.GetLeadingTrivia().LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
+                members[members.IndexOf(nested)] = Wrapper(nested.Identifier.Text, buffer.Element.ToString(), buffer.Length, indent).WithTriviaFrom(nested);
                 continue;
             }
 
@@ -81,14 +82,13 @@ internal sealed class FixedBufferRewriter : GeneratedCodeRewriter
         return field.WithModifiers(field.Modifiers.Add(fixedField.Modifiers.Last())).WithDeclaration(fixedField.Declaration);
     }
 
-    private static MemberDeclarationSyntax Wrapper(StructDeclarationSyntax nested, string element, int length)
+    internal static MemberDeclarationSyntax Wrapper(string name, string element, int length, string indent)
     {
-        var indent = nested.GetLeadingTrivia().LastOrDefault(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
         var fields = string.Join('\n', Enumerable.Range(0, length)
             .Select(index => string.Create(CultureInfo.InvariantCulture, $"{indent}    public {element} e{index};")));
         var text = $$"""
             [StructLayout(LayoutKind.Sequential)]
-            {{indent}}public partial struct {{nested.Identifier.Text}}
+            {{indent}}public partial struct {{name}}
             {{indent}}{
             {{fields}}
 
@@ -104,6 +104,6 @@ internal sealed class FixedBufferRewriter : GeneratedCodeRewriter
             {{indent}}    }
             {{indent}}}
             """;
-        return SyntaxFactory.ParseMemberDeclaration(text)!.WithTriviaFrom(nested);
+        return SyntaxFactory.ParseMemberDeclaration(text)!;
     }
 }

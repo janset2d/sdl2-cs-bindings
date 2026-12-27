@@ -10,7 +10,11 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 internal sealed class EnumSlotEdits(IReadOnlyList<SyntaxNode> declarations, BindingGenerationConfig profile)
 {
     private readonly Dictionary<TypeSyntax, SyntaxToken> _edits = [];
+    private readonly Dictionary<FieldDeclarationSyntax, SyntaxToken> _fields = [];
     private readonly List<string> _errors = [];
+
+    /// <summary>Fields that cannot take the enum themselves: C stores a smaller integer, or an array.</summary>
+    public IReadOnlyDictionary<FieldDeclarationSyntax, SyntaxToken> Fields => _fields;
 
     public IReadOnlyDictionary<TypeSyntax, SyntaxToken> Find()
     {
@@ -49,6 +53,14 @@ internal sealed class EnumSlotEdits(IReadOnlyList<SyntaxNode> declarations, Bind
             }
 
             FindSlots(entry, owners[0], label);
+
+            // A variadic function has a public method over a private import, and the number goes from one to the other.
+            var import = entry.Symbol + StripVarargsRewriter.ImportSuffix;
+
+            foreach (var method in declarations.OfType<MethodDeclarationSyntax>().Where(method => method.Identifier.ValueText == import))
+            {
+                FindSlots(entry, method, label);
+            }
         }
 
         if (_errors.Count != 0)
@@ -124,8 +136,13 @@ internal sealed class EnumSlotEdits(IReadOnlyList<SyntaxNode> declarations, Bind
             }
 
             var basis = EnumTyping.ResolveUnderlyingType(targetEnum).ToString();
-
             var oldType = type.ToString();
+
+            if (type.Parent?.Parent is FieldDeclarationSyntax field && KeepsItsNumber(field, oldType, basis))
+            {
+                _fields.Add(field, targetEnum.Identifier.WithoutTrivia());
+                continue;
+            }
 
             if (Width(oldType) is not int width || width != Width(basis))
             {
@@ -136,6 +153,10 @@ internal sealed class EnumSlotEdits(IReadOnlyList<SyntaxNode> declarations, Bind
             _edits.Add(type, targetEnum.Identifier.WithoutTrivia());
         }
     }
+
+    /// <summary>C keeps the value in a smaller integer or in an array, and the storage has to stay what it is.</summary>
+    private static bool KeepsItsNumber(FieldDeclarationSyntax field, string stored, string basis) =>
+        field.Modifiers.Any(SyntaxKind.FixedKeyword) ? Width(stored) == Width(basis) : Width(stored) < Width(basis);
 
     private static bool HasTheWidthOfLong(string? nativeType) =>
         nativeType is not null && nativeType.IndexOfAny(['*', '&', '[', '(']) < 0 &&
@@ -158,17 +179,11 @@ internal sealed class EnumSlotEdits(IReadOnlyList<SyntaxNode> declarations, Bind
             container.Identifier.ValueText == profile.PrimaryClassName &&
             IsInNamespace(container) &&
             method.Modifiers.Any(SyntaxKind.PublicKeyword) &&
-            method.Modifiers.Any(SyntaxKind.StaticKeyword) &&
-            IsImport(method),
+            method.Modifiers.Any(SyntaxKind.StaticKeyword),
         StructDeclarationSyntax structure => structure.Identifier.ValueText == symbol &&
             structure.Modifiers.Any(SyntaxKind.PublicKeyword) && IsInNamespace(structure),
         _ => false,
     };
-
-    private static bool IsImport(MethodDeclarationSyntax method) =>
-        method.AttributeLists
-            .SelectMany(list => list.Attributes)
-            .Any(attribute => attribute.Name.ToString() is "DllImport" or "LibraryImport");
 
     private static TypeSyntax? FindType(SyntaxNode owner, string slot) => owner switch
     {
@@ -180,7 +195,7 @@ internal sealed class EnumSlotEdits(IReadOnlyList<SyntaxNode> declarations, Bind
         StructDeclarationSyntax structure => structure.Members
             .OfType<FieldDeclarationSyntax>()
             .Where(field => field.Modifiers.Any(SyntaxKind.PublicKeyword) && !field.Modifiers.Any(SyntaxKind.StaticKeyword) &&
-                !field.Modifiers.Any(SyntaxKind.FixedKeyword) && !field.Modifiers.Any(SyntaxKind.ConstKeyword) &&
+                !field.Modifiers.Any(SyntaxKind.ConstKeyword) &&
                 field.Declaration.Type is not RefTypeSyntax && field.Declaration.Variables.Count == 1 &&
                 field.Declaration.Variables[0].Identifier.ValueText == slot)
             .Select(field => field.Declaration.Type)

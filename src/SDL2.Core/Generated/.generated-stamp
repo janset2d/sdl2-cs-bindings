@@ -42,7 +42,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:7f62a4ee2e2a77c1492a79c72a7ffe9f9679389e43e3fa947181bd8c297839c3",
+  "config_fingerprint": "sha256:631091f8979bcbc5ae084cb431411f1248f7eebdcad93ef6c05dffea98b53685",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -678,6 +678,11 @@
               "enum": "SDL_KeyCode",
               "enum_header": "SDL_keycode.h",
               "slot": "sym"
+            },
+            {
+              "enum": "SDL_Keymod",
+              "enum_header": "SDL_keycode.h",
+              "slot": "mod"
             }
           ],
           "source_header": "SDL_keyboard.h",
@@ -700,6 +705,11 @@
               "enum": "SDL_RendererFlags",
               "enum_header": "SDL_render.h",
               "slot": "flags"
+            },
+            {
+              "enum": "SDL_PixelFormatEnum",
+              "enum_header": "SDL_pixels.h",
+              "slot": "texture_formats"
             }
           ],
           "source_header": "SDL_render.h",
@@ -744,6 +754,11 @@
               "enum": "SDL_MouseWheelDirection",
               "enum_header": "SDL_mouse.h",
               "slot": "direction"
+            },
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
             }
           ],
           "source_header": "SDL_events.h",
@@ -755,10 +770,567 @@
               "enum": "SDL_SensorType",
               "enum_header": "SDL_sensor.h",
               "slot": "sensor"
+            },
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
             }
           ],
           "source_header": "SDL_events.h",
           "symbol": "SDL_ControllerSensorEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_CommonEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            },
+            {
+              "enum": "SDL_DisplayEventID",
+              "enum_header": "SDL_video.h",
+              "slot": "event"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_DisplayEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            },
+            {
+              "enum": "SDL_WindowEventID",
+              "enum_header": "SDL_video.h",
+              "slot": "event"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_WindowEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_KeyboardEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_TextEditingEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_TextEditingExtEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_TextInputEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_MouseMotionEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_MouseButtonEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_JoyAxisEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_JoyBallEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_JoyHatEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_JoyButtonEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_JoyDeviceEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_JoyBatteryEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            },
+            {
+              "enum": "SDL_GameControllerAxis",
+              "enum_header": "SDL_gamecontroller.h",
+              "slot": "axis"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_ControllerAxisEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            },
+            {
+              "enum": "SDL_GameControllerButton",
+              "enum_header": "SDL_gamecontroller.h",
+              "slot": "button"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_ControllerButtonEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_ControllerDeviceEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_ControllerTouchpadEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_AudioDeviceEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_TouchFingerEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_MultiGestureEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_DollarGestureEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_DropEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_SensorEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_QuitEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_UserEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_SysWMEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_Event"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "minType"
+            },
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "maxType"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_PeepEvents"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_HasEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "minType"
+            },
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "maxType"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_HasEvents"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_FlushEvent"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "minType"
+            },
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "maxType"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_FlushEvents"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_EventState"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "$return"
+            }
+          ],
+          "source_header": "SDL_events.h",
+          "symbol": "SDL_RegisterEvents"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_EventType",
+              "enum_header": "SDL_events.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_macros.h",
+          "symbol": "SDL_GetEventState"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_JoystickType",
+              "enum_header": "SDL_joystick.h",
+              "slot": "type"
+            }
+          ],
+          "source_header": "SDL_joystick.h",
+          "symbol": "SDL_VirtualJoystickDesc"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_LogCategory",
+              "enum_header": "SDL_log.h",
+              "slot": "category"
+            }
+          ],
+          "source_header": "SDL_log.h",
+          "symbol": "SDL_LogSetPriority"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_LogCategory",
+              "enum_header": "SDL_log.h",
+              "slot": "category"
+            }
+          ],
+          "source_header": "SDL_log.h",
+          "symbol": "SDL_LogGetPriority"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_LogCategory",
+              "enum_header": "SDL_log.h",
+              "slot": "category"
+            }
+          ],
+          "source_header": "SDL_log.h",
+          "symbol": "SDL_LogVerbose"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_LogCategory",
+              "enum_header": "SDL_log.h",
+              "slot": "category"
+            }
+          ],
+          "source_header": "SDL_log.h",
+          "symbol": "SDL_LogDebug"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_LogCategory",
+              "enum_header": "SDL_log.h",
+              "slot": "category"
+            }
+          ],
+          "source_header": "SDL_log.h",
+          "symbol": "SDL_LogInfo"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_LogCategory",
+              "enum_header": "SDL_log.h",
+              "slot": "category"
+            }
+          ],
+          "source_header": "SDL_log.h",
+          "symbol": "SDL_LogWarn"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_LogCategory",
+              "enum_header": "SDL_log.h",
+              "slot": "category"
+            }
+          ],
+          "source_header": "SDL_log.h",
+          "symbol": "SDL_LogError"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_LogCategory",
+              "enum_header": "SDL_log.h",
+              "slot": "category"
+            }
+          ],
+          "source_header": "SDL_log.h",
+          "symbol": "SDL_LogCritical"
+        },
+        {
+          "slots": [
+            {
+              "enum": "SDL_LogCategory",
+              "enum_header": "SDL_log.h",
+              "slot": "category"
+            }
+          ],
+          "source_header": "SDL_log.h",
+          "symbol": "SDL_LogMessage"
         }
       ],
       "excluded_functions": [
@@ -1293,6 +1865,12 @@
         },
         "SDL_LoadFunction": {
           "name": "utf8"
+        },
+        "SDL_LoadWAV_RW": {
+          "audio_buf": "freed(audio_len)",
+          "audio_len": "out",
+          "return": "value?",
+          "spec": "out"
         },
         "SDL_LockTexture": {
           "pitch": "out",
@@ -1931,9 +2509,6 @@
         "For a console without .NET.": [
           "SDL_PS2_SKIP_IOP_RESET"
         ],
-        "Needs a form of SDL_LoadWAV_RW without pointers first.": [
-          "SDL_LoadWAV"
-        ],
         "The function itself is left out.": [
           "SDL_CreateThread",
           "SDL_CreateThreadWithStackSize"
@@ -2258,15 +2833,14 @@
           "SDL_qsort",
           "SDL_realloc"
         ],
+        "Gives back what the pointer form of SDL_LoadWAV_RW allocated.": [
+          "SDL_FreeWAV"
+        ],
         "SDL keeps the memory after the call.": [
           "SDL_CreateRGBSurfaceFrom",
           "SDL_CreateRGBSurfaceWithFormatFrom",
           "SDL_RWFromConstMem",
           "SDL_RWFromMem"
-        ],
-        "SDL owns the audio buffer, and it goes back to SDL.": [
-          "SDL_LoadWAV_RW",
-          "SDL_FreeWAV"
         ],
         "SDL writes outside the surface unless the caller has clipped the rectangles. The upper blits clip.": [
           "SDL_LowerBlit",
@@ -2522,28 +3096,28 @@
     "Compat/Platforms/WindowsDesktop/SDL_system.g.cs": "sha256:2e205a0bb369a2d03d5c79d6655e3451116a514cb780e329f3218f39b2fdc89f",
     "Compat/SDL_assert.g.cs": "sha256:faee63beba7162c5eb768adaee9bed09a006725a765115ea4ef420cf6a34c5c4",
     "Compat/SDL_atomic.g.cs": "sha256:b60c34adfd2d5a2905c701cbbdda157f3219d3383413a0f958a3dbdd247bdd21",
-    "Compat/SDL_audio.g.cs": "sha256:9a35ac44580be46449fd40741e250a9c466f59aba257d0bed42385b950e4c878",
+    "Compat/SDL_audio.g.cs": "sha256:6d132f2d096dcb8908fac4bceee6f2dd5f6a5d696ca05f542c244cefaf050542",
     "Compat/SDL_bits.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Compat/SDL_blendmode.g.cs": "sha256:acd708a9708b804802cb2a3c487ae4c4c40aff6bb786b23ce1f99d5d21663b2e",
     "Compat/SDL_clipboard.g.cs": "sha256:1ed459685533818ed7f1f702b5bb48964119913df2178117181dadfab968071d",
     "Compat/SDL_cpuinfo.g.cs": "sha256:0eea2461ef24a2aa3b2a7d1c058e2bdc71850f231ad3a865e450f5c8240ddc72",
     "Compat/SDL_endian.g.cs": "sha256:7d9787846d3a5b9059e8eb5dd36332658327635aec35f43b876e258de2ce339e",
     "Compat/SDL_error.g.cs": "sha256:76e7a987aed516f610114bb79c57430543edb941d04af34f2820b61cbb56bbc7",
-    "Compat/SDL_events.g.cs": "sha256:d0e6ae5c76350bd467b6b5f92457378efdaa111686130f10191556351309ab6d",
+    "Compat/SDL_events.g.cs": "sha256:c61aa7f5b30d6b59b43bf6f00c5e7cdaf458ad8a643f0a49cd9fad323351441f",
     "Compat/SDL_filesystem.g.cs": "sha256:de7e55d645f3de7f9a90dd8209f5f481b267d8c8ae58e819c68a4b99c963895d",
     "Compat/SDL_gamecontroller.g.cs": "sha256:1b540f72a34ab2f379ac6ae90f8dc4cb50ac8689be6f029fd2c749e31f628822",
     "Compat/SDL_gesture.g.cs": "sha256:6a1b6a7141bd5838751a385b91afe74a2379569d618c590d86fd94ef908cde2c",
     "Compat/SDL_guid.g.cs": "sha256:389a0b14b083540a1580b98b912e297a6093a53e16771fbc403f405a77efc77c",
-    "Compat/SDL_haptic.g.cs": "sha256:aff410a1ccccb63a525dc60600a79fb87996729db1a1a6dad59865b696d08fcf",
+    "Compat/SDL_haptic.g.cs": "sha256:cae9ad8c1f4e1c045c1859971e6839f384adefe907ed99998c48ba5b510d271f",
     "Compat/SDL_hidapi.g.cs": "sha256:3092596aeaf5c9a9dbc22ed410092d9a29537c057e12c2caa361b1764c4a424a",
     "Compat/SDL_hints.g.cs": "sha256:aa599276954781194983f3b80c42fbf0c2caf06d15c1b05ca228ed13f89d5e13",
-    "Compat/SDL_joystick.g.cs": "sha256:cf48c2dddbec8e63963d8eca13242ee9235f558a88581ac62bdcb6d53a5cbbe3",
-    "Compat/SDL_keyboard.g.cs": "sha256:9bf4f7bdf11da81d1b40a28451740b215ba19af6c1665a5a4537019db8693cdd",
+    "Compat/SDL_joystick.g.cs": "sha256:d43ee9796a6029deeb4dc66c830cf8b44028412eba389b5eb3f10387ac7144c7",
+    "Compat/SDL_keyboard.g.cs": "sha256:31e52818ff665b263226e7135a9360534aaf02e613dceeeb19d128ce0ada8697",
     "Compat/SDL_keycode.g.cs": "sha256:d1f128aae96bd2df32a1754ba572ddc1aec6efc7f5c590d3bb1840d1e96e9d7a",
     "Compat/SDL_loadso.g.cs": "sha256:cab5cf1c99a19db3a8f4d21651a92b306cd21d014105a8643f57104e79606503",
     "Compat/SDL_locale.g.cs": "sha256:1fee3ef07957d3f7f3cc58feacb26c2ce932019ddd730237650e82f63f24d48e",
-    "Compat/SDL_log.g.cs": "sha256:c326ad83133ddce72690392176cbce1d9854b88776b6d471c265d1a9f3c61fb7",
-    "Compat/SDL_macros.g.cs": "sha256:5e2596b6a0051221bc9e240febe462cb39124a3a5efbbef1e43daf05f868a114",
+    "Compat/SDL_log.g.cs": "sha256:b626d4f096304a64dda69ab5908e909ba9f3d5681a5d9268176e6023ec798266",
+    "Compat/SDL_macros.g.cs": "sha256:582a246f13822a6b5d61f607976d930faa6535aab2496bfd5836d8f1d4fbf5f5",
     "Compat/SDL_main.g.cs": "sha256:681b7b58a2e7c49207e9f9ab12ac41d3f09eb0ef41a4f5e9ba1e292933cf10b5",
     "Compat/SDL_messagebox.g.cs": "sha256:0949538fa9156f6768951be23ace887c9a289e12987a6fe9db9866bd747a90ad",
     "Compat/SDL_metal.g.cs": "sha256:98b6112d856c0a0dc3c807ea36ce891353b74ae0e957b658111c284b55aac521",
@@ -2555,7 +3129,7 @@
     "Compat/SDL_power.g.cs": "sha256:f7b755eaae62b893302ab13727bf8aec148d921005b13aa66fe7216696b22454",
     "Compat/SDL_quit.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Compat/SDL_rect.g.cs": "sha256:e00a32704d906135d04cf665d18157e7763ea24de850b7ed72f6bec7428fbbe8",
-    "Compat/SDL_render.g.cs": "sha256:354381174108fbd91e660a78cefc1f9ae54bdab5a43705a05222186c8a751bb8",
+    "Compat/SDL_render.g.cs": "sha256:d469e0c26df86b4d97e7b936ea868cb8d4e8c46c6d91e06be6234efb6130acee",
     "Compat/SDL_required.g.cs": "sha256:6549adf0a78825b2b29e3b25de5e4889307b87392385eae080f7f3e7957778cd",
     "Compat/SDL_revision.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Compat/SDL_rwops.g.cs": "sha256:6333d684bd038fb8a251c930ac840d8ccc68e43273a18f2db97b88d462c5e17c",
@@ -2590,28 +3164,28 @@
     "Modern/Platforms/WindowsDesktop/SDL_system.g.cs": "sha256:341bae4462cfaca28c1d17a854395c0ee82f05f747810cd8c3ad180b6aca11cf",
     "Modern/SDL_assert.g.cs": "sha256:206f1d967f3e2f683886534f9e7d16bf9bda8420d5c53955ec1c197917c7a21c",
     "Modern/SDL_atomic.g.cs": "sha256:00748b22c4af8521915824a639e08eea80dd47824a53b4d11f6febb10ffa040f",
-    "Modern/SDL_audio.g.cs": "sha256:b79020e27088c19bc8cd029cc3b334e50c3df40ee7c81c4568d317332110d782",
+    "Modern/SDL_audio.g.cs": "sha256:3c84a727ccd68fb751722b25b9554338ba7adf08f7698fcd798d9c643eaa25aa",
     "Modern/SDL_bits.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Modern/SDL_blendmode.g.cs": "sha256:9c9d94989e97c1ae7dd542fc9bec2fee3e7cdd6d86b389042e5dd65fb40e2d3f",
     "Modern/SDL_clipboard.g.cs": "sha256:f07022bb606c6abe76853c538ab012c343b80ba7ed6b07718476b0423c8b0bf0",
     "Modern/SDL_cpuinfo.g.cs": "sha256:85a0b5d0bb75166f640702fdd9f75c3c2defda4575d8b544f36b94ca5d02e0ef",
     "Modern/SDL_endian.g.cs": "sha256:7d9787846d3a5b9059e8eb5dd36332658327635aec35f43b876e258de2ce339e",
     "Modern/SDL_error.g.cs": "sha256:1fe7ef6486f4fe7341bb01a04b0a35b4e7f94f02f9923dffae679330eb652499",
-    "Modern/SDL_events.g.cs": "sha256:9f19ee447efcaea19e1b4932695eb4d5400405beee4378644b4bc15e46a36b6a",
+    "Modern/SDL_events.g.cs": "sha256:e606778c8d30c8e7e80d8794cd1786a99829cb1b2501a9935abfb5ec9ddfe1d5",
     "Modern/SDL_filesystem.g.cs": "sha256:c56360cb677ff8aad639d21e3b84fa579438af69a7a7abc687250b21f9d92f41",
     "Modern/SDL_gamecontroller.g.cs": "sha256:8eb6d33de1c81f3252bc8c72ff47eebb8f99bd0f1e8fd01924c36c47332d2df4",
     "Modern/SDL_gesture.g.cs": "sha256:b7d8ea045108a5430b4f68c5648a486e86b096b8e58463b978fc665e8f2796ff",
     "Modern/SDL_guid.g.cs": "sha256:de54cfdf81bafcb853114d415818b5e4c3a41fa0d582da637fa0c7f4957222fe",
-    "Modern/SDL_haptic.g.cs": "sha256:02252af970d2ebfe83d84e39141ad9f73634b1585487faa340873651cb598d75",
+    "Modern/SDL_haptic.g.cs": "sha256:d6f9fd3b45de3a926d7db6e47ce7de5d7c0b434e06118b72889c10943045afe6",
     "Modern/SDL_hidapi.g.cs": "sha256:cc3885d6052e0e9b2038456d9b7eeb17d06cb9e43f341dc6ade58705b910eabb",
     "Modern/SDL_hints.g.cs": "sha256:710ec1343cc619ed95ce7d037692bb41f91a5fafb1c1012ad0a5c3e75f50cde2",
-    "Modern/SDL_joystick.g.cs": "sha256:6343fc89b8cfdb713b724f0e55d32b5c8dd4fc7a8a209ebef44123857dc97891",
-    "Modern/SDL_keyboard.g.cs": "sha256:4ace42647c5c914e7e0908b1bc7a91b6373986c1ee9c2a8bad7488051a8048e6",
+    "Modern/SDL_joystick.g.cs": "sha256:7faa2debb4b1a8a7e1ca94cf57492ebe78248887e6a0c7908a47880569b2f139",
+    "Modern/SDL_keyboard.g.cs": "sha256:22de4c0b5e2df938f6582c8c62e60815d73a87465b3be83b2487d2eadda3a889",
     "Modern/SDL_keycode.g.cs": "sha256:d1f128aae96bd2df32a1754ba572ddc1aec6efc7f5c590d3bb1840d1e96e9d7a",
     "Modern/SDL_loadso.g.cs": "sha256:5852d251add24d09324add64fb3fb9d0f70d36fe99ab141a8ed57a7b98392f11",
     "Modern/SDL_locale.g.cs": "sha256:836703f028e68321b98ff728aeadd2cf27d540289555016568c4d80c7433a198",
-    "Modern/SDL_log.g.cs": "sha256:fa8bbb02c88f3228464215b89dd09f101b3008b3248c225ebb888db68be736be",
-    "Modern/SDL_macros.g.cs": "sha256:5e2596b6a0051221bc9e240febe462cb39124a3a5efbbef1e43daf05f868a114",
+    "Modern/SDL_log.g.cs": "sha256:ae7d613f2eda2af4bc91523e589b0612ce0ee44a234f19905174b4e5f339445e",
+    "Modern/SDL_macros.g.cs": "sha256:582a246f13822a6b5d61f607976d930faa6535aab2496bfd5836d8f1d4fbf5f5",
     "Modern/SDL_main.g.cs": "sha256:ac623bb71ba05705aaa920cbe5aecbbc94c20ca4415ea2d4ba5ab8ab8fe9cb85",
     "Modern/SDL_messagebox.g.cs": "sha256:a6b27610335eea74e6426b175ac48316fd594787c1fb476c6be74083c47de5c9",
     "Modern/SDL_metal.g.cs": "sha256:a890afffceb15043721a28b3472c813ae8d4f9c89d0e67e6b7e88ca8e60513f9",
@@ -2623,7 +3197,7 @@
     "Modern/SDL_power.g.cs": "sha256:9914aac1134bf2dd0e51c9f6cd313dfee488e0b23f5861a07599f00341dce218",
     "Modern/SDL_quit.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Modern/SDL_rect.g.cs": "sha256:69bcfd50d29e29ab4b461a672dfa3c454d3311bd6432933f1720f41a10a74855",
-    "Modern/SDL_render.g.cs": "sha256:b1af1d035ab147ceef66029555c4e0f168deca44db20945f8bd90b579d22050e",
+    "Modern/SDL_render.g.cs": "sha256:b69011e2e6540535376ffde68df6c9d41d2b5111ffabce22c8c238501c21f0e3",
     "Modern/SDL_required.g.cs": "sha256:5953d7725096d5d9e233d3b8a4136a50d07cb1d622026e3bd2a86ce0bf37981a",
     "Modern/SDL_revision.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Modern/SDL_rwops.g.cs": "sha256:97d6a86148cd784b24587a02cec92e016fb2aea7413836ba34a85cc4bdb48dba",
@@ -2780,14 +3354,14 @@
     "build/_build/Targets/GenerateBindings/PostProcess/DllImportToLibraryImportRewriter.cs": "sha256:3837eaf5ee2887b2b80f06c09db968fe6e84597dad85d8e80895fea81fc64fa7",
     "build/_build/Targets/GenerateBindings/PostProcess/ElementIndexerRewriter.cs": "sha256:a4c644e0e658b30dc1158660661bc31cc7d1361bc29781e776290fc28e5393f7",
     "build/_build/Targets/GenerateBindings/PostProcess/EnumComparisonRewriter.cs": "sha256:36f2bf8969bc6cab5fb58b0b7e2f600a297dc5c173572c19e53ac73e3237072c",
-    "build/_build/Targets/GenerateBindings/PostProcess/EnumSlotEdits.cs": "sha256:9e4d9b8ba717b22d92c1a20c8d712b36b85d797a92a2bf5accba4fd7624e1425",
-    "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:3b71758498895cd0c555d62a1c6bc47de857c3dbe68221f5c508c72240c75deb",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumSlotEdits.cs": "sha256:c57dd82c14c08772bc50920beee735d8fd805c6670da3d8dedd3b6ff6681956b",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:679cec0d4a94bdd42b724cff99cca4b5dfcb71632c6ce19caea54c37ab6ae1b7",
     "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
-    "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:2ddd17f31df7e2f3471150820203da105accb353a3fce979213ddf225e840ec9",
+    "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:f56642032bb6c6b5a199c57eb8382dfe623d9602745cc7c374cb935a19d6f473",
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:db08fbc8f5163544d0cdf2a09764d6b8fd553bfda56cafa74f11f95362ab1a8b",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:9f54e548721b31cfb77fccee32a3996b5d9b295f1acbdda460b1cc0d05f1a8f1",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:2b76f6e87055baa5bd9642ed7c3ac9df59980cda796d0ca3e50372dab5d26939",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:39abdb8ef0849b27cab03bb8e77182bfe42ae268e15ecb435661ec4a3e00e34a",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:85f2c541c9bdbca64c0f1ea097349e495dd0fe8d04151467eca724fb543f0010",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:36ebac368e136343f1f2d6e0ba81ee0ab7a60c4d055a4caff64b04863856a61d",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -2798,7 +3372,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/PointerAlignedFieldRewriter.cs": "sha256:49e45aeb361994dc5bebdf6baec5a5edd1c29b6e1f69115c3004feff294519b2",
     "build/_build/Targets/GenerateBindings/PostProcess/RecordTypesRewriter.cs": "sha256:6e432e136e30947ca5d2088568998427a34bd8d06552541f200db0c12e7754f4",
     "build/_build/Targets/GenerateBindings/PostProcess/SdlBoolStructRewriter.cs": "sha256:fe96d70e55a04083dff6ecb413ce376b3d2ca158dcee2eae2c97a77c80ca3c2d",
-    "build/_build/Targets/GenerateBindings/PostProcess/StripVarargsRewriter.cs": "sha256:7fd8a08b0adeeab648853587f09fb60646e6256899fa3927bc30c846fea760be",
+    "build/_build/Targets/GenerateBindings/PostProcess/StripVarargsRewriter.cs": "sha256:3c7dfa049f5d5dd9a1a7ed66689594533e53caa5fc5e90efad5483eb0ea29732",
     "build/_build/Targets/GenerateBindings/PostProcess/StructLayoutSequentialRewriter.cs": "sha256:7464f07cf8b025c42791c3d3e9e8558f96bd7e029c9aabe59d684cc351881c35",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueFamilyIdentity.cs": "sha256:9fc4fb12389222fc5472fa848e4f91d686fe3c9b66f14636150dd4be21318f82",
     "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:a53159d0e7bef965061bff9b9590797c09c5bdb77047838d3fe4e671778fe158",
@@ -2819,7 +3393,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Core/SDL2.Core.csproj": "sha256:0cdc7750ceb02896350f86c4a1ed9e70050e42821a789acec032fb633289f2d8"
   },
-  "generator_source_fingerprint": "sha256:6f9b557aea47cbfc1fcb5d0752876e5c13ef9eccec6fe7ac5e240fa8c750b22f",
+  "generator_source_fingerprint": "sha256:8d67eab0b57ac32615fd6399635c452ad169c09d1867dc93f4f001237aca2c3e",
   "header_count": 51,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,
@@ -3051,7 +3625,7 @@
     "build/binding-generation/rsp/per-header/SDL_surface.rsp": "sha256:23025721821f2f37486330d956d42d3989accd24f678a74e5a9b88ae27771d85",
     "build/binding-generation/rsp/per-header/SDL_system.rsp": "sha256:aa78f4845a41e3f189633d441e7a3206a7dc7aa923bd554fa0b2f7e0904deda7",
     "build/binding-generation/rsp/per-header/SDL_vulkan.rsp": "sha256:d50dd553c2ca671841ecd5cda5f456f9ba30c00ff06f34b0d01e7db30a5c8a97",
-    "build/binding-generation/rsp/sdl2-core.rsp": "sha256:c251bbfbafe94e9d118886a5f267d1c0546109d9c81b058b820a4402925fe31a"
+    "build/binding-generation/rsp/sdl2-core.rsp": "sha256:53fc413342b90544d900f019b6981ecf3dfbdadaab97d661ad587933c8abd191"
   },
   "schema_version": 3,
   "selected_headers": [

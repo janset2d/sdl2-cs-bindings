@@ -189,6 +189,7 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
 
         return kind switch
         {
+            { Name: FriendlyFormKind.Freed, Length.Length: > 0 } => nativeType == "Uint8 **" && length is "uint*" && SaysWhetherItFailed(form, kind.Length),
             { Name: not (FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span), Length.Length: > 0 } => false,
             { Name: FriendlyFormKind.Pointer, TakesNull: false } => !isText,
             { Name: FriendlyFormKind.Utf8 } when parameter is null => isText,
@@ -206,6 +207,10 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             _ => false,
         };
     }
+
+    /// <summary>No bytes and a failure both leave NULL behind, so the result has to tell them apart.</summary>
+    private static bool SaysWhetherItFailed(Dictionary<string, FriendlyFormKind> form, string length) =>
+        form.GetValueOrDefault(length)?.Name == FriendlyFormKind.Out && form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.Value, TakesNull: true };
 
     private static bool IsCounted(FriendlyFormKind kind, SeparatedSyntaxList<ParameterSyntax> parameters)
     {
@@ -243,8 +248,9 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
     private static MethodDeclarationSyntax FriendlyForm(
         MethodDeclarationSyntax method, Dictionary<string, FriendlyFormKind> form, string pointerName, bool byteSpans, bool leavesOutLast = false)
     {
-        var parts = new FriendlyFormParts();
         var parameters = method.ParameterList.Parameters;
+        var local = parameters.Any(parameter => parameter.Identifier.ValueText == "result") ? "returned" : "result";
+        var parts = new FriendlyFormParts(local);
 
         foreach (var parameter in parameters)
         {
@@ -271,7 +277,6 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
 
         var call = $"{pointerName}({parts.Arguments})";
         var returnType = method.ReturnType.ToString();
-        var local = parameters.Any(parameter => parameter.Identifier.ValueText == "result") ? "returned" : "result";
         var result = returnType == "void" ? null : local;
 
         // The tests for null stand here and not in a helper. On x86, .NET 11.0.0 and 11.0.1 pass the argument of the
@@ -299,7 +304,7 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         }
 
         return (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
-            $"public static {returnType} {method.Identifier.ValueText}({parts.Parameters})\n{{\n{parts.Body(call, local, result)}\n}}")!;
+            $"public static {returnType} {method.Identifier.ValueText}({parts.Parameters})\n{{\n{parts.Body(call, result)}\n}}")!;
     }
 
     private static AttributeListSyntax Priority() => ((MethodDeclarationSyntax)SyntaxFactory

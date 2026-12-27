@@ -47,6 +47,15 @@ public static partial class SDL
     /// <inheritdoc cref="SDL_GameControllerAddMappingsFromFile(string)"/>
     public static int SDL_GameControllerAddMappingsFromFile(ReadOnlySpan<byte> file) => SDL_GameControllerAddMappingsFromRW(SDL_RWFromFile(file, "rb"u8), 1);
 
+    /// <summary>Loads a WAV file. The samples are a copy, so there is nothing to free. Null says that it failed.</summary>
+    [OverloadResolutionPriority(1)]
+    public static SDL_AudioSpec? SDL_LoadWAV(string file, out SDL_AudioSpec spec, out byte[]? audio_buf) =>
+        SDL_LoadWAV_RW(SDL_RWFromFile(file, "rb"), 1, out spec, out audio_buf);
+
+    /// <inheritdoc cref="SDL_LoadWAV(string, out SDL_AudioSpec, out byte[])"/>
+    public static SDL_AudioSpec? SDL_LoadWAV(ReadOnlySpan<byte> file, out SDL_AudioSpec spec, out byte[]? audio_buf) =>
+        SDL_LoadWAV_RW(SDL_RWFromFile(file, "rb"u8), 1, out spec, out audio_buf);
+
     /// <summary>Sets the error text that SDL uses for a wrong argument and returns -1.</summary>
     public static int SDL_InvalidParamError(string param) => SDL_SetError($"Parameter '{param}' is invalid");
 
@@ -54,6 +63,6 @@ public static partial class SDL
     public static SDL_bool SDL_QuitRequested()
     {
         SDL_PumpEvents();
-        return SDL_PeepEvents([], SDL_eventaction.SDL_PEEKEVENT, (uint)SDL_EventType.SDL_QUIT, (uint)SDL_EventType.SDL_QUIT) > 0;
+        return SDL_PeepEvents([], SDL_eventaction.SDL_PEEKEVENT, SDL_EventType.SDL_QUIT, SDL_EventType.SDL_QUIT) > 0;
     }
 }

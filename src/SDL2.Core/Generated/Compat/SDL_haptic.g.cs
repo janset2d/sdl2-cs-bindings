@@ -379,52 +379,52 @@ namespace Janset.SDL2
         public static extern int SDL_HapticRumbleStop(SDL_Haptic haptic);
 
         [NativeTypeName("#define SDL_HAPTIC_CONSTANT (1u<<0)")]
-        public const uint SDL_HAPTIC_CONSTANT = (1U << 0);
+        public const int SDL_HAPTIC_CONSTANT = 1;
 
         [NativeTypeName("#define SDL_HAPTIC_SINE (1u<<1)")]
-        public const uint SDL_HAPTIC_SINE = (1U << 1);
+        public const int SDL_HAPTIC_SINE = 2;
 
         [NativeTypeName("#define SDL_HAPTIC_LEFTRIGHT (1u<<2)")]
-        public const uint SDL_HAPTIC_LEFTRIGHT = (1U << 2);
+        public const int SDL_HAPTIC_LEFTRIGHT = 4;
 
         [NativeTypeName("#define SDL_HAPTIC_TRIANGLE (1u<<3)")]
-        public const uint SDL_HAPTIC_TRIANGLE = (1U << 3);
+        public const int SDL_HAPTIC_TRIANGLE = 8;
 
         [NativeTypeName("#define SDL_HAPTIC_SAWTOOTHUP (1u<<4)")]
-        public const uint SDL_HAPTIC_SAWTOOTHUP = (1U << 4);
+        public const int SDL_HAPTIC_SAWTOOTHUP = 16;
 
         [NativeTypeName("#define SDL_HAPTIC_SAWTOOTHDOWN (1u<<5)")]
-        public const uint SDL_HAPTIC_SAWTOOTHDOWN = (1U << 5);
+        public const int SDL_HAPTIC_SAWTOOTHDOWN = 32;
 
         [NativeTypeName("#define SDL_HAPTIC_RAMP (1u<<6)")]
-        public const uint SDL_HAPTIC_RAMP = (1U << 6);
+        public const int SDL_HAPTIC_RAMP = 64;
 
         [NativeTypeName("#define SDL_HAPTIC_SPRING (1u<<7)")]
-        public const uint SDL_HAPTIC_SPRING = (1U << 7);
+        public const int SDL_HAPTIC_SPRING = 128;
 
         [NativeTypeName("#define SDL_HAPTIC_DAMPER (1u<<8)")]
-        public const uint SDL_HAPTIC_DAMPER = (1U << 8);
+        public const int SDL_HAPTIC_DAMPER = 256;
 
         [NativeTypeName("#define SDL_HAPTIC_INERTIA (1u<<9)")]
-        public const uint SDL_HAPTIC_INERTIA = (1U << 9);
+        public const int SDL_HAPTIC_INERTIA = 512;
 
         [NativeTypeName("#define SDL_HAPTIC_FRICTION (1u<<10)")]
-        public const uint SDL_HAPTIC_FRICTION = (1U << 10);
+        public const int SDL_HAPTIC_FRICTION = 1024;
 
         [NativeTypeName("#define SDL_HAPTIC_CUSTOM (1u<<11)")]
-        public const uint SDL_HAPTIC_CUSTOM = (1U << 11);
+        public const int SDL_HAPTIC_CUSTOM = 2048;
 
         [NativeTypeName("#define SDL_HAPTIC_GAIN (1u<<12)")]
-        public const uint SDL_HAPTIC_GAIN = (1U << 12);
+        public const int SDL_HAPTIC_GAIN = 4096;
 
         [NativeTypeName("#define SDL_HAPTIC_AUTOCENTER (1u<<13)")]
-        public const uint SDL_HAPTIC_AUTOCENTER = (1U << 13);
+        public const int SDL_HAPTIC_AUTOCENTER = 8192;
 
         [NativeTypeName("#define SDL_HAPTIC_STATUS (1u<<14)")]
-        public const uint SDL_HAPTIC_STATUS = (1U << 14);
+        public const int SDL_HAPTIC_STATUS = 16384;
 
         [NativeTypeName("#define SDL_HAPTIC_PAUSE (1u<<15)")]
-        public const uint SDL_HAPTIC_PAUSE = (1U << 15);
+        public const int SDL_HAPTIC_PAUSE = 32768;
 
         [NativeTypeName("#define SDL_HAPTIC_POLAR 0")]
         public const int SDL_HAPTIC_POLAR = 0;

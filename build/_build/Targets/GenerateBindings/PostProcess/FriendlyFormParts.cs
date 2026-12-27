@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Build.Targets.GenerateBindings.PostProcess;
 
 /// <summary>Collects the parameters of one friendly form and what turns them into the arguments of the pointer form.</summary>
-internal sealed class FriendlyFormParts
+internal sealed class FriendlyFormParts(string resultLocal)
 {
     private readonly List<(string Text, bool HasDefault)> _parameters = [];
     private readonly List<string> _arguments = [];
@@ -26,14 +26,14 @@ internal sealed class FriendlyFormParts
         }
     }
 
-    /// <summary>The body that calls the pointer form. <paramref name="result"/> says what it returns in terms of the local <paramref name="local"/>.</summary>
-    public string Body(string call, string local, string? result)
+    /// <summary>The body that calls the pointer form. <paramref name="result"/> says what it returns in terms of the local for the result.</summary>
+    public string Body(string call, string? result)
     {
         var statements = result is null
             ? $"{call};\n{_outputs}"
-            : $"var {local} = {call};\n{_outputs}return {result};\n";
+            : $"var {resultLocal} = {call};\n{_outputs}return {result};\n";
 
-        if (_outputs.Length == 0 && result == local)
+        if (_outputs.Length == 0 && result == resultLocal)
         {
             statements = $"return {call};\n";
         }
@@ -56,6 +56,12 @@ internal sealed class FriendlyFormParts
             case FriendlyFormKind.Utf16:
                 Add($"string {identifier}", $"(ushort*){local}Pointer");
                 Pin($"char* {local}Pointer = {identifier} ?? throw new ArgumentNullException(nameof({identifier}))");
+                break;
+            case FriendlyFormKind.Freed when kind.Length.Length > 0:
+                // SDL has freed the memory itself when it failed. No bytes are no failure, although their address is NULL as well.
+                Add($"out byte[]? {identifier}", $"&{local}Value");
+                Line(_locals, $"byte* {local}Value = null;");
+                Line(_outputs, $"{identifier} = {resultLocal} == 0 ? null : NativeBytes.CopyAndFree((nint){local}Value, {kind.Length});");
                 break;
             case FriendlyFormKind.Freed:
                 Add($"out string? {identifier}", $"&{local}Value");

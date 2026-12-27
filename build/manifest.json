@@ -926,6 +926,11 @@
                 "slot": "sym",
                 "enum": "SDL_KeyCode",
                 "enum_header": "SDL_keycode.h"
+              },
+              {
+                "slot": "mod",
+                "enum": "SDL_Keymod",
+                "enum_header": "SDL_keycode.h"
               }
             ]
           },
@@ -948,6 +953,11 @@
                 "slot": "flags",
                 "enum": "SDL_RendererFlags",
                 "enum_header": "SDL_render.h"
+              },
+              {
+                "slot": "texture_formats",
+                "enum": "SDL_PixelFormatEnum",
+                "enum_header": "SDL_pixels.h"
               }
             ]
           },
@@ -992,6 +1002,11 @@
                 "slot": "direction",
                 "enum": "SDL_MouseWheelDirection",
                 "enum_header": "SDL_mouse.h"
+              },
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
               }
             ]
           },
@@ -1003,6 +1018,563 @@
                 "slot": "sensor",
                 "enum": "SDL_SensorType",
                 "enum_header": "SDL_sensor.h"
+              },
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_CommonEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_DisplayEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              },
+              {
+                "slot": "event",
+                "enum": "SDL_DisplayEventID",
+                "enum_header": "SDL_video.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_WindowEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              },
+              {
+                "slot": "event",
+                "enum": "SDL_WindowEventID",
+                "enum_header": "SDL_video.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_KeyboardEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_TextEditingEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_TextEditingExtEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_TextInputEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_MouseMotionEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_MouseButtonEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_JoyAxisEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_JoyBallEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_JoyHatEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_JoyButtonEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_JoyDeviceEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_JoyBatteryEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_ControllerAxisEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              },
+              {
+                "slot": "axis",
+                "enum": "SDL_GameControllerAxis",
+                "enum_header": "SDL_gamecontroller.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_ControllerButtonEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              },
+              {
+                "slot": "button",
+                "enum": "SDL_GameControllerButton",
+                "enum_header": "SDL_gamecontroller.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_ControllerDeviceEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_ControllerTouchpadEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_AudioDeviceEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_TouchFingerEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_MultiGestureEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_DollarGestureEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_DropEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_SensorEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_QuitEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_UserEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_SysWMEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_Event",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_PeepEvents",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "minType",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              },
+              {
+                "slot": "maxType",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_HasEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_HasEvents",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "minType",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              },
+              {
+                "slot": "maxType",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_FlushEvent",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_FlushEvents",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "minType",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              },
+              {
+                "slot": "maxType",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_EventState",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_RegisterEvents",
+            "source_header": "SDL_events.h",
+            "slots": [
+              {
+                "slot": "$return",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_GetEventState",
+            "source_header": "SDL_macros.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_EventType",
+                "enum_header": "SDL_events.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_VirtualJoystickDesc",
+            "source_header": "SDL_joystick.h",
+            "slots": [
+              {
+                "slot": "type",
+                "enum": "SDL_JoystickType",
+                "enum_header": "SDL_joystick.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_LogSetPriority",
+            "source_header": "SDL_log.h",
+            "slots": [
+              {
+                "slot": "category",
+                "enum": "SDL_LogCategory",
+                "enum_header": "SDL_log.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_LogGetPriority",
+            "source_header": "SDL_log.h",
+            "slots": [
+              {
+                "slot": "category",
+                "enum": "SDL_LogCategory",
+                "enum_header": "SDL_log.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_LogVerbose",
+            "source_header": "SDL_log.h",
+            "slots": [
+              {
+                "slot": "category",
+                "enum": "SDL_LogCategory",
+                "enum_header": "SDL_log.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_LogDebug",
+            "source_header": "SDL_log.h",
+            "slots": [
+              {
+                "slot": "category",
+                "enum": "SDL_LogCategory",
+                "enum_header": "SDL_log.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_LogInfo",
+            "source_header": "SDL_log.h",
+            "slots": [
+              {
+                "slot": "category",
+                "enum": "SDL_LogCategory",
+                "enum_header": "SDL_log.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_LogWarn",
+            "source_header": "SDL_log.h",
+            "slots": [
+              {
+                "slot": "category",
+                "enum": "SDL_LogCategory",
+                "enum_header": "SDL_log.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_LogError",
+            "source_header": "SDL_log.h",
+            "slots": [
+              {
+                "slot": "category",
+                "enum": "SDL_LogCategory",
+                "enum_header": "SDL_log.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_LogCritical",
+            "source_header": "SDL_log.h",
+            "slots": [
+              {
+                "slot": "category",
+                "enum": "SDL_LogCategory",
+                "enum_header": "SDL_log.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_LogMessage",
+            "source_header": "SDL_log.h",
+            "slots": [
+              {
+                "slot": "category",
+                "enum": "SDL_LogCategory",
+                "enum_header": "SDL_log.h"
               }
             ]
           }
@@ -1361,9 +1933,6 @@
             "SDL_disabled_assert",
             "SDL_enabled_assert"
           ],
-          "Needs a form of SDL_LoadWAV_RW without pointers first.": [
-            "SDL_LoadWAV"
-          ],
           "Another name of a function that we have.": [
             "SDL_iOSSetAnimationCallback",
             "SDL_iOSSetEventPump",
@@ -1540,6 +2109,7 @@
           "SDL_GetTextureAlphaMod": { "alpha": "out" },
           "SDL_GetTextureScaleMode": { "scaleMode": "out" },
           "SDL_GetRenderDriverInfo": { "info": "out" },
+          "SDL_LoadWAV_RW": { "spec": "out", "audio_buf": "freed(audio_len)", "audio_len": "out", "return": "value?" },
           "SDL_GetRendererInfo": { "info": "out" },
           "SDL_GetShapedWindowMode": { "shape_mode": "out" },
           "SDL_GetVersion": { "ver": "out" },
@@ -1665,8 +2235,7 @@
           "The result is a list that an empty entry ends, and the caller frees it.": [
             "SDL_GetPreferredLocales"
           ],
-          "SDL owns the audio buffer, and it goes back to SDL.": [
-            "SDL_LoadWAV_RW",
+          "Gives back what the pointer form of SDL_LoadWAV_RW allocated.": [
             "SDL_FreeWAV"
           ],
           "A backend reads or writes past the length of the caller, or keeps the buffer.": [

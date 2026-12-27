@@ -8,6 +8,8 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// <summary>Maps each variadic import to a public preformatted UTF-8 method over a private fixed-prefix import.</summary>
 internal sealed class StripVarargsRewriter(IEnumerable<string> preformattedFunctions) : GeneratedCodeRewriter
 {
+    public const string ImportSuffix = "_FixedPrefix";
+
     private readonly HashSet<string> _preformatted = new(preformattedFunctions, StringComparer.Ordinal);
 
     public ISet<string> Mapped { get; } = new HashSet<string>(StringComparer.Ordinal);
@@ -71,7 +73,7 @@ internal sealed class StripVarargsRewriter(IEnumerable<string> preformattedFunct
         var managedParameters = string.Join(", ", prefix.Select(p => p.WithAttributeLists(default).ToString()).Append("string message"));
         var arguments = string.Join(", ", prefix.Select(p => p.Identifier.ValueText).Append(format));
         var isVoid = method.ReturnType is PredefinedTypeSyntax predefined && predefined.Keyword.IsKind(SyntaxKind.VoidKeyword);
-        var call = isVoid ? $"{name}_FixedPrefix({arguments});" : $"return {name}_FixedPrefix({arguments});";
+        var call = isVoid ? $"{name}{ImportSuffix}({arguments});" : $"return {name}{ImportSuffix}({arguments});";
         Mapped.Add(name);
 
         var returnType = method.ReturnType.ToString();
@@ -100,7 +102,7 @@ internal sealed class StripVarargsRewriter(IEnumerable<string> preformattedFunct
                 $"({library}, EntryPoint = \"{name}\", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)"))));
         var attributes = method.AttributeLists.Select(list => list.Attributes.Any(a => a.Name.ToString() == "DllImport") ? importAttribute : list);
         var import = method
-            .WithIdentifier(SyntaxFactory.Identifier(name + "_FixedPrefix"))
+            .WithIdentifier(SyntaxFactory.Identifier(name + ImportSuffix))
             .WithModifiers(SyntaxFactory.TokenList(
                 SyntaxFactory.Token(SyntaxKind.PrivateKeyword),
                 SyntaxFactory.Token(SyntaxKind.StaticKeyword),

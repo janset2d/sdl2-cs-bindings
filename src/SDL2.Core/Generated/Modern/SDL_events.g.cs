@@ -72,7 +72,7 @@ namespace Janset.SDL2
     public partial struct SDL_CommonEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -82,7 +82,7 @@ namespace Janset.SDL2
     public partial struct SDL_DisplayEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -90,8 +90,14 @@ namespace Janset.SDL2
         [NativeTypeName("Uint32")]
         public uint display;
 
+        private byte _event;
+
         [NativeTypeName("Uint8")]
-        public byte @event;
+        public SDL_DisplayEventID @event
+        {
+            readonly get => (SDL_DisplayEventID)_event;
+            set => _event = unchecked((byte)value);
+        }
 
         [NativeTypeName("Uint8")]
         public byte padding1;
@@ -110,7 +116,7 @@ namespace Janset.SDL2
     public partial struct SDL_WindowEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -118,8 +124,14 @@ namespace Janset.SDL2
         [NativeTypeName("Uint32")]
         public uint windowID;
 
+        private byte _event;
+
         [NativeTypeName("Uint8")]
-        public byte @event;
+        public SDL_WindowEventID @event
+        {
+            readonly get => (SDL_WindowEventID)_event;
+            set => _event = unchecked((byte)value);
+        }
 
         [NativeTypeName("Uint8")]
         public byte padding1;
@@ -141,7 +153,7 @@ namespace Janset.SDL2
     public partial struct SDL_KeyboardEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -168,7 +180,7 @@ namespace Janset.SDL2
     public unsafe partial struct SDL_TextEditingEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -190,7 +202,7 @@ namespace Janset.SDL2
     public unsafe partial struct SDL_TextEditingExtEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -212,7 +224,7 @@ namespace Janset.SDL2
     public unsafe partial struct SDL_TextInputEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -228,7 +240,7 @@ namespace Janset.SDL2
     public partial struct SDL_MouseMotionEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -259,7 +271,7 @@ namespace Janset.SDL2
     public partial struct SDL_MouseButtonEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -293,7 +305,7 @@ namespace Janset.SDL2
     public partial struct SDL_MouseWheelEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -328,7 +340,7 @@ namespace Janset.SDL2
     public partial struct SDL_JoyAxisEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -359,7 +371,7 @@ namespace Janset.SDL2
     public partial struct SDL_JoyBallEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -390,7 +402,7 @@ namespace Janset.SDL2
     public partial struct SDL_JoyHatEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -415,7 +427,7 @@ namespace Janset.SDL2
     public partial struct SDL_JoyButtonEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -440,7 +452,7 @@ namespace Janset.SDL2
     public partial struct SDL_JoyDeviceEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -453,7 +465,7 @@ namespace Janset.SDL2
     public partial struct SDL_JoyBatteryEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -468,7 +480,7 @@ namespace Janset.SDL2
     public partial struct SDL_ControllerAxisEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -476,8 +488,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_JoystickID")]
         public int which;
 
+        private byte _axis;
+
         [NativeTypeName("Uint8")]
-        public byte axis;
+        public SDL_GameControllerAxis axis
+        {
+            readonly get => (SDL_GameControllerAxis)_axis;
+            set => _axis = unchecked((byte)value);
+        }
 
         [NativeTypeName("Uint8")]
         public byte padding1;
@@ -499,7 +517,7 @@ namespace Janset.SDL2
     public partial struct SDL_ControllerButtonEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -507,8 +525,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_JoystickID")]
         public int which;
 
+        private byte _button;
+
         [NativeTypeName("Uint8")]
-        public byte button;
+        public SDL_GameControllerButton button
+        {
+            readonly get => (SDL_GameControllerButton)_button;
+            set => _button = unchecked((byte)value);
+        }
 
         [NativeTypeName("Uint8")]
         public byte state;
@@ -524,7 +548,7 @@ namespace Janset.SDL2
     public partial struct SDL_ControllerDeviceEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -537,7 +561,7 @@ namespace Janset.SDL2
     public partial struct SDL_ControllerTouchpadEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -562,7 +586,7 @@ namespace Janset.SDL2
     public unsafe partial struct SDL_ControllerSensorEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -590,7 +614,7 @@ namespace Janset.SDL2
     public partial struct SDL_AudioDeviceEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -615,7 +639,7 @@ namespace Janset.SDL2
     public partial struct SDL_TouchFingerEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -656,7 +680,7 @@ namespace Janset.SDL2
     public partial struct SDL_MultiGestureEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -689,7 +713,7 @@ namespace Janset.SDL2
     public partial struct SDL_DollarGestureEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -726,7 +750,7 @@ namespace Janset.SDL2
     public unsafe partial struct SDL_DropEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -742,7 +766,7 @@ namespace Janset.SDL2
     public unsafe partial struct SDL_SensorEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -767,7 +791,7 @@ namespace Janset.SDL2
     public partial struct SDL_QuitEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -777,7 +801,7 @@ namespace Janset.SDL2
     public partial struct SDL_UserEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -799,7 +823,7 @@ namespace Janset.SDL2
     public unsafe partial struct SDL_SysWMEvent
     {
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [NativeTypeName("Uint32")]
         public uint timestamp;
@@ -812,7 +836,7 @@ namespace Janset.SDL2
     {
         [FieldOffset(0)]
         [NativeTypeName("Uint32")]
-        public uint type;
+        public SDL_EventType type;
 
         [FieldOffset(0)]
         public SDL_CommonEvent common;
@@ -925,9 +949,9 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_PeepEvents(SDL_Event* events, int numevents, SDL_eventaction action, [NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+        public static partial int SDL_PeepEvents(SDL_Event* events, int numevents, SDL_eventaction action, [NativeTypeName("Uint32")] SDL_EventType minType, [NativeTypeName("Uint32")] SDL_EventType maxType);
 
-        public static int SDL_PeepEvents(Span<SDL_Event> events, SDL_eventaction action, uint minType, uint maxType)
+        public static int SDL_PeepEvents(Span<SDL_Event> events, SDL_eventaction action, SDL_EventType minType, SDL_EventType maxType)
         {
             fixed (SDL_Event* eventsPointer = events)
             {
@@ -937,19 +961,19 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_HasEvent([NativeTypeName("Uint32")] uint type);
+        public static partial SDL_bool SDL_HasEvent([NativeTypeName("Uint32")] SDL_EventType type);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_bool SDL_HasEvents([NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+        public static partial SDL_bool SDL_HasEvents([NativeTypeName("Uint32")] SDL_EventType minType, [NativeTypeName("Uint32")] SDL_EventType maxType);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_FlushEvent([NativeTypeName("Uint32")] uint type);
+        public static partial void SDL_FlushEvent([NativeTypeName("Uint32")] SDL_EventType type);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void SDL_FlushEvents([NativeTypeName("Uint32")] uint minType, [NativeTypeName("Uint32")] uint maxType);
+        public static partial void SDL_FlushEvents([NativeTypeName("Uint32")] SDL_EventType minType, [NativeTypeName("Uint32")] SDL_EventType maxType);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -1022,12 +1046,12 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint8")]
-        public static partial byte SDL_EventState([NativeTypeName("Uint32")] uint type, int state);
+        public static partial byte SDL_EventState([NativeTypeName("Uint32")] SDL_EventType type, int state);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint32")]
-        public static partial uint SDL_RegisterEvents(int numevents);
+        public static partial SDL_EventType SDL_RegisterEvents(int numevents);
 
         [NativeTypeName("#define SDL_RELEASED 0")]
         public const int SDL_RELEASED = 0;
