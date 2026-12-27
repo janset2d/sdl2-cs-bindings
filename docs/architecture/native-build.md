@@ -1,6 +1,6 @@
 # Native Build
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 ## Sources and package boundary
 
@@ -64,8 +64,31 @@ internal research, 2026-04-13, "SDL2 Native Dependency License Inventory".
 SDL2_image decodes AVIF with libavif (BSD-2-Clause and Apache-2.0) and dav1d (BSD-2-Clause and ISC). The manifest
 asks for dav1d itself, because vcpkg's libavif has no decoder by default.
 
-Native MIDI uses the OS on Windows and macOS. Linux Timidity needs a configuration and GUS patches
-on the consuming machine. Use MP3 or OGG when that user-side MIDI setup is not appropriate.
+### MIDI on Linux
+
+Native MIDI uses the instruments of the OS on Windows and macOS. Timidity on Linux needs a configuration file and GUS
+patches, and we ship neither. The [README](../../README.md#midi-on-linux) owns the instructions.
+
+Tested on 2026-12-27 with SDL2_mixer 2.8.2 on x64: Debian 12, Ubuntu 22.04 and 24.04 with freepats 20060219-4, Fedora 45
+with fluid-soundfont-lite-patches 3.1-37, and Windows with patches beside the program.
+
+- **Silence is no error:** Timidity [skips](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/codecs/timidity/timidity.c)
+  a line that names a sound font, and goes on without a patch that it cannot open.
+- **`Mix_Init` reports a Timidity that [did not open](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/mixer.c);** only
+  `SDL_MIXER_DISABLE_TIMIDITY=1` makes it say no. Before any music is loaded, `Mix_HasMusicDecoder("MIDI")` tells whether a
+  configuration was read, after `Mix_OpenAudio` and `Mix_Init(MIX_INIT_MID)`. Loading a MIDI file registers the decoder too.
+- **The user's environment wins over the program:** `TIMIDITY_CFG` over
+  [`Mix_SetTimidityCfg`](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/codecs/music_timidity.c), and `SDL_NATIVE_MUSIC=1` takes
+  [the system's instruments](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/music.c) on Windows and macOS.
+- **No instrument package of ours:** freepats is incomplete and
+  [GPL](https://metadata.ftp-master.debian.org/changelogs/main/f/freepats/stable_copyright). The complete set, Fedora's
+  patches from the MIT-licensed [Fluid sound font](https://src.fedoraproject.org/rpms/fluid-soundfont), is a download of 117 MB.
+- **No FluidSynth:** it is [LGPL](https://github.com/FluidSynth/fluidsynth/blob/master/LICENSE), so it does not go into our
+  library. Opening the system's copy at run time, as Debian does, ships no LGPL code, but the user would still have to
+  install the library and a sound font.
+
+### Notices
+
 Harvest takes the copyright file of every vcpkg package that is linked into a library, and fails when one is
 missing. A satellite leaves the licenses of SDL2 to the core package. An SDL library also compiles code of others that
 is part of its own source, such as TiMidity in SDL2_mixer. Those notices are in the `licenses` folder of each
