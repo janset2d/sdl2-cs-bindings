@@ -917,6 +917,8 @@ namespace Janset.SDL2
     }
 
     #nullable enable
+    public delegate bool SDL_EventFilter(ref SDL_Event @event);
+
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -989,20 +991,138 @@ namespace Janset.SDL2
             }
         }
 
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetEventFilter([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
+
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        public static void SDL_SetEventFilter(SDL_EventFilter? filter)
+        {
+            if (filter is null)
+            {
+                SDL_SetEventFilter(null, 0);
+                SDL_SetEventFilterCallbacks.Current = null;
+                return;
+            }
+
+            SDL_SetEventFilterCallbacks.Current = filter;
+            SDL_SetEventFilter(SDL_SetEventFilterCallbacks.Pointer, 0);
+        }
+
+        private static class SDL_SetEventFilterCallbacks
+        {
+            internal static volatile SDL_EventFilter? Current;
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate int Native(nint userdata, SDL_Event* @event);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => (delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static int Run(nint userdata, SDL_Event* @event)
+            {
+                try
+                {
+                    return Current?.Invoke(ref *@event) == false ? 0 : 1;
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_SetEventFilter", error);
+                    throw;
+                }
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_GetEventFilter([NativeTypeName("SDL_EventFilter *")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int>* filter, [NativeTypeName("void **")] nint* userdata);
 
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_AddEventWatch([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
 
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive until <c>SDL_DelEventWatch</c> ends it.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        public static void SDL_AddEventWatch(SDL_EventFilter filter)
+        {
+            var number = SDL_AddEventWatchCallbacks.Table.Add(filter ?? throw new ArgumentNullException(nameof(filter)));
+            SDL_AddEventWatch(SDL_AddEventWatchCallbacks.Pointer, number);
+        }
+
+        private static class SDL_AddEventWatchCallbacks
+        {
+            internal static readonly CallbackTable<SDL_EventFilter> Table = new CallbackTable<SDL_EventFilter>();
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate int Native(nint userdata, SDL_Event* @event);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => (delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static int Run(nint userdata, SDL_Event* @event)
+            {
+                try
+                {
+                    return Table.Find(userdata)?.Invoke(ref *@event) == false ? 0 : 1;
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_AddEventWatch", error);
+                    throw;
+                }
+            }
+        }
+
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_DelEventWatch([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
 
+        /// <summary>Ends what <c>SDL_AddEventWatch</c> began with an equal delegate, and lets that go.</summary>
+        public static void SDL_DelEventWatch(SDL_EventFilter filter)
+        {
+            var number = SDL_AddEventWatchCallbacks.Table.Take(filter);
+            if (number != 0)
+            {
+                SDL_DelEventWatch(SDL_AddEventWatchCallbacks.Pointer, number);
+            }
+        }
+
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_FilterEvents([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
+
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive during the call.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        public static void SDL_FilterEvents(SDL_EventFilter filter)
+        {
+            var number = SDL_FilterEventsCallbacks.Table.Add(filter ?? throw new ArgumentNullException(nameof(filter)));
+            SDL_FilterEvents(SDL_FilterEventsCallbacks.Pointer, number);
+            SDL_FilterEventsCallbacks.Table.Remove(number);
+        }
+
+        private static class SDL_FilterEventsCallbacks
+        {
+            internal static readonly CallbackTable<SDL_EventFilter> Table = new CallbackTable<SDL_EventFilter>();
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate int Native(nint userdata, SDL_Event* @event);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => (delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static int Run(nint userdata, SDL_Event* @event)
+            {
+                try
+                {
+                    return Table.Find(userdata)?.Invoke(ref *@event) == false ? 0 : 1;
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_FilterEvents", error);
+                    throw;
+                }
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint8")]

@@ -11,6 +11,8 @@ namespace Janset.SDL2
     }
 
     #nullable enable
+    public delegate void SDL_HintCallback(string name, string? oldValue, string? newValue);
+
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SetHintWithPriority")]
@@ -137,9 +139,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_AddHintCallback")]
         public static extern void SDL_AddHintCallbackPtr([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
 
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static void SDL_AddHintCallback(string name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
         {
@@ -150,6 +154,41 @@ namespace Janset.SDL2
             }
         }
 
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive until <c>SDL_DelHintCallback</c> ends it.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_AddHintCallback(string name, SDL_HintCallback callback)
+        {
+            SDL_DelHintCallback(name, callback);
+            var number = SDL_AddHintCallbackCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)), name ?? throw new ArgumentNullException(nameof(name)));
+            SDL_AddHintCallback(name, SDL_AddHintCallbackCallbacks.Pointer, number);
+        }
+
+        private static class SDL_AddHintCallbackCallbacks
+        {
+            internal static readonly CallbackTable<SDL_HintCallback> Table = new CallbackTable<SDL_HintCallback>();
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate void Native(nint userdata, byte* name, byte* oldValue, byte* newValue);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> Pointer => (delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static void Run(nint userdata, byte* name, byte* oldValue, byte* newValue)
+            {
+                try
+                {
+                    Table.Find(userdata)?.Invoke(NativeText.Read((nint)name), oldValue == null ? null : NativeText.Read((nint)oldValue), newValue == null ? null : NativeText.Read((nint)newValue));
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_AddHintCallback", error);
+                    throw;
+                }
+            }
+        }
+
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         public static void SDL_AddHintCallback(ReadOnlySpan<byte> name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
         {
             using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
@@ -159,9 +198,22 @@ namespace Janset.SDL2
             }
         }
 
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive until <c>SDL_DelHintCallback</c> ends it.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        public static void SDL_AddHintCallback(ReadOnlySpan<byte> name, SDL_HintCallback callback)
+        {
+            SDL_DelHintCallback(name, callback);
+            var number = SDL_AddHintCallbackCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)), NativeText.Read(name));
+            SDL_AddHintCallback(name, SDL_AddHintCallbackCallbacks.Pointer, number);
+        }
+
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_DelHintCallback")]
         public static extern void SDL_DelHintCallbackPtr([NativeTypeName("const char *")] byte* name, [NativeTypeName("SDL_HintCallback")] delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
 
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static void SDL_DelHintCallback(string name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
         {
@@ -172,12 +224,34 @@ namespace Janset.SDL2
             }
         }
 
+        /// <summary>Ends what <c>SDL_AddHintCallback</c> began with an equal delegate, and lets that go.</summary>
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_DelHintCallback(string name, SDL_HintCallback callback)
+        {
+            var number = SDL_AddHintCallbackCallbacks.Table.Take(callback, name);
+            if (number != 0)
+            {
+                SDL_DelHintCallback(name, SDL_AddHintCallbackCallbacks.Pointer, number);
+            }
+        }
+
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         public static void SDL_DelHintCallback(ReadOnlySpan<byte> name, delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> callback, nint userdata)
         {
             using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
             fixed (byte* namePointer = nameText)
             {
                 SDL_DelHintCallbackPtr(namePointer, callback, userdata);
+            }
+        }
+
+        /// <summary>Ends what <c>SDL_AddHintCallback</c> began with an equal delegate, and lets that go.</summary>
+        public static void SDL_DelHintCallback(ReadOnlySpan<byte> name, SDL_HintCallback callback)
+        {
+            var number = SDL_AddHintCallbackCallbacks.Table.Take(callback, NativeText.Read(name));
+            if (number != 0)
+            {
+                SDL_DelHintCallback(name, SDL_AddHintCallbackCallbacks.Pointer, number);
             }
         }
 

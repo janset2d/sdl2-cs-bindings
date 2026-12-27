@@ -1,0 +1,34 @@
+namespace SDL2
+{
+    public unsafe struct SDL_AudioCallback
+    {
+        public delegate* unmanaged[Cdecl]<nint, byte*, int, void> Value => null;
+    }
+
+    public static unsafe partial class SDL
+    {
+        [DllImport("SDL2")]
+        public static extern void SDL_SetFilter([NativeTypeName("SDL_EventFilter")] delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> filter, [NativeTypeName("void*")] nint userdata);
+
+        [DllImport("SDL2")]
+        public static extern void SDL_Finished([NativeTypeName("SDL_FinishedCallback")] delegate* unmanaged[Cdecl]<int, void> finished);
+
+        [DllImport("SDL2")]
+        public static extern int SDL_AddTimer(uint interval, [NativeTypeName("SDL_TimerCallback")] delegate* unmanaged[Cdecl]<uint, nint, uint> callback, [NativeTypeName("void*")] nint param2);
+
+        [DllImport("SDL2")]
+        public static extern SDL_bool SDL_RemoveTimer([NativeTypeName("SDL_TimerID")] int id);
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+        [DllImport("SDL2")]
+        public static extern void SDL_SetHook([NativeTypeName("SDL_Hook")] delegate* unmanaged[Cdecl]<nint, void> hook, [NativeTypeName("void*")] nint userdata);
+
+        [DllImport("SDL2")]
+        public static extern delegate* unmanaged[Cdecl]<nint, void> SDL_GetHook();
+
+        [DllImport("SDL2")]
+        public static extern int SDL_GetTicks();
+    }
+}
