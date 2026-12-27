@@ -382,15 +382,6 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetPaletteColors(SDL_PalettePtr palette, [NativeTypeName("const SDL_Color *")] SDL_Color* colors, int firstcolor, int ncolors);
 
-        public static int SDL_SetPaletteColors(SDL_PalettePtr palette, ReadOnlySpan<SDL_Color> colors, int firstcolor)
-        {
-            SDL_Color colorsEmpty = default;
-            fixed (SDL_Color* colorsPointer = colors)
-            {
-                return SDL_SetPaletteColors(palette, colorsPointer != null ? colorsPointer : &colorsEmpty, firstcolor, colors.Length);
-            }
-        }
-
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_FreePalette(SDL_PalettePtr palette);
 

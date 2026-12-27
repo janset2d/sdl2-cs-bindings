@@ -391,15 +391,6 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_SetPaletteColors(SDL_PalettePtr palette, [NativeTypeName("const SDL_Color *")] SDL_Color* colors, int firstcolor, int ncolors);
 
-        public static int SDL_SetPaletteColors(SDL_PalettePtr palette, ReadOnlySpan<SDL_Color> colors, int firstcolor)
-        {
-            SDL_Color colorsEmpty = default;
-            fixed (SDL_Color* colorsPointer = colors)
-            {
-                return SDL_SetPaletteColors(palette, colorsPointer != null ? colorsPointer : &colorsEmpty, firstcolor, colors.Length);
-            }
-        }
-
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_FreePalette(SDL_PalettePtr palette);

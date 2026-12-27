@@ -1227,7 +1227,6 @@ namespace Janset.SDL2
         public static void SDL_SetMainReady() { }
         public static int SDL_SetMemoryFunctions(method malloc_func, method calloc_func, method realloc_func, method free_func) { }
         public static void SDL_SetModState(Janset.SDL2.SDL_Keymod modstate) { }
-        public static int SDL_SetPaletteColors(Janset.SDL2.SDL_PalettePtr palette, System.ReadOnlySpan<Janset.SDL2.SDL_Color> colors, int firstcolor) { }
         public static unsafe int SDL_SetPaletteColors(Janset.SDL2.SDL_PalettePtr palette, Janset.SDL2.SDL_Color* colors, int firstcolor, int ncolors) { }
         public static int SDL_SetPixelFormatPalette(Janset.SDL2.SDL_PixelFormatPtr format, Janset.SDL2.SDL_PalettePtr palette) { }
         public static int SDL_SetPrimarySelectionText(string? text) { }
