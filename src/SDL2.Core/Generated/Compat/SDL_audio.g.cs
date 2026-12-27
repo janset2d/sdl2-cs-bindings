@@ -269,8 +269,18 @@ namespace Janset.SDL2
             return result;
         }
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_GetDefaultAudioInfo([NativeTypeName("char **")] byte** name, SDL_AudioSpec* spec, int iscapture);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetDefaultAudioInfo")]
+        public static extern int SDL_GetDefaultAudioInfoPtr([NativeTypeName("char **")] byte** name, SDL_AudioSpec* spec, int iscapture);
+
+        public static int SDL_GetDefaultAudioInfo(out string? name, out SDL_AudioSpec spec, int iscapture)
+        {
+            byte* nameValue = null;
+            SDL_AudioSpec specValue = default;
+            var result = SDL_GetDefaultAudioInfoPtr(&nameValue, &specValue, iscapture);
+            name = nameValue == null ? null : NativeText.ReadAndFree((nint)nameValue);
+            spec = specValue;
+            return result;
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_OpenAudioDevice")]
         [return: NativeTypeName("SDL_AudioDeviceID")]

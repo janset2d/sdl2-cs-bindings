@@ -1409,7 +1409,16 @@
           "SDL_SoftStretch": { "srcrect": "in?", "dstrect": "in?" },
           "SDL_SoftStretchLinear": { "srcrect": "in?", "dstrect": "in?" },
           "SDL_SetWindowShape": { "shape_mode": "ref" },
-          "SDL_GetWindowMouseRect": { "return": "value?" }
+          "SDL_GetWindowMouseRect": { "return": "value?" },
+          "SDL_GetClipboardText": { "return": "freed" },
+          "SDL_GetPrimarySelectionText": { "return": "freed" },
+          "SDL_GetBasePath": { "return": "freed?" },
+          "SDL_GetPrefPath": { "org": "utf8", "app": "utf8", "return": "freed?" },
+          "SDL_GameControllerMappingForIndex": { "return": "freed?" },
+          "SDL_GameControllerMappingForGUID": { "return": "freed?" },
+          "SDL_GameControllerMapping": { "return": "freed?" },
+          "SDL_GameControllerMappingForDeviceIndex": { "return": "freed?" },
+          "SDL_GetDefaultAudioInfo": { "name": "freed?", "spec": "out" }
         },
         "raw_forms": {
           "A first color behind the palette makes the length negative, and SDL copies without an end.": [
@@ -1419,17 +1428,7 @@
             "SDL_LowerBlit",
             "SDL_LowerBlitScaled"
           ],
-          "The caller frees the result.": [
-            "SDL_GetClipboardText",
-            "SDL_GetPrimarySelectionText",
-            "SDL_GetBasePath",
-            "SDL_GetPrefPath",
-            "SDL_GameControllerMappingForIndex",
-            "SDL_GameControllerMappingForGUID",
-            "SDL_GameControllerMapping",
-            "SDL_GameControllerMappingForDeviceIndex",
-            "SDL_strdup",
-            "SDL_GetDefaultAudioInfo",
+          "The result is a list that an empty entry ends, and the caller frees it.": [
             "SDL_GetPreferredLocales"
           ],
           "SDL owns the audio buffer, and it goes back to SDL.": [
@@ -1470,6 +1469,7 @@
             "SDL_Vulkan_LoadLibrary"
           ],
           "The function works on bytes, not on text.": [
+            "SDL_strdup",
             "SDL_strlen",
             "SDL_strcmp",
             "SDL_strncmp",

@@ -276,9 +276,19 @@ namespace Janset.SDL2
             return result;
         }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetDefaultAudioInfo")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int SDL_GetDefaultAudioInfo([NativeTypeName("char **")] byte** name, SDL_AudioSpec* spec, int iscapture);
+        public static partial int SDL_GetDefaultAudioInfoPtr([NativeTypeName("char **")] byte** name, SDL_AudioSpec* spec, int iscapture);
+
+        public static int SDL_GetDefaultAudioInfo(out string? name, out SDL_AudioSpec spec, int iscapture)
+        {
+            byte* nameValue = null;
+            SDL_AudioSpec specValue = default;
+            var result = SDL_GetDefaultAudioInfoPtr(&nameValue, &specValue, iscapture);
+            name = nameValue == null ? null : NativeText.ReadAndFree((nint)nameValue);
+            spec = specValue;
+            return result;
+        }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_OpenAudioDevice")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

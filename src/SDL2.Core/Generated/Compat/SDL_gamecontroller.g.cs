@@ -132,17 +132,35 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GameControllerNumMappings();
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerMappingForIndex")]
         [return: NativeTypeName("char *")]
-        public static extern byte* SDL_GameControllerMappingForIndex(int mapping_index);
+        public static extern byte* SDL_GameControllerMappingForIndexPtr(int mapping_index);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        [return: NativeTypeName("char *")]
-        public static extern byte* SDL_GameControllerMappingForGUID([NativeTypeName("SDL_JoystickGUID")] Guid guid);
+        public static string? SDL_GameControllerMappingForIndex(int mapping_index)
+        {
+            var result = (nint)SDL_GameControllerMappingForIndexPtr(mapping_index);
+            return result == 0 ? null : NativeText.ReadAndFree(result);
+        }
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerMappingForGUID")]
         [return: NativeTypeName("char *")]
-        public static extern byte* SDL_GameControllerMapping(SDL_GameController gamecontroller);
+        public static extern byte* SDL_GameControllerMappingForGUIDPtr([NativeTypeName("SDL_JoystickGUID")] Guid guid);
+
+        public static string? SDL_GameControllerMappingForGUID(Guid guid)
+        {
+            var result = (nint)SDL_GameControllerMappingForGUIDPtr(guid);
+            return result == 0 ? null : NativeText.ReadAndFree(result);
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerMapping")]
+        [return: NativeTypeName("char *")]
+        public static extern byte* SDL_GameControllerMappingPtr(SDL_GameController gamecontroller);
+
+        public static string? SDL_GameControllerMapping(SDL_GameController gamecontroller)
+        {
+            var result = (nint)SDL_GameControllerMappingPtr(gamecontroller);
+            return result == 0 ? null : NativeText.ReadAndFree(result);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_IsGameController(int joystick_index);
@@ -158,9 +176,15 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_GameControllerType SDL_GameControllerTypeForIndex(int joystick_index);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GameControllerMappingForDeviceIndex")]
         [return: NativeTypeName("char *")]
-        public static extern byte* SDL_GameControllerMappingForDeviceIndex(int joystick_index);
+        public static extern byte* SDL_GameControllerMappingForDeviceIndexPtr(int joystick_index);
+
+        public static string? SDL_GameControllerMappingForDeviceIndex(int joystick_index)
+        {
+            var result = (nint)SDL_GameControllerMappingForDeviceIndexPtr(joystick_index);
+            return result == 0 ? null : NativeText.ReadAndFree(result);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_GameController SDL_GameControllerOpen(int joystick_index);
