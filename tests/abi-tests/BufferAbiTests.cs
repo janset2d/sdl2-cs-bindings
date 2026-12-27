@@ -17,15 +17,18 @@ public sealed class BufferAbiTests
     {
         using var directory = new AbiTempDirectory();
         var file = SDL_RWFromFile(directory.GetFilePath("bytes.bin"), "w+b");
+        await Assert.That(file.IsNotNull).IsTrue().Because(SDL_GetError());
+
         var written = SDL_RWwrite(file, [1, 2, 3, 4, 5]);
         var nothing = SDL_RWwrite(file, []);
         _ = SDL_RWseek(file, 1, RW_SEEK_SET);
         var buffer = new byte[6];
-        var read = SDL_RWread(file, buffer);
+        var first = SDL_RWread(file, buffer.AsSpan(0, 2));
+        var rest = SDL_RWread(file, buffer.AsSpan(3));
         var closed = SDL_RWclose(file);
 
-        await Assert.That((written, nothing, read, closed)).IsEqualTo(((nuint)5, (nuint)0, (nuint)4, 0));
-        await Assert.That(buffer).IsEquivalentTo(new byte[] { 2, 3, 4, 5, 0, 0 }, CollectionOrdering.Matching);
+        await Assert.That((written, nothing, first, rest, closed)).IsEqualTo(((nuint)5, (nuint)0, (nuint)2, (nuint)2, 0));
+        await Assert.That(buffer).IsEquivalentTo(new byte[] { 2, 3, 0, 4, 5, 0 }, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -55,11 +58,12 @@ public sealed class BufferAbiTests
         var stream = SDL_NewAudioStream(AUDIO_U8, 1, 22050, AUDIO_U8, 1, 22050);
         var put = SDL_AudioStreamPut(stream, [9, 8, 7]);
         var buffer = new byte[5];
-        var got = SDL_AudioStreamGet(stream, buffer);
+        var first = SDL_AudioStreamGet(stream, buffer.AsSpan(0, 2));
+        var rest = SDL_AudioStreamGet(stream, buffer.AsSpan(3));
         SDL_FreeAudioStream(stream);
 
-        await Assert.That((put, got)).IsEqualTo((0, 3));
-        await Assert.That(buffer).IsEquivalentTo(new byte[] { 9, 8, 7, 0, 0 }, CollectionOrdering.Matching);
+        await Assert.That((put, first, rest)).IsEqualTo((0, 2, 1));
+        await Assert.That(buffer).IsEquivalentTo(new byte[] { 9, 8, 0, 7, 0 }, CollectionOrdering.Matching);
     }
 
     [Test]
