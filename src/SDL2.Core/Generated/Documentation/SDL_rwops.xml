@@ -451,6 +451,13 @@ convenience. This extra byte is not included in the value reported via
 <para>This function is available since SDL 2.0.6.</para>
 </remarks>
 </member>
+<member name="SDL_LoadFile_RW(SDL_RWops, int)">
+<summary>Load all the data from an SDL data stream.</summary>
+<param name="src">the <see cref="SDL_RWops">SDL_RWops</see> to read all available data from.</param>
+<param name="freesrc">if non-zero, calls <see cref="SDL.SDL_RWclose">SDL_RWclose()</see> on <c>src</c> before returning.</param>
+<returns>the data, or NULL if there was an error.</returns>
+<remarks><para>This function is available since SDL 2.0.6.</para></remarks>
+</member>
 <member name="SDL_LoadFile_RW(SDL_RWops, out nuint, int)">
 <summary>Load all the data from an SDL data stream.</summary>
 <param name="src">the <see cref="SDL_RWops">SDL_RWops</see> to read all available data from.</param>
@@ -475,6 +482,16 @@ convenience. This extra byte is not included in the value reported via
 convenience. This extra byte is not included in the value reported via
 <c>datasize</c>.</para>
 <para>The data should be freed with <see cref="SDL.SDL_free">SDL_free()</see>.</para>
+<para>Prior to SDL 2.0.10, this function was a macro wrapping around
+<see cref="SDL.SDL_LoadFile_RW(SDL_RWops, out nuint, int)">SDL_LoadFile_RW</see>.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+</member>
+<member name="SDL_LoadFile(string)">
+<summary>Load all the data from a file path.</summary>
+<param name="file">the path to read all available data from.</param>
+<returns>the data, or NULL if there was an error.</returns>
+<remarks>
 <para>Prior to SDL 2.0.10, this function was a macro wrapping around
 <see cref="SDL.SDL_LoadFile_RW(SDL_RWops, out nuint, int)">SDL_LoadFile_RW</see>.</para>
 <para>This function is available since SDL 2.0.10.</para>

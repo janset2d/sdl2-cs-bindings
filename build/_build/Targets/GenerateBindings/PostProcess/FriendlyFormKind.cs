@@ -9,7 +9,8 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// <param name="Length">The parameter that holds the length of a span, or its number of elements.</param>
 /// <param name="Unit">The parameter that says how many bytes one of them has, as in <c>Span(maxnum*size)</c>. The form passes 1.</param>
 /// <param name="Arguments">What the length of pixels follows from, as in <c>Pixels(src_format,width,height,src_pitch)</c>. <c>PixelBuffer</c> computes it.</param>
-internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = false, string Length = "", string Unit = "", string Arguments = "")
+/// <param name="Free">The function that takes the memory back, as in <c>bytes(audio_len,SDL_FreeWAV)</c>.</param>
+internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = false, string Length = "", string Unit = "", string Arguments = "", string Free = "")
 {
     public const string Utf8 = "utf8";
     public const string Latin1 = "latin1";
@@ -17,6 +18,12 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
 
     /// <summary>A UTF-8 text that SDL allocates for the caller. The form copies it and frees it.</summary>
     public const string Freed = "freed";
+
+    /// <summary>
+    /// Bytes that SDL allocates for the caller, as the result or behind an output, with the parameter that holds their length. The form copies
+    /// them into an array and frees them with <c>SDL_free</c>, or with the function that stands behind the length.
+    /// </summary>
+    public const string Bytes = "bytes";
 
     public const string In = "in";
     public const string Ref = "ref";
@@ -48,16 +55,25 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     public const string Result = "return";
 
     /// <summary>The list of the kinds that the text of SDL has a rule for. A new kind stops the generation until it has one.</summary>
-    public bool IsKnown => IsText || Name is In or Ref or Out or ReadOnlySpan or Span or Value or Pointer or UserData || IsPixels || IsCallback;
+    public bool IsKnown => IsText || Name is In or Ref or Out or ReadOnlySpan or Span or Value or Bytes or Pointer or UserData || IsPixels || IsCallback;
+
+    /// <summary>The function that takes back the bytes that SDL allocated.</summary>
+    public string Release => Free.Length > 0 ? Free : "SDL_free";
 
     public bool IsText => Name is Utf8 or Latin1 or Utf16 or Freed;
 
     public bool HasFixedLength => Length is [>= '1' and <= '9', ..] && int.TryParse(Length, NumberStyles.None, CultureInfo.InvariantCulture, out _);
 
     public static FriendlyFormKind Parse(string text) => Shape().Match(text) is { Success: true } kind
-        ? new FriendlyFormKind(kind.Groups["name"].Value, kind.Groups["null"].Success, kind.Groups["length"].Value, kind.Groups["unit"].Value, kind.Groups["arguments"].Value)
+        ? new FriendlyFormKind(kind.Groups["name"].Value, kind.Groups["null"].Success, kind.Groups["length"].Value, kind.Groups["unit"].Value)
+        {
+            Arguments = kind.Groups["arguments"].Value,
+            Free = kind.Groups["free"].Value,
+        }
         : new FriendlyFormKind(text);
 
-    [GeneratedRegex(@"^(?<name>\w+)(?<null>\?)?(\((?<length>\w+)(\*(?<unit>\w+))?\)|\((?<arguments>\w+,[\w,]+)\))?$", RegexOptions.ExplicitCapture)]
+    [GeneratedRegex(
+        @"^(?<name>bytes)\((?<length>\w+)(,(?<free>\w+))?\)$|^(?<name>\w+)(?<null>\?)?(\((?<length>\w+)(\*(?<unit>\w+))?\)|\((?<arguments>\w+,[\w,]+)\))?$",
+        RegexOptions.ExplicitCapture)]
     private static partial Regex Shape();
 }

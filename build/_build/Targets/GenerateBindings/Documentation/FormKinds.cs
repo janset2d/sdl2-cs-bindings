@@ -17,10 +17,10 @@ internal static class FormKinds
     {
         var types = parameters.Parameters.ToDictionary(parameter => parameter.Identifier.ValueText, parameter => parameter.Type!.ToString(), StringComparer.Ordinal);
 
-        // A function with pixels also has a form that keeps their address.
+        // A function with pixels, or with bytes that SDL allocates, also has a form that keeps their address.
         var kinds = (profile.FriendlyForms.GetValueOrDefault(function) ?? []).ToDictionary(
             slot => slot.Key,
-            slot => FriendlyFormKind.Parse(slot.Value) is var kind && kind.IsPixels && types[slot.Key] == "nint" ? new FriendlyFormKind(FriendlyFormKind.Pointer) : kind,
+            slot => FriendlyFormKind.Parse(slot.Value) is var kind && KeepsAddress(slot.Key, kind) ? new FriendlyFormKind(FriendlyFormKind.Pointer) : kind,
             StringComparer.Ordinal);
 
         foreach (var (name, type) in types.Where(parameter => profile.CallbackTypes.ContainsKey(parameter.Value.TrimEnd('?'))))
@@ -34,6 +34,9 @@ internal static class FormKinds
         }
 
         return kinds;
+
+        bool KeepsAddress(string slot, FriendlyFormKind kind) =>
+            (kind.IsPixels && types[slot] == "nint") || (kind.Name == FriendlyFormKind.Bytes && types.ContainsKey(kind.Length));
     }
 
     /// <summary>A delegate takes the callback of C apart in the same way. Its own kind stands under the result.</summary>

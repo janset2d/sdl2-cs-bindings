@@ -26,14 +26,17 @@ internal sealed class FriendlyFormParts
         }
     }
 
-    /// <summary>The body that calls the pointer form. <paramref name="result"/> says what it returns in terms of the local <paramref name="local"/>.</summary>
-    public string Body(string call, string local, string? result)
+    /// <summary>The body that calls the pointer form.</summary>
+    /// <param name="call">The call.</param>
+    /// <param name="local">The local that holds its result.</param>
+    /// <param name="ending">The statements that return something made of the local, or nothing.</param>
+    public string Body(string call, string local, string? ending)
     {
-        var statements = result is null
+        var statements = ending is null
             ? $"{call};\n{_outputs}"
-            : $"var {local} = {call};\n{_outputs}return {result};\n";
+            : $"var {local} = {call};\n{_outputs}{ending}\n";
 
-        if (_outputs.Length == 0 && result == local)
+        if (_outputs.Length == 0 && ending == $"return {local};")
         {
             statements = $"return {call};\n";
         }
@@ -93,6 +96,25 @@ internal sealed class FriendlyFormParts
         var isConstant = FriendlyFormsRewriter.NativeType(parameter.AttributeLists).StartsWith("const ", StringComparison.Ordinal);
         Line(_checks, $"PixelBuffer.Require({identifier}.Length, PixelBuffer.{kind.Name}({arguments}), nameof({identifier}));");
         Add(parameter, new FriendlyFormKind(isConstant ? FriendlyFormKind.ReadOnlySpan : FriendlyFormKind.Span), byteSpans: false);
+    }
+
+    /// <summary>
+    /// SDL has given back the memory itself when it failed. No bytes are no failure, although their address can be NULL, so
+    /// <paramref name="succeeded"/> tells the two apart.
+    /// </summary>
+    public void AddBytes(ParameterSyntax parameter, FriendlyFormKind kind, string succeeded)
+    {
+        var (identifier, memory) = (parameter.Identifier.Text, $"{parameter.Identifier.ValueText}Value");
+        Add($"out byte[]? {identifier}", $"&{memory}");
+        Line(_locals, $"byte* {memory} = null;");
+        Line(_outputs, $"{identifier} = null;\nif ({succeeded})\n{{\n{CopyAndFree(kind, memory, $"{identifier} =")}\n}}");
+    }
+
+    /// <summary>The memory goes back as well when .NET has no array of that length.</summary>
+    public static string CopyAndFree(FriendlyFormKind kind, string memory, string target)
+    {
+        var free = kind.Free.Length > 0 ? $"{kind.Free}({memory})" : $"SDL.SDL_free((nint){memory})";
+        return $"try\n{{\n{target} new ReadOnlySpan<byte>((void*){memory}, checked((int){kind.Length})).ToArray();\n}}\nfinally\n{{\n{free};\n}}";
     }
 
     public void LeaveOut() => _arguments.Add("null");

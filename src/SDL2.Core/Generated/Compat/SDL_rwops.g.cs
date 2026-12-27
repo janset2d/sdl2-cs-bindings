@@ -115,6 +115,26 @@ namespace Janset.SDL2
             return result;
         }
 
+        /// <include file='../Documentation/SDL_rwops.xml' path='doc/member[@name="SDL_LoadFile_RW(SDL_RWops, int)"]/*'/>
+        public static byte[]? SDL_LoadFile_RW(SDL_RWops src, int freesrc)
+        {
+            nuint datasize = default;
+            var result = SDL_LoadFile_RW(src, &datasize, freesrc);
+            if (result == 0)
+            {
+                return null;
+            }
+
+            try
+            {
+                return new ReadOnlySpan<byte>((void*)result, checked((int)datasize)).ToArray();
+            }
+            finally
+            {
+                SDL.SDL_free((nint)result);
+            }
+        }
+
         /// <include file='../Documentation/SDL_rwops.xml' path='doc/member[@name="SDL_LoadFile"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_LoadFile")]
         [return: NativeTypeName("void*")]
@@ -144,6 +164,55 @@ namespace Janset.SDL2
                 var result = SDL_LoadFilePtr(filePointer, &datasizeValue);
                 datasize = datasizeValue;
                 return result;
+            }
+        }
+
+        /// <include file='../Documentation/SDL_rwops.xml' path='doc/member[@name="SDL_LoadFile(string)"]/*'/>
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static byte[]? SDL_LoadFile(string file)
+        {
+            using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            nuint datasize = default;
+            fixed (byte* filePointer = fileText)
+            {
+                var result = SDL_LoadFilePtr(filePointer, &datasize);
+                if (result == 0)
+                {
+                    return null;
+                }
+
+                try
+                {
+                    return new ReadOnlySpan<byte>((void*)result, checked((int)datasize)).ToArray();
+                }
+                finally
+                {
+                    SDL.SDL_free((nint)result);
+                }
+            }
+        }
+
+        /// <inheritdoc cref="SDL_LoadFile(string)"/>
+        public static byte[]? SDL_LoadFile(ReadOnlySpan<byte> file)
+        {
+            using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            nuint datasize = default;
+            fixed (byte* filePointer = fileText)
+            {
+                var result = SDL_LoadFilePtr(filePointer, &datasize);
+                if (result == 0)
+                {
+                    return null;
+                }
+
+                try
+                {
+                    return new ReadOnlySpan<byte>((void*)result, checked((int)datasize)).ToArray();
+                }
+                finally
+                {
+                    SDL.SDL_free((nint)result);
+                }
             }
         }
 
