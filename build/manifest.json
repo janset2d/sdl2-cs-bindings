@@ -1323,6 +1323,9 @@
             "SDL_disabled_assert",
             "SDL_enabled_assert"
           ],
+          "Needs a form of SDL_LoadWAV_RW without pointers first.": [
+            "SDL_LoadWAV"
+          ],
           "Another name of a function that we have.": [
             "SDL_iOSSetAnimationCallback",
             "SDL_iOSSetEventPump",

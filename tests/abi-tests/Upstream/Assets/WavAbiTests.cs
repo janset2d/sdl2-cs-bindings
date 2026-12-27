@@ -118,11 +118,11 @@ public sealed class WavAbiTests
         {
             SDL_AudioSpec spec = default;
             uint audioLength = 0;
-            SDL_AudioSpec* loadedSpec = SDL_LoadWAV(samplePath, &spec, &audioBuffer, &audioLength);
+            SDL_AudioSpec* loadedSpec = SDL_LoadWAV_RW(SDL_RWFromFile(samplePath, "rb"), 1, &spec, &audioBuffer, &audioLength);
 
             if (loadedSpec != &spec)
             {
-                throw new InvalidOperationException($"SDL_LoadWAV gave another record or none: {SdlError.Current}");
+                throw new InvalidOperationException($"SDL_LoadWAV_RW gave another record or none: {SdlError.Current}");
             }
 
             return new WavResult(spec.freq, spec.format, spec.channels, spec.samples, audioLength);

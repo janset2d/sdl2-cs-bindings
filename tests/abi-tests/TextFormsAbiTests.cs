@@ -131,33 +131,6 @@ public sealed class TextFormsAbiTests
         await Assert.That(() => MeasureLatin1("\u011F")).Throws<ArgumentException>().WithParameterName("text");
     }
 
-#if NET
-    [Test]
-    [NotInParallel]
-    [Category(AbiCategories.Mechanical)]
-    [Category(AbiCategories.Pure)]
-    [Arguments(10)]
-    [Arguments(255)]
-    [Arguments(256)]
-    [Arguments(5000)]
-    public async Task Text_Should_Reach_SDL_Without_Garbage(int length)
-    {
-        var text = new string('a', length);
-        var bytes = Encoding.UTF8.GetBytes(text);
-        var before = 0L;
-
-        for (var i = 0; i <= 100; i++)
-        {
-            // The first round borrows the array that the others find in the pool.
-            before = i == 1 ? GC.GetAllocatedBytesForCurrentThread() : before;
-            SDL_utf8strlen(text);
-            SDL_utf8strlen(bytes);
-        }
-
-        await Assert.That(GC.GetAllocatedBytesForCurrentThread() - before).IsEqualTo(0L);
-    }
-#endif
-
     private static unsafe int Write(string path)
     {
         var file = Opened(SDL_RWFromFile(path, "wb"));

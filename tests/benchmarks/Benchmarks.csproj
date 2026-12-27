@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Speed of the friendly calls beside the raw ones. Started by hand; no workflow judges time. -->
+  <PropertyGroup>
+    <TargetFrameworks>$(ExecutableTargetFrameworks)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+
+    <AssemblyName>Janset.SDL2.Benchmarks</AssemblyName>
+    <RootNamespace>Janset.SDL2.Benchmarks</RootNamespace>
+  </PropertyGroup>
+
+  <Import Project="..\..\build\msbuild\Janset.Smoke.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SDL2.Core\SDL2.Core.csproj" />
+    <PackageVersion Include="Janset.SDL2.Core.Native" Version="[$(JansetSdl2CorePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Core.Native" PrivateAssets="all" />
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="System.Memory" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" />
+  </ItemGroup>
+</Project>

@@ -492,11 +492,6 @@ dotnet_diagnostic.CS1591.severity = error
 [src/{SDL2.Core/SDL,SDL2.Image/SDL_image,SDL2.Mixer/SDL_mixer,SDL2.Ttf/SDL_ttf}.cs]
 dotnet_diagnostic.CA1707.severity = none
 
-# SDL_LoadWAV takes the pointers of SDL_LoadWAV_RW.
-# Winner: native memory visibility; S6640 remains enabled for every other file.
-[src/SDL2.Core/SDL.cs]
-dotnet_diagnostic.S6640.severity = none
-
 # SECTION 14: GENERATED CODE
 # Generated bindings retain their compiler, oracle, snapshot, ABI and drift gates.
 [**/Generated/**.g.cs]
@@ -547,6 +542,11 @@ dotnet_diagnostic.S6640.severity = none
 # The package consumer and the sandbox call the binding tier, whose surfaces and events are native pointers.
 # Winner: native memory visibility; S6640 remains enabled for every other file.
 [{tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs,tests/Sandbox/Program.cs}]
+dotnet_diagnostic.S6640.severity = none
+
+# The benchmarks measure the friendly calls against the binding tier, which takes native pointers.
+# Winner: native memory visibility; S6640 remains enabled for every other file.
+[tests/benchmarks/**.cs]
 dotnet_diagnostic.S6640.severity = none
 
 # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show.

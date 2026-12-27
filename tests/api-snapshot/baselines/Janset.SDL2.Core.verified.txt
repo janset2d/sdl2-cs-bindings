@@ -1036,9 +1036,6 @@ namespace Janset.SDL2
         public static nint SDL_LoadFunction(nint handle, string name) { }
         public static unsafe nint SDL_LoadFunctionPtr(nint handle, byte* name) { }
         public static unsafe nint SDL_LoadObject(byte* sofile) { }
-        public static unsafe Janset.SDL2.SDL_AudioSpec* SDL_LoadWAV(System.ReadOnlySpan<byte> file, Janset.SDL2.SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) { }
-        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static unsafe Janset.SDL2.SDL_AudioSpec* SDL_LoadWAV(string file, Janset.SDL2.SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) { }
         public static unsafe Janset.SDL2.SDL_AudioSpec* SDL_LoadWAV_RW(Janset.SDL2.SDL_RWops src, int freesrc, Janset.SDL2.SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) { }
         public static void SDL_LockAudio() { }
         public static void SDL_LockAudioDevice(uint dev) { }

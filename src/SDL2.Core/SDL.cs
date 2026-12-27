@@ -40,17 +40,6 @@ public static partial class SDL
     /// <inheritdoc cref="SDL_SaveBMP(SDL_SurfacePtr, string)"/>
     public static int SDL_SaveBMP(SDL_SurfacePtr surface, ReadOnlySpan<byte> file) => SDL_SaveBMP_RW(surface, SDL_RWFromFile(file, "wb"u8), 1);
 
-    /// <summary>
-    /// Loads the samples of a WAVE file. Give them back with <see cref="SDL_FreeWAV"/>. The result is <paramref name="spec"/>, or NULL when it failed.
-    /// </summary>
-    [OverloadResolutionPriority(1)]
-    public static unsafe SDL_AudioSpec* SDL_LoadWAV(string file, SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) =>
-        SDL_LoadWAV_RW(SDL_RWFromFile(file, "rb"), 1, spec, audio_buf, audio_len);
-
-    /// <inheritdoc cref="SDL_LoadWAV(string, SDL_AudioSpec*, byte**, uint*)"/>
-    public static unsafe SDL_AudioSpec* SDL_LoadWAV(ReadOnlySpan<byte> file, SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) =>
-        SDL_LoadWAV_RW(SDL_RWFromFile(file, "rb"u8), 1, spec, audio_buf, audio_len);
-
     /// <summary>Adds the game controller mappings of a file and returns how many it added, or -1 when it failed.</summary>
     [OverloadResolutionPriority(1)]
     public static int SDL_GameControllerAddMappingsFromFile(string file) => SDL_GameControllerAddMappingsFromRW(SDL_RWFromFile(file, "rb"), 1);
