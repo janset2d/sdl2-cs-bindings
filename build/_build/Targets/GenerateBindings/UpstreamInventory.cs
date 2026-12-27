@@ -71,6 +71,7 @@ internal sealed partial class UpstreamInventory(
             .. CheckTypes(source, code, excluded, [.. family.LeftOutTypes.Values.SelectMany(names => names)]),
             .. CheckMacros(source, code + '\n' + byHand, [.. family.LeftOutMacros.Values.SelectMany(names => names)]),
             .. CheckHandles(source, family.OpaqueHandles.AutoDetectWellKnown.Select(handle => handle.Name)),
+            .. CheckOwners(commented, family.Records.Keys),
             .. CheckEnums(commented, [.. family.EnumTyping.Values.SelectMany(slots => slots)]),
         ];
 
@@ -169,6 +170,17 @@ internal sealed partial class UpstreamInventory(
         .Where(handle => Regex.IsMatch(headers, $@"\bstruct\s+_?{handle}\s*\{{", RegexOptions.None, TimeSpan.FromSeconds(1)))
         .Select(handle => $"The handle '{handle}' has fields now: decide in opaque_handles whether it stays one.");
 
+    /// <summary>The form of a text without <c>const</c> frees it, so SDL has to say the same.</summary>
+    /// <param name="headers">The headers that the family generates from, with their comments.</param>
+    /// <param name="records">The records that SDL owns, with their texts.</param>
+    public static IEnumerable<string> CheckOwners(string headers, IEnumerable<string> records) => Record()
+        .Matches(headers.ReplaceLineEndings("\n"))
+        .Where(record => !records.Contains(record.Groups["name"].Value, StringComparer.Ordinal))
+        .SelectMany(record => FreeableText()
+            .Matches(record.Groups["fields"].Value)
+            .Where(text => !text.Groups["comment"].Value.Contains("SDL_free", StringComparison.Ordinal))
+            .Select(text => $"'{record.Groups["name"].Value}.{text.Groups["name"].Value}' is a text that a caller may change, and its comment does not say who frees it."));
+
     /// <summary>C keeps an enumerator in a plain integer and says in the comment of which enum it is.</summary>
     /// <param name="headers">The headers that the family generates from, with their comments.</param>
     /// <param name="roster">The numbers that have an enum, as <c>enum_typing</c> spells them.</param>
@@ -248,6 +260,9 @@ internal sealed partial class UpstreamInventory(
 
     [GeneratedRegex(@"^typedef\s+struct\b[^;{]*\{(?<fields>.*?)^\}\s*(?<name>\w+)\s*;", RegexOptions.ExplicitCapture | RegexOptions.Multiline | RegexOptions.Singleline, 1000)]
     private static partial Regex Record();
+
+    [GeneratedRegex(@"^[ \t]*char[ \t]*\*[ \t]*(?<name>\w+);[ \t]*(?<comment>/\*.*?\*/)?", RegexOptions.ExplicitCapture | RegexOptions.Multiline | RegexOptions.Singleline, 1000)]
+    private static partial Regex FreeableText();
 
     [GeneratedRegex(PlainInteger + @"(?<name>\w+)(\[\w+\])?;[ \t]*(?<comment>/\*.*?\*/)", RegexOptions.ExplicitCapture | RegexOptions.Singleline, 1000)]
     private static partial Regex IntegerField();

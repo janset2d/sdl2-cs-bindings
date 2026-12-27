@@ -117,6 +117,28 @@ public sealed class UpstreamInventoryTests
     }
 
     [Test]
+    public async Task CheckOwners_Should_Name_A_Text_Without_Const_That_Nobody_Says_To_Free()
+    {
+        const string headers = """
+            typedef struct SDL_DropEvent
+            {
+                char *file;       /**< The file name, which should be freed with SDL_free() */
+                const char *from; /**< Where it comes from */
+                char *other;      /**< Another text */
+                char text[32];
+            } SDL_DropEvent;
+            typedef struct SDL_Info
+            {
+                char *path;
+            } SDL_Info;
+            """;
+
+        await Assert.That(UpstreamInventory.CheckOwners(headers, ["SDL_Info"])).IsEquivalentTo(
+            ["'SDL_DropEvent.other' is a text that a caller may change, and its comment does not say who frees it."], CollectionOrdering.Matching);
+        await Assert.That(UpstreamInventory.CheckOwners(headers, [])).Contains("'SDL_Info.path' is a text that a caller may change, and its comment does not say who frees it.");
+    }
+
+    [Test]
     public async Task CheckEnums_Should_Name_A_Plain_Integer_Whose_Comment_Names_An_Enum()
     {
         const string headers = """

@@ -267,7 +267,8 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
     }
 
     /// <summary>Generated code is outside the nullable context unless it enters it itself.</summary>
-    internal static ClassDeclarationSyntax InNullableContext(ClassDeclarationSyntax node)
+    internal static T InNullableContext<T>(T node)
+        where T : TypeDeclarationSyntax
     {
         // The end of another context can stand above this one.
         var directive = node.GetLeadingTrivia().LastOrDefault(trivia => trivia.IsKind(SyntaxKind.NullableDirectiveTrivia)).GetStructure();
