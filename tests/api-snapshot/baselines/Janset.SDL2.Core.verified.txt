@@ -578,6 +578,7 @@ namespace Janset.SDL2
         public static int SDL_GameControllerAddMapping(string mappingString) { }
         public static unsafe int SDL_GameControllerAddMappingPtr(byte* mappingString) { }
         public static int SDL_GameControllerAddMappingsFromFile(System.ReadOnlySpan<byte> file) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static int SDL_GameControllerAddMappingsFromFile(string file) { }
         public static int SDL_GameControllerAddMappingsFromRW(Janset.SDL2.SDL_RWops rw, int freerw) { }
         public static void SDL_GameControllerClose(Janset.SDL2.SDL_GameController gamecontroller) { }
@@ -1020,6 +1021,7 @@ namespace Janset.SDL2
         [System.Runtime.Versioning.SupportedOSPlatform("linux")]
         public static int SDL_LinuxSetThreadPriorityAndPolicy(long threadID, int sdlPriority, int schedPolicy) { }
         public static Janset.SDL2.SDL_SurfacePtr SDL_LoadBMP(System.ReadOnlySpan<byte> file) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static Janset.SDL2.SDL_SurfacePtr SDL_LoadBMP(string file) { }
         public static Janset.SDL2.SDL_SurfacePtr SDL_LoadBMP_RW(Janset.SDL2.SDL_RWops src, int freesrc) { }
         public static int SDL_LoadDollarTemplates(long touchId, Janset.SDL2.SDL_RWops src) { }
@@ -1035,6 +1037,7 @@ namespace Janset.SDL2
         public static unsafe nint SDL_LoadFunctionPtr(nint handle, byte* name) { }
         public static unsafe nint SDL_LoadObject(byte* sofile) { }
         public static unsafe Janset.SDL2.SDL_AudioSpec* SDL_LoadWAV(System.ReadOnlySpan<byte> file, Janset.SDL2.SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static unsafe Janset.SDL2.SDL_AudioSpec* SDL_LoadWAV(string file, Janset.SDL2.SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) { }
         public static unsafe Janset.SDL2.SDL_AudioSpec* SDL_LoadWAV_RW(Janset.SDL2.SDL_RWops src, int freesrc, Janset.SDL2.SDL_AudioSpec* spec, byte** audio_buf, uint* audio_len) { }
         public static void SDL_LockAudio() { }
@@ -1255,6 +1258,7 @@ namespace Janset.SDL2
         public static nint SDL_SIMDRealloc(nint mem, nuint len) { }
         public static int SDL_SaveAllDollarTemplates(Janset.SDL2.SDL_RWops dst) { }
         public static int SDL_SaveBMP(Janset.SDL2.SDL_SurfacePtr surface, System.ReadOnlySpan<byte> file) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static int SDL_SaveBMP(Janset.SDL2.SDL_SurfacePtr surface, string file) { }
         public static int SDL_SaveBMP_RW(Janset.SDL2.SDL_SurfacePtr surface, Janset.SDL2.SDL_RWops dst, int freedst) { }
         public static int SDL_SaveDollarTemplate(long gestureId, Janset.SDL2.SDL_RWops dst) { }

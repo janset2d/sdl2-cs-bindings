@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 
 namespace Janset.SDL2.ApiSnapshot;
@@ -109,15 +110,36 @@ internal static class BindingPolicy
             .GetProperties()
             .Select(reader.GetPropertyDefinition)
             .Where(property => property.GetAccessors().Getter is { IsNil: false } getter && IsPublicStatic(reader.GetMethodDefinition(getter)) &&
-                !AsksAtRunTime(peReader, reader.GetMethodDefinition(getter)))
+                !AsksForTheByteOrder(peReader, reader, reader.GetMethodDefinition(getter)))
             .Select(property => reader.GetString(property.Name));
 
         return fields.Concat(properties).Where(IsFrozenConstantName).Select(name => $"frozen-constant {name}");
     }
 
-    /// <summary>The getter begins with a call or with the read of a static field, and not with a constant.</summary>
-    private static bool AsksAtRunTime(PEReader peReader, MethodDefinition getter) =>
-        (ILOpCode)peReader.GetMethodBody(getter.RelativeVirtualAddress).GetILReader().ReadByte() is ILOpCode.Call or ILOpCode.Ldsfld;
+    /// <summary>The getter begins with <see cref="BitConverter.IsLittleEndian"/>, or with another property that this policy checks.</summary>
+    private static bool AsksForTheByteOrder(PEReader peReader, MetadataReader reader, MethodDefinition getter)
+    {
+        var body = peReader.GetMethodBody(getter.RelativeVirtualAddress).GetILReader();
+
+        var first = (ILOpCode)body.ReadByte();
+
+        if (first is not (ILOpCode.Call or ILOpCode.Ldsfld))
+        {
+            return false;
+        }
+
+        var target = MetadataTokens.EntityHandle(body.ReadInt32());
+
+        if (target.Kind == HandleKind.MemberReference)
+        {
+            var name = reader.GetString(reader.GetMemberReference((MemberReferenceHandle)target).Name);
+            return first == ILOpCode.Ldsfld ? name == nameof(BitConverter.IsLittleEndian) : IsGetterOfThePolicy(name);
+        }
+
+        return target.Kind == HandleKind.MethodDefinition && IsGetterOfThePolicy(reader.GetString(reader.GetMethodDefinition((MethodDefinitionHandle)target).Name));
+    }
+
+    private static bool IsGetterOfThePolicy(string method) => method.StartsWith("get_", StringComparison.Ordinal) && IsFrozenConstantName(method[4..]);
 
     private static IEnumerable<string> FunctionPointerFields(MetadataReader reader, FunctionPointerSignatures.SignatureTextProvider provider, TypeDefinition type, string typeName)
     {

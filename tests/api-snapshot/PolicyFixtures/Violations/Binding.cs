@@ -11,6 +11,8 @@ public static unsafe class Binding
 
     public static ushort MIX_DEFAULT_FORMAT => AUDIO_S16SYS;
 
+    public static int SDL_FLOATWORDORDER { get; } = SDL_BYTEORDER;
+
     public static CLong ReturnLong() => default;
 
     public static void TakeUnsignedLongPointer(CULong* value) => *value = default;

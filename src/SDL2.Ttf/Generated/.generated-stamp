@@ -743,7 +743,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/DeclarationKey.cs": "sha256:ba2b788bc5a3156ff5b0e5f47c68d0c840de373c5432d659ce506cdb897e223e",
     "build/_build/Targets/GenerateBindings/PostProcess/DllImportToLibraryImportRewriter.cs": "sha256:3837eaf5ee2887b2b80f06c09db968fe6e84597dad85d8e80895fea81fc64fa7",
     "build/_build/Targets/GenerateBindings/PostProcess/ElementIndexerRewriter.cs": "sha256:a4c644e0e658b30dc1158660661bc31cc7d1361bc29781e776290fc28e5393f7",
-    "build/_build/Targets/GenerateBindings/PostProcess/EnumComparisonRewriter.cs": "sha256:69b65ada8b70b0f2257a6ac7a3e1309535c877e0878ada3bee34feca734bba06",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumComparisonRewriter.cs": "sha256:36f2bf8969bc6cab5fb58b0b7e2f600a297dc5c173572c19e53ac73e3237072c",
     "build/_build/Targets/GenerateBindings/PostProcess/EnumSlotEdits.cs": "sha256:397bd7dadb3128c972c5a509acddf1391e2ac2f2642758381b239294c1c2bed1",
     "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:3b71758498895cd0c555d62a1c6bc47de857c3dbe68221f5c508c72240c75deb",
     "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
@@ -783,7 +783,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Ttf/SDL2.Ttf.csproj": "sha256:a1d87ffeb693bd868e1e88f156c2f7f589800f65cd1bc00af325943594da5b8b"
   },
-  "generator_source_fingerprint": "sha256:329534d396e0cb437952cce833c36eaa984dcc5c8078030deec8dcd15dbcbf3f",
+  "generator_source_fingerprint": "sha256:39f456507363bd210c9b2b3283a096f8772cb7d6e6e5ca5e06da624f400df7b7",
   "header_count": 1,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,

@@ -42,7 +42,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:465cfe8f2031d0b0e3679b605a1daf395880a41447d582d0d97720c79f524ae1",
+  "config_fingerprint": "sha256:c2af042cede4e62adec5d2c1cfe46fb8c1eb8b0214ecc41d3dfbbd2a0e176361",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -1871,7 +1871,7 @@
           "_SDL_HAS_BUILTIN",
           "__has_extension"
         ],
-        "An assertion with the file and the line of the C code.": [
+        "An assertion of the C code, or its stop in the debugger.": [
           "SDL_TriggerBreakpoint",
           "SDL_assert",
           "SDL_assert_always",
@@ -1893,7 +1893,11 @@
         "For a console without .NET.": [
           "SDL_PS2_SKIP_IOP_RESET"
         ],
-        "Takes a type, a token or an object of any size, and a C# method cannot.": [
+        "The function itself is left out.": [
+          "SDL_CreateThread",
+          "SDL_CreateThreadWithStackSize"
+        ],
+        "Works on a type, a token, an object of any size or the stack of the caller, and a C# method cannot.": [
           "SDL_COMPILE_TIME_ASSERT",
           "SDL_STRINGIFY_ARG",
           "SDL_TABLESIZE",
@@ -1907,10 +1911,6 @@
           "SDL_zero",
           "SDL_zeroa",
           "SDL_zerop"
-        ],
-        "The function itself is left out.": [
-          "SDL_CreateThread",
-          "SDL_CreateThreadWithStackSize"
         ]
       },
       "left_out_types": {
@@ -2738,7 +2738,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/DeclarationKey.cs": "sha256:ba2b788bc5a3156ff5b0e5f47c68d0c840de373c5432d659ce506cdb897e223e",
     "build/_build/Targets/GenerateBindings/PostProcess/DllImportToLibraryImportRewriter.cs": "sha256:3837eaf5ee2887b2b80f06c09db968fe6e84597dad85d8e80895fea81fc64fa7",
     "build/_build/Targets/GenerateBindings/PostProcess/ElementIndexerRewriter.cs": "sha256:a4c644e0e658b30dc1158660661bc31cc7d1361bc29781e776290fc28e5393f7",
-    "build/_build/Targets/GenerateBindings/PostProcess/EnumComparisonRewriter.cs": "sha256:69b65ada8b70b0f2257a6ac7a3e1309535c877e0878ada3bee34feca734bba06",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumComparisonRewriter.cs": "sha256:36f2bf8969bc6cab5fb58b0b7e2f600a297dc5c173572c19e53ac73e3237072c",
     "build/_build/Targets/GenerateBindings/PostProcess/EnumSlotEdits.cs": "sha256:397bd7dadb3128c972c5a509acddf1391e2ac2f2642758381b239294c1c2bed1",
     "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:3b71758498895cd0c555d62a1c6bc47de857c3dbe68221f5c508c72240c75deb",
     "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
@@ -2778,7 +2778,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Core/SDL2.Core.csproj": "sha256:0cdc7750ceb02896350f86c4a1ed9e70050e42821a789acec032fb633289f2d8"
   },
-  "generator_source_fingerprint": "sha256:c1b64ee7fb7dcdb1e75cb62daa12b124414c3bad439db320b62832f5ceea5f57",
+  "generator_source_fingerprint": "sha256:bc2da0349e9e2bcc8ad6e5a1f5509e9198c05513a7f05d7468f1a087c518e2a1",
   "header_count": 51,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,

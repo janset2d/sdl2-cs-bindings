@@ -6,15 +6,18 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 
 /// <summary>
 /// C compares an enumerator with any integer, C# only with its own enum. The preprocessor has replaced every constant in a
-/// translated body by its value, so a name in a comparison that is no parameter is an enumerator.
+/// translated body by its value, so a name in a comparison that is no parameter and no local is an enumerator.
 /// </summary>
 internal sealed class EnumComparisonRewriter : GeneratedCodeRewriter
 {
-    private HashSet<string> _parameters = new([], StringComparer.Ordinal);
+    private HashSet<string> _variables = new([], StringComparer.Ordinal);
 
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
-        _parameters = node.ParameterList.Parameters.Select(parameter => parameter.Identifier.ValueText).ToHashSet(StringComparer.Ordinal);
+        _variables = node.ParameterList.Parameters
+            .Select(parameter => parameter.Identifier.ValueText)
+            .Concat(node.DescendantNodes().OfType<VariableDeclaratorSyntax>().Select(local => local.Identifier.ValueText))
+            .ToHashSet(StringComparer.Ordinal);
         return base.VisitMethodDeclaration(node);
     }
 
@@ -22,7 +25,7 @@ internal sealed class EnumComparisonRewriter : GeneratedCodeRewriter
     {
         var visited = (BinaryExpressionSyntax)base.VisitBinaryExpression(node)!;
 
-        if (!visited.IsKind(SyntaxKind.EqualsExpression) || visited.Right is not IdentifierNameSyntax name || _parameters.Contains(name.Identifier.ValueText))
+        if (!visited.IsKind(SyntaxKind.EqualsExpression) || visited.Right is not IdentifierNameSyntax name || _variables.Contains(name.Identifier.ValueText))
         {
             return visited;
         }

@@ -35,6 +35,7 @@ public sealed class BindingPolicyTests
             "frozen-constant AUDIO_S16SYS",
             "frozen-constant MIX_DEFAULT_FORMAT",
             "frozen-constant SDL_BYTEORDER",
+            "frozen-constant SDL_FLOATWORDORDER",
             $"import-outside-family-class {ViolationsNamespace}.Raw.Import",
             $"public-c-long {ViolationsNamespace}.Binding.ReturnLong(): System.Runtime.InteropServices.CLong",
             $"public-c-long {ViolationsNamespace}.Binding.TakeUnsignedLongPointer(System.Runtime.InteropServices.CULong* value): void",

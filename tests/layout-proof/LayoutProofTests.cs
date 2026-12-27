@@ -136,7 +136,9 @@ public sealed class LayoutProofTests
         string[] expected = [GuidSubstitution];
         var measurements = new LayoutMeasurements(LayoutMappings.MeasureTypes());
         await measurements.MeasureAssetsAsync(LayoutMappings.Assets);
-        measurements.Rows.AddRange(MacroValues.Measure(rows));
+        var macros = MacroValues.Measure(rows).ToArray();
+        await Assert.That(macros).IsNotEmpty().Because("the receipt must show what the macros give in C");
+        measurements.Rows.AddRange(macros);
         var observed = LayoutComparison.Compare(LayoutMeasurements.Native(rows), measurements.Rows);
         string[] unexpected =
         [

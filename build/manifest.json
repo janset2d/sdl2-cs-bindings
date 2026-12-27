@@ -1273,7 +1273,7 @@
             "_SDL_HAS_BUILTIN",
             "__has_extension"
           ],
-          "Takes a type, a token or an object of any size, and a C# method cannot.": [
+          "Works on a type, a token, an object of any size or the stack of the caller, and a C# method cannot.": [
             "SDL_COMPILE_TIME_ASSERT",
             "SDL_STRINGIFY_ARG",
             "SDL_TABLESIZE",
@@ -1314,7 +1314,7 @@
             "SDL_size_add_overflow",
             "SDL_size_mul_overflow"
           ],
-          "An assertion with the file and the line of the C code.": [
+          "An assertion of the C code, or its stop in the debugger.": [
             "SDL_TriggerBreakpoint",
             "SDL_assert",
             "SDL_assert_always",
