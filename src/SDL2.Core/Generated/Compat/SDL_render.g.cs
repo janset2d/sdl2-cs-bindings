@@ -16,6 +16,7 @@ namespace Janset.SDL2
         SDL_RENDERER_TARGETTEXTURE = 0x00000008,
     }
 
+    #nullable enable
     /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_RendererInfo
@@ -23,6 +24,12 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo.name"]/*'/>
         [NativeTypeName("const char *")]
         public byte* name;
+
+        /// <summary>Copies <c>name</c> into a string. NULL stays <see langword="null"/>.</summary>
+        public readonly string? GetName() => name == null ? null : NativeText.Read((nint)name);
+
+        /// <summary>The UTF-8 bytes of <c>name</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
+        public readonly ReadOnlySpan<byte> GetNameBytes() => new ReadOnlySpan<byte>(name, NativeText.Length((nint)name));
 
         /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo.flags"]/*'/>
         [NativeTypeName("Uint32")]
@@ -82,6 +89,7 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_RendererInfo.max_texture_height"]/*'/>
         public int max_texture_height;
     }
+    #nullable restore
 
     /// <include file='../Documentation/SDL_render.xml' path='doc/member[@name="SDL_Vertex"]/*'/>
     [StructLayout(LayoutKind.Sequential)]

@@ -29,6 +29,7 @@ namespace Janset.SDL2
         SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT = 0x00000002,
     }
 
+    #nullable enable
     /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxButtonData"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_MessageBoxButtonData
@@ -43,7 +44,14 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxButtonData.text"]/*'/>
         [NativeTypeName("const char *")]
         public byte* text;
+
+        /// <summary>Copies <c>text</c> into a string. NULL stays <see langword="null"/>.</summary>
+        public readonly string? GetText() => text == null ? null : NativeText.Read((nint)text);
+
+        /// <summary>The UTF-8 bytes of <c>text</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
+        public readonly ReadOnlySpan<byte> GetTextBytes() => new ReadOnlySpan<byte>(text, NativeText.Length((nint)text));
     }
+    #nullable restore
 
     /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxColor"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
@@ -106,6 +114,7 @@ namespace Janset.SDL2
         }
     }
 
+    #nullable enable
     /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxData"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_MessageBoxData
@@ -121,9 +130,21 @@ namespace Janset.SDL2
         [NativeTypeName("const char *")]
         public byte* title;
 
+        /// <summary>Copies <c>title</c> into a string. NULL stays <see langword="null"/>.</summary>
+        public readonly string? GetTitle() => title == null ? null : NativeText.Read((nint)title);
+
+        /// <summary>The UTF-8 bytes of <c>title</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
+        public readonly ReadOnlySpan<byte> GetTitleBytes() => new ReadOnlySpan<byte>(title, NativeText.Length((nint)title));
+
         /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxData.message"]/*'/>
         [NativeTypeName("const char *")]
         public byte* message;
+
+        /// <summary>Copies <c>message</c> into a string. NULL stays <see langword="null"/>.</summary>
+        public readonly string? GetMessage() => message == null ? null : NativeText.Read((nint)message);
+
+        /// <summary>The UTF-8 bytes of <c>message</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
+        public readonly ReadOnlySpan<byte> GetMessageBytes() => new ReadOnlySpan<byte>(message, NativeText.Length((nint)message));
 
         public int numbuttons;
 
@@ -134,6 +155,7 @@ namespace Janset.SDL2
         [NativeTypeName("const SDL_MessageBoxColorScheme *")]
         public SDL_MessageBoxColorScheme* colorScheme;
     }
+    #nullable restore
 
     #nullable enable
     public static unsafe partial class SDL

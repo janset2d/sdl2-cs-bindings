@@ -84,6 +84,10 @@ public sealed class AllocationAbiTests
         // The drivers that a test may use name no device, so the output stays without a text.
         yield return ("freed output, without a text", () => SDL_GetDefaultAudioInfo(out _, out _, iscapture: 0), null);
         yield return ("text in a record, as bytes", ReadTextOfRecord, null);
+        var typed = EventTextAbiTests.Typed(SDL_EventType.SDL_TEXTINPUT, Text).text;
+        var target = new byte[32];
+        yield return ("text inside an event, copied", () => typed.GetText(), Text);
+        yield return ("text inside an event, as bytes", () => typed.GetTextBytes(target), null);
 
         yield return ("timer removed, given as a function pointer", () => SDL_RemoveTimer(0), null);
         yield return ("log call that SDL filters out", () => SDL_LogDebug(SDL_LogCategory.SDL_LOG_CATEGORY_APPLICATION, "100% done: %d %x %s %% é✓😀"), null);

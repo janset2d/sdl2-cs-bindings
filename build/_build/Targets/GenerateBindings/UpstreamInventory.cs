@@ -72,6 +72,7 @@ internal sealed partial class UpstreamInventory(
             .. CheckTypes(source, code, excluded, [.. family.LeftOutTypes.Values.SelectMany(names => names)]),
             .. CheckMacros(source, code + '\n' + byHand, [.. family.LeftOutMacros.Values.SelectMany(names => names)]),
             .. CheckHandles(source, family.OpaqueHandles.AutoDetectWellKnown.Select(handle => handle.Name)),
+            .. CheckOwners(commented, code),
             .. CheckEnums(commented, family.EnumTyping),
         ];
 
@@ -170,6 +171,25 @@ internal sealed partial class UpstreamInventory(
         .Where(handle => Regex.IsMatch(headers, $@"\bstruct\s+_?{handle}\s*\{{", RegexOptions.None, TimeSpan.FromSeconds(1)))
         .Select(handle => $"The handle '{handle}' has fields now: decide in opaque_handles whether it stays one.");
 
+    /// <summary>A method that frees a text needs the word of SDL for it. A declaration that this does not understand is no evidence, so it stops too.</summary>
+    /// <param name="headers">The headers that the family generates from, with their comments.</param>
+    /// <param name="code">The generated code.</param>
+    public static IEnumerable<string> CheckOwners(string headers, string code)
+    {
+        var records = Record()
+            .Matches(headers.ReplaceLineEndings("\n"))
+            .ToLookup(record => record.Groups["name"].Value, record => record.Groups["fields"].Value, StringComparer.Ordinal);
+        return Struct()
+            .Matches(code.ReplaceLineEndings("\n"))
+            .SelectMany(record => FreedText()
+                .Matches(record.Groups["members"].Value)
+                .Select(text => (Record: record.Groups["name"].Value, Field: text.Groups["name"].Value)))
+            .Distinct()
+            .Where(text => !records[text.Record].Any(fields => Regex.IsMatch(
+                fields, $@"\bchar\s*\*\s*{text.Field}\s*;[ \t]*/\*((?!\*/).)*\bSDL_free\b", RegexOptions.Singleline | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1))))
+            .Select(text => $"'{text.Record}.{text.Field}' gets a method that frees it, and no comment behind the field names SDL_free.");
+    }
+
     /// <summary>C keeps an enumerator in a plain integer and says in the comment of which enum it is.</summary>
     /// <param name="headers">The headers that the family generates from, with their comments.</param>
     /// <param name="roster">The enums and the numbers that have them, as <c>enum_typing</c> spells them.</param>
@@ -252,6 +272,14 @@ internal sealed partial class UpstreamInventory(
 
     [GeneratedRegex(@"^typedef\s+struct\b[^;{]*\{(?<fields>.*?)^\}\s*(?<name>\w+)\s*;", RegexOptions.ExplicitCapture | RegexOptions.Multiline | RegexOptions.Singleline, 1000)]
     private static partial Regex Record();
+
+    [GeneratedRegex(
+        @"^    public unsafe partial struct (?<name>\w+)\n(?<members>.*?)^    \}",
+        RegexOptions.ExplicitCapture | RegexOptions.Multiline | RegexOptions.Singleline, 1000)]
+    private static partial Regex Struct();
+
+    [GeneratedRegex(@"\bpublic void Free\w+\(\)\s*\{\s*SDL\.SDL_free\(\(nint\)@?(?<name>\w+)\)", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex FreedText();
 
     [GeneratedRegex(PlainInteger + @"(?<name>\w+)(\[\w+\])?;[ \t]*(?<comment>/\*.*?\*/)", RegexOptions.ExplicitCapture | RegexOptions.Singleline, 1000)]
     private static partial Regex IntegerField();

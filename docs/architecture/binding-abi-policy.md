@@ -247,6 +247,23 @@ SDL_Surface* pointer = surface;             // converts both ways, for code that
 - The conversion is implicit in both directions, unlike that of a handle, because the pointer names the same type. To and from `nint` it
   takes a cast, as with a handle. A pattern such as `surface is null` does not compile; ask `surface.IsNull`.
 
+### Texts and arrays in records of the caller
+
+An event and the other records that a program holds itself read their texts and arrays without `unsafe`. The type in C decides the form, without a list:
+
+| Field in C | Form |
+|---|---|
+| `char x[N]` | `GetX()` gives a string. `GetXBytes(target)` copies the bytes, because the record can move |
+| `const char *x` | `GetX()` gives a string, or `null` for NULL. `GetXBytes()` shows the bytes in place, as long as that memory lives and stays there |
+| `char *x` | The same, and `FreeX()`, because the text belongs to the program |
+| An array of numbers other than bytes | An indexer that checks its bounds, as in `e.csensor.data[1]` |
+
+Reading never frees: an event is a value, and a read that frees would free twice for two copies. Only the program that takes an
+event out of the queue frees its text, once: `SDL_PEEKEVENT`, an event filter and an event watch only lend it. After `e.drop.FreeFile()` the same
+variable gives `null`. An `in` parameter or a `readonly` variable frees through a copy and keeps the old address, as every other copy does, and nobody may use that one.
+SDL copies the path of every drop for the program and never frees it, so a program that does not look at
+drops loses that memory each time, unless it calls `SDL_EventState(SDL_EventType.SDL_DROPFILE, SDL_IGNORE)`, and the same for `SDL_DROPTEXT`.
+
 [ADR-0008](../adr/0008-no-safehandle-in-v1.md) excludes SafeHandle types from the v1 binding.
 Ownership and resource lifetime belong to Janset2D; struct handles are the only binding handle form.
 Do not infer automatic disposal or a high-level resource wrapper from an opaque pointer.
@@ -280,8 +297,8 @@ Use sequential layout for honest POD structs and every otherwise layout-free str
 families. The SDL headers pack to four bytes on 32-bit Windows, where the CLR aligns a 64-bit field
 to eight. A 64-bit member is therefore a property over private storage with pointer alignment; it has
 no address and cannot be passed by `ref`. Verified unions use explicit layout, field offsets and size.
-Translate anonymous nesting from AST shape, not a name allow-list. Fixed primitive arrays use fixed buffers; other fixed arrays
-use deterministic wrapper structs, not InlineArray, across the compatibility matrix.
+Translate anonymous nesting from AST shape, not a name allow-list. Fixed arrays of `char` and of bytes use fixed buffers; other fixed arrays
+use deterministic wrapper structs with an indexer, not InlineArray, across the compatibility matrix.
 Prove platform-conditioned size and offsets. Never undersize storage to make compilation pass.
 Full RWops and SysWM layouts require platform proof before replacing quarantine.
 

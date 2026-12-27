@@ -253,6 +253,7 @@ namespace Janset.SDL2
         public SDL_Keysym keysym;
     }
 
+    #nullable enable
     /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextEditingEvent"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_TextEditingEvent
@@ -273,6 +274,27 @@ namespace Janset.SDL2
         [NativeTypeName("char[32]")]
         public fixed byte text[32];
 
+        /// <summary>Copies <c>text</c> into a string.</summary>
+        public readonly string GetText()
+        {
+            fixed (byte* first = text)
+            {
+                var length = NativeText.Length(new ReadOnlySpan<byte>(first, 32));
+                return System.Text.Encoding.UTF8.GetString(first, length);
+            }
+        }
+
+        /// <summary>Copies the UTF-8 bytes of <c>text</c> and returns how many, at most 32. A target without room for them is refused.</summary>
+        public readonly int GetTextBytes(Span<byte> target)
+        {
+            fixed (byte* first = text)
+            {
+                var length = NativeText.Length(new ReadOnlySpan<byte>(first, 32));
+                new ReadOnlySpan<byte>(first, length).CopyTo(target);
+                return length;
+            }
+        }
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextEditingEvent.start"]/*'/>
         [NativeTypeName("Sint32")]
         public int start;
@@ -281,7 +303,9 @@ namespace Janset.SDL2
         [NativeTypeName("Sint32")]
         public int length;
     }
+    #nullable restore
 
+    #nullable enable
     /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextEditingExtEvent"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_TextEditingExtEvent
@@ -302,6 +326,19 @@ namespace Janset.SDL2
         [NativeTypeName("char *")]
         public byte* text;
 
+        /// <summary>Copies <c>text</c> into a string. NULL stays <see langword="null"/>.</summary>
+        public readonly string? GetText() => text == null ? null : NativeText.Read((nint)text);
+
+        /// <summary>The UTF-8 bytes of <c>text</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
+        public readonly ReadOnlySpan<byte> GetTextBytes() => new ReadOnlySpan<byte>(text, NativeText.Length((nint)text));
+
+        /// <summary>Frees <c>text</c> with <c>SDL_free</c> and sets it to NULL. Only the program that took the record from SDL may do this, once. A copy and a readonly variable keep the old address.</summary>
+        public void FreeText()
+        {
+            SDL.SDL_free((nint)text);
+            text = null;
+        }
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextEditingExtEvent.start"]/*'/>
         [NativeTypeName("Sint32")]
         public int start;
@@ -310,7 +347,9 @@ namespace Janset.SDL2
         [NativeTypeName("Sint32")]
         public int length;
     }
+    #nullable restore
 
+    #nullable enable
     /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextInputEvent"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_TextInputEvent
@@ -330,7 +369,29 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_TextInputEvent.text"]/*'/>
         [NativeTypeName("char[32]")]
         public fixed byte text[32];
+
+        /// <summary>Copies <c>text</c> into a string.</summary>
+        public readonly string GetText()
+        {
+            fixed (byte* first = text)
+            {
+                var length = NativeText.Length(new ReadOnlySpan<byte>(first, 32));
+                return System.Text.Encoding.UTF8.GetString(first, length);
+            }
+        }
+
+        /// <summary>Copies the UTF-8 bytes of <c>text</c> and returns how many, at most 32. A target without room for them is refused.</summary>
+        public readonly int GetTextBytes(Span<byte> target)
+        {
+            fixed (byte* first = text)
+            {
+                var length = NativeText.Length(new ReadOnlySpan<byte>(first, 32));
+                new ReadOnlySpan<byte>(first, length).CopyTo(target);
+                return length;
+            }
+        }
     }
+    #nullable restore
 
     /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MouseMotionEvent"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
@@ -769,6 +830,7 @@ namespace Janset.SDL2
         public float pressure;
     }
 
+    #nullable enable
     /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerSensorEvent"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_ControllerSensorEvent
@@ -791,7 +853,34 @@ namespace Janset.SDL2
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_ControllerSensorEvent.data"]/*'/>
         [NativeTypeName("float[3]")]
-        public fixed float data[3];
+        public _data_e__FixedBuffer data;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _data_e__FixedBuffer
+        {
+            public float e0;
+            public float e1;
+            public float e2;
+
+            public unsafe float this[int index]
+            {
+                readonly get
+                {
+                    fixed (float* first = &e0)
+                    {
+                        return first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (float* first = &e0)
+                    {
+                        first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         private PointerAligned64 _timestamp_us;
 
@@ -803,6 +892,7 @@ namespace Janset.SDL2
             set => _timestamp_us.Value = value;
         }
     }
+    #nullable restore
 
     /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_AudioDeviceEvent"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
@@ -965,6 +1055,7 @@ namespace Janset.SDL2
         public float y;
     }
 
+    #nullable enable
     /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DropEvent"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_DropEvent
@@ -981,11 +1072,26 @@ namespace Janset.SDL2
         [NativeTypeName("char *")]
         public byte* file;
 
+        /// <summary>Copies <c>file</c> into a string. NULL stays <see langword="null"/>.</summary>
+        public readonly string? GetFile() => file == null ? null : NativeText.Read((nint)file);
+
+        /// <summary>The UTF-8 bytes of <c>file</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
+        public readonly ReadOnlySpan<byte> GetFileBytes() => new ReadOnlySpan<byte>(file, NativeText.Length((nint)file));
+
+        /// <summary>Frees <c>file</c> with <c>SDL_free</c> and sets it to NULL. Only the program that took the record from SDL may do this, once. A copy and a readonly variable keep the old address.</summary>
+        public void FreeFile()
+        {
+            SDL.SDL_free((nint)file);
+            file = null;
+        }
+
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_DropEvent.windowID"]/*'/>
         [NativeTypeName("Uint32")]
         public uint windowID;
     }
+    #nullable restore
 
+    #nullable enable
     /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_SensorEvent"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_SensorEvent
@@ -1004,7 +1110,37 @@ namespace Janset.SDL2
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_SensorEvent.data"]/*'/>
         [NativeTypeName("float[6]")]
-        public fixed float data[6];
+        public _data_e__FixedBuffer data;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _data_e__FixedBuffer
+        {
+            public float e0;
+            public float e1;
+            public float e2;
+            public float e3;
+            public float e4;
+            public float e5;
+
+            public unsafe float this[int index]
+            {
+                readonly get
+                {
+                    fixed (float* first = &e0)
+                    {
+                        return first[(uint)index < 6 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (float* first = &e0)
+                    {
+                        first[(uint)index < 6 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         private PointerAligned64 _timestamp_us;
 
@@ -1016,6 +1152,7 @@ namespace Janset.SDL2
             set => _timestamp_us.Value = value;
         }
     }
+    #nullable restore
 
     /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_QuitEvent"]/*'/>
     [StructLayout(LayoutKind.Sequential)]

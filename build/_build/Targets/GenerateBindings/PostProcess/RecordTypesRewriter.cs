@@ -28,6 +28,8 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
 
     public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory, BindingGenerationConfig profile, IReadOnlySet<string> recordNames)
     {
+        await files.RewriteAsync(directory, directory, new RecordTextsRewriter(profile));
+
         if (recordNames.Count == 0)
         {
             return;
@@ -91,6 +93,10 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
                 return type;
         }
     }
+
+    /// <summary>The name of a field as a part of the name of a method, as in <c>GetFilename</c>.</summary>
+    internal static string Capitalized(string field) =>
+        string.Concat(field.TrimStart('@').Split('_').Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
 
     private static string TypeName(string record) => record + "Ptr";
 
@@ -184,11 +190,11 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
 
         if (span is { Name: Text, Length.Length: 0 } && field.NativeType is "const char *" or "char *")
         {
-            var words = field.Name.TrimStart('@').Split('_').Select(word => char.ToUpperInvariant(word[0]) + word[1..]);
+            var reader = $"Get{Capitalized(field.Name)}()";
             Line(members, $"public ReadOnlySpan<byte> {field.Name} => new ReadOnlySpan<byte>({value}, NativeText.Length((nint){value}));");
             Line(members, span.TakesNull
-                ? $"public string? Get{string.Concat(words)}() => {value} == null ? null : NativeText.Read((nint){value});"
-                : $"public string Get{string.Concat(words)}() => {value} == null ? string.Empty : NativeText.Read((nint){value});");
+                ? $"public string? {reader} => {value} == null ? null : NativeText.Read((nint){value});"
+                : $"public string {reader} => {value} == null ? string.Empty : NativeText.Read((nint){value});");
         }
         else if (span.Name is FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span && span.Length.Length > 0 && field.Type is PointerTypeSyntax many)
         {

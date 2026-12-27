@@ -129,6 +129,9 @@ internal readonly ref struct NativeText
         return length;
     }
 
+    /// <summary>The bytes before the zero of a text in an array, which a full one does not have.</summary>
+    public static int Length(ReadOnlySpan<byte> array) => array.IndexOf((byte)0) is >= 0 and var length ? length : array.Length;
+
     /// <summary>Lets <see langword="fixed"/> take the address. No text gives a null pointer.</summary>
     public ref readonly byte GetPinnableReference() => ref MemoryMarshal.GetReference(_bytes);
 

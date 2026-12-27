@@ -113,6 +113,7 @@ namespace Janset.SDL2
         SDL_JOYSTICK_POWER_MAX,
     }
 
+    #nullable enable
     /// <include file='../Documentation/SDL_joystick.xml' path='doc/member[@name="SDL_VirtualJoystickDesc"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct SDL_VirtualJoystickDesc
@@ -167,6 +168,12 @@ namespace Janset.SDL2
         [NativeTypeName("const char *")]
         public byte* name;
 
+        /// <summary>Copies <c>name</c> into a string. NULL stays <see langword="null"/>.</summary>
+        public readonly string? GetName() => name == null ? null : NativeText.Read((nint)name);
+
+        /// <summary>The UTF-8 bytes of <c>name</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
+        public readonly ReadOnlySpan<byte> GetNameBytes() => new ReadOnlySpan<byte>(name, NativeText.Length((nint)name));
+
         /// <include file='../Documentation/SDL_joystick.xml' path='doc/member[@name="SDL_VirtualJoystickDesc.userdata"]/*'/>
         [NativeTypeName("void*")]
         public nint userdata;
@@ -195,6 +202,7 @@ namespace Janset.SDL2
         [NativeTypeName("int (*)(void *, const void *, int) __attribute__((cdecl))")]
         public SDL_VirtualJoystickDesc_SendEffect SendEffect;
     }
+    #nullable restore
 
     #nullable enable
     public static unsafe partial class SDL
