@@ -60,6 +60,23 @@ public sealed class TextFormsAbiTests
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.GlobalState)]
     [Category(AbiCategories.SdlError)]
+    public async Task PtrToStringUTF8_Should_Read_The_Result_Of_A_Pointer_Form_And_Keep_NULL()
+    {
+        SDL_SetError(Text);
+        var (first, second) = (PtrToStringUTF8(ErrorAddress()), PtrToStringUTF8(ErrorAddress()));
+        SDL_ClearError();
+        var empty = PtrToStringUTF8(ErrorAddress());
+
+        await Assert.That((first, second, empty, PtrToStringUTF8(0))).IsEqualTo((Text, Text, string.Empty, null));
+
+        static unsafe nint ErrorAddress() => (nint)SDL_GetErrorPtr();
+    }
+
+    [Test]
+    [NotInParallel(AbiParallelKeys.Error)]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.GlobalState)]
+    [Category(AbiCategories.SdlError)]
     public async Task SDLGetError_Should_Return_A_Copy_That_Outlives_The_Native_Text()
     {
         SDL_SetError(Text);

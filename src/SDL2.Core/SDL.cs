@@ -4,7 +4,7 @@ namespace Janset.SDL2;
 
 /// <summary>
 /// The macros of SDL that the parser cannot translate, because they hold a text, a variable argument or two expressions,
-/// or because their value follows from the byte order of the machine.
+/// or because their value follows from the byte order of the machine. <see cref="PtrToStringUTF8"/> is no macro: older frameworks do not have it.
 /// </summary>
 public static partial class SDL
 {
@@ -55,6 +55,9 @@ public static partial class SDL
     /// <inheritdoc cref="SDL_LoadWAV(string, out SDL_AudioSpec, out byte[])"/>
     public static SDL_AudioSpec? SDL_LoadWAV(ReadOnlySpan<byte> file, out SDL_AudioSpec spec, out byte[]? audio_buf) =>
         SDL_LoadWAV_RW(SDL_RWFromFile(file, "rb"u8), 1, out spec, out audio_buf);
+
+    /// <summary>Copies a text of SDL that ends with a zero, such as the result of a pointer form. NULL stays <see langword="null"/>. It frees nothing.</summary>
+    public static string? PtrToStringUTF8(nint text) => text == 0 ? null : NativeText.Read(text);
 
     /// <summary>Sets the error text that SDL uses for a wrong argument and returns -1.</summary>
     public static int SDL_InvalidParamError(string param) => SDL_SetError($"Parameter '{param}' is invalid");
