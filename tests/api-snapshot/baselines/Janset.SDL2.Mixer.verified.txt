@@ -15,6 +15,7 @@ namespace Janset.SDL2.Mixer
         MIX_INIT_OPUS = 64,
         MIX_INIT_WAVPACK = 128,
     }
+    public delegate void Mix_ChannelFinishedCallback(int channel);
     public struct Mix_Chunk
     {
         public unsafe byte* abuf;
@@ -49,6 +50,7 @@ namespace Janset.SDL2.Mixer
         MIX_FADING_OUT = 1,
         MIX_FADING_IN = 2,
     }
+    public delegate void Mix_MixCallback(System.Span<byte> stream);
     public readonly struct Mix_Music : System.IEquatable<Janset.SDL2.Mixer.Mix_Music>
     {
         public Mix_Music(nint value) { }
@@ -65,6 +67,7 @@ namespace Janset.SDL2.Mixer
         public static bool operator !=(Janset.SDL2.Mixer.Mix_Music left, Janset.SDL2.Mixer.Mix_Music right) { }
         public static bool operator ==(Janset.SDL2.Mixer.Mix_Music left, Janset.SDL2.Mixer.Mix_Music right) { }
     }
+    public delegate void Mix_MusicFinishedCallback();
     public enum Mix_MusicType
     {
         MUS_NONE = 0,
@@ -98,7 +101,8 @@ namespace Janset.SDL2.Mixer
         public static ushort MIX_DEFAULT_FORMAT { get; }
         public static System.ReadOnlySpan<byte> MIX_EFFECTSMAXSPEED { get; }
         public static int Mix_AllocateChannels(int numchans) { }
-        public static void Mix_ChannelFinished(method channel_finished) { }
+        public static void Mix_ChannelFinished(Janset.SDL2.Mixer.Mix_ChannelFinishedCallback? channel_finished) { }
+        public static void Mix_ChannelFinishedPtr(method channel_finished) { }
         public static void Mix_ClearError() { }
         public static void Mix_CloseAudio() { }
         public static int Mix_EachSoundFont(method function, nint data) { }
@@ -156,8 +160,10 @@ namespace Janset.SDL2.Mixer
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static Janset.SDL2.SDL_bool Mix_HasMusicDecoder(string name) { }
         public static unsafe Janset.SDL2.SDL_bool Mix_HasMusicDecoderPtr(byte* name) { }
+        public static void Mix_HookMusic(Janset.SDL2.Mixer.Mix_MixCallback? mix_func) { }
         public static void Mix_HookMusic(method mix_func, nint arg) { }
-        public static void Mix_HookMusicFinished(method music_finished) { }
+        public static void Mix_HookMusicFinished(Janset.SDL2.Mixer.Mix_MusicFinishedCallback? music_finished) { }
+        public static void Mix_HookMusicFinishedPtr(method music_finished) { }
         public static Janset.SDL2.Mixer.MIX_InitFlags Mix_Init(Janset.SDL2.Mixer.MIX_InitFlags flags) { }
         public static Janset.SDL2.SDL_version Mix_Linked_Version() { }
         public static unsafe Janset.SDL2.SDL_version* Mix_Linked_VersionPtr() { }
@@ -205,6 +211,7 @@ namespace Janset.SDL2.Mixer
         public static int Mix_SetMusicPosition(double position) { }
         public static int Mix_SetPanning(int channel, byte left, byte right) { }
         public static int Mix_SetPosition(int channel, short angle, byte distance) { }
+        public static void Mix_SetPostMix(Janset.SDL2.Mixer.Mix_MixCallback? mix_func) { }
         public static void Mix_SetPostMix(method mix_func, nint arg) { }
         public static int Mix_SetReverseStereo(int channel, int flip) { }
         public static unsafe int Mix_SetSoundFonts(byte* paths) { }
@@ -224,10 +231,10 @@ namespace Janset.SDL2.Mixer
 }
 
 // Function-pointer signatures
-method Janset.SDL2.Mixer.SDL_mixer.Mix_ChannelFinished(delegate* unmanaged[Cdecl]<int, void> channel_finished): void
+method Janset.SDL2.Mixer.SDL_mixer.Mix_ChannelFinishedPtr(delegate* unmanaged[Cdecl]<int, void> channel_finished): void
 method Janset.SDL2.Mixer.SDL_mixer.Mix_EachSoundFont(delegate* unmanaged[Cdecl]<byte*, nint, int> function, nint data): int
 method Janset.SDL2.Mixer.SDL_mixer.Mix_HookMusic(delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, nint arg): void
-method Janset.SDL2.Mixer.SDL_mixer.Mix_HookMusicFinished(delegate* unmanaged[Cdecl]<void> music_finished): void
+method Janset.SDL2.Mixer.SDL_mixer.Mix_HookMusicFinishedPtr(delegate* unmanaged[Cdecl]<void> music_finished): void
 method Janset.SDL2.Mixer.SDL_mixer.Mix_RegisterEffect(int chan, delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f, delegate* unmanaged[Cdecl]<int, nint, void> d, nint arg): int
 method Janset.SDL2.Mixer.SDL_mixer.Mix_SetPostMix(delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, nint arg): void
 method Janset.SDL2.Mixer.SDL_mixer.Mix_UnregisterEffect(int channel, delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f): int

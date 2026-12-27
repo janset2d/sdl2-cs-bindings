@@ -38,6 +38,9 @@ namespace Janset.SDL2
         SDL_NUM_LOG_PRIORITIES,
     }
 
+    #nullable enable
+    public delegate void SDL_LogOutputFunction(SDL_LogCategory category, SDL_LogPriority priority, string message);
+
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
@@ -151,10 +154,51 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_LogGetOutputFunction([NativeTypeName("SDL_LogOutputFunction *")] delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void>* callback, [NativeTypeName("void **")] nint* userdata);
 
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_LogSetOutputFunction([NativeTypeName("SDL_LogOutputFunction")] delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> callback, [NativeTypeName("void*")] nint userdata);
+
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        public static void SDL_LogSetOutputFunction(SDL_LogOutputFunction? callback)
+        {
+            if (callback is null)
+            {
+                SDL_LogSetOutputFunction(null, 0);
+                SDL_LogSetOutputFunctionCallbacks.Current = null;
+                return;
+            }
+
+            SDL_LogSetOutputFunctionCallbacks.Current = callback;
+            SDL_LogSetOutputFunction(SDL_LogSetOutputFunctionCallbacks.Pointer, 0);
+        }
+
+        private static class SDL_LogSetOutputFunctionCallbacks
+        {
+            internal static volatile SDL_LogOutputFunction? Current;
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate void Native(nint userdata, int category, SDL_LogPriority priority, byte* message);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> Pointer => (delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static void Run(nint userdata, int category, SDL_LogPriority priority, byte* message)
+            {
+                try
+                {
+                    Current?.Invoke((SDL_LogCategory)category, priority, NativeText.Read((nint)message));
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_LogSetOutputFunction", error);
+                    throw;
+                }
+            }
+        }
 
         [NativeTypeName("#define SDL_MAX_LOG_MESSAGE 4096")]
         public const int SDL_MAX_LOG_MESSAGE = 4096;
     }
+    #nullable restore
 }

@@ -92,6 +92,17 @@ internal readonly ref struct NativeText
 #endif
     }
 
+    /// <summary>The same for UTF-8 of the caller, which ends at its first zero as in C.</summary>
+    public static string Read(ReadOnlySpan<byte> text)
+    {
+        var end = text.IndexOf((byte)0);
+#if NET
+        return Encoding.UTF8.GetString(end < 0 ? text : text[..end]);
+#else
+        return Encoding.UTF8.GetString(text.ToArray(), 0, end < 0 ? text.Length : end);
+#endif
+    }
+
     /// <summary>The same for text that SDL allocated for the caller.</summary>
     public static string ReadAndFree(nint text)
     {

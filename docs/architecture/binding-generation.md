@@ -153,8 +153,9 @@ IDs against production registrations. It never resolves installed headers or run
 | Handles | Audited names, force-opaque exceptions, excluded candidates | Structural discovery, handle template, pointer rewrite and cross-family pull |
 | Flags | Family allow-list and audit provenance | Suffix match plus allow-list lookup |
 | Records | `records`: a record that SDL owns, then its fields that are not simply read, as `hidden`, `set`, `text` or a span with its length | Every public field is read or needs an entry; a function that returns the address of any other record stops at the friendly forms |
-| Friendly forms | `friendly_forms`: function, then parameter or `return`, then its kind; `raw_forms`: functions by the reason why they only have a pointer form | Every public function with a text or a data pointer needs an entry in one of the two, and a function pointer alone needs none; the header decides which kinds fit |
-| Enum typing | Optional `enum_typing` roster of C symbols, slots with one value or a pointer to one, and header citations | Staged declaration lookup, ABI width validation and type substitution |
+| Friendly forms | `friendly_forms`: function, then parameter or `return`, then its kind; `raw_forms`: functions by the reason why they only have a pointer form | Every public function with a text or a data pointer needs an entry in one of the two; the header decides which kinds fit |
+| Callbacks | `callback_forms`: function, then how long SDL keeps the callback; `callback_types`: the delegate for each callback type of C; `raw_callbacks`: functions and fields by the reason why they only have the function pointer | Every public function and every field with a function pointer needs an entry, or one in `raw_forms`; the header decides whether the delegate and the lifetime fit |
+| Enum typing | `enum_typing`: an enum, then the numbers that have it in C | Staged declaration lookup, ABI width validation and type substitution, or a property over a smaller number |
 | C long | Affected functions | Native-type discriminator, exact-width dispatch and input range checking |
 | Platforms | Views, defines, complete undefine inventory and OS attribution tokens | View merge, neutral subtraction and incompatible-signature refusal |
 | Macros | `macro_header`: our C header that wraps the function-like macros of the family; `left_out_macros`: macros by the reason | The parser translates the inline functions and takes the prefix `Macro_` off; a comparison with an enumerator gets the casts that C# asks for |
@@ -168,17 +169,14 @@ reads or writes it. The form hands them to the method of that name in [`PixelBuf
 formulas; `LumaPlane`, `ChromaPlane` and `ChromaPairs` are those for one plane of YUV. The compiler picks the overload, so a texture or a
 renderer in the brackets stands for the format and the size. A `void *` keeps its form with the address beside it.
 
-Each `enum_typing` entry gives `symbol`, `source_header` and ordered `slots`. A slot gives `slot`
-(an exact parameter or field name, or `$return`), `enum` and `enum_header`. Cite native header
-basenames. Omission means an empty roster. The pass matches names with ordinal case across the
-staged files of one family and backend. It requires one public import on the family class or one
-public struct in the cited source header, and one existing public enum in the family namespace and
-cited enum header. Only fixed-width scalar integer parameters, returns and individually declared
-public instance fields are eligible, and a parameter that points to one `int` or `Uint32` for C to fill. The enum backing type must have the same width.
-The pass refuses a native annotation naming C `long` with any signedness and any `const` or `volatile` qualifier.
-The pass runs on generator output only. It refuses a slot that already has the roster's enum, which
-also reports a roster entry made redundant when a header adopts the enum. Its repeat-application test pins that refusal.
-Invalid or duplicate selections report diagnostics in roster order before any type edits are written.
+Each line of `enum_typing` names an enum and then the numbers that have it in C: `SDL_Keysym.mod` for a field, `SDL_CreateWindow.flags` for a
+parameter, `SDL_GetWindowFlags.return` for a result. A `*` stands for any part of a name, so `SDL_*Event.type` also covers the event that
+a later SDL brings, and `SDL_Log*.category` every log function. Names match with their case.
+The entry finds imports, methods over them and public fields, also a parameter that points to one `int` or `Uint32` for C to fill. A number of the same
+width takes the enum itself. A field with a smaller number keeps it, and a property with the name of C gives the enum; an array of numbers gets an
+indexer. A parameter or a result of another width is refused, and so is a C `long`, whatever its sign and qualifiers.
+The pass runs on generator output only. It refuses an entry that fits nothing, a number that two entries name, and an entry whose numbers all have
+the enum already, which happens when a header adopts it. Every error is reported before anything is written.
 
 Scalar widths, boolean wire shape, pointer/array/callback classification, UTF-8 behavior, variadics
 and layout remain code-owned policies. A JSON exception names declaration, category, evidence and
@@ -198,10 +196,12 @@ SDL adds headers, functions, types and macros. Each one is generated or stands i
 | A function-like macro | Wrapped in `macro_header`, written in C# beside the generated code, or `left_out_macros` with the reason |
 | A pointer to a struct without fields | `opaque_handles` |
 | A text, a pointer or a `void *` with a length in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
+| A callback in a function or a field | `callback_forms` with `callback_types`, or `raw_callbacks` with the reason |
+| A plain integer whose comment names an enum, as in `Uint8 event; /**< SDL_WindowEventID */` | `enum_typing` |
 
 A decision about something that SDL no longer has stops the generation as well. The headers are checked before the parse, the rest after it.
 The check reads the text of the headers, so it also sees what stands behind the condition of another platform. It does not see a new
-constant or a new inline function: those are in the parser's output, and a review finds them.
+constant, a new inline function or an integer whose comment only names enumerators: those are in the parser's output, and a review finds them.
 
 ## Parser and backend mechanism
 
@@ -284,10 +284,10 @@ The normalization sequence is:
 | pointer-aligned | Turn each public `long` or `ulong` field of a record into a property over private pointer-aligned storage |
 | struct-layout | Add sequential layout only when layout is absent; preserve explicit unions and handles |
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
-| enum-typing | Substitute existing enums for the types named in the family roster. Refuse platform-dependent native widths and slots that already have the enum |
+| enum-typing | Give the numbers of the family roster their enum: in place of the type, in a property over a smaller number, or in the indexer of an array. Refuse platform-dependent native widths and entries that change nothing |
 | explicit-enum-bases | Spell the implicit C# enum base as `int` and preserve existing explicit bases and enum members |
 | record-types | Emit `<Record>Ptr` behind each record of the roster and put it in the place of the pointer in the functions, for a satellite also with the records of Core. Refuse a field that it cannot read without an entry |
-| friendly-forms | Add the forms without text and data pointers over the pointer form, and rename that to `<CName>Ptr` where a `null` would fit both. Refuse a text or a pointer without an entry, an entry that matches nothing, a kind that the header rules out and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend |
+| friendly-forms | Add the forms without text and data pointers over the pointer form, and rename that to `<CName>Ptr` where a `null` would fit both. Refuse a text or a pointer without an entry, an entry that matches nothing, a kind that the header rules out and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend. Then add the [forms that take a delegate](binding-abi-policy.md#callbacks-that-take-a-delegate): refuse a callback without an entry, and one that differs from the header |
 
 Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
 import promotion. C-long rewrite precedes handle substitution, then callback typing and callback
@@ -302,7 +302,7 @@ trivia and parameter shapes compose. Each transform owns one concept and has hos
 it can meet: empty input, matching and nonmatching shapes, trivia and config wiring. New transforms
 document placement and dependency; do not bolt unrelated rules onto another rewriter.
 
-The passes run once, on raw generator output; some cannot be repeated. A pass whose roster names exact slots
+The passes run once, on raw generator output; some cannot be repeated. A pass whose roster names slots
 refuses a slot that is already converted, because that means a header has changed and the roster is stale.
 The handle pass would take a second pointer off an output slot.
 

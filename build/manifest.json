@@ -1296,6 +1296,51 @@
           "SDL_crc16": { "data": "ReadOnlySpan(len)" },
           "SDL_crc32": { "data": "ReadOnlySpan(len)" }
         },
+        "callback_types": {
+          "SDL_EventFilter": "bool (ref SDL_Event @event)",
+          "SDL_HintCallback": "void (string name, string? oldValue, string? newValue)",
+          "SDL_LogOutputFunction": "void (SDL_LogCategory category, SDL_LogPriority priority, string message)",
+          "SDL_TimerCallback": "uint (uint interval)"
+        },
+        "callback_forms": {
+          "SDL_SetEventFilter": "slot",
+          "SDL_AddEventWatch": "until SDL_DelEventWatch",
+          "SDL_FilterEvents": "call",
+          "SDL_AddHintCallback": "once until SDL_DelHintCallback",
+          "SDL_LogSetOutputFunction": "slot",
+          "SDL_AddTimer": "until zero or SDL_RemoveTimer"
+        },
+        "raw_callbacks": {
+          "Its form comes with the second group of callbacks (#304).": [
+            "SDL_AudioCallback",
+            "SDL_SetAssertionHandler",
+            "SDL_SetWindowHitTest",
+            "SDL_SetWindowsMessageHook"
+          ],
+          "SDL gives out a function of its own.": [
+            "SDL_GetDefaultAssertionHandler"
+          ],
+          "SDL allocates on every thread and until the process ends.": [
+            "SDL_SetMemoryFunctions"
+          ],
+          "It runs while its thread ends, and .NET has thread-local values of its own.": [
+            "SDL_TLSSet"
+          ],
+          "It exists only on iOS, and no package serves that.": [
+            "SDL_iPhoneSetAnimationCallback"
+          ],
+          "The conversion record has a view of its own.": [
+            "SDL_AudioFilter"
+          ],
+          "The record of a virtual joystick holds six of them with one value of the caller.": [
+            "SDL_VirtualJoystickDesc_Rumble",
+            "SDL_VirtualJoystickDesc_RumbleTriggers",
+            "SDL_VirtualJoystickDesc_SendEffect",
+            "SDL_VirtualJoystickDesc_SetLED",
+            "SDL_VirtualJoystickDesc_SetPlayerIndex",
+            "SDL_VirtualJoystickDesc_Update"
+          ]
+        },
         "raw_forms": {
           "SDL keeps the memory after the call.": [
             "SDL_CreateRGBSurfaceFrom",
@@ -1624,6 +1669,24 @@
           "Mix_GetTimidityCfg": { "return": "utf8?" },
           "Mix_QuerySpec": { "frequency": "out", "format": "out", "channels": "out" },
           "Mix_Linked_Version": { "return": "value" }
+        },
+        "callback_types": {
+          "Mix_ChannelFinishedCallback": "void (int channel)",
+          "Mix_MixCallback": "void (Span<byte> stream)",
+          "Mix_MusicFinishedCallback": "void ()"
+        },
+        "callback_forms": {
+          "Mix_ChannelFinished": "slot",
+          "Mix_HookMusic": "slot",
+          "Mix_HookMusicFinished": "slot",
+          "Mix_SetPostMix": "slot"
+        },
+        "raw_callbacks": {
+          "Its form comes with the second group of callbacks (#304).": [
+            "Mix_EachSoundFont",
+            "Mix_RegisterEffect",
+            "Mix_UnregisterEffect"
+          ]
         },
         "raw_forms": {
           "The encoding depends on the platform, the driver or the file.": [

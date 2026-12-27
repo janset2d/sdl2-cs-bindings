@@ -55,27 +55,27 @@ namespace Janset.SDL2
         public const int SDL_DONTFREE = 4;
         public const int SDL_ENABLE = 1;
         public const float SDL_FLT_EPSILON = 1.1920929E-07F;
-        public const uint SDL_HAPTIC_AUTOCENTER = 8192u;
+        public const int SDL_HAPTIC_AUTOCENTER = 8192;
         public const int SDL_HAPTIC_CARTESIAN = 1;
-        public const uint SDL_HAPTIC_CONSTANT = 1u;
-        public const uint SDL_HAPTIC_CUSTOM = 2048u;
-        public const uint SDL_HAPTIC_DAMPER = 256u;
-        public const uint SDL_HAPTIC_FRICTION = 1024u;
-        public const uint SDL_HAPTIC_GAIN = 4096u;
-        public const uint SDL_HAPTIC_INERTIA = 512u;
+        public const int SDL_HAPTIC_CONSTANT = 1;
+        public const int SDL_HAPTIC_CUSTOM = 2048;
+        public const int SDL_HAPTIC_DAMPER = 256;
+        public const int SDL_HAPTIC_FRICTION = 1024;
+        public const int SDL_HAPTIC_GAIN = 4096;
+        public const int SDL_HAPTIC_INERTIA = 512;
         public const uint SDL_HAPTIC_INFINITY = 4294967295u;
-        public const uint SDL_HAPTIC_LEFTRIGHT = 4u;
-        public const uint SDL_HAPTIC_PAUSE = 32768u;
+        public const int SDL_HAPTIC_LEFTRIGHT = 4;
+        public const int SDL_HAPTIC_PAUSE = 32768;
         public const int SDL_HAPTIC_POLAR = 0;
-        public const uint SDL_HAPTIC_RAMP = 64u;
-        public const uint SDL_HAPTIC_SAWTOOTHDOWN = 32u;
-        public const uint SDL_HAPTIC_SAWTOOTHUP = 16u;
-        public const uint SDL_HAPTIC_SINE = 2u;
+        public const int SDL_HAPTIC_RAMP = 64;
+        public const int SDL_HAPTIC_SAWTOOTHDOWN = 32;
+        public const int SDL_HAPTIC_SAWTOOTHUP = 16;
+        public const int SDL_HAPTIC_SINE = 2;
         public const int SDL_HAPTIC_SPHERICAL = 2;
-        public const uint SDL_HAPTIC_SPRING = 128u;
-        public const uint SDL_HAPTIC_STATUS = 16384u;
+        public const int SDL_HAPTIC_SPRING = 128;
+        public const int SDL_HAPTIC_STATUS = 16384;
         public const int SDL_HAPTIC_STEERING_AXIS = 3;
-        public const uint SDL_HAPTIC_TRIANGLE = 8u;
+        public const int SDL_HAPTIC_TRIANGLE = 8;
         public const int SDL_HAT_CENTERED = 0;
         public const int SDL_HAT_DOWN = 4;
         public const int SDL_HAT_LEFT = 8;
@@ -365,11 +365,16 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_AUDIO_ISLITTLEENDIAN(ushort x) { }
         public static Janset.SDL2.SDL_bool SDL_AUDIO_ISSIGNED(ushort x) { }
         public static Janset.SDL2.SDL_bool SDL_AUDIO_ISUNSIGNED(ushort x) { }
+        public static void SDL_AddEventWatch(Janset.SDL2.SDL_EventFilter filter) { }
         public static void SDL_AddEventWatch(method filter, nint userdata) { }
+        public static void SDL_AddHintCallback(System.ReadOnlySpan<byte> name, Janset.SDL2.SDL_HintCallback callback) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_AddHintCallback(string name, Janset.SDL2.SDL_HintCallback callback) { }
         public static void SDL_AddHintCallback(System.ReadOnlySpan<byte> name, method callback, nint userdata) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static void SDL_AddHintCallback(string name, method callback, nint userdata) { }
         public static unsafe void SDL_AddHintCallbackPtr(byte* name, method callback, nint userdata) { }
+        public static int SDL_AddTimer(uint interval, Janset.SDL2.SDL_TimerCallback callback) { }
         public static int SDL_AddTimer(uint interval, method callback, nint param2) { }
         public static Janset.SDL2.SDL_PixelFormatPtr SDL_AllocFormat(Janset.SDL2.SDL_PixelFormatEnum pixel_format) { }
         public static Janset.SDL2.SDL_PalettePtr SDL_AllocPalette(int ncolors) { }
@@ -482,7 +487,11 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, out int adapterIndex, out int outputIndex) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe Janset.SDL2.SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, int* adapterIndex, int* outputIndex) { }
+        public static void SDL_DelEventWatch(Janset.SDL2.SDL_EventFilter filter) { }
         public static void SDL_DelEventWatch(method filter, nint userdata) { }
+        public static void SDL_DelHintCallback(System.ReadOnlySpan<byte> name, Janset.SDL2.SDL_HintCallback callback) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_DelHintCallback(string name, Janset.SDL2.SDL_HintCallback callback) { }
         public static void SDL_DelHintCallback(System.ReadOnlySpan<byte> name, method callback, nint userdata) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static void SDL_DelHintCallback(string name, method callback, nint userdata) { }
@@ -508,7 +517,7 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_EnclosePoints(System.ReadOnlySpan<Janset.SDL2.SDL_Point> points, Janset.SDL2.SDL_Rect? clip, out Janset.SDL2.SDL_Rect result) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_EnclosePoints(Janset.SDL2.SDL_Point* points, int count, Janset.SDL2.SDL_Rect* clip, Janset.SDL2.SDL_Rect* result) { }
         public static int SDL_Error(Janset.SDL2.SDL_errorcode code) { }
-        public static byte SDL_EventState(uint type, int state) { }
+        public static byte SDL_EventState(Janset.SDL2.SDL_EventType type, int state) { }
         public static uint SDL_FOURCC(byte A, byte B, byte C, byte D) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_FRectEmpty(Janset.SDL2.SDL_FRect* r) { }
         public static Janset.SDL2.SDL_bool SDL_FRectEmpty(in Janset.SDL2.SDL_FRect r) { }
@@ -520,10 +529,11 @@ namespace Janset.SDL2
         public static unsafe int SDL_FillRectPtr(Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* rect, uint color) { }
         public static int SDL_FillRects(Janset.SDL2.SDL_SurfacePtr dst, System.ReadOnlySpan<Janset.SDL2.SDL_Rect> rects, uint color) { }
         public static unsafe int SDL_FillRects(Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* rects, int count, uint color) { }
+        public static void SDL_FilterEvents(Janset.SDL2.SDL_EventFilter filter) { }
         public static void SDL_FilterEvents(method filter, nint userdata) { }
         public static int SDL_FlashWindow(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_FlashOperation operation) { }
-        public static void SDL_FlushEvent(uint type) { }
-        public static void SDL_FlushEvents(uint minType, uint maxType) { }
+        public static void SDL_FlushEvent(Janset.SDL2.SDL_EventType type) { }
+        public static void SDL_FlushEvents(Janset.SDL2.SDL_EventType minType, Janset.SDL2.SDL_EventType maxType) { }
         public static void SDL_FreeAudioStream(Janset.SDL2.SDL_AudioStream stream) { }
         public static void SDL_FreeCursor(Janset.SDL2.SDL_Cursor cursor) { }
         public static void SDL_FreeFormat(Janset.SDL2.SDL_PixelFormatPtr format) { }
@@ -706,7 +716,7 @@ namespace Janset.SDL2
         public static unsafe byte* SDL_GetErrorMsg(byte* errstr, int maxlen) { }
         public static unsafe byte* SDL_GetErrorPtr() { }
         public static unsafe Janset.SDL2.SDL_bool SDL_GetEventFilter(method* filter, nint* userdata) { }
-        public static byte SDL_GetEventState(uint type) { }
+        public static byte SDL_GetEventState(Janset.SDL2.SDL_EventType type) { }
         public static uint SDL_GetGlobalMouseState(out int x, out int y) { }
         public static unsafe uint SDL_GetGlobalMouseState(int* x, int* y) { }
         public static Janset.SDL2.SDL_Window SDL_GetGrabbedWindow() { }
@@ -904,8 +914,8 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_HasAltiVec() { }
         public static Janset.SDL2.SDL_bool SDL_HasClipboardText() { }
         public static Janset.SDL2.SDL_bool SDL_HasColorKey(Janset.SDL2.SDL_SurfacePtr surface) { }
-        public static Janset.SDL2.SDL_bool SDL_HasEvent(uint type) { }
-        public static Janset.SDL2.SDL_bool SDL_HasEvents(uint minType, uint maxType) { }
+        public static Janset.SDL2.SDL_bool SDL_HasEvent(Janset.SDL2.SDL_EventType type) { }
+        public static Janset.SDL2.SDL_bool SDL_HasEvents(Janset.SDL2.SDL_EventType minType, Janset.SDL2.SDL_EventType maxType) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_HasIntersection(Janset.SDL2.SDL_Rect* A, Janset.SDL2.SDL_Rect* B) { }
         public static Janset.SDL2.SDL_bool SDL_HasIntersection(in Janset.SDL2.SDL_Rect A, in Janset.SDL2.SDL_Rect B) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_HasIntersectionF(Janset.SDL2.SDL_FRect* A, Janset.SDL2.SDL_FRect* B) { }
@@ -1020,7 +1030,7 @@ namespace Janset.SDL2
         [System.Runtime.Versioning.SupportedOSPlatform("linux")]
         public static int SDL_LinuxSetThreadPriority(long threadID, int priority) { }
         [System.Runtime.Versioning.SupportedOSPlatform("linux")]
-        public static int SDL_LinuxSetThreadPriorityAndPolicy(long threadID, int sdlPriority, int schedPolicy) { }
+        public static int SDL_LinuxSetThreadPriorityAndPolicy(long threadID, Janset.SDL2.SDL_ThreadPriority sdlPriority, int schedPolicy) { }
         public static Janset.SDL2.SDL_SurfacePtr SDL_LoadBMP(System.ReadOnlySpan<byte> file) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static Janset.SDL2.SDL_SurfacePtr SDL_LoadBMP(string file) { }
@@ -1049,19 +1059,20 @@ namespace Janset.SDL2
         public static unsafe int SDL_LockTextureToSurface(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect* rect, Janset.SDL2.SDL_SurfacePtr* surface) { }
         public static int SDL_LockTextureToSurface(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? rect, out Janset.SDL2.SDL_SurfacePtr surface) { }
         public static void SDL_Log(string message) { }
-        public static void SDL_LogCritical(int category, string message) { }
-        public static void SDL_LogDebug(int category, string message) { }
-        public static void SDL_LogError(int category, string message) { }
+        public static void SDL_LogCritical(Janset.SDL2.SDL_LogCategory category, string message) { }
+        public static void SDL_LogDebug(Janset.SDL2.SDL_LogCategory category, string message) { }
+        public static void SDL_LogError(Janset.SDL2.SDL_LogCategory category, string message) { }
         public static unsafe void SDL_LogGetOutputFunction(method* callback, nint* userdata) { }
-        public static Janset.SDL2.SDL_LogPriority SDL_LogGetPriority(int category) { }
-        public static void SDL_LogInfo(int category, string message) { }
-        public static void SDL_LogMessage(int category, Janset.SDL2.SDL_LogPriority priority, string message) { }
+        public static Janset.SDL2.SDL_LogPriority SDL_LogGetPriority(Janset.SDL2.SDL_LogCategory category) { }
+        public static void SDL_LogInfo(Janset.SDL2.SDL_LogCategory category, string message) { }
+        public static void SDL_LogMessage(Janset.SDL2.SDL_LogCategory category, Janset.SDL2.SDL_LogPriority priority, string message) { }
         public static void SDL_LogResetPriorities() { }
         public static void SDL_LogSetAllPriority(Janset.SDL2.SDL_LogPriority priority) { }
+        public static void SDL_LogSetOutputFunction(Janset.SDL2.SDL_LogOutputFunction? callback) { }
         public static void SDL_LogSetOutputFunction(method callback, nint userdata) { }
-        public static void SDL_LogSetPriority(int category, Janset.SDL2.SDL_LogPriority priority) { }
-        public static void SDL_LogVerbose(int category, string message) { }
-        public static void SDL_LogWarn(int category, string message) { }
+        public static void SDL_LogSetPriority(Janset.SDL2.SDL_LogCategory category, Janset.SDL2.SDL_LogPriority priority) { }
+        public static void SDL_LogVerbose(Janset.SDL2.SDL_LogCategory category, string message) { }
+        public static void SDL_LogWarn(Janset.SDL2.SDL_LogCategory category, string message) { }
         public static unsafe int SDL_LowerBlit(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* dstrect) { }
         public static unsafe int SDL_LowerBlitScaled(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* dstrect) { }
         public static Janset.SDL2.SDL_bool SDL_MUSTLOCK(Janset.SDL2.SDL_SurfacePtr S) { }
@@ -1109,8 +1120,8 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_PixelType SDL_PIXELTYPE(Janset.SDL2.SDL_PixelFormatEnum format) { }
         public static void SDL_PauseAudio(int pause_on) { }
         public static void SDL_PauseAudioDevice(uint dev, int pause_on) { }
-        public static int SDL_PeepEvents(System.Span<Janset.SDL2.SDL_Event> events, Janset.SDL2.SDL_eventaction action, uint minType, uint maxType) { }
-        public static unsafe int SDL_PeepEvents(Janset.SDL2.SDL_Event* events, int numevents, Janset.SDL2.SDL_eventaction action, uint minType, uint maxType) { }
+        public static int SDL_PeepEvents(System.Span<Janset.SDL2.SDL_Event> events, Janset.SDL2.SDL_eventaction action, Janset.SDL2.SDL_EventType minType, Janset.SDL2.SDL_EventType maxType) { }
+        public static unsafe int SDL_PeepEvents(Janset.SDL2.SDL_Event* events, int numevents, Janset.SDL2.SDL_eventaction action, Janset.SDL2.SDL_EventType minType, Janset.SDL2.SDL_EventType maxType) { }
         public static Janset.SDL2.SDL_bool SDL_PixelFormatEnumToMasks(Janset.SDL2.SDL_PixelFormatEnum format, out int bpp, out uint Rmask, out uint Gmask, out uint Bmask, out uint Amask) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_PixelFormatEnumToMasks(Janset.SDL2.SDL_PixelFormatEnum format, int* bpp, uint* Rmask, uint* Gmask, uint* Bmask, uint* Amask) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_PointInFRect(Janset.SDL2.SDL_FPoint* p, Janset.SDL2.SDL_FRect* r) { }
@@ -1162,7 +1173,7 @@ namespace Janset.SDL2
         public static int SDL_RegisterApp(string? name, uint style, nint hInst) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe int SDL_RegisterAppPtr(byte* name, uint style, nint hInst) { }
-        public static uint SDL_RegisterEvents(int numevents) { }
+        public static Janset.SDL2.SDL_EventType SDL_RegisterEvents(int numevents) { }
         public static Janset.SDL2.SDL_bool SDL_RemoveTimer(int id) { }
         public static int SDL_RenderClear(Janset.SDL2.SDL_Renderer renderer) { }
         public static int SDL_RenderCopy(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_Rect? srcrect = default, Janset.SDL2.SDL_Rect? dstrect = default) { }
@@ -1291,6 +1302,7 @@ namespace Janset.SDL2
         public static int SDL_SetColorKey(Janset.SDL2.SDL_SurfacePtr surface, int flag, uint key) { }
         public static void SDL_SetCursor(Janset.SDL2.SDL_Cursor cursor) { }
         public static int SDL_SetError(string message) { }
+        public static void SDL_SetEventFilter(Janset.SDL2.SDL_EventFilter? filter) { }
         public static void SDL_SetEventFilter(method filter, nint userdata) { }
         public static Janset.SDL2.SDL_bool SDL_SetHint(System.ReadOnlySpan<byte> name, string? value) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -1680,7 +1692,7 @@ namespace Janset.SDL2
         public byte padding2;
         public byte padding3;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint which;
     }
     public readonly struct SDL_AudioFilter
@@ -1771,34 +1783,34 @@ namespace Janset.SDL2
     public struct SDL_CommonEvent
     {
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
     }
     public struct SDL_ControllerAxisEvent
     {
-        public byte axis;
         public byte padding1;
         public byte padding2;
         public byte padding3;
         public ushort padding4;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public short value;
         public int which;
+        public Janset.SDL2.SDL_GameControllerAxis axis { get; set; }
     }
     public struct SDL_ControllerButtonEvent
     {
-        public byte button;
         public byte padding1;
         public byte padding2;
         public byte state;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public int which;
+        public Janset.SDL2.SDL_GameControllerButton button { get; set; }
     }
     public struct SDL_ControllerDeviceEvent
     {
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public int which;
     }
     public struct SDL_ControllerSensorEvent
@@ -1807,7 +1819,7 @@ namespace Janset.SDL2
         public Janset.SDL2.SDL_ControllerSensorEvent.<data>e__FixedBuffer data;
         public Janset.SDL2.SDL_SensorType sensor;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public int which;
         public ulong timestamp_us { get; set; }
     }
@@ -1817,7 +1829,7 @@ namespace Janset.SDL2
         public float pressure;
         public uint timestamp;
         public int touchpad;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public int which;
         public float x;
         public float y;
@@ -1842,12 +1854,12 @@ namespace Janset.SDL2
     {
         public int data1;
         public uint display;
-        public byte @event;
         public byte padding1;
         public byte padding2;
         public byte padding3;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
+        public Janset.SDL2.SDL_DisplayEventID @event { get; set; }
     }
     public enum SDL_DisplayEventID
     {
@@ -1878,7 +1890,7 @@ namespace Janset.SDL2
         public float error;
         public uint numFingers;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public float x;
         public float y;
         public long gestureId { get; set; }
@@ -1888,7 +1900,7 @@ namespace Janset.SDL2
     {
         public unsafe byte* file;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint windowID;
     }
     public struct SDL_Event
@@ -1922,11 +1934,12 @@ namespace Janset.SDL2
         public Janset.SDL2.SDL_SysWMEvent syswm;
         public Janset.SDL2.SDL_TextInputEvent text;
         public Janset.SDL2.SDL_TouchFingerEvent tfinger;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public Janset.SDL2.SDL_UserEvent user;
         public Janset.SDL2.SDL_MouseWheelEvent wheel;
         public Janset.SDL2.SDL_WindowEvent window;
     }
+    public delegate bool SDL_EventFilter(ref Janset.SDL2.SDL_Event @event);
     public enum SDL_EventType
     {
         SDL_FIRSTEVENT = 0,
@@ -2325,6 +2338,7 @@ namespace Janset.SDL2
         public short start;
         public ushort type;
     }
+    public delegate void SDL_HintCallback(string name, string? oldValue, string? newValue);
     public enum SDL_HintPriority
     {
         SDL_HINT_DEFAULT = 0,
@@ -2352,7 +2366,7 @@ namespace Janset.SDL2
         public byte padding3;
         public ushort padding4;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public short value;
         public int which;
     }
@@ -2363,7 +2377,7 @@ namespace Janset.SDL2
         public byte padding2;
         public byte padding3;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public int which;
         public short xrel;
         public short yrel;
@@ -2372,7 +2386,7 @@ namespace Janset.SDL2
     {
         public Janset.SDL2.SDL_JoystickPowerLevel level;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public int which;
     }
     public struct SDL_JoyButtonEvent
@@ -2382,13 +2396,13 @@ namespace Janset.SDL2
         public byte padding2;
         public byte state;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public int which;
     }
     public struct SDL_JoyDeviceEvent
     {
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public int which;
     }
     public struct SDL_JoyHatEvent
@@ -2397,7 +2411,7 @@ namespace Janset.SDL2
         public byte padding1;
         public byte padding2;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public byte value;
         public int which;
     }
@@ -2695,7 +2709,7 @@ namespace Janset.SDL2
         public byte repeat;
         public byte state;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint windowID;
     }
     [System.Flags]
@@ -2722,10 +2736,10 @@ namespace Janset.SDL2
     }
     public struct SDL_Keysym
     {
-        public ushort mod;
         public Janset.SDL2.SDL_Scancode scancode;
         public Janset.SDL2.SDL_KeyCode sym;
         public uint unused;
+        public Janset.SDL2.SDL_Keymod mod { get; set; }
     }
     public struct SDL_Locale
     {
@@ -2755,6 +2769,7 @@ namespace Janset.SDL2
         SDL_LOG_CATEGORY_RESERVED10 = 18,
         SDL_LOG_CATEGORY_CUSTOM = 19,
     }
+    public delegate void SDL_LogOutputFunction(Janset.SDL2.SDL_LogCategory category, Janset.SDL2.SDL_LogPriority priority, string message);
     public enum SDL_LogPriority
     {
         SDL_LOG_PRIORITY_VERBOSE = 1,
@@ -2847,7 +2862,7 @@ namespace Janset.SDL2
         public byte padding1;
         public byte state;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint which;
         public uint windowID;
         public int x;
@@ -2857,7 +2872,7 @@ namespace Janset.SDL2
     {
         public uint state;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint which;
         public uint windowID;
         public int x;
@@ -2878,7 +2893,7 @@ namespace Janset.SDL2
         public float preciseX;
         public float preciseY;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint which;
         public uint windowID;
         public int x;
@@ -2891,7 +2906,7 @@ namespace Janset.SDL2
         public ushort numFingers;
         public ushort padding;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public float x;
         public float y;
         public long touchId { get; set; }
@@ -3096,7 +3111,7 @@ namespace Janset.SDL2
     public struct SDL_QuitEvent
     {
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
     }
     public readonly struct SDL_RWops : System.IEquatable<Janset.SDL2.SDL_RWops>
     {
@@ -3159,8 +3174,27 @@ namespace Janset.SDL2
         public int max_texture_width;
         public unsafe byte* name;
         public uint num_texture_formats;
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(uint), 16)]
-        public Janset.SDL2.SDL_RendererInfo.<texture_formats>e__FixedBuffer texture_formats;
+        public Janset.SDL2.SDL_RendererInfo._texture_formats_e__FixedBuffer texture_formats;
+        public struct _texture_formats_e__FixedBuffer
+        {
+            public Janset.SDL2.SDL_PixelFormatEnum e0;
+            public Janset.SDL2.SDL_PixelFormatEnum e1;
+            public Janset.SDL2.SDL_PixelFormatEnum e10;
+            public Janset.SDL2.SDL_PixelFormatEnum e11;
+            public Janset.SDL2.SDL_PixelFormatEnum e12;
+            public Janset.SDL2.SDL_PixelFormatEnum e13;
+            public Janset.SDL2.SDL_PixelFormatEnum e14;
+            public Janset.SDL2.SDL_PixelFormatEnum e15;
+            public Janset.SDL2.SDL_PixelFormatEnum e2;
+            public Janset.SDL2.SDL_PixelFormatEnum e3;
+            public Janset.SDL2.SDL_PixelFormatEnum e4;
+            public Janset.SDL2.SDL_PixelFormatEnum e5;
+            public Janset.SDL2.SDL_PixelFormatEnum e6;
+            public Janset.SDL2.SDL_PixelFormatEnum e7;
+            public Janset.SDL2.SDL_PixelFormatEnum e8;
+            public Janset.SDL2.SDL_PixelFormatEnum e9;
+            public Janset.SDL2.SDL_PixelFormatEnum this[int index] { get; set; }
+        }
     }
     public enum SDL_SYSWM_TYPE
     {
@@ -3458,7 +3492,7 @@ namespace Janset.SDL2
         [System.Runtime.CompilerServices.FixedBuffer(typeof(float), 6)]
         public Janset.SDL2.SDL_SensorEvent.<data>e__FixedBuffer data;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public int which;
         public ulong timestamp_us { get; set; }
     }
@@ -3519,7 +3553,7 @@ namespace Janset.SDL2
     {
         public Janset.SDL2.SDL_SysWMmsg msg;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
     }
     public readonly struct SDL_SysWMinfo : System.IEquatable<Janset.SDL2.SDL_SysWMinfo>
     {
@@ -3576,7 +3610,7 @@ namespace Janset.SDL2
         [System.Runtime.CompilerServices.FixedBuffer(typeof(byte), 32)]
         public Janset.SDL2.SDL_TextEditingEvent.<text>e__FixedBuffer text;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint windowID;
     }
     public struct SDL_TextEditingExtEvent
@@ -3585,7 +3619,7 @@ namespace Janset.SDL2
         public int start;
         public unsafe byte* text;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint windowID;
     }
     public struct SDL_TextInputEvent
@@ -3593,7 +3627,7 @@ namespace Janset.SDL2
         [System.Runtime.CompilerServices.FixedBuffer(typeof(byte), 32)]
         public Janset.SDL2.SDL_TextInputEvent.<text>e__FixedBuffer text;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint windowID;
     }
     public readonly struct SDL_Texture : System.IEquatable<Janset.SDL2.SDL_Texture>
@@ -3648,6 +3682,7 @@ namespace Janset.SDL2
         SDL_THREAD_PRIORITY_HIGH = 2,
         SDL_THREAD_PRIORITY_TIME_CRITICAL = 3,
     }
+    public delegate uint SDL_TimerCallback(uint interval);
     public enum SDL_TouchDeviceType
     {
         SDL_TOUCH_DEVICE_INVALID = -1,
@@ -3661,7 +3696,7 @@ namespace Janset.SDL2
         public float dy;
         public float pressure;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint windowID;
         public float x;
         public float y;
@@ -3674,7 +3709,7 @@ namespace Janset.SDL2
         public nint data1;
         public nint data2;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint windowID;
     }
     public struct SDL_Vertex
@@ -3699,10 +3734,10 @@ namespace Janset.SDL2
         public ushort nhats;
         public ushort padding;
         public ushort product_id;
-        public ushort type;
         public nint userdata;
         public ushort vendor_id;
         public ushort version;
+        public Janset.SDL2.SDL_JoystickType type { get; set; }
     }
     public readonly struct SDL_VirtualJoystickDesc_Rumble
     {
@@ -3780,13 +3815,13 @@ namespace Janset.SDL2
     {
         public int data1;
         public int data2;
-        public byte @event;
         public byte padding1;
         public byte padding2;
         public byte padding3;
         public uint timestamp;
-        public uint type;
+        public Janset.SDL2.SDL_EventType type;
         public uint windowID;
+        public Janset.SDL2.SDL_WindowEventID @event { get; set; }
     }
     public enum SDL_WindowEventID
     {

@@ -141,10 +141,9 @@ its shape checks do not require installed headers, but the other checks require 
   typedef/tag evidence, header, wiki evidence, rationale and audit date. Triangulate release headers,
   wiki and generated empty-struct output. Wiki absence is explicit, not invented evidence.
 - **Flags:** allow-list entries need bitmask rationale when the case-sensitive Flags suffix is absent.
-- **Enum typing:** check the pinned C declaration and its documented domain for each selected symbol
-  and slot. Cite the symbol's native header and the target enum's native header in the
-  [family roster](../architecture/binding-generation.md#configuration-owns-scope-code-owns-mechanism).
-  Regeneration refuses a selection when a cited declaration is removed or moves to another header.
+- **Enum typing:** the generation stops at a plain integer whose comment names an enum. Where the comment names only enumerators or nothing, as for
+  the category of a log function, a reader of the header has to see it. Check the C declaration and what it allows, then add the number to the line of its enum in the
+  [family roster](../architecture/binding-generation.md#configuration-owns-scope-code-owns-mechanism). Use a `*` only where every name that fits means the same.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return
   declarations semantically; avoid grep patterns that confuse long long, double or identifier names.
 - **Friendly forms:** a new function with a text or a data pointer stops the generation until it stands in `friendly_forms` or in
@@ -155,6 +154,9 @@ its shape checks do not require installed headers, but the other checks require 
   between two forbidden pages; where the dummy drivers never reach the memory, the test names the lines of SDL that keep to the length.
   A function with pixels gets its cases in [`GuardedPixels`](../../tests/abi-tests/GuardedPixels.cs). A reviewer from another model family compares
   every changed entry with SDL's source.
+- **Callbacks:** a new callback stops the generation until it stands in `callback_forms` or `raw_callbacks`. Read in SDL's source how long it keeps
+  the callback, on which thread it calls, whether a removal waits, and what the removal compares: one that compares the function alone
+  cannot tell two delegates apart.
 - **Macros:** a new function-like macro stops the generation. Wrap it in the `macro_header` of its family with one line that gives the types, and
   look at the C# that comes out: a cast in C is needed where the result mixes `int` and `Uint32` or where an enum is shifted. Then add a
   few calls to [`binding_macros.inc`](../../tests/smoke-tests/native-smoke/binding_macros.inc), so that the layout proof compares it with C. When the
