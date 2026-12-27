@@ -1,9 +1,11 @@
 using Build.Host.Runtime;
+using Build.Results;
 using Build.Targets.Harvest.Models;
 using Build.Targets.Harvest.Services;
 using Build.Tests.Fixtures;
 using Build.Tests.Fixtures.Seeders;
 using Cake.Core.IO;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Targets.Harvest.Services;
 
@@ -23,23 +25,13 @@ public sealed class ArtifactPlannerTests
     [Test]
     public async Task CreatePlanAsync_Should_Create_FileCopyActions_On_Windows()
     {
-        var manifest = ManifestFixture.CreateTestSatelliteLibrary();
-        var closure = new BinaryClosureBuilder()
-            .AddPrimaryFile("C:/vcpkg/bin/SDL2_image.dll", "sdl2-image")
-            .Build();
-
         var world = CreateWindowsWorld();
-        var planner = CreatePlanner(world, _windowsProfile);
-
         SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), CorePackageName);
+        var plan = (await PlanImageAsync(world)).Value;
 
-        await Assert.That(result.IsSuccess).IsTrue();
-
-        var plan = result.Value;
-        var fileCopyActions = plan.Actions.OfType<FileCopyAction>().ToList();
-        await Assert.That(fileCopyActions.Count).IsGreaterThan(0);
+        var copied = plan.Actions.OfType<FileCopyAction>().Single(action => action.Origin == ArtifactOrigin.Primary);
+        await Assert.That(copied.TargetPath.FullPath).IsEqualTo("/output/SDL2_image/runtimes/win-x64/native/SDL2_image.dll");
         await Assert.That(plan.Statistics.DeploymentStrategy).IsEqualTo(DeploymentStrategy.DirectCopy);
     }
 
@@ -155,36 +147,39 @@ public sealed class ArtifactPlannerTests
     }
 
     [Test]
-    public async Task CreatePlanAsync_Should_Include_License_Files()
+    public async Task CreatePlanAsync_Should_Take_The_License_Of_Every_Linked_Library()
     {
-        var manifest = ManifestFixture.CreateTestSatelliteLibrary();
+        var world = CreateWindowsWorld();
+        SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [],
+            ["libpng:x64-windows-hybrid", "sdl2:x64-windows-hybrid", "vcpkg-cmake:x64-windows"]);
+        SeedPackageInfo(world, "libpng", "x64-windows-hybrid", [], ["zlib:x64-windows-hybrid"]);
+        SeedPackageInfo(world, "zlib", "x64-windows-hybrid", [], []);
 
+        var result = await PlanImageAsync(world);
+
+        var statistics = result.Value.Statistics;
+        await Assert.That(statistics.LicenseFiles.Select(file => file.PackageName)).IsEquivalentTo(["sdl2-image", "libpng", "zlib"], CollectionOrdering.Matching);
+        await Assert.That(statistics.DeployedPackages).IsEquivalentTo(["sdl2-image"], CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task CreatePlanAsync_Should_Fail_When_A_Linked_Library_Has_No_License()
+    {
+        var world = CreateWindowsWorld();
+        SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], ["libpng:x64-windows-hybrid"]);
+        world.WithVcpkgPackageInfo("libpng", "x64-windows-hybrid", ["lib/libpng.lib"], []);
+
+        var result = await PlanImageAsync(world);
+
+        await Assert.That(result.Error.Message).Contains("no copyright file for 'libpng'");
+    }
+
+    private Task<Result<DeploymentPlan, ArtifactPlannerError>> PlanImageAsync(FakeCakeWorld world)
+    {
         var closure = new BinaryClosureBuilder()
             .AddPrimaryFile("C:/vcpkg/bin/SDL2_image.dll", "sdl2-image")
             .Build();
-
-        var world = CreateWindowsWorld();
-        var planner = CreatePlanner(world, _windowsProfile);
-
-        SeedPackageInfo(
-            world,
-            "sdl2-image",
-            "x64-windows-hybrid",
-            ["bin/SDL2_image.dll", "share/sdl2-image/copyright"],
-            []);
-
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), CorePackageName);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-
-        var plan = result.Value;
-        var licenseActions = plan.Actions
-            .OfType<FileCopyAction>()
-            .Where(a => a.Origin == ArtifactOrigin.License)
-            .ToList();
-
-        await Assert.That(licenseActions.Count).IsGreaterThan(0);
-        await Assert.That(plan.Statistics.LicenseFiles.Count).IsGreaterThan(0);
+        return CreatePlanner(world, _windowsProfile).CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), CorePackageName);
     }
 
     private static FakeCakeWorld CreateWindowsWorld()
@@ -215,6 +210,6 @@ public sealed class ArtifactPlannerTests
         string[] ownedFiles,
         string[] dependencies)
     {
-        world.WithVcpkgPackageInfo(name, triplet, ownedFiles, dependencies);
+        world.WithVcpkgPackageInfo(name, triplet, [.. ownedFiles, $"share/{name}/copyright"], dependencies);
     }
 }

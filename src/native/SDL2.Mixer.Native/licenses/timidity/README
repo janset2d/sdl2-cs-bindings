@@ -1,0 +1,12 @@
+SDL2_mixer contains a modified version of TiMidity 0.2i by Tuukka Toivonen, used under the Artistic License in the file
+"copyright" beside this one. It is not the Standard Version of TiMidity.
+
+What was changed: TiMidity became a decoder inside SDL2_mixer. The program, its user interfaces and its audio outputs were
+removed, files are read through SDL, and DLS instruments were added. The complete list is the file CHANGES in the source
+that this library is built from:
+
+    https://github.com/libsdl-org/SDL_mixer/tree/release-2.8.2/src/codecs/timidity
+
+The Standard Version: the author discontinued TiMidity and took down its page. The source of version 0.2i is here:
+
+    https://sca.uwaterloo.ca/sca/www.cgs.fi/tt/timidity/timidity-0.2i.tar.gz

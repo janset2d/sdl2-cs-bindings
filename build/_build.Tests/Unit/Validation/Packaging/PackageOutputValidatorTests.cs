@@ -38,6 +38,7 @@ public sealed class PackageOutputValidatorTests
     private static PackageOutputValidator CreateValidator(FakeCakeWorld world)
         => new(
             world.CakeContext.FileSystem,
+            world.CreateBuildContext().Paths,
             new NativePackageMetadataValidator(new NativePackageMetadataRepository(world.CakeContext)),
             new ReadmeMappingTableValidator(world.FileSystem),
             new SatelliteUpperBoundValidator());
@@ -312,21 +313,41 @@ public sealed class PackageOutputValidatorTests
     }
 
     [Test]
-    public async Task Validate_Should_Fail_When_Native_Package_Has_No_License_Payload()
+    public async Task Validate_Should_Name_The_Harvested_License_That_The_Native_Package_Lacks()
     {
-        // G51: native package must ship at least one entry under licenses/. Last line of
-        // defence against the H1 failure mode — if upstream invalidation + gate are
-        // bypassed, this post-pack check catches a nupkg shipped without third-party
-        // attribution.
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
-        var artifacts = CreateArtifacts(world, family, "1.2.3", nativeIncludeLicensePayload: false);
+        var artifacts = CreateArtifacts(world, family, "1.2.3");
+        world.WithTextFile("artifacts/harvest_output/SDL2_image/licenses/_consolidated/zlib/copyright", "a license that was not packed");
         var validator = CreateValidator(world);
 
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
-        await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G51");
+        await Assert.That(report.Errors.Single().Message).IsEqualTo(
+            "G51: native package 'Janset.SDL2.Image.Native.1.2.3.nupkg' lacks harvested licenses: licenses/zlib/copyright.");
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Validate_Should_Fail_When_The_Harvest_Lacks_The_License_Of_Its_Own_Library(bool hasLicenseOfADependency)
+    {
+        // G51: last line of defence against the H1 failure mode — if upstream invalidation + gate are
+        // bypassed, this post-pack check catches a nupkg shipped without the harvested licenses.
+        var world = FakeCakeWorld.CreateWindows();
+        var family = GetFamily("sdl2-image");
+        var artifacts = CreateArtifacts(world, family, "1.2.3", harvestHasLicenses: false);
+
+        if (hasLicenseOfADependency)
+        {
+            world.WithTextFile("artifacts/harvest_output/SDL2_image/licenses/_consolidated/timidity/copyright", "a license that the package has");
+        }
+
+        var validator = CreateValidator(world);
+
+        var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
+
+        await Assert.That(report.Errors.Single().Message).StartsWith("G51: the harvest under");
     }
 
     [Test]
@@ -424,7 +445,7 @@ public sealed class PackageOutputValidatorTests
         bool includeSymbols = true,
         bool nativeIncludeBuildTransitiveWrapper = true,
         bool nativeIncludeSharedCommonTargets = true,
-        bool nativeIncludeLicensePayload = true,
+        bool harvestHasLicenses = true,
         bool nativeIncludeMetadataFile = true,
         string? nativeLinuxTarballFileName = null)
     {
@@ -474,11 +495,13 @@ public sealed class PackageOutputValidatorTests
             nativeEntries.Add(("buildTransitive/Janset.SDL2.Native.Common.targets", "<Project />"));
         }
 
-        if (nativeIncludeLicensePayload)
+        nativeEntries.Add(("licenses/timidity/copyright", "a notice that the native project keeps in the repository"));
+
+        if (harvestHasLicenses)
         {
-            // G51: native package ships at least one third-party license entry. Default on
-            // so existing "happy-path" tests stay green; negative tests opt out explicitly.
-            nativeEntries.Add(("licenses/sdl2/copyright", "SDL2 zlib license text"));
+            var port = ManifestFixture.CreateTestManifestConfig().LibraryManifests.Single(library => library.Name == family.LibraryRef).VcpkgName;
+            world.WithTextFile($"artifacts/harvest_output/{family.LibraryRef}/licenses/_consolidated/{port}/copyright", "zlib license text");
+            nativeEntries.Add(($"licenses/{port}/copyright", "zlib license text"));
         }
 
         if (nativeIncludeMetadataFile)
