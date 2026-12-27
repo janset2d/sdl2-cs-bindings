@@ -65,8 +65,14 @@ public sealed class EventTextAbiTests
             before = i == 0 ? SDL_GetNumAllocations() : before;
         }
 
+        var left = SDL_GetNumAllocations() - before;
+        var drop = Allocated(SDL_EventType.SDL_DROPFILE, "a.wav").drop;
+        _ = drop.GetFile();
+        var held = SDL_GetNumAllocations() - before;
+
         await Assert.That(before).IsGreaterThan(0).Because("a build of SDL that counts nothing would prove nothing");
-        await Assert.That(SDL_GetNumAllocations() - before).IsEqualTo(0);
+        await Assert.That((left, held)).IsEqualTo((0, 1)).Because("reading frees nothing");
+        drop.FreeFile();
     }
 
     [Test]
@@ -163,7 +169,6 @@ public sealed class EventTextAbiTests
                     var copy = e;
                     var times = copy.drop.GetFile() == e.drop.GetFile() ? "twice" : "once";
                     var file = e.drop.GetFile();
-                    e.drop.FreeFile();
                     e.drop.FreeFile();
                     seen.Add($"{file} {times}, then {e.drop.GetFile() ?? "nothing"}");
                     break;
