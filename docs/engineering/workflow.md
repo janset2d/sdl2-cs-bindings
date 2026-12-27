@@ -76,7 +76,9 @@ for each one, and the proposal looks like a shortcut.
 5. **Which recorded decision does it touch?** Quote the rule, ADR or plan line, and say how a conflict goes away.
    "None" is the result of a search.
 
-The price and the plain alternative stand beside the recommendation.
+The price and the plain alternative stand beside the recommendation. Count the price in the style of this repository and
+not in that of the trial. For the tests, name the cases first and count their data too. Work that passes an approved number by a
+quarter stops until the maintainer, or the lead who set it, has seen the new one.
 
 When a recorded decision is reopened, an agent that is new to the question does the research. It reads that decision
 last, after it wrote down its own conclusion, because whoever knows the decision tends to confirm it.
@@ -87,6 +89,9 @@ This rule covers every new claim that SDL, a satellite library, ClangSharp, vcpk
 with cannot do something, in any words and in any text: a design, a plan, an issue, a pull request, a review,
 a message. It does not cover the limits of .NET, of a target framework or of these bindings.
 
+6. **Which general rule covers it?** How many functions use that rule today and in SDL3, what stays written by hand,
+   repeated lines of configuration included, and which check turns red when SDL changes it. Something made for one
+   function needs the reason why no rule can serve it.
 What one part of a library does not offer, another part often does. Check all of these places:
 
 1. the public headers, and the whole family of functions around the subject; for a tool, its command line and
