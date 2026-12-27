@@ -36,15 +36,16 @@ public sealed class UniformOpaqueHandlesTests
     }
 
     [Test]
-    public async Task RefuseDrift_Should_Name_A_New_Handle_And_An_Entry_That_Is_Gone()
+    [Arguments("TTF_Text", "TTF_Font", "new handles: TTF_Text; entries that no handle matches: ")]
+    [Arguments("TTF_Font", "TTF_Old", "new handles: ; entries that no handle matches: TTF_Old")]
+    public async Task RefuseDrift_Should_Name_A_New_Handle_Or_An_Entry_That_Is_Gone(string alsoFound, string alsoListed, string finding)
     {
-        var roster = Names("TTF_Font", "TTF_Old");
+        var found = Names("TTF_Font", alsoFound);
+        var roster = Names("TTF_Font", alsoListed);
 
-        var error = await Assert.That(() => OpaqueHandleEmitRewriter.RefuseDrift(Names("TTF_Font", "TTF_Text"), roster, roster, "sdl2-ttf"))
-            .Throws<InvalidOperationException>();
+        var error = await Assert.That(() => OpaqueHandleEmitRewriter.RefuseDrift(found, roster, roster, "sdl2-ttf")).Throws<InvalidOperationException>();
 
-        await Assert.That(error!.Message)
-            .IsEqualTo("uniform-opaque: sdl2-ttf: new handles: TTF_Text; entries that no handle matches: TTF_Old. Audit them in opaque_handles.");
+        await Assert.That(error!.Message).IsEqualTo($"uniform-opaque: sdl2-ttf: {finding}. Audit them in opaque_handles.");
     }
 
     [Test]

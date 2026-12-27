@@ -3,6 +3,7 @@ using Build.Data.BindingGeneration;
 using Build.Data.BindingGeneration.Models;
 using Build.Host;
 using Build.Host.Cake;
+using Build.Tools.ClangSharp;
 using Cake.Common.Diagnostics;
 using Cake.Core;
 using Cake.Core.IO;
@@ -24,8 +25,9 @@ internal sealed partial class UpstreamInventory(
 
         foreach (var family in plan.Families.DistinctBy(family => family.HeaderSet!.IncludeDir, StringComparer.Ordinal))
         {
-            var installed = context.FileSystem.GetDirectory(plan.IncludeDirectory(family)).GetFiles("*.h", SearchScope.Current);
-            undecided.AddRange(CheckHeaders([.. installed.Select(file => file.Path.GetFilename().FullPath)], [.. families[family.HeaderSet!.IncludeDir]]));
+            var folder = plan.IncludeDirectory(family);
+            var installed = context.FileSystem.GetDirectory(folder).GetFiles("*.h", SearchScope.Recursive);
+            undecided.AddRange(CheckHeaders([.. installed.Select(file => folder.GetRelativePath(file.Path).FullPath)], [.. families[family.HeaderSet!.IncludeDir]]));
         }
 
         if (undecided.Count > 0)
@@ -34,38 +36,46 @@ internal sealed partial class UpstreamInventory(
         }
     }
 
+    /// <param name="family">The family whose code stands in <paramref name="generated"/>.</param>
+    /// <param name="imported">The native names that the generated code imports.</param>
+    /// <param name="generated">The folder with the generated code of all backends.</param>
     /// <returns>The family with the exclusions of its response files, and what nobody has decided about.</returns>
-    public async Task<(BindingGenerationConfig Complete, IReadOnlyList<string> Undecided)> CheckFunctionsAsync(
-        BindingGenerationConfig family, IReadOnlySet<string> imported)
+    public async Task<(BindingGenerationConfig Complete, IReadOnlyList<string> Undecided)> CheckDeclarationsAsync(
+        BindingGenerationConfig family, IReadOnlySet<string> imported, DirectoryPath generated)
     {
-        var headers = new List<string>();
+        var headers = GenerationPlan.Headers(family)
+            .Append(family.RequiredSurfaceHeader)
+            .OfType<string>()
+            .Select(header => plan.IncludeDirectory(family).CombineWithFilePath(header));
         var excluded = new HashSet<string>(family.ExcludedFunctions, StringComparer.Ordinal);
-
-        foreach (var header in GenerationPlan.Headers(family).Append(family.RequiredSurfaceHeader).OfType<string>())
-        {
-            headers.Add(await context.ReadAllTextAsync(plan.IncludeDirectory(family).CombineWithFilePath(header)));
-        }
 
         foreach (var file in GenerationPlan.Headers(family).SelectMany(header => plan.ResponseFiles(family, header)).DistinctBy(file => file.FullPath, StringComparer.Ordinal))
         {
-            excluded.UnionWith(ExcludedNames(await context.ReadAllTextAsync(file)));
+            var options = await ClangSharpFrontend.ReadOptionsAsync(context, file, context.Paths.RepoRoot);
+            excluded.UnionWith(options.Where(option => option.Key == "--exclude").Select(option => option.Value));
         }
 
         // A list that is missing stops the run in the validator of the exports.
         IReadOnlyCollection<string> exports = family.Dynapi is not null && (await exportLists.LoadAsync(context.CancellationToken)).TryGetValue(out var list)
             ? list.PublicSymbols
             : [];
-        string[] undecided = [.. CheckFunctions(string.Join('\n', headers), exports, imported, excluded)];
+        var source = Comment().Replace(await ReadAsync(headers), " ");
+        var code = await ReadAsync(context.FileSystem.GetDirectory(generated).GetFiles("*.cs", SearchScope.Recursive).Select(file => file.Path));
+        string[] undecided =
+        [
+            .. CheckFunctions(source, exports, imported, excluded),
+            .. CheckTypes(source, code, excluded, [.. family.LeftOutTypes.Values.SelectMany(names => names)]),
+        ];
 
-        foreach (var function in undecided)
+        foreach (var declaration in undecided)
         {
-            context.Error("{0}: {1}", family.FamilyId, function);
+            context.Error("{0}: {1}", family.FamilyId, declaration);
         }
 
         return (family with { ExcludedFunctions = [with(StringComparer.Ordinal), .. excluded] }, undecided);
     }
 
-    /// <param name="installed">The names of the headers in one include folder.</param>
+    /// <param name="installed">The headers below one include folder.</param>
     /// <param name="families">Every family that reads this folder, generated in this run or not.</param>
     public static IEnumerable<string> CheckHeaders(IReadOnlyCollection<string> installed, IReadOnlyCollection<BindingGenerationConfig> families)
     {
@@ -85,25 +95,7 @@ internal sealed partial class UpstreamInventory(
         }
     }
 
-    /// <summary>The names behind <c>--exclude</c> in a response file.</summary>
-    public static IEnumerable<string> ExcludedNames(string responseFile)
-    {
-        var option = string.Empty;
-
-        foreach (var line in responseFile.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0 && line[0] != '#'))
-        {
-            if (line.StartsWith("--", StringComparison.Ordinal))
-            {
-                option = line;
-            }
-            else if (option == "--exclude")
-            {
-                yield return line;
-            }
-        }
-    }
-
-    /// <param name="headers">The text of the headers that the family generates from.</param>
+    /// <param name="headers">The headers that the family generates from, without comments.</param>
     /// <param name="exports">What the library exports, where SDL has a list of it.</param>
     /// <param name="imported">The native names that the generated code imports.</param>
     /// <param name="excluded">The names that the family leaves out.</param>
@@ -117,7 +109,8 @@ internal sealed partial class UpstreamInventory(
             yield return $"The function '{function}' is new or no longer generated: generate it, or exclude it in a response file with the reason.";
         }
 
-        var words = Word().Matches(headers).Select(match => match.Value).Concat(exports).ToHashSet(StringComparer.Ordinal);
+        var words = Words(headers);
+        words.UnionWith(exports);
 
         // VK_DEFINE_HANDLE makes the name of a struct from the name of the handle and _T.
         foreach (var name in excluded.Where(name => !words.Contains(name) && !(name.EndsWith("_T", StringComparison.Ordinal) && words.Contains(name[..^2]))))
@@ -126,8 +119,54 @@ internal sealed partial class UpstreamInventory(
         }
     }
 
-    [GeneratedRegex(@"^[\w \t]*(DECLSPEC|SCOPE)\b[^;{(#]*?\b(?<name>\w+)\s*\(", RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
+    /// <summary>A type that the parse reaches is generated by itself. This finds one behind a condition that no platform view opens.</summary>
+    public static IEnumerable<string> CheckTypes(string headers, string code, IReadOnlyCollection<string> excluded, IReadOnlyCollection<string> leftOut)
+    {
+        var declared = TypeDeclaration().Matches(headers).Select(match => match.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
+
+        var decided = Words(code);
+        decided.UnionWith([.. excluded, .. leftOut]);
+
+        foreach (var type in declared.Except(decided, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        {
+            yield return $"The type '{type}' is new or no longer generated: generate it, or name it in left_out_types with the reason.";
+        }
+
+        foreach (var type in leftOut.Except(declared, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        {
+            yield return $"left_out_types names '{type}', and no header declares it.";
+        }
+    }
+
+    private async Task<string> ReadAsync(IEnumerable<FilePath> files)
+    {
+        var texts = new List<string>();
+
+        foreach (var file in files)
+        {
+            texts.Add(await context.ReadAllTextAsync(file));
+        }
+
+        return string.Join('\n', texts);
+    }
+
+    private static HashSet<string> Words(string text) => Word().Matches(text).Select(match => match.Value).ToHashSet(StringComparer.Ordinal);
+
+    [GeneratedRegex(@"/\*.*?\*/|//[^\n]*", RegexOptions.Singleline, 1000)]
+    private static partial Regex Comment();
+
+    /// <summary>The name stands behind SDLCALL, because an annotation with brackets can stand before it. SDL2_gfx has no SDLCALL.</summary>
+    [GeneratedRegex(@"^[\w \t]*(DECLSPEC\b[^;{#]*?\bSDLCALL[\s*]+|SCOPE\b[^;{(#]*?\b)(?<name>\w+)\s*\(", RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
     private static partial Regex Declaration();
+
+    /// <summary>A name behind a brace counts at the start of a line only, because the unions inside a record end the same way.</summary>
+    [GeneratedRegex(
+        @"^\s*typedef\s+(struct|union|enum)\b[^;{]*(\{[^{}]*\}\s*|\b)(?<name>\w+)\s*;" +
+        @"|^\}\s*(?<name>\w+)\s*;" +
+        @"|^\s*(struct|union|enum)\s+(?<name>\w+)\s*\{" +
+        @"|\btypedef\b[^;{(]*\(\s*(\w+\s*)?\*\s*(?<name>\w+)\s*\)\s*\(",
+        RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
+    private static partial Regex TypeDeclaration();
 
     [GeneratedRegex(@"\w+", RegexOptions.None, 1000)]
     private static partial Regex Word();

@@ -362,7 +362,7 @@ public sealed class GenerateBindingsTask(
                 .Where(function => function.IsNativeImportDeclaration && function.NativeEntryPoint.Length > 0)
                 .Select(function => function.NativeEntryPoint)
                 .ToHashSet(StringComparer.Ordinal);
-            var (complete, undecided) = await inventory.CheckFunctionsAsync(family, entryPoints);
+            var (complete, undecided) = await inventory.CheckDeclarationsAsync(family, entryPoints, root);
             diagnostics.AddRange(undecided);
             failed |= undecided.Count > 0;
 

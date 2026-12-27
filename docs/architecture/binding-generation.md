@@ -188,12 +188,15 @@ SDL adds headers, functions and types. Each one is generated or stands in a list
 
 | What SDL brings | Where the decision stands |
 |---|---|
-| A header in the include folder | `header_set.headers`, or `header_set.left_out` with the reason. All families share the folder, so the lists of all count |
+| A header below the include folder | `header_set.headers`, or `header_set.left_out` with the reason, which leaves out everything in it. All families share the folder, so the lists of all count |
 | A function that a header declares, or that Core exports | Generated, or excluded in a response file with the reason above it |
+| A struct, union, enum or callback type | Generated, or `left_out_types` with the reason |
 | A pointer to a struct without fields | `opaque_handles` |
 | A text or a pointer in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
 
 A decision about something that SDL no longer has stops the generation as well. The headers are checked before the parse, the rest after it.
+The check reads the text of the headers, so it also sees what stands behind the condition of another platform. It does not see a new
+constant, a function-like macro or an inline function: those are in the macro rosters or in the parser's output, and a review finds them.
 
 ## Parser and backend mechanism
 

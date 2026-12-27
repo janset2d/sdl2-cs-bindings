@@ -286,7 +286,8 @@ internal sealed class OpaqueHandleEmitRewriter : GeneratedCodeRewriter
 
     /// <summary>
     /// A pointer to a struct without fields is a handle that somebody has to audit, so one outside the roster stops the generation, and so does
-    /// an entry that the code no longer has. A family that only uses the handles of another one discovers none and is not compared.
+    /// an entry that the code no longer has. Code without any is not compared: a family that only uses the handles of another one has none, and
+    /// neither has code that this pass has already rewritten.
     /// </summary>
     public static void RefuseDrift(HashSet<string> discovered, HashSet<string> ownedRoster, HashSet<string> knownHandles, string family)
     {

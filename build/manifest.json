@@ -1238,6 +1238,25 @@
           "SDL_ThreadID",
           "SDL_GetThreadID"
         ],
+        "left_out_types": {
+          "The windowing system owns it, and SDL_syswm.h only names it.": [
+            "ANativeWindow",
+            "NSWindow",
+            "UIViewController",
+            "UIWindow"
+          ],
+          "System.Guid stands for it.": [
+            "SDL_GUID"
+          ],
+          "Only functions and macros that are left out themselves use it.": [
+            "SDL_KernelMemoryBarrierFunc",
+            "SDL_ThreadFunction",
+            "SDL_blit",
+            "SDL_main_func",
+            "pfnSDL_CurrentBeginThread",
+            "pfnSDL_CurrentEndThread"
+          ]
+        },
         "records": {
           "SDL_Surface": { "userdata": "set", "list_blitmap": "hidden", "map": "hidden" },
           "SDL_PixelFormat": { "padding": "hidden", "next": "hidden" },

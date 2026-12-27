@@ -172,6 +172,22 @@ public sealed class GenerationFailureTests
     }
 
     [Test]
+    [Arguments("SDL_image.h", "extern DECLSPEC int SDLCALL IMG_New(void);", "The function 'IMG_New' is new")]
+    [Arguments("SDL_image.h", "typedef struct { int size; } IMG_NewRecord;", "The type 'IMG_NewRecord' is new")]
+    [Arguments("SDL_new.h", "", "The header 'SDL_new.h' is new")]
+    public async Task RunAsync_Should_Publish_Nothing_When_SDL_Brings_What_Nobody_Has_Decided_About(string header, string content, string finding)
+    {
+        var world = ImageWorld().WithTextFile("vcpkg_installed/x64-linux-hybrid/include/SDL2/" + header, content);
+
+        var result = await GenerationExecutionTests.CreateHost(world).RunAsync();
+        const string log = "artifacts/binding-generation/generation-run.md";
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message + (world.FileExists(log) ? world.ReadAllText(log) : string.Empty)).Contains(finding);
+        await Assert.That(world.ReadAllText("src/SDL2.Image/Generated/sentinel.g.cs")).IsEqualTo("previous bytes");
+    }
+
+    [Test]
     public async Task RunAsync_Should_Keep_Earlier_Families_Unpublished_When_A_Later_Family_Fails()
     {
         var world = ImageWorld().WithScope("sdl2-image", "sdl2-gfx");
