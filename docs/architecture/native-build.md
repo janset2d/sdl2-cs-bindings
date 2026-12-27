@@ -67,23 +67,22 @@ asks for dav1d itself, because vcpkg's libavif has no decoder by default.
 ### MIDI on Linux
 
 Native MIDI uses the instruments of the OS on Windows and macOS. Timidity on Linux needs a configuration file and GUS
-patches. We ship neither: the user installs them, or the program brings them and calls `Mix_SetTimidityCfg` before
-`Mix_OpenAudio`. The [README](../../README.md#midi-on-linux) owns the instructions.
+patches, and we ship neither. The [README](../../README.md#midi-on-linux) owns the instructions.
 
 Tested on 2026-12-27 with SDL2_mixer 2.8.2 on x64: Debian 12, Ubuntu 22.04 and 24.04 with freepats 20060219-4, Fedora 45
 with fluid-soundfont-lite-patches 3.1-37, and Windows with patches beside the program.
 
-- **Two traps give silence and no error:** a configuration that only names a sound font, because Timidity
-  [skips that line](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/codecs/timidity/timidity.c), and the 56 of 128
-  instruments that freepats lacks.
-- **`Mix_Init` always reports MIDI:** it ignores
-  [whether Timidity opened](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/mixer.c).
-  `Mix_HasMusicDecoder("MIDI")` tells whether a configuration was read, but only after both `Mix_OpenAudio` and
-  `Mix_Init(MIX_INIT_MID)`. Before that it says no even with instruments.
+- **Silence is no error:** Timidity [skips](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/codecs/timidity/timidity.c)
+  a line that names a sound font, and goes on without a patch that it cannot open.
+- **`Mix_Init` reports a Timidity that [did not open](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/mixer.c);** only
+  `SDL_MIXER_DISABLE_TIMIDITY=1` makes it say no. Before any music is loaded, `Mix_HasMusicDecoder("MIDI")` tells whether a
+  configuration was read, after `Mix_OpenAudio` and `Mix_Init(MIX_INIT_MID)`. Loading a MIDI file registers the decoder too.
+- **The user's environment wins over the program:** `TIMIDITY_CFG` over
+  [`Mix_SetTimidityCfg`](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/codecs/music_timidity.c), and `SDL_NATIVE_MUSIC=1` takes
+  [the system's instruments](https://github.com/libsdl-org/SDL_mixer/blob/release-2.8.2/src/music.c) on Windows and macOS.
 - **No instrument package of ours:** freepats is incomplete and
   [GPL](https://metadata.ftp-master.debian.org/changelogs/main/f/freepats/stable_copyright). The complete set, Fedora's
   patches from the MIT-licensed [Fluid sound font](https://src.fedoraproject.org/rpms/fluid-soundfont), is a download of 117 MB.
-  SDL's own Windows build ships no instruments either.
 - **No FluidSynth:** it is [LGPL](https://github.com/FluidSynth/fluidsynth/blob/master/LICENSE), so it does not go into our
   library. Opening the system's copy at run time, as Debian does, ships no LGPL code, but the user would still have to
   install the library and a sound font.

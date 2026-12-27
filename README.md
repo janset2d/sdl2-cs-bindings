@@ -81,7 +81,8 @@ owns backend and license details.
 ### MIDI on Linux
 
 A MIDI file holds notes, not sound. Windows and macOS have instruments for it; Linux needs them from you, and the
-packages contain none. Without them `Mix_LoadMUS` fails with `Couldn't open timidity.cfg`. MP3 and OGG need no setup.
+packages contain none. Without a configuration `Mix_LoadMUS` fails with `Couldn't open timidity.cfg`; with one whose
+instruments are missing, all calls succeed and you hear nothing. MP3 and OGG need no setup.
 
 Either the user installs them:
 
@@ -91,7 +92,7 @@ Either the user installs them:
 
 Or your program brings a folder with instrument patches (`.pat` files) and a `timidity.cfg` that lists them, with paths
 relative to itself. From `freepats` that is `/usr/share/midi/freepats` and, as `timidity.cfg`, `/etc/timidity/freepats.cfg`.
-Mind the license of the instruments: FreePats is under the GPL.
+Mind the license of the instruments: FreePats is under the GPL. The code for the start of the program:
 
 ```csharp
 using Janset.SDL2;
@@ -113,9 +114,9 @@ if (SDL_mixer.Mix_HasMusicDecoder("MIDI") != SDL_bool.SDL_TRUE)
 }
 ```
 
-`Mix_OpenAudio` and `Mix_Init` must both come before `Mix_HasMusicDecoder`. The result of `Mix_Init` is no answer: it reports MIDI without
-instruments too. With these lines Windows plays your instruments as well; call `Mix_SetTimidityCfg` on Linux only to keep the system's there.
-Sound fonts (`.sf2`) do not work yet: a configuration that only names one loads without an error and plays silence.
+Keep this order; the result of `Mix_Init` is no answer, because it reports MIDI without instruments too. Windows normally
+plays your instruments as well, unless you call `Mix_SetTimidityCfg` on Linux only. Sound fonts (`.sf2`) do not work yet and
+give the same silence.
 
 ## Licensing and acknowledgements
 
