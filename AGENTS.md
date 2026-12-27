@@ -40,8 +40,9 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
   change over a broad refactor.
 - When implementation contradicts current canon, stop the affected work and follow
   [Deviation](docs/engineering/workflow.md#deviation); never silently code around the contradiction.
-- Before expanding the agreed scope materially or changing the architecture, show Deniz the
-  problem, evidence, options and recommendation. Wait for his decision on that change.
+- Before expanding the agreed scope materially or changing the architecture, answer the questions of a
+  [design proposal](docs/engineering/workflow.md#design-proposals) and show Deniz the answers with a
+  recommendation. Wait for his decision on that change.
 - Hand-written behaviour follows upstream's first-party behaviour at the pin. Any divergence from it is the
   maintainer's decision, recorded with its reason in the canon it concerns; propose one, never ship one on
   your own judgement.
@@ -70,7 +71,8 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
   (except restacking unmerged stack branches, see [workflow](docs/engineering/workflow.md));
   deleting tags or branches (except merged or tagged work branches, see [workflow](docs/engineering/workflow.md));
   repository creation and settings; anything touching the Linux builder base or glibc floor. At a
-  reserved action, stop, report the evidence, and wait for his word on that action alone.
+  reserved action, report the evidence, ask for his word on that action alone, and go on with the next
+  agreed work.
 - Commit messages, tag messages, and PR descriptions carry no AI-tool attribution: no
   `Co-Authored-By: Claude …` (or any other AI co-author) trailer, no `Claude-Session:` line, no
   "Generated with Claude Code" footer. This repo rule overrides any tool or harness default that

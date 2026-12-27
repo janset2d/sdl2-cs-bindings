@@ -107,8 +107,9 @@ dotnet run --file tools.cs -- ci-sim
 ```
 
 tools.cs cleans artifacts, then runs the Cake steps in this order: ResolveVersionsFromManifest,
-PreFlightCheck, EnsureVcpkgDependencies, Harvest, NativeSmoke, ValidateBindingLayouts,
-ConsolidateHarvest, Package, PackageConsumerSmoke. It writes the consumer override again after smoke, so the IDE does not retain
+PreFlightCheck, EnsureVcpkgDependencies, GenerateBindings with `--check --require-headers`, Harvest, NativeSmoke,
+ValidateBindingLayouts, ConsolidateHarvest, Package, PackageConsumerSmoke. A gate test compares the list with the release
+workflow. It writes the consumer override again after smoke, so the IDE does not retain
 versions that cleanup removed. Every stage in the summary must pass.
 
 Logs live under `.logs/tools/`, grouped by platform, command and run ID. Each Cake step has a log;
@@ -124,8 +125,7 @@ dotnet run --file tools.cs -- harvest-linux
 This runs [`ci-sim`](#host-rid-ci-rehearsal) in the [builder image](../../docker/linux-builder.Dockerfile) of the release
 workflow, from version resolution to the consumer smoke, and then VerifyGlibcFloor. It works on Windows, Linux and
 macOS, from the main checkout with its vcpkg submodule. On Linux too it is the way to get libraries that load on the oldest
-glibc we support. Unlike the release run it does not compare the generation stamps with the installed headers;
-`generate-bindings --check --require-headers` does that.
+glibc we support.
 
 `--rid` chooses `linux-x64` or `linux-arm64`. The default is the one that Docker runs without emulation, which is many times
 faster than the other.

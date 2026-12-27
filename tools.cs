@@ -588,6 +588,12 @@ namespace Tools
                 return false;
             }
 
+            if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "GenerateBindings --check",
+                    ["--target", "GenerateBindings", "--check", "--require-headers", "--rid", hostRid], verbose))
+            {
+                return false;
+            }
+
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "Harvest",
                     ["--target", "Harvest", "--rid", hostRid], verbose))
             {
