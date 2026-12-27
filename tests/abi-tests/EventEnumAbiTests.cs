@@ -14,6 +14,9 @@ public sealed class EventEnumAbiTests
     /// <summary>A number of our own is a constant of the enum, so it can stand in a <c>case</c>.</summary>
     private const SDL_EventType Scored = SDL_EventType.SDL_USEREVENT + 0x100;
 
+    /// <summary>The second one is the highest bit of the two bytes that C has for them.</summary>
+    private const SDL_Keymod Modifiers = SDL_Keymod.KMOD_LCTRL | SDL_Keymod.KMOD_SCROLL;
+
     [Test]
     [RequiresVideoDummyDriver]
     [Category(AbiCategories.Mechanical)]
@@ -58,12 +61,12 @@ public sealed class EventEnumAbiTests
         using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
         SDL_FlushEvents(SDL_EventType.SDL_FIRSTEVENT, SDL_EventType.SDL_LASTEVENT);
         var key = new SDL_Event { type = SDL_EventType.SDL_KEYDOWN };
-        key.key.keysym.mod = SDL_Keymod.KMOD_LCTRL | SDL_Keymod.KMOD_SCROLL;
+        key.key.keysym.mod = Modifiers;
         var own = new SDL_Event { user = new SDL_UserEvent { type = Scored, code = 7 } };
         SDL_PushEvent(ref key);
         SDL_PushEvent(ref own);
 
-        await Assert.That(Pump()).IsEquivalentTo(["key KMOD_LCTRL, KMOD_SCROLL", "scored 7"], CollectionOrdering.Matching);
+        await Assert.That(Pump()).IsEquivalentTo(["key with both modifiers", "scored 7"], CollectionOrdering.Matching);
         await Assert.That(SDL_RegisterEvents(100_000) < SDL_EventType.SDL_USEREVENT).IsTrue().Because("C gives (Uint32)-1 when no number is left");
     }
 
@@ -84,8 +87,8 @@ public sealed class EventEnumAbiTests
                 case SDL_EventType.SDL_CONTROLLERAXISMOTION when e.caxis.axis == SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_RIGHTX:
                     seen.Add("right stick " + e.caxis.value.ToString(CultureInfo.InvariantCulture));
                     break;
-                case SDL_EventType.SDL_KEYDOWN:
-                    seen.Add($"key {e.key.keysym.mod}");
+                case SDL_EventType.SDL_KEYDOWN when e.key.keysym.mod == Modifiers:
+                    seen.Add("key with both modifiers");
                     break;
                 case Scored:
                     seen.Add("scored " + e.user.code.ToString(CultureInfo.InvariantCulture));
