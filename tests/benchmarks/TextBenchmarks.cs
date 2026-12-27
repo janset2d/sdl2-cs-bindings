@@ -35,12 +35,17 @@ public class TextBenchmarks
         };
         _bytes = Encoding.UTF8.GetBytes(_text);
 
-        // The clipboard belongs to the video driver, and the dummy one needs no screen.
-        SDL_SetHint("SDL_VIDEODRIVER"u8, "dummy");
+        // The clipboard of a real video driver is the one of the user. A plain hint would lose against SDL_VIDEODRIVER in the environment.
+        SDL_SetHintWithPriority(SDL_HINT_VIDEODRIVER, "dummy", SDL_HintPriority.SDL_HINT_OVERRIDE);
 
         if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0)
         {
             throw new InvalidOperationException(SDL_GetError());
+        }
+
+        if (!string.Equals(SDL_GetCurrentVideoDriver(), "dummy", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("SDL did not take its dummy video driver, and the cases would write to the clipboard of the user.");
         }
 
         var terminated = Encoding.UTF8.GetBytes(_text + '\0');

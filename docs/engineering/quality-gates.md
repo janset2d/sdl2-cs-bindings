@@ -166,19 +166,21 @@ Both runs take the same input and check its result, and a claim names the runtim
 the first one or a warm one.
 
 Memory is checked by a test, speed is measured by hand. The [allocation test](../../tests/abi-tests/AllocationAbiTests.cs)
-holds the exact bytes of a warm call for each kind of friendly form. The [benchmarks](../../tests/benchmarks/) show the time of
-such a call beside the same call through the raw import. They need the packages of a [local setup](developing.md#fresh-clone-and-package-first-setup),
-an idle machine and one run for each framework; `net472` runs on Windows only:
+holds the exact managed memory that a warm call of each kind of friendly form allocates on its own thread, on .NET 10 and later. The
+[benchmarks](../../tests/benchmarks/) show the time of such a call beside the same call through the raw import. They need the packages of a
+[local setup](developing.md#fresh-clone-and-package-first-setup), an idle machine and one run for each framework, the last one on Windows only:
 
 ```pwsh
 dotnet run --project tests/benchmarks/Benchmarks.csproj -c Release -f net11.0 -- --filter "*"
 dotnet run --project tests/benchmarks/Benchmarks.csproj -c Release -f net10.0 -- --filter "*"
+dotnet run --project tests/benchmarks/Benchmarks.csproj -c Release -f net472 -- --filter "*"
 ```
 
-The cases run inside the started process, because the stable BenchmarkDotNet, 0.15.8, crashes when it starts one for .NET 11. That ends
-with the first stable version that can. Until then the cases of a run influence each other: the forms that convert non-ASCII text took up
-to half as long again in a full run as alone. So a comparison uses the same filter on both sides, and a number to quote comes from a run of
-that case alone, such as `--filter '*.Out_String(Text: "long")'`.
+The cases run inside the started process, because the stable BenchmarkDotNet, 0.15.8,
+[crashes when it starts one for .NET 11](https://github.com/dotnet/BenchmarkDotNet/issues/3354). That ends with the first stable version
+that can. Until then the cases of a run influence each other: the forms that convert non-ASCII text took up to half as long again in a full
+run as alone. So a comparison uses the same filter on both sides, and a number to quote comes from a run of that case alone, such as
+`--filter '*.Out_String(Text: "long")'`.
 
 `--job short` gives a quick look, not a number to quote. The tables land in `BenchmarkDotNet.Artifacts/`, which Git ignores.
 Time is compared only on one machine: before and after a change that claims speed, and against the previous release before a

@@ -12,7 +12,7 @@ namespace Janset.SDL2.AbiTests;
 public sealed class AllocationAbiTests
 {
     private const int Calls = 100;
-    private const string Text = "100% ğüş € λ 🌍";
+    private const string Text = "ğüş € λ 🌍";
 
     [Test]
     [NotInParallel]
@@ -51,23 +51,40 @@ public sealed class AllocationAbiTests
             yield return ($"text in, a span of {length}", () => SDL_utf8strlen(bytes), null);
         }
 
+        yield return ("text in, a span that ends with a zero", () => SDL_utf8strlen("text\0"u8), null);
+
         // Without a font SDL_ttf refuses the call, after the form has converted the text.
         yield return ("text in, Latin-1", () => SDL_ttf.TTF_SizeText(default, "café", out _, out _), null);
         yield return ("text in, UTF-16", () => SDL_ttf.TTF_SizeUNICODE(default, Text, out _, out _), null);
         yield return ("optional text, given", () => SDL_SetHint("JANSET_ALLOCATION", Text), null);
         yield return ("optional text, left out", () => SDL_SetHint("JANSET_ALLOCATION_NONE", value: null), null);
 
-        SDL_SetHint("JANSET_ALLOCATION_OUT", Text);
+        // The environment would win over a hint of a lower priority.
+        SDL_SetHintWithPriority("JANSET_ALLOCATION_OUT", Text, SDL_HintPriority.SDL_HINT_OVERRIDE);
         yield return ("text out, copied", () => SDL_GetHint("JANSET_ALLOCATION_OUT"), Text);
         yield return ("text out, copied and freed", () => SDL_GetBasePath(), SDL_GetBasePath());
 
-        yield return ("log call that SDL filters out", () => SDL_LogDebug(0, Text), null);
+        // The drivers that a test may use name no device, so the output stays without a text.
+        yield return ("freed output, without a text", () => SDL_GetDefaultAudioInfo(out _, out _, iscapture: 0), null);
+        yield return ("text in a record, as bytes", ReadTextOfRecord, null);
+
+        yield return ("log call that SDL filters out", () => SDL_LogDebug(0, "100% done: %d %x %s %% é✓😀"), null);
 
         var points = new SDL_Point[] { new() { x = 2, y = 3 }, new() { x = 6, y = 9 } };
         var samples = new byte[64];
+        var ramp = new ushort[256];
         var area = new SDL_Rect { x = 1, y = 2, w = 8, h = 8 };
         yield return ("span in, optional record", () => SDL_EnclosePoints(points, area, out _), null);
         yield return ("span in and out", () => SDL_MixAudioFormat(samples, samples, AUDIO_S16LSB, volume: 128), null);
+        yield return ("span of a fixed length", () => SDL_CalculateGammaRamp(1, ramp), null);
+        yield return ("span counted in units", () =>
+        {
+            var memory = SDL_calloc(1, 64);
+            var file = SDL_RWFromConstMem(memory, 64);
+            SDL_RWread(file, samples);
+            _ = SDL_RWclose(file);
+            SDL_free(memory);
+        }, null);
         yield return ("span returned", () => _ = SDL_GetKeyboardState().Length, null);
         yield return ("records by in and out", () => SDL_IntersectRect(area, area, out _), null);
         yield return ("record returned as a copy", () => SDL_image.IMG_Linked_Version(), null);
@@ -82,6 +99,15 @@ public sealed class AllocationAbiTests
             _ = surface.w + surface.clip_rect.w + surface.format.palette.colors.Length;
             SDL_FreeSurface(surface);
         }, null);
+    }
+
+    private static unsafe void ReadTextOfRecord()
+    {
+        fixed (byte* text = "text\0"u8)
+        {
+            var data = new SDL_AssertData { filename = text };
+            _ = new SDL_AssertDataPtr(&data).filename.Length;
+        }
     }
 
     /// <summary>Header, type, length, characters and their zero, in whole words.</summary>

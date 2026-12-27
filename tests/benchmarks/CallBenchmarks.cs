@@ -47,7 +47,7 @@ public class CallBenchmarks
         for (var i = 0; i < Surfaces; i++)
         {
             _surfaces[i] = SDL_CreateRGBSurfaceWithFormat(0, 8, 8, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
-            _surfaceAddresses[i] = (nint)_surfaces[i];
+            _surfaceAddresses[i] = _surfaces[i].IsNull ? throw new InvalidOperationException(SDL_GetError()) : (nint)_surfaces[i];
         }
     }
 
