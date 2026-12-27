@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:e90e1ba66bfa4e3db8605bc8fc57fade8dc6146f61d8d7ea3d80a45943a3cc03",
+  "config_fingerprint": "sha256:1451d41dd96489bd003ce0ca16f0c1f24168b80bfd45fc2c37d60df0b0a6a191",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -381,16 +381,43 @@
     "profile": {
       "callback_forms": {
         "Mix_ChannelFinished": "slot",
+        "Mix_EachSoundFont": "call",
         "Mix_HookMusic": "slot",
         "Mix_HookMusicFinished": "slot",
+        "Mix_RegisterEffect": "until the call of d",
         "Mix_SetPostMix": "slot"
       },
       "callback_types": {
         "Mix_ChannelFinishedCallback": "void (int channel)",
+        "Mix_EachSoundFontCallback": "bool (string path)",
+        "Mix_EffectDone_t": "void (int chan)",
+        "Mix_EffectFunc_t": "void (int chan, Span\u003Cbyte\u003E stream)",
         "Mix_MixCallback": "void (Span\u003Cbyte\u003E stream)",
         "Mix_MusicFinishedCallback": "void ()"
       },
       "clong_methods": [],
+      "documentation": {
+        "friendly_sentences": {
+          "Mix_EachSoundFont": {
+            "If the callback never returns 1, this function returns 0, so this can be used to decide if an available soundfont is acceptable for use.": "If the callback never returns true, this function returns 0, so this can be used to decide if an available soundfont is acceptable for use.",
+            "If the callback returns non-zero, this function still goes on to the last path and then returns non-zero.": "If the callback returns true, this function still goes on to the last path and then returns non-zero.",
+            "If there are no paths available, this returns 0 without calling the callback at all.": null,
+            "non-zero if callback ever returned non-zero, 0 on error or the callback never returned non-zero.": "non-zero if the callback ever returned true, 0 on error or when it never did."
+          },
+          "Mix_EffectFunc_t": {
+            "(len) is the size of (stream), and (udata) is a user-defined bit of data, which you pass as the last arg of Mix_RegisterEffect(), and is passed back unmolested to your callback.": "",
+            "myeffect(int chan, void *stream, int len, void *udata);": "myeffect(int chan, Span\u003Cbyte\u003E stream);"
+          },
+          "Mix_RegisterEffect": {
+            "This gives you a more fine-grained control than Mix_ChannelFinished(), in case you need to free effect-specific resources, etc.": null
+          }
+        },
+        "mistakes": {
+          "Mix_EachSoundFont": {
+            "this function stops iterating and returns": "this function still goes on to the last path and then returns"
+          }
+        }
+      },
       "enabled": true,
       "enum_typing": [
         {
@@ -505,9 +532,7 @@
       "platform_sensitive_headers": [],
       "primary_class_name": "SDL_mixer",
       "raw_callbacks": {
-        "Its form comes with the second group of callbacks (#304).": [
-          "Mix_EachSoundFont",
-          "Mix_RegisterEffect",
+        "SDL_mixer compares the function alone, and all delegates share one. Mix_UnregisterAllEffects ends them.": [
           "Mix_UnregisterEffect"
         ]
       },
@@ -540,11 +565,11 @@
   "generated_file_count": 7,
   "generated_files": {
     "Compat/Handles.g.cs": "sha256:e3cc02e867aa412b9647e00945b77b792ddac84f8a496f2de7a611435e00b510",
-    "Compat/SDL_mixer.g.cs": "sha256:f833852dac6793749a100199ef91f2e623cb21b4979c1cd8220b434cfeab2486",
+    "Compat/SDL_mixer.g.cs": "sha256:7f014e3d9f09b481a2e2d825aa4bdfc3d2b06949c9fd9ad7a20863fdb41a03fe",
     "Compat/SDL_mixer_macros.g.cs": "sha256:9e48d0b8572c753fa3bba0264ba0b69b3ad35cefc2219153bffb2bb285728d77",
-    "Documentation/SDL_mixer.xml": "sha256:d92ea862f628a0ca21be5761d9a80e865f78a894181df97a074d03d86b6f7265",
+    "Documentation/SDL_mixer.xml": "sha256:588cc5f6932b70fa48874d8476b3116defb7ce949d1ad526890a1f07de1bdadd",
     "Modern/Handles.g.cs": "sha256:e3cc02e867aa412b9647e00945b77b792ddac84f8a496f2de7a611435e00b510",
-    "Modern/SDL_mixer.g.cs": "sha256:c67bd10200f286bca54258a6f07eaaa2fdbe4630a4a5fe45494fb67288589e0a",
+    "Modern/SDL_mixer.g.cs": "sha256:fc98baae73c5975f1cfeadd0ad034186eb1d1bebbd3cffa5b316131f53968928",
     "Modern/SDL_mixer_macros.g.cs": "sha256:9e48d0b8572c753fa3bba0264ba0b69b3ad35cefc2219153bffb2bb285728d77"
   },
   "generator_inputs": {
@@ -563,7 +588,7 @@
     "build/_build/Data/BindingGeneration/Models/BindingGenerationConfigErrorKind.cs": "sha256:a180b5ea557bf77cd3388dc1af464114efc91b684786c2d8b6ca52fac8c8c469",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationSettings.cs": "sha256:0809ca36f45902553beda72b0e93b8ab5bfe6cee4e9283be032beb5f37d809d5",
     "build/_build/Data/BindingGeneration/Models/ConstantKind.cs": "sha256:83afbe488b9a2809de7c7049c54c01c42b967b4c429a1a73678e1c05d4243e3e",
-    "build/_build/Data/BindingGeneration/Models/DocumentationConfig.cs": "sha256:41db38628400f2bbf93ef510904233a78a7ee891b798ff0faaaf1ec721056700",
+    "build/_build/Data/BindingGeneration/Models/DocumentationConfig.cs": "sha256:4006c987d3745b65cd99ee89fbfa74d093c98d39de3dc79ca11359bda88f96b8",
     "build/_build/Data/BindingGeneration/Models/DynapiConfig.cs": "sha256:1a36f80861a05a61108519c414d785f261b38737d44e136abdba7fad138b6f22",
     "build/_build/Data/BindingGeneration/Models/DynapiManifest.cs": "sha256:dc4ef85d919b41f18f2981dcb793fbe1bdde76da7e036b13e69a12212abdd321",
     "build/_build/Data/BindingGeneration/Models/DynapiManifestOrigin.cs": "sha256:acdf21c61d4e4d1844a4d46a19567cd9688e17c7d7b6b79c473f06b11ad94151",
@@ -634,7 +659,7 @@
     "build/_build/Host/ServiceCollectionExtensions.cs": "sha256:6773fb32c576b5f99214eecca0d806fd01dd9ca87ccaee4063d3e29841e424d3",
     "build/_build/Host/Text/LfStringBuilderExtensions.cs": "sha256:615e7e1fd988852ae38360fd3bf72b65dba5d7681da841e7049a6c956e66185f",
     "build/_build/ParsedArguments.cs": "sha256:582d43e308077654e151957b963772e057d8f7b99c8b6218e4331c392a1fada7",
-    "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:7bc8eebec50189a40d8f78b1fffb3a217632a43998f0d5c183a98595c618f226",
+    "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:50d270d357a2ebbcaf15bad3246dd93731b39851d8bcf579b98c2ba4fd64ff43",
     "build/_build/Targets/GenerateBindings/ClangSharpHeaderGeneration.cs": "sha256:43ef4d098d30ed36625e2bd1175bd59c99b20223e0e51431d6418d9d81837f2f",
     "build/_build/Targets/GenerateBindings/ClangSharpInvocationCapture.cs": "sha256:050670000fecd89e2c35075409352c115d434da44cf79c1a90cd1d6a26ca978e",
     "build/_build/Targets/GenerateBindings/ClangSharpOutput.cs": "sha256:f9ab60b223f1611426696f75b267da5a2111a31c67c58bda73c071d03d75459c",
@@ -644,11 +669,11 @@
     "build/_build/Targets/GenerateBindings/Documentation/CommentSections.cs": "sha256:61173626f94715f5e7db56d313cebbeff14b9c9a4e41d6f3bb3331e70eed6819",
     "build/_build/Targets/GenerateBindings/Documentation/DocumentationDecisions.cs": "sha256:7a5fedeb4c0c0faea5410b7a8349e41fa4d90183294c441606b8c2e304f4dcc2",
     "build/_build/Targets/GenerateBindings/Documentation/DocumentationLinks.cs": "sha256:2b5504fd7907a4634a06f30c5afab3b0bc140c713a184654cbba823f2675fb04",
-    "build/_build/Targets/GenerateBindings/Documentation/DocumentationWriter.cs": "sha256:e008399606f467bdebf3bd2b0b526110e833c62aff98a4e3296a0f21b89d5407",
+    "build/_build/Targets/GenerateBindings/Documentation/DocumentationWriter.cs": "sha256:5fd0ab32ed1670775908cf2deab5c5cf5777f93c00a9a7946b71995c04ea3967",
     "build/_build/Targets/GenerateBindings/Documentation/DocumentedMember.cs": "sha256:65db83c6dab55c7e3695ccb0ff4ac093ef0dda306e9694a811245be128ff6bff",
-    "build/_build/Targets/GenerateBindings/Documentation/FormKinds.cs": "sha256:7c76d0cc8dd3c962a0b8491908b3b970eda0193c214bb224830db848dbf4c8ed",
+    "build/_build/Targets/GenerateBindings/Documentation/FormKinds.cs": "sha256:87e42af7bd395c63b66a0842326c39af85fa2a637e1142f8f49ef5b5fe2a7da3",
     "build/_build/Targets/GenerateBindings/Documentation/FriendlySentenceRules.cs": "sha256:3cb42004722bad145e4d958a32a36e251f9ebf5a11216d6c540f4f5b62d7b6d8",
-    "build/_build/Targets/GenerateBindings/Documentation/FriendlyTextAdapter.cs": "sha256:e9d4a5bf2e6774c64e9578eac9f4dc68c33d788881bdf9930cc39c92504bc4ca",
+    "build/_build/Targets/GenerateBindings/Documentation/FriendlyTextAdapter.cs": "sha256:4e48cd80dbd35b7a5e6c2bdfb5819ff381db2ecb15915ca974c37bbef5d4dc4a",
     "build/_build/Targets/GenerateBindings/Documentation/HeaderComments.cs": "sha256:cc3649e7df2f000a726ac7cee7e2b12b839a6888ef92e8b92ba28c61adf1fc58",
     "build/_build/Targets/GenerateBindings/Documentation/MarkdownBlock.cs": "sha256:0ab890e96e7d8cf5e34c01f230bb10c00a27b707269597f8d2dc62584d24a2d9",
     "build/_build/Targets/GenerateBindings/Documentation/MemberDocumentation.cs": "sha256:d3a2d7e422a58882a45fd726cc65dcecdf0350e0425ff4ecf17684b132364574",
@@ -685,11 +710,12 @@
     "build/_build/Targets/GenerateBindings/Oracle/SourceStatus.cs": "sha256:958896a0eb81a240cd60c1909574ccf4fe11b205444279b963f883377e6b8153",
     "build/_build/Targets/GenerateBindings/Oracle/TypeEvidence.cs": "sha256:2342fb9dc77dae909f69fc3f10330690954de95431aa7a5af30887fcb199b598",
     "build/_build/Targets/GenerateBindings/PostProcess/AudioCvtRewriter.cs": "sha256:2e5d6eada2312bd1640bff92d11893fc1448a6a178e492ce20192e5fd713b076",
-    "build/_build/Targets/GenerateBindings/PostProcess/CallbackFieldRewriter.cs": "sha256:cc4966f4471859302c63a75ca95bb3d65bb93d2e464ae78f7212a46d25c92583",
-    "build/_build/Targets/GenerateBindings/PostProcess/CallbackFormParts.cs": "sha256:150cd40c71e8b745905514388d11bd7e07c1e9a088b7a8eacffcce047701418f",
-    "build/_build/Targets/GenerateBindings/PostProcess/CallbackFormsRewriter.cs": "sha256:e857dfb924a03e8d4835799f7d86f8ab6ac620456d3ab9a84e9c7ff820b28467",
-    "build/_build/Targets/GenerateBindings/PostProcess/CallbackLifetime.cs": "sha256:7b0887ea08c0e30a6b31132fa107860facdc8f2355de7ad79a42ce0bf135bea6",
-    "build/_build/Targets/GenerateBindings/PostProcess/CallbackSignature.cs": "sha256:4b0046600f0fb31e44b24ab6774aac3febcee8caa2f34c7727b2bd3a029c7298",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackFieldRewriter.cs": "sha256:011359b6d23b2dfc1b15167d173330f857155dee89dd61ef3e948db14dc67e40",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackFormParts.cs": "sha256:7ce6ef3a20b0c7eba707c638257d91041286e5a63704bca83e6e649a3c821bfd",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackFormsRewriter.cs": "sha256:7078fb51fec4de745e8741cbad50e20fef999694c270fe4d8a1dc14f2e1c9caf",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackLifetime.cs": "sha256:59538efdf635c8d5aa6f8d9d6d70b659943fdfae1f4faa8ab82ad189e5ecab21",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackParameter.cs": "sha256:00d7efdd2b56797edb9246a8c098831c14cada391c8df98d1f84156c3187f098",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackSignature.cs": "sha256:4bf69d55e02d19d0c9e14aeea3bca6fd5c8d9b28343ae7d08241f2cfbe03fb70",
     "build/_build/Targets/GenerateBindings/PostProcess/CallbackSlot.cs": "sha256:e8efa95df7dafe767d6aadc4bdddab36edbf604aeaa8438f77ba86b72bdc3a5d",
     "build/_build/Targets/GenerateBindings/PostProcess/CallbackSlots.cs": "sha256:fb4690ebfbdd93d524475e81b90ef9cb0c2389e369116e38a58e98cbc297d271",
     "build/_build/Targets/GenerateBindings/PostProcess/ClongDualDispatchRewriter.cs": "sha256:947d766bce04236414a5dd97851b418f9f1782b8886ce46211b3451627fd59d1",
@@ -711,7 +737,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
     "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:5d512b7a9f0ef390ff52dd075d40c60e7b81ffcf33f1e805ae352fac2991396a",
     "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:6aef78f2275ef33684d986db90bbb4fcffe5f06bf920fc3e9049d42f0e59c1b6",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:00f6d72067e0899669547ca9e403fde66c45ce170fadf8b9b0a2e82af048f8fe",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:8df1fe27ee77b277e58aaaa6a3ef09f8a6d76dff431dc5ddcb01f08702bb9d74",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -742,9 +768,9 @@
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
-    "src/SDL2.Mixer/SDL2.Mixer.csproj": "sha256:2774d98db85914540476f3cff9fd37e34469a81d34a60aa83bdb52bf2e05e5bd"
+    "src/SDL2.Mixer/SDL2.Mixer.csproj": "sha256:dae871ca21249d3caca474bbb8ff9cf15dde5811261ebe75e0d3f9705ad2a2ba"
   },
-  "generator_source_fingerprint": "sha256:88a1e176b8421507752981b537c351b7c629baf509c4038a3b01d565e45d3f33",
+  "generator_source_fingerprint": "sha256:0eb6d666a6cc1db2f1712a89c09d2f8e0e18964b93992ff3555febb5311d6e54",
   "header_count": 1,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,

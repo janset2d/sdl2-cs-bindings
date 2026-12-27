@@ -16,7 +16,9 @@ internal sealed class FriendlyTextAdapter(DocumentationDecisions decisions)
     /// <param name="sections">What SDL says.</param>
     /// <param name="kinds">What stands for each pointer of C.</param>
     /// <param name="parameters">The parameters that the form has.</param>
-    public CommentSections Adapt(string function, CommentSections sections, IReadOnlyDictionary<string, FriendlyFormKind> kinds, IReadOnlyCollection<string> parameters)
+    /// <param name="form">The signature of the form. A sentence can be decided for it alone.</param>
+    public CommentSections Adapt(
+        string function, CommentSections sections, IReadOnlyDictionary<string, FriendlyFormKind> kinds, IReadOnlyCollection<string> parameters, string form = "")
     {
         _errors.UnionWith(kinds.Values.Where(kind => !kind.IsKnown).Select(kind => $"{function}: no rule says how the text of a '{kind.Name}' differs from C"));
         var rules = new FriendlySentenceRules(kinds, parameters);
@@ -24,21 +26,21 @@ internal sealed class FriendlyTextAdapter(DocumentationDecisions decisions)
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
 
         // The next paragraph would take the place of the summary in silence.
-        if (MarkdownBlock.Split(sections.Body) is [var summary, ..] && Change(function, summary.Text, rules.InBody, rules.IsSuspicious).Length == 0)
+        if (MarkdownBlock.Split(sections.Body) is [var summary, ..] && Change((function, form), summary.Text, rules.InBody, rules.IsSuspicious).Length == 0)
         {
             _errors.Add($"{function}: no rule leaves a summary for its friendly forms");
         }
 
         foreach (var (parameter, text) in sections.Parameters.Where(text => parameters.Contains(text.Key, StringComparer.Ordinal)))
         {
-            texts[parameter] = Change(function, text, sentence => rules.InParameter(parameter, sentence), sentence => rules.IsSuspiciousInParameter(parameter, sentence));
+            texts[parameter] = Change((function, form), text, sentence => rules.InParameter(parameter, sentence), sentence => rules.IsSuspiciousInParameter(parameter, sentence));
         }
 
         return sections with
         {
-            Body = Change(function, sections.Body, rules.InBody, rules.IsSuspicious),
-            Returns = Change(function, sections.Returns, rules.InResult, rules.IsSuspicious),
-            Closing = [.. sections.Closing.Select(text => Change(function, text, rules.InBody, rules.IsSuspicious))],
+            Body = Change((function, form), sections.Body, rules.InBody, rules.IsSuspicious),
+            Returns = Change((function, form), sections.Returns, rules.InResult, rules.IsSuspicious),
+            Closing = [.. sections.Closing.Select(text => Change((function, form), text, rules.InBody, rules.IsSuspicious))],
             Parameters = texts,
         };
     }
@@ -49,32 +51,32 @@ internal sealed class FriendlyTextAdapter(DocumentationDecisions decisions)
         const string message = "the finished text. A percent sign has no special meaning in it.";
         return sections with
         {
-            Body = Change(function, sections.Body, sentence => sentence, IsAboutFormat),
-            Closing = [.. sections.Closing.Select(text => Change(function, text, sentence => sentence, IsAboutFormat))],
+            Body = Change((function, string.Empty), sections.Body, sentence => sentence, IsAboutFormat),
+            Closing = [.. sections.Closing.Select(text => Change((function, string.Empty), text, sentence => sentence, IsAboutFormat))],
             Parameters = new Dictionary<string, string>(sections.Parameters, StringComparer.Ordinal) { ["message"] = message },
         };
 
         static bool IsAboutFormat(string sentence) => sentence.Contains('%', StringComparison.Ordinal) || sentence.Contains("printf", StringComparison.Ordinal);
     }
 
-    private string Change(string function, string text, Func<string, string> rule, Func<string, bool> isSuspicious) => Sentences.Change(text, sentence =>
+    private string Change((string Function, string Form) member, string text, Func<string, string> rule, Func<string, bool> isSuspicious) => Sentences.Change(text, sentence =>
     {
         var normalized = Sentences.Normalize(sentence);
 
-        if (!decisions.TryDecide(function, sentence, out var changed))
+        if (!decisions.TryDecide(member.Form, sentence, out var changed) && !decisions.TryDecide(member.Function, sentence, out changed))
         {
             // Only a sentence that a rule changes loses the line breaks of SDL.
             changed = rule(normalized) is var ruled && ruled == normalized ? sentence : ruled;
 
             if (changed.Length > 0 && isSuspicious(Sentences.Normalize(changed)))
             {
-                _errors.Add($"{function}: decide in friendly_sentences what its friendly forms say for \"{normalized}\"");
+                _errors.Add($"{member.Function}: decide in friendly_sentences what its friendly forms say for \"{normalized}\"");
             }
         }
 
         if (changed != sentence)
         {
-            _changes.Add($"{function}: \"{normalized}\" -> \"{Sentences.Normalize(changed)}\"");
+            _changes.Add($"{member.Function}: \"{normalized}\" -> \"{Sentences.Normalize(changed)}\"");
         }
 
         return changed;

@@ -1414,7 +1414,8 @@
             "SDL_Log": { "= * \\param fmt": "\\param fmt" }
           },
           "added_parameters": {
-            "SDL_hid_open_path": { "bExclusive": "non-zero to keep other programs from opening the device at the same time. Only Windows does this; the other systems ignore it." }
+            "SDL_hid_open_path": { "bExclusive": "non-zero to keep other programs from opening the device at the same time. Only Windows does this; the other systems ignore it." },
+            "SDL_OpenAudioDevice": { "callback": "fills the audio buffer, or reads it when the device records. It takes the place of `desired.callback`, and `obtained` does not show it." }
           },
           "friendly_sentences": {
             "SDL_AddTimer": {
@@ -1453,7 +1454,15 @@
             "SDL_OpenAudioDevice": {
               "Passing in a `device` name of NULL requests the most reasonable default (and is equivalent to what SDL_OpenAudio() does to choose a device).": null,
               "Alternately, you may pass a NULL pointer here, and call SDL_QueueAudio() with some frequency, to queue more audio samples to be played (or for capture devices, call SDL_DequeueAudio() with some frequency, to obtain audio samples).": null,
-              "If you passed a NULL callback, this value is ignored.": null
+              "If you passed a NULL callback, this value is ignored.": null,
+              "It is passed a pointer to the audio buffer, and the length in bytes of the audio buffer.": null
+            },
+            "SDL_OpenAudioDevice(string, int, in SDL_AudioSpec, out SDL_AudioSpec, int, SDL_AudioCallback)": {
+              "`desired->callback` should be set to a function that will be called when the audio device is ready for more data.": "`desired->callback` has no use here: `callback` is called when the audio device is ready for more data.",
+              "Alternately, you may pass a NULL pointer here, and call SDL_QueueAudio() with some frequency, to queue more audio samples to be played (or for capture devices, call SDL_DequeueAudio() with some frequency, to obtain audio samples).": "To call SDL_QueueAudio() or SDL_DequeueAudio() in its place, open the device without `callback`.",
+              "It is passed a pointer to the audio buffer, and the length in bytes of the audio buffer.": "It is passed the bytes of the audio buffer.",
+              "`desired->userdata` is passed as the first parameter to your callback function.": "`desired->userdata` has no use here, because a delegate brings its own state.",
+              "If you passed a NULL callback, this value is ignored.": ""
             },
             "SDL_PeepEvents": {
               "`SDL_ADDEVENT`: up to `numevents` events will be added to the back of the event queue.": "`SDL_ADDEVENT`: the events in `events` will be added to the back of the event queue, until it is full.",
@@ -1732,10 +1741,14 @@
           "SDL_crc32": { "data": "ReadOnlySpan(len)" }
         },
         "callback_types": {
+          "SDL_AssertionHandler": "SDL_AssertState (SDL_AssertDataPtr data)",
+          "SDL_AudioCallback": "void (Span<byte> stream)",
           "SDL_EventFilter": "bool (ref SDL_Event @event)",
           "SDL_HintCallback": "void (string name, string? oldValue, string? newValue)",
+          "SDL_HitTest": "SDL_HitTestResult (SDL_Window win, in SDL_Point area)",
           "SDL_LogOutputFunction": "void (int category, SDL_LogPriority priority, string message)",
-          "SDL_TimerCallback": "uint (uint interval)"
+          "SDL_TimerCallback": "uint (uint interval)",
+          "SDL_WindowsMessageHook": "void (nint hWnd, uint message, ulong wParam, long lParam)"
         },
         "callback_forms": {
           "SDL_SetEventFilter": "slot",
@@ -1743,14 +1756,15 @@
           "SDL_FilterEvents": "call",
           "SDL_AddHintCallback": "once until SDL_DelHintCallback",
           "SDL_LogSetOutputFunction": "slot",
-          "SDL_AddTimer": "until zero or SDL_RemoveTimer"
+          "SDL_AddTimer": "until zero or SDL_RemoveTimer",
+          "SDL_OpenAudioDevice": "until SDL_CloseAudioDevice",
+          "SDL_SetAssertionHandler": "slot",
+          "SDL_SetWindowHitTest": "slot of window until SDL_DestroyWindow",
+          "SDL_SetWindowsMessageHook": "slot"
         },
         "raw_callbacks": {
-          "Its form comes with the second group of callbacks (#304).": [
-            "SDL_AudioCallback",
-            "SDL_SetAssertionHandler",
-            "SDL_SetWindowHitTest",
-            "SDL_SetWindowsMessageHook"
+          "SDL_OpenAudioDevice does the same, and the header calls this one legacy.": [
+            "SDL_OpenAudio"
           ],
           "SDL gives out a function of its own.": [
             "SDL_GetDefaultAssertionHandler"
@@ -1764,10 +1778,10 @@
           "It exists only on iOS, and no package serves that.": [
             "SDL_iPhoneSetAnimationCallback"
           ],
-          "The conversion record has a view of its own.": [
+          "SDL fills the field itself.": [
             "SDL_AudioFilter"
           ],
-          "The record of a virtual joystick holds six of them with one value of the caller.": [
+          "Six callbacks in one record need a managed type of their own, and SDL2 has one such function.": [
             "SDL_VirtualJoystickDesc_Rumble",
             "SDL_VirtualJoystickDesc_RumbleTriggers",
             "SDL_VirtualJoystickDesc_SendEffect",
@@ -2146,19 +2160,22 @@
         },
         "callback_types": {
           "Mix_ChannelFinishedCallback": "void (int channel)",
+          "Mix_EachSoundFontCallback": "bool (string path)",
+          "Mix_EffectDone_t": "void (int chan)",
+          "Mix_EffectFunc_t": "void (int chan, Span<byte> stream)",
           "Mix_MixCallback": "void (Span<byte> stream)",
           "Mix_MusicFinishedCallback": "void ()"
         },
         "callback_forms": {
           "Mix_ChannelFinished": "slot",
+          "Mix_EachSoundFont": "call",
           "Mix_HookMusic": "slot",
           "Mix_HookMusicFinished": "slot",
+          "Mix_RegisterEffect": "until the call of d",
           "Mix_SetPostMix": "slot"
         },
         "raw_callbacks": {
-          "Its form comes with the second group of callbacks (#304).": [
-            "Mix_EachSoundFont",
-            "Mix_RegisterEffect",
+          "SDL_mixer compares the function alone, and all delegates share one. Mix_UnregisterAllEffects ends them.": [
             "Mix_UnregisterEffect"
           ]
         },
@@ -2177,6 +2194,24 @@
             "Mix_QuickLoad_RAW",
             "Mix_QuickLoad_WAV"
           ]
+        },
+        "documentation": {
+          "mistakes": {
+            "Mix_EachSoundFont": { "this function stops iterating and returns": "this function still goes on to the last path and then returns" }
+          },
+          "friendly_sentences": {
+            "Mix_EachSoundFont": {
+              "If the callback returns non-zero, this function still goes on to the last path and then returns non-zero.": "If the callback returns true, this function still goes on to the last path and then returns non-zero.",
+              "If there are no paths available, this returns 0 without calling the callback at all.": null,
+              "If the callback never returns 1, this function returns 0, so this can be used to decide if an available soundfont is acceptable for use.": "If the callback never returns true, this function returns 0, so this can be used to decide if an available soundfont is acceptable for use.",
+              "non-zero if callback ever returned non-zero, 0 on error or the callback never returned non-zero.": "non-zero if the callback ever returned true, 0 on error or when it never did."
+            },
+            "Mix_EffectFunc_t": {
+              "myeffect(int chan, void *stream, int len, void *udata);": "myeffect(int chan, Span<byte> stream);",
+              "(len) is the size of (stream), and (udata) is a user-defined bit of data, which you pass as the last arg of Mix_RegisterEffect(), and is passed back unmolested to your callback.": ""
+            },
+            "Mix_RegisterEffect": { "This gives you a more fine-grained control than Mix_ChannelFinished(), in case you need to free effect-specific resources, etc.": null }
+          }
         },
         "validators": {}
       }

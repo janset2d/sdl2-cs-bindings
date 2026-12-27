@@ -59,17 +59,20 @@ public sealed class CallbackFieldRewriterTests
     [Test]
     public async Task VisitFieldDeclaration_Should_Replace_A_Typedef_Field_With_Its_Callback_Struct()
     {
-        var rewritten = PostProcessFixture.Rewrite(AudioSpec, new CallbackFieldRewriter());
+        var rewritten = PostProcessFixture.Rewrite(AudioSpec, new CallbackFieldRewriter([]));
 
         await Assert.That(rewritten).IsEqualTo(WrappedAudioSpec);
-        await Assert.That(PostProcessFixture.Rewrite(rewritten, new CallbackFieldRewriter())).IsEqualTo(WrappedAudioSpec);
-        await Assert.That(PostProcessFixture.Rewrite("", new CallbackFieldRewriter())).IsEqualTo("");
+        await Assert.That(PostProcessFixture.Rewrite(rewritten, new CallbackFieldRewriter([]))).IsEqualTo(WrappedAudioSpec);
+        await Assert.That(PostProcessFixture.Rewrite("", new CallbackFieldRewriter([]))).IsEqualTo("");
+        await Assert.That(PostProcessFixture.Rewrite(AudioSpec, new CallbackFieldRewriter(["SDL_AudioCallback"])))
+            .Contains("public SDL_AudioSpec_callback callback;")
+            .Because("the C name belongs to the delegate");
     }
 
     [Test]
     public async Task VisitFieldDeclaration_Should_Name_An_Inline_Field_After_Its_Struct_And_Field()
     {
-        var rewritten = PostProcessFixture.Rewrite(JoystickDesc, new CallbackFieldRewriter());
+        var rewritten = PostProcessFixture.Rewrite(JoystickDesc, new CallbackFieldRewriter([]));
 
         await Assert.That(rewritten).Contains("public readonly unsafe partial struct SDL_VirtualJoystickDesc_Update\n");
         await Assert.That(rewritten).Contains("public SDL_VirtualJoystickDesc_Update Update;");
@@ -79,7 +82,7 @@ public sealed class CallbackFieldRewriterTests
     public async Task VisitFieldDeclaration_Should_Replace_A_Function_Pointer_Buffer_With_One_Callback_Struct()
     {
         var source = FixtureLoader.Load("BindingGeneration/Generation/callback-field-buffer.cs.txt");
-        var rewritten = PostProcessFixture.Rewrite(source, new CallbackFieldRewriter());
+        var rewritten = PostProcessFixture.Rewrite(source, new CallbackFieldRewriter([]));
         var structs = SyntaxFactory.ParseCompilationUnit(rewritten).DescendantNodes().OfType<StructDeclarationSyntax>();
 
         await Assert.That(structs.Select(node => node.Identifier.ValueText))
@@ -118,6 +121,6 @@ public sealed class CallbackFieldRewriterTests
         var world = FakeCakeWorld.CreateLinux()
             .WithTextFile("Generated/Z.g.cs", other)
             .WithTextFile("Generated/SDL_audio.g.cs", AudioSpec);
-        return CallbackFieldRewriter.ApplyAsync(new GeneratedSyntaxFiles(world.CakeContext), world.RepoRoot.Combine("Generated"));
+        return CallbackFieldRewriter.ApplyAsync(new GeneratedSyntaxFiles(world.CakeContext), world.RepoRoot.Combine("Generated"), []);
     }
 }

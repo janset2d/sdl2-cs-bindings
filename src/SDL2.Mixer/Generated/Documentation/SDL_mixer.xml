@@ -1305,6 +1305,32 @@ calling your callback.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 </member>
+<member name="Mix_EffectFunc_t">
+<summary>This is the format of a special effect callback:</summary>
+<remarks>
+<para>myeffect(int chan, Span&lt;byte&gt; stream);</para>
+<para>(chan) is the channel number that your effect is affecting. (stream) is the
+buffer of data to work upon. Your
+effect changes the contents of (stream) based on whatever parameters are
+significant, or just leaves it be, if you prefer. You can do whatever you
+like to the buffer, though, and it will continue in its changed state down
+the mixing pipeline, through any other effect functions, then finally to be
+mixed with the rest of the channels and music for the final output stream.</para>
+<para>DO NOT EVER call SDL_LockAudio() from your callback function!</para>
+</remarks>
+</member>
+<member name="Mix_EffectDone_t">
+<summary>
+This is a callback that signifies that a channel has finished all its loops
+and has completed playback.
+</summary>
+<remarks>
+<para>This gets called if the buffer plays out normally, or if you call
+<see cref="SDL_mixer.Mix_HaltChannel">Mix_HaltChannel()</see>, implicitly stop a channel via <see cref="SDL_mixer.Mix_AllocateChannels">Mix_AllocateChannels()</see>, or
+unregister a callback while it's still playing.</para>
+<para>DO NOT EVER call SDL_LockAudio() from your callback function!</para>
+</remarks>
+</member>
 <member name="Mix_RegisterEffect">
 <summary>Register a special effect function.</summary>
 <param name="chan">the channel to register an effect to, or <see cref="SDL_mixer.MIX_CHANNEL_POST">MIX_CHANNEL_POST</see>.</param>
@@ -1333,7 +1359,7 @@ the format of the sound device, and not the format you gave to
 unfortunate but necessary speed concern. Use <see cref="SDL_mixer.Mix_QuerySpec(out int, out ushort, out int)">Mix_QuerySpec()</see> to determine
 if you can handle the data before you register your effect, and take
 appropriate actions.</para>
-<para>You may also specify a callback (Mix_EffectDone_t) that is called when the
+<para>You may also specify a callback (<see cref="Mix_EffectDone_t">Mix_EffectDone_t</see>) that is called when the
 channel finishes playing. This gives you a more fine-grained control than
 <see cref="SDL_mixer.Mix_ChannelFinished">Mix_ChannelFinished()</see>, in case you need to free effect-specific resources,
 etc. If you don't need this, you can specify NULL.</para>
@@ -1350,7 +1376,68 @@ in Mix_RegisterEffect, but they are run after all the channels and the
 music have been mixed into a single stream, whereas channel-specific
 effects run on a given channel before any other mixing occurs. These global
 effect callbacks are call "posteffects". Posteffects only have their
-Mix_EffectDone_t function called when they are unregistered (since the main
+<see cref="Mix_EffectDone_t">Mix_EffectDone_t</see> function called when they are unregistered (since the main
+output stream is never "done" in the same sense as a channel). You must
+unregister them manually when you've had enough. Your callback will be told
+that the channel being mixed is <see cref="SDL_mixer.MIX_CHANNEL_POST">MIX_CHANNEL_POST</see> if the processing is
+considered a posteffect.</para>
+<para>After all these effects have finished processing, the callback registered
+through <see cref="SDL_mixer.Mix_SetPostMix(Mix_MixCallback?)">Mix_SetPostMix()</see> runs, and then the stream goes to the audio
+device.</para>
+<para>DO NOT EVER call SDL_LockAudio() from your callback function! You are
+already running in the audio thread and the lock is already held!</para>
+<para>Note that unlike most SDL and SDL_mixer functions, this function returns
+zero if there's an error, not on success. We apologize for the API design
+inconsistency here.</para>
+<para>This function is available since SDL_mixer 2.0.0.</para>
+</remarks>
+</member>
+<member name="Mix_RegisterEffect(int, Mix_EffectFunc_t, Mix_EffectDone_t?)">
+<summary>Register a special effect function.</summary>
+<param name="chan">the channel to register an effect to, or <see cref="SDL_mixer.MIX_CHANNEL_POST">MIX_CHANNEL_POST</see>.</param>
+<param name="f">
+effect the callback to run when more of this channel is to be
+mixed.
+</param>
+<param name="d">effect done callback.</param>
+<returns>
+zero if error (no such channel), nonzero if added. Error messages
+can be retrieved from Mix_GetError().
+</returns>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive until SDL calls <c>d</c>.
+An exception that leaves it ends the process.</para>
+<para>At mixing time, the channel data is copied into a buffer and passed through
+each registered effect function. After it passes through all the functions,
+it is mixed into the final output stream. The copy to buffer is performed
+once, then each effect function performs on the output of the previous
+effect. Understand that this extra copy to a buffer is not performed if
+there are no effects registered for a given chunk, which saves CPU cycles,
+and any given effect will be extra cycles, too, so it is crucial that your
+code run fast. Also note that the data that your function is given is in
+the format of the sound device, and not the format you gave to
+<see cref="SDL_mixer.Mix_OpenAudio">Mix_OpenAudio()</see>, although they may in reality be the same. This is an
+unfortunate but necessary speed concern. Use <see cref="SDL_mixer.Mix_QuerySpec(out int, out ushort, out int)">Mix_QuerySpec()</see> to determine
+if you can handle the data before you register your effect, and take
+appropriate actions.</para>
+<para>You may also specify a callback (<see cref="Mix_EffectDone_t">Mix_EffectDone_t</see>) that is called when the
+channel finishes playing. This gives you a more fine-grained control than
+<see cref="SDL_mixer.Mix_ChannelFinished">Mix_ChannelFinished()</see>, in case you need to free effect-specific resources,
+etc. If you don't need this, you can specify NULL.</para>
+<para>You may set the callbacks before or after calling <see cref="SDL_mixer.Mix_PlayChannel">Mix_PlayChannel()</see>.</para>
+<para>Things like <see cref="SDL_mixer.Mix_SetPanning">Mix_SetPanning()</see> are just internal special effect functions, so
+if you are using that, you've already incurred the overhead of a copy to a
+separate buffer, and that these effects will be in the queue with any
+functions you've registered. The list of registered effects for a channel
+is reset when a chunk finishes playing, so you need to explicitly set them
+with each call to <see cref="SDL_mixer.Mix_PlayChannel">Mix_PlayChannel</see>*().</para>
+<para>You may also register a special effect function that is to be run after
+final mixing occurs. The rules for these callbacks are identical to those
+in Mix_RegisterEffect, but they are run after all the channels and the
+music have been mixed into a single stream, whereas channel-specific
+effects run on a given channel before any other mixing occurs. These global
+effect callbacks are call "posteffects". Posteffects only have their
+<see cref="Mix_EffectDone_t">Mix_EffectDone_t</see> function called when they are unregistered (since the main
 output stream is never "done" in the same sense as a channel). You must
 unregister them manually when you've had enough. Your callback will be told
 that the channel being mixed is <see cref="SDL_mixer.MIX_CHANNEL_POST">MIX_CHANNEL_POST</see> if the processing is
@@ -1425,7 +1512,7 @@ Volume of stereo right channel, 0 is silence, 255 is full
 volume.
 </param>
 <returns>
-zero if error (no such channel or <see cref="SDL_mixer.Mix_RegisterEffect">Mix_RegisterEffect()</see> fails),
+zero if error (no such channel or <see cref="SDL_mixer.Mix_RegisterEffect(int, Mix_EffectFunc_t, Mix_EffectDone_t?)">Mix_RegisterEffect()</see> fails),
 nonzero if panning effect enabled.
 </returns>
 <remarks>
@@ -1440,7 +1527,7 @@ Mix_SetPanning(channel, left, 255 - left);
 <para>Setting <c>channel</c> to <see cref="SDL_mixer.MIX_CHANNEL_POST">MIX_CHANNEL_POST</see> registers this as a posteffect, and
 the panning will be done to the final mixed stream before passing it on to
 the audio device.</para>
-<para>This uses the <see cref="SDL_mixer.Mix_RegisterEffect">Mix_RegisterEffect()</see> API internally, and returns without
+<para>This uses the <see cref="SDL_mixer.Mix_RegisterEffect(int, Mix_EffectFunc_t, Mix_EffectDone_t?)">Mix_RegisterEffect()</see> API internally, and returns without
 registering the effect function if the audio device is not configured for
 stereo output. Setting both <c>left</c> and <c>right</c> to 255 causes this effect to
 be unregistered, since that is the data's normal state.</para>
@@ -1461,7 +1548,7 @@ inconsistency here.</para>
 <param name="angle">angle, in degrees. North is 0, and goes clockwise.</param>
 <param name="distance">distance; 0 is the listener, 255 is maxiumum distance away.</param>
 <returns>
-zero if error (no such channel or <see cref="SDL_mixer.Mix_RegisterEffect">Mix_RegisterEffect()</see> fails),
+zero if error (no such channel or <see cref="SDL_mixer.Mix_RegisterEffect(int, Mix_EffectFunc_t, Mix_EffectDone_t?)">Mix_RegisterEffect()</see> fails),
 nonzero if position effect is enabled. Error messages can be
 retrieved from Mix_GetError().
 </returns>
@@ -1504,7 +1591,7 @@ inconsistency here.</para>
 <param name="channel">The mixer channel to attenuate, or <see cref="SDL_mixer.MIX_CHANNEL_POST">MIX_CHANNEL_POST</see>.</param>
 <param name="distance">distance; 0 is the listener, 255 is maxiumum distance away.</param>
 <returns>
-zero if error (no such channel or <see cref="SDL_mixer.Mix_RegisterEffect">Mix_RegisterEffect()</see> fails),
+zero if error (no such channel or <see cref="SDL_mixer.Mix_RegisterEffect(int, Mix_EffectFunc_t, Mix_EffectDone_t?)">Mix_RegisterEffect()</see> fails),
 nonzero if position effect is enabled. Error messages can be
 retrieved from Mix_GetError().
 </returns>
@@ -1525,7 +1612,7 @@ meant to be a basic effect for simple "3D" games.</para>
 <para>Setting the channel to <see cref="SDL_mixer.MIX_CHANNEL_POST">MIX_CHANNEL_POST</see> registers this as a posteffect, and
 the distance attenuation will be done to the final mixed stream before
 passing it on to the audio device.</para>
-<para>This uses the <see cref="SDL_mixer.Mix_RegisterEffect">Mix_RegisterEffect()</see> API internally.</para>
+<para>This uses the <see cref="SDL_mixer.Mix_RegisterEffect(int, Mix_EffectFunc_t, Mix_EffectDone_t?)">Mix_RegisterEffect()</see> API internally.</para>
 <para>Note that unlike most SDL and SDL_mixer functions, this function returns
 zero if there's an error, not on success. We apologize for the API design
 inconsistency here.</para>
@@ -1537,7 +1624,7 @@ inconsistency here.</para>
 <param name="channel">The mixer channel to reverse, or <see cref="SDL_mixer.MIX_CHANNEL_POST">MIX_CHANNEL_POST</see>.</param>
 <param name="flip">non-zero to reverse stereo, zero to disable this effect.</param>
 <returns>
-zero if error (no such channel or <see cref="SDL_mixer.Mix_RegisterEffect">Mix_RegisterEffect()</see> fails),
+zero if error (no such channel or <see cref="SDL_mixer.Mix_RegisterEffect(int, Mix_EffectFunc_t, Mix_EffectDone_t?)">Mix_RegisterEffect()</see> fails),
 nonzero if reversing effect is enabled. Note that an audio device
 in mono mode is a no-op, but this call will return successful in
 that case. Error messages can be retrieved from Mix_GetError().
@@ -1547,7 +1634,7 @@ that case. Error messages can be retrieved from Mix_GetError().
 would like to have a trippy sound effect.</para>
 <para>Calling this function with <c>flip</c> set to non-zero reverses the chunks's
 usual channels. If <c>flip</c> is zero, the effect is unregistered.</para>
-<para>This uses the <see cref="SDL_mixer.Mix_RegisterEffect">Mix_RegisterEffect()</see> API internally, and thus is probably
+<para>This uses the <see cref="SDL_mixer.Mix_RegisterEffect(int, Mix_EffectFunc_t, Mix_EffectDone_t?)">Mix_RegisterEffect()</see> API internally, and thus is probably
 more CPU intensive than having the user just plug in his speakers
 correctly. Mix_SetReverseStereo() returns without registering the effect
 function if the audio device is not configured for stereo output.</para>
@@ -2453,11 +2540,28 @@ it up into separate paths, as delimited by semicolons in the string, and
 call a callback function for each separate path.</para>
 <para>If there are no paths available, this returns 0 without calling the
 callback at all.</para>
-<para>If the callback returns non-zero, this function stops iterating and returns
+<para>If the callback returns non-zero, this function still goes on to the last path and then returns
 non-zero. If the callback returns 0, this function will continue iterating,
 calling the callback again for further paths. If the callback never returns
 1, this function returns 0, so this can be used to decide if an available
 soundfont is acceptable for use.</para>
+<para>This function is available since SDL_mixer 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_mixer.Mix_GetSoundFonts"/>
+</member>
+<member name="Mix_EachSoundFont(Mix_EachSoundFontCallback)">
+<summary>Iterate SoundFonts paths to use by supported MIDI backends.</summary>
+<param name="function">the callback function to call once per path.</param>
+<returns>non-zero if the callback ever returned true, 0 on error or when it never did.</returns>
+<remarks>
+<para>Takes a method or a lambda and keeps it alive during the call.
+An exception that leaves it ends the process.</para>
+<para>This function will take the string reported by <see cref="SDL_mixer.Mix_GetSoundFonts">Mix_GetSoundFonts()</see>, split
+it up into separate paths, as delimited by semicolons in the string, and
+call a callback function for each separate path.</para>
+<para>If there are no paths available, this returns 0 without calling the
+callback at all.</para>
+<para>If the callback returns true, this function still goes on to the last path and then returns non-zero. If the callback returns false, this function will continue iterating, calling the callback again for further paths. If the callback never returns true, this function returns 0, so this can be used to decide if an available soundfont is acceptable for use.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetSoundFonts"/>

@@ -14,7 +14,7 @@ public sealed record DocumentationConfig
     [JsonPropertyName("added_parameters")] public ImmutableDictionary<string, ImmutableDictionary<string, string>> AddedParameters { get; init; } = [];
 
     /// <summary>
-    /// A sentence that the friendly forms of a function say in other words: function, then the sentence of SDL, then ours. An empty text drops
+    /// A sentence that the friendly forms of a function say in other words: function, or the signature of one form, then the sentence of SDL, then ours. An empty text drops
     /// the sentence, and null says that it is right as it stands.
     /// </summary>
     [JsonPropertyName("friendly_sentences")] public ImmutableDictionary<string, ImmutableDictionary<string, string?>> FriendlySentences { get; init; } = [];

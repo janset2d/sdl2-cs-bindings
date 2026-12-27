@@ -22,6 +22,8 @@ internal sealed class CallbackFormsRewriter(BindingGenerationConfig profile, boo
     private readonly HashSet<string> _seen = [with(StringComparer.Ordinal)];
     private readonly SortedSet<string> _errors = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, MemberDeclarationSyntax> _delegates = new([], StringComparer.Ordinal);
+    private readonly Dictionary<string, FunctionPointerTypeSyntax> _fieldTypes = new([], StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Field, CallbackSignature Signature)> _records = new([], StringComparer.Ordinal);
     private readonly Dictionary<string, string> _typeNames = new([], StringComparer.Ordinal);
     private readonly HashSet<string> _emitted = [with(StringComparer.Ordinal)];
 
@@ -36,6 +38,7 @@ internal sealed class CallbackFormsRewriter(BindingGenerationConfig profile, boo
     /// <summary>A new callback asks for a decision here, and an entry that nothing matches is a leftover.</summary>
     public void ThrowOnErrors()
     {
+        _ = _fieldTypes.Keys.Count(Decide);
         _errors.UnionWith(profile.CallbackForms.Keys
             .Concat(_registrations.Keys)
             .Concat(_raw)
@@ -67,12 +70,28 @@ internal sealed class CallbackFormsRewriter(BindingGenerationConfig profile, boo
         return visited.WithMembers(visited.Members.ReplaceRange(family, others.Prepend(delegates[0].WithLeadingTrivia(family.GetLeadingTrivia()))));
     }
 
-    /// <summary>A field of a record holds a callback in a struct of its own, and SDL keeps that as well.</summary>
+    /// <summary>
+    /// A field of a record holds a callback in a struct of its own, and SDL keeps that as well. When the callback has a delegate, each function
+    /// that takes the record needs the decision.
+    /// </summary>
     public override SyntaxNode? VisitStructDeclaration(StructDeclarationSyntax node)
     {
-        if (node.Members.OfType<PropertyDeclarationSyntax>().Any(property => property.Type is FunctionPointerTypeSyntax))
+        var name = node.Identifier.ValueText;
+
+        if (node.Members.OfType<PropertyDeclarationSyntax>().FirstOrDefault(property => property.Type is FunctionPointerTypeSyntax) is { } pointer)
         {
-            Decide(node.Identifier.ValueText);
+            _fieldTypes[name] = (FunctionPointerTypeSyntax)pointer.Type;
+        }
+
+        foreach (var field in node.Members.OfType<FieldDeclarationSyntax>())
+        {
+            var fieldType = field.Declaration.Type.ToString();
+
+            if (_fieldTypes.TryGetValue(fieldType, out var type) && Signature(FriendlyFormsRewriter.NativeType(field.AttributeLists), type) is { } signature)
+            {
+                _records[name] = (field.Declaration.Variables[0].Identifier.ValueText, signature);
+                _fieldTypes.Remove(fieldType);
+            }
         }
 
         return node;
@@ -97,12 +116,12 @@ internal sealed class CallbackFormsRewriter(BindingGenerationConfig profile, boo
         if (_registrations.TryGetValue(name, out var registration))
         {
             _seen.Add(name);
-            return Callback(method) is var (parameter, signature) ? RemoveByDelegate(method, name, registration, parameter, signature) : RemoveByNumber(method, name);
+            return Callback(method) is { } callback ? RemoveByDelegate(method, name, registration, callback) : RemoveByOwner(method, name);
         }
 
-        var takesCallback = method.DescendantNodes(node => node is not BlockSyntax).OfType<FunctionPointerTypeSyntax>().Any();
+        var hasRecord = method.ParameterList.Parameters.Any(parameter => IsRecord(method, parameter));
 
-        if (!takesCallback)
+        if (!hasRecord && !method.DescendantNodes(node => node is not BlockSyntax).OfType<FunctionPointerTypeSyntax>().Any())
         {
             return [method];
         }
@@ -112,8 +131,9 @@ internal sealed class CallbackFormsRewriter(BindingGenerationConfig profile, boo
             return Register(method, name);
         }
 
-        // A function that only gives a callback out calls nothing.
-        return method.ParameterList.Parameters.Any(parameter => parameter.Type is FunctionPointerTypeSyntax) ? Replace(method, (method, RawRemarks)) : [method];
+        // A function that only gives a callback out or fills a record calls nothing.
+        var takesCallback = hasRecord ? _raw.Contains(name) : method.ParameterList.Parameters.Any(parameter => parameter.Type is FunctionPointerTypeSyntax);
+        return takesCallback ? Replace(method, (method, RawRemarks)) : [method];
     }
 
     /// <summary>Whether the callback gets a form. Without a decision the generation stops.</summary>
@@ -138,8 +158,7 @@ internal sealed class CallbackFormsRewriter(BindingGenerationConfig profile, boo
     {
         var lifetime = CallbackLifetime.Parse(profile.CallbackForms[name]);
 
-        if (lifetime is null || Callback(method) is not var (parameter, signature) || (!lifetime.IsSlot && !signature.HasUserData) ||
-            lifetime.EndsWithZero != signature.GivesNumber || (lifetime.Remover.Length == 0 && method.ReturnType.ToString() != "void"))
+        if (lifetime is null || Callback(method, lifetime.Last) is not { } callback || !Fits(method, callback, lifetime))
         {
             _errors.Add($"'{name}' takes no '{profile.CallbackForms[name]}', or callback_types describes another callback than the header");
             return [method];
@@ -152,71 +171,102 @@ internal sealed class CallbackFormsRewriter(BindingGenerationConfig profile, boo
         }
 
         // Without user data the two forms have the same number of parameters, and a null fits both.
-        var pointerName = signature.HasUserData ? name : $"{name}Ptr";
-        var pointerForm = signature.HasUserData ? method : FriendlyFormsRewriter.PointerForm(method, pointerName);
-        var form = CallbackFormParts.Registration(method, parameter, signature, lifetime, pointerName);
+        var pointerName = callback.Signature.HasUserData ? name : $"{name}Ptr";
+        var pointerForm = callback.Signature.HasUserData ? method : FriendlyFormsRewriter.PointerForm(method, pointerName);
+        var form = CallbackFormParts.Registration(method, callback, lifetime, pointerName);
         var documentation = $"/// <summary>\n/// Takes a method or a lambda and keeps it alive {lifetime.Description}.\n" +
             "/// An exception that leaves it ends the process.\n/// </summary>\n";
         return _emitted.Add(name)
-            ? Replace(method, (pointerForm, RawRemarks), (form, documentation), (CallbackFormParts.Entry(name, signature, lifetime, isModern), string.Empty))
+            ? Replace(method, (pointerForm, RawRemarks), (form, documentation), (CallbackFormParts.Entry(name, callback, lifetime, isModern), string.Empty))
             : Replace(method, (pointerForm, RawRemarks), (form, documentation));
     }
 
-    private IEnumerable<MemberDeclarationSyntax> RemoveByDelegate(
-        MethodDeclarationSyntax method, string name, string registration, ParameterSyntax parameter, CallbackSignature signature) =>
+    /// <summary>What the header rules out. Only a table can hold a callback for its owner, and it needs the user data.</summary>
+    private static bool Fits(MethodDeclarationSyntax method, CallbackParameter callback, CallbackLifetime lifetime)
+    {
+        var isVoid = method.ReturnType.ToString() == "void";
+        var others = method.ParameterList.Parameters.Count(parameter => parameter.Type is FunctionPointerTypeSyntax && parameter != callback.Syntax);
+        var hasOwner = method.ParameterList.Parameters.Any(parameter => parameter.Identifier.ValueText == lifetime.Owner);
+        return (lifetime is { IsSlot: true, Owner.Length: 0 } ? isVoid : callback.Signature.HasUserData)
+            && lifetime.EndsWithZero == callback.Signature.GivesNumber
+            && (lifetime.Owner.Length == 0 || (hasOwner && !isVoid))
+            && others == (callback.Last is null ? 0 : 1)
+            && (lifetime.Last.Length == 0 || (callback.Last is not null && !isVoid));
+    }
+
+    private IEnumerable<MemberDeclarationSyntax> RemoveByDelegate(MethodDeclarationSyntax method, string name, string registration, CallbackParameter callback) =>
         method.Identifier.ValueText != name
             ? Replace(method, (method, RawRemarks))
-            : Replace(method, (method, RawRemarks), (CallbackFormParts.Removal(method, parameter, signature, registration),
+            : Replace(method, (method, RawRemarks), (CallbackFormParts.Removal(method, callback, registration),
                 $"/// <summary>Ends what <c>{registration}</c> began with an equal delegate, and lets that go.</summary>\n"));
 
     /// <summary>
-    /// SDL takes nothing but the number, so the function itself lets the delegate go. The table comes in only with the first delegate: a program
-    /// without one pays for a comparison with null, and trimming still removes the table.
+    /// SDL takes nothing but the timer, the device or the window, so the function itself lets the delegate go. The table comes in only with the first delegate: a program
+    /// without one pays for two comparisons with null, and trimming still removes the table.
     /// </summary>
-    private IEnumerable<MemberDeclarationSyntax> RemoveByNumber(MethodDeclarationSyntax method, string name)
+    private IEnumerable<MemberDeclarationSyntax> RemoveByOwner(MethodDeclarationSyntax method, string name)
     {
         var import = FriendlyFormsRewriter.PointerForm(method, $"{name}_Import");
         var isPublic = import.Modifiers.First(modifier => modifier.IsKind(SyntaxKind.PublicKeyword));
         return Replace(method,
-            (SyntaxFactory.ParseMemberDeclaration($"private static volatile Action<int>? {name}_Removed;")!, string.Empty),
-            (CallbackFormParts.RemovalByNumber(method, name), string.Empty),
+            (SyntaxFactory.ParseMemberDeclaration($"private static volatile ICallbackOwners? {name}_Owners;")!, string.Empty),
+            (CallbackFormParts.RemovalByOwner(method, name), string.Empty),
             (import.WithModifiers(import.Modifiers.Replace(isPublic, SyntaxFactory.Token(SyntaxKind.PrivateKeyword))), string.Empty));
     }
 
     /// <summary>The parameter with the callback and what the roster and the header say about it.</summary>
-    private (ParameterSyntax Parameter, CallbackSignature Signature)? Callback(MethodDeclarationSyntax method)
+    private CallbackParameter? Callback(MethodDeclarationSyntax method, string last = "")
     {
-        if (method.ParameterList.Parameters.FirstOrDefault(parameter => parameter.Type is FunctionPointerTypeSyntax) is not { } parameter)
+        var parameters = method.ParameterList.Parameters;
+
+        if (parameters.FirstOrDefault(parameter => IsRecord(method, parameter)) is { } record && _records[RecordName(record)] is var (field, held))
         {
-            return null;
+            return new CallbackParameter(record, held, field, Last: null);
         }
 
-        // A form with text has no attributes. It stands behind its import, which has them.
-        var function = FriendlyFormsRewriter.NativeName(method);
+        var pointers = parameters.Where(parameter => parameter.Type is FunctionPointerTypeSyntax).ToLookup(parameter => parameter.Identifier.ValueText == last);
+        return pointers[false].FirstOrDefault() is { } parameter && Signature(method, parameter) is { } signature
+            ? new CallbackParameter(parameter, signature, string.Empty, pointers[true].Select(end => Signature(method, end)).FirstOrDefault())
+            : null;
+    }
+
+    /// <summary>A record that SDL only fills gives no callback to it.</summary>
+    private bool IsRecord(MethodDeclarationSyntax method, ParameterSyntax parameter) => _records.ContainsKey(RecordName(parameter)) &&
+        profile.FriendlyForms.GetValueOrDefault(FriendlyFormsRewriter.NativeName(method))?.GetValueOrDefault(parameter.Identifier.ValueText) != FriendlyFormKind.Out;
+
+    private static string RecordName(ParameterSyntax parameter) => parameter.Type!.ToString().TrimEnd('*');
+
+    /// <summary>A form with text has no attributes. It stands behind its import, which has them.</summary>
+    private CallbackSignature? Signature(MethodDeclarationSyntax method, ParameterSyntax parameter)
+    {
+        var key = $"{FriendlyFormsRewriter.NativeName(method)}({parameter.Identifier.ValueText})";
         var name = FriendlyFormsRewriter.NativeType(parameter.AttributeLists);
 
         if (name.Length > 0)
         {
-            _typeNames[function] = name;
+            _typeNames[key] = name;
         }
 
-        name = _typeNames.GetValueOrDefault(function, name);
+        return Signature(_typeNames.GetValueOrDefault(key, name), (FunctionPointerTypeSyntax)parameter.Type!);
+    }
 
-        if (!profile.CallbackTypes.TryGetValue(name, out var roster) || CallbackSignature.Match(name, roster, (FunctionPointerTypeSyntax)parameter.Type!) is not { } signature)
+    private CallbackSignature? Signature(string name, FunctionPointerTypeSyntax pointer)
+    {
+        if (!profile.CallbackTypes.TryGetValue(name, out var roster) || CallbackSignature.Match(name, roster, pointer) is not { } signature)
         {
             return null;
         }
 
         _seen.Add(name);
         _delegates.TryAdd(name, signature.Delegate);
-        return (parameter, signature);
+        return signature;
     }
 
     private IEnumerable<MemberDeclarationSyntax> Replace(MethodDeclarationSyntax method, params (MemberDeclarationSyntax Member, string Documentation)[] members)
     {
         AnyChanges = true;
-        return ClongDualDispatchRewriter
-            .AttachReplacementTrivia(method, members.Select(member => member.Member.NormalizeWhitespace()))
+        return FriendlyFormsRewriter
+            .WithPlatform(method, ClongDualDispatchRewriter.AttachReplacementTrivia(method, members.Select(member => member.Member.NormalizeWhitespace())))
             .Zip(members, (member, original) => Document(member, original.Documentation));
     }
 
