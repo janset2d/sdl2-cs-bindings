@@ -116,8 +116,9 @@ internal static unsafe class GuardedBuffers
 
             foreach (var length in lengths)
             {
-                var hasWorked = Call(pointerForm, spans, length, atEnd: true, handles) && Call(pointerForm, spans, length, atEnd: false, handles);
-                works &= hasWorked || length != typical;
+                var worksAtEnd = Call(pointerForm, spans, length, atEnd: true, handles);
+                var worksAtStart = Call(pointerForm, spans, length, atEnd: false, handles);
+                works &= (worksAtEnd && worksAtStart) || length != typical;
             }
         }
 
