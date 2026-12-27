@@ -7,11 +7,11 @@ internal static class MemberDocumentation
 {
     /// <param name="sections">What the member says.</param>
     /// <param name="member">The member as the last pass leaves it.</param>
-    /// <param name="links">The names of the family.</param>
+    /// <param name="link">The <c>cref</c> of a C name, or nothing when the family has no such name.</param>
     /// <param name="name">The C name of the member. It gets no link to itself.</param>
-    public static string Render(CommentSections sections, MemberDeclarationSyntax member, DocumentationLinks links, string name)
+    public static string Render(CommentSections sections, MemberDeclarationSyntax member, Func<string, string?> link, string name)
     {
-        var markup = new CommentMarkup(target => target == name ? null : links.Find(target));
+        var markup = new CommentMarkup(target => target == name ? null : link(target));
         var body = markup.Blocks(sections.Body).ToArray();
         var own = DocumentedMember.OwnText(member).Select(text => $"<para>{text}</para>");
         var remarks = own.Concat(body.Skip(1)).Concat(sections.Closing.SelectMany(markup.Blocks)).ToArray();
@@ -37,7 +37,7 @@ internal static class MemberDocumentation
             parts.Add(Tag("remarks", string.Join('\n', remarks)));
         }
 
-        parts.AddRange(sections.SeeAlso.Select(links.Find).OfType<string>().Distinct(StringComparer.Ordinal).Select(target => $"<seealso cref=\"{target}\"/>"));
+        parts.AddRange(sections.SeeAlso.Select(link).OfType<string>().Distinct(StringComparer.Ordinal).Select(target => $"<seealso cref=\"{target}\"/>"));
         return string.Join('\n', parts);
     }
 

@@ -35,8 +35,12 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
         .Where(slot => slot is { Key: not FriendlyFormKind.Result, Value.Name: not FriendlyFormKind.Pointer })
         .Select(slot => slot.Key)];
 
+    /// <summary>The caller gets an array, which knows its length and has no zero at its end.</summary>
+    private readonly FriendlyFormKind? _bytes = kinds.Values.FirstOrDefault(kind => kind.Name == FriendlyFormKind.Bytes);
+
     /// <summary>The caller gets a copy, so the memory of SDL is no concern of theirs.</summary>
-    private bool IsCopy => _result is { IsText: true } or { Name: FriendlyFormKind.Value } || kinds.Values.Any(kind => kind.Name == FriendlyFormKind.Freed);
+    private bool IsCopy => _result is { IsText: true } or { Name: FriendlyFormKind.Value } ||
+        kinds.Values.Any(kind => kind.Name is FriendlyFormKind.Freed or FriendlyFormKind.Bytes);
 
     /// <summary>A <c>string</c> comes back, whatever its encoding was in C.</summary>
     private bool IsText => _result is { IsText: true };
@@ -47,6 +51,13 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
     private bool HasPredicate => kinds.Values.Any(kind => kind.Name == FriendlyFormKind.Predicate);
 
     private bool HasSpan => kinds.Values.Any(kind => kind.Name is FriendlyFormKind.Span or FriendlyFormKind.ReadOnlySpan);
+
+    /// <summary>
+    /// What a form with an array never says, whatever somebody has decided about the sentence for the form with the address: where the length
+    /// comes back, the zero behind the memory, and who takes it back.
+    /// </summary>
+    public bool IsAboutMemory(string sentence) =>
+        _bytes is not null && (Terminated().IsMatch(sentence) || Mentions(sentence, _bytes.Length) || Mentions(sentence, _bytes.Release));
 
     /// <summary>The rules for the description. The result keeps to them too.</summary>
     public string InBody(string sentence)

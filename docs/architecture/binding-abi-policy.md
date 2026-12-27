@@ -91,12 +91,14 @@ A function has one friendly form with every pointer converted, not one for each 
 | `T *` that SDL changes, or NULL, as the last parameter | `ref T`, and a form without the parameter | A `ref` cannot be null, so leaving it out passes NULL |
 | A returned pointer to one value of the caller's kind | `T`, or `T?` where C returns NULL | A copy |
 | A returned array with its count | `ReadOnlySpan<T>` | A view of SDL's memory, no copy. Only where the array lives as long as SDL |
+| Bytes that SDL allocates for the caller, with their length, as the result or behind a `Uint8 **` | `byte[]?` | Copies them and gives the memory back at once, also when the copy fails. `null` says that SDL returned NULL, and no bytes are an empty array. SDL takes a read that fails for the end of a file, so `SDL_LoadFile_RW` gives an empty array for a stream that only writes, and `SDL_GetError` has the reason |
 
 A function that only tolerates NULL takes `in`: `SDL_RectEmpty` answers for a NULL, but its header describes the area of a rectangle.
 An empty span is an empty array, not NULL, so SDL decides about it as in C: drawing nothing succeeds. Where NULL has a meaning of its own, as
 for the indices of `SDL_RenderGeometry` or the events of `SDL_PeepEvents`, the empty span is NULL. A NULL that changes what a function with an
 `out` value does stays with the pointer form: `SDL_PollEvent(null)` only asks whether an event waits.
-None of these forms allocates. The memory is only valid during the call, so a function that keeps the pointer gets none of them. Neither does
+None of these forms allocates, except for the array of the last row. Bytes above 2 GB fit in no array: the form throws, and only the one with the address,
+such as `SDL_LoadFile(file, out var size)`, or the pointer form can load them. The memory of the caller is only valid during the call, so a function that keeps the pointer gets none of them. Neither does
 one that can go past the length it was given, such as the HID functions, whose backends move the report by a byte, and `SDL_SetPaletteColors`, where a wrong `firstcolor` makes the
 length negative.
 A friendly form guards the memory that the caller passes and nothing else. A handle that was destroyed is as wrong as in C.

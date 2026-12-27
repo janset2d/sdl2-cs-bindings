@@ -165,6 +165,9 @@ The kinds of `friendly_forms` are `utf8`, `latin1` and `utf16` for a text, `free
 `ReadOnlySpan(count)` for many, and `pointer` for a slot that keeps its pointer. The brackets name the parameter that holds
 the length, or the number of elements. In `Span(maxnum*size)` the second one is the size of an element, and the form passes 1 for it. `value` returns a copy of what the result points to. A `?` as in `utf8?`, `in?` or `Span?(count)` says that NULL has a meaning in C.
 `in` and `ReadOnlySpan` need a `const` in the header, `ref`, `out` and `Span` its absence.
+`bytes(datasize)` is memory that SDL allocates for the caller, as a returned `void *` or behind a `Uint8 **`, and the brackets name the output with its length. The form frees it
+with `SDL_free`, or with the function that the header names, as in `bytes(audio_len,SDL_FreeWAV)`; that one has to belong to the family, return nothing and take only the memory. Behind an output, the function has to say whether it
+failed, with NULL or with an `SDL_bool`.
 `Pixels(src_format,width,height,src_pitch)` is a span of pixels whose length follows from the arguments in the brackets, and the header says whether SDL
 reads or writes it. The form hands them to the method of that name in [`PixelBuffer`](../../src/SDL2.Core/PixelBuffer.cs), which holds the
 formulas; `LumaPlane`, `ChromaPlane` and `ChromaPairs` are those for one plane of YUV. The compiler picks the overload, so a texture or a
@@ -385,7 +388,7 @@ member of each backend names it. The compiler puts it into the XML file of the p
   method throws needs a rule of its own, as the checks of `PixelBuffer` have. `SDL_GUID` is `Guid` in the texts too.
 - **Friendly forms.** The pointer form says what SDL says. A friendly form drops the parameters that it does not have, and
   [rules](../../build/_build/Targets/GenerateBindings/Documentation/FriendlySentenceRules.cs) take away what is not true for it: that a value is a pointer, that an `out` can be NULL, who
-  frees a text that the form has copied, which encoding a `string` had. A form with a delegate, and the delegate itself, has no user data and no function pointer, and it says `true` and
+  frees a text or bytes that the form has copied, how their length comes back, which encoding a `string` had. A form with a delegate, and the delegate itself, has no user data and no function pointer, and it says `true` and
   `false` where a `bool` callback of C returns 1 and 0. `friendly_sentences` gives the words for a sentence that no rule can adapt; an empty text drops
   it, and `null` says that it is right as it stands. The run report lists every sentence that changed.
 - **Own sentences.** What an earlier pass says about its form, as the lifetime of a callback or the exception that must not leave it, becomes the first paragraph of the remarks. The sentence

@@ -118,7 +118,7 @@ public sealed class WavAbiTests
         {
             SDL_AudioSpec spec = default;
             uint audioLength = 0;
-            SDL_AudioSpec* loadedSpec = SDL_LoadWAV_RW(SDL_RWFromFile(samplePath, "rb"), 1, &spec, &audioBuffer, &audioLength);
+            SDL_AudioSpec* loadedSpec = SDL_LoadWAV_RWPtr(SDL_RWFromFile(samplePath, "rb"), 1, &spec, &audioBuffer, &audioLength);
 
             if (loadedSpec != &spec)
             {
