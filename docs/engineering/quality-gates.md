@@ -165,6 +165,20 @@ Before/after runs stay within one environment, and allocation is the primary com
 Both runs take the same input and check its result, and a claim names the runtime and says whether the call was
 the first one or a warm one.
 
+Memory is checked by a test, speed is measured by hand. The [allocation test](../../tests/abi-tests/AllocationAbiTests.cs)
+holds the exact bytes of a warm call for each kind of friendly form. The [benchmarks](../../tests/benchmarks/) show the time of
+such a call beside the same call through the raw import. They need the packages of a [local setup](developing.md#fresh-clone-and-package-first-setup),
+an idle machine and one run for each framework; `net472` runs on Windows only:
+
+```pwsh
+dotnet run --project tests/benchmarks/Benchmarks.csproj -c Release -f net11.0 -- --filter "*"
+dotnet run --project tests/benchmarks/Benchmarks.csproj -c Release -f net10.0 -- --filter "*"
+```
+
+`--job short` gives a quick look, not a number to quote. The tables land in `BenchmarkDotNet.Artifacts/`, which Git ignores.
+Time is compared only on one machine: before and after a change that claims speed, and against the previous release before a
+public one. CI never judges time.
+
 ## Slopwatch
 
 Run after authored source, project or test changes. It rejects disabled tests, broad suppressions,

@@ -19,7 +19,7 @@ without regenerating. No published package carries the generated bindings yet.
 In this order:
 
 1. **Everyday calls without `unsafe`:** the error macros of the satellites, macro helpers, pixels behind a `void *` with a pitch ([#283](https://github.com/janset2d/sdl2-cs-bindings/issues/283)), runtime endian aliases and Mixer callback lifetimes. The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
-   are a preview. Benchmarks measure speed and garbage ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)).
+   are a preview.
 2. **SDL's documentation in the editor** ([#279](https://github.com/janset2d/sdl2-cs-bindings/issues/279)).
 3. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
