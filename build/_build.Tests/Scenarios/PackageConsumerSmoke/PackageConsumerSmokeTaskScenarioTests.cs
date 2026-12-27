@@ -36,10 +36,28 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
             .Where(p => string.Equals(p.Command.GetFilename().FullPath, "dotnet", StringComparison.OrdinalIgnoreCase))
             .Select(p => p.Arguments);
 
-        // Expect: 1 compile-sanity build + 1 test (single net10.0 TFM) + multiple build-server-shutdowns.
+        // Expect: 1 compile-sanity build + 2 tests (single net10.0 TFM) + multiple build-server-shutdowns.
         var commands = string.Join('\n', dotnetInvocations);
         await Assert.That(commands).Matches(@"(?m)^build .*Compile\.NetStandard");
-        await Assert.That(commands).Matches(@"(?m)^test .*net10\.0");
+        await Assert.That(commands).Matches(@"(?m)^test .*PackageConsumer\.Smoke\.csproj.*net10\.0");
+        await Assert.That(commands).Matches(@"(?m)^test .*AbiTests\.csproj.*net10\.0.*JansetSdl2CorePackageVersion=2\.32\.0");
+    }
+
+    [Test]
+    [Arguments("net11.0", false)]
+    [Arguments("net10.0", true)]
+    public async Task RunAsync_Should_Leave_The_Abi_Tests_Out_On_Win_X86_Only_Where_The_Runtime_Breaks_Them(string framework, bool runs)
+    {
+        var world = NewWorld().WithRid("win-x86");
+        SeedSmokeProjects(world);
+        SeedFeedNupkgs(world, ("sdl2-core", "2.32.0"), ("sdl2-image", "2.8.0"));
+
+        var result = await CreateHost(world, framework: framework).RunAsync();
+        var tests = world.ProcessInvocations.Select(invocation => invocation.Arguments).Where(arguments => arguments.StartsWith("test ", StringComparison.Ordinal)).ToList();
+
+        await Assert.That(result.Exception).IsNull();
+        await Assert.That(tests.Exists(arguments => arguments.Contains("PackageConsumer.Smoke.csproj", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(tests.Exists(arguments => arguments.Contains("AbiTests.csproj", StringComparison.Ordinal))).IsEqualTo(runs);
     }
 
     [Test]
@@ -177,13 +195,14 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
             """;
     }
 
-    private static TargetTestHost<PackageConsumerSmokeTask> CreateHost(FakeCakeWorld world, IDotNetRuntimeEnvironment? runtimeEnvironment = null)
+    private static TargetTestHost<PackageConsumerSmokeTask> CreateHost(
+        FakeCakeWorld world, IDotNetRuntimeEnvironment? runtimeEnvironment = null, string framework = "net10.0")
     {
         var metadataReader = Substitute.For<IProjectMetadataReader>();
         metadataReader
             .Read(Arg.Any<FilePath>())
             .Returns(Result<EvaluatedProjectMetadata, ProjectMetadataError>.Success(
-                new EvaluatedProjectMetadata(["net10.0"], "Authors", "LICENSE", "icon.png")));
+                new EvaluatedProjectMetadata([framework], "Authors", "LICENSE", "icon.png")));
 
         var rte = runtimeEnvironment ?? CreateDefaultRuntimeEnvironment();
 

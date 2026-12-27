@@ -191,6 +191,9 @@ public interface IPathService
     /// </summary>
     public FilePath PackageConsumerSmokeProject { get; }
 
+    /// <summary>The tests that call the real SDL libraries through every binding.</summary>
+    public FilePath AbiTestsProject { get; }
+
     /// <summary>
     /// Compile-only sanity project that validates the netstandard2.0 consumer surface.
     /// </summary>

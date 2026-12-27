@@ -301,6 +301,8 @@ public sealed class PathService : IPathService
     public FilePath PackageConsumerSmokeProject =>
         SmokeTestsRoot.Combine("package-smoke").Combine("PackageConsumer.Smoke").CombineWithFilePath("PackageConsumer.Smoke.csproj");
 
+    public FilePath AbiTestsProject => RepoRoot.CombineWithFilePath("tests/abi-tests/AbiTests.csproj");
+
     public FilePath CompileSanityProject =>
         SmokeTestsRoot.Combine("package-smoke").Combine("Compile.NetStandard").CombineWithFilePath("Compile.NetStandard.csproj");
 
