@@ -19,10 +19,16 @@ namespace Janset.SDL2
             }
         }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetClipboardText")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GetClipboardText();
+        public static partial byte* SDL_GetClipboardTextPtr();
+
+        public static string SDL_GetClipboardText()
+        {
+            var result = (nint)SDL_GetClipboardTextPtr();
+            return result == 0 ? string.Empty : NativeText.ReadAndFree(result);
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -41,10 +47,16 @@ namespace Janset.SDL2
             }
         }
 
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetPrimarySelectionText")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GetPrimarySelectionText();
+        public static partial byte* SDL_GetPrimarySelectionTextPtr();
+
+        public static string SDL_GetPrimarySelectionText()
+        {
+            var result = (nint)SDL_GetPrimarySelectionTextPtr();
+            return result == 0 ? string.Empty : NativeText.ReadAndFree(result);
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

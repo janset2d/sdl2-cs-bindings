@@ -3,16 +3,49 @@ using System.Runtime.CompilerServices;
 
 namespace Janset.SDL2
 {
+    #nullable enable
     public static unsafe partial class SDL
     {
-        [LibraryImport("SDL2")]
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetBasePath")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GetBasePath();
+        public static partial byte* SDL_GetBasePathPtr();
 
-        [LibraryImport("SDL2")]
+        public static string? SDL_GetBasePath()
+        {
+            var result = (nint)SDL_GetBasePathPtr();
+            return result == 0 ? null : NativeText.ReadAndFree(result);
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_GetPrefPath")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
-        public static partial byte* SDL_GetPrefPath([NativeTypeName("const char *")] byte* org, [NativeTypeName("const char *")] byte* app);
+        public static partial byte* SDL_GetPrefPathPtr([NativeTypeName("const char *")] byte* org, [NativeTypeName("const char *")] byte* app);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static string? SDL_GetPrefPath(string org, string app)
+        {
+            using var orgText = new NativeText(org ?? throw new ArgumentNullException(nameof(org)), stackalloc byte[NativeText.StackSize]);
+            using var appText = new NativeText(app ?? throw new ArgumentNullException(nameof(app)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* orgPointer = orgText)
+            fixed (byte* appPointer = appText)
+            {
+                var result = (nint)SDL_GetPrefPathPtr(orgPointer, appPointer);
+                return result == 0 ? null : NativeText.ReadAndFree(result);
+            }
+        }
+
+        public static string? SDL_GetPrefPath(ReadOnlySpan<byte> org, ReadOnlySpan<byte> app)
+        {
+            using var orgText = new NativeText(org, stackalloc byte[NativeText.StackSize]);
+            using var appText = new NativeText(app, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* orgPointer = orgText)
+            fixed (byte* appPointer = appText)
+            {
+                var result = (nint)SDL_GetPrefPathPtr(orgPointer, appPointer);
+                return result == 0 ? null : NativeText.ReadAndFree(result);
+            }
+        }
     }
+    #nullable restore
 }

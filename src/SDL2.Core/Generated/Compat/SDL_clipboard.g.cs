@@ -17,9 +17,15 @@ namespace Janset.SDL2
             }
         }
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetClipboardText")]
         [return: NativeTypeName("char *")]
-        public static extern byte* SDL_GetClipboardText();
+        public static extern byte* SDL_GetClipboardTextPtr();
+
+        public static string SDL_GetClipboardText()
+        {
+            var result = (nint)SDL_GetClipboardTextPtr();
+            return result == 0 ? string.Empty : NativeText.ReadAndFree(result);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_HasClipboardText();
@@ -36,9 +42,15 @@ namespace Janset.SDL2
             }
         }
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetPrimarySelectionText")]
         [return: NativeTypeName("char *")]
-        public static extern byte* SDL_GetPrimarySelectionText();
+        public static extern byte* SDL_GetPrimarySelectionTextPtr();
+
+        public static string SDL_GetPrimarySelectionText()
+        {
+            var result = (nint)SDL_GetPrimarySelectionTextPtr();
+            return result == 0 ? string.Empty : NativeText.ReadAndFree(result);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_HasPrimarySelectionText();

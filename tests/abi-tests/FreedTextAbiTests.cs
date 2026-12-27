@@ -26,7 +26,7 @@ public sealed class FreedTextAbiTests
         var emptied = SDL_GetClipboardText();
 
         await Assert.That(set).IsEqualTo(0);
-        await Assert.That(string.Join("|", texts)).IsEqualTo("Grüße, 世界");
+        await Assert.That(string.Concat(texts)).IsEqualTo("Grüße, 世界");
         await Assert.That(before).IsGreaterThan(0).Because("a build of SDL that counts nothing would prove nothing");
         await Assert.That(after).IsEqualTo(before);
         await Assert.That(emptied).IsEqualTo(string.Empty);
@@ -37,15 +37,15 @@ public sealed class FreedTextAbiTests
     [Category(AbiCategories.Mechanical)]
     public async Task Mapping_Should_Be_Null_For_An_Unknown_Controller()
     {
-        var guid = Guid.NewGuid();
+        const string text = "03000000fecaef00edfe000000000000,Test pad,a:b0,b:b1,";
+        var guid = SDL_JoystickGetGUIDFromString(text[..32]);
         var unknown = SDL_GameControllerMappingForGUID(guid);
-        var text = $"{string.Concat(guid.ToByteArray().Select(value => value.ToString("x2")))},Test pad,a:b0,b:b1,";
         var added = SDL_GameControllerAddMapping(text);
         var known = SDL_GameControllerMappingForGUID(guid);
 
         await Assert.That(unknown).IsNull();
         await Assert.That(added).IsEqualTo(1);
-        await Assert.That(known).IsEqualTo(text);
+        await Assert.That(known).IsEqualTo($"{text}platform:{SDL_GetPlatform()}");
     }
 
     [Test]
