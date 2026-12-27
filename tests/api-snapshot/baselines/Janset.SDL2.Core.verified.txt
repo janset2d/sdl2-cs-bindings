@@ -1541,6 +1541,8 @@ namespace Janset.SDL2
         public string GetFilename() { }
         public string GetFunction() { }
         public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.SDL_AssertDataPtr value) { }
+        public static Janset.SDL2.SDL_AssertDataPtr op_Explicit(nint value) { }
         public static unsafe Janset.SDL2.SDL_AssertDataPtr op_Implicit(Janset.SDL2.SDL_AssertData* value) { }
         public static unsafe Janset.SDL2.SDL_AssertData* op_Implicit(Janset.SDL2.SDL_AssertDataPtr value) { }
         public static bool operator !=(Janset.SDL2.SDL_AssertDataPtr left, Janset.SDL2.SDL_AssertDataPtr right) { }
@@ -1934,6 +1936,8 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_FingerPtr other) { }
         public override bool Equals(object? obj) { }
         public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.SDL_FingerPtr value) { }
+        public static Janset.SDL2.SDL_FingerPtr op_Explicit(nint value) { }
         public static unsafe Janset.SDL2.SDL_FingerPtr op_Implicit(Janset.SDL2.SDL_Finger* value) { }
         public static unsafe Janset.SDL2.SDL_Finger* op_Implicit(Janset.SDL2.SDL_FingerPtr value) { }
         public static bool operator !=(Janset.SDL2.SDL_FingerPtr left, Janset.SDL2.SDL_FingerPtr right) { }
@@ -2849,6 +2853,8 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_PalettePtr other) { }
         public override bool Equals(object? obj) { }
         public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.SDL_PalettePtr value) { }
+        public static Janset.SDL2.SDL_PalettePtr op_Explicit(nint value) { }
         public static unsafe Janset.SDL2.SDL_PalettePtr op_Implicit(Janset.SDL2.SDL_Palette* value) { }
         public static unsafe Janset.SDL2.SDL_Palette* op_Implicit(Janset.SDL2.SDL_PalettePtr value) { }
         public static bool operator !=(Janset.SDL2.SDL_PalettePtr left, Janset.SDL2.SDL_PalettePtr right) { }
@@ -2963,6 +2969,8 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_PixelFormatPtr other) { }
         public override bool Equals(object? obj) { }
         public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.SDL_PixelFormatPtr value) { }
+        public static Janset.SDL2.SDL_PixelFormatPtr op_Explicit(nint value) { }
         public static unsafe Janset.SDL2.SDL_PixelFormatPtr op_Implicit(Janset.SDL2.SDL_PixelFormat* value) { }
         public static unsafe Janset.SDL2.SDL_PixelFormat* op_Implicit(Janset.SDL2.SDL_PixelFormatPtr value) { }
         public static bool operator !=(Janset.SDL2.SDL_PixelFormatPtr left, Janset.SDL2.SDL_PixelFormatPtr right) { }
@@ -3412,6 +3420,8 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_SurfacePtr other) { }
         public override bool Equals(object? obj) { }
         public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.SDL_SurfacePtr value) { }
+        public static Janset.SDL2.SDL_SurfacePtr op_Explicit(nint value) { }
         public static unsafe Janset.SDL2.SDL_SurfacePtr op_Implicit(Janset.SDL2.SDL_Surface* value) { }
         public static unsafe Janset.SDL2.SDL_Surface* op_Implicit(Janset.SDL2.SDL_SurfacePtr value) { }
         public static bool operator !=(Janset.SDL2.SDL_SurfacePtr left, Janset.SDL2.SDL_SurfacePtr right) { }
@@ -3863,6 +3873,8 @@ namespace Janset.SDL2
         public override bool Equals(object? obj) { }
         public override int GetHashCode() { }
         public string GetPath() { }
+        public static nint op_Explicit(Janset.SDL2.SDL_hid_device_infoPtr value) { }
+        public static Janset.SDL2.SDL_hid_device_infoPtr op_Explicit(nint value) { }
         public static unsafe Janset.SDL2.SDL_hid_device_infoPtr op_Implicit(Janset.SDL2.SDL_hid_device_info* value) { }
         public static unsafe Janset.SDL2.SDL_hid_device_info* op_Implicit(Janset.SDL2.SDL_hid_device_infoPtr value) { }
         public static bool operator !=(Janset.SDL2.SDL_hid_device_infoPtr left, Janset.SDL2.SDL_hid_device_infoPtr right) { }

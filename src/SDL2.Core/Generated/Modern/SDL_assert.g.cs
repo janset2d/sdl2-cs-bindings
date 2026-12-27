@@ -84,6 +84,10 @@ namespace Janset.SDL2
         public static implicit operator SDL_AssertDataPtr(SDL_AssertData* value) => new SDL_AssertDataPtr(value);
 
         public static implicit operator SDL_AssertData*(SDL_AssertDataPtr value) => value.Value;
+
+        public static explicit operator SDL_AssertDataPtr(nint value) => new SDL_AssertDataPtr((SDL_AssertData*)value);
+
+        public static explicit operator nint(SDL_AssertDataPtr value) => value._value;
     }
     #nullable restore
 

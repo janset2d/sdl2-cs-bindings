@@ -220,7 +220,8 @@ SDL_Surface* pointer = surface;             // converts both ways, for code that
   bytes in place, and a `Get` method makes the string: `filename` and `GetFilename()`.
 - The record itself keeps its C layout and its pointers. A record that the caller owns, such as `SDL_Rect` or `SDL_Event`, has no such type;
   where SDL returns the address of one, the function returns a copy.
-- The conversion is implicit in both directions, unlike that of a handle, because the pointer names the same type.
+- The conversion is implicit in both directions, unlike that of a handle, because the pointer names the same type. To and from `nint` it
+  takes a cast, as with a handle. A pattern such as `surface is null` does not compile; ask `surface.IsNull`.
 
 [ADR-0008](../adr/0008-no-safehandle-in-v1.md) excludes SafeHandle types from the v1 binding.
 Ownership and resource lifetime belong to Janset2D; struct handles are the only binding handle form.

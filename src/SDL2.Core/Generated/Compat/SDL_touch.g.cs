@@ -66,6 +66,10 @@ namespace Janset.SDL2
         public static implicit operator SDL_FingerPtr(SDL_Finger* value) => new SDL_FingerPtr(value);
 
         public static implicit operator SDL_Finger*(SDL_FingerPtr value) => value.Value;
+
+        public static explicit operator SDL_FingerPtr(nint value) => new SDL_FingerPtr((SDL_Finger*)value);
+
+        public static explicit operator nint(SDL_FingerPtr value) => value._value;
     }
     #nullable restore
 

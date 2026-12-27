@@ -104,6 +104,10 @@ namespace Janset.SDL2
         public static implicit operator SDL_hid_device_infoPtr(SDL_hid_device_info* value) => new SDL_hid_device_infoPtr(value);
 
         public static implicit operator SDL_hid_device_info*(SDL_hid_device_infoPtr value) => value.Value;
+
+        public static explicit operator SDL_hid_device_infoPtr(nint value) => new SDL_hid_device_infoPtr((SDL_hid_device_info*)value);
+
+        public static explicit operator nint(SDL_hid_device_infoPtr value) => value._value;
     }
     #nullable restore
 

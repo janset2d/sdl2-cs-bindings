@@ -87,6 +87,10 @@ namespace SDL2
         public static implicit operator SDL_PicturePtr(SDL_Picture* value) => new SDL_PicturePtr(value);
 
         public static implicit operator SDL_Picture*(SDL_PicturePtr value) => value.Value;
+
+        public static explicit operator SDL_PicturePtr(nint value) => new SDL_PicturePtr((SDL_Picture*)value);
+
+        public static explicit operator nint(SDL_PicturePtr value) => value._value;
     }
     #nullable restore
 
@@ -126,6 +130,10 @@ namespace SDL2
         public static implicit operator SDL_TablePtr(SDL_Table* value) => new SDL_TablePtr(value);
 
         public static implicit operator SDL_Table*(SDL_TablePtr value) => value.Value;
+
+        public static explicit operator SDL_TablePtr(nint value) => new SDL_TablePtr((SDL_Table*)value);
+
+        public static explicit operator nint(SDL_TablePtr value) => value._value;
     }
     #nullable restore
 

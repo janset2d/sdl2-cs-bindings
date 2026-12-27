@@ -67,6 +67,10 @@ namespace Janset.SDL2.Mixer
         public static implicit operator Mix_ChunkPtr(Mix_Chunk* value) => new Mix_ChunkPtr(value);
 
         public static implicit operator Mix_Chunk*(Mix_ChunkPtr value) => value.Value;
+
+        public static explicit operator Mix_ChunkPtr(nint value) => new Mix_ChunkPtr((Mix_Chunk*)value);
+
+        public static explicit operator nint(Mix_ChunkPtr value) => value._value;
     }
     #nullable restore
 

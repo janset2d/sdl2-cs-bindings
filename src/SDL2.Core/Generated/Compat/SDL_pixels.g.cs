@@ -195,6 +195,10 @@ namespace Janset.SDL2
         public static implicit operator SDL_PalettePtr(SDL_Palette* value) => new SDL_PalettePtr(value);
 
         public static implicit operator SDL_Palette*(SDL_PalettePtr value) => value.Value;
+
+        public static explicit operator SDL_PalettePtr(nint value) => new SDL_PalettePtr((SDL_Palette*)value);
+
+        public static explicit operator nint(SDL_PalettePtr value) => value._value;
     }
     #nullable restore
 
@@ -320,6 +324,10 @@ namespace Janset.SDL2
         public static implicit operator SDL_PixelFormatPtr(SDL_PixelFormat* value) => new SDL_PixelFormatPtr(value);
 
         public static implicit operator SDL_PixelFormat*(SDL_PixelFormatPtr value) => value.Value;
+
+        public static explicit operator SDL_PixelFormatPtr(nint value) => new SDL_PixelFormatPtr((SDL_PixelFormat*)value);
+
+        public static explicit operator nint(SDL_PixelFormatPtr value) => value._value;
     }
     #nullable restore
 

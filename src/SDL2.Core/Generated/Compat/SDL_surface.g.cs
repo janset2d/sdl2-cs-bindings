@@ -88,6 +88,10 @@ namespace Janset.SDL2
         public static implicit operator SDL_SurfacePtr(SDL_Surface* value) => new SDL_SurfacePtr(value);
 
         public static implicit operator SDL_Surface*(SDL_SurfacePtr value) => value.Value;
+
+        public static explicit operator SDL_SurfacePtr(nint value) => new SDL_SurfacePtr((SDL_Surface*)value);
+
+        public static explicit operator nint(SDL_SurfacePtr value) => value._value;
     }
     #nullable restore
 

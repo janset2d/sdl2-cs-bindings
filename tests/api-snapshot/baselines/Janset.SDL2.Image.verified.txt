@@ -27,6 +27,8 @@ namespace Janset.SDL2.Image
         public bool Equals(Janset.SDL2.Image.IMG_AnimationPtr other) { }
         public override bool Equals(object? obj) { }
         public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.Image.IMG_AnimationPtr value) { }
+        public static Janset.SDL2.Image.IMG_AnimationPtr op_Explicit(nint value) { }
         public static unsafe Janset.SDL2.Image.IMG_AnimationPtr op_Implicit(Janset.SDL2.Image.IMG_Animation* value) { }
         public static unsafe Janset.SDL2.Image.IMG_Animation* op_Implicit(Janset.SDL2.Image.IMG_AnimationPtr value) { }
         public static bool operator !=(Janset.SDL2.Image.IMG_AnimationPtr left, Janset.SDL2.Image.IMG_AnimationPtr right) { }

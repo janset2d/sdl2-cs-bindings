@@ -113,7 +113,8 @@ public sealed class RecordTypesAbiTests
         var missing = SDL_image.IMG_Load("no-such-picture.png");
 
         await Assert.That(missing.IsNull).IsTrue();
-        await Assert.That(missing).IsEqualTo(SDL_SurfacePtr.Null);
+        await Assert.That(missing).IsEqualTo((SDL_SurfacePtr)0);
+        await Assert.That((nint)missing).IsEqualTo(0);
         await Assert.That(() => missing.w).Throws<NullReferenceException>();
     }
 }

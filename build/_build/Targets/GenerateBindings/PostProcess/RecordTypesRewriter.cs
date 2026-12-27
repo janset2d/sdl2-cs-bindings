@@ -142,6 +142,10 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
                 public static implicit operator {{type}}({{name}}* value) => new {{type}}(value);
 
                 public static implicit operator {{name}}*({{type}} value) => value.Value;
+
+                public static explicit operator {{type}}(nint value) => new {{type}}(({{name}}*)value);
+
+                public static explicit operator nint({{type}} value) => value._value;
             }
             """;
         var indented = string.Join('\n', source.ReplaceLineEndings("\n").Split('\n').Select(line => line.Length == 0 ? line : "    " + line));

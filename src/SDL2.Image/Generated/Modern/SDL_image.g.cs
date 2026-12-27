@@ -67,6 +67,10 @@ namespace Janset.SDL2.Image
         public static implicit operator IMG_AnimationPtr(IMG_Animation* value) => new IMG_AnimationPtr(value);
 
         public static implicit operator IMG_Animation*(IMG_AnimationPtr value) => value.Value;
+
+        public static explicit operator IMG_AnimationPtr(nint value) => new IMG_AnimationPtr((IMG_Animation*)value);
+
+        public static explicit operator nint(IMG_AnimationPtr value) => value._value;
     }
     #nullable restore
 
