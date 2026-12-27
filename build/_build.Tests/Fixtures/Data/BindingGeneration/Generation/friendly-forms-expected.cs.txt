@@ -305,6 +305,26 @@ namespace SDL2
             }
         }
 
+        [DllImport("SDL2", EntryPoint = "SDL_ReadPixels")]
+        public static extern int SDL_ReadPixelsPtr(SDL_Renderer renderer, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("void*")] nint pixels, int pitch);
+
+        public static int SDL_ReadPixels(SDL_Renderer renderer, SDL_Rect? rect, nint pixels, int pitch)
+        {
+            var rectValue = rect.GetValueOrDefault();
+            return SDL_ReadPixelsPtr(renderer, rect.HasValue ? &rectValue : null, pixels, pitch);
+        }
+
+        public static int SDL_ReadPixels(SDL_Renderer renderer, SDL_Rect? rect, Span<byte> pixels, int pitch)
+        {
+            PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(renderer, ref rect, pitch), nameof(pixels));
+            var rectValue = rect.GetValueOrDefault();
+            byte pixelsEmpty = default;
+            fixed (byte* pixelsPointer = pixels)
+            {
+                return SDL_ReadPixelsPtr(renderer, rect.HasValue ? &rectValue : null, (nint)(pixelsPointer != null ? pixelsPointer : &pixelsEmpty), pitch);
+            }
+        }
+
         [DllImport("SDL2")]
         public static extern int SDL_SetData(SDL_Window window, [NativeTypeName("void*")] nint userdata);
 

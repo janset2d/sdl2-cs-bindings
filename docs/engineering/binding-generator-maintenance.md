@@ -152,7 +152,8 @@ its shape checks do not require installed headers, but the other checks require 
   fills or changes the value, what NULL means, what holds the length, and which encoding a text has. Any doubt means `raw_forms` with the reason.
   The header is not enough for a span: look at every backend, because one that goes past the length damages foreign memory without
   an error. The [guarded buffers](../../tests/abi-tests/GuardedBuffersAbiTests.cs) call each function whose parameter has a `Span` or `ReadOnlySpan` kind, with memory
-  between two forbidden pages; where the dummy drivers never reach the memory, the test names the lines of SDL that keep to the length. A reviewer from another model family compares
+  between two forbidden pages; where the dummy drivers never reach the memory, the test names the lines of SDL that keep to the length.
+  A function with pixels gets its cases in [`GuardedPixels`](../../tests/abi-tests/GuardedPixels.cs). A reviewer from another model family compares
   every changed entry with SDL's source.
 - **Macros:** a new function-like macro stops the generation. Wrap it in the `macro_header` of its family with one line that gives the types, and
   look at the C# that comes out: a cast in C is needed where the result mixes `int` and `Uint32` or where an enum is shifted. Then add a

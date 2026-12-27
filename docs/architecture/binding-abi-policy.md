@@ -41,8 +41,8 @@ capability no scheduled work consumes.
 1. Where a managed text form exists, it owns the C name and its raw `byte*` sibling is `<CName>Ptr`. A
    function gets that form only when encoding, null, ownership and aliasing of the text are known. Until
    then, and for bytes that are not text, the raw form keeps the C name. A pointer form also becomes
-   `<CName>Ptr` where a `null` fits its friendly form as well: an optional struct or a table of a fixed size, without a `ref`, an `out`
-   or a missing count that tells the two apart. Otherwise both share the C name.
+   `<CName>Ptr` where a `null` fits its friendly form as well: an optional struct or a table of a fixed size, without a `ref`, an `out`,
+   a missing count or a span for a typed pointer that tells the two apart. Otherwise both share the C name.
 2. Two overloads with the same name and arity may both accept the `null` literal at a position only when the
    header gives NULL no meaning there. The string form then carries `OverloadResolutionPriority(1)`: where it
    fits the other arguments it takes the literal and refuses it before the call. Beside a byte span the
@@ -85,6 +85,7 @@ A function has one friendly form with every pointer converted, not one for each 
 | `T *` that SDL fills | `out T` | Gives the default when SDL leaves the value alone because it failed. The variable may also be an input of the same call. A NULL that only says "not needed" is `out _` |
 | `T *` that SDL reads and changes | `ref T` | Passes the address of the caller's value |
 | `const T *` or `T *` with a count | `ReadOnlySpan<T>` or `Span<T>` | The count is the length. Spans that share a count must have the same length |
+| Pixels with a pitch | `ReadOnlySpan<byte>` or `Span<byte>` | Computes how many bytes SDL reads or writes, and throws an `ArgumentException` with both numbers before the call when the span is shorter |
 | A table of a fixed size | the same | Refuses a shorter one before the call |
 | `const Uint16 *` text | `string` | Passes the UTF-16 units of the string itself, which already ends with a zero. SDL_ttf reads each unit as one character, so it shows no character outside the first 65,536 |
 | `T *` that SDL changes, or NULL, as the last parameter | `ref T`, and a form without the parameter | A `ref` cannot be null, so leaving it out passes NULL |
@@ -103,6 +104,12 @@ An untyped `default` for an `in` parameter means the pointer form; write `defaul
 A pointer that C calls `void *` is a `nint` here. With a length beside it, it is a buffer: the friendly form takes a span of bytes, and the
 roster asks for a decision as for a typed pointer. `SDL_RWread` and `SDL_RWwrite` count elements of a size in C; their forms count bytes.
 Without a length it is a value that SDL hands on, such as the user data of a callback.
+
+Pixels need `(rows - 1) * pitch` bytes and the bytes of the last row. YV12, IYUV, NV12 and NV21 in one buffer need whole rows, `height * pitch` and
+then `2 * ((height + 1) / 2) * ((pitch + 1) / 2)`, because a conversion in place copies the last row up to its pitch. A rectangle counts with the part
+inside the texture or the viewport, and only that part goes on to SDL. `SDL_RenderReadPixels` sets the scale to one for a moment to learn the
+viewport in pixels. These forms refuse three things that C accepts, because SDL 2.32.10 then leaves the buffer: a pitch that is negative or shorter than a row,
+a negative size, and YUV pixels of size zero. The forms with an address stay as C has them, for memory such as that of `SDL_LockTexture`.
 
 Pointer shape alone never establishes ownership or lifetime. String conveniences do not take
 ownership of returned native storage unless the SDL contract explicitly requires it.

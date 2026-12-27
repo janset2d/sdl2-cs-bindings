@@ -42,7 +42,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:7f62a4ee2e2a77c1492a79c72a7ffe9f9679389e43e3fa947181bd8c297839c3",
+  "config_fingerprint": "sha256:7a1d8664f1a0458487561ede92312ff479904a5c79de2af04eca7bb4365c66da",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -858,6 +858,10 @@
         "SDL_CalculateGammaRamp": {
           "ramp": "Span(256)"
         },
+        "SDL_ConvertPixels": {
+          "dst": "Pixels(dst_format,width,height,dst_pitch)",
+          "src": "Pixels(src_format,width,height,src_pitch)"
+        },
         "SDL_CreateShapedWindow": {
           "title": "utf8?"
         },
@@ -1348,6 +1352,10 @@
         "SDL_PollEvent": {
           "event": "out"
         },
+        "SDL_PremultiplyAlpha": {
+          "dst": "Pixels(dst_format,width,height,dst_pitch)",
+          "src": "Pixels(src_format,width,height,src_pitch)"
+        },
         "SDL_PushEvent": {
           "event": "ref"
         },
@@ -1457,7 +1465,7 @@
           "windowY": "out"
         },
         "SDL_RenderReadPixels": {
-          "pixels": "pointer",
+          "pixels": "Pixels(renderer,rect,format,pitch)",
           "rect": "in?"
         },
         "SDL_RenderSetClipRect": {
@@ -1546,12 +1554,23 @@
           "B": "in",
           "result": "out"
         },
+        "SDL_UpdateNVTexture": {
+          "UVplane": "ChromaPairs(texture,rect,UVpitch)",
+          "Yplane": "LumaPlane(texture,rect,Ypitch)",
+          "rect": "in?"
+        },
         "SDL_UpdateTexture": {
-          "pixels": "pointer",
+          "pixels": "Pixels(texture,rect,pitch)",
           "rect": "in?"
         },
         "SDL_UpdateWindowSurfaceRects": {
           "rects": "ReadOnlySpan(numrects)"
+        },
+        "SDL_UpdateYUVTexture": {
+          "Uplane": "ChromaPlane(texture,rect,Upitch)",
+          "Vplane": "ChromaPlane(texture,rect,Vpitch)",
+          "Yplane": "LumaPlane(texture,rect,Ypitch)",
+          "rect": "in?"
         },
         "SDL_UpperBlit": {
           "dstrect": "ref?",
@@ -2324,11 +2343,7 @@
         ],
         "The size of the buffer follows from other arguments.": [
           "SDL_CreateCursor",
-          "SDL_RenderGeometryRaw",
-          "SDL_UpdateNVTexture",
-          "SDL_UpdateYUVTexture",
-          "SDL_ConvertPixels",
-          "SDL_PremultiplyAlpha"
+          "SDL_RenderGeometryRaw"
         ],
         "The text has a byte limit of its own.": [
           "SDL_utf8strnlen"
@@ -2555,7 +2570,7 @@
     "Compat/SDL_power.g.cs": "sha256:f7b755eaae62b893302ab13727bf8aec148d921005b13aa66fe7216696b22454",
     "Compat/SDL_quit.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Compat/SDL_rect.g.cs": "sha256:e00a32704d906135d04cf665d18157e7763ea24de850b7ed72f6bec7428fbbe8",
-    "Compat/SDL_render.g.cs": "sha256:354381174108fbd91e660a78cefc1f9ae54bdab5a43705a05222186c8a751bb8",
+    "Compat/SDL_render.g.cs": "sha256:e4665aaadb9ad318cbfdb34ff2d80c4d1edac538e3067d66ecdfbb5d7ae204a8",
     "Compat/SDL_required.g.cs": "sha256:6549adf0a78825b2b29e3b25de5e4889307b87392385eae080f7f3e7957778cd",
     "Compat/SDL_revision.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Compat/SDL_rwops.g.cs": "sha256:6333d684bd038fb8a251c930ac840d8ccc68e43273a18f2db97b88d462c5e17c",
@@ -2563,7 +2578,7 @@
     "Compat/SDL_sensor.g.cs": "sha256:b54faccf0340195a6ff9f957078c60101f6e241a2da98bacb931a474a637da96",
     "Compat/SDL_shape.g.cs": "sha256:fe7f0579e67c90a501129dc56f17f479d468ebc7a1bc8b93c7e933e5e7f59d85",
     "Compat/SDL_stdinc.g.cs": "sha256:82572892012ad8c808abd8876c35aae6b2870f1f6cac5ada48b80325449d7acd",
-    "Compat/SDL_surface.g.cs": "sha256:564dd98d0da7882ca42d2b8a2b757b64321da28eaf71ddbf6a6975cd8acc21f1",
+    "Compat/SDL_surface.g.cs": "sha256:e58b9018b0679a4af753994516d88b18916c7bd5e559881c959690516a5d3b4b",
     "Compat/SDL_system.g.cs": "sha256:743e152d9adc5b4e7996ceccb786c884e55b8a220d3bc34aa091438d04a011a7",
     "Compat/SDL_syswm.g.cs": "sha256:e93480cfad25920e1757248d55938efbc379b9f4bbc3476e69ab09355b1cc182",
     "Compat/SDL_thread.g.cs": "sha256:0519607098511aee6d9c600fa2895443be16190404326b30b7ced8e58fcec2b5",
@@ -2623,7 +2638,7 @@
     "Modern/SDL_power.g.cs": "sha256:9914aac1134bf2dd0e51c9f6cd313dfee488e0b23f5861a07599f00341dce218",
     "Modern/SDL_quit.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Modern/SDL_rect.g.cs": "sha256:69bcfd50d29e29ab4b461a672dfa3c454d3311bd6432933f1720f41a10a74855",
-    "Modern/SDL_render.g.cs": "sha256:b1af1d035ab147ceef66029555c4e0f168deca44db20945f8bd90b579d22050e",
+    "Modern/SDL_render.g.cs": "sha256:4dad8d8ce103f8c46a411afe5eca67b34b224cca0ff25a2b952e7c7250a910f1",
     "Modern/SDL_required.g.cs": "sha256:5953d7725096d5d9e233d3b8a4136a50d07cb1d622026e3bd2a86ce0bf37981a",
     "Modern/SDL_revision.g.cs": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Modern/SDL_rwops.g.cs": "sha256:97d6a86148cd784b24587a02cec92e016fb2aea7413836ba34a85cc4bdb48dba",
@@ -2631,7 +2646,7 @@
     "Modern/SDL_sensor.g.cs": "sha256:c8687c5330089843d5abc08271b2fa044c764b694714cc6d731433d2e9289a46",
     "Modern/SDL_shape.g.cs": "sha256:0c05d038ba4edcad9e7c276504852734e2c230006b212c2fbbe86dca01bfc656",
     "Modern/SDL_stdinc.g.cs": "sha256:4a29ba7e4ee8f52d0d4895101ec2118c351573631c4c428471fd582502fcb5c2",
-    "Modern/SDL_surface.g.cs": "sha256:fb7008f6afee0c7431e31bad71ddccf45349ffdfb438c72a715a96a824cdf56f",
+    "Modern/SDL_surface.g.cs": "sha256:fc15bf3f200dfd796ac5a98cd347ee70587528f6b88c5ab398232b701497b4fe",
     "Modern/SDL_system.g.cs": "sha256:b031ff416057956bbc414989c0735a8f39f146cb8a1ba40b6b15ec0278aa7791",
     "Modern/SDL_syswm.g.cs": "sha256:66d1294645a5fb9995219df9450e62826ee0e5440809c9092a0de966696ceec6",
     "Modern/SDL_thread.g.cs": "sha256:054b3275e2b6a50f5503844b9d78bda24ae9494ff20971fc6d8354c2341bd393",
@@ -2653,7 +2668,7 @@
     "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
     "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
     "build/_build/Data/BindingGeneration/IGeneratedStampRepository.cs": "sha256:27813a39f7c74f38971d17b93dd9b889b209860d2badf5df5ead7c0544c5a2a5",
-    "build/_build/Data/BindingGeneration/Models/BindingGenerationConfig.cs": "sha256:61fbd1ac4a6df2534ace9ba18061fb86cd6c1abb59d65044e5811d900c29ee52",
+    "build/_build/Data/BindingGeneration/Models/BindingGenerationConfig.cs": "sha256:fbe0a76027d0911592125959617d24e32eb6bca7ce85faf3295beb123591fb84",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationConfigError.cs": "sha256:1279776f766d60800ca65d03539f13f4e884109f2f432b2161fbaeecdb9c224d",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationConfigErrorKind.cs": "sha256:a180b5ea557bf77cd3388dc1af464114efc91b684786c2d8b6ca52fac8c8c469",
     "build/_build/Data/BindingGeneration/Models/BindingGenerationSettings.cs": "sha256:0809ca36f45902553beda72b0e93b8ab5bfe6cee4e9283be032beb5f37d809d5",
@@ -2785,9 +2800,9 @@
     "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
     "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:2ddd17f31df7e2f3471150820203da105accb353a3fce979213ddf225e840ec9",
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:db08fbc8f5163544d0cdf2a09764d6b8fd553bfda56cafa74f11f95362ab1a8b",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:9f54e548721b31cfb77fccee32a3996b5d9b295f1acbdda460b1cc0d05f1a8f1",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:2b76f6e87055baa5bd9642ed7c3ac9df59980cda796d0ca3e50372dab5d26939",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:ade00849920d72e18f1c8ce9f265887e4b78ca4a674ccf14c0757503ed09a0c8",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:6aef78f2275ef33684d986db90bbb4fcffe5f06bf920fc3e9049d42f0e59c1b6",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:bcc64eefc4bde3590b9136f7d38b13b13e9d2eca3dcb4ef882cb75d887291ca1",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -2819,7 +2834,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Core/SDL2.Core.csproj": "sha256:0cdc7750ceb02896350f86c4a1ed9e70050e42821a789acec032fb633289f2d8"
   },
-  "generator_source_fingerprint": "sha256:6f9b557aea47cbfc1fcb5d0752876e5c13ef9eccec6fe7ac5e240fa8c750b22f",
+  "generator_source_fingerprint": "sha256:9ca9c28d84aa344e4f0a9083145f338d042cfc108172fb383dd07a659edc9a6c",
   "header_count": 51,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,

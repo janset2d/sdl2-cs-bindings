@@ -86,6 +86,15 @@ internal sealed class FriendlyFormParts
         }
     }
 
+    /// <summary>The header decides whether SDL reads the pixels or writes them.</summary>
+    public void AddPixels(ParameterSyntax parameter, FriendlyFormKind kind, string arguments)
+    {
+        var identifier = parameter.Identifier.Text;
+        var isConstant = FriendlyFormsRewriter.NativeType(parameter.AttributeLists).StartsWith("const ", StringComparison.Ordinal);
+        Line(_checks, $"PixelBuffer.Require({identifier}.Length, PixelBuffer.{kind.Name}({arguments}), nameof({identifier}));");
+        Add(parameter, new FriendlyFormKind(isConstant ? FriendlyFormKind.ReadOnlySpan : FriendlyFormKind.Span), byteSpans: false);
+    }
+
     public void LeaveOut() => _arguments.Add("null");
 
     /// <summary>The span counts bytes.</summary>

@@ -8,7 +8,8 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// <param name="TakesNull">C gives NULL a meaning here.</param>
 /// <param name="Length">The parameter that holds the length of a span, or its number of elements.</param>
 /// <param name="Unit">The parameter that says how many bytes one of them has, as in <c>Span(maxnum*size)</c>. The form passes 1.</param>
-internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = false, string Length = "", string Unit = "")
+/// <param name="Arguments">What the length of pixels follows from, as in <c>Pixels(src_format,width,height,src_pitch)</c>. <c>PixelBuffer</c> computes it.</param>
+internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = false, string Length = "", string Unit = "", string Arguments = "")
 {
     public const string Utf8 = "utf8";
     public const string Latin1 = "latin1";
@@ -29,14 +30,17 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     /// <summary>The slot keeps its pointer, although another slot of the function has a form.</summary>
     public const string Pointer = "pointer";
 
+    /// <summary>A span of pixels. The name is that of the method of <c>PixelBuffer</c> that computes how many bytes SDL reads or writes.</summary>
+    public bool IsPixels => Arguments.Length > 0 && Name is "Pixels" or "LumaPlane" or "ChromaPlane" or "ChromaPairs";
+
     public bool IsText => Name is Utf8 or Latin1 or Utf16 or Freed;
 
     public bool HasFixedLength => Length is [>= '1' and <= '9', ..] && int.TryParse(Length, NumberStyles.None, CultureInfo.InvariantCulture, out _);
 
     public static FriendlyFormKind Parse(string text) => Shape().Match(text) is { Success: true } kind
-        ? new FriendlyFormKind(kind.Groups["name"].Value, kind.Groups["null"].Success, kind.Groups["length"].Value, kind.Groups["unit"].Value)
+        ? new FriendlyFormKind(kind.Groups["name"].Value, kind.Groups["null"].Success, kind.Groups["length"].Value, kind.Groups["unit"].Value, kind.Groups["arguments"].Value)
         : new FriendlyFormKind(text);
 
-    [GeneratedRegex(@"^(?<name>\w+)(?<null>\?)?(\((?<length>\w+)(\*(?<unit>\w+))?\))?$", RegexOptions.ExplicitCapture)]
+    [GeneratedRegex(@"^(?<name>\w+)(?<null>\?)?(\((?<length>\w+)(\*(?<unit>\w+))?\)|\((?<arguments>\w+,[\w,]+)\))?$", RegexOptions.ExplicitCapture)]
     private static partial Regex Shape();
 }
