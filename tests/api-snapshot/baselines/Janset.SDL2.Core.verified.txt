@@ -365,11 +365,16 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_AUDIO_ISLITTLEENDIAN(ushort x) { }
         public static Janset.SDL2.SDL_bool SDL_AUDIO_ISSIGNED(ushort x) { }
         public static Janset.SDL2.SDL_bool SDL_AUDIO_ISUNSIGNED(ushort x) { }
+        public static void SDL_AddEventWatch(Janset.SDL2.SDL_EventFilter filter) { }
         public static void SDL_AddEventWatch(method filter, nint userdata) { }
+        public static void SDL_AddHintCallback(System.ReadOnlySpan<byte> name, Janset.SDL2.SDL_HintCallback callback) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_AddHintCallback(string name, Janset.SDL2.SDL_HintCallback callback) { }
         public static void SDL_AddHintCallback(System.ReadOnlySpan<byte> name, method callback, nint userdata) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static void SDL_AddHintCallback(string name, method callback, nint userdata) { }
         public static unsafe void SDL_AddHintCallbackPtr(byte* name, method callback, nint userdata) { }
+        public static int SDL_AddTimer(uint interval, Janset.SDL2.SDL_TimerCallback callback) { }
         public static int SDL_AddTimer(uint interval, method callback, nint param2) { }
         public static Janset.SDL2.SDL_PixelFormatPtr SDL_AllocFormat(Janset.SDL2.SDL_PixelFormatEnum pixel_format) { }
         public static Janset.SDL2.SDL_PalettePtr SDL_AllocPalette(int ncolors) { }
@@ -481,7 +486,11 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, out int adapterIndex, out int outputIndex) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static unsafe Janset.SDL2.SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, int* adapterIndex, int* outputIndex) { }
+        public static void SDL_DelEventWatch(Janset.SDL2.SDL_EventFilter filter) { }
         public static void SDL_DelEventWatch(method filter, nint userdata) { }
+        public static void SDL_DelHintCallback(System.ReadOnlySpan<byte> name, Janset.SDL2.SDL_HintCallback callback) { }
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static void SDL_DelHintCallback(string name, Janset.SDL2.SDL_HintCallback callback) { }
         public static void SDL_DelHintCallback(System.ReadOnlySpan<byte> name, method callback, nint userdata) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static void SDL_DelHintCallback(string name, method callback, nint userdata) { }
@@ -519,6 +528,7 @@ namespace Janset.SDL2
         public static unsafe int SDL_FillRectPtr(Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* rect, uint color) { }
         public static int SDL_FillRects(Janset.SDL2.SDL_SurfacePtr dst, System.ReadOnlySpan<Janset.SDL2.SDL_Rect> rects, uint color) { }
         public static unsafe int SDL_FillRects(Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* rects, int count, uint color) { }
+        public static void SDL_FilterEvents(Janset.SDL2.SDL_EventFilter filter) { }
         public static void SDL_FilterEvents(method filter, nint userdata) { }
         public static int SDL_FlashWindow(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_FlashOperation operation) { }
         public static void SDL_FlushEvent(uint type) { }
@@ -1057,6 +1067,7 @@ namespace Janset.SDL2
         public static void SDL_LogMessage(int category, Janset.SDL2.SDL_LogPriority priority, string message) { }
         public static void SDL_LogResetPriorities() { }
         public static void SDL_LogSetAllPriority(Janset.SDL2.SDL_LogPriority priority) { }
+        public static void SDL_LogSetOutputFunction(Janset.SDL2.SDL_LogOutputFunction? callback) { }
         public static void SDL_LogSetOutputFunction(method callback, nint userdata) { }
         public static void SDL_LogSetPriority(int category, Janset.SDL2.SDL_LogPriority priority) { }
         public static void SDL_LogVerbose(int category, string message) { }
@@ -1288,6 +1299,7 @@ namespace Janset.SDL2
         public static int SDL_SetColorKey(Janset.SDL2.SDL_SurfacePtr surface, int flag, uint key) { }
         public static void SDL_SetCursor(Janset.SDL2.SDL_Cursor cursor) { }
         public static int SDL_SetError(string message) { }
+        public static void SDL_SetEventFilter(Janset.SDL2.SDL_EventFilter? filter) { }
         public static void SDL_SetEventFilter(method filter, nint userdata) { }
         public static Janset.SDL2.SDL_bool SDL_SetHint(System.ReadOnlySpan<byte> name, string? value) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -1921,6 +1933,7 @@ namespace Janset.SDL2
         public Janset.SDL2.SDL_MouseWheelEvent wheel;
         public Janset.SDL2.SDL_WindowEvent window;
     }
+    public delegate bool SDL_EventFilter(ref Janset.SDL2.SDL_Event @event);
     public enum SDL_EventType
     {
         SDL_FIRSTEVENT = 0,
@@ -2319,6 +2332,7 @@ namespace Janset.SDL2
         public short start;
         public ushort type;
     }
+    public delegate void SDL_HintCallback(string name, string? oldValue, string? newValue);
     public enum SDL_HintPriority
     {
         SDL_HINT_DEFAULT = 0,
@@ -2749,6 +2763,7 @@ namespace Janset.SDL2
         SDL_LOG_CATEGORY_RESERVED10 = 18,
         SDL_LOG_CATEGORY_CUSTOM = 19,
     }
+    public delegate void SDL_LogOutputFunction(int category, Janset.SDL2.SDL_LogPriority priority, string message);
     public enum SDL_LogPriority
     {
         SDL_LOG_PRIORITY_VERBOSE = 1,
@@ -3642,6 +3657,7 @@ namespace Janset.SDL2
         SDL_THREAD_PRIORITY_HIGH = 2,
         SDL_THREAD_PRIORITY_TIME_CRITICAL = 3,
     }
+    public delegate uint SDL_TimerCallback(uint interval);
     public enum SDL_TouchDeviceType
     {
         SDL_TOUCH_DEVICE_INVALID = -1,

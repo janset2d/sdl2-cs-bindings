@@ -154,6 +154,9 @@ its shape checks do not require installed headers, but the other checks require 
   an error. The [guarded buffers](../../tests/abi-tests/GuardedBuffersAbiTests.cs) call each function whose parameter has a `Span` or `ReadOnlySpan` kind, with memory
   between two forbidden pages; where the dummy drivers never reach the memory, the test names the lines of SDL that keep to the length. A reviewer from another model family compares
   every changed entry with SDL's source.
+- **Callbacks:** a new callback stops the generation until it stands in `callback_forms` or `raw_callbacks`. Read in SDL's source how long it keeps
+  the callback, on which thread it calls, whether a removal waits, and what the removal compares: one that compares the function alone
+  cannot tell two delegates apart.
 - **Macros:** a new function-like macro stops the generation. Wrap it in the `macro_header` of its family with one line that gives the types, and
   look at the C# that comes out: a cast in C is needed where the result mixes `int` and `Uint32` or where an enum is shifted. Then add a
   few calls to [`binding_macros.inc`](../../tests/smoke-tests/native-smoke/binding_macros.inc), so that the layout proof compares it with C. When the

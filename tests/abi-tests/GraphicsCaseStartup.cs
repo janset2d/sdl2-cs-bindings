@@ -22,6 +22,12 @@ internal static class GraphicsCaseStartup
             Environment.Exit(0);
         }
 
+        if (argument == CallbackCrash.Argument)
+        {
+            CallbackCrash.Run();
+            Environment.Exit(0);
+        }
+
         if (!argument.StartsWith(CasePrefix, StringComparison.Ordinal))
         {
             return;

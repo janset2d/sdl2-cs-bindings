@@ -99,6 +99,12 @@ namespace Janset.SDL2.Mixer
     }
 
     #nullable enable
+    public delegate void Mix_MixCallback(Span<byte> stream);
+
+    public delegate void Mix_MusicFinishedCallback();
+
+    public delegate void Mix_ChannelFinishedCallback(int channel);
+
     public static unsafe partial class SDL_mixer
     {
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_Linked_Version")]
@@ -311,25 +317,187 @@ namespace Janset.SDL2.Mixer
         [return: NativeTypeName("const char *")]
         public static extern byte* Mix_GetMusicCopyrightTag([NativeTypeName("const Mix_Music *")] Mix_Music music);
 
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void Mix_SetPostMix([NativeTypeName("Mix_MixCallback")] delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, [NativeTypeName("void*")] nint arg);
 
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        public static void Mix_SetPostMix(Mix_MixCallback? mix_func)
+        {
+            if (mix_func is null)
+            {
+                Mix_SetPostMix(null, 0);
+                Mix_SetPostMixCallbacks.Current = null;
+                return;
+            }
+
+            Mix_SetPostMixCallbacks.Current = mix_func;
+            Mix_SetPostMix(Mix_SetPostMixCallbacks.Pointer, 0);
+        }
+
+        private static class Mix_SetPostMixCallbacks
+        {
+            internal static volatile Mix_MixCallback? Current;
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate void Native(nint userdata, byte* stream, int streamLength);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<nint, byte*, int, void> Pointer => (delegate* unmanaged[Cdecl]<nint, byte*, int, void> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static void Run(nint userdata, byte* stream, int streamLength)
+            {
+                try
+                {
+                    Current?.Invoke(new Span<byte>(stream, streamLength));
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("Mix_SetPostMix", error);
+                    throw;
+                }
+            }
+        }
+
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void Mix_HookMusic([NativeTypeName("Mix_MixCallback")] delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, [NativeTypeName("void*")] nint arg);
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void Mix_HookMusicFinished([NativeTypeName("Mix_MusicFinishedCallback")] delegate* unmanaged[Cdecl]<void> music_finished);
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        public static void Mix_HookMusic(Mix_MixCallback? mix_func)
+        {
+            if (mix_func is null)
+            {
+                Mix_HookMusic(null, 0);
+                Mix_HookMusicCallbacks.Current = null;
+                return;
+            }
+
+            Mix_HookMusicCallbacks.Current = mix_func;
+            Mix_HookMusic(Mix_HookMusicCallbacks.Pointer, 0);
+        }
+
+        private static class Mix_HookMusicCallbacks
+        {
+            internal static volatile Mix_MixCallback? Current;
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate void Native(nint userdata, byte* stream, int streamLength);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<nint, byte*, int, void> Pointer => (delegate* unmanaged[Cdecl]<nint, byte*, int, void> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static void Run(nint userdata, byte* stream, int streamLength)
+            {
+                try
+                {
+                    Current?.Invoke(new Span<byte>(stream, streamLength));
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("Mix_HookMusic", error);
+                    throw;
+                }
+            }
+        }
+
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_HookMusicFinished")]
+        public static extern void Mix_HookMusicFinishedPtr([NativeTypeName("Mix_MusicFinishedCallback")] delegate* unmanaged[Cdecl]<void> music_finished);
+
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        public static void Mix_HookMusicFinished(Mix_MusicFinishedCallback? music_finished)
+        {
+            if (music_finished is null)
+            {
+                Mix_HookMusicFinishedPtr(null);
+                Mix_HookMusicFinishedCallbacks.Current = null;
+                return;
+            }
+
+            Mix_HookMusicFinishedCallbacks.Current = music_finished;
+            Mix_HookMusicFinishedPtr(Mix_HookMusicFinishedCallbacks.Pointer);
+        }
+
+        private static class Mix_HookMusicFinishedCallbacks
+        {
+            internal static volatile Mix_MusicFinishedCallback? Current;
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate void Native();
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<void> Pointer => (delegate* unmanaged[Cdecl]<void> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static void Run()
+            {
+                try
+                {
+                    Current?.Invoke();
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("Mix_HookMusicFinished", error);
+                    throw;
+                }
+            }
+        }
 
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
         public static extern nint Mix_GetMusicHookData();
 
-        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void Mix_ChannelFinished([NativeTypeName("Mix_ChannelFinishedCallback")] delegate* unmanaged[Cdecl]<int, void> channel_finished);
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
+        [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "Mix_ChannelFinished")]
+        public static extern void Mix_ChannelFinishedPtr([NativeTypeName("Mix_ChannelFinishedCallback")] delegate* unmanaged[Cdecl]<int, void> channel_finished);
 
+        /// <summary>
+        /// Takes a method or a lambda and keeps it alive until another one or <see langword="null"/> takes its place.
+        /// An exception that leaves it ends the process.
+        /// </summary>
+        public static void Mix_ChannelFinished(Mix_ChannelFinishedCallback? channel_finished)
+        {
+            if (channel_finished is null)
+            {
+                Mix_ChannelFinishedPtr(null);
+                Mix_ChannelFinishedCallbacks.Current = null;
+                return;
+            }
+
+            Mix_ChannelFinishedCallbacks.Current = channel_finished;
+            Mix_ChannelFinishedPtr(Mix_ChannelFinishedCallbacks.Pointer);
+        }
+
+        private static class Mix_ChannelFinishedCallbacks
+        {
+            internal static volatile Mix_ChannelFinishedCallback? Current;
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate void Native(int channel);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<int, void> Pointer => (delegate* unmanaged[Cdecl]<int, void> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static void Run(int channel)
+            {
+                try
+                {
+                    Current?.Invoke(channel);
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("Mix_ChannelFinished", error);
+                    throw;
+                }
+            }
+        }
+
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_RegisterEffect(int chan, [NativeTypeName("Mix_EffectFunc_t")] delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f, [NativeTypeName("Mix_EffectDone_t")] delegate* unmanaged[Cdecl]<int, nint, void> d, [NativeTypeName("void*")] nint arg);
 
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_UnregisterEffect(int channel, [NativeTypeName("Mix_EffectFunc_t")] delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f);
 
@@ -502,6 +670,7 @@ namespace Janset.SDL2.Mixer
         [return: NativeTypeName("const char *")]
         public static extern byte* Mix_GetSoundFonts();
 
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         [DllImport("SDL2_mixer", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int Mix_EachSoundFont([NativeTypeName("Mix_EachSoundFontCallback")] delegate* unmanaged[Cdecl]<byte*, nint, int> function, [NativeTypeName("void*")] nint data);
 

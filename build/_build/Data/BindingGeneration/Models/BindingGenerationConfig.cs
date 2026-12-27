@@ -44,6 +44,18 @@ public sealed record BindingGenerationConfig
     /// <summary>Functions that only have their pointer form, by the reason.</summary>
     [JsonPropertyName("raw_forms")] public ImmutableDictionary<string, ImmutableList<string>> RawForms { get; init; } = [];
 
+    /// <summary>The delegate for a callback type of C, without its name. The user data of C has no place in it.</summary>
+    [JsonPropertyName("callback_types")] public ImmutableDictionary<string, string> CallbackTypes { get; init; } = [];
+
+    /// <summary>
+    /// Function, then how long SDL keeps the callback: <c>slot</c>, <c>call</c>, or <c>until SDL_Remove</c>. <c>until zero or</c> says that the callback
+    /// can end itself, and <c>once until</c> that the same callback given twice counts once.
+    /// </summary>
+    [JsonPropertyName("callback_forms")] public ImmutableDictionary<string, string> CallbackForms { get; init; } = [];
+
+    /// <summary>Functions and fields whose callback stays a function pointer, by the reason.</summary>
+    [JsonPropertyName("raw_callbacks")] public ImmutableDictionary<string, ImmutableList<string>> RawCallbacks { get; init; } = [];
+
     /// <summary>
     /// Records whose address SDL hands out, then the fields that are not simply read: <c>hidden</c> for what SDL keeps to itself, <c>set</c> for
     /// what it lets the caller write, <c>text</c> or <c>text?</c>, and a span with the field that holds its length.

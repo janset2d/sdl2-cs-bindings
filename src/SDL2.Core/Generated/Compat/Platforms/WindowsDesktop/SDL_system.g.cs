@@ -10,6 +10,7 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <remarks>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</remarks>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif

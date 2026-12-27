@@ -115,6 +115,7 @@ internal static class BindingPostProcess
                 break;
             case "friendly-forms":
                 await FriendlyFormsRewriter.ApplyAsync(files, directory, profile);
+                await CallbackFormsRewriter.ApplyAsync(files, directory, profile);
                 break;
             default:
                 throw new InvalidOperationException($"Unknown postprocess mode '{mode}'.");

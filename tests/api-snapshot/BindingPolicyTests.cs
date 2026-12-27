@@ -79,7 +79,7 @@ public sealed class BindingPolicyTests
 
         await Assert.That(baseline).DoesNotContain("LibraryImport");
         await Assert.That(baseline).DoesNotContain("UnmanagedCallConv");
-        await Assert.That(BindingPolicy.PublicImportCount(ApiSnapshotAssets.PathOf("Core", "net10.0"), "Janset.SDL2", "SDL")).IsEqualTo(836);
+        await Assert.That(BindingPolicy.PublicImportCount(ApiSnapshotAssets.PathOf("Core", "net10.0"), "Janset.SDL2", "SDL")).IsEqualTo(835);
     }
 
     [Test]
