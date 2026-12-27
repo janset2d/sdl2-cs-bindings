@@ -56,7 +56,7 @@ matters, canonical references and concrete exit criteria. Use existing `type:*` 
 an optional `platform:*` label, and an existing milestone. A new issue starts at `needs-triage`;
 [the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
 A review or an audit that finds two rules in conflict files the issue before it ends: a report that only mentions it is
-read once. Deferred work has an explicit backlog issue or operational-state entry. Close a declined issue as not
+read once. Deferred work has an issue, and the roadmap names it in one line under the time it belongs to. Close a declined issue as not
 planned, with the reason. A finding about process alone, and process records such as plans, handoffs and ledgers, live in the private
 companion repository.
 

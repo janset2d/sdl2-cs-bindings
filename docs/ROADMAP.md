@@ -66,38 +66,28 @@ research, 2026-05-12, "Package Topology Refactor Research - DEFERRED".
 
 ## Known gaps
 
-- **Public path:** PublishPublic is a stub; staging publishes to GitHub Packages only. The setup
-  remote-nuget source also returns not implemented. The newest packages on GitHub Packages still carry the SDL2-CS API,
-  so the sandbox and the consumer tests need `setup --source=local` until the first wave with generated bindings.
-- **API enforcement:** one API text per generated family is compared with every framework, and every pack of one
-  compares the framework assets with each other. The text leaves out the attributes that only modern .NET knows. Modern alone carries `SupportedOSPlatform` on platform-view functions
-  ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
-- **Runtime checks in CI:** layouts and the ABI suite are proven on win-x64, linux-x64 and osx-arm64, and win-x86 has its
-  layouts and its ABI suite on .NET 10 and .NET Framework. The [release workflow](../.github/workflows/release.yml)
-  compares the layouts on each of the seven platforms. No workflow runs the real-native ABI suite.
-- **win-x86 on .NET 11:** .NET 11.0.0 and 11.0.1 can pass a native call's argument on instead of its
-  result. The full ABI suite cannot pass there until the first runtime with the upstream fix
-  ([#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229)).
-- **Tooling:** the integrated pack symbol check still needs a consumer; stamp
-  freshness is not native symbol validation.
-- **Scope:** G58 requires Core in the same version invocation; feed-probe relaxation must query the
-  actual destination feed. A CI prerelease does not satisfy a stable lower bound. Partial-scope
-  consumer smoke remains an open relaxation; evaluate file count, manifest drift, scope isolation
-  and cross-family coverage before choosing per-family projects.
-- **Publication checks:** planned family/SemVer validation, feed monotonicity, existing-version refusal,
-  smoke-before-publish, staging-before-public and destination Core availability are not established
-  by the old proposed ValidateTask. Preserve these intended safeguards when implementing promotion.
-- **Train/recovery:** checks for unique identities, dependency ordering, partial-train recovery,
-  operator-version agreement with audit tags, explicit destination and who/what/when/hash records
-  are not wired into an operator recovery path.
-- **Linux exports:** hidden-default compiler flags leave explicitly default-visible dependency symbols exposed.
+The issue holds the facts, this list says when.
+
+Before the first public preview:
+
+- **Publishing:** nothing publishes to nuget.org yet, and setup cannot read from it ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)). The newest packages on GitHub Packages
+  still carry the SDL2-CS API, so the sandbox and the consumer tests need `setup --source=local` until the first wave with generated bindings.
+- **Checks before publishing:** nothing refuses a version that a feed already holds, or a satellite without its Core ([#285](https://github.com/janset2d/sdl2-cs-bindings/issues/285)).
+- **Recovery:** a run that published only some of the packages has no written way out ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)).
+- **Native AOT:** no published consumer proves it ([#252](https://github.com/janset2d/sdl2-cs-bindings/issues/252)).
+
+Later:
+
+- **Platform attributes:** only the modern assets carry `SupportedOSPlatform`, and no check compares them ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
+- **win-x86 on .NET 11:** the ABI suite cannot pass until the first runtime with the upstream fix ([#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229)).
+- **Packed libraries:** nothing compares their exports with the imports of the bindings ([#286](https://github.com/janset2d/sdl2-cs-bindings/issues/286)).
+- **One family alone:** a release always takes all of them ([#287](https://github.com/janset2d/sdl2-cs-bindings/issues/287)).
+- **Linux exports:** the satellites show symbols of the libraries inside them ([#288](https://github.com/janset2d/sdl2-cs-bindings/issues/288)).
 
 ## Backlog
 
-- **Smoke fixtures:** replace the shared branding PNG with tiny, test-owned, licensed samples for native
-  and package checks. Expand manual diagnostics alongside them ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)).
-- **Upstream-derived ABI coverage:** broaden headless, capability-aware and mechanical proof with source-case traceability; coordinator issue needed.
-- **Linux dependency-symbol hardening:** evaluate per-satellite version scripts, preserve gfx exports and audit Mixer codec parity; coordinator issue needed.
+- **Smoke fixtures and upstream tests:** tiny, test-owned, licensed samples in place of the shared branding PNG, manual diagnostics
+  alongside them, and more cases from SDL's own tests ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)).
 
 | Group | Issues |
 |---|---|
