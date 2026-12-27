@@ -70,6 +70,17 @@ namespace SDL2
             return 0;
         }
 
+        public static int SDL_Paint(nint pixels, int width, int height, int pitch)
+        {
+            return 0;
+        }
+
+        public static int SDL_Paint(ReadOnlySpan<byte> pixels, int width, int height, int pitch)
+        {
+            PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(default, width, height, pitch), nameof(pixels));
+            return 0;
+        }
+
         public static int SDL_Say(string message)
         {
             return 0;

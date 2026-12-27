@@ -29,7 +29,7 @@ internal static class MemberDocumentation
             parts.Add(Tag("returns", markup.Text(sections.Returns)));
         }
 
-        parts.AddRange(method is null ? [] : Exceptions(method));
+        parts.AddRange(method is null ? [] : Exceptions(method).Concat(PixelExceptions(method)).Distinct(StringComparer.Ordinal));
 
         if (remarks.Length > 0)
         {
@@ -53,7 +53,32 @@ internal static class MemberDocumentation
         let reason = values.OfType<LiteralExpressionSyntax>().FirstOrDefault()?.Token.ValueText
         select creation is null || parameter is null || reason is null
             ? throw new InvalidDataException($"no rule says what '{text}' tells the reader")
-            : $"<exception cref=\"System.{creation.Type.ToString().Split('.')[^1]}\"><paramref name=\"{parameter}\"/>: {reason}</exception>";
+            : Refusal(creation.Type.ToString().Split('.')[^1], parameter, reason);
+
+    /// <summary>
+    /// <c>PixelBuffer</c> throws for the forms with pixels: when the span is too short, and for what C accepts although SDL can leave the buffer then.
+    /// </summary>
+    private static IEnumerable<string> PixelExceptions(MethodDeclarationSyntax method)
+    {
+        var checks = method.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(call => call.Expression.ToString() == "PixelBuffer.Require");
+
+        foreach (var arguments in checks.Select(check => check.ArgumentList.Arguments))
+        {
+            var buffer = ((InvocationExpressionSyntax)arguments[2].Expression).ArgumentList.Arguments[0];
+            var layout = ((InvocationExpressionSyntax)arguments[1].Expression).ArgumentList.Arguments;
+            yield return Refusal(nameof(ArgumentException), buffer.ToString(), "SDL needs more bytes than the span has.");
+            yield return Refusal(nameof(ArgumentOutOfRangeException), layout[^1].ToString(), "It is negative or shorter than a row.");
+
+            // A rectangle is cut to the texture before, so only a size of the caller can be wrong.
+            foreach (var size in layout.Select(argument => argument.ToString()).Where(name => name is "width" or "height"))
+            {
+                yield return Refusal(nameof(ArgumentOutOfRangeException), size, "It is negative, or it is zero for a YUV format.");
+            }
+        }
+    }
+
+    private static string Refusal(string exception, string parameter, string reason) =>
+        $"<exception cref=\"System.{exception}\"><paramref name=\"{parameter}\"/>: {reason}</exception>";
 
     private static string Tag(string name, string text, string attribute = "") => text.Contains('\n', StringComparison.Ordinal)
         ? $"<{name}{attribute}>\n{text}\n</{name}>"

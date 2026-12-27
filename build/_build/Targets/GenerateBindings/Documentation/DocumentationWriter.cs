@@ -115,7 +115,8 @@ internal sealed partial class DocumentationWriter(ICakeContext context, BindingG
                         stringForms.TryAdd(string.Join(',', parameters.Prepend(name)), key);
                     }
 
-                    sections = adapter.Adapt(name, sections, parameters);
+                    sections = adapter.Adapt(name, sections, method.ParameterList.Parameters.ToDictionary(
+                        parameter => parameter.Identifier.ValueText, parameter => parameter.Type!.ToString(), StringComparer.Ordinal));
                 }
             }
 

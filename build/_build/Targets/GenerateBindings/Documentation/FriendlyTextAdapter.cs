@@ -15,10 +15,15 @@ internal sealed class FriendlyTextAdapter(BindingGenerationConfig profile, Docum
 
     /// <param name="function">The C name.</param>
     /// <param name="sections">What SDL says.</param>
-    /// <param name="parameters">The parameters that the form has.</param>
-    public CommentSections Adapt(string function, CommentSections sections, IReadOnlyCollection<string> parameters)
+    /// <param name="types">The parameters that the form has, with their types.</param>
+    public CommentSections Adapt(string function, CommentSections sections, IReadOnlyDictionary<string, string> types)
     {
-        var kinds = profile.FriendlyForms[function].ToDictionary(slot => slot.Key, slot => FriendlyFormKind.Parse(slot.Value), StringComparer.Ordinal);
+        // A function with pixels also has a form that keeps their address.
+        var kinds = profile.FriendlyForms[function].ToDictionary(
+            slot => slot.Key,
+            slot => FriendlyFormKind.Parse(slot.Value) is var kind && kind.IsPixels && types[slot.Key] == "nint" ? new FriendlyFormKind(FriendlyFormKind.Pointer) : kind,
+            StringComparer.Ordinal);
+        string[] parameters = [.. types.Keys];
         _errors.UnionWith(kinds.Values.Where(kind => !kind.IsKnown).Select(kind => $"{function}: no rule says how the text of a '{kind.Name}' differs from C"));
         var rules = new FriendlySentenceRules(kinds, parameters);
 

@@ -23,7 +23,8 @@ public sealed class DocumentationWriterTests
             ("SDL_GetName", "return", "freed"),
             ("SDL_Measure", "points", "ReadOnlySpan(count)"),
             ("SDL_Measure", "size", "out"),
-            ("SDL_Move", "place", "ref?")),
+            ("SDL_Move", "place", "ref?"),
+            ("SDL_Paint", "pixels", "Pixels(format,width,height,pitch)")),
         Documentation = new DocumentationConfig
         {
             AddedParameters = Entries(("SDL_Measure", "count", "the number of points.")),
@@ -85,7 +86,7 @@ public sealed class DocumentationWriterTests
         var failing = new DocumentationWriter(world.CakeContext, Profile, [.. Comments("", "", ""), .. unread]);
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => failing.WriteAsync(world.RepoRoot.Combine(Root)));
 
-        await Assert.That(report).Contains("Second comment: SDL_Say: SDL_door.h:40 is left out, SDL_door.h:9 stands");
+        await Assert.That(report).Contains("Second comment: SDL_Say: SDL_door.h:40 is left out, SDL_door.h:10 stands");
         await Assert.That(Lines(error)).Contains("SDL_door.h:40 SDL_Say: the command '\\blink' has no translation");
         await Assert.That(Lines(error)).Contains("SDL_door.h:41 SDL_Gone: the command '\\gone' has no translation");
     }

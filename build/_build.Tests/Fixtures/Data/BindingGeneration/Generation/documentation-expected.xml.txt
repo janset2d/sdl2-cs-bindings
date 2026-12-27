@@ -98,6 +98,24 @@ If <c>place</c> is NULL, nothing moves.</para>
 <param name="place">the place.</param>
 <remarks><para><c>place</c> is written.</para></remarks>
 </member>
+<member name="SDL_Paint(ReadOnlySpan{byte}, int, int, int)">
+<summary>Paint.</summary>
+<param name="pixels">the pixels.</param>
+<param name="width">the width.</param>
+<param name="height">the height.</param>
+<param name="pitch">the bytes of a row.</param>
+<exception cref="System.ArgumentException"><paramref name="pixels"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="pitch"/>: It is negative or shorter than a row.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="width"/>: It is negative, or it is zero for a YUV format.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="height"/>: It is negative, or it is zero for a YUV format.</exception>
+</member>
+<member name="SDL_Paint(nint, int, int, int)">
+<summary>Paint.</summary>
+<param name="pixels">a pointer to the pixels.</param>
+<param name="width">the width.</param>
+<param name="height">the height.</param>
+<param name="pitch">the bytes of a row.</param>
+</member>
 <member name="SDL_Say">
 <summary>Say something.</summary>
 <param name="message">the finished text. A percent sign has no special meaning in it.</param>

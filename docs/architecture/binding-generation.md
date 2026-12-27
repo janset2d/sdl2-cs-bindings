@@ -374,16 +374,20 @@ follows from its final form. The text stands once, in `Generated/Documentation/<
 member of each backend names it. The compiler puts it into the XML file of the package and checks every link and parameter name.
 
 - **Source.** The native reader gives the comments of functions, types, fields and enum members, in every platform view. Clang keeps none for a macro,
-  so the text of the header gives those. A comment about a file or a group belongs to no member. A member that SDL does not describe has no text.
+  so the text of the header gives those, also above the `#ifndef` of the same macro. An opaque type takes the comment of its tag, and a field with
+  a comment above and one behind it takes both. A comment about a file or a group belongs to no member. When two comments describe one name,
+  the first one stands and the run report names the other. A member that SDL does not describe has no text.
 - **Shape.** The first paragraph is the summary, the rest are the remarks, and `\since`, `\threadsafety` and `\deprecated` end them, because an
   editor shows no tag for them. `\sa` becomes `<seealso>`. A name of the same family becomes a link; every other name stays text, because a
   family is generated without the code of the others. An exception comes from a `throw` in the code of the member; one that a called
-  method throws needs a rule of its own.
+  method throws needs a rule of its own, as the checks of `PixelBuffer` have. `SDL_GUID` is `Guid` in the texts too.
 - **Friendly forms.** The pointer form says what SDL says. A friendly form drops the parameters that it does not have, and
   [rules](../../build/_build/Targets/GenerateBindings/Documentation/FriendlySentenceRules.cs) take away what is not true for it: that a value is a pointer, that an `out` can be NULL, who
-  frees a text that the form has copied. `friendly_sentences` gives the words for a sentence that no rule can adapt; an empty text drops
+  frees a text that the form has copied, which encoding a `string` had. `friendly_sentences` gives the words for a sentence that no rule can adapt; an empty text drops
   it, and `null` says that it is right as it stands. The run report lists every sentence that changed.
-- **Stops.** An unknown command, a parameter without a text beside others that have one, an entry that matches nothing, a kind of form without
+- **Build.** The compiler reads the files through the `<include>` lines, so [the build](../../src/Directory.Build.props) names them as its inputs; otherwise a change in a text alone
+  would leave the old one in the package.
+- **Stops.** An unknown command, also in a comment that no member takes, a parameter without a text beside others that have one, an entry that matches nothing, a kind of form without
   a rule, a form without a summary and a suspicious sentence without an entry stop the generation and name the function.
 
 The texts are an altered version of SDL's comments. [The notices](../../THIRD-PARTY-NOTICES.txt) say so, and every managed package carries them.

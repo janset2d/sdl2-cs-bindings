@@ -652,6 +652,28 @@ information for the destination surface, in case that would be important.</para>
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 </member>
+<member name="SDL_ConvertPixels(int, int, SDL_PixelFormatEnum, ReadOnlySpan{byte}, int, SDL_PixelFormatEnum, Span{byte}, int)">
+<summary>Copy a block of pixels of one format to another format.</summary>
+<param name="width">the width of the block to copy, in pixels.</param>
+<param name="height">the height of the block to copy, in pixels.</param>
+<param name="src_format">an <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see> value of the <c>src</c> pixels format.</param>
+<param name="src">the source pixels.</param>
+<param name="src_pitch">the pitch of the source pixels, in bytes.</param>
+<param name="dst_format">an <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see> value of the <c>dst</c> pixels format.</param>
+<param name="dst">filled in with new pixel data.</param>
+<param name="dst_pitch">the pitch of the destination pixels, in bytes.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<exception cref="System.ArgumentException"><paramref name="src"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="src_pitch"/>: It is negative or shorter than a row.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="width"/>: It is negative, or it is zero for a YUV format.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="height"/>: It is negative, or it is zero for a YUV format.</exception>
+<exception cref="System.ArgumentException"><paramref name="dst"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="dst_pitch"/>: It is negative or shorter than a row.</exception>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
 <member name="SDL_PremultiplyAlpha">
 <summary>Premultiply the alpha on a block of pixels.</summary>
 <param name="width">the width of the block to convert, in pixels.</param>
@@ -666,6 +688,32 @@ information for the destination surface, in case that would be important.</para>
 0 on success or a negative error code on failure; call
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
+<remarks>
+<para>This is safe to use with src == dst, but not for other overlapping areas.</para>
+<para>This function is currently only implemented for <see cref="SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888">SDL_PIXELFORMAT_ARGB8888</see>.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_PremultiplyAlpha(int, int, SDL_PixelFormatEnum, ReadOnlySpan{byte}, int, SDL_PixelFormatEnum, Span{byte}, int)">
+<summary>Premultiply the alpha on a block of pixels.</summary>
+<param name="width">the width of the block to convert, in pixels.</param>
+<param name="height">the height of the block to convert, in pixels.</param>
+<param name="src_format">an <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see> value of the <c>src</c> pixels format.</param>
+<param name="src">the source pixels.</param>
+<param name="src_pitch">the pitch of the source pixels, in bytes.</param>
+<param name="dst_format">an <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see> value of the <c>dst</c> pixels format.</param>
+<param name="dst">filled in with premultiplied pixel data.</param>
+<param name="dst_pitch">the pitch of the destination pixels, in bytes.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<exception cref="System.ArgumentException"><paramref name="src"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="src_pitch"/>: It is negative or shorter than a row.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="width"/>: It is negative, or it is zero for a YUV format.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="height"/>: It is negative, or it is zero for a YUV format.</exception>
+<exception cref="System.ArgumentException"><paramref name="dst"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="dst_pitch"/>: It is negative or shorter than a row.</exception>
 <remarks>
 <para>This is safe to use with src == dst, but not for other overlapping areas.</para>
 <para>This function is currently only implemented for <see cref="SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888">SDL_PIXELFORMAT_ARGB8888</see>.</para>

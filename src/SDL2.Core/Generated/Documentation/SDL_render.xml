@@ -333,7 +333,7 @@ were out of range; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for mo
 <seealso cref="SDL.SDL_CreateTextureFromSurface"/>
 <seealso cref="SDL.SDL_DestroyTexture"/>
 <seealso cref="SDL.SDL_QueryTexture(SDL_Texture, out SDL_PixelFormatEnum, out SDL_TextureAccess, out int, out int)"/>
-<seealso cref="SDL.SDL_UpdateTexture"/>
+<seealso cref="SDL.SDL_UpdateTexture(SDL_Texture, SDL_Rect?, nint, int)"/>
 </member>
 <member name="SDL_CreateTextureFromSurface">
 <summary>Create a texture from an existing surface.</summary>
@@ -609,6 +609,39 @@ reasons you may not get the pixels back if you lock the texture afterward.</para
 <seealso cref="SDL.SDL_LockTexture(SDL_Texture, SDL_Rect?, out nint, out int)"/>
 <seealso cref="SDL.SDL_UnlockTexture"/>
 </member>
+<member name="SDL_UpdateTexture(SDL_Texture, SDL_Rect?, ReadOnlySpan{byte}, int)">
+<summary>Update the given texture rectangle with new pixel data.</summary>
+<param name="texture">the texture to update.</param>
+<param name="rect">
+an <see cref="SDL_Rect">SDL_Rect</see> structure representing the area to update, or NULL
+to update the entire texture.
+</param>
+<param name="pixels">the raw pixel data in the format of the texture.</param>
+<param name="pitch">
+the number of bytes in a row of pixel data, including padding
+between lines.
+</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<exception cref="System.ArgumentException"><paramref name="pixels"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="pitch"/>: It is negative or shorter than a row.</exception>
+<remarks>
+<para>The pixel data must be in the pixel format of the texture. Use
+<see cref="SDL.SDL_QueryTexture(SDL_Texture, out SDL_PixelFormatEnum, out SDL_TextureAccess, out int, out int)">SDL_QueryTexture()</see> to query the pixel format of the texture.</para>
+<para>This is a fairly slow function, intended for use with static textures that
+do not change often.</para>
+<para>If the texture is intended to be updated often, it is preferred to create
+the texture as streaming and use the locking functions referenced below.
+While this function will work with streaming textures, for optimization
+reasons you may not get the pixels back if you lock the texture afterward.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CreateTexture"/>
+<seealso cref="SDL.SDL_LockTexture(SDL_Texture, SDL_Rect?, out nint, out int)"/>
+<seealso cref="SDL.SDL_UnlockTexture"/>
+</member>
 <member name="SDL_UpdateTexture(SDL_Texture, SDL_Rect?, nint, int)">
 <summary>Update the given texture rectangle with new pixel data.</summary>
 <param name="texture">the texture to update.</param>
@@ -670,12 +703,52 @@ plane.
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks>
-<para>You can use <see cref="SDL.SDL_UpdateTexture">SDL_UpdateTexture()</see> as long as your pixel data is a contiguous
+<para>You can use <see cref="SDL.SDL_UpdateTexture(SDL_Texture, SDL_Rect?, nint, int)">SDL_UpdateTexture()</see> as long as your pixel data is a contiguous
 block of Y and U/V planes in the proper order, but this function is
 available if your pixel data is not contiguous.</para>
 <para>This function is available since SDL 2.0.1.</para>
 </remarks>
-<seealso cref="SDL.SDL_UpdateTexture"/>
+<seealso cref="SDL.SDL_UpdateTexture(SDL_Texture, SDL_Rect?, nint, int)"/>
+</member>
+<member name="SDL_UpdateYUVTexture(SDL_Texture, SDL_Rect?, ReadOnlySpan{byte}, int, ReadOnlySpan{byte}, int, ReadOnlySpan{byte}, int)">
+<summary>
+Update a rectangle within a planar YV12 or IYUV texture with new pixel
+data.
+</summary>
+<param name="texture">the texture to update.</param>
+<param name="rect">the rectangle of pixels to update, or NULL to update the entire texture.</param>
+<param name="Yplane">the raw pixel data for the Y plane.</param>
+<param name="Ypitch">
+the number of bytes between rows of pixel data for the Y
+plane.
+</param>
+<param name="Uplane">the raw pixel data for the U plane.</param>
+<param name="Upitch">
+the number of bytes between rows of pixel data for the U
+plane.
+</param>
+<param name="Vplane">the raw pixel data for the V plane.</param>
+<param name="Vpitch">
+the number of bytes between rows of pixel data for the V
+plane.
+</param>
+<returns>
+0 on success or -1 if the texture is not valid; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<exception cref="System.ArgumentException"><paramref name="Yplane"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="Ypitch"/>: It is negative or shorter than a row.</exception>
+<exception cref="System.ArgumentException"><paramref name="Uplane"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="Upitch"/>: It is negative or shorter than a row.</exception>
+<exception cref="System.ArgumentException"><paramref name="Vplane"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="Vpitch"/>: It is negative or shorter than a row.</exception>
+<remarks>
+<para>You can use <see cref="SDL.SDL_UpdateTexture(SDL_Texture, SDL_Rect?, nint, int)">SDL_UpdateTexture()</see> as long as your pixel data is a contiguous
+block of Y and U/V planes in the proper order, but this function is
+available if your pixel data is not contiguous.</para>
+<para>This function is available since SDL 2.0.1.</para>
+</remarks>
+<seealso cref="SDL.SDL_UpdateTexture(SDL_Texture, SDL_Rect?, nint, int)"/>
 </member>
 <member name="SDL_UpdateNVTexture">
 <summary>Update a rectangle within a planar NV12 or NV21 texture with new pixels.</summary>
@@ -696,7 +769,33 @@ plane.
 </param>
 <returns>0 on success, or -1 if the texture is not valid.</returns>
 <remarks>
-<para>You can use <see cref="SDL.SDL_UpdateTexture">SDL_UpdateTexture()</see> as long as your pixel data is a contiguous
+<para>You can use <see cref="SDL.SDL_UpdateTexture(SDL_Texture, SDL_Rect?, nint, int)">SDL_UpdateTexture()</see> as long as your pixel data is a contiguous
+block of NV12/21 planes in the proper order, but this function is available
+if your pixel data is not contiguous.</para>
+<para>This function is available since SDL 2.0.16.</para>
+</remarks>
+</member>
+<member name="SDL_UpdateNVTexture(SDL_Texture, SDL_Rect?, ReadOnlySpan{byte}, int, ReadOnlySpan{byte}, int)">
+<summary>Update a rectangle within a planar NV12 or NV21 texture with new pixels.</summary>
+<param name="texture">the texture to update.</param>
+<param name="rect">the rectangle of pixels to update, or NULL to update the entire texture.</param>
+<param name="Yplane">the raw pixel data for the Y plane.</param>
+<param name="Ypitch">
+the number of bytes between rows of pixel data for the Y
+plane.
+</param>
+<param name="UVplane">the raw pixel data for the UV plane.</param>
+<param name="UVpitch">
+the number of bytes between rows of pixel data for the UV
+plane.
+</param>
+<returns>0 on success, or -1 if the texture is not valid.</returns>
+<exception cref="System.ArgumentException"><paramref name="Yplane"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="Ypitch"/>: It is negative or shorter than a row.</exception>
+<exception cref="System.ArgumentException"><paramref name="UVplane"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="UVpitch"/>: It is negative or shorter than a row.</exception>
+<remarks>
+<para>You can use <see cref="SDL.SDL_UpdateTexture(SDL_Texture, SDL_Rect?, nint, int)">SDL_UpdateTexture()</see> as long as your pixel data is a contiguous
 block of NV12/21 planes in the proper order, but this function is available
 if your pixel data is not contiguous.</para>
 <para>This function is available since SDL 2.0.16.</para>
@@ -2165,6 +2264,38 @@ pixel data, or 0 to use the format of the rendering target.
 0 on success or a negative error code on failure; call
 <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
+<remarks>
+<para><b>WARNING</b>: This is a very slow operation, and should not be used
+frequently. If you're using this on the main rendering target, it should be
+called after rendering and before <see cref="SDL.SDL_RenderPresent">SDL_RenderPresent()</see>.</para>
+<para><c>pitch</c> specifies the number of bytes between rows in the destination
+<c>pixels</c> data. This allows you to write to a subrectangle or have padded
+rows in the destination. Generally, <c>pitch</c> should equal the number of
+pixels per row in the <c>pixels</c> data times the number of bytes per pixel,
+but it might contain additional padding (for example, 24bit RGB Windows
+Bitmap data pads all rows to multiples of 4 bytes).</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_RenderReadPixels(SDL_Renderer, SDL_Rect?, SDL_PixelFormatEnum, Span{byte}, int)">
+<summary>Read pixels from the current rendering target to an array of pixels.</summary>
+<param name="renderer">the rendering context.</param>
+<param name="rect">
+an <see cref="SDL_Rect">SDL_Rect</see> structure representing the area to read, or NULL
+for the entire render target.
+</param>
+<param name="format">
+an <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see> value of the desired format of the
+pixel data, or 0 to use the format of the rendering target.
+</param>
+<param name="pixels">the pixel data to copy into.</param>
+<param name="pitch">the pitch of the <c>pixels</c> parameter.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<exception cref="System.ArgumentException"><paramref name="pixels"/>: SDL needs more bytes than the span has.</exception>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="pitch"/>: It is negative or shorter than a row.</exception>
 <remarks>
 <para><b>WARNING</b>: This is a very slow operation, and should not be used
 frequently. If you're using this on the main rendering target, it should be

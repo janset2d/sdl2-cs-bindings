@@ -83,6 +83,19 @@ namespace SDL2
             return 0;
         }
 
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Paint(nint, int, int, int)"]/*'/>
+        public static int SDL_Paint(nint pixels, int width, int height, int pitch)
+        {
+            return 0;
+        }
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Paint(ReadOnlySpan{byte}, int, int, int)"]/*'/>
+        public static int SDL_Paint(ReadOnlySpan<byte> pixels, int width, int height, int pitch)
+        {
+            PixelBuffer.Require(pixels.Length, PixelBuffer.Pixels(default, width, height, pitch), nameof(pixels));
+            return 0;
+        }
+
         /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Say"]/*'/>
         public static int SDL_Say(string message)
         {
