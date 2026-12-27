@@ -3,12 +3,12 @@ using System.Runtime.InteropServices;
 namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Callbacks;
 
 /// <summary>
-/// Raises the predefined categories to verbose and puts back exactly the priorities they had.
+/// Raises the predefined categories and the first two of a program to verbose and puts back exactly the priorities they had.
 /// The output function is process-wide, so only lines logged on the capturing thread are kept.
 /// </summary>
 internal sealed unsafe partial class SdlLogCapture : IDisposable
 {
-    private const int CategoryCount = (int)SDL_LogCategory.SDL_LOG_CATEGORY_CUSTOM + 1;
+    private const int CategoryCount = (int)SDL_LogCategory.SDL_LOG_CATEGORY_CUSTOM + 2;
 
     private static readonly ThreadLocal<nint> ActiveUserdata = new();
 

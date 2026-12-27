@@ -1,6 +1,6 @@
 namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 
-/// <summary>Restores the unset driver hint after keyed tests.</summary>
+/// <summary>Sets a hint over the environment, and resets it after the test.</summary>
 internal sealed class SdlDriverScope : IDisposable
 {
     private readonly string _name;

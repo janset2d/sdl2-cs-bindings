@@ -576,19 +576,19 @@ namespace Janset.SDL2
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_GAIN"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_GAIN (1u<<12)")]
-        public const int SDL_HAPTIC_GAIN = 4096;
+        public const uint SDL_HAPTIC_GAIN = (1U << 12);
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_AUTOCENTER"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_AUTOCENTER (1u<<13)")]
-        public const int SDL_HAPTIC_AUTOCENTER = 8192;
+        public const uint SDL_HAPTIC_AUTOCENTER = (1U << 13);
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_STATUS"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_STATUS (1u<<14)")]
-        public const int SDL_HAPTIC_STATUS = 16384;
+        public const uint SDL_HAPTIC_STATUS = (1U << 14);
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_PAUSE"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_PAUSE (1u<<15)")]
-        public const int SDL_HAPTIC_PAUSE = 32768;
+        public const uint SDL_HAPTIC_PAUSE = (1U << 15);
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_POLAR"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_POLAR 0")]

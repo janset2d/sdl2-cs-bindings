@@ -5,6 +5,7 @@
 # The two window positions are Uint32 in C, and the functions that place a window
 # take an int, all but SDL_CreateShapedWindow. C converts by itself, C# does not.
 # The haptic effects are Uint32 in C, and the field that takes one is a Uint16. A constant of int that fits converts by itself.
+# SDL_HAPTIC_GAIN and the three behind it are no effects, and only the Uint32 of SDL_HapticQuery has them.
 --with-type
 SDL_PixelFormatEnum=uint
 SDL_WINDOWPOS_UNDEFINED=int
@@ -21,10 +22,6 @@ SDL_HAPTIC_DAMPER=int
 SDL_HAPTIC_INERTIA=int
 SDL_HAPTIC_FRICTION=int
 SDL_HAPTIC_CUSTOM=int
-SDL_HAPTIC_GAIN=int
-SDL_HAPTIC_AUTOCENTER=int
-SDL_HAPTIC_STATUS=int
-SDL_HAPTIC_PAUSE=int
 
 --with-constant-folded-value
 SDL_WINDOWPOS_UNDEFINED
@@ -41,10 +38,6 @@ SDL_HAPTIC_DAMPER
 SDL_HAPTIC_INERTIA
 SDL_HAPTIC_FRICTION
 SDL_HAPTIC_CUSTOM
-SDL_HAPTIC_GAIN
-SDL_HAPTIC_AUTOCENTER
-SDL_HAPTIC_STATUS
-SDL_HAPTIC_PAUSE
 
 # SDL_GetWindowWMInfo needs an unproven platform-specific union layout.
 # SDL_RWFromFP needs a portable C FILE mapping. SDL_DUMMY_ENUM is a compiler

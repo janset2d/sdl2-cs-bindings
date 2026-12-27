@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.RegularExpressions;
 using Build.Data.BindingGeneration;
 using Build.Data.BindingGeneration.Models;
@@ -71,7 +72,7 @@ internal sealed partial class UpstreamInventory(
             .. CheckTypes(source, code, excluded, [.. family.LeftOutTypes.Values.SelectMany(names => names)]),
             .. CheckMacros(source, code + '\n' + byHand, [.. family.LeftOutMacros.Values.SelectMany(names => names)]),
             .. CheckHandles(source, family.OpaqueHandles.AutoDetectWellKnown.Select(handle => handle.Name)),
-            .. CheckEnums(commented, [.. family.EnumTyping.Values.SelectMany(slots => slots)]),
+            .. CheckEnums(commented, family.EnumTyping),
         ];
 
         foreach (var declaration in undecided)
@@ -171,8 +172,8 @@ internal sealed partial class UpstreamInventory(
 
     /// <summary>C keeps an enumerator in a plain integer and says in the comment of which enum it is.</summary>
     /// <param name="headers">The headers that the family generates from, with their comments.</param>
-    /// <param name="roster">The numbers that have an enum, as <c>enum_typing</c> spells them.</param>
-    public static IEnumerable<string> CheckEnums(string headers, IReadOnlyCollection<string> roster)
+    /// <param name="roster">The enums and the numbers that have them, as <c>enum_typing</c> spells them.</param>
+    public static IEnumerable<string> CheckEnums(string headers, IReadOnlyDictionary<string, ImmutableList<string>> roster)
     {
         var enums = EnumDeclaration().Matches(Comment().Replace(headers, " ")).Select(match => match.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
 
@@ -180,9 +181,20 @@ internal sealed partial class UpstreamInventory(
         {
             var named = Word().Matches(comment).Select(word => word.Value).FirstOrDefault(enums.Contains);
 
-            if (named is not null && !roster.Any(pattern => EnumSlotEdits.Fits(pattern, slot)))
+            if (named is null)
+            {
+                continue;
+            }
+
+            var given = roster.Where(entry => entry.Value.Any(pattern => EnumSlotEdits.Fits(pattern, slot))).Select(entry => entry.Key).ToList();
+
+            if (given.Count == 0)
             {
                 yield return $"'{slot}' is a plain integer, and its comment names '{named}': give it that enum in enum_typing.";
+            }
+            else if (!given.Contains(named, StringComparer.Ordinal))
+            {
+                yield return $"enum_typing gives '{slot}' the enum '{given[0]}', and its comment names '{named}'.";
             }
         }
     }
@@ -261,7 +273,7 @@ internal sealed partial class UpstreamInventory(
     private static partial Regex Integer();
 
     /// <summary>What a comment says about one parameter or about the result, up to the next command.</summary>
-    [GeneratedRegex(@"\\(param(\[\w+\])?\s+(?<name>\w+)|(?<name>return)s?)\s(?<text>[^\\]*)", RegexOptions.ExplicitCapture, 1000)]
+    [GeneratedRegex(@"\\(param(\[[\w,]+\])?\s+(?<name>\w+)|(?<name>return)s?)\s(?<text>[^\\]*)", RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex SlotNote();
 
     [GeneratedRegex(@"\w+", RegexOptions.None, 1000)]

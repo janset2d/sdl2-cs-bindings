@@ -136,19 +136,25 @@ public sealed class UpstreamInventoryTests
              *             see SDL_Mode for details.
              * \param count how many SDL_GetTicks()
              * \param typed an SDL_Key
+             * \param[in,out] state an SDL_Mode
              * \returns the SDL_Key, or 0.
              */
             extern DECLSPEC Uint32 SDLCALL SDL_Ask(int mode, int count,
-                                                   SDL_Key typed);
+                                                   SDL_Key typed, int *state);
+            /** \param type an SDL_Key */
+            extern DECLSPEC void SDLCALL SDL_SendKeyEvent(int type);
             /** \returns the name of an SDL_Key. */
             extern DECLSPEC const char *SDLCALL SDL_GetName(void);
             """;
+        var roster = ImmutableDictionary<string, ImmutableList<string>>.Empty.Add("SDL_Mode", ["SDL_*Event.other", "SDL_*Event.type"]);
 
-        await Assert.That(UpstreamInventory.CheckEnums(headers, ["SDL_*Event.other"])).IsEquivalentTo(
+        await Assert.That(UpstreamInventory.CheckEnums(headers, roster)).IsEquivalentTo(
             [
                 "'SDL_Ask.mode' is a plain integer, and its comment names 'SDL_Mode': give it that enum in enum_typing.",
                 "'SDL_Ask.return' is a plain integer, and its comment names 'SDL_Key': give it that enum in enum_typing.",
+                "'SDL_Ask.state' is a plain integer, and its comment names 'SDL_Mode': give it that enum in enum_typing.",
                 "'SDL_KeyEvent.key' is a plain integer, and its comment names 'SDL_Key': give it that enum in enum_typing.",
+                "enum_typing gives 'SDL_SendKeyEvent.type' the enum 'SDL_Mode', and its comment names 'SDL_Key'.",
             ],
             CollectionOrdering.Matching);
     }
