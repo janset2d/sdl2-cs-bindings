@@ -1,0 +1,33 @@
+using System.Text.RegularExpressions;
+
+namespace Build.Targets.GenerateBindings.PostProcess;
+
+/// <summary>What stands for one pointer in a friendly form, as the roster spells it: <c>utf8?</c>, <c>out</c> or <c>ReadOnlySpan(count)</c>.</summary>
+/// <param name="Name">The kind without the mark for NULL and without a length.</param>
+/// <param name="TakesNull">C gives NULL a meaning here.</param>
+/// <param name="Length">The parameter that holds the length of a span, or its number of elements.</param>
+internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = false, string Length = "")
+{
+    public const string Utf8 = "utf8";
+    public const string Latin1 = "latin1";
+    public const string Utf16 = "utf16";
+    public const string In = "in";
+    public const string Ref = "ref";
+    public const string Out = "out";
+    public const string ReadOnlySpan = "ReadOnlySpan";
+    public const string Span = "Span";
+
+    /// <summary>The slot keeps its pointer, although another slot of the function has a form.</summary>
+    public const string Pointer = "pointer";
+
+    public bool IsText => Name is Utf8 or Latin1 or Utf16;
+
+    public bool HasFixedLength => Length is [>= '0' and <= '9', ..];
+
+    public static FriendlyFormKind Parse(string text) => Shape().Match(text) is { Success: true } kind
+        ? new FriendlyFormKind(kind.Groups["name"].Value, kind.Groups["null"].Success, kind.Groups["length"].Value)
+        : new FriendlyFormKind(text);
+
+    [GeneratedRegex(@"^(?<name>\w+)(?<null>\?)?(\((?<length>\w+)\))?$", RegexOptions.ExplicitCapture)]
+    private static partial Regex Shape();
+}

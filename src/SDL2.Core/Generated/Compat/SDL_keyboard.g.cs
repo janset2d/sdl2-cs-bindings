@@ -27,6 +27,13 @@ namespace Janset.SDL2
         [return: NativeTypeName("const Uint8 *")]
         public static extern byte* SDL_GetKeyboardState(int* numkeys);
 
+        public static ReadOnlySpan<byte> SDL_GetKeyboardState()
+        {
+            int numkeys = default;
+            var result = (nint)SDL_GetKeyboardState(&numkeys);
+            return result == 0 ? default : new ReadOnlySpan<byte>((void*)result, numkeys);
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_ResetKeyboard();
 
@@ -125,6 +132,14 @@ namespace Janset.SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetTextInputRect([NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
+
+        public static void SDL_SetTextInputRect(in SDL_Rect rect)
+        {
+            fixed (SDL_Rect* rectPointer = &rect)
+            {
+                SDL_SetTextInputRect(rectPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_HasScreenKeyboardSupport();

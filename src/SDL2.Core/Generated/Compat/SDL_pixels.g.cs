@@ -233,6 +233,23 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_bool SDL_PixelFormatEnumToMasks([NativeTypeName("Uint32")] SDL_PixelFormatEnum format, int* bpp, [NativeTypeName("Uint32 *")] uint* Rmask, [NativeTypeName("Uint32 *")] uint* Gmask, [NativeTypeName("Uint32 *")] uint* Bmask, [NativeTypeName("Uint32 *")] uint* Amask);
 
+        public static SDL_bool SDL_PixelFormatEnumToMasks(SDL_PixelFormatEnum format, out int bpp, out uint Rmask, out uint Gmask, out uint Bmask, out uint Amask)
+        {
+            bpp = default;
+            Rmask = default;
+            Gmask = default;
+            Bmask = default;
+            Amask = default;
+            fixed (int* bppPointer = &bpp)
+            fixed (uint* RmaskPointer = &Rmask)
+            fixed (uint* GmaskPointer = &Gmask)
+            fixed (uint* BmaskPointer = &Bmask)
+            fixed (uint* AmaskPointer = &Amask)
+            {
+                return SDL_PixelFormatEnumToMasks(format, bppPointer, RmaskPointer, GmaskPointer, BmaskPointer, AmaskPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
         public static extern SDL_PixelFormatEnum SDL_MasksToPixelFormatEnum(int bpp, [NativeTypeName("Uint32")] uint Rmask, [NativeTypeName("Uint32")] uint Gmask, [NativeTypeName("Uint32")] uint Bmask, [NativeTypeName("Uint32")] uint Amask);
@@ -269,8 +286,21 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetRGBA([NativeTypeName("Uint32")] uint pixel, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormat* format, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b, [NativeTypeName("Uint8 *")] byte* a);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_CalculateGammaRamp(float gamma, [NativeTypeName("Uint16 *")] ushort* ramp);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_CalculateGammaRamp")]
+        public static extern void SDL_CalculateGammaRampPtr(float gamma, [NativeTypeName("Uint16 *")] ushort* ramp);
+
+        public static void SDL_CalculateGammaRamp(float gamma, Span<ushort> ramp)
+        {
+            if (ramp.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(ramp));
+            }
+
+            fixed (ushort* rampPointer = ramp)
+            {
+                SDL_CalculateGammaRampPtr(gamma, rampPointer);
+            }
+        }
 
         [NativeTypeName("#define SDL_ALPHA_OPAQUE 255")]
         public const int SDL_ALPHA_OPAQUE = 255;

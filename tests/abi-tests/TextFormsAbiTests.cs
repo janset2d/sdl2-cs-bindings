@@ -127,6 +127,7 @@ public sealed class TextFormsAbiTests
     {
         // The font has none of these letters. Its box for a missing one still counts them, and UTF-8 bytes would be one more.
         await Assert.That(MeasureLatin1("caf\u00E9")).IsEqualTo(MeasureUtf8("caf\u00E9"));
+        await Assert.That(MeasureUtf16("caf\u00E9")).IsEqualTo(MeasureUtf8("caf\u00E9"));
         await Assert.That(() => MeasureLatin1("\u011F")).Throws<ArgumentException>().WithParameterName("text");
     }
 
@@ -189,17 +190,13 @@ public sealed class TextFormsAbiTests
         return SDL_RWFromFilePtr(file.Pointer, mode.Pointer);
     }
 
-    private static unsafe int MeasureLatin1(string text) => WithFont(font =>
-    {
-        int width;
-        return SDL_ttf.TTF_SizeText(font, text, &width, null) == 0 ? width : throw new InvalidOperationException(SDL_GetError());
-    });
+    private static int MeasureLatin1(string text) => WithFont(font => Width(SDL_ttf.TTF_SizeText(font, text, out var width, out _), width));
 
-    private static unsafe int MeasureUtf8(string text) => WithFont(font =>
-    {
-        int width;
-        return SDL_ttf.TTF_SizeUTF8(font, text, &width, null) == 0 ? width : throw new InvalidOperationException(SDL_GetError());
-    });
+    private static int MeasureUtf8(string text) => WithFont(font => Width(SDL_ttf.TTF_SizeUTF8(font, text, out var width, out _), width));
+
+    private static int MeasureUtf16(string text) => WithFont(font => Width(SDL_ttf.TTF_SizeUNICODE(font, text, out var width, out _), width));
+
+    private static int Width(int result, int width) => result == 0 ? width : throw new InvalidOperationException(SDL_GetError());
 
     private static int WithFont(Func<TTF_Font, int> measure)
     {

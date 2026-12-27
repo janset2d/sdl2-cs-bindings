@@ -227,11 +227,42 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetDisplayBounds(int displayIndex, SDL_Rect* rect);
 
+        public static int SDL_GetDisplayBounds(int displayIndex, out SDL_Rect rect)
+        {
+            rect = default;
+            fixed (SDL_Rect* rectPointer = &rect)
+            {
+                return SDL_GetDisplayBounds(displayIndex, rectPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetDisplayUsableBounds(int displayIndex, SDL_Rect* rect);
 
+        public static int SDL_GetDisplayUsableBounds(int displayIndex, out SDL_Rect rect)
+        {
+            rect = default;
+            fixed (SDL_Rect* rectPointer = &rect)
+            {
+                return SDL_GetDisplayUsableBounds(displayIndex, rectPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetDisplayDPI(int displayIndex, float* ddpi, float* hdpi, float* vdpi);
+
+        public static int SDL_GetDisplayDPI(int displayIndex, out float ddpi, out float hdpi, out float vdpi)
+        {
+            ddpi = default;
+            hdpi = default;
+            vdpi = default;
+            fixed (float* ddpiPointer = &ddpi)
+            fixed (float* hdpiPointer = &hdpi)
+            fixed (float* vdpiPointer = &vdpi)
+            {
+                return SDL_GetDisplayDPI(displayIndex, ddpiPointer, hdpiPointer, vdpiPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_DisplayOrientation SDL_GetDisplayOrientation(int displayIndex);
@@ -242,11 +273,38 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetDisplayMode(int displayIndex, int modeIndex, SDL_DisplayMode* mode);
 
+        public static int SDL_GetDisplayMode(int displayIndex, int modeIndex, out SDL_DisplayMode mode)
+        {
+            mode = default;
+            fixed (SDL_DisplayMode* modePointer = &mode)
+            {
+                return SDL_GetDisplayMode(displayIndex, modeIndex, modePointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetDesktopDisplayMode(int displayIndex, SDL_DisplayMode* mode);
 
+        public static int SDL_GetDesktopDisplayMode(int displayIndex, out SDL_DisplayMode mode)
+        {
+            mode = default;
+            fixed (SDL_DisplayMode* modePointer = &mode)
+            {
+                return SDL_GetDesktopDisplayMode(displayIndex, modePointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetCurrentDisplayMode(int displayIndex, SDL_DisplayMode* mode);
+
+        public static int SDL_GetCurrentDisplayMode(int displayIndex, out SDL_DisplayMode mode)
+        {
+            mode = default;
+            fixed (SDL_DisplayMode* modePointer = &mode)
+            {
+                return SDL_GetCurrentDisplayMode(displayIndex, modePointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_DisplayMode* SDL_GetClosestDisplayMode(int displayIndex, [NativeTypeName("const SDL_DisplayMode *")] SDL_DisplayMode* mode, SDL_DisplayMode* closest);
@@ -254,21 +312,61 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetPointDisplayIndex([NativeTypeName("const SDL_Point *")] SDL_Point* point);
 
+        public static int SDL_GetPointDisplayIndex(in SDL_Point point)
+        {
+            fixed (SDL_Point* pointPointer = &point)
+            {
+                return SDL_GetPointDisplayIndex(pointPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetRectDisplayIndex([NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
+
+        public static int SDL_GetRectDisplayIndex(in SDL_Rect rect)
+        {
+            fixed (SDL_Rect* rectPointer = &rect)
+            {
+                return SDL_GetRectDisplayIndex(rectPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetWindowDisplayIndex(SDL_Window window);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetWindowDisplayMode(SDL_Window window, [NativeTypeName("const SDL_DisplayMode *")] SDL_DisplayMode* mode);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SetWindowDisplayMode")]
+        public static extern int SDL_SetWindowDisplayModePtr(SDL_Window window, [NativeTypeName("const SDL_DisplayMode *")] SDL_DisplayMode* mode);
+
+        public static int SDL_SetWindowDisplayMode(SDL_Window window, SDL_DisplayMode? mode = null)
+        {
+            var modeValue = mode.GetValueOrDefault();
+            return SDL_SetWindowDisplayModePtr(window, mode.HasValue ? &modeValue : null);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetWindowDisplayMode(SDL_Window window, SDL_DisplayMode* mode);
 
+        public static int SDL_GetWindowDisplayMode(SDL_Window window, out SDL_DisplayMode mode)
+        {
+            mode = default;
+            fixed (SDL_DisplayMode* modePointer = &mode)
+            {
+                return SDL_GetWindowDisplayMode(window, modePointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("void*")]
         public static extern nint SDL_GetWindowICCProfile(SDL_Window window, [NativeTypeName("size_t *")] nuint* size);
+
+        public static nint SDL_GetWindowICCProfile(SDL_Window window, out nuint size)
+        {
+            size = default;
+            fixed (nuint* sizePointer = &size)
+            {
+                return SDL_GetWindowICCProfile(window, sizePointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
@@ -377,17 +475,65 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetWindowPosition(SDL_Window window, int* x, int* y);
 
+        public static void SDL_GetWindowPosition(SDL_Window window, out int x, out int y)
+        {
+            x = default;
+            y = default;
+            fixed (int* xPointer = &x)
+            fixed (int* yPointer = &y)
+            {
+                SDL_GetWindowPosition(window, xPointer, yPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetWindowSize(SDL_Window window, int w, int h);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetWindowSize(SDL_Window window, int* w, int* h);
 
+        public static void SDL_GetWindowSize(SDL_Window window, out int w, out int h)
+        {
+            w = default;
+            h = default;
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
+            {
+                SDL_GetWindowSize(window, wPointer, hPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetWindowBordersSize(SDL_Window window, int* top, int* left, int* bottom, int* right);
 
+        public static int SDL_GetWindowBordersSize(SDL_Window window, out int top, out int left, out int bottom, out int right)
+        {
+            top = default;
+            left = default;
+            bottom = default;
+            right = default;
+            fixed (int* topPointer = &top)
+            fixed (int* leftPointer = &left)
+            fixed (int* bottomPointer = &bottom)
+            fixed (int* rightPointer = &right)
+            {
+                return SDL_GetWindowBordersSize(window, topPointer, leftPointer, bottomPointer, rightPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetWindowSizeInPixels(SDL_Window window, int* w, int* h);
+
+        public static void SDL_GetWindowSizeInPixels(SDL_Window window, out int w, out int h)
+        {
+            w = default;
+            h = default;
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
+            {
+                SDL_GetWindowSizeInPixels(window, wPointer, hPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetWindowMinimumSize(SDL_Window window, int min_w, int min_h);
@@ -395,11 +541,33 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetWindowMinimumSize(SDL_Window window, int* w, int* h);
 
+        public static void SDL_GetWindowMinimumSize(SDL_Window window, out int w, out int h)
+        {
+            w = default;
+            h = default;
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
+            {
+                SDL_GetWindowMinimumSize(window, wPointer, hPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetWindowMaximumSize(SDL_Window window, int max_w, int max_h);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetWindowMaximumSize(SDL_Window window, int* w, int* h);
+
+        public static void SDL_GetWindowMaximumSize(SDL_Window window, out int w, out int h)
+        {
+            w = default;
+            h = default;
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
+            {
+                SDL_GetWindowMaximumSize(window, wPointer, hPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetWindowBordered(SDL_Window window, SDL_bool bordered);
@@ -443,6 +611,15 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_UpdateWindowSurfaceRects(SDL_Window window, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rects, int numrects);
 
+        public static int SDL_UpdateWindowSurfaceRects(SDL_Window window, ReadOnlySpan<SDL_Rect> rects)
+        {
+            SDL_Rect rectsEmpty = default;
+            fixed (SDL_Rect* rectsPointer = rects)
+            {
+                return SDL_UpdateWindowSurfaceRects(window, rectsPointer != null ? rectsPointer : &rectsEmpty, rects.Length);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_DestroyWindowSurface(SDL_Window window);
 
@@ -467,8 +644,14 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_Window SDL_GetGrabbedWindow();
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetWindowMouseRect(SDL_Window window, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SetWindowMouseRect")]
+        public static extern int SDL_SetWindowMouseRectPtr(SDL_Window window, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
+
+        public static int SDL_SetWindowMouseRect(SDL_Window window, SDL_Rect? rect = null)
+        {
+            var rectValue = rect.GetValueOrDefault();
+            return SDL_SetWindowMouseRectPtr(window, rect.HasValue ? &rectValue : null);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const SDL_Rect *")]
@@ -486,17 +669,76 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetWindowOpacity(SDL_Window window, float* out_opacity);
 
+        public static int SDL_GetWindowOpacity(SDL_Window window, out float out_opacity)
+        {
+            out_opacity = default;
+            fixed (float* out_opacityPointer = &out_opacity)
+            {
+                return SDL_GetWindowOpacity(window, out_opacityPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetWindowModalFor(SDL_Window modal_window, SDL_Window parent_window);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetWindowInputFocus(SDL_Window window);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetWindowGammaRamp(SDL_Window window, [NativeTypeName("const Uint16 *")] ushort* red, [NativeTypeName("const Uint16 *")] ushort* green, [NativeTypeName("const Uint16 *")] ushort* blue);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SetWindowGammaRamp")]
+        public static extern int SDL_SetWindowGammaRampPtr(SDL_Window window, [NativeTypeName("const Uint16 *")] ushort* red, [NativeTypeName("const Uint16 *")] ushort* green, [NativeTypeName("const Uint16 *")] ushort* blue);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_GetWindowGammaRamp(SDL_Window window, [NativeTypeName("Uint16 *")] ushort* red, [NativeTypeName("Uint16 *")] ushort* green, [NativeTypeName("Uint16 *")] ushort* blue);
+        public static int SDL_SetWindowGammaRamp(SDL_Window window, ReadOnlySpan<ushort> red, ReadOnlySpan<ushort> green, ReadOnlySpan<ushort> blue)
+        {
+            if (red.Length != 0 && red.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(red));
+            }
+
+            if (green.Length != 0 && green.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(green));
+            }
+
+            if (blue.Length != 0 && blue.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(blue));
+            }
+
+            fixed (ushort* redPointer = red)
+            fixed (ushort* greenPointer = green)
+            fixed (ushort* bluePointer = blue)
+            {
+                return SDL_SetWindowGammaRampPtr(window, redPointer, greenPointer, bluePointer);
+            }
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetWindowGammaRamp")]
+        public static extern int SDL_GetWindowGammaRampPtr(SDL_Window window, [NativeTypeName("Uint16 *")] ushort* red, [NativeTypeName("Uint16 *")] ushort* green, [NativeTypeName("Uint16 *")] ushort* blue);
+
+        public static int SDL_GetWindowGammaRamp(SDL_Window window, Span<ushort> red, Span<ushort> green, Span<ushort> blue)
+        {
+            if (red.Length != 0 && red.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(red));
+            }
+
+            if (green.Length != 0 && green.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(green));
+            }
+
+            if (blue.Length != 0 && blue.Length < 256)
+            {
+                throw new ArgumentException("It needs 256 elements.", nameof(blue));
+            }
+
+            fixed (ushort* redPointer = red)
+            fixed (ushort* greenPointer = green)
+            fixed (ushort* bluePointer = blue)
+            {
+                return SDL_GetWindowGammaRampPtr(window, redPointer, greenPointer, bluePointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetWindowHitTest(SDL_Window window, [NativeTypeName("SDL_HitTest")] delegate* unmanaged[Cdecl]<SDL_Window, SDL_Point*, nint, SDL_HitTestResult> callback, [NativeTypeName("void*")] nint callback_data);
@@ -576,6 +818,15 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GL_GetAttribute(SDL_GLattr attr, int* value);
 
+        public static int SDL_GL_GetAttribute(SDL_GLattr attr, out int value)
+        {
+            value = default;
+            fixed (int* valuePointer = &value)
+            {
+                return SDL_GL_GetAttribute(attr, valuePointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("SDL_GLContext")]
         public static extern SDL_GLContext SDL_GL_CreateContext(SDL_Window window);
@@ -592,6 +843,17 @@ namespace Janset.SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GL_GetDrawableSize(SDL_Window window, int* w, int* h);
+
+        public static void SDL_GL_GetDrawableSize(SDL_Window window, out int w, out int h)
+        {
+            w = default;
+            h = default;
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
+            {
+                SDL_GL_GetDrawableSize(window, wPointer, hPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GL_SetSwapInterval(int interval);

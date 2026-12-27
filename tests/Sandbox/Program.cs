@@ -50,14 +50,13 @@ internal static class Program
         }
     }
 
-    private static unsafe void RunEventLoop()
+    private static void RunEventLoop()
     {
-        SDL_Event sdlEvent;
         var running = true;
 
         while (running)
         {
-            while (SDL_PollEvent(&sdlEvent) != 0)
+            while (SDL_PollEvent(out var sdlEvent) != 0)
             {
                 if (sdlEvent.type != (uint)SDL_EventType.SDL_QUIT && sdlEvent is not { type: (uint)SDL_EventType.SDL_KEYDOWN, key.keysym.sym: SDL_KeyCode.SDLK_ESCAPE })
                 {

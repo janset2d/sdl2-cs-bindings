@@ -360,6 +360,21 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GameControllerGetTouchpadFinger(SDL_GameController gamecontroller, int touchpad, int finger, [NativeTypeName("Uint8 *")] byte* state, float* x, float* y, float* pressure);
 
+        public static int SDL_GameControllerGetTouchpadFinger(SDL_GameController gamecontroller, int touchpad, int finger, out byte state, out float x, out float y, out float pressure)
+        {
+            state = default;
+            x = default;
+            y = default;
+            pressure = default;
+            fixed (byte* statePointer = &state)
+            fixed (float* xPointer = &x)
+            fixed (float* yPointer = &y)
+            fixed (float* pressurePointer = &pressure)
+            {
+                return SDL_GameControllerGetTouchpadFinger(gamecontroller, touchpad, finger, statePointer, xPointer, yPointer, pressurePointer);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool SDL_GameControllerHasSensor(SDL_GameController gamecontroller, SDL_SensorType type);
@@ -380,9 +395,29 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GameControllerGetSensorData(SDL_GameController gamecontroller, SDL_SensorType type, float* data, int num_values);
 
+        public static int SDL_GameControllerGetSensorData(SDL_GameController gamecontroller, SDL_SensorType type, Span<float> data)
+        {
+            float dataEmpty = default;
+            fixed (float* dataPointer = data)
+            {
+                return SDL_GameControllerGetSensorData(gamecontroller, type, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GameControllerGetSensorDataWithTimestamp(SDL_GameController gamecontroller, SDL_SensorType type, [NativeTypeName("Uint64 *")] ulong* timestamp, float* data, int num_values);
+
+        public static int SDL_GameControllerGetSensorDataWithTimestamp(SDL_GameController gamecontroller, SDL_SensorType type, out ulong timestamp, Span<float> data)
+        {
+            timestamp = default;
+            float dataEmpty = default;
+            fixed (ulong* timestampPointer = &timestamp)
+            fixed (float* dataPointer = data)
+            {
+                return SDL_GameControllerGetSensorDataWithTimestamp(gamecontroller, type, timestampPointer, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

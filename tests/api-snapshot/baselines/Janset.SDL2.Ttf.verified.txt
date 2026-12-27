@@ -48,20 +48,25 @@ namespace Janset.SDL2.Ttf
         public static Janset.SDL2.SDL_bool TTF_GetFontSDF(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_GetFontStyle(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_GetFontWrappedAlign(Janset.SDL2.Ttf.TTF_Font font) { }
+        public static void TTF_GetFreeTypeVersion(out int major, out int minor, out int patch) { }
         public static unsafe void TTF_GetFreeTypeVersion(int* major, int* minor, int* patch) { }
+        public static void TTF_GetHarfBuzzVersion(out int major, out int minor, out int patch) { }
         public static unsafe void TTF_GetHarfBuzzVersion(int* major, int* minor, int* patch) { }
         public static int TTF_GlyphIsProvided(Janset.SDL2.Ttf.TTF_Font font, ushort ch) { }
         public static int TTF_GlyphIsProvided32(Janset.SDL2.Ttf.TTF_Font font, uint ch) { }
+        public static int TTF_GlyphMetrics(Janset.SDL2.Ttf.TTF_Font font, ushort ch, out int minx, out int maxx, out int miny, out int maxy, out int advance) { }
         public static unsafe int TTF_GlyphMetrics(Janset.SDL2.Ttf.TTF_Font font, ushort ch, int* minx, int* maxx, int* miny, int* maxy, int* advance) { }
+        public static int TTF_GlyphMetrics32(Janset.SDL2.Ttf.TTF_Font font, uint ch, out int minx, out int maxx, out int miny, out int maxy, out int advance) { }
         public static unsafe int TTF_GlyphMetrics32(Janset.SDL2.Ttf.TTF_Font font, uint ch, int* minx, int* maxx, int* miny, int* maxy, int* advance) { }
         public static int TTF_Init() { }
         public static unsafe Janset.SDL2.SDL_version* TTF_Linked_Version() { }
-        public static unsafe int TTF_MeasureText(Janset.SDL2.Ttf.TTF_Font font, string text, int measure_width, int* extent, int* count) { }
+        public static int TTF_MeasureText(Janset.SDL2.Ttf.TTF_Font font, string text, int measure_width, out int extent, out int count) { }
         public static unsafe int TTF_MeasureTextPtr(Janset.SDL2.Ttf.TTF_Font font, byte* text, int measure_width, int* extent, int* count) { }
-        public static unsafe int TTF_MeasureUNICODE(Janset.SDL2.Ttf.TTF_Font font, ushort* text, int measure_width, int* extent, int* count) { }
-        public static unsafe int TTF_MeasureUTF8(Janset.SDL2.Ttf.TTF_Font font, System.ReadOnlySpan<byte> text, int measure_width, int* extent, int* count) { }
+        public static int TTF_MeasureUNICODE(Janset.SDL2.Ttf.TTF_Font font, string text, int measure_width, out int extent, out int count) { }
+        public static unsafe int TTF_MeasureUNICODEPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, int measure_width, int* extent, int* count) { }
+        public static int TTF_MeasureUTF8(Janset.SDL2.Ttf.TTF_Font font, System.ReadOnlySpan<byte> text, int measure_width, out int extent, out int count) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static unsafe int TTF_MeasureUTF8(Janset.SDL2.Ttf.TTF_Font font, string text, int measure_width, int* extent, int* count) { }
+        public static int TTF_MeasureUTF8(Janset.SDL2.Ttf.TTF_Font font, string text, int measure_width, out int extent, out int count) { }
         public static unsafe int TTF_MeasureUTF8Ptr(Janset.SDL2.Ttf.TTF_Font font, byte* text, int measure_width, int* extent, int* count) { }
         public static Janset.SDL2.Ttf.TTF_Font TTF_OpenFont(System.ReadOnlySpan<byte> file, int ptsize) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -108,14 +113,22 @@ namespace Janset.SDL2.Ttf
         public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderText_SolidPtr(Janset.SDL2.Ttf.TTF_Font font, byte* text, Janset.SDL2.SDL_Color fg) { }
         public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderText_Solid_Wrapped(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
         public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderText_Solid_WrappedPtr(Janset.SDL2.Ttf.TTF_Font font, byte* text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
-        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Blended(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg) { }
-        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Blended_Wrapped(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
-        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_LCD(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg) { }
-        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_LCD_Wrapped(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg, uint wrapLength) { }
-        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Shaded(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg) { }
-        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Shaded_Wrapped(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg, uint wrapLength) { }
-        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Solid(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg) { }
-        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Solid_Wrapped(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Blended(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_BlendedPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Blended_Wrapped(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Blended_WrappedPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_LCD(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_LCDPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_LCD_Wrapped(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_LCD_WrappedPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Shaded(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_ShadedPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Shaded_Wrapped(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Shaded_WrappedPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, Janset.SDL2.SDL_Color bg, uint wrapLength) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Solid(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_SolidPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Solid_Wrapped(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
+        public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUNICODE_Solid_WrappedPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
         public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUTF8_Blended(Janset.SDL2.Ttf.TTF_Font font, System.ReadOnlySpan<byte> text, Janset.SDL2.SDL_Color fg) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static unsafe Janset.SDL2.SDL_Surface* TTF_RenderUTF8_Blended(Janset.SDL2.Ttf.TTF_Font font, string text, Janset.SDL2.SDL_Color fg) { }
@@ -162,12 +175,13 @@ namespace Janset.SDL2.Ttf
         public static int TTF_SetFontSizeDPI(Janset.SDL2.Ttf.TTF_Font font, int ptsize, uint hdpi, uint vdpi) { }
         public static void TTF_SetFontStyle(Janset.SDL2.Ttf.TTF_Font font, int style) { }
         public static void TTF_SetFontWrappedAlign(Janset.SDL2.Ttf.TTF_Font font, int align) { }
-        public static unsafe int TTF_SizeText(Janset.SDL2.Ttf.TTF_Font font, string text, int* w, int* h) { }
+        public static int TTF_SizeText(Janset.SDL2.Ttf.TTF_Font font, string text, out int w, out int h) { }
         public static unsafe int TTF_SizeTextPtr(Janset.SDL2.Ttf.TTF_Font font, byte* text, int* w, int* h) { }
-        public static unsafe int TTF_SizeUNICODE(Janset.SDL2.Ttf.TTF_Font font, ushort* text, int* w, int* h) { }
-        public static unsafe int TTF_SizeUTF8(Janset.SDL2.Ttf.TTF_Font font, System.ReadOnlySpan<byte> text, int* w, int* h) { }
+        public static int TTF_SizeUNICODE(Janset.SDL2.Ttf.TTF_Font font, string text, out int w, out int h) { }
+        public static unsafe int TTF_SizeUNICODEPtr(Janset.SDL2.Ttf.TTF_Font font, ushort* text, int* w, int* h) { }
+        public static int TTF_SizeUTF8(Janset.SDL2.Ttf.TTF_Font font, System.ReadOnlySpan<byte> text, out int w, out int h) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static unsafe int TTF_SizeUTF8(Janset.SDL2.Ttf.TTF_Font font, string text, int* w, int* h) { }
+        public static int TTF_SizeUTF8(Janset.SDL2.Ttf.TTF_Font font, string text, out int w, out int h) { }
         public static unsafe int TTF_SizeUTF8Ptr(Janset.SDL2.Ttf.TTF_Font font, byte* text, int* w, int* h) { }
         public static int TTF_WasInit() { }
     }
@@ -183,7 +197,7 @@ namespace Janset.SDL2.Ttf
         public TTF_Font(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.Ttf.TTF_Font Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.Ttf.TTF_Font other) { }

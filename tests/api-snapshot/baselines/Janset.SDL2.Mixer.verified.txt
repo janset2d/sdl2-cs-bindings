@@ -33,7 +33,7 @@ namespace Janset.SDL2.Mixer
         public Mix_Music(nint value) { }
         public bool IsNotNull { get; }
         public bool IsNull { get; }
-        public System.IntPtr Value { get; }
+        public nint Value { get; }
         public static Janset.SDL2.Mixer.Mix_Music Null { get; }
         public nint DangerousGetHandle() { }
         public bool Equals(Janset.SDL2.Mixer.Mix_Music other) { }
@@ -163,6 +163,7 @@ namespace Janset.SDL2.Mixer
         public static int Mix_PlayMusic(Janset.SDL2.Mixer.Mix_Music music, int loops) { }
         public static int Mix_Playing(int channel) { }
         public static int Mix_PlayingMusic() { }
+        public static int Mix_QuerySpec(out int frequency, out ushort format, out int channels) { }
         public static unsafe int Mix_QuerySpec(int* frequency, ushort* format, int* channels) { }
         public static unsafe Janset.SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_RAW(byte* mem, uint len) { }
         public static unsafe Janset.SDL2.Mixer.Mix_Chunk* Mix_QuickLoad_WAV(byte* mem) { }

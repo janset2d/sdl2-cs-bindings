@@ -24,9 +24,35 @@ namespace Janset.SDL2.Ttf
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void TTF_GetFreeTypeVersion(int* major, int* minor, int* patch);
 
+        public static void TTF_GetFreeTypeVersion(out int major, out int minor, out int patch)
+        {
+            major = default;
+            minor = default;
+            patch = default;
+            fixed (int* majorPointer = &major)
+            fixed (int* minorPointer = &minor)
+            fixed (int* patchPointer = &patch)
+            {
+                TTF_GetFreeTypeVersion(majorPointer, minorPointer, patchPointer);
+            }
+        }
+
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void TTF_GetHarfBuzzVersion(int* major, int* minor, int* patch);
+
+        public static void TTF_GetHarfBuzzVersion(out int major, out int minor, out int patch)
+        {
+            major = default;
+            minor = default;
+            patch = default;
+            fixed (int* majorPointer = &major)
+            fixed (int* minorPointer = &minor)
+            fixed (int* patchPointer = &patch)
+            {
+                TTF_GetHarfBuzzVersion(majorPointer, minorPointer, patchPointer);
+            }
+        }
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -289,20 +315,58 @@ namespace Janset.SDL2.Ttf
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int TTF_GlyphMetrics(TTF_Font font, [NativeTypeName("Uint16")] ushort ch, int* minx, int* maxx, int* miny, int* maxy, int* advance);
 
+        public static int TTF_GlyphMetrics(TTF_Font font, ushort ch, out int minx, out int maxx, out int miny, out int maxy, out int advance)
+        {
+            minx = default;
+            maxx = default;
+            miny = default;
+            maxy = default;
+            advance = default;
+            fixed (int* minxPointer = &minx)
+            fixed (int* maxxPointer = &maxx)
+            fixed (int* minyPointer = &miny)
+            fixed (int* maxyPointer = &maxy)
+            fixed (int* advancePointer = &advance)
+            {
+                return TTF_GlyphMetrics(font, ch, minxPointer, maxxPointer, minyPointer, maxyPointer, advancePointer);
+            }
+        }
+
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int TTF_GlyphMetrics32(TTF_Font font, [NativeTypeName("Uint32")] uint ch, int* minx, int* maxx, int* miny, int* maxy, int* advance);
+
+        public static int TTF_GlyphMetrics32(TTF_Font font, uint ch, out int minx, out int maxx, out int miny, out int maxy, out int advance)
+        {
+            minx = default;
+            maxx = default;
+            miny = default;
+            maxy = default;
+            advance = default;
+            fixed (int* minxPointer = &minx)
+            fixed (int* maxxPointer = &maxx)
+            fixed (int* minyPointer = &miny)
+            fixed (int* maxyPointer = &maxy)
+            fixed (int* advancePointer = &advance)
+            {
+                return TTF_GlyphMetrics32(font, ch, minxPointer, maxxPointer, minyPointer, maxyPointer, advancePointer);
+            }
+        }
 
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_SizeText")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int TTF_SizeTextPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, int* w, int* h);
 
-        public static int TTF_SizeText(TTF_Font font, string text, int* w, int* h)
+        public static int TTF_SizeText(TTF_Font font, string text, out int w, out int h)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
+            w = default;
+            h = default;
             fixed (byte* textPointer = textText)
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
             {
-                return TTF_SizeTextPtr(font, textPointer, w, h);
+                return TTF_SizeTextPtr(font, textPointer, wPointer, hPointer);
             }
         }
 
@@ -311,38 +375,62 @@ namespace Janset.SDL2.Ttf
         public static partial int TTF_SizeUTF8Ptr(TTF_Font font, [NativeTypeName("const char *")] byte* text, int* w, int* h);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static int TTF_SizeUTF8(TTF_Font font, string text, int* w, int* h)
+        public static int TTF_SizeUTF8(TTF_Font font, string text, out int w, out int h)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
+            w = default;
+            h = default;
             fixed (byte* textPointer = textText)
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
             {
-                return TTF_SizeUTF8Ptr(font, textPointer, w, h);
+                return TTF_SizeUTF8Ptr(font, textPointer, wPointer, hPointer);
             }
         }
 
-        public static int TTF_SizeUTF8(TTF_Font font, ReadOnlySpan<byte> text, int* w, int* h)
+        public static int TTF_SizeUTF8(TTF_Font font, ReadOnlySpan<byte> text, out int w, out int h)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
+            w = default;
+            h = default;
             fixed (byte* textPointer = textText)
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
             {
-                return TTF_SizeUTF8Ptr(font, textPointer, w, h);
+                return TTF_SizeUTF8Ptr(font, textPointer, wPointer, hPointer);
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_SizeUNICODE")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int TTF_SizeUNICODE(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, int* w, int* h);
+        public static partial int TTF_SizeUNICODEPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, int* w, int* h);
+
+        public static int TTF_SizeUNICODE(TTF_Font font, string text, out int w, out int h)
+        {
+            w = default;
+            h = default;
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
+            {
+                return TTF_SizeUNICODEPtr(font, (ushort*)textPointer, wPointer, hPointer);
+            }
+        }
 
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_MeasureText")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int TTF_MeasureTextPtr(TTF_Font font, [NativeTypeName("const char *")] byte* text, int measure_width, int* extent, int* count);
 
-        public static int TTF_MeasureText(TTF_Font font, string text, int measure_width, int* extent, int* count)
+        public static int TTF_MeasureText(TTF_Font font, string text, int measure_width, out int extent, out int count)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize], latin1: true);
+            extent = default;
+            count = default;
             fixed (byte* textPointer = textText)
+            fixed (int* extentPointer = &extent)
+            fixed (int* countPointer = &count)
             {
-                return TTF_MeasureTextPtr(font, textPointer, measure_width, extent, count);
+                return TTF_MeasureTextPtr(font, textPointer, measure_width, extentPointer, countPointer);
             }
         }
 
@@ -351,27 +439,47 @@ namespace Janset.SDL2.Ttf
         public static partial int TTF_MeasureUTF8Ptr(TTF_Font font, [NativeTypeName("const char *")] byte* text, int measure_width, int* extent, int* count);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static int TTF_MeasureUTF8(TTF_Font font, string text, int measure_width, int* extent, int* count)
+        public static int TTF_MeasureUTF8(TTF_Font font, string text, int measure_width, out int extent, out int count)
         {
             using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
+            extent = default;
+            count = default;
             fixed (byte* textPointer = textText)
+            fixed (int* extentPointer = &extent)
+            fixed (int* countPointer = &count)
             {
-                return TTF_MeasureUTF8Ptr(font, textPointer, measure_width, extent, count);
+                return TTF_MeasureUTF8Ptr(font, textPointer, measure_width, extentPointer, countPointer);
             }
         }
 
-        public static int TTF_MeasureUTF8(TTF_Font font, ReadOnlySpan<byte> text, int measure_width, int* extent, int* count)
+        public static int TTF_MeasureUTF8(TTF_Font font, ReadOnlySpan<byte> text, int measure_width, out int extent, out int count)
         {
             using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
+            extent = default;
+            count = default;
             fixed (byte* textPointer = textText)
+            fixed (int* extentPointer = &extent)
+            fixed (int* countPointer = &count)
             {
-                return TTF_MeasureUTF8Ptr(font, textPointer, measure_width, extent, count);
+                return TTF_MeasureUTF8Ptr(font, textPointer, measure_width, extentPointer, countPointer);
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_MeasureUNICODE")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int TTF_MeasureUNICODE(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, int measure_width, int* extent, int* count);
+        public static partial int TTF_MeasureUNICODEPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, int measure_width, int* extent, int* count);
+
+        public static int TTF_MeasureUNICODE(TTF_Font font, string text, int measure_width, out int extent, out int count)
+        {
+            extent = default;
+            count = default;
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            fixed (int* extentPointer = &extent)
+            fixed (int* countPointer = &count)
+            {
+                return TTF_MeasureUNICODEPtr(font, (ushort*)textPointer, measure_width, extentPointer, countPointer);
+            }
+        }
 
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderText_Solid")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -409,9 +517,17 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderUNICODE_Solid")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* TTF_RenderUNICODE_Solid(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg);
+        public static partial SDL_Surface* TTF_RenderUNICODE_SolidPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg);
+
+        public static SDL_Surface* TTF_RenderUNICODE_Solid(TTF_Font font, string text, SDL_Color fg)
+        {
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            {
+                return TTF_RenderUNICODE_SolidPtr(font, (ushort*)textPointer, fg);
+            }
+        }
 
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderText_Solid_Wrapped")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -449,9 +565,17 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderUNICODE_Solid_Wrapped")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* TTF_RenderUNICODE_Solid_Wrapped(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static partial SDL_Surface* TTF_RenderUNICODE_Solid_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+
+        public static SDL_Surface* TTF_RenderUNICODE_Solid_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
+        {
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            {
+                return TTF_RenderUNICODE_Solid_WrappedPtr(font, (ushort*)textPointer, fg, wrapLength);
+            }
+        }
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -497,9 +621,17 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderUNICODE_Shaded")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* TTF_RenderUNICODE_Shaded(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg);
+        public static partial SDL_Surface* TTF_RenderUNICODE_ShadedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg);
+
+        public static SDL_Surface* TTF_RenderUNICODE_Shaded(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
+        {
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            {
+                return TTF_RenderUNICODE_ShadedPtr(font, (ushort*)textPointer, fg, bg);
+            }
+        }
 
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderText_Shaded_Wrapped")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -537,9 +669,17 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderUNICODE_Shaded_Wrapped")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* TTF_RenderUNICODE_Shaded_Wrapped(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static partial SDL_Surface* TTF_RenderUNICODE_Shaded_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+
+        public static SDL_Surface* TTF_RenderUNICODE_Shaded_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        {
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            {
+                return TTF_RenderUNICODE_Shaded_WrappedPtr(font, (ushort*)textPointer, fg, bg, wrapLength);
+            }
+        }
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -585,9 +725,17 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderUNICODE_Blended")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* TTF_RenderUNICODE_Blended(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg);
+        public static partial SDL_Surface* TTF_RenderUNICODE_BlendedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg);
+
+        public static SDL_Surface* TTF_RenderUNICODE_Blended(TTF_Font font, string text, SDL_Color fg)
+        {
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            {
+                return TTF_RenderUNICODE_BlendedPtr(font, (ushort*)textPointer, fg);
+            }
+        }
 
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderText_Blended_Wrapped")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -625,9 +773,17 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderUNICODE_Blended_Wrapped")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* TTF_RenderUNICODE_Blended_Wrapped(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static partial SDL_Surface* TTF_RenderUNICODE_Blended_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, [NativeTypeName("Uint32")] uint wrapLength);
+
+        public static SDL_Surface* TTF_RenderUNICODE_Blended_Wrapped(TTF_Font font, string text, SDL_Color fg, uint wrapLength)
+        {
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            {
+                return TTF_RenderUNICODE_Blended_WrappedPtr(font, (ushort*)textPointer, fg, wrapLength);
+            }
+        }
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -673,9 +829,17 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderUNICODE_LCD")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* TTF_RenderUNICODE_LCD(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg);
+        public static partial SDL_Surface* TTF_RenderUNICODE_LCDPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg);
+
+        public static SDL_Surface* TTF_RenderUNICODE_LCD(TTF_Font font, string text, SDL_Color fg, SDL_Color bg)
+        {
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            {
+                return TTF_RenderUNICODE_LCDPtr(font, (ushort*)textPointer, fg, bg);
+            }
+        }
 
         [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderText_LCD_Wrapped")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -713,9 +877,17 @@ namespace Janset.SDL2.Ttf
             }
         }
 
-        [LibraryImport("SDL2_ttf")]
+        [LibraryImport("SDL2_ttf", EntryPoint = "TTF_RenderUNICODE_LCD_Wrapped")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Surface* TTF_RenderUNICODE_LCD_Wrapped(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+        public static partial SDL_Surface* TTF_RenderUNICODE_LCD_WrappedPtr(TTF_Font font, [NativeTypeName("const Uint16 *")] ushort* text, SDL_Color fg, SDL_Color bg, [NativeTypeName("Uint32")] uint wrapLength);
+
+        public static SDL_Surface* TTF_RenderUNICODE_LCD_Wrapped(TTF_Font font, string text, SDL_Color fg, SDL_Color bg, uint wrapLength)
+        {
+            fixed (char* textPointer = text ?? throw new ArgumentNullException(nameof(text)))
+            {
+                return TTF_RenderUNICODE_LCD_WrappedPtr(font, (ushort*)textPointer, fg, bg, wrapLength);
+            }
+        }
 
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

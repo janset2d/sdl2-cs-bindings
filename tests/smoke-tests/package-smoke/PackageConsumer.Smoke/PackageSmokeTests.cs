@@ -234,7 +234,7 @@ public sealed class PackageSmokeTests
 
         fixed (uint* buffer = pixels)
         {
-            return SDL.SDL_RenderReadPixels(renderer, &area, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, (nint)buffer, GfxSize * sizeof(uint));
+            return SDL.SDL_RenderReadPixels(renderer, area, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, (nint)buffer, GfxSize * sizeof(uint));
         }
     }
 

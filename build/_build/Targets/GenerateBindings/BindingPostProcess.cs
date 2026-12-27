@@ -14,7 +14,7 @@ internal static class BindingPostProcess
             [
                 "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
                 "uniform-opaque", "callback-typing", "callback-field", "audio-cvt", "element-indexer", "pointer-aligned", "struct-layout", "constant-filter",
-                "enum-typing", "explicit-enum-bases", "text-forms",
+                "enum-typing", "explicit-enum-bases", "friendly-forms",
             ];
 
         foreach (var mode in modes)
@@ -107,8 +107,8 @@ internal static class BindingPostProcess
             case "explicit-enum-bases":
                 await files.RewriteAsync(directory, directory, new ExplicitEnumBases());
                 break;
-            case "text-forms":
-                await TextFormsRewriter.ApplyAsync(files, directory, profile);
+            case "friendly-forms":
+                await FriendlyFormsRewriter.ApplyAsync(files, directory, profile);
                 break;
             default:
                 throw new InvalidOperationException($"Unknown postprocess mode '{mode}'.");

@@ -96,6 +96,19 @@ namespace Janset.SDL2.Mixer
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_QuerySpec(int* frequency, [NativeTypeName("Uint16 *")] ushort* format, int* channels);
 
+        public static int Mix_QuerySpec(out int frequency, out ushort format, out int channels)
+        {
+            frequency = default;
+            format = default;
+            channels = default;
+            fixed (int* frequencyPointer = &frequency)
+            fixed (ushort* formatPointer = &format)
+            fixed (int* channelsPointer = &channels)
+            {
+                return Mix_QuerySpec(frequencyPointer, formatPointer, channelsPointer);
+            }
+        }
+
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_AllocateChannels(int numchans);

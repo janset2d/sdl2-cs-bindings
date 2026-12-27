@@ -435,14 +435,14 @@ public sealed class RectAbiTests
             if (clip is { } clipValue)
             {
                 SDL_Rect originalClip = clipValue;
-                SDL_bool clippedResult = SDL_EnclosePoints(pointsPointer, points.Length, &clipValue, &result);
+                SDL_bool clippedResult = SDL_EnclosePointsPtr(pointsPointer, points.Length, &clipValue, &result);
 
                 EnsurePointsUnchanged(points, originalPoints, nameof(points));
                 EnsureRectUnchanged(clipValue, originalClip, nameof(clip));
                 return (clippedResult, result);
             }
 
-            SDL_bool unclippedResult = SDL_EnclosePoints(pointsPointer, points.Length, null, &result);
+            SDL_bool unclippedResult = SDL_EnclosePointsPtr(pointsPointer, points.Length, null, &result);
 
             EnsurePointsUnchanged(points, originalPoints, nameof(points));
             return (unclippedResult, result);
@@ -458,14 +458,14 @@ public sealed class RectAbiTests
             if (clip is { } clipValue)
             {
                 SDL_Rect originalClip = clipValue;
-                SDL_bool result = SDL_EnclosePoints(pointsPointer, points.Length, &clipValue, null);
+                SDL_bool result = SDL_EnclosePointsPtr(pointsPointer, points.Length, &clipValue, null);
 
                 EnsurePointsUnchanged(points, originalPoints, nameof(points));
                 EnsureRectUnchanged(clipValue, originalClip, nameof(clip));
                 return result;
             }
 
-            SDL_bool unclippedResult = SDL_EnclosePoints(pointsPointer, points.Length, null, null);
+            SDL_bool unclippedResult = SDL_EnclosePointsPtr(pointsPointer, points.Length, null, null);
 
             EnsurePointsUnchanged(points, originalPoints, nameof(points));
             return unclippedResult;
@@ -526,14 +526,14 @@ public sealed class RectAbiTests
             if (clip is { } clipValue)
             {
                 SDL_FRect originalClip = clipValue;
-                SDL_bool clippedResult = SDL_EncloseFPoints(pointsPointer, points.Length, &clipValue, &result);
+                SDL_bool clippedResult = SDL_EncloseFPointsPtr(pointsPointer, points.Length, &clipValue, &result);
 
                 EnsureFPointsUnchanged(points, originalPoints, nameof(points));
                 EnsureFRectUnchanged(clipValue, originalClip, nameof(clip));
                 return (clippedResult, result);
             }
 
-            SDL_bool unclippedResult = SDL_EncloseFPoints(pointsPointer, points.Length, null, &result);
+            SDL_bool unclippedResult = SDL_EncloseFPointsPtr(pointsPointer, points.Length, null, &result);
 
             EnsureFPointsUnchanged(points, originalPoints, nameof(points));
             return (unclippedResult, result);

@@ -250,6 +250,14 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_JoystickAttachVirtualEx([NativeTypeName("const SDL_VirtualJoystickDesc *")] SDL_VirtualJoystickDesc* desc);
 
+        public static int SDL_JoystickAttachVirtualEx(in SDL_VirtualJoystickDesc desc)
+        {
+            fixed (SDL_VirtualJoystickDesc* descPointer = &desc)
+            {
+                return SDL_JoystickAttachVirtualEx(descPointer);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_JoystickDetachVirtual(int device_index);
@@ -354,6 +362,21 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_GetJoystickGUIDInfo([NativeTypeName("SDL_JoystickGUID")] Guid guid, [NativeTypeName("Uint16 *")] ushort* vendor, [NativeTypeName("Uint16 *")] ushort* product, [NativeTypeName("Uint16 *")] ushort* version, [NativeTypeName("Uint16 *")] ushort* crc16);
 
+        public static void SDL_GetJoystickGUIDInfo(Guid guid, out ushort vendor, out ushort product, out ushort version, out ushort crc16)
+        {
+            vendor = default;
+            product = default;
+            version = default;
+            crc16 = default;
+            fixed (ushort* vendorPointer = &vendor)
+            fixed (ushort* productPointer = &product)
+            fixed (ushort* versionPointer = &version)
+            fixed (ushort* crc16Pointer = &crc16)
+            {
+                SDL_GetJoystickGUIDInfo(guid, vendorPointer, productPointer, versionPointer, crc16Pointer);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool SDL_JoystickGetAttached(SDL_Joystick joystick);
@@ -396,6 +419,15 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool SDL_JoystickGetAxisInitialState(SDL_Joystick joystick, int axis, [NativeTypeName("Sint16 *")] short* state);
 
+        public static SDL_bool SDL_JoystickGetAxisInitialState(SDL_Joystick joystick, int axis, out short state)
+        {
+            state = default;
+            fixed (short* statePointer = &state)
+            {
+                return SDL_JoystickGetAxisInitialState(joystick, axis, statePointer);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("Uint8")]
@@ -404,6 +436,17 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_JoystickGetBall(SDL_Joystick joystick, int ball, int* dx, int* dy);
+
+        public static int SDL_JoystickGetBall(SDL_Joystick joystick, int ball, out int dx, out int dy)
+        {
+            dx = default;
+            dy = default;
+            fixed (int* dxPointer = &dx)
+            fixed (int* dyPointer = &dy)
+            {
+                return SDL_JoystickGetBall(joystick, ball, dxPointer, dyPointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

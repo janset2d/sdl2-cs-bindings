@@ -56,6 +56,15 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_WaitThread(SDL_Thread thread, int* status);
 
+        public static void SDL_WaitThread(SDL_Thread thread, out int status)
+        {
+            status = default;
+            fixed (int* statusPointer = &status)
+            {
+                SDL_WaitThread(thread, statusPointer);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_DetachThread(SDL_Thread thread);

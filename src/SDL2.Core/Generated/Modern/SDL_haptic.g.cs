@@ -260,6 +260,7 @@ namespace Janset.SDL2
         public SDL_HapticCustom custom;
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -324,13 +325,37 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_HapticEffectSupported(SDL_Haptic haptic, SDL_HapticEffect* effect);
 
+        public static int SDL_HapticEffectSupported(SDL_Haptic haptic, ref SDL_HapticEffect effect)
+        {
+            fixed (SDL_HapticEffect* effectPointer = &effect)
+            {
+                return SDL_HapticEffectSupported(haptic, effectPointer);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_HapticNewEffect(SDL_Haptic haptic, SDL_HapticEffect* effect);
 
+        public static int SDL_HapticNewEffect(SDL_Haptic haptic, ref SDL_HapticEffect effect)
+        {
+            fixed (SDL_HapticEffect* effectPointer = &effect)
+            {
+                return SDL_HapticNewEffect(haptic, effectPointer);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_HapticUpdateEffect(SDL_Haptic haptic, int effect, SDL_HapticEffect* data);
+
+        public static int SDL_HapticUpdateEffect(SDL_Haptic haptic, int effect, ref SDL_HapticEffect data)
+        {
+            fixed (SDL_HapticEffect* dataPointer = &data)
+            {
+                return SDL_HapticUpdateEffect(haptic, effect, dataPointer);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -447,4 +472,5 @@ namespace Janset.SDL2
         [NativeTypeName("#define SDL_HAPTIC_INFINITY 4294967295U")]
         public const uint SDL_HAPTIC_INFINITY = 4294967295U;
     }
+    #nullable restore
 }

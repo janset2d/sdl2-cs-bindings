@@ -16,6 +16,7 @@ namespace Janset.SDL2
         SDL_SENSOR_GYRO_R,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -78,9 +79,29 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_SensorGetData(SDL_Sensor sensor, float* data, int num_values);
 
+        public static int SDL_SensorGetData(SDL_Sensor sensor, Span<float> data)
+        {
+            float dataEmpty = default;
+            fixed (float* dataPointer = data)
+            {
+                return SDL_SensorGetData(sensor, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+            }
+        }
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_SensorGetDataWithTimestamp(SDL_Sensor sensor, [NativeTypeName("Uint64 *")] ulong* timestamp, float* data, int num_values);
+
+        public static int SDL_SensorGetDataWithTimestamp(SDL_Sensor sensor, out ulong timestamp, Span<float> data)
+        {
+            timestamp = default;
+            float dataEmpty = default;
+            fixed (ulong* timestampPointer = &timestamp)
+            fixed (float* dataPointer = data)
+            {
+                return SDL_SensorGetDataWithTimestamp(sensor, timestampPointer, dataPointer != null ? dataPointer : &dataEmpty, data.Length);
+            }
+        }
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -93,4 +114,5 @@ namespace Janset.SDL2
         [NativeTypeName("#define SDL_STANDARD_GRAVITY 9.80665f")]
         public const float SDL_STANDARD_GRAVITY = 9.80665f;
     }
+    #nullable restore
 }

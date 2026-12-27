@@ -22,6 +22,15 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GetVersion(SDL_version* ver);
 
+        public static void SDL_GetVersion(out SDL_version ver)
+        {
+            ver = default;
+            fixed (SDL_version* verPointer = &ver)
+            {
+                SDL_GetVersion(verPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetRevision")]
         [return: NativeTypeName("const char *")]
         public static extern byte* SDL_GetRevisionPtr();

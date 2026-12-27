@@ -24,6 +24,15 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_GetVersion(SDL_version* ver);
 
+        public static void SDL_GetVersion(out SDL_version ver)
+        {
+            ver = default;
+            fixed (SDL_version* verPointer = &ver)
+            {
+                SDL_GetVersion(verPointer);
+            }
+        }
+
         [LibraryImport("SDL2", EntryPoint = "SDL_GetRevision")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]

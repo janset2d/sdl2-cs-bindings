@@ -63,6 +63,15 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_WaitThread(SDL_Thread thread, int* status);
 
+        public static void SDL_WaitThread(SDL_Thread thread, out int status)
+        {
+            status = default;
+            fixed (int* statusPointer = &status)
+            {
+                SDL_WaitThread(thread, statusPointer);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_DetachThread(SDL_Thread thread);
 

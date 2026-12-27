@@ -72,26 +72,39 @@ namespace Janset.SDL2
         [return: NativeTypeName("void*")]
         public static extern nint SDL_LoadFile_RW(SDL_RWops src, [NativeTypeName("size_t *")] nuint* datasize, int freesrc);
 
+        public static nint SDL_LoadFile_RW(SDL_RWops src, out nuint datasize, int freesrc)
+        {
+            datasize = default;
+            fixed (nuint* datasizePointer = &datasize)
+            {
+                return SDL_LoadFile_RW(src, datasizePointer, freesrc);
+            }
+        }
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_LoadFile")]
         [return: NativeTypeName("void*")]
         public static extern nint SDL_LoadFilePtr([NativeTypeName("const char *")] byte* file, [NativeTypeName("size_t *")] nuint* datasize);
 
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
-        public static nint SDL_LoadFile(string file, nuint* datasize)
+        public static nint SDL_LoadFile(string file, out nuint datasize)
         {
             using var fileText = new NativeText(file ?? throw new ArgumentNullException(nameof(file)), stackalloc byte[NativeText.StackSize]);
+            datasize = default;
             fixed (byte* filePointer = fileText)
+            fixed (nuint* datasizePointer = &datasize)
             {
-                return SDL_LoadFilePtr(filePointer, datasize);
+                return SDL_LoadFilePtr(filePointer, datasizePointer);
             }
         }
 
-        public static nint SDL_LoadFile(ReadOnlySpan<byte> file, nuint* datasize)
+        public static nint SDL_LoadFile(ReadOnlySpan<byte> file, out nuint datasize)
         {
             using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
+            datasize = default;
             fixed (byte* filePointer = fileText)
+            fixed (nuint* datasizePointer = &datasize)
             {
-                return SDL_LoadFilePtr(filePointer, datasize);
+                return SDL_LoadFilePtr(filePointer, datasizePointer);
             }
         }
 

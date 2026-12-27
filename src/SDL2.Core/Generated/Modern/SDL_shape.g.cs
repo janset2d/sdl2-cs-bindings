@@ -58,6 +58,15 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDL_GetShapedWindowMode(SDL_Window window, SDL_WindowShapeMode* shape_mode);
 
+        public static int SDL_GetShapedWindowMode(SDL_Window window, out SDL_WindowShapeMode shape_mode)
+        {
+            shape_mode = default;
+            fixed (SDL_WindowShapeMode* shape_modePointer = &shape_mode)
+            {
+                return SDL_GetShapedWindowMode(window, shape_modePointer);
+            }
+        }
+
         [NativeTypeName("#define SDL_NONSHAPEABLE_WINDOW -1")]
         public const int SDL_NONSHAPEABLE_WINDOW = -1;
 

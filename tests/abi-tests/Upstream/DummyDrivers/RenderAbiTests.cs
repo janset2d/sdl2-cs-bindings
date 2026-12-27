@@ -181,7 +181,7 @@ public sealed class RenderAbiTests
                     clearColorResult = SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
                     clearResult = SDL_RenderClear(renderer);
                     fillColorResult = SDL_SetRenderDrawColor(renderer, 13, 73, 200, SDL_ALPHA_OPAQUE);
-                    fillRectResult = SDL_RenderFillRect(renderer, &rect);
+                    fillRectResult = SDL_RenderFillRect(renderer, rect);
                     pointColorResult = SDL_SetRenderDrawColor(renderer, 200, 0, 100, SDL_ALPHA_OPAQUE);
                     drawPointResult = SDL_RenderDrawPoint(renderer, 3, 5);
                     lineColorResult = SDL_SetRenderDrawColor(renderer, 0, 255, 0, SDL_ALPHA_OPAQUE);
@@ -259,7 +259,7 @@ public sealed class RenderAbiTests
                             setColorModResult = SDL_SetTextureColorMod(texture, 255, 128, 64);
                         }
 
-                        renderCopyResult = SDL_RenderCopy(renderer, texture, null, &destination);
+                        renderCopyResult = SDL_RenderCopy(renderer, texture, null, destination);
                         SDL_RenderPresent(renderer);
                     }
                 }

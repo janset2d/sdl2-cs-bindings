@@ -22,40 +22,72 @@ namespace Janset.SDL2.Gfx
         public const int SDL2_GFXPRIMITIVES_MINOR = 1;
         public const int SMOOTHING_OFF = 0;
         public const int SMOOTHING_ON = 1;
+        public static uint SDL_framerateDelay(ref Janset.SDL2.Gfx.FPSmanager manager) { }
         public static unsafe uint SDL_framerateDelay(Janset.SDL2.Gfx.FPSmanager* manager) { }
+        public static int SDL_getFramecount(ref Janset.SDL2.Gfx.FPSmanager manager) { }
         public static unsafe int SDL_getFramecount(Janset.SDL2.Gfx.FPSmanager* manager) { }
+        public static int SDL_getFramerate(ref Janset.SDL2.Gfx.FPSmanager manager) { }
         public static unsafe int SDL_getFramerate(Janset.SDL2.Gfx.FPSmanager* manager) { }
+        public static int SDL_imageFilterAbsDiff(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterAbsDiff(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterAdd(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterAdd(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterAddByte(System.Span<byte> Src1, System.Span<byte> Dest, byte C) { }
         public static unsafe int SDL_imageFilterAddByte(byte* Src1, byte* Dest, uint length, byte C) { }
+        public static int SDL_imageFilterAddByteToHalf(System.Span<byte> Src1, System.Span<byte> Dest, byte C) { }
         public static unsafe int SDL_imageFilterAddByteToHalf(byte* Src1, byte* Dest, uint length, byte C) { }
+        public static int SDL_imageFilterAddUint(System.Span<byte> Src1, System.Span<byte> Dest, uint C) { }
         public static unsafe int SDL_imageFilterAddUint(byte* Src1, byte* Dest, uint length, uint C) { }
+        public static int SDL_imageFilterBinarizeUsingThreshold(System.Span<byte> Src1, System.Span<byte> Dest, byte T) { }
         public static unsafe int SDL_imageFilterBinarizeUsingThreshold(byte* Src1, byte* Dest, uint length, byte T) { }
+        public static int SDL_imageFilterBitAnd(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterBitAnd(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterBitNegation(System.Span<byte> Src1, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterBitNegation(byte* Src1, byte* Dest, uint length) { }
+        public static int SDL_imageFilterBitOr(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterBitOr(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterClipToRange(System.Span<byte> Src1, System.Span<byte> Dest, byte Tmin, byte Tmax) { }
         public static unsafe int SDL_imageFilterClipToRange(byte* Src1, byte* Dest, uint length, byte Tmin, byte Tmax) { }
+        public static int SDL_imageFilterDiv(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterDiv(byte* Src1, byte* Src2, byte* Dest, uint length) { }
         public static int SDL_imageFilterMMXdetect() { }
         public static void SDL_imageFilterMMXoff() { }
         public static void SDL_imageFilterMMXon() { }
+        public static int SDL_imageFilterMean(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterMean(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterMult(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterMult(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterMultByByte(System.Span<byte> Src1, System.Span<byte> Dest, byte C) { }
         public static unsafe int SDL_imageFilterMultByByte(byte* Src1, byte* Dest, uint length, byte C) { }
+        public static int SDL_imageFilterMultDivby2(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterMultDivby2(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterMultDivby4(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterMultDivby4(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterMultNor(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterMultNor(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterNormalizeLinear(System.Span<byte> Src, System.Span<byte> Dest, int Cmin, int Cmax, int Nmin, int Nmax) { }
         public static unsafe int SDL_imageFilterNormalizeLinear(byte* Src, byte* Dest, uint length, int Cmin, int Cmax, int Nmin, int Nmax) { }
+        public static int SDL_imageFilterShiftLeft(System.Span<byte> Src1, System.Span<byte> Dest, byte N) { }
         public static unsafe int SDL_imageFilterShiftLeft(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static int SDL_imageFilterShiftLeftByte(System.Span<byte> Src1, System.Span<byte> Dest, byte N) { }
         public static unsafe int SDL_imageFilterShiftLeftByte(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static int SDL_imageFilterShiftLeftUint(System.Span<byte> Src1, System.Span<byte> Dest, byte N) { }
         public static unsafe int SDL_imageFilterShiftLeftUint(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static int SDL_imageFilterShiftRight(System.Span<byte> Src1, System.Span<byte> Dest, byte N) { }
         public static unsafe int SDL_imageFilterShiftRight(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static int SDL_imageFilterShiftRightAndMultByByte(System.Span<byte> Src1, System.Span<byte> Dest, byte N, byte C) { }
         public static unsafe int SDL_imageFilterShiftRightAndMultByByte(byte* Src1, byte* Dest, uint length, byte N, byte C) { }
+        public static int SDL_imageFilterShiftRightUint(System.Span<byte> Src1, System.Span<byte> Dest, byte N) { }
         public static unsafe int SDL_imageFilterShiftRightUint(byte* Src1, byte* Dest, uint length, byte N) { }
+        public static int SDL_imageFilterSub(System.Span<byte> Src1, System.Span<byte> Src2, System.Span<byte> Dest) { }
         public static unsafe int SDL_imageFilterSub(byte* Src1, byte* Src2, byte* Dest, uint length) { }
+        public static int SDL_imageFilterSubByte(System.Span<byte> Src1, System.Span<byte> Dest, byte C) { }
         public static unsafe int SDL_imageFilterSubByte(byte* Src1, byte* Dest, uint length, byte C) { }
+        public static int SDL_imageFilterSubUint(System.Span<byte> Src1, System.Span<byte> Dest, uint C) { }
         public static unsafe int SDL_imageFilterSubUint(byte* Src1, byte* Dest, uint length, uint C) { }
+        public static void SDL_initFramerate(out Janset.SDL2.Gfx.FPSmanager manager) { }
         public static unsafe void SDL_initFramerate(Janset.SDL2.Gfx.FPSmanager* manager) { }
+        public static int SDL_setFramerate(ref Janset.SDL2.Gfx.FPSmanager manager, uint rate) { }
         public static unsafe int SDL_setFramerate(Janset.SDL2.Gfx.FPSmanager* manager, uint rate) { }
         public static int aacircleColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, uint color) { }
         public static int aacircleRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, byte r, byte g, byte b, byte a) { }
@@ -63,13 +95,17 @@ namespace Janset.SDL2.Gfx
         public static int aaellipseRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
         public static int aalineColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
         public static int aalineRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
+        public static int aapolygonColor(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<short> vx, System.ReadOnlySpan<short> vy, uint color) { }
         public static unsafe int aapolygonColor(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
+        public static int aapolygonRGBA(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<short> vx, System.ReadOnlySpan<short> vy, byte r, byte g, byte b, byte a) { }
         public static unsafe int aapolygonRGBA(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
         public static int aatrigonColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
         public static int aatrigonRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
         public static int arcColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
         public static int arcRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
+        public static int bezierColor(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<short> vx, System.ReadOnlySpan<short> vy, int s, uint color) { }
         public static unsafe int bezierColor(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, int s, uint color) { }
+        public static int bezierRGBA(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<short> vx, System.ReadOnlySpan<short> vy, int s, byte r, byte g, byte b, byte a) { }
         public static unsafe int bezierRGBA(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, int s, byte r, byte g, byte b, byte a) { }
         public static int boxColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
         public static int boxRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
@@ -85,7 +121,9 @@ namespace Janset.SDL2.Gfx
         public static int filledEllipseRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rx, short ry, byte r, byte g, byte b, byte a) { }
         public static int filledPieColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, uint color) { }
         public static int filledPieRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
+        public static int filledPolygonColor(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<short> vx, System.ReadOnlySpan<short> vy, uint color) { }
         public static unsafe int filledPolygonColor(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
+        public static int filledPolygonRGBA(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<short> vx, System.ReadOnlySpan<short> vy, byte r, byte g, byte b, byte a) { }
         public static unsafe int filledPolygonRGBA(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
         public static int filledTrigonColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, uint color) { }
         public static int filledTrigonRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short x3, short y3, byte r, byte g, byte b, byte a) { }
@@ -99,13 +137,17 @@ namespace Janset.SDL2.Gfx
         public static int pieRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, short rad, short start, short end, byte r, byte g, byte b, byte a) { }
         public static int pixelColor(Janset.SDL2.SDL_Renderer renderer, short x, short y, uint color) { }
         public static int pixelRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y, byte r, byte g, byte b, byte a) { }
+        public static int polygonColor(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<short> vx, System.ReadOnlySpan<short> vy, uint color) { }
         public static unsafe int polygonColor(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, uint color) { }
+        public static int polygonRGBA(Janset.SDL2.SDL_Renderer renderer, System.ReadOnlySpan<short> vx, System.ReadOnlySpan<short> vy, byte r, byte g, byte b, byte a) { }
         public static unsafe int polygonRGBA(Janset.SDL2.SDL_Renderer renderer, short* vx, short* vy, int n, byte r, byte g, byte b, byte a) { }
         public static int rectangleColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, uint color) { }
         public static int rectangleRGBA(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, byte r, byte g, byte b, byte a) { }
         public static unsafe Janset.SDL2.SDL_Surface* rotateSurface90Degrees(Janset.SDL2.SDL_Surface* src, int numClockwiseTurns) { }
         public static unsafe Janset.SDL2.SDL_Surface* rotozoomSurface(Janset.SDL2.SDL_Surface* src, double angle, double zoom, int smooth) { }
+        public static void rotozoomSurfaceSize(int width, int height, double angle, double zoom, out int dstwidth, out int dstheight) { }
         public static unsafe void rotozoomSurfaceSize(int width, int height, double angle, double zoom, int* dstwidth, int* dstheight) { }
+        public static void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, double zoomy, out int dstwidth, out int dstheight) { }
         public static unsafe void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, double zoomy, int* dstwidth, int* dstheight) { }
         public static unsafe Janset.SDL2.SDL_Surface* rotozoomSurfaceXY(Janset.SDL2.SDL_Surface* src, double angle, double zoomx, double zoomy, int smooth) { }
         public static int roundedBoxColor(Janset.SDL2.SDL_Renderer renderer, short x1, short y1, short x2, short y2, short rad, uint color) { }
@@ -123,6 +165,7 @@ namespace Janset.SDL2.Gfx
         public static int vlineColor(Janset.SDL2.SDL_Renderer renderer, short x, short y1, short y2, uint color) { }
         public static int vlineRGBA(Janset.SDL2.SDL_Renderer renderer, short x, short y1, short y2, byte r, byte g, byte b, byte a) { }
         public static unsafe Janset.SDL2.SDL_Surface* zoomSurface(Janset.SDL2.SDL_Surface* src, double zoomx, double zoomy, int smooth) { }
+        public static void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, out int dstwidth, out int dstheight) { }
         public static unsafe void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int* dstwidth, int* dstheight) { }
     }
 }

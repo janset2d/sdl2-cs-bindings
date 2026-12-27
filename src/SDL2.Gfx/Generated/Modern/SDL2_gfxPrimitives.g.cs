@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Janset.SDL2.Gfx
 {
+    #nullable enable
     public static unsafe partial class SDL2_gfx
     {
         [LibraryImport("SDL2_gfx")]
@@ -185,25 +186,121 @@ namespace Janset.SDL2.Gfx
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int polygonColor(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, [NativeTypeName("Uint32")] uint color);
 
+        public static int polygonColor(SDL_Renderer renderer, ReadOnlySpan<short> vx, ReadOnlySpan<short> vy, uint color)
+        {
+            if (vy.Length != vx.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'vx'.", nameof(vy));
+            }
+
+            short vxEmpty = default;
+            short vyEmpty = default;
+            fixed (short* vxPointer = vx)
+            fixed (short* vyPointer = vy)
+            {
+                return polygonColor(renderer, vxPointer != null ? vxPointer : &vxEmpty, vyPointer != null ? vyPointer : &vyEmpty, vx.Length, color);
+            }
+        }
+
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int polygonRGBA(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b, [NativeTypeName("Uint8")] byte a);
+
+        public static int polygonRGBA(SDL_Renderer renderer, ReadOnlySpan<short> vx, ReadOnlySpan<short> vy, byte r, byte g, byte b, byte a)
+        {
+            if (vy.Length != vx.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'vx'.", nameof(vy));
+            }
+
+            short vxEmpty = default;
+            short vyEmpty = default;
+            fixed (short* vxPointer = vx)
+            fixed (short* vyPointer = vy)
+            {
+                return polygonRGBA(renderer, vxPointer != null ? vxPointer : &vxEmpty, vyPointer != null ? vyPointer : &vyEmpty, vx.Length, r, g, b, a);
+            }
+        }
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int aapolygonColor(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, [NativeTypeName("Uint32")] uint color);
 
+        public static int aapolygonColor(SDL_Renderer renderer, ReadOnlySpan<short> vx, ReadOnlySpan<short> vy, uint color)
+        {
+            if (vy.Length != vx.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'vx'.", nameof(vy));
+            }
+
+            short vxEmpty = default;
+            short vyEmpty = default;
+            fixed (short* vxPointer = vx)
+            fixed (short* vyPointer = vy)
+            {
+                return aapolygonColor(renderer, vxPointer != null ? vxPointer : &vxEmpty, vyPointer != null ? vyPointer : &vyEmpty, vx.Length, color);
+            }
+        }
+
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int aapolygonRGBA(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b, [NativeTypeName("Uint8")] byte a);
+
+        public static int aapolygonRGBA(SDL_Renderer renderer, ReadOnlySpan<short> vx, ReadOnlySpan<short> vy, byte r, byte g, byte b, byte a)
+        {
+            if (vy.Length != vx.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'vx'.", nameof(vy));
+            }
+
+            short vxEmpty = default;
+            short vyEmpty = default;
+            fixed (short* vxPointer = vx)
+            fixed (short* vyPointer = vy)
+            {
+                return aapolygonRGBA(renderer, vxPointer != null ? vxPointer : &vxEmpty, vyPointer != null ? vyPointer : &vyEmpty, vx.Length, r, g, b, a);
+            }
+        }
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int filledPolygonColor(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, [NativeTypeName("Uint32")] uint color);
 
+        public static int filledPolygonColor(SDL_Renderer renderer, ReadOnlySpan<short> vx, ReadOnlySpan<short> vy, uint color)
+        {
+            if (vy.Length != vx.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'vx'.", nameof(vy));
+            }
+
+            short vxEmpty = default;
+            short vyEmpty = default;
+            fixed (short* vxPointer = vx)
+            fixed (short* vyPointer = vy)
+            {
+                return filledPolygonColor(renderer, vxPointer != null ? vxPointer : &vxEmpty, vyPointer != null ? vyPointer : &vyEmpty, vx.Length, color);
+            }
+        }
+
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int filledPolygonRGBA(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b, [NativeTypeName("Uint8")] byte a);
+
+        public static int filledPolygonRGBA(SDL_Renderer renderer, ReadOnlySpan<short> vx, ReadOnlySpan<short> vy, byte r, byte g, byte b, byte a)
+        {
+            if (vy.Length != vx.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'vx'.", nameof(vy));
+            }
+
+            short vxEmpty = default;
+            short vyEmpty = default;
+            fixed (short* vxPointer = vx)
+            fixed (short* vyPointer = vy)
+            {
+                return filledPolygonRGBA(renderer, vxPointer != null ? vxPointer : &vxEmpty, vyPointer != null ? vyPointer : &vyEmpty, vx.Length, r, g, b, a);
+            }
+        }
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -213,9 +310,41 @@ namespace Janset.SDL2.Gfx
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int bezierColor(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, int s, [NativeTypeName("Uint32")] uint color);
 
+        public static int bezierColor(SDL_Renderer renderer, ReadOnlySpan<short> vx, ReadOnlySpan<short> vy, int s, uint color)
+        {
+            if (vy.Length != vx.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'vx'.", nameof(vy));
+            }
+
+            short vxEmpty = default;
+            short vyEmpty = default;
+            fixed (short* vxPointer = vx)
+            fixed (short* vyPointer = vy)
+            {
+                return bezierColor(renderer, vxPointer != null ? vxPointer : &vxEmpty, vyPointer != null ? vyPointer : &vyEmpty, vx.Length, s, color);
+            }
+        }
+
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int bezierRGBA(SDL_Renderer renderer, [NativeTypeName("const Sint16 *")] short* vx, [NativeTypeName("const Sint16 *")] short* vy, int n, int s, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b, [NativeTypeName("Uint8")] byte a);
+
+        public static int bezierRGBA(SDL_Renderer renderer, ReadOnlySpan<short> vx, ReadOnlySpan<short> vy, int s, byte r, byte g, byte b, byte a)
+        {
+            if (vy.Length != vx.Length)
+            {
+                throw new ArgumentException("It needs as many elements as 'vx'.", nameof(vy));
+            }
+
+            short vxEmpty = default;
+            short vyEmpty = default;
+            fixed (short* vxPointer = vx)
+            fixed (short* vyPointer = vy)
+            {
+                return bezierRGBA(renderer, vxPointer != null ? vxPointer : &vxEmpty, vyPointer != null ? vyPointer : &vyEmpty, vx.Length, s, r, g, b, a);
+            }
+        }
 
         [LibraryImport("SDL2_gfx")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -250,4 +379,5 @@ namespace Janset.SDL2.Gfx
         [NativeTypeName("#define SDL2_GFXPRIMITIVES_MICRO 0")]
         public const int SDL2_GFXPRIMITIVES_MICRO = 0;
     }
+    #nullable restore
 }

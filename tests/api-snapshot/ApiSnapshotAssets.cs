@@ -61,7 +61,11 @@ internal static class ApiSnapshotAssets
     {
         var assetPath = PathOf(family, targetFramework);
 
-        return ComposeBaseline(RenderPublicApi(assetPath, BaselineOptions), FunctionPointerSignatures.List(assetPath));
+        // The older frameworks know nint as IntPtr with an attribute, and the renderer writes one type under both names.
+        var publicApi = RenderPublicApi(assetPath, BaselineOptions)
+            .Replace("System.IntPtr", "nint", StringComparison.Ordinal)
+            .Replace("System.UIntPtr", "nuint", StringComparison.Ordinal);
+        return ComposeBaseline(publicApi, FunctionPointerSignatures.List(assetPath));
     }
 
     /// <summary>Opens the asset as metadata only, so an asset of any framework renders without being loaded for execution.</summary>

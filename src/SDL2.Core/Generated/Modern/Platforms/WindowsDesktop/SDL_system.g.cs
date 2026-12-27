@@ -6,6 +6,7 @@ using System.Runtime.Versioning;
 
 namespace Janset.SDL2
 {
+    #nullable enable
     public static unsafe partial class SDL
     {
         #if NET5_0_OR_GREATER
@@ -57,5 +58,21 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, int* adapterIndex, int* outputIndex);
+
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+
+        public static SDL_bool SDL_DXGIGetOutputInfo(int displayIndex, out int adapterIndex, out int outputIndex)
+        {
+            adapterIndex = default;
+            outputIndex = default;
+            fixed (int* adapterIndexPointer = &adapterIndex)
+            fixed (int* outputIndexPointer = &outputIndex)
+            {
+                return SDL_DXGIGetOutputInfo(displayIndex, adapterIndexPointer, outputIndexPointer);
+            }
+        }
     }
+    #nullable restore
 }

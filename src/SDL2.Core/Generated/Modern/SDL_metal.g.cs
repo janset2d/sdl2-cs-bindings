@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Janset.SDL2
 {
+    #nullable enable
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -22,5 +23,17 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_Metal_GetDrawableSize(SDL_Window window, int* w, int* h);
+
+        public static void SDL_Metal_GetDrawableSize(SDL_Window window, out int w, out int h)
+        {
+            w = default;
+            h = default;
+            fixed (int* wPointer = &w)
+            fixed (int* hPointer = &h)
+            {
+                SDL_Metal_GetDrawableSize(window, wPointer, hPointer);
+            }
+        }
     }
+    #nullable restore
 }
