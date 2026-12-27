@@ -1,13 +1,10 @@
 name: .NET Setup
-description: Install the repository SDK, optional extra SDK channels, and the NuGet cache.
+description: Install the repository SDK and optional extra SDK channels.
 
 inputs:
   extra-versions:
     description: Newline-separated extra SDK channels to install alongside global.json.
     default: ''
-  nuget-cache:
-    description: Restore the NuGet cache ('true'), also write it on master ('save'), or do nothing ('false').
-    default: 'true'
 
 runs:
   using: composite
@@ -16,7 +13,3 @@ runs:
       with:
         global-json-file: global.json
         dotnet-version: ${{ inputs.extra-versions }}
-    - uses: ./.github/actions/nuget-cache
-      if: inputs.nuget-cache != 'false'
-      with:
-        save: ${{ inputs.nuget-cache == 'save' }}

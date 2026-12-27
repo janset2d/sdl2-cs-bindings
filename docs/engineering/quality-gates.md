@@ -193,12 +193,12 @@ empty catches, arbitrary test delays and central-package-management bypasses.
 
 ```pwsh
 dotnet tool restore
-dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
+dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,temp/**,**/bin/**,**/obj/**"
 ```
 
 The exclusions mirror [.slopwatch/slopwatch.json](../../.slopwatch/slopwatch.json).
 They cover generated payloads, upstream submodules, installed natives, reference clones,
-the CI package cache, scratch work and build output. Fix a new finding. The baseline is empty and stays
+scratch work and build output. Fix a new finding. The baseline is empty and stays
 empty: Slopwatch gives an entry of a project file another identity on Linux than on Windows, so one
 baseline cannot serve both.
 

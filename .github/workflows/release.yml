@@ -95,8 +95,6 @@ jobs:
           submodules: recursive
           fetch-depth: 0
       - uses: ./.github/actions/dotnet-setup
-        with:
-          nuget-cache: 'false'
       - uses: ./.github/actions/cake-host
       - name: Resolve manifest-derived dispatch versions
         if: ${{ github.event_name == 'schedule' || inputs.mode == 'manifest-derived' }}
@@ -130,8 +128,6 @@ jobs:
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
-        with:
-          nuget-cache: 'false'
       - uses: ./.github/actions/cake-host
       - name: Download versions.json
         uses: actions/download-artifact@v8
@@ -159,8 +155,6 @@ jobs:
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
-        with:
-          nuget-cache: 'false'
       - uses: ./.github/actions/cake-host
       - name: Emit matrix JSON
         run: >
@@ -197,7 +191,6 @@ jobs:
       - uses: ./.github/actions/dotnet-setup
         with:
           extra-versions: 10.0.x
-          nuget-cache: 'false'
       - uses: ./.github/actions/platform-build-prereqs
       - uses: ./.github/actions/vcpkg-setup
         with:
@@ -262,8 +255,6 @@ jobs:
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
-        with:
-          nuget-cache: 'false'
       - uses: ./.github/actions/cake-host
       - name: Download every RID's harvest output
         uses: actions/download-artifact@v8
@@ -378,8 +369,6 @@ jobs:
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
-        with:
-          nuget-cache: 'false'
       - uses: ./.github/actions/cake-host
       - name: Download nupkg artifacts
         uses: actions/download-artifact@v8
@@ -415,8 +404,6 @@ jobs:
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
-        with:
-          nuget-cache: 'false'
       - uses: ./.github/actions/cake-host
       - name: Download nupkg artifacts
         uses: actions/download-artifact@v8
