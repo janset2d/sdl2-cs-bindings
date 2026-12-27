@@ -98,16 +98,19 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
         var name = record.Identifier.ValueText;
         var type = TypeName(name);
         var members = new StringBuilder();
-        var unused = fields.Keys.ToHashSet(StringComparer.Ordinal);
+        var declared = Fields(record).ToList();
         _seen.Add(name);
 
-        foreach (var (field, fieldType, nativeType) in Fields(record))
+        foreach (var field in declared)
         {
-            unused.Remove(field.TrimStart('@'));
-            AppendMember(members, name, (field, fieldType, nativeType), fields.GetValueOrDefault(field.TrimStart('@')));
+            AppendMember(members, name, field, fields.GetValueOrDefault(field.Name.TrimStart('@')));
         }
 
-        _errors.UnionWith(unused.Select(field => $"'{name}' has no field '{field}'"));
+        var lengths = fields.Values.Select(kind => FriendlyFormKind.Parse(kind).Length).Where(length => length.Length > 0);
+        _errors.UnionWith(fields.Keys
+            .Concat(lengths)
+            .Except(declared.Select(field => field.Name.TrimStart('@')), StringComparer.Ordinal)
+            .Select(field => $"'{name}' has no field '{field}'"));
 
         var source = $$"""
             [StructLayout(LayoutKind.Sequential)]
@@ -166,7 +169,7 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
     {
         var value = $"_value->{field.Name}";
         var type = field.Type.ToString();
-        var recordType = Replace(field.Type).ToString();
+        var readType = Replace(field.Type);
         var span = FriendlyFormKind.Parse(kind ?? string.Empty);
 
         if (kind == Hidden)
@@ -176,7 +179,7 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
 
         if (span is { Name: Text, Length.Length: 0 } && field.NativeType is "const char *" or "char *")
         {
-            var words = field.Name.Split('_').Select(word => char.ToUpperInvariant(word[0]) + word[1..]);
+            var words = field.Name.TrimStart('@').Split('_').Select(word => char.ToUpperInvariant(word[0]) + word[1..]);
             Line(members, $"public ReadOnlySpan<byte> {field.Name} => new ReadOnlySpan<byte>({value}, NativeText.Length((nint){value}));");
             Line(members, span.TakesNull
                 ? $"public string? Get{string.Concat(words)}() => {value} == null ? null : NativeText.Read((nint){value});"
@@ -188,15 +191,15 @@ internal sealed class RecordTypesRewriter(BindingGenerationConfig profile, IRead
             var length = $"checked((int)_value->{span.Length})";
             Line(members, $"public {span.Name}<{element}> {field.Name} => new {span.Name}<{element}>({value}, {length});");
         }
-        else if ((field.Type is PointerTypeSyntax && recordType == type) || field.NativeType == Buffer || kind is not (null or Writable))
+        else if (readType is PointerTypeSyntax || field.NativeType == Buffer || kind is not (null or Writable))
         {
             _errors.Add($"'{record}.{field.Name}' of type {type} takes no '{kind}': name it {Hidden}, {Text} or a span with its length");
         }
         else
         {
-            Line(members, kind == Writable
-                ? $"public {recordType} {field.Name}\n    {{\n        get => {value};\n        set => {value} = value;\n    }}"
-                : $"public {recordType} {field.Name} => {value};");
+            var result = readType.ToString();
+            var property = $"public {result} {field.Name}";
+            Line(members, kind == Writable ? $"{property}\n    {{\n        get => {value};\n        set => {value} = value;\n    }}" : $"{property} => {value};");
         }
     }
 

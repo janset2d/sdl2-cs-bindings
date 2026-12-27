@@ -274,9 +274,8 @@ public sealed class PackageSmokeTests
 
     private static unsafe byte[] LinkedMajors()
     {
-        SDL_version core;
-        SDL.SDL_GetVersion(&core);
-        return [core.major, SDL_image.IMG_Linked_Version()->major, SDL_mixer.Mix_Linked_Version()->major, SDL_ttf.TTF_Linked_Version()->major];
+        SDL.SDL_GetVersion(out var core);
+        return [core.major, SDL_image.IMG_Linked_Version().major, SDL_mixer.Mix_Linked_Version().major, SDL_ttf.TTF_Linked_Version().major];
     }
 
     private static unsafe (List<int> Seen, List<int> Queued) PushThroughFilter(int[] codes)
