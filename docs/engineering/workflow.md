@@ -53,7 +53,8 @@ A finding that the change at hand does not fix gets a record before the work mov
 
 Product, test and documentation findings become GitHub issues. Capture current reality, why it
 matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
-an optional `platform:*` label, and an existing milestone. A new issue starts at `needs-triage`;
+an optional `platform:*` label, and an existing milestone: the one of the next public release for all that the release waits for,
+so that its page shows how far it is. A new issue starts at `needs-triage`;
 [the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
 A review or an audit that finds two rules in conflict files the issue before it ends: a report that only mentions it is
 read once. Deferred work has an issue, and the roadmap names it in one line under the time it belongs to. Close a declined issue as not
@@ -65,6 +66,7 @@ would find the same thing again. A reading without a pull request puts that line
 was asked for. Scratch notes, session messages, and review reports are evidence, not records.
 
 ## Design proposals
+An issue or a pull request that waits for a decision of the maintainer has the label `ready-for-human`, and loses it with the answer.
 
 A question about the design reaches the maintainer with these answers, in plain words. Without them he has to ask
 for each one, and the proposal looks like a shortcut.

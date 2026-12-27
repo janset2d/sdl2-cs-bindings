@@ -16,7 +16,7 @@ without regenerating. No published package carries the generated bindings yet.
 
 ## Next
 
-In this order:
+The milestone [First SDL2 preview](https://github.com/janset2d/sdl2-cs-bindings/milestone/16) shows how far it is. In this order:
 
 1. **Everyday calls without `unsafe`:** a WAV file ([#301](https://github.com/janset2d/sdl2-cs-bindings/issues/301)), event types ([#298](https://github.com/janset2d/sdl2-cs-bindings/issues/298)) and the callbacks that are left ([#304](https://github.com/janset2d/sdl2-cs-bindings/issues/304)). The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
    are a preview.
