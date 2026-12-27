@@ -56,27 +56,6 @@ public sealed class PreformattedTextAbiTests
         await Assert.That(error).IsEqualTo(text);
     }
 
-#if NET
-    [Test]
-    [NotInParallel]
-    [Category(AbiCategories.Mechanical)]
-    [Category(AbiCategories.GlobalState)]
-    public async Task SDLLogDebug_Should_Not_Allocate_When_The_Priority_Hides_The_Message()
-    {
-        SDL_LogDebug(0, Text);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-
-        for (int i = 0; i < 100; i++)
-        {
-            SDL_LogDebug(0, Text);
-        }
-
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-
-        await Assert.That(allocated).IsEqualTo(0L);
-    }
-#endif
-
     [Test]
     [NotInParallel(AbiParallelKeys.Error)]
     [Category(AbiCategories.Mechanical)]

@@ -539,6 +539,11 @@ dotnet_diagnostic.S6640.severity = none
 [{tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs,tests/Sandbox/Program.cs}]
 dotnet_diagnostic.S6640.severity = none
 
+# The benchmarks measure the friendly calls against the binding tier, which takes native pointers.
+# Winner: native memory visibility; S6640 remains enabled for every other file.
+[tests/benchmarks/**.cs]
+dotnet_diagnostic.S6640.severity = none
+
 # The callback-fidelity fixture types declare public typed function pointers, the shapes the snapshot must show.
 # Winner: native memory visibility; S6640 remains enabled for every other file.
 # Winner: native struct layout; CA1051 remains enabled for every other file.
