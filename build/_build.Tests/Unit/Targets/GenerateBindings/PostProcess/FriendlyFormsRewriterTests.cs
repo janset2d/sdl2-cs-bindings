@@ -30,7 +30,8 @@ public sealed class FriendlyFormsRewriterTests
             ("SDL_Take", "text utf8, return freed?"),
             ("SDL_GetDefault", "name freed?, place out"),
             ("SDL_Queue", "data ReadOnlySpan(len)"),
-            ("SDL_Read", "ptr Span(maxnum*size)")),
+            ("SDL_Read", "ptr Span(maxnum*size)"),
+            ("SDL_ReadPixels", "rect in?, pixels Pixels(renderer,rect,pitch)")),
         RawForms = ImmutableDictionary<string, ImmutableList<string>>.Empty
             .Add("The caller frees the result.", ["SDL_Copy"])
             .Add("A function pointer needs unsafe in every form.", ["SDL_GetFilter"]),
@@ -51,6 +52,8 @@ public sealed class FriendlyFormsRewriterTests
     {
         await Assert.That(Errors(With("SDL_Find", "name utf8, default utf8?")))
             .IsEqualTo("friendly-forms: sdl2-core: 'SDL_Find' has text or a pointer in name and default and return: describe it in friendly_forms or name it in raw_forms.");
+        await Assert.That(Errors(Profile with { FriendlyForms = Profile.FriendlyForms.Remove("SDL_ReadPixels") }))
+            .IsEqualTo("friendly-forms: sdl2-core: 'SDL_ReadPixels' has text or a pointer in rect and pixels: describe it in friendly_forms or name it in raw_forms.");
     }
 
     [Test]
@@ -66,6 +69,9 @@ public sealed class FriendlyFormsRewriterTests
     [Arguments("SDL_Queue", "data in", "in", "data")]
     [Arguments("SDL_Read", "ptr ReadOnlySpan(maxnum*size)", "ReadOnlySpan(maxnum*size)", "ptr")]
     [Arguments("SDL_Read", "ptr Span(maxnum*bytes)", "Span(maxnum*bytes)", "ptr")]
+    [Arguments("SDL_ReadPixels", "rect in?, pixels Pixels(renderer,rect,Ypitch)", "Pixels(renderer,rect,Ypitch)", "pixels")]
+    [Arguments("SDL_ReadPixels", "rect in?, pixels Pixel(renderer,rect,pitch)", "Pixel(renderer,rect,pitch)", "pixels")]
+    [Arguments("SDL_ReadPixels", "rect Pixels(renderer,pitch), pixels pointer", "Pixels(renderer,pitch)", "rect")]
     [Arguments("SDL_Overlap", "a out, b in", "out", "a")]
     [Arguments("SDL_DrawLines", "points Span(count)", "Span(count)", "points")]
     [Arguments("SDL_DrawLines", "points ReadOnlySpan(length)", "ReadOnlySpan(length)", "points")]
