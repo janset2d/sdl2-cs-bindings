@@ -159,7 +159,7 @@ IDs against production registrations. It never resolves installed headers or run
 | Platforms | Views, defines, complete undefine inventory and OS attribution tokens | View merge, neutral subtraction and incompatible-signature refusal |
 | Macros | Explicit symbol/kind rosters and justified exceptions | Taxonomy, expression evaluation and reusable emitters |
 
-The kinds of `friendly_forms` are `utf8`, `latin1` and `utf16` for a text, `in`, `ref` and `out` for one value, `Span(count)` and
+The kinds of `friendly_forms` are `utf8`, `latin1` and `utf16` for a text, `freed` for a text that SDL allocates for the caller, `in`, `ref` and `out` for one value, `Span(count)` and
 `ReadOnlySpan(count)` for many, and `pointer` for a slot that keeps its pointer. The brackets name the parameter that holds
 the length, or the number of elements. `value` returns a copy of what the result points to. A `?` as in `utf8?`, `in?` or `Span?(count)` says that NULL has a meaning in C.
 `in` and `ReadOnlySpan` need a `const` in the header, `ref`, `out` and `Span` its absence.

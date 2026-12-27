@@ -1,0 +1,72 @@
+using Janset.SDL2.AbiTests.Infrastructure.Classification;
+using Janset.SDL2.AbiTests.Infrastructure.Sdl.Requirements;
+using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
+using static Janset.SDL2.SDL;
+
+namespace Janset.SDL2.AbiTests;
+
+/// <summary>Text that SDL allocates for the caller. No member of this class is unsafe or frees anything.</summary>
+public sealed class FreedTextAbiTests
+{
+    /// <summary>It runs alone, because SDL counts the allocations of the whole process.</summary>
+    [Test]
+    [NotInParallel]
+    [RequiresVideoDummyDriver]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.DummyDriver)]
+    public async Task Clipboard_Should_Come_Back_As_Text_And_Leave_No_Memory_Behind()
+    {
+        using SdlDriverScope videoDriver = new("SDL_VIDEODRIVER", "dummy");
+        using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
+        var set = SDL_SetClipboardText("Grüße, 世界");
+        var before = SDL_GetNumAllocations();
+        var texts = Enumerable.Range(0, 20).Select(_ => SDL_GetClipboardText()).Distinct(StringComparer.Ordinal).ToArray();
+        var after = SDL_GetNumAllocations();
+        SDL_SetClipboardText(text: null);
+        var emptied = SDL_GetClipboardText();
+
+        await Assert.That(set).IsEqualTo(0);
+        await Assert.That(string.Join("|", texts)).IsEqualTo("Grüße, 世界");
+        await Assert.That(before).IsGreaterThan(0).Because("a build of SDL that counts nothing would prove nothing");
+        await Assert.That(after).IsEqualTo(before);
+        await Assert.That(emptied).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    [NotInParallel(AbiParallelKeys.SdlGlobalState)]
+    [Category(AbiCategories.Mechanical)]
+    public async Task Mapping_Should_Be_Null_For_An_Unknown_Controller()
+    {
+        var guid = Guid.NewGuid();
+        var unknown = SDL_GameControllerMappingForGUID(guid);
+        var text = $"{string.Concat(guid.ToByteArray().Select(value => value.ToString("x2")))},Test pad,a:b0,b:b1,";
+        var added = SDL_GameControllerAddMapping(text);
+        var known = SDL_GameControllerMappingForGUID(guid);
+
+        await Assert.That(unknown).IsNull();
+        await Assert.That(added).IsEqualTo(1);
+        await Assert.That(known).IsEqualTo(text);
+    }
+
+    [Test]
+    [NotInParallel(AbiParallelKeys.SdlGlobalState)]
+    [RequiresAudioDummyDriver]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.DummyDriver)]
+    public async Task Default_Audio_Device_Should_Have_No_Name_When_The_Driver_Knows_None()
+    {
+        using SdlDriverScope audioDriver = new("SDL_AUDIODRIVER", "dummy");
+        using SdlSubsystemScope audio = new(SDL_INIT_AUDIO);
+
+        var result = SDL_GetDefaultAudioInfo(out var name, out var spec, iscapture: 0);
+
+        await Assert.That((result, name, spec.freq)).IsEqualTo((-1, null, 0));
+    }
+
+    [Test]
+    [Category(AbiCategories.Mechanical)]
+    public async Task Base_Path_Should_Be_A_Folder_That_Exists()
+    {
+        await Assert.That(Directory.Exists(SDL_GetBasePath())).IsTrue();
+    }
+}

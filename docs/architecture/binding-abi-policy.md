@@ -63,6 +63,8 @@ in an array borrowed from the shared pool. Text ends at its first zero, as in C.
 the replacement character, and that costs an allocation.
 A Latin-1 parameter refuses a character above U+00FF, because the font would show another one. A returned
 text is one copy, NULL stays `null`, and nothing frees what SDL owns; `<CName>Ptr` gives the bytes themselves.
+A text that SDL allocates for the caller, such as the clipboard, goes back to SDL as soon as it is copied. Only who calls
+`<CName>Ptr` frees it with `SDL_free`.
 SDL's own rules hold until the copy is made: another thread must not remove the device or reuse the buffer
 that the text comes from. `SDL_GetHint` can return an environment variable, which Windows gives in the code
 page of the process.

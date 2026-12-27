@@ -184,10 +184,11 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         {
             { Name: not (FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span), Length.Length: > 0 } => false,
             { Name: FriendlyFormKind.Pointer, TakesNull: false } => !isText,
-            { Name: FriendlyFormKind.Utf8 } when parameter is null => isText,
+            { Name: FriendlyFormKind.Utf8 or FriendlyFormKind.Freed } when parameter is null => isText,
             { Name: FriendlyFormKind.Value } when parameter is null => isValue,
             { Name: FriendlyFormKind.ReadOnlySpan, TakesNull: false } when parameter is null => isValue && length is "int*" && form[kind.Length].Name == FriendlyFormKind.Out,
             _ when parameter is null => false,
+            { Name: FriendlyFormKind.Freed, TakesNull: true } => nativeType == "char **",
             { Name: FriendlyFormKind.Utf8 } or { Name: FriendlyFormKind.Latin1, TakesNull: false } => isText && isConstant,
             { Name: FriendlyFormKind.Utf16, TakesNull: false } => isConstant && type.ToString() == "ushort*",
             { Name: FriendlyFormKind.In } => isValue && isConstant,
@@ -256,11 +257,12 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
 
         // The tests for null stand here and not in a helper. On x86, .NET 11.0.0 and 11.0.1 pass the argument of the
         // native call on instead of its result when nothing else uses the result (dotnet/runtime#137821).
-        if (form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.Utf8 } text)
+        if (form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.Utf8 or FriendlyFormKind.Freed } text)
         {
             returnType = text.TakesNull ? "string?" : "string";
             call = $"(nint){call}";
-            result = $"{local} == 0 ? {(text.TakesNull ? "null" : "string.Empty")} : NativeText.Read({local})";
+            var read = text.Name == FriendlyFormKind.Freed ? "ReadAndFree" : "Read";
+            result = $"{local} == 0 ? {(text.TakesNull ? "null" : "string.Empty")} : NativeText.{read}({local})";
         }
         else if (form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.ReadOnlySpan } span)
         {

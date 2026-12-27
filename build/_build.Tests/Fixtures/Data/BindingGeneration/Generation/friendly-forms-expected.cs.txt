@@ -242,6 +242,44 @@ namespace SDL2
             }
         }
 
+        [DllImport("SDL2", EntryPoint = "SDL_Take")]
+        [return: NativeTypeName("char *")]
+        public static extern byte* SDL_TakePtr([NativeTypeName("const char *")] byte* text);
+
+        [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
+        public static string? SDL_Take(string text)
+        {
+            using var textText = new NativeText(text ?? throw new ArgumentNullException(nameof(text)), stackalloc byte[NativeText.StackSize]);
+            fixed (byte* textPointer = textText)
+            {
+                var result = (nint)SDL_TakePtr(textPointer);
+                return result == 0 ? null : NativeText.ReadAndFree(result);
+            }
+        }
+
+        public static string? SDL_Take(ReadOnlySpan<byte> text)
+        {
+            using var textText = new NativeText(text, stackalloc byte[NativeText.StackSize]);
+            fixed (byte* textPointer = textText)
+            {
+                var result = (nint)SDL_TakePtr(textPointer);
+                return result == 0 ? null : NativeText.ReadAndFree(result);
+            }
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_GetDefault")]
+        public static extern int SDL_GetDefaultPtr([NativeTypeName("char **")] byte** name, SDL_Rect* place, int capture);
+
+        public static int SDL_GetDefault(out string? name, out SDL_Rect place, int capture)
+        {
+            byte* nameValue = null;
+            SDL_Rect placeValue = default;
+            var result = SDL_GetDefaultPtr(&nameValue, &placeValue, capture);
+            name = nameValue == null ? null : NativeText.ReadAndFree((nint)nameValue);
+            place = placeValue;
+            return result;
+        }
+
         [DllImport("SDL2")]
         public static extern void SDL_GetFilter(delegate* unmanaged[Cdecl]<nint, void>* filter);
 

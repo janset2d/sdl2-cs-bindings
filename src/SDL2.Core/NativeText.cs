@@ -92,6 +92,19 @@ internal readonly ref struct NativeText
 #endif
     }
 
+    /// <summary>The same for text that SDL allocated for the caller.</summary>
+    public static string ReadAndFree(nint text)
+    {
+        try
+        {
+            return Read(text);
+        }
+        finally
+        {
+            SDL.SDL_free(text);
+        }
+    }
+
     /// <summary>The bytes before the zero of a text that native code owns. No text has none.</summary>
     public static int Length(nint text)
     {
