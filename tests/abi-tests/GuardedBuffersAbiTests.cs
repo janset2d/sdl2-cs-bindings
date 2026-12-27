@@ -27,7 +27,7 @@ public sealed class GuardedBuffersAbiTests
     {
         var (output, error, exitCode) = await ChildProcess.RunAsync(GuardedBuffers.Argument);
         await Assert.That(error).Contains(GuardedBuffers.Ready).Because("SDL did not start, so no function ran");
-        await Assert.That(exitCode).IsEqualTo(0).Because($"SDL left the buffer of the last function named here:\n{error}");
+        await Assert.That(exitCode).IsEqualTo(0).Because($"the last function named here left its buffer, or the case failed with the exception behind it:\n{error}");
 
         var report = JsonSerializer.Deserialize<Dictionary<string, bool>>(output)!;
 

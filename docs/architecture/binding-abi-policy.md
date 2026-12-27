@@ -85,6 +85,7 @@ A function has one friendly form with every pointer converted, not one for each 
 | `const Uint16 *` text | `string` | Passes the UTF-16 units of the string itself, which already ends with a zero. SDL_ttf reads each unit as one character, so it shows no character outside the first 65,536 |
 | A returned array with its count | `ReadOnlySpan<T>` | A view of SDL's memory, no copy. Only where the array lives as long as SDL |
 
+A function that only tolerates NULL takes `in`: `SDL_RectEmpty` answers for a NULL, but its header describes the area of a rectangle.
 An empty span is an empty array, not NULL, so SDL decides about it as in C: drawing nothing succeeds. Where NULL has a meaning of its own, as
 for the indices of `SDL_RenderGeometry` or the events of `SDL_PeepEvents`, the empty span is NULL. A NULL that changes what a function with an
 `out` value does stays with the pointer form: `SDL_PollEvent(null)` only asks whether an event waits.

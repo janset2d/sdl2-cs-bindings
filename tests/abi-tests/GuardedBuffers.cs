@@ -21,7 +21,7 @@ internal static unsafe class GuardedBuffers
     public const string Argument = "guarded-buffers";
 
     /// <summary>Written once SDL is ready. What stands behind it is the function that runs.</summary>
-    public const string Ready = "ready";
+    public const string Ready = "SDL has started for the guarded buffers.";
 
     /// <summary>A length that every function works with: past the vector widths, and whole triangles.</summary>
     private const int TypicalLength = 33;
@@ -40,14 +40,15 @@ internal static unsafe class GuardedBuffers
         using var subsystems = new SdlSubsystemScope(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
         var audio = new SDL_AudioSpec { freq = 22050, format = AUDIO_S16LSB, channels = 1, samples = 512 };
 
+        var window = SDL_CreateWindow("guarded", 0, 0, 80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+
         if (SDL_OpenAudio(ref audio, out _) != 0 ||
-            SDL_CreateWindowAndRenderer(80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN, out _, out var renderer) != 0)
+            SDL_CreateWindowAndRenderer(80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN, out _, out var renderer) != 0 ||
+            SDL_GetWindowSurface(window) == null)
         {
             throw new InvalidOperationException(SDL_GetError());
         }
 
-        var window = SDL_CreateWindow("guarded", 0, 0, 80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
-        _ = SDL_GetWindowSurface(window);
         var handles = new Dictionary<Type, object> { [typeof(SDL_Renderer)] = renderer, [typeof(SDL_Window)] = window };
         var classes = new[] { typeof(SDL), typeof(SDL_image), typeof(SDL_mixer), typeof(SDL_ttf), typeof(SDL2_gfx) }.ToDictionary(type => type.Name, StringComparer.Ordinal);
         var report = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -102,7 +103,8 @@ internal static unsafe class GuardedBuffers
     private static bool Run(MethodInfo pointerForm, IReadOnlyDictionary<string, string> spans, Dictionary<Type, object> handles)
     {
         // Events go in first, so that there is something to read afterwards.
-        SDL_eventaction[] actions = pointerForm.GetParameters().Any(parameter => parameter.ParameterType == typeof(SDL_eventaction))
+        var isCounted = pointerForm.Name == nameof(SDL_PeepEvents);
+        SDL_eventaction[] actions = isCounted
             ? [SDL_eventaction.SDL_ADDEVENT, SDL_eventaction.SDL_PEEKEVENT, SDL_eventaction.SDL_GETEVENT]
             : [default];
         var kind = spans.Values.First();
@@ -118,7 +120,7 @@ internal static unsafe class GuardedBuffers
             {
                 var worksAtEnd = Call(pointerForm, spans, length, atEnd: true, handles);
                 var worksAtStart = Call(pointerForm, spans, length, atEnd: false, handles);
-                works &= (worksAtEnd && worksAtStart) || length != typical;
+                works &= (worksAtEnd && worksAtStart) || (length != typical && !isCounted);
             }
         }
 
@@ -147,7 +149,8 @@ internal static unsafe class GuardedBuffers
                 Fill(address, size, length, i, HoldsFloats(element));
                 arguments[i] = Pointer.Box((void*)address, type);
 
-                if (kind.StartsWith("Span", StringComparison.Ordinal))
+                // The header of SDL2_gfx says of no array that it is only read, but calls those Src.
+                if (kind.StartsWith("Span", StringComparison.Ordinal) && !name.StartsWith("Src", StringComparison.Ordinal))
                 {
                     var before = new ReadOnlySpan<byte>((void*)address, size).ToArray();
                     outputs.Add(() => !new ReadOnlySpan<byte>((void*)address, size).SequenceEqual(before));
@@ -166,11 +169,11 @@ internal static unsafe class GuardedBuffers
         var result = pointerForm.Invoke(null, arguments);
 
         // Only reading an array leaves no trace. What fills or changes one has to show it, and events are counted.
-        var hasWritten = outputs.Exists(hasChanged => hasChanged());
+        var hasWritten = outputs.Count > 0 && outputs.TrueForAll(hasChanged => hasChanged());
         var isReading = handles[typeof(SDL_eventaction)] is SDL_eventaction.SDL_ADDEVENT;
         var hasWorked = result switch
         {
-            int count when pointerForm.Name == nameof(SDL_PeepEvents) => count == length && (isReading || hasWritten),
+            int count when pointerForm.Name == nameof(SDL_PeepEvents) => count == length && (isReading || hasWritten || length != TypicalLength),
             int code => code >= 0 && (outputs.Count == 0 || hasWritten),
             SDL_bool found => found == SDL_bool.SDL_TRUE,
             _ => hasWritten,
