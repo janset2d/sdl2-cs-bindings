@@ -114,12 +114,10 @@ internal sealed class EnumSlotEdits(IReadOnlyList<SyntaxNode> declarations, Bind
             }
 
             var nativeType = GetNativeTypeName(type);
+            // A pointer to one value: the value takes the enum.
+            type = type is PointerTypeSyntax { ElementType: PredefinedTypeSyntax value } ? value : type;
 
-            if (nativeType is not null && nativeType.IndexOfAny(['*', '&', '[', '(']) < 0 &&
-                nativeType
-                    .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-                    .Where(token => token is not ("const" or "volatile" or "signed" or "unsigned" or "int"))
-                    .ToArray() is ["long"])
+            if (HasTheWidthOfLong(nativeType))
             {
                 _errors.Add($"{slotLabel}: native type '{nativeType}' has a platform-dependent width.");
                 continue;
@@ -138,6 +136,13 @@ internal sealed class EnumSlotEdits(IReadOnlyList<SyntaxNode> declarations, Bind
             _edits.Add(type, targetEnum.Identifier.WithoutTrivia());
         }
     }
+
+    private static bool HasTheWidthOfLong(string? nativeType) =>
+        nativeType?.TrimEnd('*', ' ') is { } value && value.IndexOfAny(['*', '&', '[', '(']) < 0 &&
+        value
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Where(token => token is not ("const" or "volatile" or "signed" or "unsigned" or "int"))
+            .ToArray() is ["long"];
 
     private static bool HeaderMatches(SyntaxNode node, string? header) =>
         header is not null && header.EndsWith(".h", StringComparison.Ordinal) &&

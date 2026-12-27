@@ -1,8 +1,17 @@
 # SDL2.Core enum underlying type. SDL2 distinguishes the enum tag
 # SDL_PixelFormatEnum from the SDL_PixelFormat struct (Uint32 typedef in SDL2,
 # vs collapsed enum in SDL3 — ppy's `SDL_PixelFormat=uint` RSP would break SDL2).
+#
+# The two window positions are Uint32 in C, and every function that takes a
+# position takes an int. C converts by itself, C# asks for a cast.
 --with-type
 SDL_PixelFormatEnum=uint
+SDL_WINDOWPOS_UNDEFINED=int
+SDL_WINDOWPOS_CENTERED=int
+
+--with-constant-folded-value
+SDL_WINDOWPOS_UNDEFINED
+SDL_WINDOWPOS_CENTERED
 
 # SDL_GetWindowWMInfo needs an unproven platform-specific union layout.
 # SDL_RWFromFP needs a portable C FILE mapping. SDL_DUMMY_ENUM is a compiler

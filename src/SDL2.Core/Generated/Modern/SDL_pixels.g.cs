@@ -207,7 +207,7 @@ namespace Janset.SDL2
     public unsafe partial struct SDL_PixelFormat
     {
         [NativeTypeName("Uint32")]
-        public uint format;
+        public SDL_PixelFormatEnum format;
 
         public SDL_Palette* palette;
 
@@ -278,7 +278,7 @@ namespace Janset.SDL2
 
         public bool IsNotNull => _value != 0;
 
-        public uint format => Value->format;
+        public SDL_PixelFormatEnum format => Value->format;
 
         public SDL_PalettePtr palette => Value->palette;
 

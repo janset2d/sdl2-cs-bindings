@@ -745,6 +745,44 @@
             ]
           },
           {
+            "symbol": "SDL_PixelFormat",
+            "source_header": "SDL_pixels.h",
+            "slots": [
+              {
+                "slot": "format",
+                "enum": "SDL_PixelFormatEnum",
+                "enum_header": "SDL_pixels.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_DisplayMode",
+            "source_header": "SDL_video.h",
+            "slots": [
+              {
+                "slot": "format",
+                "enum": "SDL_PixelFormatEnum",
+                "enum_header": "SDL_pixels.h"
+              }
+            ]
+          },
+          {
+            "symbol": "SDL_QueryTexture",
+            "source_header": "SDL_render.h",
+            "slots": [
+              {
+                "slot": "format",
+                "enum": "SDL_PixelFormatEnum",
+                "enum_header": "SDL_pixels.h"
+              },
+              {
+                "slot": "access",
+                "enum": "SDL_TextureAccess",
+                "enum_header": "SDL_render.h"
+              }
+            ]
+          },
+          {
             "symbol": "SDL_CreateTexture",
             "source_header": "SDL_render.h",
             "slots": [
