@@ -1,0 +1,42 @@
+# Per-header settings for SDL_syswm.h.
+#
+# SDL_SysWMinfo is one record with one layout on every system: a union of 64 bytes whose members all start at its first
+# byte. A build of SDL only declares the members of its own video drivers, so this parse opens all of them at once.
+# DirectFB, Vivante, MIR and OS/2 stay closed.
+--define-macro
+SDL_VIDEO_DRIVER_WINRT=1
+SDL_VIDEO_DRIVER_X11=1
+SDL_VIDEO_DRIVER_COCOA=1
+SDL_VIDEO_DRIVER_UIKIT=1
+SDL_VIDEO_DRIVER_WAYLAND=1
+SDL_VIDEO_DRIVER_ANDROID=1
+SDL_VIDEO_DRIVER_KMSDRM=1
+
+# The windowing system owns what these point to.
+--remap
+HWND__*=nint
+HDC__*=nint
+HINSTANCE__*=nint
+IInspectable*=nint
+_XDisplay*=nint
+# X11 has an unsigned long here, as wide as a pointer on every Unix. The parse acts for Windows, where it has 32 bits.
+Window=nuint
+_NSWindow*=nint
+_UIWindow*=nint
+wl_display*=nint
+wl_surface*=nint
+wl_egl_window*=nint
+xdg_surface*=nint
+xdg_toplevel*=nint
+xdg_popup*=nint
+xdg_positioner*=nint
+ANativeWindow*=nint
+gbm_device*=nint
+
+--exclude
+IInspectable
+_NSWindow
+_UIWindow
+_UIViewController
+ANativeWindow
+gbm_device

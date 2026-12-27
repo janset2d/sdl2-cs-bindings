@@ -12,6 +12,7 @@ internal static class GraphicsLifecycle
 {
     private const ulong Before = 0xABCDEF01_23456789;
     private const ulong After = 0x98765432_10FEDCBA;
+    internal const string WindowTitle = "Janset window";
 
     public static object? Run(string name, bool testPlatformLoaded)
     {
@@ -20,6 +21,7 @@ internal static class GraphicsLifecycle
         {
             nameof(GraphicsHandleAbiTests.GlContext_Should_Make_Current_And_Detach) => (SDL_WINDOW_OPENGL, (Func<SDL_Window, (object? Values, string? SkipReason)>)CreateGlContext),
             nameof(GraphicsHandleAbiTests.MetalView_Should_Return_A_Separate_Layer) => (SDL_WINDOW_METAL, CreateMetalView),
+            nameof(GraphicsHandleAbiTests.WindowInfo_Should_Give_The_Handle_Of_The_Window) => (default, AdoptByHandle),
             nameof(GraphicsHandleAbiTests.VulkanSurface_Should_Write_Within_The_Guarded_Output) => (SDL_WINDOW_VULKAN, window => CreateVulkanSurface(window, driver)),
             _ => default,
         };
@@ -139,6 +141,36 @@ internal static class GraphicsLifecycle
         {
             SDL_Metal_DestroyView(view);
         }
+    }
+
+    /// <summary>SDL knows nothing of a window that it gets by its handle, so it asks the system for the title.</summary>
+    private static (object? Values, string? SkipReason) AdoptByHandle(SDL_Window window)
+    {
+        var driver = SDL_GetCurrentVideoDriver();
+        SDL_SetWindowTitle(window, WindowTitle);
+
+        if (!SDL_GetWindowWMInfo(window, out var info) && driver is not ("dummy" or "offscreen"))
+        {
+            throw new InvalidOperationException($"The video driver '{driver}' gave no handle: {SdlError.Current}");
+        }
+
+        nint? handle = info switch
+        {
+            { subsystem: SDL_SYSWM_TYPE.SDL_SYSWM_WINDOWS } => info.info.win.window,
+            { subsystem: SDL_SYSWM_TYPE.SDL_SYSWM_X11 } => (nint)info.info.x11.window,
+            { subsystem: SDL_SYSWM_TYPE.SDL_SYSWM_COCOA } => info.info.cocoa.window,
+            _ => null,
+        };
+
+        if (handle is null)
+        {
+            return (null, $"The video driver '{driver}' takes no window from outside.");
+        }
+
+        var adopted = SDL_CreateWindowFrom(handle.Value);
+        var title = SDL_GetWindowTitle(adopted);
+        SDL_DestroyWindow(adopted);
+        return (new { Title = title }, null);
     }
 
     private static unsafe (object? Values, string? SkipReason) WithGraphicsWindow(

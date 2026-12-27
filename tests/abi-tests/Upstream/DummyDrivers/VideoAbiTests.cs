@@ -44,6 +44,27 @@ public sealed class VideoAbiTests
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.DummyDriver)]
     [Category(AbiCategories.SdlVideo)]
+    [UpstreamSdlTest("test/testautomation_syswm.c", "syswm_getWindowWMInfo")]
+    public async Task SDLGetWindowWMInfo_Should_Give_No_Handle_For_A_Driver_Without_Windows_Of_A_System()
+    {
+        using SdlDriverScope videoDriver = new("SDL_VIDEODRIVER", "dummy");
+        using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
+        var window = SDL_CreateWindow("dummy", 0, 0, 16, 16, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
+        bool isKnown = SDL_GetWindowWMInfo(window, out var info);
+        var error = SDL_GetError();
+        SDL_DestroyWindow(window);
+
+        await Assert.That((isKnown, error)).IsEqualTo((false, "That operation is not supported"));
+        await Assert.That((info.subsystem, info.info.win.window, info.info.win.hdc)).IsEqualTo((SDL_SYSWM_TYPE.SDL_SYSWM_UNKNOWN, 0, 0));
+        await Assert.That(((int)info.version.major, (int)info.version.minor, (int)info.version.patch)).IsEqualTo((SDL_MAJOR_VERSION, SDL_MINOR_VERSION, SDL_PATCHLEVEL));
+    }
+
+    [Test]
+    [RequiresVideoDummyDriver]
+    [Category(AbiCategories.UpstreamPort)]
+    [Category(AbiCategories.Mechanical)]
+    [Category(AbiCategories.DummyDriver)]
+    [Category(AbiCategories.SdlVideo)]
     [UpstreamSdlTest("test/testautomation_video.c", "video_getWindowId")]
     public async Task SDLGetWindowFromID_Should_Return_Dummy_Window_And_Clear_After_Destroy()
     {

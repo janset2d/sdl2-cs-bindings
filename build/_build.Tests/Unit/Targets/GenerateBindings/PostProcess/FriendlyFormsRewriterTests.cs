@@ -34,7 +34,8 @@ public sealed class FriendlyFormsRewriterTests
             ("SDL_LoadBytes", "file utf8, size out, return bytes(size)"),
             ("SDL_LoadSound", "spec out, samples bytes(length,SDL_FreeSound), length out, return value?"),
             ("SDL_Fetch", "data bytes(length), length out"),
-            ("SDL_ReadPixels", "rect in?, pixels Pixels(renderer,rect,pitch)")),
+            ("SDL_ReadPixels", "rect in?, pixels Pixels(renderer,rect,pitch)"),
+            ("SDL_GetInfo", "info out(version,SDL_VERSION)")),
         RawForms = ImmutableDictionary<string, ImmutableList<string>>.Empty
             .Add("The caller frees the result.", ["SDL_Copy", "SDL_Count", "SDL_FreeSound"])
             .Add("A function pointer needs unsafe in every form.", ["SDL_GetFilter"]),

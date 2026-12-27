@@ -20,6 +20,20 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
         return row.TryGetProperty("path", out var path) ? $"{root}.{path.GetString()}" : root;
     }
 
+    /// <summary>A member that C has on another system only is no difference here. The native rows name it.</summary>
+    internal void LeaveOutAbsent(IEnumerable<KeyValuePair<string, long>> native)
+    {
+        const string notDeclared = "not-declared";
+        var absent = native
+            .Where(row => row.Key.EndsWith(notDeclared, StringComparison.Ordinal) && Rows.Exists(managed => Belongs(managed, row)))
+            .ToList();
+        Rows.RemoveAll(managed => absent.Exists(row => Belongs(managed, row)));
+        Rows.AddRange(absent);
+
+        static bool Belongs(KeyValuePair<string, long> managed, KeyValuePair<string, long> row) =>
+            managed.Key.StartsWith(row.Key[..^notDeclared.Length], StringComparison.Ordinal);
+    }
+
     internal static KeyValuePair<string, long>[] Native(JsonElement rows)
     {
         List<KeyValuePair<string, long>> result = [];

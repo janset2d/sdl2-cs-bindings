@@ -78,6 +78,20 @@ public sealed class LayoutComparisonTests
         await Assert.That(error.Message).Contains("SDL_ControllerSensorEvent.data");
     }
 
+    /// <summary>Only what C names as absent goes, with everything below it.</summary>
+    [Test]
+    public async Task LeaveOutAbsent_Should_Forgive_A_Member_Of_Another_System_And_Nothing_Else()
+    {
+        var managed = new LayoutMeasurements([]);
+        managed.Rows.AddRange([new("R.x11.offset", 8), new("R.x11.window.offset", 16), new("R.wl.offset", 8)]);
+        KeyValuePair<string, long>[] native = [new("R.x11.not-declared", 1), new("R.win.not-declared", 1)];
+
+        managed.LeaveOutAbsent(native);
+
+        await Assert.That(LayoutComparison.Compare(native, managed.Rows)).IsEquivalentTo(
+            ["R.win.not-declared: native 1, managed missing", "R.wl.offset: native missing, managed 8"], CollectionOrdering.Matching);
+    }
+
     [Test]
     public async Task Compare_Should_Refuse_A_Missing_Zero_Offset_Union_Arm()
     {

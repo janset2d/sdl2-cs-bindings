@@ -1,5 +1,14 @@
 #include <SDL.h>
 #include <SDL_shape.h>
+/* The header shows the members of this build's own drivers. These need no header of their system, so every compiler measures them. */
+#define SDL_VIDEO_DRIVER_COCOA 1
+#define SDL_VIDEO_DRIVER_UIKIT 1
+#define SDL_VIDEO_DRIVER_WAYLAND 1
+#define SDL_VIDEO_DRIVER_ANDROID 1
+#define SDL_VIDEO_DRIVER_KMSDRM 1
+#ifdef _WIN32
+#define SDL_VIDEO_DRIVER_WINRT 1
+#endif
 #include <SDL_syswm.h>
 #include <SDL_vulkan.h>
 #include <SDL_image.h>
@@ -76,6 +85,7 @@ static const struct {
 #define VALUE(F, T, V) { "enumerator", #F, #T, #V, "", sizeof(T), 0, 0, 0, 0, 0, 0, 0, (uint64_t)(T)(V) & BIT_MASK(T) },
 #define CONDITIONAL_ENUM(F, H, T, G, V) { "not-declared", #F, #T, #G, #V },
 #define CONDITIONAL_VALUE(F, T, V)
+#define ABSENT(F, T, M, G) { "not-declared", #F, #T "." #M, #G, "" },
 #define EXCLUDED(F, H, T, WHY) { "excluded", #F, #T, #H, WHY },
 #define POINTER(F, H, T, P) { "pointer-only", #F, #T, #H, "", sizeof(P), ALIGN(P) },
 #define HANDLE(F, H, T) { "handle", #F, #T, #H, "", sizeof(T), ALIGN(T) },
@@ -91,6 +101,7 @@ static const struct {
 #undef VALUE
 #undef CONDITIONAL_ENUM
 #undef CONDITIONAL_VALUE
+#undef ABSENT
 #undef EXCLUDED
 #undef POINTER
 #undef HANDLE

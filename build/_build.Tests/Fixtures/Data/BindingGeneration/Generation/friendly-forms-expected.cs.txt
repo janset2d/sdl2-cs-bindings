@@ -462,6 +462,18 @@ namespace SDL2
         public static extern int SDL_SetData(SDL_Window window, [NativeTypeName("void*")] nint userdata);
 
         [DllImport("SDL2")]
+        public static extern int SDL_GetInfo(SDL_Info* info);
+
+        public static int SDL_GetInfo(out SDL_Info info)
+        {
+            SDL_Info infoValue = default;
+            SDL_VERSION(out infoValue.version);
+            var result = SDL_GetInfo(&infoValue);
+            info = infoValue;
+            return result;
+        }
+
+        [DllImport("SDL2")]
         public static extern void SDL_GetFilter(delegate* unmanaged[Cdecl]<nint, void>* filter);
 
         [NativeTypeName("#define SDL_HINT_KEY \"SDL_KEY\"")]

@@ -99,6 +99,9 @@ namespace SDL2
         public static extern int SDL_SetData(SDL_Window window, [NativeTypeName("void*")] nint userdata);
 
         [DllImport("SDL2")]
+        public static extern int SDL_GetInfo(SDL_Info* info);
+
+        [DllImport("SDL2")]
         public static extern void SDL_GetFilter(delegate* unmanaged[Cdecl]<nint, void>* filter);
 
         [NativeTypeName("#define SDL_HINT_KEY \"SDL_KEY\"")]

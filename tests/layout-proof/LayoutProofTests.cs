@@ -139,7 +139,9 @@ public sealed class LayoutProofTests
         var macros = MacroValues.Measure(rows).ToArray();
         await Assert.That(macros).IsNotEmpty().Because("the receipt must show what the macros give in C");
         measurements.Rows.AddRange(macros);
-        var observed = LayoutComparison.Compare(LayoutMeasurements.Native(rows), measurements.Rows);
+        var native = LayoutMeasurements.Native(rows);
+        measurements.LeaveOutAbsent(native);
+        var observed = LayoutComparison.Compare(native, measurements.Rows);
         string[] unexpected =
         [
             .. observed.Except(expected, StringComparer.Ordinal),
