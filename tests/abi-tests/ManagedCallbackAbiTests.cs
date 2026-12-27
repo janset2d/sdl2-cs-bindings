@@ -72,13 +72,14 @@ public sealed class ManagedCallbackAbiTests
     [Category(AbiCategories.SdlAudio)]
     public async Task SdlOpenAudioDevice_Should_Call_The_Callback_Stored_In_The_Spec()
     {
-        var (device, length, userdata) = PlayUntilCalled();
+        var (device, frequency, channels, length, userdata) = PlayUntilCalled();
 
         await Assert.That(device).IsNotEqualTo(0U);
+        await Assert.That((frequency, channels)).IsEqualTo((44100, (byte)2));
         await Assert.That((length, userdata)).IsEqualTo((512 * 2 * sizeof(short), 42)).Because("SDL asks for one buffer of 512 stereo samples");
     }
 
-    private static unsafe (uint Device, int Length, nint Userdata) PlayUntilCalled()
+    private static unsafe (uint Device, int Frequency, byte Channels, int Length, nint Userdata) PlayUntilCalled()
     {
         using SdlDriverScope audioDriver = new("SDL_AUDIODRIVER", "dummy");
         using SdlSubsystemScope audio = new(SDL_INIT_AUDIO);
@@ -110,7 +111,7 @@ public sealed class ManagedCallbackAbiTests
         called.Wait(TimeSpan.FromSeconds(5));
         SDL_CloseAudioDevice(device);
         GC.KeepAlive(callback);
-        return (device, seen.Length, seen.Userdata);
+        return (device, obtained.freq, obtained.channels, seen.Length, seen.Userdata);
     }
 
     private static unsafe void Sort(int[] values)

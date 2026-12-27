@@ -360,6 +360,9 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             .Append(rid)
             .Append("-p:UseSharedCompilation=false");
 
+        // Without it a run in which every test is skipped counts as a success.
+        arguments.Append("--zero-tests-policy").Append("strict");
+
         // .NET Framework + AnyCPU + native package presence triggers SDK's auto-x86
         // RuntimeIdentifierInference. Forwarding -p:Platform=<arch> alongside -r <rid>
         // makes the smoke runner's intent explicit. Only applies on Windows + net4x.

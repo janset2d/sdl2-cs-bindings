@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-12-22
+Date: 2026-12-27
 
 ## Package and version contract
 

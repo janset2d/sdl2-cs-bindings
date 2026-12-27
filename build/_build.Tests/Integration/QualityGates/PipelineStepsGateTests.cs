@@ -25,24 +25,38 @@ public sealed partial class PipelineStepsGateTests
             .Because("a step of release.yml belongs into ci-sim (tools.cs) as well, or into docker/harvest-linux.sh when only the builder image can pass it");
     }
 
-    /// <summary>A job that only builds or formats a test project does not count, and a target of Cake finds its projects in the path service.</summary>
+    /// <summary>A job that only builds or formats a test project does not count. A step that is switched off is not noticed.</summary>
     [Test]
     public async Task TestProjects_Should_Run_In_A_Workflow()
     {
-        var workflows = string.Concat(WorkflowFiles.Paths.Select(RepositoryFiles.ReadText));
-        var testCommands = string.Join('\n', TestCommand().Matches(workflows).Select(match => match.Value));
-        var cakePaths = RepositoryFiles.ReadText("build/_build/Host/Paths/PathService.cs")!;
+        var testCommands = string.Join('\n', WorkflowFiles.Paths.Select(Commands).SelectMany(text => TestCommand().Matches(text)).Select(match => match.Value));
+        var ranByRelease = ProjectsOfTargets(Targets(Commands(".github/workflows/release.yml")).ToHashSet(StringComparer.Ordinal));
 
         var idle = RepositoryFiles.Tracked
             .Where(path => path.EndsWith(".csproj", StringComparison.Ordinal)
-                && RepositoryFiles.ReadText(path)?.Contains("<IsTestProject>true", StringComparison.Ordinal) == true
+                && TestProject().IsMatch(RepositoryFiles.ReadText(path) ?? string.Empty)
                 && !testCommands.Contains(path, StringComparison.Ordinal)
-                && !cakePaths.Contains(Path.GetFileName(path), StringComparison.Ordinal));
+                && !ranByRelease.Contains(Path.GetFileName(path)));
 
         await Assert.That(idle)
             .IsEmpty()
             .Because("nobody sees a test fail that no workflow runs: give it to a job with 'dotnet test', or to a target of the release run");
     }
+
+    /// <summary>The files that the path service names, as far as the code of one of these targets asks for them.</summary>
+    private static HashSet<string> ProjectsOfTargets(HashSet<string> targets)
+    {
+        var code = string.Concat(RepositoryFiles.Tracked
+            .Where(path => path.StartsWith("build/_build/Targets/", StringComparison.Ordinal) && targets.Contains(path.Split('/')[3]))
+            .Select(RepositoryFiles.ReadText));
+        return ProjectPath()
+            .Matches(RepositoryFiles.ReadText("build/_build/Host/Paths/PathService.cs")!)
+            .Where(path => code.Contains($".{path.Groups["property"].Value}", StringComparison.Ordinal))
+            .Select(path => path.Groups["file"].Value)
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static string Commands(string workflow) => Comment().Replace(RepositoryFiles.ReadText(workflow)!, string.Empty);
 
     private static IEnumerable<string> Targets(string text) => Target()
         .Matches(text)
@@ -53,6 +67,15 @@ public sealed partial class PipelineStepsGateTests
 
     [GeneratedRegex("dotnet test [^\n]+", RegexOptions.None, 1000)]
     private static partial Regex TestCommand();
+
+    [GeneratedRegex(@"(^|\s)#.*$", RegexOptions.Multiline | RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex Comment();
+
+    [GeneratedRegex(@"<IsTestProject>\s*true\s*<", RegexOptions.IgnoreCase, 1000)]
+    private static partial Regex TestProject();
+
+    [GeneratedRegex(@"public FilePath (?<property>\w+) =>[^;]*?(?<file>[\w.]+\.csproj)", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex ProjectPath();
 
     [GeneratedRegex(@"class CiSimCommand\b.*?(?=\n    public sealed class )", RegexOptions.Singleline | RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex CiSimCommand();

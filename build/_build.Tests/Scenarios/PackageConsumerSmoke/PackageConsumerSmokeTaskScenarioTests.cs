@@ -40,15 +40,17 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
         var commands = string.Join('\n', dotnetInvocations);
         await Assert.That(commands).Matches(@"(?m)^build .*Compile\.NetStandard");
         await Assert.That(commands).Matches(@"(?m)^test .*PackageConsumer\.Smoke\.csproj.*net10\.0");
-        await Assert.That(commands).Matches(@"(?m)^test .*AbiTests\.csproj.*net10\.0.*JansetSdl2CorePackageVersion=2\.32\.0");
+        await Assert.That(commands).Matches(
+            @"(?m)^test .*AbiTests\.csproj.*net10\.0.*--zero-tests-policy strict.*LocalPackageFeed=.*RestorePackagesPath=.*JansetSdl2CorePackageVersion=2\.32\.0");
     }
 
     [Test]
-    [Arguments("net11.0", "PackageConsumer.Smoke")]
-    [Arguments("net10.0", "PackageConsumer.Smoke, AbiTests")]
-    public async Task RunAsync_Should_Leave_The_Abi_Tests_Out_On_Win_X86_Only_Where_The_Runtime_Breaks_Them(string framework, string expected)
+    [Arguments("win-x86", "net11.0", "PackageConsumer.Smoke")]
+    [Arguments("win-x86", "net10.0", "PackageConsumer.Smoke, AbiTests")]
+    [Arguments("win-x64", "net11.0", "PackageConsumer.Smoke, AbiTests")]
+    public async Task RunAsync_Should_Leave_The_Abi_Tests_Out_Only_Where_The_Runtime_Breaks_Them(string rid, string framework, string expected)
     {
-        var world = NewWorld().WithRid("win-x86");
+        var world = NewWorld().WithRid(rid);
         SeedSmokeProjects(world);
         SeedFeedNupkgs(world, ("sdl2-core", "2.32.0"), ("sdl2-image", "2.8.0"));
 
@@ -59,6 +61,21 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
 
         await Assert.That(result.Exception).IsNull();
         await Assert.That(string.Join(", ", projects)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [WindowsOnly]
+    public async Task RunAsync_Should_Run_Both_Projects_On_Framework_For_The_Requested_Platform()
+    {
+        var world = NewWorld().WithRid("win-x86");
+        SeedSmokeProjects(world);
+        SeedFeedNupkgs(world, ("sdl2-core", "2.32.0"), ("sdl2-image", "2.8.0"));
+
+        await CreateHost(world, framework: "net472").RunAsync();
+        var commands = string.Join('\n', world.ProcessInvocations.Select(invocation => invocation.Arguments));
+
+        await Assert.That(commands).Matches(@"(?m)^test .*PackageConsumer\.Smoke\.csproj.*-f net472 -r win-x86.*-p:Platform=x86");
+        await Assert.That(commands).Matches(@"(?m)^test .*AbiTests\.csproj.*-f net472 -r win-x86.*-p:Platform=x86");
     }
 
     [Test]

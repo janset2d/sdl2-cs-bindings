@@ -70,7 +70,7 @@ Before the first public preview:
 
 - **Publishing:** nothing publishes to nuget.org yet, and setup cannot read from it ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)). The newest packages on GitHub Packages
   still carry the SDL2-CS API, so the sandbox and the consumer tests need `setup --source=local` until the first wave with generated bindings.
-- **Checks before publishing:** nothing refuses a version that a feed already holds, or a satellite without its Core ([#285](https://github.com/janset2d/sdl2-cs-bindings/issues/285)).
+- **Checks before publishing:** nothing refuses a version that the feed already holds, or a satellite whose Core is not there ([#285](https://github.com/janset2d/sdl2-cs-bindings/issues/285)).
 - **Recovery:** a run that published only some of the packages has no written way out ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)).
 - **Native AOT:** no published consumer proves it ([#252](https://github.com/janset2d/sdl2-cs-bindings/issues/252)).
 
