@@ -18,8 +18,7 @@ without regenerating. No published package carries the generated bindings yet.
 
 The milestone [First SDL2 preview](https://github.com/janset2d/sdl2-cs-bindings/milestone/16) shows how far it is. In this order:
 
-1. **Everyday calls without `unsafe`:** a WAV file ([#301](https://github.com/janset2d/sdl2-cs-bindings/issues/301)) and event types ([#298](https://github.com/janset2d/sdl2-cs-bindings/issues/298)). The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
-   are a preview.
+1. **Everyday calls without `unsafe`:** a WAV file ([#301](https://github.com/janset2d/sdl2-cs-bindings/issues/301)) and event types ([#298](https://github.com/janset2d/sdl2-cs-bindings/issues/298)).
 2. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
 3. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
@@ -75,6 +74,8 @@ Later:
 - **One family alone:** a release always takes all of them. This ends before the first SDL3 preview, which would otherwise publish SDL2 again ([#287](https://github.com/janset2d/sdl2-cs-bindings/issues/287)).
 - **Linux exports:** the satellites show symbols of the libraries inside them ([#288](https://github.com/janset2d/sdl2-cs-bindings/issues/288)).
 - **MIDI on Linux:** it cannot use a sound font until SDL releases that ([#300](https://github.com/janset2d/sdl2-cs-bindings/issues/300)).
+- **Memory-safety rules of C# 15:** the net11.0 assets say which calls are unsafe once Microsoft makes the switch stable, which it expects with .NET 12 or 13
+  ([#313](https://github.com/janset2d/sdl2-cs-bindings/issues/313)).
 
 ## Backlog
 
