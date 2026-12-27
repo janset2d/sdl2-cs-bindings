@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using Build.Data.BindingGeneration.Models;
 using Build.Targets.GenerateBindings.Oracle;
-using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;

@@ -131,20 +131,9 @@ public sealed class GenerateBindingsTask(
     private async Task GenerateAsync(BuildContext context, GenerationPlan plan, List<string> diagnostics)
     {
         RefuseHostIncludePaths(context);
-        var resolver = new HeaderSetResolver(context);
-
-        foreach (var family in plan.Families)
-        {
-            resolver.Resolve(family, context.Paths.GetVcpkgInstalledDir, plan.ShimRoot, context.Runtime.Triplet);
-
-            if (family.RequiredSurfaceHeader is { } surfaceHeader && !context.FileExists(plan.IncludeDirectory(family).CombineWithFilePath(surfaceHeader)))
-            {
-                throw new CakeException($"Family '{family.FamilyId}' required header was not found at '{plan.IncludeDirectory(family).FullPath}/{surfaceHeader}'.");
-            }
-        }
-
-        RefuseUndecidedHeaders(context, plan);
-
+        RefuseMissingHeaders(context, plan);
+        var inventory = new UpstreamInventory(context, plan, configurations, dynapiRepository);
+        inventory.RefuseUndecidedHeaders();
         var staging = new DirectoryPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "janset-binding-generation", Guid.NewGuid().ToString("N")));
         var clangSharp = new ClangSharpHeaderGeneration(context, diagnostics, nativeReader ?? new ClangSharpNativeReader(context, processRunner));
 
@@ -163,7 +152,7 @@ public sealed class GenerateBindingsTask(
             var requiredFailed = await GenerateRequiredSurfaceAsync(context, plan, staging, diagnostics);
             await clangSharp.GeneratePlatformViewsAsync(plan, staging);
             var postprocessFailed = await ApplyPostProcessAsync(context, plan, staging, diagnostics);
-            var validationFailed = await ValidateStagedAsync(context, plan, staging, diagnostics);
+            var validationFailed = await ValidateStagedAsync(context, plan, staging, inventory, diagnostics);
             var exitCode = ClangSharpOutputClassifier.ExitCode(clangSharp.HasFailure, requiredFailed || postprocessFailed, clangSharp.HasEmptyOutput);
 
             if (exitCode == 0 && (validationFailed || clangSharp.HasNativeFailure))
@@ -213,23 +202,18 @@ public sealed class GenerateBindingsTask(
         }
     }
 
-    /// <summary>A family outside this run still owns its headers, because all of them stand in one folder.</summary>
-    private void RefuseUndecidedHeaders(BuildContext context, GenerationPlan plan)
+    private static void RefuseMissingHeaders(BuildContext context, GenerationPlan plan)
     {
-        var families = configurations
-            .EnumerateEnabledFamilies()
-            .Select(family => configurations.Load(family).Value)
-            .ToLookup(family => family.HeaderSet!.IncludeDir, StringComparer.Ordinal);
-        var undecided = plan.Families
-            .DistinctBy(family => family.HeaderSet!.IncludeDir, StringComparer.Ordinal)
-            .SelectMany(family => UpstreamInventory.CheckHeaders(
-                [.. context.FileSystem.GetDirectory(plan.IncludeDirectory(family)).GetFiles("*.h", SearchScope.Current).Select(file => file.Path.GetFilename().FullPath)],
-                [.. families[family.HeaderSet!.IncludeDir]]))
-            .ToArray();
+        var resolver = new HeaderSetResolver(context);
 
-        if (undecided.Length > 0)
+        foreach (var family in plan.Families)
         {
-            throw new CakeException(string.Join('\n', undecided));
+            resolver.Resolve(family, context.Paths.GetVcpkgInstalledDir, plan.ShimRoot, context.Runtime.Triplet);
+
+            if (family.RequiredSurfaceHeader is { } surfaceHeader && !context.FileExists(plan.IncludeDirectory(family).CombineWithFilePath(surfaceHeader)))
+            {
+                throw new CakeException($"Family '{family.FamilyId}' required header was not found at '{plan.IncludeDirectory(family).FullPath}/{surfaceHeader}'.");
+            }
         }
     }
 
@@ -325,7 +309,8 @@ public sealed class GenerateBindingsTask(
         return failed;
     }
 
-    private async Task<bool> ValidateStagedAsync(BuildContext context, GenerationPlan plan, DirectoryPath staging, List<string> diagnostics)
+    private async Task<bool> ValidateStagedAsync(
+        BuildContext context, GenerationPlan plan, DirectoryPath staging, UpstreamInventory inventory, List<string> diagnostics)
     {
         var failed = false;
 
@@ -377,15 +362,9 @@ public sealed class GenerateBindingsTask(
                 .Where(function => function.IsNativeImportDeclaration && function.NativeEntryPoint.Length > 0)
                 .Select(function => function.NativeEntryPoint)
                 .ToHashSet(StringComparer.Ordinal);
-            var complete = family with { ExcludedFunctions = family.ExcludedFunctions.Union(await ReadResponseFileExclusionsAsync(context, plan, family)) };
-            var undecided = await FindUndecidedFunctionsAsync(context, plan, complete, entryPoints);
+            var (complete, undecided) = await inventory.CheckFunctionsAsync(family, entryPoints);
             diagnostics.AddRange(undecided);
             failed |= undecided.Count > 0;
-
-            foreach (var function in undecided)
-            {
-                context.Error("{0}: {1}", family.FamilyId, function);
-            }
 
             foreach (var validator in validators.Where(validator => family.Validators.TryGetValue(validator.ValidatorId, out var enabled) && enabled))
             {
@@ -411,35 +390,6 @@ public sealed class GenerateBindingsTask(
         }
 
         return failed;
-    }
-
-    private static async Task<IEnumerable<string>> ReadResponseFileExclusionsAsync(BuildContext context, GenerationPlan plan, BindingGenerationConfig family)
-    {
-        var names = new List<string>();
-
-        foreach (var file in GenerationPlan.Headers(family).SelectMany(header => plan.ResponseFiles(family, header)).DistinctBy(file => file.FullPath, StringComparer.Ordinal))
-        {
-            names.AddRange(UpstreamInventory.ExcludedNames(await context.ReadAllTextAsync(file)));
-        }
-
-        return names;
-    }
-
-    private async Task<List<string>> FindUndecidedFunctionsAsync(
-        BuildContext context, GenerationPlan plan, BindingGenerationConfig family, IReadOnlySet<string> entryPoints)
-    {
-        var headers = new List<string>();
-
-        foreach (var header in GenerationPlan.Headers(family).Append(family.RequiredSurfaceHeader).OfType<string>())
-        {
-            headers.Add(await context.ReadAllTextAsync(plan.IncludeDirectory(family).CombineWithFilePath(header)));
-        }
-
-        // A list that is missing stops the run in the validator of the exports.
-        var exports = family.Dynapi is not null && (await dynapiRepository.LoadAsync(context.CancellationToken)).TryGetValue(out var manifest)
-            ? manifest.PublicSymbols
-            : [];
-        return [.. UpstreamInventory.CheckFunctions(string.Join('\n', headers), exports, entryPoints, family.ExcludedFunctions)];
     }
 
     private async Task<ILookup<bool, string[]>> ReadFrameworkSymbolsAsync(BuildContext context, BindingGenerationConfig family)

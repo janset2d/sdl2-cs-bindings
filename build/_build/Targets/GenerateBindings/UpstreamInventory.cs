@@ -1,11 +1,70 @@
 using System.Text.RegularExpressions;
+using Build.Data.BindingGeneration;
 using Build.Data.BindingGeneration.Models;
+using Build.Host;
+using Build.Host.Cake;
+using Cake.Common.Diagnostics;
+using Cake.Core;
+using Cake.Core.IO;
 
 namespace Build.Targets.GenerateBindings;
 
 /// <summary>Finds what SDL brings and nobody has decided about, and decisions about what SDL no longer brings.</summary>
-internal static partial class UpstreamInventory
+internal sealed partial class UpstreamInventory(
+    BuildContext context, GenerationPlan plan, IBindingGenerationConfigRepository configurations, IDynapiManifestRepository exportLists)
 {
+    /// <summary>A family outside this run still owns its headers, because all of them stand in one folder.</summary>
+    public void RefuseUndecidedHeaders()
+    {
+        var families = configurations
+            .EnumerateEnabledFamilies()
+            .Select(family => configurations.Load(family).Value)
+            .ToLookup(family => family.HeaderSet!.IncludeDir, StringComparer.Ordinal);
+        var undecided = new List<string>();
+
+        foreach (var family in plan.Families.DistinctBy(family => family.HeaderSet!.IncludeDir, StringComparer.Ordinal))
+        {
+            var installed = context.FileSystem.GetDirectory(plan.IncludeDirectory(family)).GetFiles("*.h", SearchScope.Current);
+            undecided.AddRange(CheckHeaders([.. installed.Select(file => file.Path.GetFilename().FullPath)], [.. families[family.HeaderSet!.IncludeDir]]));
+        }
+
+        if (undecided.Count > 0)
+        {
+            throw new CakeException(string.Join('\n', undecided));
+        }
+    }
+
+    /// <returns>The family with the exclusions of its response files, and what nobody has decided about.</returns>
+    public async Task<(BindingGenerationConfig Complete, IReadOnlyList<string> Undecided)> CheckFunctionsAsync(
+        BindingGenerationConfig family, IReadOnlySet<string> imported)
+    {
+        var headers = new List<string>();
+        var excluded = new HashSet<string>(family.ExcludedFunctions, StringComparer.Ordinal);
+
+        foreach (var header in GenerationPlan.Headers(family).Append(family.RequiredSurfaceHeader).OfType<string>())
+        {
+            headers.Add(await context.ReadAllTextAsync(plan.IncludeDirectory(family).CombineWithFilePath(header)));
+        }
+
+        foreach (var file in GenerationPlan.Headers(family).SelectMany(header => plan.ResponseFiles(family, header)).DistinctBy(file => file.FullPath, StringComparer.Ordinal))
+        {
+            excluded.UnionWith(ExcludedNames(await context.ReadAllTextAsync(file)));
+        }
+
+        // A list that is missing stops the run in the validator of the exports.
+        IReadOnlyCollection<string> exports = family.Dynapi is not null && (await exportLists.LoadAsync(context.CancellationToken)).TryGetValue(out var list)
+            ? list.PublicSymbols
+            : [];
+        string[] undecided = [.. CheckFunctions(string.Join('\n', headers), exports, imported, excluded)];
+
+        foreach (var function in undecided)
+        {
+            context.Error("{0}: {1}", family.FamilyId, function);
+        }
+
+        return (family with { ExcludedFunctions = [with(StringComparer.Ordinal), .. excluded] }, undecided);
+    }
+
     /// <param name="installed">The names of the headers in one include folder.</param>
     /// <param name="families">Every family that reads this folder, generated in this run or not.</param>
     public static IEnumerable<string> CheckHeaders(IReadOnlyCollection<string> installed, IReadOnlyCollection<BindingGenerationConfig> families)
