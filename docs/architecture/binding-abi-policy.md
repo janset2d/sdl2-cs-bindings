@@ -106,10 +106,12 @@ roster asks for a decision as for a typed pointer. `SDL_RWread` and `SDL_RWwrite
 Without a length it is a value that SDL hands on, such as the user data of a callback.
 
 Pixels need `(rows - 1) * pitch` bytes and the bytes of the last row. YV12, IYUV, NV12 and NV21 in one buffer need whole rows, `height * pitch` and
-then `2 * ((height + 1) / 2) * ((pitch + 1) / 2)`, because a conversion in place copies the last row up to its pitch. A rectangle counts with the part
+then `2 * ((height + 1) / 2) * ((pitch + 1) / 2)`, because a conversion in place copies the last row up to its pitch; for every other call
+that is a few bytes more than SDL touches. A rectangle counts with the part
 inside the texture or the viewport, and only that part goes on to SDL. `SDL_RenderReadPixels` sets the scale to one for a moment to learn the
-viewport in pixels. These forms refuse three things that C accepts, because SDL 2.32.10 then leaves the buffer: a pitch that is negative or shorter than a row,
-a negative size, and YUV pixels of size zero. The forms with an address stay as C has them, for memory such as that of `SDL_LockTexture`.
+viewport in pixels. These forms refuse three things that C accepts, because SDL 2.32.10 can leave the buffer then: a pitch that is negative or shorter than a row,
+a negative size, and YUV pixels of size zero. Some of these calls work in C, such as one row with a wrong pitch or a copy of an empty YUV picture, and they are refused
+all the same. The forms with an address stay as C has them, for memory such as that of `SDL_LockTexture`.
 
 Pointer shape alone never establishes ownership or lifetime. String conveniences do not take
 ownership of returned native storage unless the SDL contract explicitly requires it.

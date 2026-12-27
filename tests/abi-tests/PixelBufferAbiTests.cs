@@ -35,22 +35,35 @@ public sealed class PixelBufferAbiTests
 
         foreach (var (rect, needed) in new (SDL_Rect?, int)[] { (null, whole), (PartlyOutside, part) })
         {
-            await Assert.That(SDL_UpdateTexture(screen.Texture, rect, new byte[needed], pitch)).IsEqualTo(0).Because(SDL_GetError());
-            var refusal = Assert.Throws<ArgumentException>(() => SDL_UpdateTexture(screen.Texture, rect, new byte[needed - 1], pitch));
-            await Assert.That(refusal.Message).Contains($"needs {Text(needed)} bytes").And.Contains($"has {Text(needed - 1)}.");
+            await NeedsExactly(needed, "pixels", pixels => SDL_UpdateTexture(screen.Texture, rect, pixels, pitch));
         }
     }
 
-    /// <summary>That a shorter plane is not enough stands in the guarded buffers.</summary>
     [Test]
-    public async Task Each_Plane_Should_Need_No_More_Than_Its_Own_Rows()
+    public async Task Each_Plane_Should_Have_A_Length_Of_Its_Own()
     {
         using var yuv = new Screen(SDL_PIXELFORMAT_IYUV);
-        await Assert.That(SDL_UpdateYUVTexture(yuv.Texture, rect: null, new byte[17], 6, new byte[7], 4, new byte[8], 5)).IsEqualTo(0).Because(SDL_GetError());
+        await NeedsExactly(17, "Yplane", plane => SDL_UpdateYUVTexture(yuv.Texture, rect: null, plane, 6, new byte[7], 4, new byte[8], 5));
+        await NeedsExactly(7, "Uplane", plane => SDL_UpdateYUVTexture(yuv.Texture, rect: null, new byte[17], 6, plane, 4, new byte[8], 5));
+        await NeedsExactly(8, "Vplane", plane => SDL_UpdateYUVTexture(yuv.Texture, rect: null, new byte[17], 6, new byte[7], 4, plane, 5));
         await Assert.That(SDL_UpdateYUVTexture(yuv.Texture, new SDL_Rect { x = 9, w = 5, h = 3 }, [], 5, [], 3, [], 3)).IsEqualTo(0).Because("nothing lies in the texture");
 
         using var nv = new Screen(SDL_PIXELFORMAT_NV12);
-        await Assert.That(SDL_UpdateNVTexture(nv.Texture, rect: null, new byte[17], 6, new byte[14], 8)).IsEqualTo(0).Because(SDL_GetError());
+        await NeedsExactly(17, "Yplane", plane => SDL_UpdateNVTexture(nv.Texture, rect: null, plane, 6, new byte[14], 8));
+        await NeedsExactly(14, "UVplane", plane => SDL_UpdateNVTexture(nv.Texture, rect: null, new byte[17], 6, plane, 8));
+    }
+
+    [Test]
+    public async Task Conversions_Should_Measure_Both_Buffers()
+    {
+        // It names one byte for a pixel and sixteen bits, and SDL goes by the bits.
+        var contradiction = (SDL_PixelFormatEnum)(((uint)SDL_PIXELFORMAT_RGB565 & ~0xFFU) | 1);
+
+        await NeedsExactly(47, "src", pixels => SDL_ConvertPixels(5, 3, SDL_PIXELFORMAT_RGB24, pixels, 16, SDL_PIXELFORMAT_YUY2, new byte[36], 12));
+        await NeedsExactly(36, "dst", pixels => SDL_ConvertPixels(5, 3, SDL_PIXELFORMAT_RGB24, new byte[47], 16, SDL_PIXELFORMAT_YUY2, pixels, 12));
+        await NeedsExactly(34, "dst", pixels => SDL_ConvertPixels(5, 3, SDL_PIXELFORMAT_RGB24, new byte[47], 16, contradiction, pixels, 12));
+        await NeedsExactly(68, "src", pixels => SDL_PremultiplyAlpha(5, 3, SDL_PIXELFORMAT_ARGB8888, pixels, 24, SDL_PIXELFORMAT_ARGB8888, new byte[60], 20));
+        await NeedsExactly(60, "dst", pixels => SDL_PremultiplyAlpha(5, 3, SDL_PIXELFORMAT_ARGB8888, new byte[68], 24, SDL_PIXELFORMAT_ARGB8888, pixels, 20));
     }
 
     [Test]
@@ -73,17 +86,32 @@ public sealed class PixelBufferAbiTests
         await Assert.That(pixels.Skip(36)).IsEquivalentTo(colors.Skip(Width * 4).Take(12), CollectionOrdering.Matching);
         await Assert.That(pixels.Take(20).Concat(pixels.Skip(32).Take(4))).ContainsOnly(value => value == 0);
         await Assert.That(scale).IsEqualTo(1.7F);
+        await NeedsExactly(48, "pixels", buffer => SDL_RenderReadPixels(screen.Renderer, PartlyOutside, SDL_PIXELFORMAT_UNKNOWN, buffer, pitch: 16));
+        await NeedsExactly(68, "pixels", buffer => SDL_RenderReadPixels(screen.Renderer, rect: null, SDL_PIXELFORMAT_UNKNOWN, buffer, pitch: 24));
+
+        _ = SDL_RenderSetViewport(screen.Renderer, new SDL_Rect { x = 100, y = 100 });
+        await Assert.That(SDL_RenderReadPixels(screen.Renderer, rect: null, SDL_PIXELFORMAT_UNKNOWN, [], pitch: 16)).IsEqualTo(-1).Because("SDL calls that viewport an error");
     }
 
     [Test]
-    [Arguments(5, 3, -20)] // C walks backwards from the start
-    [Arguments(5, 3, 4)] // SDL writes the second row four gigabytes further
-    [Arguments(-5, 3, 20)]
-    [Arguments(5, 0, 20)] // SDL's loop never ends
-    public async Task SDL_ConvertPixels_Should_Refuse_What_Leads_SDL_Out_Of_The_Buffer(int width, int height, int pitch)
+    [Arguments(5, 3, -20, "pitch")] // C walks backwards from the start
+    [Arguments(5, 3, 4, "pitch")] // SDL writes the second row four gigabytes further
+    [Arguments(-5, 3, 20, "width")]
+    [Arguments(5, -3, 20, "height")]
+    [Arguments(5, 0, 20, "height")] // where SDL reads YUV, its loop does not end
+    public async Task SDL_ConvertPixels_Should_Refuse_What_Can_Lead_SDL_Out_Of_The_Buffer(int width, int height, int pitch, string parameter)
     {
-        await Assert.That(() => SDL_ConvertPixels(width, height, SDL_PIXELFORMAT_ARGB8888, new byte[60], 20, SDL_PIXELFORMAT_IYUV, new byte[99], pitch))
-            .Throws<ArgumentOutOfRangeException>();
+        var refusal = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            SDL_ConvertPixels(width, height, SDL_PIXELFORMAT_ARGB8888, new byte[60], 20, SDL_PIXELFORMAT_IYUV, new byte[99], pitch));
+        await Assert.That(refusal.ParamName).IsEqualTo(parameter);
+    }
+
+    private static async Task NeedsExactly(int needed, string parameter, Func<byte[], int> call)
+    {
+        await Assert.That(call(new byte[needed])).IsEqualTo(0).Because(SDL_GetError());
+        var refusal = Assert.Throws<ArgumentException>(() => call(new byte[needed - 1]));
+        await Assert.That(refusal.ParamName).IsEqualTo(parameter);
+        await Assert.That(refusal.Message).Contains($"needs {Text(needed)} bytes").And.Contains($"has {Text(needed - 1)}.");
     }
 
     private static string Text(int number) => number.ToString(CultureInfo.InvariantCulture);

@@ -38,7 +38,8 @@ internal static class GuardedPixels
     /// <returns>Whether SDL did its work in every case. A function without a case here did none.</returns>
     public static bool Run(string function, SDL_Renderer renderer) => function switch
     {
-        nameof(SDL_ConvertPixels) => (from source in Formats from target in Formats from size in Sizes select (source, target, size)).All(Convert),
+        nameof(SDL_ConvertPixels) => (from source in Formats from target in Formats from size in Sizes select (source, target, size)).All(Convert) &&
+            (from source in Yuv.Take(4) from target in Yuv.Take(4) where source != target select (source, target)).All(ConvertInPlace),
         nameof(SDL_PremultiplyAlpha) => Sizes.All(size => Works(buffer => SDL_PremultiplyAlpha(
             size.Width, size.Height, SDL_PIXELFORMAT_ARGB8888, buffer("src"), size.Width * 4, SDL_PIXELFORMAT_ARGB8888, buffer("dst"), (size.Width * 4) + 4))),
         nameof(SDL_RenderReadPixels) => ReadPixels(renderer),
@@ -59,6 +60,13 @@ internal static class GuardedPixels
         bool WithGap(int gap) => Works(buffer => SDL_ConvertPixels(
             width, height, source, buffer("src"), Row(source, width) + gap, target, buffer("dst"), Row(target, width) + gap));
     }
+
+    /// <summary>SDL copies the colors away first, and the last row of them up to its pitch.</summary>
+    private static bool ConvertInPlace((SDL_PixelFormatEnum Source, SDL_PixelFormatEnum Target) formats) => Works(buffer =>
+    {
+        var pixels = buffer("src");
+        return SDL_ConvertPixels(33, 5, formats.Source, pixels, 40, formats.Target, pixels, 40);
+    });
 
     /// <summary>SDL cuts to the viewport in pixels, also when a scale stands between the two.</summary>
     private static bool ReadPixels(SDL_Renderer renderer)
@@ -113,7 +121,7 @@ internal static class GuardedPixels
                     return new Span<byte>((void*)(atEnd ? buffer.Last(length) : buffer.First), length);
                 }) == 0;
             }
-            catch (ArgumentException exception) when (!lengths.ContainsKey(exception.ParamName ?? string.Empty))
+            catch (ArgumentException exception) when (exception.Message.StartsWith("SDL needs", StringComparison.Ordinal) && !lengths.ContainsKey(exception.ParamName!))
             {
                 // "SDL needs 1320 bytes here, ..."
                 lengths.Add(exception.ParamName!, int.Parse(exception.Message.Split(' ')[2], CultureInfo.InvariantCulture));

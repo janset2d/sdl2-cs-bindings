@@ -24,18 +24,20 @@ internal static class PixelBuffer
         var isPlanar = format is SDL_PIXELFORMAT_YV12 or SDL_PIXELFORMAT_IYUV or SDL_PIXELFORMAT_NV12 or SDL_PIXELFORMAT_NV21;
         var isPacked = format is SDL_PIXELFORMAT_YUY2 or SDL_PIXELFORMAT_UYVY or SDL_PIXELFORMAT_YVYU;
 
-        // SDL's loops over YUV stop at the size minus one, which is a huge unsigned number when the size is zero.
+        // SDL's loops that read YUV stop at the size minus one, which is a huge unsigned number when the size is zero.
         var smallest = isPlanar || isPacked ? 1 : 0;
 
         if (width < smallest || height < smallest)
         {
-            throw new ArgumentOutOfRangeException(nameof(width), string.Format(CultureInfo.InvariantCulture, "{0} x {1} is too small for {2}.", width, height, format));
+            throw new ArgumentOutOfRangeException(
+                width < smallest ? nameof(width) : nameof(height),
+                string.Format(CultureInfo.InvariantCulture, "{0} x {1} is too small for {2}.", width, height, format));
         }
 
         // Two pixels share four bytes in the packed formats, so an odd width needs one pixel more.
-        var rows = Rows(isPacked ? 4 * Half(width) : (long)width * SDL_BYTESPERPIXEL(format), height, pitch);
+        var rows = Rows(isPacked ? 4 * Half(width) : (long)width * BytesOf(format), height, pitch);
 
-        // The planes with the colors stand behind whole rows, and a conversion in place copies their last row up to its pitch.
+        // The planes with the colors stand behind whole rows. A conversion in place copies their last row up to its pitch, the others need less.
         return isPlanar ? ((long)height * pitch) + (2 * Half(height) * Half(pitch)) : rows;
     }
 
@@ -60,13 +62,18 @@ internal static class PixelBuffer
             format = target.IsNull ? SDL_GetWindowPixelFormat(SDL_RenderGetWindow(renderer)) : FormatOf(target);
         }
 
-        var corner = rect ?? viewport;
-        var area = Cut(corner, viewport);
+        var area = Cut(rect ?? viewport, viewport);
 
         if (area.w == 0)
         {
-            rect = area;
+            // SDL answers for an empty viewport itself. For a negative one it would copy a huge number of bytes.
+            rect = rect is null && viewport is { w: >= 0, h: >= 0 } ? null : area;
             return 0;
+        }
+
+        if (rect is not { } corner)
+        {
+            return Pixels(format, area.w, area.h, pitch);
         }
 
         var (left, top) = ((long)area.x - corner.x, (long)area.y - corner.y);
@@ -103,10 +110,17 @@ internal static class PixelBuffer
             return 0;
         }
 
-        // SDL takes a shorter pitch, but then OpenGL reads whole rows and the conversion to YUV writes four gigabytes further.
+        // With a shorter pitch SDL can leave the buffer: OpenGL reads whole rows then, and the conversion to YUV writes four gigabytes further.
         return pitch >= row
             ? ((rows - 1) * pitch) + row
             : throw new ArgumentOutOfRangeException(nameof(pitch), pitch, string.Format(CultureInfo.InvariantCulture, "A row needs {0} bytes.", row));
+    }
+
+    /// <summary>A copy takes the bytes that the format names, and a conversion counts its bits. SDL's own formats agree, any other number may not.</summary>
+    private static int BytesOf(SDL_PixelFormatEnum format)
+    {
+        var bytes = SDL_BYTESPERPIXEL(format);
+        return SDL_ISPIXELFORMAT_FOURCC(format) || SDL_ISPIXELFORMAT_INDEXED(format) ? bytes : Math.Max(bytes, (SDL_BITSPERPIXEL(format) + 7) / 8);
     }
 
     private static long Half(int size) => (size + 1L) / 2;
@@ -122,7 +136,7 @@ internal static class PixelBuffer
         _ = SDL_QueryTexture(texture, out format, out _, out var width, out var height);
         var all = new SDL_Rect { w = width, h = height };
         var area = Cut(rect ?? all, all);
-        rect = area;
+        rect = rect is null ? null : area;
         return area;
     }
 
