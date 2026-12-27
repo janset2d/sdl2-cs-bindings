@@ -89,6 +89,13 @@ namespace SDL2
         public static extern SDL_bool SDL_Fetch([NativeTypeName("Uint8 **")] byte** data, [NativeTypeName("Uint32 *")] uint* length);
 
         [DllImport("SDL2")]
+        public static extern void SDL_FreeSound([NativeTypeName("Uint8 *")] byte* samples);
+
+        [DllImport("SDL2")]
+        [return: NativeTypeName("size_t")]
+        public static extern nuint SDL_Count([NativeTypeName("Uint8 *")] byte* samples);
+
+        [DllImport("SDL2")]
         public static extern int SDL_SetData(SDL_Window window, [NativeTypeName("void*")] nint userdata);
 
         [DllImport("SDL2")]

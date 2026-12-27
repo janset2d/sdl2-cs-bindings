@@ -36,7 +36,7 @@ public sealed class FriendlyFormsRewriterTests
             ("SDL_Fetch", "data bytes(length), length out"),
             ("SDL_ReadPixels", "rect in?, pixels Pixels(renderer,rect,pitch)")),
         RawForms = ImmutableDictionary<string, ImmutableList<string>>.Empty
-            .Add("The caller frees the result.", ["SDL_Copy"])
+            .Add("The caller frees the result.", ["SDL_Copy", "SDL_Count", "SDL_FreeSound"])
             .Add("A function pointer needs unsafe in every form.", ["SDL_GetFilter"]),
     };
 
@@ -80,6 +80,12 @@ public sealed class FriendlyFormsRewriterTests
     [Arguments("SDL_LoadBytes", "file utf8, size ref, return bytes(size)", "bytes(size)", "return")]
     [Arguments("SDL_LoadBytes", "file utf8, size out, return bytes(count)", "bytes(count)", "return")]
     [Arguments("SDL_LoadSound", "spec out, samples bytes(length), length out, return value", "bytes(length)", "samples")]
+    [Arguments("SDL_LoadBytes", "file utf8, size out, return bytes(size,SDL_Mix)", "bytes(size,SDL_Mix)", "return")]
+    [Arguments("SDL_LoadBytes", "file utf8, size out, return bytes(size,SDL_FreeSound)", "bytes(size,SDL_FreeSound)", "return")]
+    [Arguments("SDL_LoadSound", "spec out, samples bytes(length,SDL_NotReal), length out, return value?", "bytes(length,SDL_NotReal)", "samples")]
+    [Arguments("SDL_LoadSound", "spec out, samples bytes(length,SDL_Count), length out, return value?", "bytes(length,SDL_Count)", "samples")]
+    [Arguments("SDL_LoadSound", "spec out, samples bytes(length*2), length out, return value?", "bytes(length*2)", "samples")]
+    [Arguments("SDL_LoadSound", "spec out, samples bytes?(length), length out, return value?", "bytes?(length)", "samples")]
     [Arguments("SDL_LoadSound", "spec bytes(length), samples pointer, length out, return value?", "bytes(length)", "spec")]
     [Arguments("SDL_GetKeys", "numkeys out, return bytes(numkeys)", "bytes(numkeys)", "return")]
     [Arguments("SDL_Overlap", "a out, b in", "out", "a")]

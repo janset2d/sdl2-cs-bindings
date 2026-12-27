@@ -52,6 +52,13 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
 
     private bool HasSpan => kinds.Values.Any(kind => kind.Name is FriendlyFormKind.Span or FriendlyFormKind.ReadOnlySpan);
 
+    /// <summary>
+    /// What a form with an array never says, whatever somebody has decided about the sentence for the form with the address: where the length
+    /// comes back, the zero behind the memory, and who takes it back.
+    /// </summary>
+    public bool IsAboutMemory(string sentence) =>
+        _bytes is not null && (Terminated().IsMatch(sentence) || Mentions(sentence, _bytes.Length) || Mentions(sentence, _bytes.Release));
+
     /// <summary>The rules for the description. The result keeps to them too.</summary>
     public string InBody(string sentence)
     {
@@ -61,7 +68,6 @@ internal sealed partial class FriendlySentenceRules(IReadOnlyDictionary<string, 
         sentence = HasPredicate ? Answer().Replace(sentence, answer => answer.Value == "1" ? "true" : "false") : sentence;
 
         var isUntrue = (IsCopy && Ownership().IsMatch(sentence))
-            || (_bytes is not null && (Terminated().IsMatch(sentence) || Mentions(sentence, _bytes.Length) || (_bytes.Free.Length > 0 && Mentions(sentence, _bytes.Free))))
             || _leftOut.Any(name => Mentions(sentence, name))
             || (_values.All(name => _neverNull.Contains(name, StringComparer.Ordinal)) && NullPassed().IsMatch(sentence))
             || _neverNull.Contains(WhenNull().Match(sentence).Groups["name"].Value, StringComparer.Ordinal);

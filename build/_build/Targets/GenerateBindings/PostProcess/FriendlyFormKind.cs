@@ -57,6 +57,9 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     /// <summary>The list of the kinds that the text of SDL has a rule for. A new kind stops the generation until it has one.</summary>
     public bool IsKnown => IsText || Name is In or Ref or Out or ReadOnlySpan or Span or Value or Bytes or Pointer or UserData || IsPixels || IsCallback;
 
+    /// <summary>The function that takes back the bytes that SDL allocated.</summary>
+    public string Release => Free.Length > 0 ? Free : "SDL_free";
+
     public bool IsText => Name is Utf8 or Latin1 or Utf16 or Freed;
 
     public bool HasFixedLength => Length is [>= '1' and <= '9', ..] && int.TryParse(Length, NumberStyles.None, CultureInfo.InvariantCulture, out _);

@@ -926,21 +926,20 @@ SDL_LoadWAV("sample.wav", out var spec, out var samples);
 </code>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
-<seealso cref="SDL.SDL_FreeWAV"/>
 </member>
 <member name="SDL_FreeWAV">
-<summary>Free data previously allocated with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RW">SDL_LoadWAV_RW()</see>.</summary>
+<summary>Free data previously allocated with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RWPtr">SDL_LoadWAV_RW()</see>.</summary>
 <param name="audio_buf">
 a pointer to the buffer created by SDL_LoadWAV() or
-<see cref="SDL.SDL_LoadWAV_RW">SDL_LoadWAV_RW()</see>.
+<see cref="SDL.SDL_LoadWAV_RWPtr">SDL_LoadWAV_RW()</see>.
 </param>
 <remarks>
-<para>After a WAVE file has been opened with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RW">SDL_LoadWAV_RW()</see>
+<para>After a WAVE file has been opened with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RWPtr">SDL_LoadWAV_RW()</see>
 its data can eventually be freed with SDL_FreeWAV(). It is safe to call
 this function with a NULL pointer.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
-<seealso cref="SDL.SDL_LoadWAV_RW"/>
+<seealso cref="SDL.SDL_LoadWAV_RWPtr"/>
 </member>
 <member name="SDL_BuildAudioCVT">
 <summary>Initialize an <see cref="SDL_AudioCVT">SDL_AudioCVT</see> structure for conversion.</summary>

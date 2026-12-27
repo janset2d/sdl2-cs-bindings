@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Build.Data.BindingGeneration.Models;
 using Build.Host.Cake;
+using Build.Targets.GenerateBindings.PostProcess;
 using Build.Tools.ClangSharp;
 using Cake.Core;
 using Cake.Core.IO;
@@ -123,11 +124,18 @@ internal sealed partial class DocumentationWriter(ICakeContext context, BindingG
                 }
             }
 
-            Keep(key, comment, () => MemberDocumentation.Render(sections, member, links, name));
+            Keep(key, comment, () => MemberDocumentation.Render(sections, member, target => links.Find(LinkTarget(name, target)), name));
             lines.Add(member, $"/// <include file='{up}{Folder}/{HeaderName(comment)}.xml' path='doc/member[@name=\"{key}\"]/*'/>");
         }
 
         return lines;
+    }
+
+    /// <summary>What a function takes back came from the pointer form. The array of the other form is nothing to free.</summary>
+    private string LinkTarget(string from, string to)
+    {
+        var kinds = (profile.FriendlyForms.GetValueOrDefault(to) ?? []).Values.Select(FriendlyFormKind.Parse);
+        return kinds.Any(kind => kind.Name == FriendlyFormKind.Bytes && kind.Release == from) ? $"{to}Ptr" : to;
     }
 
     /// <summary>A comment that no member takes is read too, so that no command of SDL goes unnoticed.</summary>

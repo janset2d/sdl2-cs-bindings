@@ -7,12 +7,11 @@ public sealed class FriendlySentenceRulesTests
 {
     /// <summary>An array knows its length, has no zero at its end and is nothing to free.</summary>
     [Test]
-    [Arguments("Load all the data.", "Load all the data.")]
-    [Arguments("The data should be freed with SDL_free().", "")]
-    [Arguments("Call SDL_FreeSound() to dispose of it.", "")]
-    [Arguments("Its length in bytes goes to `length`.", "")]
-    [Arguments("The data is null terminated.", "")]
-    public async Task InBody_Should_Drop_What_Is_Only_True_For_The_Memory_Of_SDL(string sentence, string expected)
+    [Arguments("Load all the data.", false)]
+    [Arguments("Call SDL_FreeSound() to dispose of it.", true)]
+    [Arguments("Its length in bytes goes to `length`.", true)]
+    [Arguments("The data is null terminated.", true)]
+    public async Task IsAboutMemory_Should_Name_What_An_Array_Never_Says(string sentence, bool expected)
     {
         var kinds = new Dictionary<string, FriendlyFormKind>(StringComparer.Ordinal)
         {
@@ -20,6 +19,6 @@ public sealed class FriendlySentenceRulesTests
             ["length"] = FriendlyFormKind.Parse("out"),
         };
 
-        await Assert.That(new FriendlySentenceRules(kinds, ["samples"]).InBody(sentence)).IsEqualTo(expected);
+        await Assert.That(new FriendlySentenceRules(kinds, ["samples"]).IsAboutMemory(sentence)).IsEqualTo(expected);
     }
 }

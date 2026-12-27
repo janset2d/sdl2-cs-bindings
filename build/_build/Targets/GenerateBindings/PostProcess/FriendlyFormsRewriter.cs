@@ -26,6 +26,8 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
     private readonly HashSet<string> _pointerForms = [with(StringComparer.Ordinal)];
     private readonly HashSet<string> _otherFunctions = [with(StringComparer.Ordinal)];
     private readonly SortedSet<string> _errors = [with(StringComparer.Ordinal)];
+    private readonly HashSet<(string Function, string Parameter)> _releases = [];
+    private readonly List<((string Function, string Parameter) Release, string Error)> _releasesNamed = [];
 
     public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory, BindingGenerationConfig profile)
     {
@@ -80,6 +82,8 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             .Where(name => _seen.Contains(name) || _otherFunctions.Contains(name))
             .Select(name => $"the pointer form '{name}' has the name of a function"));
 
+        _errors.UnionWith(_releasesNamed.Where(named => !_releases.Contains(named.Release)).Select(named => named.Error));
+
         if (_errors.Count > 0)
         {
             throw new InvalidOperationException($"friendly-forms: {profile.FamilyId}: {string.Join("; ", _errors)}.");
@@ -90,6 +94,8 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
     {
         var name = method.Identifier.ValueText;
         var slots = PointerSlots(method).ToList();
+
+        NoteRelease(method);
 
         if (slots.Count == 0 || !method.Modifiers.Any(SyntaxKind.PublicKeyword))
         {
@@ -117,6 +123,9 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             _errors.Add($"'{name}' takes no '{kinds[misfit]}' for {misfit}");
             return [method];
         }
+
+        // Only the end of the run knows every function of the family. SDL_free belongs to Core and always fits.
+        _releasesNamed.AddRange(form.Where(slot => slot.Value.Free.Length > 0).Select(slot => NamedRelease(name, slot.Key, slot.Value, kinds[slot.Key])));
 
         // A keyword, a missing count or a span for a typed pointer tells two forms apart. Without one, a null fits both the pointer and what stands for it.
         var isDistinct = form.Values.Any(kind => kind.Name is FriendlyFormKind.Ref or FriendlyFormKind.Out || kind is { Length.Length: > 0, HasFixedLength: false }) ||
@@ -157,6 +166,18 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             ? forms.Select((member, index) => index == 0 ? member : member.WithLeadingTrivia(method.GetLeadingTrivia().Insert(0, SyntaxFactory.EndOfLine("\n"))))
             : forms;
     }
+
+    /// <summary>What can take memory back: a function that returns nothing and takes nothing else.</summary>
+    private void NoteRelease(MethodDeclarationSyntax method)
+    {
+        if (method is { ParameterList.Parameters: [var memory] } && method.ReturnType.ToString() == "void" && method.Modifiers.Any(SyntaxKind.PublicKeyword))
+        {
+            _releases.Add((method.Identifier.ValueText, memory.Type!.ToString()));
+        }
+    }
+
+    private static ((string Function, string Parameter) Release, string Error) NamedRelease(string name, string slot, FriendlyFormKind kind, string spelling) =>
+        ((kind.Free, slot == Result ? "nint" : "byte*"), $"'{name}' takes no '{spelling}' for {slot}");
 
     private static IEnumerable<string> PointerSlots(MethodDeclarationSyntax method)
     {
@@ -227,7 +248,7 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
     {
         var length = method.ParameterList.Parameters.FirstOrDefault(other => other.Identifier.ValueText == kind.Length);
         var saysWhetherItFailed = method.ReturnType.ToString() == "SDL_bool" || form.GetValueOrDefault(Result) is { Name: FriendlyFormKind.Value, TakesNull: true };
-        return IsLengthOfBytes(length?.Type) && form[kind.Length].Name == FriendlyFormKind.Out &&
+        return kind is { TakesNull: false, Unit.Length: 0 } && IsLengthOfBytes(length?.Type) && form[kind.Length].Name == FriendlyFormKind.Out &&
             (parameter is null ? IsResultWithLength(method) : saysWhetherItFailed && NativeType(parameter.AttributeLists) == "Uint8 **");
     }
 

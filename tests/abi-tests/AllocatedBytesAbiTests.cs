@@ -115,8 +115,12 @@ public sealed class AllocatedBytesAbiTests
     {
         foreach (var file in files)
         {
+            var bytes = Encoding.UTF8.GetBytes(file);
             _ = SDL_LoadWAV(file, out _, out _);
+            _ = SDL_LoadWAV(bytes, out _, out _);
             _ = SDL_LoadFile(file);
+            _ = SDL_LoadFile(bytes);
+            _ = SDL_LoadFile_RW(SDL_RWFromFile(file, "rb"), freesrc: 1);
         }
     }
 

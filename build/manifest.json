@@ -1435,7 +1435,7 @@
             "SDL_GetWindowBordersSize": { "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0 (if a non-NULL pointer is provided), as if the window in question was borderless.": "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0, as if the window in question was borderless." },
             "SDL_GetWindowData": { "the name of the pointer.": null },
             "SDL_GetWindowOpacity": { "The parameter `opacity` is ignored if it is NULL.": "" },
-            "SDL_LoadFile": { "The data is allocated with a zero byte at the end (null terminated) for convenience.": "SDL puts a zero byte behind the data and does not count it." },
+            "SDL_LoadFile": { "The data is allocated with a zero byte at the end (null terminated) for convenience.": null },
             "SDL_LoadWAV_RW": {
               "If `freesrc` is non-zero, the data source gets automatically closed and freed before the function returns.": null,
               "SDL_LoadWAV_RW(SDL_RWFromFile(\"sample.wav\", \"rb\"), 1, &spec, &buf, &len);": "SDL_LoadWAV_RW(SDL_RWFromFile(\"sample.wav\", \"rb\"), 1, out var spec, out var samples);",

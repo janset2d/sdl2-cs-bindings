@@ -91,7 +91,7 @@ A function has one friendly form with every pointer converted, not one for each 
 | `T *` that SDL changes, or NULL, as the last parameter | `ref T`, and a form without the parameter | A `ref` cannot be null, so leaving it out passes NULL |
 | A returned pointer to one value of the caller's kind | `T`, or `T?` where C returns NULL | A copy |
 | A returned array with its count | `ReadOnlySpan<T>` | A view of SDL's memory, no copy. Only where the array lives as long as SDL |
-| Bytes that SDL allocates for the caller, with their length, as the result or behind a `Uint8 **` | `byte[]?` | Copies them and gives the memory back at once, also when the copy fails. `null` says that the function failed, and no bytes are an empty array |
+| Bytes that SDL allocates for the caller, with their length, as the result or behind a `Uint8 **` | `byte[]?` | Copies them and gives the memory back at once, also when the copy fails. `null` says that SDL returned NULL, and no bytes are an empty array. SDL takes a read that fails for the end of a file, so `SDL_LoadFile_RW` gives an empty array for a stream that only writes, and `SDL_GetError` has the reason |
 
 A function that only tolerates NULL takes `in`: `SDL_RectEmpty` answers for a NULL, but its header describes the area of a rectangle.
 An empty span is an empty array, not NULL, so SDL decides about it as in C: drawing nothing succeeds. Where NULL has a meaning of its own, as

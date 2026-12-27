@@ -166,7 +166,7 @@ The kinds of `friendly_forms` are `utf8`, `latin1` and `utf16` for a text, `free
 the length, or the number of elements. In `Span(maxnum*size)` the second one is the size of an element, and the form passes 1 for it. `value` returns a copy of what the result points to. A `?` as in `utf8?`, `in?` or `Span?(count)` says that NULL has a meaning in C.
 `in` and `ReadOnlySpan` need a `const` in the header, `ref`, `out` and `Span` its absence.
 `bytes(datasize)` is memory that SDL allocates for the caller, as a returned `void *` or behind a `Uint8 **`, and the brackets name the output with its length. The form frees it
-with `SDL_free`, or with the function that the header names, as in `bytes(audio_len,SDL_FreeWAV)`. Behind an output, the function has to say whether it
+with `SDL_free`, or with the function that the header names, as in `bytes(audio_len,SDL_FreeWAV)`; that one has to belong to the family, return nothing and take only the memory. Behind an output, the function has to say whether it
 failed, with NULL or with an `SDL_bool`.
 `Pixels(src_format,width,height,src_pitch)` is a span of pixels whose length follows from the arguments in the brackets, and the header says whether SDL
 reads or writes it. The form hands them to the method of that name in [`PixelBuffer`](../../src/SDL2.Core/PixelBuffer.cs), which holds the
