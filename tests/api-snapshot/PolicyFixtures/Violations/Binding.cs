@@ -13,6 +13,10 @@ public static unsafe class Binding
 
     public static int SDL_FLOATWORDORDER { get; } = SDL_BYTEORDER;
 
+    public static int AUDIO_U16SYS => AUDIO_HIDDENSYS;
+
+    private static int AUDIO_HIDDENSYS => SDL_BYTEORDER;
+
     public static CLong ReturnLong() => default;
 
     public static void TakeUnsignedLongPointer(CULong* value) => *value = default;

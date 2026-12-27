@@ -108,6 +108,12 @@ public sealed class SurfaceAbiTests
         try
         {
             surface = SDL_LoadBMP(samplePath);
+
+            if (surface is null)
+            {
+                throw new InvalidOperationException($"SDL_LoadBMP failed: {SdlError.Current}");
+            }
+
             int saveResult = SDL_SaveBMP(surface, savedPath);
 
             if (saveResult != 0)

@@ -33,6 +33,7 @@ public sealed class BindingPolicyTests
         [
             $"explicit-layout-without-union {ViolationsNamespace}.Shape",
             "frozen-constant AUDIO_S16SYS",
+            "frozen-constant AUDIO_U16SYS",
             "frozen-constant MIX_DEFAULT_FORMAT",
             "frozen-constant SDL_BYTEORDER",
             "frozen-constant SDL_FLOATWORDORDER",

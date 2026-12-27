@@ -136,7 +136,8 @@ internal static class BindingPolicy
             return first == ILOpCode.Ldsfld ? name == nameof(BitConverter.IsLittleEndian) : IsGetterOfThePolicy(name);
         }
 
-        return target.Kind == HandleKind.MethodDefinition && IsGetterOfThePolicy(reader.GetString(reader.GetMethodDefinition((MethodDefinitionHandle)target).Name));
+        return target.Kind == HandleKind.MethodDefinition && reader.GetMethodDefinition((MethodDefinitionHandle)target) is var method &&
+            IsPublicStatic(method) && IsGetterOfThePolicy(reader.GetString(method.Name));
     }
 
     private static bool IsGetterOfThePolicy(string method) => method.StartsWith("get_", StringComparison.Ordinal) && IsFrozenConstantName(method[4..]);
