@@ -1,0 +1,270 @@
+<!-- Adapted from the comments of SDL_atomic.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_AtomicTryLock">
+<summary>Try to lock a spin lock by setting it to a non-zero value.</summary>
+<param name="lock">a pointer to a lock variable.</param>
+<returns>
+SDL_TRUE if the lock succeeded, SDL_FALSE if the lock is already
+held.
+</returns>
+<remarks>
+<para>***Please note that spinlocks are dangerous if you don't know what you're
+doing. Please be careful using any sort of spinlock!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicLock(ref int)"/>
+</member>
+<member name="SDL_AtomicTryLock(ref int)">
+<summary>Try to lock a spin lock by setting it to a non-zero value.</summary>
+<param name="lock">a lock variable.</param>
+<returns>
+SDL_TRUE if the lock succeeded, SDL_FALSE if the lock is already
+held.
+</returns>
+<remarks>
+<para>***Please note that spinlocks are dangerous if you don't know what you're
+doing. Please be careful using any sort of spinlock!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicLock(ref int)"/>
+</member>
+<member name="SDL_AtomicLock">
+<summary>Lock a spin lock by setting it to a non-zero value.</summary>
+<param name="lock">a pointer to a lock variable.</param>
+<remarks>
+<para>***Please note that spinlocks are dangerous if you don't know what you're
+doing. Please be careful using any sort of spinlock!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicTryLock(ref int)"/>
+</member>
+<member name="SDL_AtomicLock(ref int)">
+<summary>Lock a spin lock by setting it to a non-zero value.</summary>
+<param name="lock">a lock variable.</param>
+<remarks>
+<para>***Please note that spinlocks are dangerous if you don't know what you're
+doing. Please be careful using any sort of spinlock!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicTryLock(ref int)"/>
+</member>
+<member name="SDL_AtomicUnlock">
+<summary>Unlock a spin lock by setting it to 0.</summary>
+<param name="lock">a pointer to a lock variable.</param>
+<remarks>
+<para>Always returns immediately.</para>
+<para>***Please note that spinlocks are dangerous if you don't know what you're
+doing. Please be careful using any sort of spinlock!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicLock(ref int)"/>
+</member>
+<member name="SDL_AtomicUnlock(ref int)">
+<summary>Unlock a spin lock by setting it to 0.</summary>
+<param name="lock">a lock variable.</param>
+<remarks>
+<para>Always returns immediately.</para>
+<para>***Please note that spinlocks are dangerous if you don't know what you're
+doing. Please be careful using any sort of spinlock!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicLock(ref int)"/>
+</member>
+<member name="SDL_MemoryBarrierReleaseFunction">
+<summary>
+Memory barriers are designed to prevent reads and writes from being
+reordered by the compiler and being seen out of order on multi-core CPUs.
+</summary>
+<remarks>
+<para>A typical pattern would be for thread A to write some data and a flag, and
+for thread B to read the flag and get the data. In this case you would
+insert a release barrier between writing the data and the flag,
+guaranteeing that the data write completes no later than the flag is
+written, and you would insert an acquire barrier between reading the flag
+and reading the data, to ensure that all the reads associated with the flag
+have completed.</para>
+<para>In this pattern you should always see a release barrier paired with an
+acquire barrier and you should gate the data reads/writes with a single
+flag variable.</para>
+<para>For more information on these semantics, take a look at the blog post:
+http://preshing.com/20120913/acquire-and-release-semantics</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+</member>
+<member name="SDL_atomic_t">
+<summary>A type representing an atomic integer value.</summary>
+<remarks><para>It is a struct so people don't accidentally use numeric operations on it.</para></remarks>
+</member>
+<member name="SDL_AtomicCAS">
+<summary>Set an atomic variable to a new value if it is currently an old value.</summary>
+<param name="a">a pointer to an <see cref="SDL_atomic_t">SDL_atomic_t</see> variable to be modified.</param>
+<param name="oldval">the old value.</param>
+<param name="newval">the new value.</param>
+<returns>SDL_TRUE if the atomic variable was set, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+<seealso cref="SDL.SDL_AtomicGet(ref SDL_atomic_t)"/>
+</member>
+<member name="SDL_AtomicCAS(ref SDL_atomic_t, int, int)">
+<summary>Set an atomic variable to a new value if it is currently an old value.</summary>
+<param name="a">an <see cref="SDL_atomic_t">SDL_atomic_t</see> variable to be modified.</param>
+<param name="oldval">the old value.</param>
+<param name="newval">the new value.</param>
+<returns>SDL_TRUE if the atomic variable was set, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+<seealso cref="SDL.SDL_AtomicGet(ref SDL_atomic_t)"/>
+</member>
+<member name="SDL_AtomicSet">
+<summary>Set an atomic variable to a value.</summary>
+<param name="a">a pointer to an <see cref="SDL_atomic_t">SDL_atomic_t</see> variable to be modified.</param>
+<param name="v">the desired value.</param>
+<returns>the previous value of the atomic variable.</returns>
+<remarks>
+<para>This function also acts as a full memory barrier.</para>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+<member name="SDL_AtomicSet(ref SDL_atomic_t, int)">
+<summary>Set an atomic variable to a value.</summary>
+<param name="a">an <see cref="SDL_atomic_t">SDL_atomic_t</see> variable to be modified.</param>
+<param name="v">the desired value.</param>
+<returns>the previous value of the atomic variable.</returns>
+<remarks>
+<para>This function also acts as a full memory barrier.</para>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+<member name="SDL_AtomicGet">
+<summary>Get the value of an atomic variable.</summary>
+<param name="a">a pointer to an <see cref="SDL_atomic_t">SDL_atomic_t</see> variable.</param>
+<returns>the current value of an atomic variable.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+<member name="SDL_AtomicGet(ref SDL_atomic_t)">
+<summary>Get the value of an atomic variable.</summary>
+<param name="a">an <see cref="SDL_atomic_t">SDL_atomic_t</see> variable.</param>
+<returns>the current value of an atomic variable.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+<member name="SDL_AtomicAdd">
+<summary>Add to an atomic variable.</summary>
+<param name="a">a pointer to an <see cref="SDL_atomic_t">SDL_atomic_t</see> variable to be modified.</param>
+<param name="v">the desired value to add.</param>
+<returns>the previous value of the atomic variable.</returns>
+<remarks>
+<para>This function also acts as a full memory barrier.</para>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicDecRef(ref SDL_atomic_t)"/>
+</member>
+<member name="SDL_AtomicAdd(ref SDL_atomic_t, int)">
+<summary>Add to an atomic variable.</summary>
+<param name="a">an <see cref="SDL_atomic_t">SDL_atomic_t</see> variable to be modified.</param>
+<param name="v">the desired value to add.</param>
+<returns>the previous value of the atomic variable.</returns>
+<remarks>
+<para>This function also acts as a full memory barrier.</para>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicDecRef(ref SDL_atomic_t)"/>
+</member>
+<member name="SDL_AtomicCASPtr">
+<summary>Set a pointer to a new value if it is currently an old value.</summary>
+<param name="a">a pointer to a pointer.</param>
+<param name="oldval">the old pointer value.</param>
+<param name="newval">the new pointer value.</param>
+<returns>SDL_TRUE if the pointer was set, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicCAS(ref SDL_atomic_t, int, int)"/>
+<seealso cref="SDL.SDL_AtomicGetPtr(ref nint)"/>
+</member>
+<member name="SDL_AtomicCASPtr(ref nint, nint, nint)">
+<summary>Set a pointer to a new value if it is currently an old value.</summary>
+<param name="a">the pointer to change.</param>
+<param name="oldval">the old pointer value.</param>
+<param name="newval">the new pointer value.</param>
+<returns>SDL_TRUE if the pointer was set, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicCAS(ref SDL_atomic_t, int, int)"/>
+<seealso cref="SDL.SDL_AtomicGetPtr(ref nint)"/>
+</member>
+<member name="SDL_AtomicSetPtr">
+<summary>Set a pointer to a value atomically.</summary>
+<param name="a">a pointer to a pointer.</param>
+<param name="v">the desired pointer value.</param>
+<returns>the previous value of the pointer.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+</member>
+<member name="SDL_AtomicSetPtr(ref nint, nint)">
+<summary>Set a pointer to a value atomically.</summary>
+<param name="a">the pointer to change.</param>
+<param name="v">the desired pointer value.</param>
+<returns>the previous value of the pointer.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+</member>
+<member name="SDL_AtomicGetPtr">
+<summary>Get the value of a pointer atomically.</summary>
+<param name="a">a pointer to a pointer.</param>
+<returns>the current value of a pointer.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+</member>
+<member name="SDL_AtomicGetPtr(ref nint)">
+<summary>Get the value of a pointer atomically.</summary>
+<param name="a">the pointer to read.</param>
+<returns>the current value of a pointer.</returns>
+<remarks>
+<para>***Note: If you don't know what this function is for, you shouldn't use
+it!***</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+<seealso cref="SDL.SDL_AtomicCASPtr(ref nint, nint, nint)"/>
+</member>
+</doc>

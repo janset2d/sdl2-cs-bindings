@@ -1,0 +1,61 @@
+<!-- Adapted from the comments of SDL_loadso.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_LoadObject">
+<summary>Dynamically load a shared object.</summary>
+<param name="sofile">a system-dependent name of the object file.</param>
+<returns>
+an opaque pointer to the object handle or NULL if there was an
+error; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LoadFunction(nint, string)"/>
+</member>
+<member name="SDL_LoadFunction">
+<summary>Look up the address of the named function in a shared object.</summary>
+<param name="handle">a valid shared object handle returned by <see cref="SDL.SDL_LoadObject">SDL_LoadObject()</see>.</param>
+<param name="name">the name of the function to look up.</param>
+<returns>
+a pointer to the function or NULL if there was an error; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function pointer is no longer valid after calling <see cref="SDL.SDL_UnloadObject">SDL_UnloadObject()</see>.</para>
+<para>This function can only look up C function names. Other languages may have
+name mangling and intrinsic language support that varies from compiler to
+compiler.</para>
+<para>Make sure you declare your function pointers with the same calling
+convention as the actual library function. Your code will crash
+mysteriously if you do not do this.</para>
+<para>If the requested function doesn't exist, NULL is returned.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_LoadObject"/>
+</member>
+<member name="SDL_LoadFunction(nint, string)">
+<summary>Look up the address of the named function in a shared object.</summary>
+<param name="handle">a valid shared object handle returned by <see cref="SDL.SDL_LoadObject">SDL_LoadObject()</see>.</param>
+<param name="name">the name of the function to look up.</param>
+<returns>
+a pointer to the function or NULL if there was an error; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function pointer is no longer valid after calling <see cref="SDL.SDL_UnloadObject">SDL_UnloadObject()</see>.</para>
+<para>This function can only look up C function names. Other languages may have
+name mangling and intrinsic language support that varies from compiler to
+compiler.</para>
+<para>Make sure you declare your function pointers with the same calling
+convention as the actual library function. Your code will crash
+mysteriously if you do not do this.</para>
+<para>If the requested function doesn't exist, NULL is returned.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_LoadObject"/>
+</member>
+<member name="SDL_UnloadObject">
+<summary>Unload a shared object from memory.</summary>
+<param name="handle">a valid shared object handle returned by <see cref="SDL.SDL_LoadObject">SDL_LoadObject()</see>.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LoadFunction(nint, string)"/>
+</member>
+</doc>

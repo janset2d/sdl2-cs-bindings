@@ -1,0 +1,57 @@
+<!-- Adapted from the comments of SDL_touch.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_GetNumTouchDevices">
+<summary>Get the number of registered touch devices.</summary>
+<returns>the number of registered touch devices.</returns>
+<remarks>
+<para>On some platforms SDL first sees the touch device if it was actually used.
+Therefore SDL_GetNumTouchDevices() may return 0 although devices are
+available. After using all devices at least once the number will be
+correct.</para>
+<para>This was fixed for Android in SDL 2.0.1.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetTouchDevice">
+<summary>Get the touch ID with the given index.</summary>
+<param name="index">the touch device index.</param>
+<returns>
+the touch ID with the given index on success or 0 if the index is
+invalid; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_GetTouchName">
+<summary>
+Get the touch device name as reported from the driver or NULL if the index
+is invalid.
+</summary>
+<remarks><para>This function is available since SDL 2.0.22.</para></remarks>
+</member>
+<member name="SDL_GetTouchDeviceType">
+<summary>Get the type of the given touch device.</summary>
+<remarks><para>This function is available since SDL 2.0.10.</para></remarks>
+</member>
+<member name="SDL_GetNumTouchFingers">
+<summary>Get the number of active fingers for a given touch device.</summary>
+<param name="touchID">the ID of a touch device.</param>
+<returns>
+the number of active fingers for a given touch device on success
+or 0 on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_GetTouchFinger">
+<summary>Get the finger object for specified touch device ID and finger index.</summary>
+<param name="touchID">the ID of the requested touch device.</param>
+<param name="index">the index of the requested finger.</param>
+<returns>
+a pointer to the <see cref="SDL_Finger">SDL_Finger</see> object or NULL if no object at the
+given ID and index could be found.
+</returns>
+<remarks>
+<para>The returned resource is owned by SDL and should not be deallocated.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+</doc>

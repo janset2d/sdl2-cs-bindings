@@ -1,0 +1,87 @@
+<!-- Adapted from the comments of SDL_main.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_SetMainReady">
+<summary>
+Circumvent failure of <see cref="SDL.SDL_Init">SDL_Init()</see> when not using SDL_main() as an entry
+point.
+</summary>
+<remarks>
+<para>This function is defined in SDL_main.h, along with the preprocessor rule to
+redefine main() as SDL_main(). Thus to ensure that your main() function
+will not be changed it is necessary to define SDL_MAIN_HANDLED before
+including SDL.h.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_RegisterApp">
+<summary>Register a win32 window class for SDL's use.</summary>
+<param name="name">
+the window class name, in UTF-8 encoding. If NULL, SDL
+currently uses "SDL_app" but this isn't guaranteed.
+</param>
+<param name="style">
+the value to use in WNDCLASSEX::style. If <c>name</c> is NULL, SDL
+currently uses <c>(CS_BYTEALIGNCLIENT | CS_OWNDC)</c> regardless of
+what is specified here.
+</param>
+<param name="hInst">
+the HINSTANCE to use in WNDCLASSEX::hInstance. If zero, SDL
+will use <c>GetModuleHandle(NULL)</c> instead.
+</param>
+<returns>0 on success, -1 on error. <see cref="SDL.SDL_GetError">SDL_GetError()</see> may have details.</returns>
+<remarks>
+<para>This can be called to set the application window class at startup. It is
+safe to call this multiple times, as long as every call is eventually
+paired with a call to <see cref="SDL.SDL_UnregisterApp">SDL_UnregisterApp</see>, but a second registration attempt
+while a previous registration is still active will be ignored, other than
+to increment a counter.</para>
+<para>Most applications do not need to, and should not, call this directly; SDL
+will call it when initializing the video subsystem.</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+<member name="SDL_RegisterApp(string, uint, nint)">
+<summary>Register a win32 window class for SDL's use.</summary>
+<param name="name">
+the window class name, in UTF-8 encoding. If NULL, SDL
+currently uses "SDL_app" but this isn't guaranteed.
+</param>
+<param name="style">
+the value to use in WNDCLASSEX::style. If <c>name</c> is NULL, SDL
+currently uses <c>(CS_BYTEALIGNCLIENT | CS_OWNDC)</c> regardless of
+what is specified here.
+</param>
+<param name="hInst">
+the HINSTANCE to use in WNDCLASSEX::hInstance. If zero, SDL
+will use <c>GetModuleHandle(NULL)</c> instead.
+</param>
+<returns>0 on success, -1 on error. <see cref="SDL.SDL_GetError">SDL_GetError()</see> may have details.</returns>
+<remarks>
+<para>This can be called to set the application window class at startup. It is
+safe to call this multiple times, as long as every call is eventually
+paired with a call to <see cref="SDL.SDL_UnregisterApp">SDL_UnregisterApp</see>, but a second registration attempt
+while a previous registration is still active will be ignored, other than
+to increment a counter.</para>
+<para>Most applications do not need to, and should not, call this directly; SDL
+will call it when initializing the video subsystem.</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+<member name="SDL_UnregisterApp">
+<summary>Deregister the win32 window class from an <see cref="SDL.SDL_RegisterApp">SDL_RegisterApp</see> call.</summary>
+<remarks>
+<para>This can be called to undo the effects of <see cref="SDL.SDL_RegisterApp">SDL_RegisterApp</see>.</para>
+<para>Most applications do not need to, and should not, call this directly; SDL
+will call it when deinitializing the video subsystem.</para>
+<para>It is safe to call this multiple times, as long as every call is eventually
+paired with a prior call to <see cref="SDL.SDL_RegisterApp">SDL_RegisterApp</see>. The window class will only be
+deregistered when the registration counter in <see cref="SDL.SDL_RegisterApp">SDL_RegisterApp</see> decrements to
+zero through calls to this function.</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+<member name="SDL_GDKSuspendComplete">
+<summary>Callback from the application to let the suspend continue.</summary>
+<remarks><para>This function is available since SDL 2.28.0.</para></remarks>
+</member>
+</doc>

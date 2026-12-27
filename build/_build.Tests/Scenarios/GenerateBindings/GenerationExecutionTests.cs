@@ -48,15 +48,19 @@ public sealed class GenerationExecutionTests
         var result = await CreateHost(world).RunAsync();
         await Assert.That(result.Exception).IsNull();
         var root = "src/SDL2.Image/Generated";
+        const string includedText = "/// <include file='../Documentation/umbrella.xml' path='doc/member[@name=\"SDL_INIT_VIDEO\"]/*'/>";
         await Assert.That(world.FileExists(root + "/Compat/umbrella_required.g.cs")).IsTrue();
         await Assert.That(world.FileExists(root + "/Modern/umbrella_required.g.cs")).IsTrue();
         await Assert.That(world.ReadAllText(root + "/Compat/umbrella_required.g.cs"))
             .IsEqualTo(FixtureLoader.Load("BindingGeneration/Generation/required-rendered.txt")
                 .Replace("namespace SDL2", "namespace SDL2.Image", StringComparison.Ordinal)
                 .Replace("partial class SDL", "partial class SDL_image", StringComparison.Ordinal)
-                .Replace("\"SDL2\"", "\"SDL2_image\"", StringComparison.Ordinal));
+                .Replace("\"SDL2\"", "\"SDL2_image\"", StringComparison.Ordinal)
+                .Replace("[NativeTypeName(\"#define SDL_INIT_VIDEO", $"{includedText}\n        [NativeTypeName(\"#define SDL_INIT_VIDEO", StringComparison.Ordinal));
         await Assert.That(world.ReadAllText(root + "/Modern/umbrella_required.g.cs")).Contains("[LibraryImport(\"SDL2_image\")]");
         await Assert.That(world.FileExists(root + "/Compat/SDL_required.g.cs")).IsFalse();
+        await Assert.That(world.ReadAllText(root + "/Documentation/umbrella.xml")).Contains("<summary>comment</summary>");
+        await Assert.That(world.ReadAllText(root + "/.generated-stamp")).Contains("Documentation/umbrella.xml");
     }
 
     [Test]

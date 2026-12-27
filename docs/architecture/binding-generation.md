@@ -89,7 +89,7 @@ Schema 3 records these groups:
 | `codegen_passes`, `parse_views` | Backend/postprocess order and neutral/platform view definitions; not native-platform evidence |
 | `selected_headers`, `header_count` | Ordered direct parse inventory; excludes supplemental SDL.h and shims |
 | `header_inputs`, `header_fingerprint`, `header_input_count` | Conservative recursive inventory of every file in the family's installed include directory, including SDL.h/transitive files, without `SDL_config.h`, plus the shims; the count includes supplemental inputs |
-| `generated_files`, `generated_file_count` | Complete relative `*.g.cs` inventory, including empty files and both backends, with a hash of each file |
+| `generated_files`, `generated_file_count` | Complete relative inventory of `*.g.cs`, including empty files and both backends, and of the `*.xml` with the [documentation](#documentation-from-the-headers), with a hash of each file |
 
 Every hash is labelled `sha256:` and covers LF-normalized UTF-8 content. JSON object keys and path
 inventories sort ordinally; semantic arrays retain their order. Serialization is UTF-8 without BOM,
@@ -154,6 +154,7 @@ IDs against production registrations. It never resolves installed headers or run
 | Flags | Family allow-list and audit provenance | Suffix match plus allow-list lookup |
 | Records | `records`: a record that SDL owns, then its fields that are not simply read, as `hidden`, `set`, `text` or a span with its length | Every public field is read or needs an entry; a function that returns the address of any other record stops at the friendly forms |
 | Friendly forms | `friendly_forms`: function, then parameter or `return`, then its kind; `raw_forms`: functions by the reason why they only have a pointer form | Every public function with a text or a data pointer needs an entry in one of the two, and a function pointer alone needs none; the header decides which kinds fit |
+| Documentation | `documentation`: `mistakes` in a comment of SDL, `added_parameters` that SDL does not describe, `friendly_sentences` for what no rule can adapt | Comment translation, rules for the friendly forms, a stop at what they leave |
 | Enum typing | Optional `enum_typing` roster of C symbols, slots with one value or a pointer to one, and header citations | Staged declaration lookup, ABI width validation and type substitution |
 | C long | Affected functions | Native-type discriminator, exact-width dispatch and input range checking |
 | Platforms | Views, defines, complete undefine inventory and OS attribution tokens | View merge, neutral subtraction and incompatible-signature refusal |
@@ -198,6 +199,7 @@ SDL adds headers, functions, types and macros. Each one is generated or stands i
 | A function-like macro | Wrapped in `macro_header`, written in C# beside the generated code, or `left_out_macros` with the reason |
 | A pointer to a struct without fields | `opaque_handles` |
 | A text, a pointer or a `void *` with a length in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
+| A command in a comment, a parameter without a description, a sentence that is wrong for a friendly form | The translation in code, or `documentation` |
 
 A decision about something that SDL no longer has stops the generation as well. The headers are checked before the parse, the rest after it.
 The check reads the text of the headers, so it also sees what stands behind the condition of another platform. It does not see a new
@@ -364,6 +366,27 @@ the actual translation route with a fixture rather than documenting a nonexisten
 Per-header foreign remaps likewise match libclang spelling and exclude duplicate tag declarations.
 Use the [per-header inventory](../../build/binding-generation/rsp/per-header/) for exact
 Vulkan, Direct3D, GDK and other mappings. Do not turn a missing platform layout into a guessed one.
+
+### Documentation from the headers
+
+[The documentation step](../../build/_build/Targets/GenerateBindings/Documentation/) runs after every pass, because the text of a member
+follows from its final form. The text stands once, in `Generated/Documentation/<header>.xml`, and one `<include>` line above the
+member of each backend names it. The compiler puts it into the XML file of the package and checks every link and parameter name.
+
+- **Source.** The native reader gives the comments of functions, types, fields and enum members, in every platform view. Clang keeps none for a macro,
+  so the text of the header gives those. A comment about a file or a group belongs to no member. A member that SDL does not describe has no text.
+- **Shape.** The first paragraph is the summary, the rest are the remarks, and `\since`, `\threadsafety` and `\deprecated` end them, because an
+  editor shows no tag for them. `\sa` becomes `<seealso>`. A name of the same family becomes a link; every other name stays text, because a
+  family is generated without the code of the others. An exception comes from a `throw` in the code of the member; one that a called
+  method throws needs a rule of its own.
+- **Friendly forms.** The pointer form says what SDL says. A friendly form drops the parameters that it does not have, and
+  [rules](../../build/_build/Targets/GenerateBindings/Documentation/FriendlySentenceRules.cs) take away what is not true for it: that a value is a pointer, that an `out` can be NULL, who
+  frees a text that the form has copied. `friendly_sentences` gives the words for a sentence that no rule can adapt; an empty text drops
+  it, and `null` says that it is right as it stands. The run report lists every sentence that changed.
+- **Stops.** An unknown command, a parameter without a text beside others that have one, an entry that matches nothing, a kind of form without
+  a rule, a form without a summary and a suspicious sentence without an entry stop the generation and name the function.
+
+The texts are an altered version of SDL's comments. [The notices](../../THIRD-PARTY-NOTICES.txt) say so, and every managed package carries them.
 
 ## Oracle evidence labels
 

@@ -159,6 +159,11 @@ its shape checks do not require installed headers, but the other checks require 
   look at the C# that comes out: a cast in C is needed where the result mixes `int` and `Uint32` or where an enum is shifted. Then add a
   few calls to [`binding_macros.inc`](../../tests/smoke-tests/native-smoke/binding_macros.inc), so that the layout proof compares it with C. When the
   C# does not compile because of a text, a comma or a variable argument, write it by hand.
+- **Documentation:** the generation stops at a sentence of SDL that can be wrong for a friendly form and prints it. Read the form, then add the sentence to
+  `friendly_sentences` with what is true for it, with an empty text to drop it, or with `null` when it is right. Read the lines with an
+  arrow in the run report too: they are what the rules changed. Put a parameter that SDL forgets into `added_parameters`, and a mistake in a comment into
+  `mistakes`. A new kind of friendly form needs its rule first. When a header changes its copyright, copy it into
+  [the notices](../../THIRD-PARTY-NOTICES.txt).
 - **Variadics:** `preformatted_functions` lists the variadics that get the preformatted contract;
   exclude every other variadic in RSP with its reason, or generation fails.
 

@@ -1,0 +1,102 @@
+<!-- Adapted from the comments of SDL_error.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_SetError">
+<summary>Set the SDL error message for the current thread.</summary>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<returns>always -1.</returns>
+<remarks>
+<para>Calling this function will replace any previous error message that was set.</para>
+<para>This function always returns -1, since SDL frequently uses -1 to signify an
+failing result, leading to this idiom:</para>
+<code>
+if (error_code != 0)
+{
+    return SDL_SetError($"This operation has failed: {error_code}");
+}
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_ClearError"/>
+</member>
+<member name="SDL_GetError">
+<summary>
+Retrieve a message about the last error that occurred on the current
+thread.
+</summary>
+<returns>
+a message with information about the specific error that occurred,
+or an empty string if there hasn't been an error message set since
+the last call to <see cref="SDL.SDL_ClearError">SDL_ClearError()</see>. The message is only applicable
+when an SDL function has signaled an error. You must check the
+return values of SDL function calls to determine when to
+appropriately call SDL_GetError().
+</returns>
+<remarks>
+<para>It is possible for multiple errors to occur before calling SDL_GetError().
+Only the last error is returned.</para>
+<para>The message is only applicable when an SDL function has signaled an error.
+You must check the return values of SDL function calls to determine when to
+appropriately call SDL_GetError(). You should <i>not</i> use the results of
+SDL_GetError() to decide if an error has occurred! Sometimes SDL will set
+an error string even when reporting success.</para>
+<para>SDL will <i>not</i> clear the error string for successful API calls. You <i>must</i>
+check return values for failure cases before you can assume the error
+string applies.</para>
+<para>Error strings are set per-thread, so an error set in a different thread
+will not interfere with the current thread's operation.</para>
+<para>The returned string is internally allocated and must not be freed by the
+application.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_ClearError"/>
+</member>
+<member name="SDL_GetError()">
+<summary>
+Retrieve a message about the last error that occurred on the current
+thread.
+</summary>
+<returns>
+a message with information about the specific error that occurred,
+or an empty string if there hasn't been an error message set since
+the last call to <see cref="SDL.SDL_ClearError">SDL_ClearError()</see>. The message is only applicable
+when an SDL function has signaled an error. You must check the
+return values of SDL function calls to determine when to
+appropriately call SDL_GetError().
+</returns>
+<remarks>
+<para>It is possible for multiple errors to occur before calling SDL_GetError().
+Only the last error is returned.</para>
+<para>The message is only applicable when an SDL function has signaled an error.
+You must check the return values of SDL function calls to determine when to
+appropriately call SDL_GetError(). You should <i>not</i> use the results of
+SDL_GetError() to decide if an error has occurred! Sometimes SDL will set
+an error string even when reporting success.</para>
+<para>SDL will <i>not</i> clear the error string for successful API calls. You <i>must</i>
+check return values for failure cases before you can assume the error
+string applies.</para>
+<para>Error strings are set per-thread, so an error set in a different thread
+will not interfere with the current thread's operation.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_ClearError"/>
+</member>
+<member name="SDL_GetErrorMsg">
+<summary>Get the last error message that was set for the current thread.</summary>
+<param name="errstr">
+A buffer to fill with the last error message that was set for
+the current thread.
+</param>
+<param name="maxlen">The size of the buffer pointed to by the errstr parameter.</param>
+<returns>the pointer passed in as the <c>errstr</c> parameter.</returns>
+<remarks>
+<para>This allows the caller to copy the error string into a provided buffer, but
+otherwise operates exactly the same as <see cref="SDL.SDL_GetError">SDL_GetError()</see>.</para>
+<para>This function is available since SDL 2.0.14.</para>
+</remarks>
+</member>
+<member name="SDL_ClearError">
+<summary>Clear any previous error message for this thread.</summary>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_GetError"/>
+</member>
+</doc>

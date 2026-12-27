@@ -1,0 +1,155 @@
+<!-- Adapted from the comments of SDL_version.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_version">
+<summary>Information about the version of SDL in use.</summary>
+<remarks>
+<para>Represents the library's version as three levels: major revision
+(increments with massive changes, additions, and enhancements), minor
+revision (increments with backwards-compatible changes to the major
+revision), and patchlevel (increments with fixes to the minor revision).</para>
+</remarks>
+<seealso cref="SDL.SDL_VERSION(out SDL_version)"/>
+</member>
+<member name="SDL_version.major">
+<summary>major version</summary>
+</member>
+<member name="SDL_version.minor">
+<summary>minor version</summary>
+</member>
+<member name="SDL_version.patch">
+<summary>update version</summary>
+</member>
+<member name="SDL_VERSION">
+<summary>Macro to determine SDL version program was compiled against.</summary>
+<param name="x">A pointer to a <see cref="SDL_version">SDL_version</see> struct to initialize.</param>
+<remarks>
+<para>This macro fills in a <see cref="SDL_version">SDL_version</see> structure with the version of the library
+you compiled against. This is determined by what header the compiler uses.
+Note that if you dynamically linked the library, you might have a slightly
+newer or older version at runtime. That version can be determined with
+<see cref="SDL.SDL_GetVersion(out SDL_version)">SDL_GetVersion()</see>, which, unlike SDL_VERSION(), is not a macro.</para>
+</remarks>
+<seealso cref="SDL_version"/>
+</member>
+<member name="SDL_VERSION(out SDL_version)">
+<summary>Macro to determine SDL version program was compiled against.</summary>
+<param name="x">a <see cref="SDL_version">SDL_version</see> struct to initialize.</param>
+<remarks>
+<para>This macro fills in a <see cref="SDL_version">SDL_version</see> structure with the version of the library
+you compiled against. This is determined by what header the compiler uses.
+Note that if you dynamically linked the library, you might have a slightly
+newer or older version at runtime. That version can be determined with
+<see cref="SDL.SDL_GetVersion(out SDL_version)">SDL_GetVersion()</see>, which, unlike SDL_VERSION(), is not a macro.</para>
+</remarks>
+<seealso cref="SDL_version"/>
+</member>
+<member name="SDL_VERSIONNUM">
+<summary>This macro turns the version numbers into a numeric value:</summary>
+<remarks>
+<code>
+(1,2,3) -&gt; (1203)
+</code>
+<para>This assumes that there will never be more than 100 patchlevels.</para>
+<para>In versions higher than 2.9.0, the minor version overflows into the
+thousands digit: for example, 2.23.0 is encoded as 4300, and 2.255.99 would
+be encoded as 25799.</para>
+<para>This macro will not be available in SDL 3.x.</para>
+</remarks>
+</member>
+<member name="SDL_COMPILEDVERSION">
+<summary>This is the version number macro for the current SDL version.</summary>
+<remarks>
+<para>In versions higher than 2.9.0, the minor version overflows into the
+thousands digit: for example, 2.23.0 is encoded as 4300. This macro will
+not be available in SDL 3.x.</para>
+<para>Deprecated, use <see cref="SDL.SDL_VERSION_ATLEAST">SDL_VERSION_ATLEAST</see> or <see cref="SDL.SDL_VERSION(out SDL_version)">SDL_VERSION</see> instead.</para>
+</remarks>
+</member>
+<member name="SDL_VERSION_ATLEAST">
+<summary>This macro will evaluate to true if compiled with SDL at least X.Y.Z.</summary>
+</member>
+<member name="SDL_GetVersion">
+<summary>Get the version of SDL that is linked against your program.</summary>
+<param name="ver">the <see cref="SDL_version">SDL_version</see> structure that contains the version information.</param>
+<remarks>
+<para>If you are linking to SDL dynamically, then it is possible that the current
+version will be different than the version you compiled against. This
+function returns the current version, while <see cref="SDL.SDL_VERSION(out SDL_version)">SDL_VERSION()</see> is a macro that
+tells you what version you compiled with.</para>
+<para>This function may be called safely at any time, even before <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetVersion(out SDL_version)">
+<summary>Get the version of SDL that is linked against your program.</summary>
+<param name="ver">the <see cref="SDL_version">SDL_version</see> structure that contains the version information.</param>
+<remarks>
+<para>If you are linking to SDL dynamically, then it is possible that the current
+version will be different than the version you compiled against. This
+function returns the current version, while <see cref="SDL.SDL_VERSION(out SDL_version)">SDL_VERSION()</see> is a macro that
+tells you what version you compiled with.</para>
+<para>This function may be called safely at any time, even before <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetRevision">
+<summary>Get the code revision of SDL that is linked against your program.</summary>
+<returns>
+an arbitrary string, uniquely identifying the exact revision of
+the SDL library in use.
+</returns>
+<remarks>
+<para>This value is the revision of the code you are linked with and may be
+different from the code you are compiling with, which is found in the
+constant SDL_REVISION.</para>
+<para>The revision is arbitrary string (a hash value) uniquely identifying the
+exact revision of the SDL library in use, and is only useful in comparing
+against other revisions. It is NOT an incrementing number.</para>
+<para>If SDL wasn't built from a git repository with the appropriate tools, this
+will return an empty string.</para>
+<para>Prior to SDL 2.0.16, before development moved to GitHub, this returned a
+hash for a Mercurial repository.</para>
+<para>You shouldn't use this function for anything but logging it for debugging
+purposes. The string is not intended to be reliable in any way.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetRevision()">
+<summary>Get the code revision of SDL that is linked against your program.</summary>
+<returns>
+an arbitrary string, uniquely identifying the exact revision of
+the SDL library in use.
+</returns>
+<remarks>
+<para>This value is the revision of the code you are linked with and may be
+different from the code you are compiling with, which is found in the
+constant SDL_REVISION.</para>
+<para>The revision is arbitrary string (a hash value) uniquely identifying the
+exact revision of the SDL library in use, and is only useful in comparing
+against other revisions. It is NOT an incrementing number.</para>
+<para>If SDL wasn't built from a git repository with the appropriate tools, this
+will return an empty string.</para>
+<para>Prior to SDL 2.0.16, before development moved to GitHub, this returned a
+hash for a Mercurial repository.</para>
+<para>You shouldn't use this function for anything but logging it for debugging
+purposes. The string is not intended to be reliable in any way.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetRevisionNumber">
+<summary>Obsolete function, do not use.</summary>
+<returns>zero, always, in modern SDL releases.</returns>
+<remarks>
+<para>When SDL was hosted in a Mercurial repository, and was built carefully,
+this would return the revision number that the build was created from. This
+number was not reliable for several reasons, but more importantly, SDL is
+now hosted in a git repository, which does not offer numbers at all, only
+hashes. This function only ever returns zero now. Don't use it.</para>
+<para>Before SDL 2.0.16, this might have returned an unreliable, but non-zero
+number.</para>
+<para>Deprecated: Use <see cref="SDL.SDL_GetRevision">SDL_GetRevision()</see> instead; if SDL was carefully built, it
+will return a git hash.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+</doc>

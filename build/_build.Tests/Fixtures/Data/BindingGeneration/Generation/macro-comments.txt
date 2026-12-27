@@ -1,0 +1,12 @@
+/** above */
+#define SDL_ABOVE 1
+#define SDL_BEHIND 2 /**< behind */
+#define SDL_LONG(x) \
+    (x) /**< of a long one */
+#define SDL_NONE 3 /* not for a reader */
+
+	/*! \brief gfx */
+#  define SDL_INDENTED 4
+/** A function, not the next macro. */
+int SDL_Open(void);
+#define SDL_BARE 5

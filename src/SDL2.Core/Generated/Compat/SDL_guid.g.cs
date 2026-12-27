@@ -7,9 +7,11 @@ namespace Janset.SDL2
     #nullable enable
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_guid.xml' path='doc/member[@name="SDL_GUIDToString"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_GUIDToString(Guid guid, [NativeTypeName("char *")] byte* pszGUID, int cbGUID);
 
+        /// <include file='../Documentation/SDL_guid.xml' path='doc/member[@name="SDL_GUIDToString(Guid, Span{byte})"]/*'/>
         public static void SDL_GUIDToString(Guid guid, Span<byte> pszGUID)
         {
             byte pszGUIDEmpty = default;
@@ -19,9 +21,11 @@ namespace Janset.SDL2
             }
         }
 
+        /// <include file='../Documentation/SDL_guid.xml' path='doc/member[@name="SDL_GUIDFromString"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GUIDFromString")]
         public static extern Guid SDL_GUIDFromStringPtr([NativeTypeName("const char *")] byte* pchGUID);
 
+        /// <include file='../Documentation/SDL_guid.xml' path='doc/member[@name="SDL_GUIDFromString(string)"]/*'/>
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static Guid SDL_GUIDFromString(string pchGUID)
         {
@@ -32,6 +36,7 @@ namespace Janset.SDL2
             }
         }
 
+        /// <inheritdoc cref="SDL_GUIDFromString(string)"/>
         public static Guid SDL_GUIDFromString(ReadOnlySpan<byte> pchGUID)
         {
             using var pchGUIDText = new NativeText(pchGUID, stackalloc byte[NativeText.StackSize]);

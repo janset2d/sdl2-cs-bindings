@@ -1,0 +1,12 @@
+<!-- Adapted from the comments of SDL2_gfxPrimitives.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL2_GFXPRIMITIVES_MAJOR">
+<summary>Major version of SDL2_gfx.</summary>
+</member>
+<member name="SDL2_GFXPRIMITIVES_MINOR">
+<summary>Minor version of SDL2_gfx.</summary>
+</member>
+<member name="SDL2_GFXPRIMITIVES_MICRO">
+<summary>Patch version of SDL2_gfx.</summary>
+</member>
+</doc>

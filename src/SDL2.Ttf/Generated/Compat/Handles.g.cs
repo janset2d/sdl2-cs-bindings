@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 
 namespace Janset.SDL2.Ttf
 {
+    /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_Font"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct TTF_Font : IEquatable<TTF_Font>
     {

@@ -1,0 +1,1456 @@
+<!-- Adapted from the comments of SDL_audio.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="AUDIO_U8">
+<summary>Unsigned 8-bit samples</summary>
+</member>
+<member name="AUDIO_S8">
+<summary>Signed 8-bit samples</summary>
+</member>
+<member name="AUDIO_U16LSB">
+<summary>Unsigned 16-bit samples</summary>
+</member>
+<member name="AUDIO_S16LSB">
+<summary>Signed 16-bit samples</summary>
+</member>
+<member name="AUDIO_U16MSB">
+<summary>As above, but big-endian byte order</summary>
+</member>
+<member name="AUDIO_S16MSB">
+<summary>As above, but big-endian byte order</summary>
+</member>
+<member name="AUDIO_S32LSB">
+<summary>32-bit integer samples</summary>
+</member>
+<member name="AUDIO_S32MSB">
+<summary>As above, but big-endian byte order</summary>
+</member>
+<member name="AUDIO_F32LSB">
+<summary>32-bit floating point samples</summary>
+</member>
+<member name="AUDIO_F32MSB">
+<summary>As above, but big-endian byte order</summary>
+</member>
+<member name="SDL_AudioCallback">
+<summary>This function is called when the audio device needs more data.</summary>
+</member>
+<member name="SDL_AudioSpec">
+<summary>The calculated values in this structure are calculated by <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see>.</summary>
+<remarks>
+<para>For multi-channel audio, the default SDL channel mapping is:</para>
+<code>
+2:  FL  FR                          (stereo)
+3:  FL  FR LFE                      (2.1 surround)
+4:  FL  FR  BL  BR                  (quad)
+5:  FL  FR LFE  BL  BR              (4.1 surround)
+6:  FL  FR  FC LFE  SL  SR          (5.1 surround - last two can also be BL BR)
+7:  FL  FR  FC LFE  BC  SL  SR      (6.1 surround)
+8:  FL  FR  FC LFE  BL  BR  SL  SR  (7.1 surround)
+</code>
+</remarks>
+</member>
+<member name="SDL_AudioSpec.freq">
+<summary>DSP frequency -- samples per second</summary>
+</member>
+<member name="SDL_AudioSpec.format">
+<summary>Audio data format</summary>
+</member>
+<member name="SDL_AudioSpec.channels">
+<summary>Number of channels: 1 mono, 2 stereo</summary>
+</member>
+<member name="SDL_AudioSpec.silence">
+<summary>Audio buffer silence value (calculated)</summary>
+</member>
+<member name="SDL_AudioSpec.samples">
+<summary>Audio buffer size in sample FRAMES (total samples divided by channel count)</summary>
+</member>
+<member name="SDL_AudioSpec.padding">
+<summary>Necessary for some compile environments</summary>
+</member>
+<member name="SDL_AudioSpec.size">
+<summary>Audio buffer size in bytes (calculated)</summary>
+</member>
+<member name="SDL_AudioSpec.callback">
+<summary>Callback that feeds the audio device (NULL to use <see cref="SDL.SDL_QueueAudio(uint, nint, uint)">SDL_QueueAudio()</see>).</summary>
+</member>
+<member name="SDL_AudioSpec.userdata">
+<summary>Userdata passed to callback (ignored for NULL callbacks).</summary>
+</member>
+<member name="SDL_AUDIOCVT_MAX_FILTERS">
+<summary>Upper limit of filters in <see cref="SDL_AudioCVT">SDL_AudioCVT</see></summary>
+<remarks>
+<para>The maximum number of <see cref="SDL_AudioFilter">SDL_AudioFilter</see> functions in <see cref="SDL_AudioCVT">SDL_AudioCVT</see> is
+currently limited to 9. The <see cref="SDL_AudioCVT">SDL_AudioCVT</see>.filters array has 10 pointers, one
+of which is the terminating NULL pointer.</para>
+</remarks>
+</member>
+<member name="SDL_AudioCVT.needed">
+<summary>Set to 1 if conversion possible</summary>
+</member>
+<member name="SDL_AudioCVT.src_format">
+<summary>Source audio format</summary>
+</member>
+<member name="SDL_AudioCVT.dst_format">
+<summary>Target audio format</summary>
+</member>
+<member name="SDL_AudioCVT.rate_incr">
+<summary>Rate conversion increment</summary>
+</member>
+<member name="SDL_AudioCVT.buf">
+<summary>Buffer to hold entire audio data</summary>
+</member>
+<member name="SDL_AudioCVT.len">
+<summary>Length of original audio buffer</summary>
+</member>
+<member name="SDL_AudioCVT.len_cvt">
+<summary>Length of converted audio buffer</summary>
+</member>
+<member name="SDL_AudioCVT.len_mult">
+<summary>buffer must be len*len_mult big</summary>
+</member>
+<member name="SDL_AudioCVT.len_ratio">
+<summary>Given len, final size is len*len_ratio</summary>
+</member>
+<member name="SDL_AudioCVT.filter_index">
+<summary>Current audio conversion function</summary>
+</member>
+<member name="SDL_GetNumAudioDrivers">
+<summary>Use this function to get the number of built-in audio drivers.</summary>
+<returns>the number of built-in audio drivers.</returns>
+<remarks>
+<para>This function returns a hardcoded number. This never returns a negative
+value; if there are no drivers compiled into this build of SDL, this
+function returns zero. The presence of a driver in this list does not mean
+it will function, it just means SDL is capable of interacting with that
+interface. For example, a build of SDL might have esound support, but if
+there's no esound server available, SDL's esound driver would fail if used.</para>
+<para>By default, SDL tries all drivers, in its preferred order, until one is
+found to be usable.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetAudioDriver">
+<summary>Use this function to get the name of a built in audio driver.</summary>
+<param name="index">
+the index of the audio driver; the value ranges from 0 to
+<see cref="SDL.SDL_GetNumAudioDrivers">SDL_GetNumAudioDrivers()</see> - 1.
+</param>
+<returns>
+the name of the audio driver at the requested index, or NULL if an
+invalid index was specified.
+</returns>
+<remarks>
+<para>The list of audio drivers is given in the order that they are normally
+initialized by default; the drivers that seem more reasonable to choose
+first (as far as the SDL developers believe) are earlier in the list.</para>
+<para>The names of drivers are all simple, low-ASCII identifiers, like "alsa",
+"coreaudio" or "xaudio2". These never have Unicode characters, and are not
+meant to be proper names.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetAudioDriver(int)">
+<summary>Use this function to get the name of a built in audio driver.</summary>
+<param name="index">
+the index of the audio driver; the value ranges from 0 to
+<see cref="SDL.SDL_GetNumAudioDrivers">SDL_GetNumAudioDrivers()</see> - 1.
+</param>
+<returns>
+the name of the audio driver at the requested index, or NULL if an
+invalid index was specified.
+</returns>
+<remarks>
+<para>The list of audio drivers is given in the order that they are normally
+initialized by default; the drivers that seem more reasonable to choose
+first (as far as the SDL developers believe) are earlier in the list.</para>
+<para>The names of drivers are all simple, low-ASCII identifiers, like "alsa",
+"coreaudio" or "xaudio2". These never have Unicode characters, and are not
+meant to be proper names.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AudioInit">
+<summary>Use this function to initialize a particular audio driver.</summary>
+<param name="driver_name">the name of the desired audio driver.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function is used internally, and should not be used unless you have a
+specific need to designate the audio driver you want to use. You should
+normally use <see cref="SDL.SDL_Init">SDL_Init()</see> or <see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AudioInit(string)">
+<summary>Use this function to initialize a particular audio driver.</summary>
+<param name="driver_name">the name of the desired audio driver.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function is used internally, and should not be used unless you have a
+specific need to designate the audio driver you want to use. You should
+normally use <see cref="SDL.SDL_Init">SDL_Init()</see> or <see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AudioQuit">
+<summary>
+Use this function to shut down audio if you initialized it with
+<see cref="SDL.SDL_AudioInit">SDL_AudioInit()</see>.
+</summary>
+<remarks>
+<para>This function is used internally, and should not be used unless you have a
+specific need to specify the audio driver you want to use. You should
+normally use <see cref="SDL.SDL_Quit">SDL_Quit()</see> or <see cref="SDL.SDL_QuitSubSystem">SDL_QuitSubSystem()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetCurrentAudioDriver">
+<summary>Get the name of the current audio driver.</summary>
+<returns>
+the name of the current audio driver or NULL if no driver has been
+initialized.
+</returns>
+<remarks>
+<para>The returned string points to internal static memory and thus never becomes
+invalid, even if you quit the audio subsystem and initialize a new driver
+(although such a case would return a different static string from another
+call to this function, of course). As such, you should not modify or free
+the returned string.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetCurrentAudioDriver()">
+<summary>Get the name of the current audio driver.</summary>
+<returns>
+the name of the current audio driver or NULL if no driver has been
+initialized.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_OpenAudio">
+<summary>This function is a legacy means of opening the audio device.</summary>
+<param name="desired">
+an <see cref="SDL_AudioSpec">SDL_AudioSpec</see> structure representing the desired output
+format. Please refer to the <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice</see>
+documentation for details on how to prepare this structure.
+</param>
+<param name="obtained">
+an <see cref="SDL_AudioSpec">SDL_AudioSpec</see> structure filled in with the actual
+parameters, or NULL.
+</param>
+<returns>
+<para>0 if successful, placing the actual hardware parameters in the
+structure pointed to by <c>obtained</c>.</para>
+<para>If <c>obtained</c> is NULL, the audio data passed to the callback
+function will be guaranteed to be in the requested format, and
+will be automatically converted to the actual hardware audio
+format if necessary. If <c>obtained</c> is NULL, <c>desired</c> will have
+fields modified.</para>
+<para>This function returns a negative error code on failure to open the
+audio device or failure to set up the audio thread; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.</para>
+</returns>
+<remarks>
+<para>This function remains for compatibility with SDL 1.2, but also because it's
+slightly easier to use than the new functions in SDL 2.0. The new, more
+powerful, and preferred way to do this is <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>.</para>
+<para>This function is roughly equivalent to:</para>
+<code>
+SDL_OpenAudioDevice(NULL, 0, desired, obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);
+</code>
+<para>With two notable exceptions:</para>
+<list type="bullet">
+<item><description>If <c>obtained</c> is NULL, we use <c>desired</c> (and allow no changes), which
+means desired will be modified to have the correct values for silence,
+etc, and SDL will convert any differences between your app's specific
+request and the hardware behind the scenes.</description></item>
+<item><description>The return value is always success or failure, and not a device ID, which
+means you can only have one device open at a time with this function.</description></item>
+</list>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CloseAudio"/>
+<seealso cref="SDL.SDL_LockAudio"/>
+<seealso cref="SDL.SDL_PauseAudio"/>
+</member>
+<member name="SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">
+<summary>This function is a legacy means of opening the audio device.</summary>
+<param name="desired">
+an <see cref="SDL_AudioSpec">SDL_AudioSpec</see> structure representing the desired output
+format. Please refer to the <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice</see>
+documentation for details on how to prepare this structure.
+</param>
+<param name="obtained">an <see cref="SDL_AudioSpec">SDL_AudioSpec</see> structure filled in with the actual parameters.</param>
+<returns>
+<para>0 if successful, placing the actual hardware parameters in <c>obtained</c>.</para>
+<para>This function returns a negative error code on failure to open the
+audio device or failure to set up the audio thread; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.</para>
+</returns>
+<remarks>
+<para>This function remains for compatibility with SDL 1.2, but also because it's
+slightly easier to use than the new functions in SDL 2.0. The new, more
+powerful, and preferred way to do this is <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>.</para>
+<para>This function is roughly equivalent to:</para>
+<code>
+SDL_OpenAudioDevice(null, 0, desired, out obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);
+</code>
+<para>With one notable exception:</para>
+<list type="bullet">
+<item><description>The return value is always success or failure, and not a device ID, which
+means you can only have one device open at a time with this function.</description></item>
+</list>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CloseAudio"/>
+<seealso cref="SDL.SDL_LockAudio"/>
+<seealso cref="SDL.SDL_PauseAudio"/>
+</member>
+<member name="SDL_GetNumAudioDevices">
+<summary>Get the number of built-in audio devices.</summary>
+<param name="iscapture">
+zero to request playback devices, non-zero to request
+recording devices.
+</param>
+<returns>
+the number of available devices exposed by the current driver or
+-1 if an explicit list of devices can't be determined. A return
+value of -1 does not necessarily mean an error condition.
+</returns>
+<remarks>
+<para>This function is only valid after successfully initializing the audio
+subsystem.</para>
+<para>Note that audio capture support is not implemented as of SDL 2.0.4, so the
+<c>iscapture</c> parameter is for future expansion and should always be zero for
+now.</para>
+<para>This function will return -1 if an explicit list of devices can't be
+determined. Returning -1 is not an error. For example, if SDL is set up to
+talk to a remote audio server, it can't list every one available on the
+Internet, but it will still allow a specific host to be specified in
+<see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>.</para>
+<para>In many common cases, when this function returns a value &lt;= 0, it can still
+successfully open the default device (NULL for first argument of
+<see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>).</para>
+<para>This function may trigger a complete redetect of available hardware. It
+should not be called for each iteration of a loop, but rather once at the
+start of a loop:</para>
+<code>
+// Don't do this:
+for (int i = 0; i &lt; SDL_GetNumAudioDevices(0); i++)
+
+// do this instead:
+const int count = SDL_GetNumAudioDevices(0);
+for (int i = 0; i &lt; count; ++i) { do_something_here(); }
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetAudioDeviceName"/>
+</member>
+<member name="SDL_GetAudioDeviceName">
+<summary>Get the human-readable name of a specific audio device.</summary>
+<param name="index">
+the index of the audio device; valid values range from 0 to
+<see cref="SDL.SDL_GetNumAudioDevices">SDL_GetNumAudioDevices()</see> - 1.
+</param>
+<param name="iscapture">
+non-zero to query the list of recording devices, zero to
+query the list of output devices.
+</param>
+<returns>
+the name of the audio device at the requested index, or NULL on
+error.
+</returns>
+<remarks>
+<para>This function is only valid after successfully initializing the audio
+subsystem. The values returned by this function reflect the latest call to
+<see cref="SDL.SDL_GetNumAudioDevices">SDL_GetNumAudioDevices()</see>; re-call that function to redetect available
+hardware.</para>
+<para>The string returned by this function is UTF-8 encoded, read-only, and
+managed internally. You are not to free it. If you need to keep the string
+for any length of time, you should make your own copy of it, as it will be
+invalid next time any of several other SDL functions are called.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetNumAudioDevices"/>
+</member>
+<member name="SDL_GetAudioDeviceName(int, int)">
+<summary>Get the human-readable name of a specific audio device.</summary>
+<param name="index">
+the index of the audio device; valid values range from 0 to
+<see cref="SDL.SDL_GetNumAudioDevices">SDL_GetNumAudioDevices()</see> - 1.
+</param>
+<param name="iscapture">
+non-zero to query the list of recording devices, zero to
+query the list of output devices.
+</param>
+<returns>
+the name of the audio device at the requested index, or NULL on
+error.
+</returns>
+<remarks>
+<para>This function is only valid after successfully initializing the audio
+subsystem. The values returned by this function reflect the latest call to
+<see cref="SDL.SDL_GetNumAudioDevices">SDL_GetNumAudioDevices()</see>; re-call that function to redetect available
+hardware.</para>
+<para>The string returned by this function is UTF-8 encoded, read-only, and
+managed internally.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetNumAudioDevices"/>
+</member>
+<member name="SDL_GetAudioDeviceSpec">
+<summary>Get the preferred audio format of a specific audio device.</summary>
+<param name="index">
+the index of the audio device; valid values range from 0 to
+<see cref="SDL.SDL_GetNumAudioDevices">SDL_GetNumAudioDevices()</see> - 1.
+</param>
+<param name="iscapture">
+non-zero to query the list of recording devices, zero to
+query the list of output devices.
+</param>
+<param name="spec">The <see cref="SDL_AudioSpec">SDL_AudioSpec</see> to be initialized by this function.</param>
+<returns>0 on success, nonzero on error.</returns>
+<remarks>
+<para>This function is only valid after a successfully initializing the audio
+subsystem. The values returned by this function reflect the latest call to
+<see cref="SDL.SDL_GetNumAudioDevices">SDL_GetNumAudioDevices()</see>; re-call that function to redetect available
+hardware.</para>
+<para><c>spec</c> will be filled with the sample rate, sample format, and channel
+count.</para>
+<para>This function is available since SDL 2.0.16.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetNumAudioDevices"/>
+</member>
+<member name="SDL_GetAudioDeviceSpec(int, int, out SDL_AudioSpec)">
+<summary>Get the preferred audio format of a specific audio device.</summary>
+<param name="index">
+the index of the audio device; valid values range from 0 to
+<see cref="SDL.SDL_GetNumAudioDevices">SDL_GetNumAudioDevices()</see> - 1.
+</param>
+<param name="iscapture">
+non-zero to query the list of recording devices, zero to
+query the list of output devices.
+</param>
+<param name="spec">The <see cref="SDL_AudioSpec">SDL_AudioSpec</see> to be initialized by this function.</param>
+<returns>0 on success, nonzero on error.</returns>
+<remarks>
+<para>This function is only valid after a successfully initializing the audio
+subsystem. The values returned by this function reflect the latest call to
+<see cref="SDL.SDL_GetNumAudioDevices">SDL_GetNumAudioDevices()</see>; re-call that function to redetect available
+hardware.</para>
+<para><c>spec</c> will be filled with the sample rate, sample format, and channel
+count.</para>
+<para>This function is available since SDL 2.0.16.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetNumAudioDevices"/>
+</member>
+<member name="SDL_GetDefaultAudioInfo">
+<summary>Get the name and preferred format of the default audio device.</summary>
+<param name="name">
+A pointer to be filled with the name of the default device (can
+be NULL). Please call <see cref="SDL.SDL_free">SDL_free()</see> when you are done with this
+pointer!
+</param>
+<param name="spec">The <see cref="SDL_AudioSpec">SDL_AudioSpec</see> to be initialized by this function.</param>
+<param name="iscapture">
+non-zero to query the default recording device, zero to
+query the default output device.
+</param>
+<returns>0 on success, nonzero on error.</returns>
+<remarks>
+<para>Some (but not all!) platforms have an isolated mechanism to get information
+about the "default" device. This can actually be a completely different
+device that's not in the list you get from <see cref="SDL.SDL_GetAudioDeviceSpec(int, int, out SDL_AudioSpec)">SDL_GetAudioDeviceSpec()</see>. It can
+even be a network address! (This is discussed in <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>.)</para>
+<para>As a result, this call is not guaranteed to be performant, as it can query
+the sound server directly every time, unlike the other query functions. You
+should call this function sparingly!</para>
+<para><c>spec</c> will be filled with the sample rate, sample format, and channel
+count, if a default device exists on the system. If <c>name</c> is provided,
+will be filled with either a dynamically-allocated UTF-8 string or NULL.</para>
+<para>This function is available since SDL 2.24.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetAudioDeviceName"/>
+<seealso cref="SDL.SDL_GetAudioDeviceSpec(int, int, out SDL_AudioSpec)"/>
+</member>
+<member name="SDL_GetDefaultAudioInfo(out string, out SDL_AudioSpec, int)">
+<summary>Get the name and preferred format of the default audio device.</summary>
+<param name="name">filled with the name of the default device.</param>
+<param name="spec">The <see cref="SDL_AudioSpec">SDL_AudioSpec</see> to be initialized by this function.</param>
+<param name="iscapture">
+non-zero to query the default recording device, zero to
+query the default output device.
+</param>
+<returns>0 on success, nonzero on error.</returns>
+<remarks>
+<para>Some (but not all!) platforms have an isolated mechanism to get information
+about the "default" device. This can actually be a completely different
+device that's not in the list you get from <see cref="SDL.SDL_GetAudioDeviceSpec(int, int, out SDL_AudioSpec)">SDL_GetAudioDeviceSpec()</see>. It can
+even be a network address! (This is discussed in <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>.)</para>
+<para>As a result, this call is not guaranteed to be performant, as it can query
+the sound server directly every time, unlike the other query functions. You
+should call this function sparingly!</para>
+<para><c>spec</c> will be filled with the sample rate, sample format, and channel
+count, if a default device exists on the system. <c>name</c> will be filled with either a string or NULL.</para>
+<para>This function is available since SDL 2.24.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetAudioDeviceName"/>
+<seealso cref="SDL.SDL_GetAudioDeviceSpec(int, int, out SDL_AudioSpec)"/>
+</member>
+<member name="SDL_OpenAudioDevice">
+<summary>Open a specific audio device.</summary>
+<param name="device">
+a UTF-8 string reported by <see cref="SDL.SDL_GetAudioDeviceName">SDL_GetAudioDeviceName()</see> or a
+driver-specific name as appropriate. NULL requests the most
+reasonable default device.
+</param>
+<param name="iscapture">
+non-zero to specify a device should be opened for
+recording, not playback.
+</param>
+<param name="desired">
+an <see cref="SDL_AudioSpec">SDL_AudioSpec</see> structure representing the desired output
+format; see <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> for more information.
+</param>
+<param name="obtained">
+an <see cref="SDL_AudioSpec">SDL_AudioSpec</see> structure filled in with the actual output
+format; see <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> for more information.
+</param>
+<param name="allowed_changes">0, or one or more flags OR'd together.</param>
+<returns>
+<para>a valid device ID that is &gt; 0 on success or 0 on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.</para>
+<para>For compatibility with SDL 1.2, this will never return 1, since
+SDL reserves that ID for the legacy <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> function.</para>
+</returns>
+<remarks>
+<para><see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see>, unlike this function, always acts on device ID 1. As such,
+this function will never return a 1 so as not to conflict with the legacy
+function.</para>
+<para>Please note that SDL 2.0 before 2.0.5 did not support recording; as such,
+this function would fail if <c>iscapture</c> was not zero. Starting with SDL
+2.0.5, recording is implemented and this value can be non-zero.</para>
+<para>Passing in a <c>device</c> name of NULL requests the most reasonable default
+(and is equivalent to what <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> does to choose a device). The
+<c>device</c> name is a UTF-8 string reported by <see cref="SDL.SDL_GetAudioDeviceName">SDL_GetAudioDeviceName()</see>, but
+some drivers allow arbitrary and driver-specific strings, such as a
+hostname/IP address for a remote audio server, or a filename in the
+diskaudio driver.</para>
+<para>An opened audio device starts out paused, and should be enabled for playing
+by calling <see cref="SDL.SDL_PauseAudioDevice">SDL_PauseAudioDevice</see>(devid, 0) when you are ready for your audio
+callback function to be called. Since the audio driver may modify the
+requested size of the audio buffer, you should allocate any local mixing
+buffers after you open the audio device.</para>
+<para>The audio callback runs in a separate thread in most cases; you can prevent
+race conditions between your callback and other threads without fully
+pausing playback with <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see>. For more information about the
+callback, see <see cref="SDL_AudioSpec">SDL_AudioSpec</see>.</para>
+<para>Managing the audio spec via 'desired' and 'obtained':</para>
+<para>When filling in the desired audio spec structure:</para>
+<list type="bullet">
+<item><description><c>desired-&gt;freq</c> should be the frequency in sample-frames-per-second (Hz).</description></item>
+<item><description><c>desired-&gt;format</c> should be the audio format (<c>AUDIO_S16SYS</c>, etc).</description></item>
+<item><description><c>desired-&gt;samples</c> is the desired size of the audio buffer, in _sample
+frames_ (with stereo output, two samples--left and right--would make a
+single sample frame). This number should be a power of two, and may be
+adjusted by the audio driver to a value more suitable for the hardware.
+Good values seem to range between 512 and 4096 inclusive, depending on
+the application and CPU speed. Smaller values reduce latency, but can
+lead to underflow if the application is doing heavy processing and cannot
+fill the audio buffer in time. Note that the number of sample frames is
+directly related to time by the following formula: `ms =
+(sampleframes*1000)/freq`</description></item>
+<item><description><c>desired-&gt;size</c> is the size in <i>bytes</i> of the audio buffer, and is
+calculated by SDL_OpenAudioDevice(). You don't initialize this.</description></item>
+<item><description><c>desired-&gt;silence</c> is the value used to set the buffer to silence, and is
+calculated by SDL_OpenAudioDevice(). You don't initialize this.</description></item>
+<item><description><c>desired-&gt;callback</c> should be set to a function that will be called when
+the audio device is ready for more data. It is passed a pointer to the
+audio buffer, and the length in bytes of the audio buffer. This function
+usually runs in a separate thread, and so you should protect data
+structures that it accesses by calling <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see> and
+<see cref="SDL.SDL_UnlockAudioDevice">SDL_UnlockAudioDevice()</see> in your code. Alternately, you may pass a NULL
+pointer here, and call <see cref="SDL.SDL_QueueAudio(uint, nint, uint)">SDL_QueueAudio()</see> with some frequency, to queue
+more audio samples to be played (or for capture devices, call
+<see cref="SDL.SDL_DequeueAudio(uint, nint, uint)">SDL_DequeueAudio()</see> with some frequency, to obtain audio samples).</description></item>
+<item><description><c>desired-&gt;userdata</c> is passed as the first parameter to your callback
+function. If you passed a NULL callback, this value is ignored.</description></item>
+</list>
+<para><c>allowed_changes</c> can have the following flags OR'd together:</para>
+<list type="bullet">
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_FREQUENCY_CHANGE">SDL_AUDIO_ALLOW_FREQUENCY_CHANGE</see></description></item>
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_FORMAT_CHANGE">SDL_AUDIO_ALLOW_FORMAT_CHANGE</see></description></item>
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_CHANNELS_CHANGE">SDL_AUDIO_ALLOW_CHANNELS_CHANGE</see></description></item>
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_SAMPLES_CHANGE">SDL_AUDIO_ALLOW_SAMPLES_CHANGE</see></description></item>
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_ANY_CHANGE">SDL_AUDIO_ALLOW_ANY_CHANGE</see></description></item>
+</list>
+<para>These flags specify how SDL should behave when a device cannot offer a
+specific feature. If the application requests a feature that the hardware
+doesn't offer, SDL will always try to get the closest equivalent.</para>
+<para>For example, if you ask for float32 audio format, but the sound card only
+supports int16, SDL will set the hardware to int16. If you had set
+<see cref="SDL.SDL_AUDIO_ALLOW_FORMAT_CHANGE">SDL_AUDIO_ALLOW_FORMAT_CHANGE</see>, SDL will change the format in the <c>obtained</c>
+structure. If that flag was <i>not</i> set, SDL will prepare to convert your
+callback's float32 audio to int16 before feeding it to the hardware and
+will keep the originally requested format in the <c>obtained</c> structure.</para>
+<para>The resulting audio specs, varying depending on hardware and on what
+changes were allowed, will then be written back to <c>obtained</c>.</para>
+<para>If your application can only handle one specific data format, pass a zero
+for <c>allowed_changes</c> and let SDL transparently handle any differences.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CloseAudioDevice"/>
+<seealso cref="SDL.SDL_GetAudioDeviceName"/>
+<seealso cref="SDL.SDL_LockAudioDevice"/>
+<seealso cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)"/>
+<seealso cref="SDL.SDL_PauseAudioDevice"/>
+</member>
+<member name="SDL_OpenAudioDevice(string, int, in SDL_AudioSpec, out SDL_AudioSpec, int)">
+<summary>Open a specific audio device.</summary>
+<param name="device">
+a UTF-8 string reported by <see cref="SDL.SDL_GetAudioDeviceName">SDL_GetAudioDeviceName()</see> or a
+driver-specific name as appropriate. NULL requests the most
+reasonable default device.
+</param>
+<param name="iscapture">
+non-zero to specify a device should be opened for
+recording, not playback.
+</param>
+<param name="desired">
+an <see cref="SDL_AudioSpec">SDL_AudioSpec</see> structure representing the desired output
+format; see <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> for more information.
+</param>
+<param name="obtained">
+an <see cref="SDL_AudioSpec">SDL_AudioSpec</see> structure filled in with the actual output
+format; see <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> for more information.
+</param>
+<param name="allowed_changes">0, or one or more flags OR'd together.</param>
+<returns>
+<para>a valid device ID that is &gt; 0 on success or 0 on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.</para>
+<para>For compatibility with SDL 1.2, this will never return 1, since
+SDL reserves that ID for the legacy <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> function.</para>
+</returns>
+<remarks>
+<para><see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see>, unlike this function, always acts on device ID 1. As such,
+this function will never return a 1 so as not to conflict with the legacy
+function.</para>
+<para>Please note that SDL 2.0 before 2.0.5 did not support recording; as such,
+this function would fail if <c>iscapture</c> was not zero. Starting with SDL
+2.0.5, recording is implemented and this value can be non-zero.</para>
+<para>Passing in a <c>device</c> name of NULL requests the most reasonable default
+(and is equivalent to what <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> does to choose a device). The
+<c>device</c> name is a UTF-8 string reported by <see cref="SDL.SDL_GetAudioDeviceName">SDL_GetAudioDeviceName()</see>, but
+some drivers allow arbitrary and driver-specific strings, such as a
+hostname/IP address for a remote audio server, or a filename in the
+diskaudio driver.</para>
+<para>An opened audio device starts out paused, and should be enabled for playing
+by calling <see cref="SDL.SDL_PauseAudioDevice">SDL_PauseAudioDevice</see>(devid, 0) when you are ready for your audio
+callback function to be called. Since the audio driver may modify the
+requested size of the audio buffer, you should allocate any local mixing
+buffers after you open the audio device.</para>
+<para>The audio callback runs in a separate thread in most cases; you can prevent
+race conditions between your callback and other threads without fully
+pausing playback with <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see>. For more information about the
+callback, see <see cref="SDL_AudioSpec">SDL_AudioSpec</see>.</para>
+<para>Managing the audio spec via 'desired' and 'obtained':</para>
+<para>When filling in the desired audio spec structure:</para>
+<list type="bullet">
+<item><description><c>desired-&gt;freq</c> should be the frequency in sample-frames-per-second (Hz).</description></item>
+<item><description><c>desired-&gt;format</c> should be the audio format (<c>AUDIO_S16SYS</c>, etc).</description></item>
+<item><description><c>desired-&gt;samples</c> is the desired size of the audio buffer, in _sample
+frames_ (with stereo output, two samples--left and right--would make a
+single sample frame). This number should be a power of two, and may be
+adjusted by the audio driver to a value more suitable for the hardware.
+Good values seem to range between 512 and 4096 inclusive, depending on
+the application and CPU speed. Smaller values reduce latency, but can
+lead to underflow if the application is doing heavy processing and cannot
+fill the audio buffer in time. Note that the number of sample frames is
+directly related to time by the following formula: `ms =
+(sampleframes*1000)/freq`</description></item>
+<item><description><c>desired-&gt;size</c> is the size in <i>bytes</i> of the audio buffer, and is
+calculated by SDL_OpenAudioDevice(). You don't initialize this.</description></item>
+<item><description><c>desired-&gt;silence</c> is the value used to set the buffer to silence, and is
+calculated by SDL_OpenAudioDevice(). You don't initialize this.</description></item>
+<item><description><c>desired-&gt;callback</c> should be set to a function that will be called when
+the audio device is ready for more data. It is passed a pointer to the
+audio buffer, and the length in bytes of the audio buffer. This function
+usually runs in a separate thread, and so you should protect data
+structures that it accesses by calling <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see> and
+<see cref="SDL.SDL_UnlockAudioDevice">SDL_UnlockAudioDevice()</see> in your code. Alternately, you may pass a NULL
+pointer here, and call <see cref="SDL.SDL_QueueAudio(uint, nint, uint)">SDL_QueueAudio()</see> with some frequency, to queue
+more audio samples to be played (or for capture devices, call
+<see cref="SDL.SDL_DequeueAudio(uint, nint, uint)">SDL_DequeueAudio()</see> with some frequency, to obtain audio samples).</description></item>
+<item><description><c>desired-&gt;userdata</c> is passed as the first parameter to your callback
+function. If you passed a NULL callback, this value is ignored.</description></item>
+</list>
+<para><c>allowed_changes</c> can have the following flags OR'd together:</para>
+<list type="bullet">
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_FREQUENCY_CHANGE">SDL_AUDIO_ALLOW_FREQUENCY_CHANGE</see></description></item>
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_FORMAT_CHANGE">SDL_AUDIO_ALLOW_FORMAT_CHANGE</see></description></item>
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_CHANNELS_CHANGE">SDL_AUDIO_ALLOW_CHANNELS_CHANGE</see></description></item>
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_SAMPLES_CHANGE">SDL_AUDIO_ALLOW_SAMPLES_CHANGE</see></description></item>
+<item><description><see cref="SDL.SDL_AUDIO_ALLOW_ANY_CHANGE">SDL_AUDIO_ALLOW_ANY_CHANGE</see></description></item>
+</list>
+<para>These flags specify how SDL should behave when a device cannot offer a
+specific feature. If the application requests a feature that the hardware
+doesn't offer, SDL will always try to get the closest equivalent.</para>
+<para>For example, if you ask for float32 audio format, but the sound card only
+supports int16, SDL will set the hardware to int16. If you had set
+<see cref="SDL.SDL_AUDIO_ALLOW_FORMAT_CHANGE">SDL_AUDIO_ALLOW_FORMAT_CHANGE</see>, SDL will change the format in the <c>obtained</c>
+structure. If that flag was <i>not</i> set, SDL will prepare to convert your
+callback's float32 audio to int16 before feeding it to the hardware and
+will keep the originally requested format in the <c>obtained</c> structure.</para>
+<para>The resulting audio specs, varying depending on hardware and on what
+changes were allowed, will then be written back to <c>obtained</c>.</para>
+<para>If your application can only handle one specific data format, pass a zero
+for <c>allowed_changes</c> and let SDL transparently handle any differences.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_CloseAudioDevice"/>
+<seealso cref="SDL.SDL_GetAudioDeviceName"/>
+<seealso cref="SDL.SDL_LockAudioDevice"/>
+<seealso cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)"/>
+<seealso cref="SDL.SDL_PauseAudioDevice"/>
+</member>
+<member name="SDL_GetAudioStatus">
+<summary>This function is a legacy means of querying the audio device.</summary>
+<returns>the <see cref="SDL_AudioStatus">SDL_AudioStatus</see> of the audio device opened by <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see>.</returns>
+<remarks>
+<para>New programs might want to use <see cref="SDL.SDL_GetAudioDeviceStatus">SDL_GetAudioDeviceStatus()</see> instead. This
+function is equivalent to calling...</para>
+<code>
+SDL_GetAudioDeviceStatus(1);
+</code>
+<para>...and is only useful if you used the legacy <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> function.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetAudioDeviceStatus">
+<summary>Use this function to get the current audio state of an audio device.</summary>
+<param name="dev">
+the ID of an audio device previously opened with
+<see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>.
+</param>
+<returns>the <see cref="SDL_AudioStatus">SDL_AudioStatus</see> of the specified audio device.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_PauseAudio">
+<summary>This function is a legacy means of pausing the audio device.</summary>
+<param name="pause_on">non-zero to pause, 0 to unpause.</param>
+<remarks>
+<para>New programs might want to use <see cref="SDL.SDL_PauseAudioDevice">SDL_PauseAudioDevice()</see> instead. This
+function is equivalent to calling...</para>
+<code>
+SDL_PauseAudioDevice(1, pause_on);
+</code>
+<para>...and is only useful if you used the legacy <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> function.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetAudioStatus"/>
+</member>
+<member name="SDL_PauseAudioDevice">
+<summary>
+Use this function to pause and unpause audio playback on a specified
+device.
+</summary>
+<param name="dev">a device opened by <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>.</param>
+<param name="pause_on">non-zero to pause, 0 to unpause.</param>
+<remarks>
+<para>This function pauses and unpauses the audio callback processing for a given
+device. Newly-opened audio devices start in the paused state, so you must
+call this function with <b>pause_on</b>=0 after opening the specified audio
+device to start playing sound. This allows you to safely initialize data
+for your callback function after opening the audio device. Silence will be
+written to the audio device while paused, and the audio callback is
+guaranteed to not be called. Pausing one device does not prevent other
+unpaused devices from running their callbacks.</para>
+<para>Pausing state does not stack; even if you pause a device several times, a
+single unpause will start the device playing again, and vice versa. This is
+different from how <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see> works.</para>
+<para>If you just need to protect a few variables from race conditions vs your
+callback, you shouldn't pause the audio device, as it will lead to dropouts
+in the audio playback. Instead, you should use <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_LoadWAV_RW">
+<summary>Load the audio data of a WAVE file into memory.</summary>
+<param name="src">The data source for the WAVE data.</param>
+<param name="freesrc">If non-zero, SDL will <i>always</i> free the data source.</param>
+<param name="spec">
+An <see cref="SDL_AudioSpec">SDL_AudioSpec</see> that will be filled in with the wave file's
+format details.
+</param>
+<param name="audio_buf">
+A pointer filled with the audio data, allocated by the
+function.
+</param>
+<param name="audio_len">
+A pointer filled with the length of the audio data buffer
+in bytes.
+</param>
+<returns>
+<para>This function, if successfully called, returns <c>spec</c>, which will
+be filled with the audio data format of the wave source data.
+<c>audio_buf</c> will be filled with a pointer to an allocated buffer
+containing the audio data, and <c>audio_len</c> is filled with the
+length of that audio buffer in bytes.</para>
+<para>This function returns NULL if the .WAV file cannot be opened, uses
+an unknown data format, or is corrupt; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for
+more information.</para>
+<para>When the application is done with the data returned in
+<c>audio_buf</c>, it should call <see cref="SDL.SDL_FreeWAV">SDL_FreeWAV()</see> to dispose of it.</para>
+</returns>
+<remarks>
+<para>Loading a WAVE file requires <c>src</c>, <c>spec</c>, <c>audio_buf</c> and <c>audio_len</c> to
+be valid pointers. The entire data portion of the file is then loaded into
+memory and decoded if necessary.</para>
+<para>If <c>freesrc</c> is non-zero, the data source gets automatically closed and
+freed before the function returns.</para>
+<para>Supported formats are RIFF WAVE files with the formats PCM (8, 16, 24, and
+32 bits), IEEE Float (32 bits), Microsoft ADPCM and IMA ADPCM (4 bits), and
+A-law and mu-law (8 bits). Other formats are currently unsupported and
+cause an error.</para>
+<para>If this function succeeds, the pointer returned by it is equal to <c>spec</c>
+and the pointer to the audio data allocated by the function is written to
+<c>audio_buf</c> and its length in bytes to <c>audio_len</c>. The <see cref="SDL_AudioSpec">SDL_AudioSpec</see>
+members <c>freq</c>, <c>channels</c>, and <c>format</c> are set to the values of the audio
+data in the buffer. The <c>samples</c> member is set to a sane default and all
+others are set to zero.</para>
+<para>It's necessary to use <see cref="SDL.SDL_FreeWAV">SDL_FreeWAV()</see> to free the audio data returned in
+<c>audio_buf</c> when it is no longer used.</para>
+<para>Because of the underspecification of the .WAV format, there are many
+problematic files in the wild that cause issues with strict decoders. To
+provide compatibility with these files, this decoder is lenient in regards
+to the truncation of the file, the fact chunk, and the size of the RIFF
+chunk. The hints <see cref="SDL.SDL_HINT_WAVE_RIFF_CHUNK_SIZE">SDL_HINT_WAVE_RIFF_CHUNK_SIZE</see>,
+<see cref="SDL.SDL_HINT_WAVE_TRUNCATION">SDL_HINT_WAVE_TRUNCATION</see>, and <see cref="SDL.SDL_HINT_WAVE_FACT_CHUNK">SDL_HINT_WAVE_FACT_CHUNK</see> can be used to
+tune the behavior of the loading process.</para>
+<para>Any file that is invalid (due to truncation, corruption, or wrong values in
+the headers), too big, or unsupported causes an error. Additionally, any
+critical I/O error from the data source will terminate the loading process
+with an error. The function returns NULL on error and in all cases (with
+the exception of <c>src</c> being NULL), an appropriate error message will be
+set.</para>
+<para>It is required that the data source supports seeking.</para>
+<para>Example:</para>
+<code>
+SDL_LoadWAV_RW(SDL_RWFromFile("sample.wav", "rb"), 1, &amp;spec, &amp;buf, &amp;len);
+</code>
+<para>Note that the SDL_LoadWAV macro does this same thing for you, but in a less
+messy way:</para>
+<code>
+SDL_LoadWAV("sample.wav", &amp;spec, &amp;buf, &amp;len);
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_FreeWAV"/>
+</member>
+<member name="SDL_FreeWAV">
+<summary>Free data previously allocated with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RW">SDL_LoadWAV_RW()</see>.</summary>
+<param name="audio_buf">
+a pointer to the buffer created by SDL_LoadWAV() or
+<see cref="SDL.SDL_LoadWAV_RW">SDL_LoadWAV_RW()</see>.
+</param>
+<remarks>
+<para>After a WAVE file has been opened with SDL_LoadWAV() or <see cref="SDL.SDL_LoadWAV_RW">SDL_LoadWAV_RW()</see>
+its data can eventually be freed with SDL_FreeWAV(). It is safe to call
+this function with a NULL pointer.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_BuildAudioCVT">
+<summary>Initialize an <see cref="SDL_AudioCVT">SDL_AudioCVT</see> structure for conversion.</summary>
+<param name="cvt">
+an <see cref="SDL_AudioCVT">SDL_AudioCVT</see> structure filled in with audio conversion
+information.
+</param>
+<param name="src_format">
+the source format of the audio data; for more info see
+SDL_AudioFormat.
+</param>
+<param name="src_channels">the number of channels in the source.</param>
+<param name="src_rate">the frequency (sample-frames-per-second) of the source.</param>
+<param name="dst_format">
+the destination format of the audio data; for more info
+see SDL_AudioFormat.
+</param>
+<param name="dst_channels">the number of channels in the destination.</param>
+<param name="dst_rate">
+the frequency (sample-frames-per-second) of the
+destination.
+</param>
+<returns>
+1 if the audio filter is prepared, 0 if no conversion is needed,
+or a negative error code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
+information.
+</returns>
+<remarks>
+<para>Before an <see cref="SDL_AudioCVT">SDL_AudioCVT</see> structure can be used to convert audio data it must
+be initialized with source and destination information.</para>
+<para>This function will zero out every field of the <see cref="SDL_AudioCVT">SDL_AudioCVT</see>, so it must be
+called before the application fills in the final buffer information.</para>
+<para>Once this function has returned successfully, and reported that a
+conversion is necessary, the application fills in the rest of the fields in
+<see cref="SDL_AudioCVT">SDL_AudioCVT</see>, now that it knows how large a buffer it needs to allocate,
+and then can call <see cref="SDL.SDL_ConvertAudio">SDL_ConvertAudio()</see> to complete the conversion.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_ConvertAudio">
+<summary>Convert audio data to a desired audio format.</summary>
+<param name="cvt">
+an <see cref="SDL_AudioCVT">SDL_AudioCVT</see> structure that was previously set up by
+<see cref="SDL.SDL_BuildAudioCVT">SDL_BuildAudioCVT()</see>.
+</param>
+<returns>
+0 if the conversion was completed successfully or a negative error
+code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function does the actual audio data conversion, after the application
+has called <see cref="SDL.SDL_BuildAudioCVT">SDL_BuildAudioCVT()</see> to prepare the conversion information and
+then filled in the buffer details.</para>
+<para>Once the application has initialized the <c>cvt</c> structure using
+<see cref="SDL.SDL_BuildAudioCVT">SDL_BuildAudioCVT()</see>, allocated an audio buffer and filled it with audio
+data in the source format, this function will convert the buffer, in-place,
+to the desired format.</para>
+<para>The data conversion may go through several passes; any given pass may
+possibly temporarily increase the size of the data. For example, SDL might
+expand 16-bit data to 32 bits before resampling to a lower frequency,
+shrinking the data size after having grown it briefly. Since the supplied
+buffer will be both the source and destination, converting as necessary
+in-place, the application must allocate a buffer that will fully contain
+the data during its largest conversion pass. After <see cref="SDL.SDL_BuildAudioCVT">SDL_BuildAudioCVT()</see>
+returns, the application should set the <c>cvt-&gt;len</c> field to the size, in
+bytes, of the source data, and allocate a buffer that is `cvt-&gt;len *
+cvt-&gt;len_mult<c> bytes long for the </c>buf` field.</para>
+<para>The source data should be copied into this buffer before the call to
+SDL_ConvertAudio(). Upon successful return, this buffer will contain the
+converted audio, and <c>cvt-&gt;len_cvt</c> will be the size of the converted data,
+in bytes. Any bytes in the buffer past <c>cvt-&gt;len_cvt</c> are undefined once
+this function returns.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_NewAudioStream">
+<summary>Create a new audio stream.</summary>
+<param name="src_format">The format of the source audio.</param>
+<param name="src_channels">The number of channels of the source audio.</param>
+<param name="src_rate">The sampling rate of the source audio.</param>
+<param name="dst_format">The format of the desired audio output.</param>
+<param name="dst_channels">The number of channels of the desired audio output.</param>
+<param name="dst_rate">The sampling rate of the desired audio output.</param>
+<returns>0 on success, or -1 on error.</returns>
+<remarks><para>This function is available since SDL 2.0.7.</para></remarks>
+<seealso cref="SDL.SDL_AudioStreamPut(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamGet(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamAvailable"/>
+<seealso cref="SDL.SDL_AudioStreamFlush"/>
+<seealso cref="SDL.SDL_AudioStreamClear"/>
+</member>
+<member name="SDL_AudioStreamPut">
+<summary>Add data to be converted/resampled to the stream.</summary>
+<param name="stream">The stream the audio data is being added to.</param>
+<param name="buf">A pointer to the audio data to add.</param>
+<param name="len">The number of bytes to write to the stream.</param>
+<returns>0 on success, or -1 on error.</returns>
+<remarks><para>This function is available since SDL 2.0.7.</para></remarks>
+<seealso cref="SDL.SDL_NewAudioStream"/>
+<seealso cref="SDL.SDL_AudioStreamGet(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamAvailable"/>
+<seealso cref="SDL.SDL_AudioStreamFlush"/>
+<seealso cref="SDL.SDL_AudioStreamClear"/>
+</member>
+<member name="SDL_AudioStreamPut(SDL_AudioStream, ReadOnlySpan{byte})">
+<summary>Add data to be converted/resampled to the stream.</summary>
+<param name="stream">The stream the audio data is being added to.</param>
+<param name="buf">the audio data to add.</param>
+<returns>0 on success, or -1 on error.</returns>
+<remarks><para>This function is available since SDL 2.0.7.</para></remarks>
+<seealso cref="SDL.SDL_NewAudioStream"/>
+<seealso cref="SDL.SDL_AudioStreamGet(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamAvailable"/>
+<seealso cref="SDL.SDL_AudioStreamFlush"/>
+<seealso cref="SDL.SDL_AudioStreamClear"/>
+</member>
+<member name="SDL_AudioStreamGet">
+<summary>Get converted/resampled data from the stream</summary>
+<param name="stream">The stream the audio is being requested from.</param>
+<param name="buf">A buffer to fill with audio data.</param>
+<param name="len">The maximum number of bytes to fill.</param>
+<returns>the number of bytes read from the stream, or -1 on error.</returns>
+<remarks><para>This function is available since SDL 2.0.7.</para></remarks>
+<seealso cref="SDL.SDL_NewAudioStream"/>
+<seealso cref="SDL.SDL_AudioStreamPut(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamAvailable"/>
+<seealso cref="SDL.SDL_AudioStreamFlush"/>
+<seealso cref="SDL.SDL_AudioStreamClear"/>
+</member>
+<member name="SDL_AudioStreamGet(SDL_AudioStream, Span{byte})">
+<summary>Get converted/resampled data from the stream</summary>
+<param name="stream">The stream the audio is being requested from.</param>
+<param name="buf">A buffer to fill with audio data.</param>
+<returns>the number of bytes read from the stream, or -1 on error.</returns>
+<remarks><para>This function is available since SDL 2.0.7.</para></remarks>
+<seealso cref="SDL.SDL_NewAudioStream"/>
+<seealso cref="SDL.SDL_AudioStreamPut(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamAvailable"/>
+<seealso cref="SDL.SDL_AudioStreamFlush"/>
+<seealso cref="SDL.SDL_AudioStreamClear"/>
+</member>
+<member name="SDL_AudioStreamAvailable">
+<summary>Get the number of converted/resampled bytes available.</summary>
+<remarks>
+<para>The stream may be buffering data behind the scenes until it has enough to
+resample correctly, so this number might be lower than what you expect, or
+even be zero. Add more data or flush the stream if you need the data now.</para>
+<para>This function is available since SDL 2.0.7.</para>
+</remarks>
+<seealso cref="SDL.SDL_NewAudioStream"/>
+<seealso cref="SDL.SDL_AudioStreamPut(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamGet(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamFlush"/>
+<seealso cref="SDL.SDL_AudioStreamClear"/>
+</member>
+<member name="SDL_AudioStreamFlush">
+<summary>
+Tell the stream that you're done sending data, and anything being buffered
+should be converted/resampled and made available immediately.
+</summary>
+<remarks>
+<para>It is legal to add more data to a stream after flushing, but there will be
+audio gaps in the output. Generally this is intended to signal the end of
+input, so the complete output becomes available.</para>
+<para>This function is available since SDL 2.0.7.</para>
+</remarks>
+<seealso cref="SDL.SDL_NewAudioStream"/>
+<seealso cref="SDL.SDL_AudioStreamPut(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamGet(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamAvailable"/>
+<seealso cref="SDL.SDL_AudioStreamClear"/>
+</member>
+<member name="SDL_AudioStreamClear">
+<summary>Clear any pending data in the stream without converting it</summary>
+<remarks><para>This function is available since SDL 2.0.7.</para></remarks>
+<seealso cref="SDL.SDL_NewAudioStream"/>
+<seealso cref="SDL.SDL_AudioStreamPut(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamGet(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamAvailable"/>
+<seealso cref="SDL.SDL_AudioStreamFlush"/>
+</member>
+<member name="SDL_FreeAudioStream">
+<summary>Free an audio stream</summary>
+<remarks><para>This function is available since SDL 2.0.7.</para></remarks>
+<seealso cref="SDL.SDL_NewAudioStream"/>
+<seealso cref="SDL.SDL_AudioStreamPut(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamGet(SDL_AudioStream, nint, int)"/>
+<seealso cref="SDL.SDL_AudioStreamAvailable"/>
+<seealso cref="SDL.SDL_AudioStreamFlush"/>
+</member>
+<member name="SDL_MIX_MAXVOLUME">
+<summary>Maximum volume allowed in calls to <see cref="SDL.SDL_MixAudio(Span{byte}, ReadOnlySpan{byte}, int)">SDL_MixAudio</see> and <see cref="SDL.SDL_MixAudioFormat(Span{byte}, ReadOnlySpan{byte}, ushort, int)">SDL_MixAudioFormat</see>.</summary>
+</member>
+<member name="SDL_MixAudio">
+<summary>This function is a legacy means of mixing audio.</summary>
+<param name="dst">the destination for the mixed audio.</param>
+<param name="src">the source audio buffer to be mixed.</param>
+<param name="len">the length of the audio buffer in bytes.</param>
+<param name="volume">
+ranges from 0 - 128, and should be set to <see cref="SDL.SDL_MIX_MAXVOLUME">SDL_MIX_MAXVOLUME</see>
+for full audio volume.
+</param>
+<remarks>
+<para>This function is equivalent to calling...</para>
+<code>
+SDL_MixAudioFormat(dst, src, format, len, volume);
+</code>
+<para>...where <c>format</c> is the obtained format of the audio device from the
+legacy <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> function.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_MixAudio(Span{byte}, ReadOnlySpan{byte}, int)">
+<summary>This function is a legacy means of mixing audio.</summary>
+<param name="dst">the destination for the mixed audio.</param>
+<param name="src">the source audio buffer to be mixed.</param>
+<param name="volume">
+ranges from 0 - 128, and should be set to <see cref="SDL.SDL_MIX_MAXVOLUME">SDL_MIX_MAXVOLUME</see>
+for full audio volume.
+</param>
+<exception cref="System.ArgumentException"><paramref name="src"/>: It needs as many elements as 'dst'.</exception>
+<remarks>
+<para>This function is equivalent to calling...</para>
+<code>
+SDL_MixAudioFormat(dst, src, format, volume);
+</code>
+<para>...where <c>format</c> is the obtained format of the audio device from the
+legacy <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> function.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_MixAudioFormat">
+<summary>Mix audio data in a specified format.</summary>
+<param name="dst">the destination for the mixed audio.</param>
+<param name="src">the source audio buffer to be mixed.</param>
+<param name="format">
+the SDL_AudioFormat structure representing the desired audio
+format.
+</param>
+<param name="len">the length of the audio buffer in bytes.</param>
+<param name="volume">
+ranges from 0 - 128, and should be set to <see cref="SDL.SDL_MIX_MAXVOLUME">SDL_MIX_MAXVOLUME</see>
+for full audio volume.
+</param>
+<remarks>
+<para>This takes an audio buffer <c>src</c> of <c>len</c> bytes of <c>format</c> data and mixes
+it into <c>dst</c>, performing addition, volume adjustment, and overflow
+clipping. The buffer pointed to by <c>dst</c> must also be <c>len</c> bytes of
+<c>format</c> data.</para>
+<para>This is provided for convenience -- you can mix your own audio data.</para>
+<para>Do not use this function for mixing together more than two streams of
+sample data. The output from repeated application of this function may be
+distorted by clipping, because there is no accumulator with greater range
+than the input (not to mention this being an inefficient way of doing it).</para>
+<para>It is a common misconception that this function is required to write audio
+data to an output stream in an audio callback. While you can do that,
+SDL_MixAudioFormat() is really only needed when you're mixing a single
+audio stream with a volume adjustment.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_MixAudioFormat(Span{byte}, ReadOnlySpan{byte}, ushort, int)">
+<summary>Mix audio data in a specified format.</summary>
+<param name="dst">the destination for the mixed audio.</param>
+<param name="src">the source audio buffer to be mixed.</param>
+<param name="format">
+the SDL_AudioFormat structure representing the desired audio
+format.
+</param>
+<param name="volume">
+ranges from 0 - 128, and should be set to <see cref="SDL.SDL_MIX_MAXVOLUME">SDL_MIX_MAXVOLUME</see>
+for full audio volume.
+</param>
+<exception cref="System.ArgumentException"><paramref name="src"/>: It needs as many elements as 'dst'.</exception>
+<remarks>
+<para>This takes an audio buffer <c>src</c> of <c>format</c> data and mixes it into <c>dst</c>, performing addition, volume adjustment, and overflow clipping. <c>dst</c> must be as long as <c>src</c> and hold <c>format</c> data too.</para>
+<para>This is provided for convenience -- you can mix your own audio data.</para>
+<para>Do not use this function for mixing together more than two streams of
+sample data. The output from repeated application of this function may be
+distorted by clipping, because there is no accumulator with greater range
+than the input (not to mention this being an inefficient way of doing it).</para>
+<para>It is a common misconception that this function is required to write audio
+data to an output stream in an audio callback. While you can do that,
+SDL_MixAudioFormat() is really only needed when you're mixing a single
+audio stream with a volume adjustment.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_QueueAudio">
+<summary>Queue more audio on non-callback devices.</summary>
+<param name="dev">the device ID to which we will queue audio.</param>
+<param name="data">the data to queue to the device for later playback.</param>
+<param name="len">the number of bytes (not samples!) to which <c>data</c> points.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>If you are looking to retrieve queued audio from a non-callback capture
+device, you want <see cref="SDL.SDL_DequeueAudio(uint, nint, uint)">SDL_DequeueAudio()</see> instead. SDL_QueueAudio() will return
+-1 to signify an error if you use it with capture devices.</para>
+<para>SDL offers two ways to feed audio to the device: you can either supply a
+callback that SDL triggers with some frequency to obtain more audio (pull
+method), or you can supply no callback, and then SDL will expect you to
+supply data at regular intervals (push method) with this function.</para>
+<para>There are no limits on the amount of data you can queue, short of
+exhaustion of address space. Queued data will drain to the device as
+necessary without further intervention from you. If the device needs audio
+but there is not enough queued, it will play silence to make up the
+difference. This means you will have skips in your audio playback if you
+aren't routinely queueing sufficient data.</para>
+<para>This function copies the supplied data, so you are safe to free it when the
+function returns. This function is thread-safe, but queueing to the same
+device from two threads at once does not promise which buffer will be
+queued first.</para>
+<para>You may not queue audio on a device that is using an application-supplied
+callback; doing so returns an error. You have to use the audio callback or
+queue audio with this function, but not both.</para>
+<para>You should not call <see cref="SDL.SDL_LockAudio">SDL_LockAudio()</see> on the device before queueing; SDL
+handles locking internally for this function.</para>
+<para>Note that SDL2 does not support planar audio. You will need to resample
+from planar audio formats into a non-planar one (see SDL_AudioFormat)
+before queuing audio.</para>
+<para>This function is available since SDL 2.0.4.</para>
+</remarks>
+<seealso cref="SDL.SDL_ClearQueuedAudio"/>
+</member>
+<member name="SDL_QueueAudio(uint, ReadOnlySpan{byte})">
+<summary>Queue more audio on non-callback devices.</summary>
+<param name="dev">the device ID to which we will queue audio.</param>
+<param name="data">the data to queue to the device for later playback.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>If you are looking to retrieve queued audio from a non-callback capture
+device, you want <see cref="SDL.SDL_DequeueAudio(uint, nint, uint)">SDL_DequeueAudio()</see> instead. SDL_QueueAudio() will return
+-1 to signify an error if you use it with capture devices.</para>
+<para>SDL offers two ways to feed audio to the device: you can either supply a
+callback that SDL triggers with some frequency to obtain more audio (pull
+method), or you can supply no callback, and then SDL will expect you to
+supply data at regular intervals (push method) with this function.</para>
+<para>There are no limits on the amount of data you can queue, short of
+exhaustion of address space. Queued data will drain to the device as
+necessary without further intervention from you. If the device needs audio
+but there is not enough queued, it will play silence to make up the
+difference. This means you will have skips in your audio playback if you
+aren't routinely queueing sufficient data.</para>
+<para>This function copies the supplied data, so you are safe to free it when the
+function returns. This function is thread-safe, but queueing to the same
+device from two threads at once does not promise which buffer will be
+queued first.</para>
+<para>You may not queue audio on a device that is using an application-supplied
+callback; doing so returns an error. You have to use the audio callback or
+queue audio with this function, but not both.</para>
+<para>You should not call <see cref="SDL.SDL_LockAudio">SDL_LockAudio()</see> on the device before queueing; SDL
+handles locking internally for this function.</para>
+<para>Note that SDL2 does not support planar audio. You will need to resample
+from planar audio formats into a non-planar one (see SDL_AudioFormat)
+before queuing audio.</para>
+<para>This function is available since SDL 2.0.4.</para>
+</remarks>
+<seealso cref="SDL.SDL_ClearQueuedAudio"/>
+</member>
+<member name="SDL_DequeueAudio">
+<summary>Dequeue more audio on non-callback devices.</summary>
+<param name="dev">the device ID from which we will dequeue audio.</param>
+<param name="data">a pointer into where audio data should be copied.</param>
+<param name="len">the number of bytes (not samples!) to which (data) points.</param>
+<returns>
+the number of bytes dequeued, which could be less than requested;
+call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>If you are looking to queue audio for output on a non-callback playback
+device, you want <see cref="SDL.SDL_QueueAudio(uint, nint, uint)">SDL_QueueAudio()</see> instead. SDL_DequeueAudio() will always
+return 0 if you use it with playback devices.</para>
+<para>SDL offers two ways to retrieve audio from a capture device: you can either
+supply a callback that SDL triggers with some frequency as the device
+records more audio data, (push method), or you can supply no callback, and
+then SDL will expect you to retrieve data at regular intervals (pull
+method) with this function.</para>
+<para>There are no limits on the amount of data you can queue, short of
+exhaustion of address space. Data from the device will keep queuing as
+necessary without further intervention from you. This means you will
+eventually run out of memory if you aren't routinely dequeueing data.</para>
+<para>Capture devices will not queue data when paused; if you are expecting to
+not need captured audio for some length of time, use <see cref="SDL.SDL_PauseAudioDevice">SDL_PauseAudioDevice()</see>
+to stop the capture device from queueing more data. This can be useful
+during, say, level loading times. When unpaused, capture devices will start
+queueing data from that point, having flushed any capturable data available
+while paused.</para>
+<para>This function is thread-safe, but dequeueing from the same device from two
+threads at once does not promise which thread will dequeue data first.</para>
+<para>You may not dequeue audio from a device that is using an
+application-supplied callback; doing so returns an error. You have to use
+the audio callback, or dequeue audio with this function, but not both.</para>
+<para>You should not call <see cref="SDL.SDL_LockAudio">SDL_LockAudio()</see> on the device before dequeueing; SDL
+handles locking internally for this function.</para>
+<para>This function is available since SDL 2.0.5.</para>
+</remarks>
+<seealso cref="SDL.SDL_ClearQueuedAudio"/>
+</member>
+<member name="SDL_DequeueAudio(uint, Span{byte})">
+<summary>Dequeue more audio on non-callback devices.</summary>
+<param name="dev">the device ID from which we will dequeue audio.</param>
+<param name="data">the memory that the audio data is copied into.</param>
+<returns>
+the number of bytes dequeued, which could be less than requested;
+call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>If you are looking to queue audio for output on a non-callback playback
+device, you want <see cref="SDL.SDL_QueueAudio(uint, nint, uint)">SDL_QueueAudio()</see> instead. SDL_DequeueAudio() will always
+return 0 if you use it with playback devices.</para>
+<para>SDL offers two ways to retrieve audio from a capture device: you can either
+supply a callback that SDL triggers with some frequency as the device
+records more audio data, (push method), or you can supply no callback, and
+then SDL will expect you to retrieve data at regular intervals (pull
+method) with this function.</para>
+<para>There are no limits on the amount of data you can queue, short of
+exhaustion of address space. Data from the device will keep queuing as
+necessary without further intervention from you. This means you will
+eventually run out of memory if you aren't routinely dequeueing data.</para>
+<para>Capture devices will not queue data when paused; if you are expecting to
+not need captured audio for some length of time, use <see cref="SDL.SDL_PauseAudioDevice">SDL_PauseAudioDevice()</see>
+to stop the capture device from queueing more data. This can be useful
+during, say, level loading times. When unpaused, capture devices will start
+queueing data from that point, having flushed any capturable data available
+while paused.</para>
+<para>This function is thread-safe, but dequeueing from the same device from two
+threads at once does not promise which thread will dequeue data first.</para>
+<para>You may not dequeue audio from a device that is using an
+application-supplied callback; doing so returns an error. You have to use
+the audio callback, or dequeue audio with this function, but not both.</para>
+<para>You should not call <see cref="SDL.SDL_LockAudio">SDL_LockAudio()</see> on the device before dequeueing; SDL
+handles locking internally for this function.</para>
+<para>This function is available since SDL 2.0.5.</para>
+</remarks>
+<seealso cref="SDL.SDL_ClearQueuedAudio"/>
+</member>
+<member name="SDL_GetQueuedAudioSize">
+<summary>Get the number of bytes of still-queued audio.</summary>
+<param name="dev">the device ID of which we will query queued audio size.</param>
+<returns>the number of bytes (not samples!) of queued audio.</returns>
+<remarks>
+<para>For playback devices: this is the number of bytes that have been queued for
+playback with <see cref="SDL.SDL_QueueAudio(uint, nint, uint)">SDL_QueueAudio()</see>, but have not yet been sent to the hardware.</para>
+<para>Once we've sent it to the hardware, this function can not decide the exact
+byte boundary of what has been played. It's possible that we just gave the
+hardware several kilobytes right before you called this function, but it
+hasn't played any of it yet, or maybe half of it, etc.</para>
+<para>For capture devices, this is the number of bytes that have been captured by
+the device and are waiting for you to dequeue. This number may grow at any
+time, so this only informs of the lower-bound of available data.</para>
+<para>You may not queue or dequeue audio on a device that is using an
+application-supplied callback; calling this function on such a device
+always returns 0. You have to use the audio callback or queue audio, but
+not both.</para>
+<para>You should not call <see cref="SDL.SDL_LockAudio">SDL_LockAudio()</see> on the device before querying; SDL
+handles locking internally for this function.</para>
+<para>This function is available since SDL 2.0.4.</para>
+</remarks>
+<seealso cref="SDL.SDL_ClearQueuedAudio"/>
+<seealso cref="SDL.SDL_QueueAudio(uint, nint, uint)"/>
+</member>
+<member name="SDL_ClearQueuedAudio">
+<summary>Drop any queued audio data waiting to be sent to the hardware.</summary>
+<param name="dev">the device ID of which to clear the audio queue.</param>
+<remarks>
+<para>Immediately after this call, <see cref="SDL.SDL_GetQueuedAudioSize">SDL_GetQueuedAudioSize()</see> will return 0. For
+output devices, the hardware will start playing silence if more audio isn't
+queued. For capture devices, the hardware will start filling the empty
+queue with new data if the capture device isn't paused.</para>
+<para>This will not prevent playback of queued audio that's already been sent to
+the hardware, as we can not undo that, so expect there to be some fraction
+of a second of audio that might still be heard. This can be useful if you
+want to, say, drop any pending music or any unprocessed microphone input
+during a level change in your game.</para>
+<para>You may not queue or dequeue audio on a device that is using an
+application-supplied callback; calling this function on such a device
+always returns 0. You have to use the audio callback or queue audio, but
+not both.</para>
+<para>You should not call <see cref="SDL.SDL_LockAudio">SDL_LockAudio()</see> on the device before clearing the
+queue; SDL handles locking internally for this function.</para>
+<para>This function always succeeds and thus returns void.</para>
+<para>This function is available since SDL 2.0.4.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetQueuedAudioSize"/>
+<seealso cref="SDL.SDL_QueueAudio(uint, nint, uint)"/>
+</member>
+<member name="SDL_LockAudio">
+<summary>This function is a legacy means of locking the audio device.</summary>
+<remarks>
+<para>New programs might want to use <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see> instead. This function
+is equivalent to calling...</para>
+<code>
+SDL_LockAudioDevice(1);
+</code>
+<para>...and is only useful if you used the legacy <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> function.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_LockAudioDevice"/>
+<seealso cref="SDL.SDL_UnlockAudio"/>
+</member>
+<member name="SDL_LockAudioDevice">
+<summary>
+Use this function to lock out the audio callback function for a specified
+device.
+</summary>
+<param name="dev">the ID of the device to be locked.</param>
+<remarks>
+<para>The lock manipulated by these functions protects the audio callback
+function specified in <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>. During a
+SDL_LockAudioDevice()/<see cref="SDL.SDL_UnlockAudioDevice">SDL_UnlockAudioDevice()</see> pair, you can be guaranteed
+that the callback function for that device is not running, even if the
+device is not paused. While a device is locked, any other unpaused,
+unlocked devices may still run their callbacks.</para>
+<para>Calling this function from inside your audio callback is unnecessary. SDL
+obtains this lock before calling your function, and releases it when the
+function returns.</para>
+<para>You should not hold the lock longer than absolutely necessary. If you hold
+it too long, you'll experience dropouts in your audio playback. Ideally,
+your application locks the device, sets a few variables and unlocks again.
+Do not do heavy work while holding the lock for a device.</para>
+<para>It is safe to lock the audio device multiple times, as long as you unlock
+it an equivalent number of times. The callback will not run until the
+device has been unlocked completely in this way. If your application fails
+to unlock the device appropriately, your callback will never run, you might
+hear repeating bursts of audio, and <see cref="SDL.SDL_CloseAudioDevice">SDL_CloseAudioDevice()</see> will probably
+deadlock.</para>
+<para>Internally, the audio device lock is a mutex; if you lock from two threads
+at once, not only will you block the audio callback, you'll block the other
+thread.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_UnlockAudio">
+<summary>This function is a legacy means of unlocking the audio device.</summary>
+<remarks>
+<para>New programs might want to use <see cref="SDL.SDL_UnlockAudioDevice">SDL_UnlockAudioDevice()</see> instead. This
+function is equivalent to calling...</para>
+<code>
+SDL_UnlockAudioDevice(1);
+</code>
+<para>...and is only useful if you used the legacy <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> function.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_LockAudio"/>
+</member>
+<member name="SDL_UnlockAudioDevice">
+<summary>
+Use this function to unlock the audio callback function for a specified
+device.
+</summary>
+<param name="dev">the ID of the device to be unlocked.</param>
+<remarks>
+<para>This function should be paired with a previous <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see> call.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_CloseAudio">
+<summary>This function is a legacy means of closing the audio device.</summary>
+<remarks>
+<para>This function is equivalent to calling...</para>
+<code>
+SDL_CloseAudioDevice(1);
+</code>
+<para>...and is only useful if you used the legacy <see cref="SDL.SDL_OpenAudio(ref SDL_AudioSpec, out SDL_AudioSpec)">SDL_OpenAudio()</see> function.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_CloseAudioDevice">
+<summary>Use this function to shut down audio processing and close the audio device.</summary>
+<param name="dev">an audio device previously opened with <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see>.</param>
+<remarks>
+<para>The application should close open audio devices once they are no longer
+needed. Calling this function will wait until the device's audio callback
+is not running, release the audio hardware and then clean up internal
+state. No further audio will play from this device once this function
+returns.</para>
+<para>This function may block briefly while pending audio data is played by the
+hardware, so that applications don't drop the last buffer of data they
+supplied.</para>
+<para>The device ID is invalid as soon as the device is closed, and is eligible
+for reuse in a new <see cref="SDL.SDL_OpenAudioDevice">SDL_OpenAudioDevice()</see> call immediately.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+</doc>

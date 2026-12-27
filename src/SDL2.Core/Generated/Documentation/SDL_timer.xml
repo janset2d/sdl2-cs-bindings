@@ -1,0 +1,124 @@
+<!-- Adapted from the comments of SDL_timer.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_GetTicks">
+<summary>Get the number of milliseconds since SDL library initialization.</summary>
+<returns>
+an unsigned 32-bit value representing the number of milliseconds
+since the SDL library initialized.
+</returns>
+<remarks>
+<para>This value wraps if the program runs for more than ~49 days.</para>
+<para>This function is not recommended as of SDL 2.0.18; use <see cref="SDL.SDL_GetTicks64">SDL_GetTicks64()</see>
+instead, where the value doesn't wrap every ~49 days. There are places in
+SDL where we provide a 32-bit timestamp that can not change without
+breaking binary compatibility, though, so this function isn't officially
+deprecated.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetTicks64">
+<summary>Get the number of milliseconds since SDL library initialization.</summary>
+<returns>
+an unsigned 64-bit value representing the number of milliseconds
+since the SDL library initialized.
+</returns>
+<remarks>
+<para>Note that you should not use the <see cref="SDL.SDL_TICKS_PASSED">SDL_TICKS_PASSED</see> macro with values
+returned by this function, as that macro does clever math to compensate for
+the 32-bit overflow every ~49 days that <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see> suffers from. 64-bit
+values from this function can be safely compared directly.</para>
+<para>For example, if you want to wait 100 ms, you could do this:</para>
+<code>
+const Uint64 timeout = SDL_GetTicks64() + 100;
+while (SDL_GetTicks64() &lt; timeout) {
+    // ... do work until timeout has elapsed
+}
+</code>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_TICKS_PASSED">
+<summary>Compare 32-bit SDL ticks values, and return true if <c>A</c> has passed <c>B</c>.</summary>
+<remarks>
+<para>This should be used with results from <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see>, as this macro
+attempts to deal with the 32-bit counter wrapping back to zero every ~49
+days, but should <i>not</i> be used with <see cref="SDL.SDL_GetTicks64">SDL_GetTicks64()</see>, which does not have
+that problem.</para>
+<para>For example, with <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see>, if you want to wait 100 ms, you could do
+this:</para>
+<code>
+const Uint32 timeout = SDL_GetTicks() + 100;
+while (!SDL_TICKS_PASSED(SDL_GetTicks(), timeout)) {
+    // ... do work until timeout has elapsed
+}
+</code>
+<para>Note that this does not handle tick differences greater than 2^31 so take
+care when using the above kind of code with large timeout delays (tens of
+days).</para>
+</remarks>
+</member>
+<member name="SDL_GetPerformanceCounter">
+<summary>Get the current value of the high resolution counter.</summary>
+<returns>the current counter value.</returns>
+<remarks>
+<para>This function is typically used for profiling.</para>
+<para>The counter values are only meaningful relative to each other. Differences
+between values can be converted to times by using
+<see cref="SDL.SDL_GetPerformanceFrequency">SDL_GetPerformanceFrequency()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetPerformanceFrequency">
+<summary>Get the count per second of the high resolution counter.</summary>
+<returns>a platform-specific count per second.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_Delay">
+<summary>Wait a specified number of milliseconds before returning.</summary>
+<param name="ms">the number of milliseconds to delay.</param>
+<remarks>
+<para>This function waits a specified number of milliseconds before returning. It
+waits at least the specified time, but possibly longer due to OS
+scheduling.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AddTimer">
+<summary>Call a callback function at a future time.</summary>
+<param name="interval">the timer delay, in milliseconds, passed to <c>callback</c>.</param>
+<param name="callback">
+the SDL_TimerCallback function to call when the specified
+<c>interval</c> elapses.
+</param>
+<param name="param2">a pointer that is passed to <c>callback</c>.</param>
+<returns>
+a timer ID or 0 if an error occurs; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
+information.
+</returns>
+<remarks>
+<para>If you use this function, you must pass <see cref="SDL.SDL_INIT_TIMER">SDL_INIT_TIMER</see> to <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
+<para>The callback function is passed the current timer interval and the user
+supplied parameter from the SDL_AddTimer() call and should return the next
+timer interval. If the value returned from the callback is 0, the timer is
+canceled.</para>
+<para>The callback is run on a separate thread.</para>
+<para>Timers take into account the amount of time it took to execute the
+callback. For example, if the callback took 250 ms to execute and returned
+1000 (ms), the timer would only wait another 750 ms before its next
+iteration.</para>
+<para>Timing may be inexact due to OS scheduling. Be sure to note the current
+time with <see cref="SDL.SDL_GetTicks">SDL_GetTicks()</see> or <see cref="SDL.SDL_GetPerformanceCounter">SDL_GetPerformanceCounter()</see> in case your
+callback needs to adjust for variances.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_RemoveTimer">
+<summary>Remove a timer created with <see cref="SDL.SDL_AddTimer">SDL_AddTimer()</see>.</summary>
+<param name="id">the ID of the timer to remove.</param>
+<returns>
+SDL_TRUE if the timer is removed or SDL_FALSE if the timer wasn't
+found.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+</doc>

@@ -3,20 +3,26 @@ using System.Runtime.CompilerServices;
 
 namespace Janset.SDL2.Gfx
 {
+    /// <include file='../Documentation/SDL2_framerate.xml' path='doc/member[@name="FPSmanager"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public partial struct FPSmanager
     {
+        /// <include file='../Documentation/SDL2_framerate.xml' path='doc/member[@name="FPSmanager.framecount"]/*'/>
         [NativeTypeName("Uint32")]
         public uint framecount;
 
+        /// <include file='../Documentation/SDL2_framerate.xml' path='doc/member[@name="FPSmanager.rateticks"]/*'/>
         public float rateticks;
 
+        /// <include file='../Documentation/SDL2_framerate.xml' path='doc/member[@name="FPSmanager.baseticks"]/*'/>
         [NativeTypeName("Uint32")]
         public uint baseticks;
 
+        /// <include file='../Documentation/SDL2_framerate.xml' path='doc/member[@name="FPSmanager.lastticks"]/*'/>
         [NativeTypeName("Uint32")]
         public uint lastticks;
 
+        /// <include file='../Documentation/SDL2_framerate.xml' path='doc/member[@name="FPSmanager.rate"]/*'/>
         [NativeTypeName("Uint32")]
         public uint rate;
     }
@@ -84,12 +90,15 @@ namespace Janset.SDL2.Gfx
             }
         }
 
+        /// <include file='../Documentation/SDL2_framerate.xml' path='doc/member[@name="FPS_UPPER_LIMIT"]/*'/>
         [NativeTypeName("#define FPS_UPPER_LIMIT 200")]
         public const int FPS_UPPER_LIMIT = 200;
 
+        /// <include file='../Documentation/SDL2_framerate.xml' path='doc/member[@name="FPS_LOWER_LIMIT"]/*'/>
         [NativeTypeName("#define FPS_LOWER_LIMIT 1")]
         public const int FPS_LOWER_LIMIT = 1;
 
+        /// <include file='../Documentation/SDL2_framerate.xml' path='doc/member[@name="FPS_DEFAULT"]/*'/>
         [NativeTypeName("#define FPS_DEFAULT 30")]
         public const int FPS_DEFAULT = 30;
     }

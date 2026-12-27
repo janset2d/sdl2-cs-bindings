@@ -33,6 +33,12 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
     /// <summary>A span of pixels. The name is that of the method of <c>PixelBuffer</c> that computes how many bytes SDL reads or writes.</summary>
     public bool IsPixels => Arguments.Length > 0 && Name is "Pixels" or "LumaPlane" or "ChromaPlane" or "ChromaPairs";
 
+    /// <summary>The key of the result among the parameters of a form.</summary>
+    public const string Result = "return";
+
+    /// <summary>The list of the kinds that the text of SDL has a rule for. A new kind stops the generation until it has one.</summary>
+    public bool IsKnown => IsText || Name is In or Ref or Out or ReadOnlySpan or Span or Value or Pointer || IsPixels;
+
     public bool IsText => Name is Utf8 or Latin1 or Utf16 or Freed;
 
     public bool HasFixedLength => Length is [>= '1' and <= '9', ..] && int.TryParse(Length, NumberStyles.None, CultureInfo.InvariantCulture, out _);

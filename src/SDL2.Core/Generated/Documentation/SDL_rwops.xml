@@ -1,0 +1,669 @@
+<!-- Adapted from the comments of SDL_rwops.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_RWOPS_UNKNOWN">
+<summary>Unknown stream type</summary>
+</member>
+<member name="SDL_RWOPS_WINFILE">
+<summary>Win32 file</summary>
+</member>
+<member name="SDL_RWOPS_STDFILE">
+<summary>Stdio file</summary>
+</member>
+<member name="SDL_RWOPS_JNIFILE">
+<summary>Android asset</summary>
+</member>
+<member name="SDL_RWOPS_MEMORY">
+<summary>Memory stream</summary>
+</member>
+<member name="SDL_RWOPS_MEMORY_RO">
+<summary>Read-Only memory stream</summary>
+</member>
+<member name="SDL_RWops">
+<summary>This is the read/write operation structure -- very basic.</summary>
+</member>
+<member name="SDL_RWFromFile">
+<summary>
+Use this function to create a new <see cref="SDL_RWops">SDL_RWops</see> structure for reading from
+and/or writing to a named file.
+</summary>
+<param name="file">a UTF-8 string representing the filename to open.</param>
+<param name="mode">
+an ASCII string representing the mode to be used for opening
+the file.
+</param>
+<returns>
+a pointer to the <see cref="SDL_RWops">SDL_RWops</see> structure that is created, or NULL on
+failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>The <c>mode</c> string is treated roughly the same as in a call to the C
+library's fopen(), even if SDL doesn't happen to use fopen() behind the
+scenes.</para>
+<para>Available <c>mode</c> strings:</para>
+<list type="bullet">
+<item><description>"r": Open a file for reading. The file must exist.</description></item>
+<item><description>"w": Create an empty file for writing. If a file with the same name
+already exists its content is erased and the file is treated as a new
+empty file.</description></item>
+<item><description>"a": Append to a file. Writing operations append data at the end of the
+file. The file is created if it does not exist.</description></item>
+<item><description>"r+": Open a file for update both reading and writing. The file must
+exist.</description></item>
+<item><description>"w+": Create an empty file for both reading and writing. If a file with
+the same name already exists its content is erased and the file is
+treated as a new empty file.</description></item>
+<item><description>"a+": Open a file for reading and appending. All writing operations are
+performed at the end of the file, protecting the previous content to be
+overwritten. You can reposition (fseek, rewind) the internal pointer to
+anywhere in the file for reading, but writing operations will move it
+back to the end of file. The file is created if it does not exist.</description></item>
+</list>
+<para><b>NOTE</b>: In order to open a file as a binary file, a "b" character has to
+be included in the <c>mode</c> string. This additional "b" character can either
+be appended at the end of the string (thus making the following compound
+modes: "rb", "wb", "ab", "r+b", "w+b", "a+b") or be inserted between the
+letter and the "+" sign for the mixed modes ("rb+", "wb+", "ab+").
+Additional characters may follow the sequence, although they should have no
+effect. For example, "t" is sometimes appended to make explicit the file is
+a text file.</para>
+<para>This function supports Unicode filenames, but they must be encoded in UTF-8
+format, regardless of the underlying operating system.</para>
+<para>As a fallback, SDL_RWFromFile() will transparently open a matching filename
+in an Android app's <c>assets</c>.</para>
+<para>Closing the <see cref="SDL_RWops">SDL_RWops</see> will close the file handle SDL is holding internally.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+<seealso cref="SDL.SDL_RWseek"/>
+<seealso cref="SDL.SDL_RWtell"/>
+</member>
+<member name="SDL_RWFromFile(string, string)">
+<summary>
+Use this function to create a new <see cref="SDL_RWops">SDL_RWops</see> structure for reading from
+and/or writing to a named file.
+</summary>
+<param name="file">a UTF-8 string representing the filename to open.</param>
+<param name="mode">
+an ASCII string representing the mode to be used for opening
+the file.
+</param>
+<returns>
+a pointer to the <see cref="SDL_RWops">SDL_RWops</see> structure that is created, or NULL on
+failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>The <c>mode</c> string is treated roughly the same as in a call to the C
+library's fopen(), even if SDL doesn't happen to use fopen() behind the
+scenes.</para>
+<para>Available <c>mode</c> strings:</para>
+<list type="bullet">
+<item><description>"r": Open a file for reading. The file must exist.</description></item>
+<item><description>"w": Create an empty file for writing. If a file with the same name
+already exists its content is erased and the file is treated as a new
+empty file.</description></item>
+<item><description>"a": Append to a file. Writing operations append data at the end of the
+file. The file is created if it does not exist.</description></item>
+<item><description>"r+": Open a file for update both reading and writing. The file must
+exist.</description></item>
+<item><description>"w+": Create an empty file for both reading and writing. If a file with
+the same name already exists its content is erased and the file is
+treated as a new empty file.</description></item>
+<item><description>"a+": Open a file for reading and appending. All writing operations are
+performed at the end of the file, protecting the previous content to be
+overwritten. You can reposition (fseek, rewind) the internal pointer to
+anywhere in the file for reading, but writing operations will move it
+back to the end of file. The file is created if it does not exist.</description></item>
+</list>
+<para><b>NOTE</b>: In order to open a file as a binary file, a "b" character has to
+be included in the <c>mode</c> string. This additional "b" character can either
+be appended at the end of the string (thus making the following compound
+modes: "rb", "wb", "ab", "r+b", "w+b", "a+b") or be inserted between the
+letter and the "+" sign for the mixed modes ("rb+", "wb+", "ab+").
+Additional characters may follow the sequence, although they should have no
+effect. For example, "t" is sometimes appended to make explicit the file is
+a text file.</para>
+<para>This function supports Unicode filenames, but they must be encoded in UTF-8
+format, regardless of the underlying operating system.</para>
+<para>As a fallback, SDL_RWFromFile() will transparently open a matching filename
+in an Android app's <c>assets</c>.</para>
+<para>Closing the <see cref="SDL_RWops">SDL_RWops</see> will close the file handle SDL is holding internally.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+<seealso cref="SDL.SDL_RWseek"/>
+<seealso cref="SDL.SDL_RWtell"/>
+</member>
+<member name="SDL_RWFromMem">
+<summary>
+Use this function to prepare a read-write memory buffer for use with
+<see cref="SDL_RWops">SDL_RWops</see>.
+</summary>
+<param name="mem">a pointer to a buffer to feed an <see cref="SDL_RWops">SDL_RWops</see> stream.</param>
+<param name="size">the buffer size, in bytes.</param>
+<returns>
+a pointer to a new <see cref="SDL_RWops">SDL_RWops</see> structure, or NULL if it fails; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function sets up an <see cref="SDL_RWops">SDL_RWops</see> struct based on a memory area of a
+certain size, for both read and write access.</para>
+<para>This memory buffer is not copied by the RWops; the pointer you provide must
+remain valid until you close the stream. Closing the stream will not free
+the original buffer.</para>
+<para>If you need to make sure the RWops never writes to the memory buffer, you
+should use <see cref="SDL.SDL_RWFromConstMem">SDL_RWFromConstMem()</see> with a read-only buffer of memory instead.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+<seealso cref="SDL.SDL_RWseek"/>
+<seealso cref="SDL.SDL_RWtell"/>
+</member>
+<member name="SDL_RWFromConstMem">
+<summary>Use this function to prepare a read-only memory buffer for use with RWops.</summary>
+<param name="mem">a pointer to a read-only buffer to feed an <see cref="SDL_RWops">SDL_RWops</see> stream.</param>
+<param name="size">the buffer size, in bytes.</param>
+<returns>
+a pointer to a new <see cref="SDL_RWops">SDL_RWops</see> structure, or NULL if it fails; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function sets up an <see cref="SDL_RWops">SDL_RWops</see> struct based on a memory area of a
+certain size. It assumes the memory area is not writable.</para>
+<para>Attempting to write to this RWops stream will report an error without
+writing to the memory buffer.</para>
+<para>This memory buffer is not copied by the RWops; the pointer you provide must
+remain valid until you close the stream. Closing the stream will not free
+the original buffer.</para>
+<para>If you need to write to a memory buffer, you should use <see cref="SDL.SDL_RWFromMem">SDL_RWFromMem()</see>
+with a writable buffer of memory instead.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+<seealso cref="SDL.SDL_RWseek"/>
+</member>
+<member name="SDL_AllocRW">
+<summary>Use this function to allocate an empty, unpopulated <see cref="SDL_RWops">SDL_RWops</see> structure.</summary>
+<returns>
+a pointer to the allocated memory on success, or NULL on failure;
+call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>Applications do not need to use this function unless they are providing
+their own <see cref="SDL_RWops">SDL_RWops</see> implementation. If you just need a <see cref="SDL_RWops">SDL_RWops</see> to
+read/write a common data source, you should use the built-in
+implementations in SDL, like <see cref="SDL.SDL_RWFromFile(string, string)">SDL_RWFromFile()</see> or <see cref="SDL.SDL_RWFromMem">SDL_RWFromMem()</see>, etc.</para>
+<para>You must free the returned pointer with <see cref="SDL.SDL_FreeRW">SDL_FreeRW()</see>. Depending on your
+operating system and compiler, there may be a difference between the
+malloc() and free() your program uses and the versions SDL calls
+internally. Trying to mix the two can cause crashing such as segmentation
+faults. Since all <see cref="SDL_RWops">SDL_RWops</see> must free themselves when their <b>close</b>
+method is called, all <see cref="SDL_RWops">SDL_RWops</see> must be allocated through this function, so
+they can all be freed correctly with <see cref="SDL.SDL_FreeRW">SDL_FreeRW()</see>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_FreeRW">
+<summary>
+Use this function to free an <see cref="SDL_RWops">SDL_RWops</see> structure allocated by
+<see cref="SDL.SDL_AllocRW">SDL_AllocRW()</see>.
+</summary>
+<param name="area">the <see cref="SDL_RWops">SDL_RWops</see> structure to be freed.</param>
+<remarks>
+<para>Applications do not need to use this function unless they are providing
+their own <see cref="SDL_RWops">SDL_RWops</see> implementation. If you just need a <see cref="SDL_RWops">SDL_RWops</see> to
+read/write a common data source, you should use the built-in
+implementations in SDL, like <see cref="SDL.SDL_RWFromFile(string, string)">SDL_RWFromFile()</see> or <see cref="SDL.SDL_RWFromMem">SDL_RWFromMem()</see>, etc, and
+call the <b>close</b> method on those <see cref="SDL_RWops">SDL_RWops</see> pointers when you are done
+with them.</para>
+<para>Only use SDL_FreeRW() on pointers returned by <see cref="SDL.SDL_AllocRW">SDL_AllocRW()</see>. The pointer is
+invalid as soon as this function returns. Any extra memory allocated during
+creation of the <see cref="SDL_RWops">SDL_RWops</see> is not freed by SDL_FreeRW(); the programmer must
+be responsible for managing that memory in their <b>close</b> method.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="RW_SEEK_SET">
+<summary>Seek from the beginning of data</summary>
+</member>
+<member name="RW_SEEK_CUR">
+<summary>Seek relative to current read point</summary>
+</member>
+<member name="RW_SEEK_END">
+<summary>Seek relative to the end of data</summary>
+</member>
+<member name="SDL_RWsize">
+<summary>Use this function to get the size of the data stream in an <see cref="SDL_RWops">SDL_RWops</see>.</summary>
+<param name="context">the <see cref="SDL_RWops">SDL_RWops</see> to get the size of the data stream from.</param>
+<returns>
+the size of the data stream in the <see cref="SDL_RWops">SDL_RWops</see> on success, -1 if
+unknown or a negative error code on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see>
+for more information.
+</returns>
+<remarks>
+<para>Prior to SDL 2.0.10, this function was a macro.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+</member>
+<member name="SDL_RWseek">
+<summary>Seek within an <see cref="SDL_RWops">SDL_RWops</see> data stream.</summary>
+<param name="context">a pointer to an <see cref="SDL_RWops">SDL_RWops</see> structure.</param>
+<param name="offset">
+an offset in bytes, relative to <b>whence</b> location; can be
+negative.
+</param>
+<param name="whence">any of <see cref="SDL.RW_SEEK_SET">RW_SEEK_SET</see>, <see cref="SDL.RW_SEEK_CUR">RW_SEEK_CUR</see>, <see cref="SDL.RW_SEEK_END">RW_SEEK_END</see>.</param>
+<returns>the final offset in the data stream after the seek or -1 on error.</returns>
+<remarks>
+<para>This function seeks to byte <c>offset</c>, relative to <c>whence</c>.</para>
+<para><c>whence</c> may be any of the following values:</para>
+<list type="bullet">
+<item><description><see cref="SDL.RW_SEEK_SET">RW_SEEK_SET</see>: seek from the beginning of data</description></item>
+<item><description><see cref="SDL.RW_SEEK_CUR">RW_SEEK_CUR</see>: seek relative to current read point</description></item>
+<item><description><see cref="SDL.RW_SEEK_END">RW_SEEK_END</see>: seek relative to the end of data</description></item>
+</list>
+<para>If this stream can not seek, it will return -1.</para>
+<para>SDL_RWseek() is actually a wrapper function that calls the <see cref="SDL_RWops">SDL_RWops</see>'s
+<c>seek</c> method appropriately, to simplify application development.</para>
+<para>Prior to SDL 2.0.10, this function was a macro.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+<seealso cref="SDL.SDL_RWtell"/>
+</member>
+<member name="SDL_RWtell">
+<summary>Determine the current read/write offset in an <see cref="SDL_RWops">SDL_RWops</see> data stream.</summary>
+<param name="context">
+a <see cref="SDL_RWops">SDL_RWops</see> data stream object from which to get the current
+offset.
+</param>
+<returns>
+the current offset in the stream, or -1 if the information can not
+be determined.
+</returns>
+<remarks>
+<para>SDL_RWtell is actually a wrapper function that calls the <see cref="SDL_RWops">SDL_RWops</see>'s <c>seek</c>
+method, with an offset of 0 bytes from <see cref="SDL.RW_SEEK_CUR">RW_SEEK_CUR</see>, to simplify
+application development.</para>
+<para>Prior to SDL 2.0.10, this function was a macro.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+<seealso cref="SDL.SDL_RWseek"/>
+</member>
+<member name="SDL_RWread">
+<summary>Read from a data source.</summary>
+<param name="context">a pointer to an <see cref="SDL_RWops">SDL_RWops</see> structure.</param>
+<param name="ptr">a pointer to a buffer to read data into.</param>
+<param name="size">the size of each object to read, in bytes.</param>
+<param name="maxnum">the maximum number of objects to be read.</param>
+<returns>
+the number of objects read, or 0 at error or end of file; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function reads up to <c>maxnum</c> objects each of size <c>size</c> from the
+data source to the area pointed at by <c>ptr</c>. This function may read less
+objects than requested. It will return zero when there has been an error or
+the data stream is completely read.</para>
+<para>SDL_RWread() is actually a function wrapper that calls the <see cref="SDL_RWops">SDL_RWops</see>'s
+<c>read</c> method appropriately, to simplify application development.</para>
+<para>Prior to SDL 2.0.10, this function was a macro.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWseek"/>
+</member>
+<member name="SDL_RWread(SDL_RWops, Span{byte})">
+<summary>Read from a data source.</summary>
+<param name="context">a pointer to an <see cref="SDL_RWops">SDL_RWops</see> structure.</param>
+<param name="ptr">a buffer to read data into.</param>
+<returns>the number of bytes read, or 0 at error or end of file; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.</returns>
+<remarks>
+<para>This function reads as many bytes from the data source as <c>ptr</c> has room for. This function may read less bytes than requested. It will return zero when there has been an error or
+the data stream is completely read.</para>
+<para>SDL_RWread() is actually a function wrapper that calls the <see cref="SDL_RWops">SDL_RWops</see>'s
+<c>read</c> method appropriately, to simplify application development.</para>
+<para>Prior to SDL 2.0.10, this function was a macro.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWseek"/>
+</member>
+<member name="SDL_RWwrite">
+<summary>Write to an <see cref="SDL_RWops">SDL_RWops</see> data stream.</summary>
+<param name="context">a pointer to an <see cref="SDL_RWops">SDL_RWops</see> structure.</param>
+<param name="ptr">a pointer to a buffer containing data to write.</param>
+<param name="size">the size of an object to write, in bytes.</param>
+<param name="num">the number of objects to write.</param>
+<returns>
+the number of objects written, which will be less than <b>num</b> on
+error; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This function writes exactly <c>num</c> objects each of size <c>size</c> from the
+area pointed at by <c>ptr</c> to the stream. If this fails for any reason, it'll
+return less than <c>num</c> to demonstrate how far the write progressed. On
+success, it returns <c>num</c>.</para>
+<para>SDL_RWwrite is actually a function wrapper that calls the <see cref="SDL_RWops">SDL_RWops</see>'s
+<c>write</c> method appropriately, to simplify application development.</para>
+<para>Prior to SDL 2.0.10, this function was a macro.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+</member>
+<member name="SDL_RWwrite(SDL_RWops, ReadOnlySpan{byte})">
+<summary>Write to an <see cref="SDL_RWops">SDL_RWops</see> data stream.</summary>
+<param name="context">a pointer to an <see cref="SDL_RWops">SDL_RWops</see> structure.</param>
+<param name="ptr">a buffer containing data to write.</param>
+<returns>the number of bytes written, which will be less than the length of <c>ptr</c> on error; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.</returns>
+<remarks>
+<para>This function writes all bytes of <c>ptr</c> to the stream. If this fails for any reason, it'll return less than the length of <c>ptr</c> to demonstrate how far the write progressed. On success, it returns the length of <c>ptr</c>.</para>
+<para>SDL_RWwrite is actually a function wrapper that calls the <see cref="SDL_RWops">SDL_RWops</see>'s
+<c>write</c> method appropriately, to simplify application development.</para>
+<para>Prior to SDL 2.0.10, this function was a macro.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWclose"/>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+</member>
+<member name="SDL_RWclose">
+<summary>Close and free an allocated <see cref="SDL_RWops">SDL_RWops</see> structure.</summary>
+<param name="context"><see cref="SDL_RWops">SDL_RWops</see> structure to close.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>SDL_RWclose() closes and cleans up the <see cref="SDL_RWops">SDL_RWops</see> stream. It releases any
+resources used by the stream and frees the <see cref="SDL_RWops">SDL_RWops</see> itself with
+<see cref="SDL.SDL_FreeRW">SDL_FreeRW()</see>. This returns 0 on success, or -1 if the stream failed to
+flush to its output (e.g. to disk).</para>
+<para>Note that if this fails to flush the stream to disk, this function reports
+an error, but the <see cref="SDL_RWops">SDL_RWops</see> is still invalid once this function returns.</para>
+<para>Prior to SDL 2.0.10, this function was a macro.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+<seealso cref="SDL.SDL_RWFromConstMem"/>
+<seealso cref="SDL.SDL_RWFromFile(string, string)"/>
+<seealso cref="SDL.SDL_RWFromMem"/>
+<seealso cref="SDL.SDL_RWread(SDL_RWops, nint, nuint, nuint)"/>
+<seealso cref="SDL.SDL_RWseek"/>
+</member>
+<member name="SDL_LoadFile_RW">
+<summary>Load all the data from an SDL data stream.</summary>
+<param name="src">the <see cref="SDL_RWops">SDL_RWops</see> to read all available data from.</param>
+<param name="datasize">if not NULL, will store the number of bytes read.</param>
+<param name="freesrc">if non-zero, calls <see cref="SDL.SDL_RWclose">SDL_RWclose()</see> on <c>src</c> before returning.</param>
+<returns>the data, or NULL if there was an error.</returns>
+<remarks>
+<para>The data is allocated with a zero byte at the end (null terminated) for
+convenience. This extra byte is not included in the value reported via
+<c>datasize</c>.</para>
+<para>The data should be freed with <see cref="SDL.SDL_free">SDL_free()</see>.</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+</member>
+<member name="SDL_LoadFile_RW(SDL_RWops, out nuint, int)">
+<summary>Load all the data from an SDL data stream.</summary>
+<param name="src">the <see cref="SDL_RWops">SDL_RWops</see> to read all available data from.</param>
+<param name="datasize">will store the number of bytes read.</param>
+<param name="freesrc">if non-zero, calls <see cref="SDL.SDL_RWclose">SDL_RWclose()</see> on <c>src</c> before returning.</param>
+<returns>the data, or NULL if there was an error.</returns>
+<remarks>
+<para>The data is allocated with a zero byte at the end (null terminated) for
+convenience. This extra byte is not included in the value reported via
+<c>datasize</c>.</para>
+<para>The data should be freed with <see cref="SDL.SDL_free">SDL_free()</see>.</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+</member>
+<member name="SDL_LoadFile">
+<summary>Load all the data from a file path.</summary>
+<param name="file">the path to read all available data from.</param>
+<param name="datasize">if not NULL, will store the number of bytes read.</param>
+<returns>the data, or NULL if there was an error.</returns>
+<remarks>
+<para>The data is allocated with a zero byte at the end (null terminated) for
+convenience. This extra byte is not included in the value reported via
+<c>datasize</c>.</para>
+<para>The data should be freed with <see cref="SDL.SDL_free">SDL_free()</see>.</para>
+<para>Prior to SDL 2.0.10, this function was a macro wrapping around
+<see cref="SDL.SDL_LoadFile_RW(SDL_RWops, out nuint, int)">SDL_LoadFile_RW</see>.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+</member>
+<member name="SDL_LoadFile(string, out nuint)">
+<summary>Load all the data from a file path.</summary>
+<param name="file">the path to read all available data from.</param>
+<param name="datasize">will store the number of bytes read.</param>
+<returns>the data, or NULL if there was an error.</returns>
+<remarks>
+<para>The data is allocated with a zero byte at the end (null terminated) for
+convenience. This extra byte is not included in the value reported via
+<c>datasize</c>.</para>
+<para>The data should be freed with <see cref="SDL.SDL_free">SDL_free()</see>.</para>
+<para>Prior to SDL 2.0.10, this function was a macro wrapping around
+<see cref="SDL.SDL_LoadFile_RW(SDL_RWops, out nuint, int)">SDL_LoadFile_RW</see>.</para>
+<para>This function is available since SDL 2.0.10.</para>
+</remarks>
+</member>
+<member name="SDL_ReadU8">
+<summary>Use this function to read a byte from an <see cref="SDL_RWops">SDL_RWops</see>.</summary>
+<param name="src">the <see cref="SDL_RWops">SDL_RWops</see> to read from.</param>
+<returns>
+the read byte on success or 0 on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for
+more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_ReadLE16">
+<summary>
+Use this function to read 16 bits of little-endian data from an <see cref="SDL_RWops">SDL_RWops</see>
+and return in native format.
+</summary>
+<param name="src">the stream from which to read data.</param>
+<returns>16 bits of data in the native byte order of the platform.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the data returned will be in
+the native byte order.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_ReadBE16">
+<summary>
+Use this function to read 16 bits of big-endian data from an <see cref="SDL_RWops">SDL_RWops</see> and
+return in native format.
+</summary>
+<param name="src">the stream from which to read data.</param>
+<returns>16 bits of data in the native byte order of the platform.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the data returned will be in
+the native byte order.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_ReadLE32">
+<summary>
+Use this function to read 32 bits of little-endian data from an <see cref="SDL_RWops">SDL_RWops</see>
+and return in native format.
+</summary>
+<param name="src">the stream from which to read data.</param>
+<returns>32 bits of data in the native byte order of the platform.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the data returned will be in
+the native byte order.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_ReadBE32">
+<summary>
+Use this function to read 32 bits of big-endian data from an <see cref="SDL_RWops">SDL_RWops</see> and
+return in native format.
+</summary>
+<param name="src">the stream from which to read data.</param>
+<returns>32 bits of data in the native byte order of the platform.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the data returned will be in
+the native byte order.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_ReadLE64">
+<summary>
+Use this function to read 64 bits of little-endian data from an <see cref="SDL_RWops">SDL_RWops</see>
+and return in native format.
+</summary>
+<param name="src">the stream from which to read data.</param>
+<returns>64 bits of data in the native byte order of the platform.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the data returned will be in
+the native byte order.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_ReadBE64">
+<summary>
+Use this function to read 64 bits of big-endian data from an <see cref="SDL_RWops">SDL_RWops</see> and
+return in native format.
+</summary>
+<param name="src">the stream from which to read data.</param>
+<returns>64 bits of data in the native byte order of the platform.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the data returned will be in
+the native byte order.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_WriteU8">
+<summary>Use this function to write a byte to an <see cref="SDL_RWops">SDL_RWops</see>.</summary>
+<param name="dst">the <see cref="SDL_RWops">SDL_RWops</see> to write to.</param>
+<param name="value">the byte value to write.</param>
+<returns>
+1 on success or 0 on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
+information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_WriteLE16">
+<summary>
+Use this function to write 16 bits in native format to a <see cref="SDL_RWops">SDL_RWops</see> as
+little-endian data.
+</summary>
+<param name="dst">the stream to which data will be written.</param>
+<param name="value">the data to be written, in native format.</param>
+<returns>1 on successful write, 0 on error.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the application always
+specifies native format, and the data written will be in little-endian
+format.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_WriteBE16">
+<summary>
+Use this function to write 16 bits in native format to a <see cref="SDL_RWops">SDL_RWops</see> as
+big-endian data.
+</summary>
+<param name="dst">the stream to which data will be written.</param>
+<param name="value">the data to be written, in native format.</param>
+<returns>1 on successful write, 0 on error.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the application always
+specifies native format, and the data written will be in big-endian format.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_WriteLE32">
+<summary>
+Use this function to write 32 bits in native format to a <see cref="SDL_RWops">SDL_RWops</see> as
+little-endian data.
+</summary>
+<param name="dst">the stream to which data will be written.</param>
+<param name="value">the data to be written, in native format.</param>
+<returns>1 on successful write, 0 on error.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the application always
+specifies native format, and the data written will be in little-endian
+format.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_WriteBE32">
+<summary>
+Use this function to write 32 bits in native format to a <see cref="SDL_RWops">SDL_RWops</see> as
+big-endian data.
+</summary>
+<param name="dst">the stream to which data will be written.</param>
+<param name="value">the data to be written, in native format.</param>
+<returns>1 on successful write, 0 on error.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the application always
+specifies native format, and the data written will be in big-endian format.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_WriteLE64">
+<summary>
+Use this function to write 64 bits in native format to a <see cref="SDL_RWops">SDL_RWops</see> as
+little-endian data.
+</summary>
+<param name="dst">the stream to which data will be written.</param>
+<param name="value">the data to be written, in native format.</param>
+<returns>1 on successful write, 0 on error.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the application always
+specifies native format, and the data written will be in little-endian
+format.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_WriteBE64">
+<summary>
+Use this function to write 64 bits in native format to a <see cref="SDL_RWops">SDL_RWops</see> as
+big-endian data.
+</summary>
+<param name="dst">the stream to which data will be written.</param>
+<param name="value">the data to be written, in native format.</param>
+<returns>1 on successful write, 0 on error.</returns>
+<remarks>
+<para>SDL byteswaps the data only if necessary, so the application always
+specifies native format, and the data written will be in big-endian format.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+</doc>

@@ -9,6 +9,7 @@ namespace Janset.SDL2
     public static unsafe partial class SDL
     {
 
+        /// <include file='../../../Documentation/SDL_main.xml' path='doc/member[@name="SDL_GDKSuspendComplete"]/*'/>
         #if NET5_0_OR_GREATER
         [SupportedOSPlatform("windows")]
         #endif

@@ -53,7 +53,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         var vcpkgInputs = await InventoryAsync([vcpkgManifest, .. Tree(paths.GetRepoRelativePath(paths.VcpkgOverlayPortsDir.Combine(port)))], ct);
         var output = new SortedDictionary<string, string>(StringComparer.Ordinal);
 
-        foreach (var file in generated.Where(file => file.RelativePath.EndsWith(".g.cs", StringComparison.Ordinal)))
+        foreach (var file in generated.Where(file => IsOutput(file.RelativePath)))
         {
             output.Add(file.RelativePath.Replace('\\', '/'), StampContent.Hash(file.Content));
         }
@@ -135,7 +135,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
     {
         var files = new List<GeneratedFile>();
 
-        foreach (var file in context.FileSystem.GetDirectory(root).GetFiles("*.g.cs", SearchScope.Recursive).Select(file => file.Path))
+        foreach (var file in context.FileSystem.GetDirectory(root).GetFiles("*", SearchScope.Recursive).Select(file => file.Path).Where(file => IsOutput(file.FullPath)))
         {
             ct.ThrowIfCancellationRequested();
             await using var stream = context.FileSystem.GetFile(file).OpenRead();
@@ -146,6 +146,9 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
 
         return files;
     }
+
+    /// <summary>The code and the documentation that it includes. The stamp itself is neither.</summary>
+    private static bool IsOutput(string path) => path.EndsWith(".g.cs", StringComparison.Ordinal) || path.EndsWith(".xml", StringComparison.Ordinal);
 
     private IEnumerable<string> Tree(string relative)
     {

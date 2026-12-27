@@ -1,4 +1,8 @@
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
   <Import Project="$(MSBuildThisFileDirectory)../build/msbuild/Janset.PackageValidation.props" />
+  <!-- The XML documentation of these packages is an altered version of the comments in SDL's headers. -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../THIRD-PARTY-NOTICES.txt" Visible="False" Pack="true" PackagePath="" />
+  </ItemGroup>
 </Project>

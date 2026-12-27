@@ -1,0 +1,2490 @@
+<!-- Adapted from the comments of SDL_ttf.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_TTF_MAJOR_VERSION">
+<summary>Printable format: "%d.%d.%d", MAJOR, MINOR, PATCHLEVEL</summary>
+</member>
+<member name="SDL_TTF_VERSION">
+<summary>
+This macro can be used to fill a version structure with the compile-time
+version of the SDL_ttf library.
+</summary>
+</member>
+<member name="SDL_TTF_VERSION(out SDL_version)">
+<summary>
+This macro can be used to fill a version structure with the compile-time
+version of the SDL_ttf library.
+</summary>
+</member>
+<member name="TTF_MAJOR_VERSION">
+<summary>Backwards compatibility</summary>
+</member>
+<member name="SDL_TTF_COMPILEDVERSION">
+<summary>This is the version number macro for the current SDL_ttf version.</summary>
+<remarks>
+<para>In versions higher than 2.9.0, the minor version overflows into the
+thousands digit: for example, 2.23.0 is encoded as 4300. This macro will
+not be available in SDL 3.x or SDL_ttf 3.x.</para>
+</remarks>
+</member>
+<member name="SDL_TTF_VERSION_ATLEAST">
+<summary>This macro will evaluate to true if compiled with SDL_ttf at least X.Y.Z.</summary>
+</member>
+<member name="TTF_Linked_Version">
+<summary>Query the version of SDL_ttf that the program is linked against.</summary>
+<returns>a pointer to the version information.</returns>
+<remarks>
+<para>This function gets the version of the dynamically linked SDL_ttf library.
+This is separate from the <see cref="SDL_ttf.SDL_TTF_VERSION(out SDL_version)">SDL_TTF_VERSION()</see> macro, which tells you what
+version of the SDL_ttf headers you compiled against.</para>
+<para>This returns static internal data; do not free or modify it!</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_Linked_Version()">
+<summary>Query the version of SDL_ttf that the program is linked against.</summary>
+<returns>the version information.</returns>
+<remarks>
+<para>This function gets the version of the dynamically linked SDL_ttf library.
+This is separate from the <see cref="SDL_ttf.SDL_TTF_VERSION(out SDL_version)">SDL_TTF_VERSION()</see> macro, which tells you what
+version of the SDL_ttf headers you compiled against.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_GetFreeTypeVersion">
+<summary>Query the version of the FreeType library in use.</summary>
+<param name="major">to be filled in with the major version number. Can be NULL.</param>
+<param name="minor">to be filled in with the minor version number. Can be NULL.</param>
+<param name="patch">to be filled in with the param version number. Can be NULL.</param>
+<remarks>
+<para><see cref="SDL_ttf.TTF_Init">TTF_Init()</see> should be called before calling this function.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_GetFreeTypeVersion(out int, out int, out int)">
+<summary>Query the version of the FreeType library in use.</summary>
+<param name="major">to be filled in with the major version number.</param>
+<param name="minor">to be filled in with the minor version number.</param>
+<param name="patch">to be filled in with the param version number.</param>
+<remarks>
+<para><see cref="SDL_ttf.TTF_Init">TTF_Init()</see> should be called before calling this function.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_GetHarfBuzzVersion">
+<summary>Query the version of the HarfBuzz library in use.</summary>
+<param name="major">to be filled in with the major version number. Can be NULL.</param>
+<param name="minor">to be filled in with the minor version number. Can be NULL.</param>
+<param name="patch">to be filled in with the param version number. Can be NULL.</param>
+<remarks>
+<para>If HarfBuzz is not available, the version reported is 0.0.0.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_GetHarfBuzzVersion(out int, out int, out int)">
+<summary>Query the version of the HarfBuzz library in use.</summary>
+<param name="major">to be filled in with the major version number.</param>
+<param name="minor">to be filled in with the minor version number.</param>
+<param name="patch">to be filled in with the param version number.</param>
+<remarks>
+<para>If HarfBuzz is not available, the version reported is 0.0.0.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="UNICODE_BOM_NATIVE">
+<summary>ZERO WIDTH NO-BREAKSPACE (Unicode byte order mark)</summary>
+</member>
+<member name="TTF_ByteSwappedUNICODE">
+<summary>Tell SDL_ttf whether UNICODE text is generally byteswapped.</summary>
+<param name="swapped">boolean to indicate whether text is byteswapped.</param>
+<remarks>
+<para>A UNICODE BOM character in a string will override this setting for the
+remainder of that string.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_Font">
+<summary>The internal structure containing font information.</summary>
+<remarks><para>Opaque data!</para></remarks>
+</member>
+<member name="TTF_Init">
+<summary>Initialize SDL_ttf.</summary>
+<returns>0 on success, -1 on error.</returns>
+<remarks>
+<para>You must successfully call this function before it is safe to call any
+other function in this library, with one exception: a human-readable error
+message can be retrieved from TTF_GetError() if this function fails.</para>
+<para>SDL must be initialized before calls to functions in this library, because
+this library uses utility functions from the SDL library.</para>
+<para>It is safe to call this more than once; the library keeps a counter of init
+calls, and decrements it on each call to <see cref="SDL_ttf.TTF_Quit">TTF_Quit</see>, so you must pair your
+init and quit calls.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_Quit"/>
+</member>
+<member name="TTF_OpenFont">
+<summary>Create a font from a file, using a specified point size.</summary>
+<param name="file">path to font file.</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<remarks>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFont(string, int)">
+<summary>Create a font from a file, using a specified point size.</summary>
+<param name="file">path to font file.</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<remarks>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontIndex">
+<summary>Create a font from a file, using a specified face index.</summary>
+<param name="file">path to font file.</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<param name="index">index of the face in the font file.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="index"/>: C long is 32 bits on Windows.</exception>
+<remarks>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>Some fonts have multiple "faces" included. The index specifies which face
+to use from the font file. Font files with only one face should specify
+zero for the index.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontIndex(string, int, long)">
+<summary>Create a font from a file, using a specified face index.</summary>
+<param name="file">path to font file.</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<param name="index">index of the face in the font file.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<remarks>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>Some fonts have multiple "faces" included. The index specifies which face
+to use from the font file. Font files with only one face should specify
+zero for the index.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontRW">
+<summary>Create a font from an SDL_RWops, using a specified point size.</summary>
+<param name="src">an SDL_RWops to provide a font file's data.</param>
+<param name="freesrc">
+non-zero to close the RWops when the font is closed, zero to
+leave it open.
+</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<remarks>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>If <c>freesrc</c> is non-zero, the RWops will be automatically closed once the
+font is closed. Otherwise you should close the RWops yourself after closing
+the font.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontIndexRW">
+<summary>Create a font from an SDL_RWops, using a specified face index.</summary>
+<param name="src">an SDL_RWops to provide a font file's data.</param>
+<param name="freesrc">
+non-zero to close the RWops when the font is closed, zero to
+leave it open.
+</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<param name="index">index of the face in the font file.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="index"/>: C long is 32 bits on Windows.</exception>
+<remarks>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>If <c>freesrc</c> is non-zero, the RWops will be automatically closed once the
+font is closed. Otherwise you should close the RWops yourself after closing
+the font.</para>
+<para>Some fonts have multiple "faces" included. The index specifies which face
+to use from the font file. Font files with only one face should specify
+zero for the index.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontDPI">
+<summary>Create a font from a file, using target resolutions (in DPI).</summary>
+<param name="file">path to font file.</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<param name="hdpi">the target horizontal DPI.</param>
+<param name="vdpi">the target vertical DPI.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<remarks>
+<para>DPI scaling only applies to scalable fonts (e.g. TrueType).</para>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontDPI(string, int, uint, uint)">
+<summary>Create a font from a file, using target resolutions (in DPI).</summary>
+<param name="file">path to font file.</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<param name="hdpi">the target horizontal DPI.</param>
+<param name="vdpi">the target vertical DPI.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<remarks>
+<para>DPI scaling only applies to scalable fonts (e.g. TrueType).</para>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontIndexDPI">
+<summary>Create a font from a file, using target resolutions (in DPI).</summary>
+<param name="file">path to font file.</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<param name="index">index of the face in the font file.</param>
+<param name="hdpi">the target horizontal DPI.</param>
+<param name="vdpi">the target vertical DPI.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="index"/>: C long is 32 bits on Windows.</exception>
+<remarks>
+<para>DPI scaling only applies to scalable fonts (e.g. TrueType).</para>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>Some fonts have multiple "faces" included. The index specifies which face
+to use from the font file. Font files with only one face should specify
+zero for the index.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontIndexDPI(string, int, long, uint, uint)">
+<summary>Create a font from a file, using target resolutions (in DPI).</summary>
+<param name="file">path to font file.</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<param name="index">index of the face in the font file.</param>
+<param name="hdpi">the target horizontal DPI.</param>
+<param name="vdpi">the target vertical DPI.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<remarks>
+<para>DPI scaling only applies to scalable fonts (e.g. TrueType).</para>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>Some fonts have multiple "faces" included. The index specifies which face
+to use from the font file. Font files with only one face should specify
+zero for the index.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontDPIRW">
+<summary>Opens a font from an SDL_RWops with target resolutions (in DPI).</summary>
+<param name="src">an SDL_RWops to provide a font file's data.</param>
+<param name="freesrc">
+non-zero to close the RWops when the font is closed, zero to
+leave it open.
+</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<param name="hdpi">the target horizontal DPI.</param>
+<param name="vdpi">the target vertical DPI.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<remarks>
+<para>DPI scaling only applies to scalable fonts (e.g. TrueType).</para>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>If <c>freesrc</c> is non-zero, the RWops will be automatically closed once the
+font is closed. Otherwise you should close the RWops yourself after closing
+the font.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_OpenFontIndexDPIRW">
+<summary>Opens a font from an SDL_RWops with target resolutions (in DPI).</summary>
+<param name="src">an SDL_RWops to provide a font file's data.</param>
+<param name="freesrc">
+non-zero to close the RWops when the font is closed, zero to
+leave it open.
+</param>
+<param name="ptsize">point size to use for the newly-opened font.</param>
+<param name="index">index of the face in the font file.</param>
+<param name="hdpi">the target horizontal DPI.</param>
+<param name="vdpi">the target vertical DPI.</param>
+<returns>a valid <see cref="TTF_Font">TTF_Font</see>, or NULL on error.</returns>
+<exception cref="System.ArgumentOutOfRangeException"><paramref name="index"/>: C long is 32 bits on Windows.</exception>
+<remarks>
+<para>DPI scaling only applies to scalable fonts (e.g. TrueType).</para>
+<para>Some .fon fonts will have several sizes embedded in the file, so the point
+size becomes the index of choosing which size. If the value is too high,
+the last indexed size will be the default.</para>
+<para>If <c>freesrc</c> is non-zero, the RWops will be automatically closed once the
+font is closed. Otherwise you should close the RWops yourself after closing
+the font.</para>
+<para>Some fonts have multiple "faces" included. The index specifies which face
+to use from the font file. Font files with only one face should specify
+zero for the index.</para>
+<para>When done with the returned <see cref="TTF_Font">TTF_Font</see>, use <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> to dispose of it.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_SetFontSize">
+<summary>Set a font's size dynamically.</summary>
+<param name="font">the font to resize.</param>
+<param name="ptsize">the new point size.</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This clears already-generated glyphs, if any, from the cache.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_SetFontSizeDPI">
+<summary>Set font size dynamically with target resolutions (in DPI).</summary>
+<param name="font">the font to resize.</param>
+<param name="ptsize">the new point size.</param>
+<param name="hdpi">the target horizontal DPI.</param>
+<param name="vdpi">the target vertical DPI.</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This clears already-generated glyphs, if any, from the cache.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_STYLE_NORMAL">
+<summary>Font style flags</summary>
+</member>
+<member name="TTF_GetFontStyle">
+<summary>Query a font's current style.</summary>
+<param name="font">the font to query.</param>
+<returns>the current font style, as a set of bit flags.</returns>
+<remarks>
+<para>The font styles are a set of bit flags, OR'd together:</para>
+<list type="bullet">
+<item><description><see cref="SDL_ttf.TTF_STYLE_NORMAL">TTF_STYLE_NORMAL</see> (is zero)</description></item>
+<item><description><see cref="SDL_ttf.TTF_STYLE_BOLD">TTF_STYLE_BOLD</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_STYLE_ITALIC">TTF_STYLE_ITALIC</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_STYLE_UNDERLINE">TTF_STYLE_UNDERLINE</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_STYLE_STRIKETHROUGH">TTF_STYLE_STRIKETHROUGH</see></description></item>
+</list>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_SetFontStyle">
+<summary>Set a font's current style.</summary>
+<param name="font">the font to set a new style on.</param>
+<param name="style">the new style values to set, OR'd together.</param>
+<remarks>
+<para>Setting the style clears already-generated glyphs, if any, from the cache.</para>
+<para>The font styles are a set of bit flags, OR'd together:</para>
+<list type="bullet">
+<item><description><see cref="SDL_ttf.TTF_STYLE_NORMAL">TTF_STYLE_NORMAL</see> (is zero)</description></item>
+<item><description><see cref="SDL_ttf.TTF_STYLE_BOLD">TTF_STYLE_BOLD</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_STYLE_ITALIC">TTF_STYLE_ITALIC</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_STYLE_UNDERLINE">TTF_STYLE_UNDERLINE</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_STYLE_STRIKETHROUGH">TTF_STYLE_STRIKETHROUGH</see></description></item>
+</list>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_GetFontOutline">
+<summary>Query a font's current outline.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's current outline value.</returns>
+<remarks><para>This function is available since SDL_ttf 2.0.12.</para></remarks>
+</member>
+<member name="TTF_SetFontOutline">
+<summary>Set a font's current outline.</summary>
+<param name="font">the font to set a new outline on.</param>
+<param name="outline">positive outline value, 0 to default.</param>
+<remarks><para>This function is available since SDL_ttf 2.0.12.</para></remarks>
+</member>
+<member name="TTF_HINTING_NORMAL">
+<summary>Hinting flags</summary>
+</member>
+<member name="TTF_GetFontHinting">
+<summary>Query a font's current FreeType hinter setting.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's current hinter value.</returns>
+<remarks>
+<para>The hinter setting is a single value:</para>
+<list type="bullet">
+<item><description><see cref="SDL_ttf.TTF_HINTING_NORMAL">TTF_HINTING_NORMAL</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_HINTING_LIGHT">TTF_HINTING_LIGHT</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_HINTING_MONO">TTF_HINTING_MONO</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_HINTING_NONE">TTF_HINTING_NONE</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_HINTING_LIGHT_SUBPIXEL">TTF_HINTING_LIGHT_SUBPIXEL</see> (available in SDL_ttf 2.0.18 and later)</description></item>
+</list>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_SetFontHinting">
+<summary>Set a font's current hinter setting.</summary>
+<param name="font">the font to set a new hinter setting on.</param>
+<param name="hinting">the new hinter setting.</param>
+<remarks>
+<para>Setting it clears already-generated glyphs, if any, from the cache.</para>
+<para>The hinter setting is a single value:</para>
+<list type="bullet">
+<item><description><see cref="SDL_ttf.TTF_HINTING_NORMAL">TTF_HINTING_NORMAL</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_HINTING_LIGHT">TTF_HINTING_LIGHT</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_HINTING_MONO">TTF_HINTING_MONO</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_HINTING_NONE">TTF_HINTING_NONE</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_HINTING_LIGHT_SUBPIXEL">TTF_HINTING_LIGHT_SUBPIXEL</see> (available in SDL_ttf 2.0.18 and later)</description></item>
+</list>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_WRAPPED_ALIGN_LEFT">
+<summary>Special layout option for rendering wrapped text</summary>
+</member>
+<member name="TTF_GetFontWrappedAlign">
+<summary>Query a font's current wrap alignment option.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's current wrap alignment option.</returns>
+<remarks>
+<para>The wrap alignment option can be one of the following:</para>
+<list type="bullet">
+<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_LEFT">TTF_WRAPPED_ALIGN_LEFT</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_CENTER">TTF_WRAPPED_ALIGN_CENTER</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_RIGHT">TTF_WRAPPED_ALIGN_RIGHT</see></description></item>
+</list>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_SetFontWrappedAlign">
+<summary>Set a font's current wrap alignment option.</summary>
+<param name="font">the font to set a new wrap alignment option on.</param>
+<param name="align">the new wrap alignment option.</param>
+<remarks>
+<para>The wrap alignment option can be one of the following:</para>
+<list type="bullet">
+<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_LEFT">TTF_WRAPPED_ALIGN_LEFT</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_CENTER">TTF_WRAPPED_ALIGN_CENTER</see></description></item>
+<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_RIGHT">TTF_WRAPPED_ALIGN_RIGHT</see></description></item>
+</list>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_FontHeight">
+<summary>Query the total height of a font.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's height.</returns>
+<remarks>
+<para>This is usually equal to point size.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_FontAscent">
+<summary>Query the offset from the baseline to the top of a font.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's ascent.</returns>
+<remarks>
+<para>This is a positive value, relative to the baseline.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_FontDescent">
+<summary>Query the offset from the baseline to the bottom of a font.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's descent.</returns>
+<remarks>
+<para>This is a negative value, relative to the baseline.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_FontLineSkip">
+<summary>Query the spacing between lines of text for a font.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's line spacing.</returns>
+<remarks><para>This function is available since SDL_ttf 2.0.12.</para></remarks>
+</member>
+<member name="TTF_SetFontLineSkip">
+<summary>Set the spacing between lines of text for a font.</summary>
+<param name="font">the font to modify.</param>
+<param name="lineskip">the new line spacing for the font.</param>
+<remarks><para>This function is available since SDL_ttf 2.22.0.</para></remarks>
+</member>
+<member name="TTF_GetFontKerning">
+<summary>Query whether or not kerning is allowed for a font.</summary>
+<param name="font">the font to query.</param>
+<returns>non-zero if kerning is enabled, zero otherwise.</returns>
+<remarks><para>This function is available since SDL_ttf 2.0.12.</para></remarks>
+</member>
+<member name="TTF_SetFontKerning">
+<summary>Set if kerning is allowed for a font.</summary>
+<param name="font">the font to set kerning on.</param>
+<param name="allowed">non-zero to allow kerning, zero to disallow.</param>
+<remarks>
+<para>Newly-opened fonts default to allowing kerning. This is generally a good
+policy unless you have a strong reason to disable it, as it tends to
+produce better rendering (with kerning disabled, some fonts might render
+the word <c>kerning</c> as something that looks like <c>keming</c> for example).</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_FontFaces">
+<summary>Query the number of faces of a font.</summary>
+<param name="font">the font to query.</param>
+<returns>the number of FreeType font faces.</returns>
+<remarks><para>This function is available since SDL_ttf 2.0.12.</para></remarks>
+</member>
+<member name="TTF_FontFaceIsFixedWidth">
+<summary>Query whether a font is fixed-width.</summary>
+<param name="font">the font to query.</param>
+<returns>non-zero if fixed-width, zero if not.</returns>
+<remarks>
+<para>A "fixed-width" font means all glyphs are the same width across; a
+lowercase 'i' will be the same size across as a capital 'W', for example.
+This is common for terminals and text editors, and other apps that treat
+text as a grid. Most other things (WYSIWYG word processors, web pages, etc)
+are more likely to not be fixed-width in most cases.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_FontFaceFamilyName">
+<summary>Query a font's family name.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's family name.</returns>
+<remarks>
+<para>This string is dictated by the contents of the font file.</para>
+<para>Note that the returned string is to internal storage, and should not be
+modifed or free'd by the caller. The string becomes invalid, with the rest
+of the font, when <c>font</c> is handed to <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_FontFaceFamilyName(TTF_Font)">
+<summary>Query a font's family name.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's family name.</returns>
+<remarks>
+<para>This string is dictated by the contents of the font file.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_FontFaceStyleName">
+<summary>Query a font's style name.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's style name.</returns>
+<remarks>
+<para>This string is dictated by the contents of the font file.</para>
+<para>Note that the returned string is to internal storage, and should not be
+modifed or free'd by the caller. The string becomes invalid, with the rest
+of the font, when <c>font</c> is handed to <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_FontFaceStyleName(TTF_Font)">
+<summary>Query a font's style name.</summary>
+<param name="font">the font to query.</param>
+<returns>the font's style name.</returns>
+<remarks>
+<para>This string is dictated by the contents of the font file.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_GlyphIsProvided">
+<summary>Check whether a glyph is provided by the font for a 16-bit codepoint.</summary>
+<param name="font">the font to query.</param>
+<param name="ch">the character code to check.</param>
+<returns>non-zero if font provides a glyph for this character, zero if not.</returns>
+<remarks>
+<para>Note that this version of the function takes a 16-bit character code, which
+covers the Basic Multilingual Plane, but is insufficient to cover the
+entire set of possible Unicode values, including emoji glyphs. You should
+use <see cref="SDL_ttf.TTF_GlyphIsProvided32">TTF_GlyphIsProvided32()</see> instead, which offers the same functionality
+but takes a 32-bit codepoint instead.</para>
+<para>The only reason to use this function is that it was available since the
+beginning of time, more or less.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_GlyphIsProvided32">
+<summary>Check whether a glyph is provided by the font for a 32-bit codepoint.</summary>
+<param name="font">the font to query.</param>
+<param name="ch">the character code to check.</param>
+<returns>non-zero if font provides a glyph for this character, zero if not.</returns>
+<remarks>
+<para>This is the same as <see cref="SDL_ttf.TTF_GlyphIsProvided">TTF_GlyphIsProvided()</see>, but takes a 32-bit character
+instead of 16-bit, and thus can query a larger range. If you are sure
+you'll have an SDL_ttf that's version 2.0.18 or newer, there's no reason
+not to use this function exclusively.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_GlyphMetrics">
+<summary>Query the metrics (dimensions) of a font's 16-bit glyph.</summary>
+<param name="font">the font to query.</param>
+<param name="ch">the character code to check.</param>
+<param name="minx">filled in with the left edge of the glyph, in pixels.</param>
+<param name="maxx">filled in with the right edge of the glyph, in pixels.</param>
+<param name="miny">filled in with the bottom edge of the glyph, in pixels.</param>
+<param name="maxy">filled in with the top edge of the glyph, in pixels.</param>
+<param name="advance">filled in with the distance to the next glyph, in pixels.</param>
+<remarks>
+<para>To understand what these metrics mean, here is a useful link:</para>
+<para>https://freetype.sourceforge.net/freetype2/docs/tutorial/step2.html</para>
+<para>Note that this version of the function takes a 16-bit character code, which
+covers the Basic Multilingual Plane, but is insufficient to cover the
+entire set of possible Unicode values, including emoji glyphs. You should
+use <see cref="SDL_ttf.TTF_GlyphMetrics32(TTF_Font, uint, out int, out int, out int, out int, out int)">TTF_GlyphMetrics32()</see> instead, which offers the same functionality but
+takes a 32-bit codepoint instead.</para>
+<para>The only reason to use this function is that it was available since the
+beginning of time, more or less.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_GlyphMetrics(TTF_Font, ushort, out int, out int, out int, out int, out int)">
+<summary>Query the metrics (dimensions) of a font's 16-bit glyph.</summary>
+<param name="font">the font to query.</param>
+<param name="ch">the character code to check.</param>
+<param name="minx">filled in with the left edge of the glyph, in pixels.</param>
+<param name="maxx">filled in with the right edge of the glyph, in pixels.</param>
+<param name="miny">filled in with the bottom edge of the glyph, in pixels.</param>
+<param name="maxy">filled in with the top edge of the glyph, in pixels.</param>
+<param name="advance">filled in with the distance to the next glyph, in pixels.</param>
+<remarks>
+<para>To understand what these metrics mean, here is a useful link:</para>
+<para>https://freetype.sourceforge.net/freetype2/docs/tutorial/step2.html</para>
+<para>Note that this version of the function takes a 16-bit character code, which
+covers the Basic Multilingual Plane, but is insufficient to cover the
+entire set of possible Unicode values, including emoji glyphs. You should
+use <see cref="SDL_ttf.TTF_GlyphMetrics32(TTF_Font, uint, out int, out int, out int, out int, out int)">TTF_GlyphMetrics32()</see> instead, which offers the same functionality but
+takes a 32-bit codepoint instead.</para>
+<para>The only reason to use this function is that it was available since the
+beginning of time, more or less.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_GlyphMetrics32">
+<summary>Query the metrics (dimensions) of a font's 32-bit glyph.</summary>
+<param name="font">the font to query.</param>
+<param name="ch">the character code to check.</param>
+<param name="minx">filled in with the left edge of the glyph, in pixels.</param>
+<param name="maxx">filled in with the right edge of the glyph, in pixels.</param>
+<param name="miny">filled in with the bottom edge of the glyph, in pixels.</param>
+<param name="maxy">filled in with the top edge of the glyph, in pixels.</param>
+<param name="advance">filled in with the distance to the next glyph, in pixels.</param>
+<remarks>
+<para>To understand what these metrics mean, here is a useful link:</para>
+<para>https://freetype.sourceforge.net/freetype2/docs/tutorial/step2.html</para>
+<para>This is the same as <see cref="SDL_ttf.TTF_GlyphMetrics(TTF_Font, ushort, out int, out int, out int, out int, out int)">TTF_GlyphMetrics()</see>, but takes a 32-bit character
+instead of 16-bit, and thus can query a larger range. If you are sure
+you'll have an SDL_ttf that's version 2.0.18 or newer, there's no reason
+not to use this function exclusively.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_GlyphMetrics32(TTF_Font, uint, out int, out int, out int, out int, out int)">
+<summary>Query the metrics (dimensions) of a font's 32-bit glyph.</summary>
+<param name="font">the font to query.</param>
+<param name="ch">the character code to check.</param>
+<param name="minx">filled in with the left edge of the glyph, in pixels.</param>
+<param name="maxx">filled in with the right edge of the glyph, in pixels.</param>
+<param name="miny">filled in with the bottom edge of the glyph, in pixels.</param>
+<param name="maxy">filled in with the top edge of the glyph, in pixels.</param>
+<param name="advance">filled in with the distance to the next glyph, in pixels.</param>
+<remarks>
+<para>To understand what these metrics mean, here is a useful link:</para>
+<para>https://freetype.sourceforge.net/freetype2/docs/tutorial/step2.html</para>
+<para>This is the same as <see cref="SDL_ttf.TTF_GlyphMetrics(TTF_Font, ushort, out int, out int, out int, out int, out int)">TTF_GlyphMetrics()</see>, but takes a 32-bit character
+instead of 16-bit, and thus can query a larger range. If you are sure
+you'll have an SDL_ttf that's version 2.0.18 or newer, there's no reason
+not to use this function exclusively.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_SizeText">
+<summary>Calculate the dimensions of a rendered string of Latin1 text.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in Latin1 encoding.</param>
+<param name="w">will be filled with width, in pixels, on return.</param>
+<param name="h">will be filled with height, in pixels, on return.</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This will report the width and height, in pixels, of the space that the
+specified string will take to fully render.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_SizeUTF8(TTF_Font, string, out int, out int)">TTF_SizeUTF8()</see> unless you're sure you have a
+1-byte Latin1 encoding. US ASCII characters will work with either function,
+but most other Unicode characters packed into a <c>const char *</c> will need
+UTF-8.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_SizeUTF8(TTF_Font, string, out int, out int)"/>
+</member>
+<member name="TTF_SizeText(TTF_Font, string, out int, out int)">
+<summary>Calculate the dimensions of a rendered string of Latin1 text.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in Latin1 encoding.</param>
+<param name="w">will be filled with width, in pixels, on return.</param>
+<param name="h">will be filled with height, in pixels, on return.</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This will report the width and height, in pixels, of the space that the
+specified string will take to fully render.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_SizeUTF8(TTF_Font, string, out int, out int)">TTF_SizeUTF8()</see> unless you're sure you have a
+1-byte Latin1 encoding. US ASCII characters will work with either function,
+but most other Unicode characters packed into a <c>const char *</c> will need
+UTF-8.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_SizeUTF8(TTF_Font, string, out int, out int)"/>
+</member>
+<member name="TTF_SizeUTF8">
+<summary>Calculate the dimensions of a rendered string of UTF-8 text.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in UTF-8 encoding.</param>
+<param name="w">will be filled with width, in pixels, on return.</param>
+<param name="h">will be filled with height, in pixels, on return.</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This will report the width and height, in pixels, of the space that the
+specified string will take to fully render.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_SizeUTF8(TTF_Font, string, out int, out int)">
+<summary>Calculate the dimensions of a rendered string of UTF-8 text.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in UTF-8 encoding.</param>
+<param name="w">will be filled with width, in pixels, on return.</param>
+<param name="h">will be filled with height, in pixels, on return.</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This will report the width and height, in pixels, of the space that the
+specified string will take to fully render.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_SizeUNICODE">
+<summary>Calculate the dimensions of a rendered string of UCS-2 text.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in UCS-2 encoding.</param>
+<param name="w">will be filled with width, in pixels, on return.</param>
+<param name="h">will be filled with height, in pixels, on return.</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This will report the width and height, in pixels, of the space that the
+specified string will take to fully render.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_SizeUNICODE(TTF_Font, string, out int, out int)">
+<summary>Calculate the dimensions of a rendered string of UCS-2 text.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in UCS-2 encoding.</param>
+<param name="w">will be filled with width, in pixels, on return.</param>
+<param name="h">will be filled with height, in pixels, on return.</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This will report the width and height, in pixels, of the space that the
+specified string will take to fully render.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_MeasureText">
+<summary>Calculate how much of a Latin1 string will fit in a given width.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in Latin1 encoding.</param>
+<param name="measure_width">maximum width, in pixels, available for the string.</param>
+<param name="extent">on return, filled with latest calculated width.</param>
+<param name="count">
+on return, filled with number of characters that can be
+rendered.
+</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This reports the number of characters that can be rendered before reaching
+<c>measure_width</c>.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)">TTF_MeasureUTF8()</see> unless you're sure you have a
+1-byte Latin1 encoding. US ASCII characters will work with either function,
+but most other Unicode characters packed into a <c>const char *</c> will need
+UTF-8.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_MeasureText"/>
+<seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+</member>
+<member name="TTF_MeasureText(TTF_Font, string, int, out int, out int)">
+<summary>Calculate how much of a Latin1 string will fit in a given width.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in Latin1 encoding.</param>
+<param name="measure_width">maximum width, in pixels, available for the string.</param>
+<param name="extent">on return, filled with latest calculated width.</param>
+<param name="count">
+on return, filled with number of characters that can be
+rendered.
+</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This reports the number of characters that can be rendered before reaching
+<c>measure_width</c>.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)">TTF_MeasureUTF8()</see> unless you're sure you have a
+1-byte Latin1 encoding. US ASCII characters will work with either function,
+but most other Unicode characters packed into a <c>const char *</c> will need
+UTF-8.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_MeasureText"/>
+<seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+</member>
+<member name="TTF_MeasureUTF8">
+<summary>Calculate how much of a UTF-8 string will fit in a given width.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in UTF-8 encoding.</param>
+<param name="measure_width">maximum width, in pixels, available for the string.</param>
+<param name="extent">on return, filled with latest calculated width.</param>
+<param name="count">
+on return, filled with number of characters that can be
+rendered.
+</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This reports the number of characters that can be rendered before reaching
+<c>measure_width</c>.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_MeasureText"/>
+<seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+</member>
+<member name="TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)">
+<summary>Calculate how much of a UTF-8 string will fit in a given width.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in UTF-8 encoding.</param>
+<param name="measure_width">maximum width, in pixels, available for the string.</param>
+<param name="extent">on return, filled with latest calculated width.</param>
+<param name="count">
+on return, filled with number of characters that can be
+rendered.
+</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This reports the number of characters that can be rendered before reaching
+<c>measure_width</c>.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_MeasureText"/>
+<seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+</member>
+<member name="TTF_MeasureUNICODE">
+<summary>Calculate how much of a UCS-2 string will fit in a given width.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in UCS-2 encoding.</param>
+<param name="measure_width">maximum width, in pixels, available for the string.</param>
+<param name="extent">on return, filled with latest calculated width.</param>
+<param name="count">
+on return, filled with number of characters that can be
+rendered.
+</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This reports the number of characters that can be rendered before reaching
+<c>measure_width</c>.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_MeasureText"/>
+<seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+</member>
+<member name="TTF_MeasureUNICODE(TTF_Font, string, int, out int, out int)">
+<summary>Calculate how much of a UCS-2 string will fit in a given width.</summary>
+<param name="font">the font to query.</param>
+<param name="text">text to calculate, in UCS-2 encoding.</param>
+<param name="measure_width">maximum width, in pixels, available for the string.</param>
+<param name="extent">on return, filled with latest calculated width.</param>
+<param name="count">
+on return, filled with number of characters that can be
+rendered.
+</param>
+<returns>0 if successful, -1 on error.</returns>
+<remarks>
+<para>This reports the number of characters that can be rendered before reaching
+<c>measure_width</c>.</para>
+<para>This does not need to render the string to do this calculation.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_MeasureText"/>
+<seealso cref="SDL_ttf.TTF_MeasureUTF8(TTF_Font, string, int, out int, out int)"/>
+</member>
+<member name="TTF_RenderText_Solid">
+<summary>Render Latin1 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderText_Solid_Wrapped">TTF_RenderText_Solid_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Solid()</see> unless you're sure you
+have a 1-byte Latin1 encoding. US ASCII characters will work with either
+function, but most other Unicode characters packed into a <c>const char *</c>
+will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Shaded">TTF_RenderText_Shaded</see>,
+<see cref="SDL_ttf.TTF_RenderText_Blended">TTF_RenderText_Blended</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD">TTF_RenderText_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)"/>
+</member>
+<member name="TTF_RenderText_Solid(TTF_Font, string, SDL_Color)">
+<summary>Render Latin1 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderText_Solid_Wrapped">TTF_RenderText_Solid_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Solid()</see> unless you're sure you
+have a 1-byte Latin1 encoding. US ASCII characters will work with either
+function, but most other Unicode characters packed into a <c>const char *</c>
+will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Shaded">TTF_RenderText_Shaded</see>,
+<see cref="SDL_ttf.TTF_RenderText_Blended">TTF_RenderText_Blended</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD">TTF_RenderText_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)"/>
+</member>
+<member name="TTF_RenderUTF8_Solid">
+<summary>Render UTF-8 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)"/>
+</member>
+<member name="TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">
+<summary>Render UTF-8 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)"/>
+</member>
+<member name="TTF_RenderUNICODE_Solid">
+<summary>Render UCS-2 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped">TTF_RenderUNICODE_Solid_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>,
+<see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_Solid(TTF_Font, string, SDL_Color)">
+<summary>Render UCS-2 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped">TTF_RenderUNICODE_Solid_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>,
+<see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderText_Solid_Wrapped">
+<summary>Render word-wrapped Latin1 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped()</see> unless you're sure
+you have a 1-byte Latin1 encoding. US ASCII characters will work with
+either function, but most other Unicode characters packed into a `const
+char *` will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Shaded_Wrapped">TTF_RenderText_Shaded_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderText_Blended_Wrapped">TTF_RenderText_Blended_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD_Wrapped">TTF_RenderText_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderText_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">
+<summary>Render word-wrapped Latin1 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped()</see> unless you're sure
+you have a 1-byte Latin1 encoding. US ASCII characters will work with
+either function, but most other Unicode characters packed into a `const
+char *` will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Shaded_Wrapped">TTF_RenderText_Shaded_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderText_Blended_Wrapped">TTF_RenderText_Blended_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD_Wrapped">TTF_RenderText_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUTF8_Solid_Wrapped">
+<summary>Render word-wrapped UTF-8 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">
+<summary>Render word-wrapped UTF-8 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUNICODE_Solid_Wrapped">
+<summary>Render word-wrapped UCS-2 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with
+<see cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped">TTF_RenderUNICODE_Shaded_Wrapped</see>, <see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped</see>, and
+<see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">
+<summary>Render word-wrapped UCS-2 text at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with
+<see cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped">TTF_RenderUNICODE_Shaded_Wrapped</see>, <see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped</see>, and
+<see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_RenderGlyph_Solid">
+<summary>Render a single 16-bit glyph at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="ch">the character to render.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>The glyph is rendered without any padding or centering in the X direction,
+and aligned normally in the Y direction.</para>
+<para>Note that this version of the function takes a 16-bit character code, which
+covers the Basic Multilingual Plane, but is insufficient to cover the
+entire set of possible Unicode values, including emoji glyphs. You should
+use <see cref="SDL_ttf.TTF_RenderGlyph32_Solid">TTF_RenderGlyph32_Solid()</see> instead, which offers the same functionality
+but takes a 32-bit codepoint instead.</para>
+<para>The only reason to use this function is that it was available since the
+beginning of time, more or less.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderGlyph_Shaded">TTF_RenderGlyph_Shaded</see>,
+<see cref="SDL_ttf.TTF_RenderGlyph_Blended">TTF_RenderGlyph_Blended</see>, and <see cref="SDL_ttf.TTF_RenderGlyph_LCD">TTF_RenderGlyph_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderGlyph32_Solid">
+<summary>Render a single 32-bit glyph at fast quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="ch">the character to render.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the colorkey, giving a transparent background. The 1 pixel
+will be set to the text color.</para>
+<para>The glyph is rendered without any padding or centering in the X direction,
+and aligned normally in the Y direction.</para>
+<para>This is the same as <see cref="SDL_ttf.TTF_RenderGlyph_Solid">TTF_RenderGlyph_Solid()</see>, but takes a 32-bit character
+instead of 16-bit, and thus can render a larger range. If you are sure
+you'll have an SDL_ttf that's version 2.0.18 or newer, there's no reason
+not to use this function exclusively.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderGlyph32_Shaded">TTF_RenderGlyph32_Shaded</see>,
+<see cref="SDL_ttf.TTF_RenderGlyph32_Blended">TTF_RenderGlyph32_Blended</see>, and <see cref="SDL_ttf.TTF_RenderGlyph32_LCD">TTF_RenderGlyph32_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Shaded"/>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Blended"/>
+</member>
+<member name="TTF_RenderText_Shaded">
+<summary>Render Latin1 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderText_Shaded_Wrapped">TTF_RenderText_Shaded_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded()</see> unless you're sure you
+have a 1-byte Latin1 encoding. US ASCII characters will work with either
+function, but most other Unicode characters packed into a <c>const char *</c>
+will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid">TTF_RenderText_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderText_Blended">TTF_RenderText_Blended</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD">TTF_RenderText_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+</member>
+<member name="TTF_RenderText_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">
+<summary>Render Latin1 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderText_Shaded_Wrapped">TTF_RenderText_Shaded_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded()</see> unless you're sure you
+have a 1-byte Latin1 encoding. US ASCII characters will work with either
+function, but most other Unicode characters packed into a <c>const char *</c>
+will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid">TTF_RenderText_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderText_Blended">TTF_RenderText_Blended</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD">TTF_RenderText_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+</member>
+<member name="TTF_RenderUTF8_Shaded">
+<summary>Render UTF-8 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">
+<summary>Render UTF-8 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_Shaded">
+<summary>Render UCS-2 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped">TTF_RenderUNICODE_Shaded_Wrapped()</see> instead if you need to wrap the output
+to multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUNICODE_Solid">TTF_RenderUNICODE_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">
+<summary>Render UCS-2 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped">TTF_RenderUNICODE_Shaded_Wrapped()</see> instead if you need to wrap the output
+to multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUNICODE_Solid">TTF_RenderUNICODE_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderText_Shaded_Wrapped">
+<summary>Render word-wrapped Latin1 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped()</see> unless you're
+sure you have a 1-byte Latin1 encoding. US ASCII characters will work with
+either function, but most other Unicode characters packed into a `const
+char *` will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid_Wrapped">TTF_RenderText_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderText_Blended_Wrapped">TTF_RenderText_Blended_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD_Wrapped">TTF_RenderText_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderText_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
+<summary>Render word-wrapped Latin1 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped()</see> unless you're
+sure you have a 1-byte Latin1 encoding. US ASCII characters will work with
+either function, but most other Unicode characters packed into a `const
+char *` will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid_Wrapped">TTF_RenderText_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderText_Blended_Wrapped">TTF_RenderText_Blended_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD_Wrapped">TTF_RenderText_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUTF8_Shaded_Wrapped">
+<summary>Render word-wrapped UTF-8 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
+<summary>Render word-wrapped UTF-8 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUNICODE_Shaded_Wrapped">
+<summary>Render word-wrapped UCS-2 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with
+<see cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped">TTF_RenderUNICODE_Solid_Wrapped</see>, <see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped</see>, and
+<see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
+<summary>Render word-wrapped UCS-2 text at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with
+<see cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped">TTF_RenderUNICODE_Solid_Wrapped</see>, <see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped</see>, and
+<see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_RenderGlyph_Shaded">
+<summary>Render a single 16-bit glyph at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="ch">the character to render.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>The glyph is rendered without any padding or centering in the X direction,
+and aligned normally in the Y direction.</para>
+<para>Note that this version of the function takes a 16-bit character code, which
+covers the Basic Multilingual Plane, but is insufficient to cover the
+entire set of possible Unicode values, including emoji glyphs. You should
+use <see cref="SDL_ttf.TTF_RenderGlyph32_Shaded">TTF_RenderGlyph32_Shaded()</see> instead, which offers the same functionality
+but takes a 32-bit codepoint instead.</para>
+<para>The only reason to use this function is that it was available since the
+beginning of time, more or less.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderGlyph_Solid">TTF_RenderGlyph_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderGlyph_Blended">TTF_RenderGlyph_Blended</see>, and <see cref="SDL_ttf.TTF_RenderGlyph_LCD">TTF_RenderGlyph_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderGlyph32_Shaded">
+<summary>Render a single 32-bit glyph at high quality to a new 8-bit surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="ch">the character to render.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 8-bit, palettized surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 8-bit, palettized surface. The surface's
+0 pixel will be the specified background color, while other pixels have
+varying degrees of the foreground color. This function returns the new
+surface, or NULL if there was an error.</para>
+<para>The glyph is rendered without any padding or centering in the X direction,
+and aligned normally in the Y direction.</para>
+<para>This is the same as <see cref="SDL_ttf.TTF_RenderGlyph_Shaded">TTF_RenderGlyph_Shaded()</see>, but takes a 32-bit character
+instead of 16-bit, and thus can render a larger range. If you are sure
+you'll have an SDL_ttf that's version 2.0.18 or newer, there's no reason
+not to use this function exclusively.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderGlyph32_Solid">TTF_RenderGlyph32_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderGlyph32_Blended">TTF_RenderGlyph32_Blended</see>, and <see cref="SDL_ttf.TTF_RenderGlyph32_LCD">TTF_RenderGlyph32_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Solid"/>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Blended"/>
+</member>
+<member name="TTF_RenderText_Blended">
+<summary>Render Latin1 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderText_Blended_Wrapped">TTF_RenderText_Blended_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended()</see> unless you're sure you
+have a 1-byte Latin1 encoding. US ASCII characters will work with either
+function, but most other Unicode characters packed into a <c>const char *</c>
+will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid">TTF_RenderText_Solid</see>,
+TTF_RenderText_Blended, and <see cref="SDL_ttf.TTF_RenderText_LCD">TTF_RenderText_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+</member>
+<member name="TTF_RenderText_Blended(TTF_Font, string, SDL_Color)">
+<summary>Render Latin1 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderText_Blended_Wrapped">TTF_RenderText_Blended_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended()</see> unless you're sure you
+have a 1-byte Latin1 encoding. US ASCII characters will work with either
+function, but most other Unicode characters packed into a <c>const char *</c>
+will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid">TTF_RenderText_Solid</see>,
+TTF_RenderText_Blended, and <see cref="SDL_ttf.TTF_RenderText_LCD">TTF_RenderText_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)"/>
+</member>
+<member name="TTF_RenderUTF8_Blended">
+<summary>Render UTF-8 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">
+<summary>Render UTF-8 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_Blended">
+<summary>Render UCS-2 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped()</see> instead if you need to wrap the output
+to multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUNICODE_Solid">TTF_RenderUNICODE_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_Blended(TTF_Font, string, SDL_Color)">
+<summary>Render UCS-2 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped()</see> instead if you need to wrap the output
+to multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUNICODE_Solid">TTF_RenderUNICODE_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_LCD">TTF_RenderUNICODE_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderText_Blended_Wrapped">
+<summary>Render word-wrapped Latin1 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">
+the text is wrapped to multiple lines on line endings and
+on word boundaries if it extends beyond this value in
+pixels.
+</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped()</see> unless you're
+sure you have a 1-byte Latin1 encoding. US ASCII characters will work with
+either function, but most other Unicode characters packed into a `const
+char *` will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid_Wrapped">TTF_RenderText_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderText_Shaded_Wrapped">TTF_RenderText_Shaded_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD_Wrapped">TTF_RenderText_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderText_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">
+<summary>Render word-wrapped Latin1 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">
+the text is wrapped to multiple lines on line endings and
+on word boundaries if it extends beyond this value in
+pixels.
+</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped()</see> unless you're
+sure you have a 1-byte Latin1 encoding. US ASCII characters will work with
+either function, but most other Unicode characters packed into a `const
+char *` will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid_Wrapped">TTF_RenderText_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderText_Shaded_Wrapped">TTF_RenderText_Shaded_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderText_LCD_Wrapped">TTF_RenderText_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUTF8_Blended_Wrapped">
+<summary>Render word-wrapped UTF-8 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">
+the text is wrapped to multiple lines on line endings and
+on word boundaries if it extends beyond this value in
+pixels.
+</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">
+<summary>Render word-wrapped UTF-8 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">
+the text is wrapped to multiple lines on line endings and
+on word boundaries if it extends beyond this value in
+pixels.
+</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUNICODE_Blended_Wrapped">
+<summary>Render word-wrapped UCS-2 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">
+the text is wrapped to multiple lines on line endings and
+on word boundaries if it extends beyond this value in
+pixels.
+</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with
+<see cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped">TTF_RenderUNICODE_Solid_Wrapped</see>, <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped">TTF_RenderUNICODE_Shaded_Wrapped</see>, and
+<see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">
+<summary>Render word-wrapped UCS-2 text at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="wrapLength">
+the text is wrapped to multiple lines on line endings and
+on word boundaries if it extends beyond this value in
+pixels.
+</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with
+<see cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped">TTF_RenderUNICODE_Solid_Wrapped</see>, <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped">TTF_RenderUNICODE_Shaded_Wrapped</see>, and
+<see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_RenderGlyph_Blended">
+<summary>Render a single 16-bit glyph at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="ch">the character to render.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>The glyph is rendered without any padding or centering in the X direction,
+and aligned normally in the Y direction.</para>
+<para>Note that this version of the function takes a 16-bit character code, which
+covers the Basic Multilingual Plane, but is insufficient to cover the
+entire set of possible Unicode values, including emoji glyphs. You should
+use <see cref="SDL_ttf.TTF_RenderGlyph32_Blended">TTF_RenderGlyph32_Blended()</see> instead, which offers the same
+functionality but takes a 32-bit codepoint instead.</para>
+<para>The only reason to use this function is that it was available since the
+beginning of time, more or less.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderGlyph_Solid">TTF_RenderGlyph_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderGlyph_Shaded">TTF_RenderGlyph_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderGlyph_LCD">TTF_RenderGlyph_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_RenderGlyph32_Blended">
+<summary>Render a single 32-bit glyph at high quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="ch">the character to render.</param>
+<param name="fg">the foreground color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, using alpha
+blending to dither the font with the given color. This function returns the
+new surface, or NULL if there was an error.</para>
+<para>The glyph is rendered without any padding or centering in the X direction,
+and aligned normally in the Y direction.</para>
+<para>This is the same as <see cref="SDL_ttf.TTF_RenderGlyph_Blended">TTF_RenderGlyph_Blended()</see>, but takes a 32-bit character
+instead of 16-bit, and thus can render a larger range. If you are sure
+you'll have an SDL_ttf that's version 2.0.18 or newer, there's no reason
+not to use this function exclusively.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderGlyph32_Solid">TTF_RenderGlyph32_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderGlyph32_Shaded">TTF_RenderGlyph32_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderGlyph32_LCD">TTF_RenderGlyph32_LCD</see>.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Solid"/>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Shaded"/>
+</member>
+<member name="TTF_RenderText_LCD">
+<summary>Render Latin1 text at LCD subpixel quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderText_LCD_Wrapped">TTF_RenderText_LCD_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD()</see> unless you're sure you have
+a 1-byte Latin1 encoding. US ASCII characters will work with either
+function, but most other Unicode characters packed into a <c>const char *</c>
+will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid">TTF_RenderText_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderText_Shaded">TTF_RenderText_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderText_Blended">TTF_RenderText_Blended</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)"/>
+</member>
+<member name="TTF_RenderText_LCD(TTF_Font, string, SDL_Color, SDL_Color)">
+<summary>Render Latin1 text at LCD subpixel quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderText_LCD_Wrapped">TTF_RenderText_LCD_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_LCD()</see> unless you're sure you have
+a 1-byte Latin1 encoding. US ASCII characters will work with either
+function, but most other Unicode characters packed into a <c>const char *</c>
+will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid">TTF_RenderText_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderText_Shaded">TTF_RenderText_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderText_Blended">TTF_RenderText_Blended</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)"/>
+</member>
+<member name="TTF_RenderUTF8_LCD">
+<summary>Render UTF-8 text at LCD subpixel quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUTF8_LCD(TTF_Font, string, SDL_Color, SDL_Color)">
+<summary>Render UTF-8 text at LCD subpixel quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded(TTF_Font, string, SDL_Color, SDL_Color)">TTF_RenderUTF8_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_Blended(TTF_Font, string, SDL_Color)">TTF_RenderUTF8_Blended</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_LCD">
+<summary>Render UCS-2 text at LCD subpixel quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUNICODE_Solid">TTF_RenderUNICODE_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_LCD(TTF_Font, string, SDL_Color, SDL_Color)">
+<summary>Render UCS-2 text at LCD subpixel quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>This will not word-wrap the string; you'll get a surface with a single line
+of text, as long as the string requires. You can use
+<see cref="SDL_ttf.TTF_RenderUNICODE_LCD_Wrapped">TTF_RenderUNICODE_LCD_Wrapped()</see> instead if you need to wrap the output to
+multiple lines.</para>
+<para>This will not wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUNICODE_Solid">TTF_RenderUNICODE_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderUNICODE_Shaded">TTF_RenderUNICODE_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderUNICODE_Blended">TTF_RenderUNICODE_Blended</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_RenderText_LCD_Wrapped">
+<summary>
+Render word-wrapped Latin1 text at LCD subpixel quality to a new ARGB
+surface.
+</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped()</see> unless you're sure
+you have a 1-byte Latin1 encoding. US ASCII characters will work with
+either function, but most other Unicode characters packed into a `const
+char *` will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid_Wrapped">TTF_RenderText_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderText_Shaded_Wrapped">TTF_RenderText_Shaded_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderText_Blended_Wrapped">TTF_RenderText_Blended_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderText_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
+<summary>
+Render word-wrapped Latin1 text at LCD subpixel quality to a new ARGB
+surface.
+</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in Latin1 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You almost certainly want <see cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_LCD_Wrapped()</see> unless you're sure
+you have a 1-byte Latin1 encoding. US ASCII characters will work with
+either function, but most other Unicode characters packed into a `const
+char *` will need UTF-8.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderText_Solid_Wrapped">TTF_RenderText_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderText_Shaded_Wrapped">TTF_RenderText_Shaded_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderText_Blended_Wrapped">TTF_RenderText_Blended_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUTF8_LCD_Wrapped">
+<summary>
+Render word-wrapped UTF-8 text at LCD subpixel quality to a new ARGB
+surface.
+</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUTF8_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
+<summary>
+Render word-wrapped UTF-8 text at LCD subpixel quality to a new ARGB
+surface.
+</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UTF-8 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Solid_Wrapped</see>,
+<see cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">TTF_RenderUTF8_Shaded_Wrapped</see>, and <see cref="SDL_ttf.TTF_RenderUTF8_Blended_Wrapped(TTF_Font, string, SDL_Color, uint)">TTF_RenderUTF8_Blended_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Solid_Wrapped(TTF_Font, string, SDL_Color, uint)"/>
+<seealso cref="SDL_ttf.TTF_RenderUTF8_Shaded_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)"/>
+</member>
+<member name="TTF_RenderUNICODE_LCD_Wrapped">
+<summary>
+Render word-wrapped UCS-2 text at LCD subpixel quality to a new ARGB
+surface.
+</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with
+<see cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped">TTF_RenderUNICODE_Solid_Wrapped</see>, <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped">TTF_RenderUNICODE_Shaded_Wrapped</see>, and
+<see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_RenderUNICODE_LCD_Wrapped(TTF_Font, string, SDL_Color, SDL_Color, uint)">
+<summary>
+Render word-wrapped UCS-2 text at LCD subpixel quality to a new ARGB
+surface.
+</summary>
+<param name="font">the font to render with.</param>
+<param name="text">text to render, in UCS-2 encoding.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<param name="wrapLength">the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>Text is wrapped to multiple lines on line endings and on word boundaries if
+it extends beyond <c>wrapLength</c> in pixels.</para>
+<para>If wrapLength is 0, this function will only wrap on newline characters.</para>
+<para>Please note that this function is named "Unicode" but currently expects
+UCS-2 encoding (16 bits per codepoint). This does not give you access to
+large Unicode values, such as emoji glyphs. These codepoints are accessible
+through the UTF-8 version of this function.</para>
+<para>You can render at other quality levels with
+<see cref="SDL_ttf.TTF_RenderUNICODE_Solid_Wrapped">TTF_RenderUNICODE_Solid_Wrapped</see>, <see cref="SDL_ttf.TTF_RenderUNICODE_Shaded_Wrapped">TTF_RenderUNICODE_Shaded_Wrapped</see>, and
+<see cref="SDL_ttf.TTF_RenderUNICODE_Blended_Wrapped">TTF_RenderUNICODE_Blended_Wrapped</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_RenderGlyph_LCD">
+<summary>Render a single 16-bit glyph at LCD subpixel quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="ch">the character to render.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>The glyph is rendered without any padding or centering in the X direction,
+and aligned normally in the Y direction.</para>
+<para>Note that this version of the function takes a 16-bit character code, which
+covers the Basic Multilingual Plane, but is insufficient to cover the
+entire set of possible Unicode values, including emoji glyphs. You should
+use <see cref="SDL_ttf.TTF_RenderGlyph32_LCD">TTF_RenderGlyph32_LCD()</see> instead, which offers the same functionality
+but takes a 32-bit codepoint instead.</para>
+<para>This function only exists for consistency with the existing API at the time
+of its addition.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderGlyph_Solid">TTF_RenderGlyph_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderGlyph_Shaded">TTF_RenderGlyph_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderGlyph_Blended">TTF_RenderGlyph_Blended</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_RenderGlyph32_LCD">
+<summary>Render a single 32-bit glyph at LCD subpixel quality to a new ARGB surface.</summary>
+<param name="font">the font to render with.</param>
+<param name="ch">the character to render.</param>
+<param name="fg">the foreground color for the text.</param>
+<param name="bg">the background color for the text.</param>
+<returns>a new 32-bit, ARGB surface, or NULL if there was an error.</returns>
+<remarks>
+<para>This function will allocate a new 32-bit, ARGB surface, and render
+alpha-blended text using FreeType's LCD subpixel rendering. This function
+returns the new surface, or NULL if there was an error.</para>
+<para>The glyph is rendered without any padding or centering in the X direction,
+and aligned normally in the Y direction.</para>
+<para>This is the same as <see cref="SDL_ttf.TTF_RenderGlyph_LCD">TTF_RenderGlyph_LCD()</see>, but takes a 32-bit character
+instead of 16-bit, and thus can render a larger range. Between the two, you
+should always use this function.</para>
+<para>You can render at other quality levels with <see cref="SDL_ttf.TTF_RenderGlyph32_Solid">TTF_RenderGlyph32_Solid</see>,
+<see cref="SDL_ttf.TTF_RenderGlyph32_Shaded">TTF_RenderGlyph32_Shaded</see>, and <see cref="SDL_ttf.TTF_RenderGlyph32_Blended">TTF_RenderGlyph32_Blended</see>.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Solid"/>
+<seealso cref="SDL_ttf.TTF_RenderGlyph32_Shaded"/>
+</member>
+<member name="TTF_CloseFont">
+<summary>Dispose of a previously-created font.</summary>
+<param name="font">the font to dispose of.</param>
+<remarks>
+<para>Call this when done with a font. This function will free any resources
+associated with it. It is safe to call this function on NULL, for example
+on the result of a failed call to <see cref="SDL_ttf.TTF_OpenFont(string, int)">TTF_OpenFont()</see>.</para>
+<para>The font is not valid after being passed to this function. String pointers
+from functions that return information on this font, such as
+<see cref="SDL_ttf.TTF_FontFaceFamilyName">TTF_FontFaceFamilyName()</see> and <see cref="SDL_ttf.TTF_FontFaceStyleName">TTF_FontFaceStyleName()</see>, are no longer valid
+after this call, as well.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_OpenFont(string, int)"/>
+<seealso cref="SDL_ttf.TTF_OpenFontIndexDPIRW"/>
+<seealso cref="SDL_ttf.TTF_OpenFontRW"/>
+<seealso cref="SDL_ttf.TTF_OpenFontDPI(string, int, uint, uint)"/>
+<seealso cref="SDL_ttf.TTF_OpenFontDPIRW"/>
+<seealso cref="SDL_ttf.TTF_OpenFontIndex(string, int, long)"/>
+<seealso cref="SDL_ttf.TTF_OpenFontIndexDPI(string, int, long, uint, uint)"/>
+</member>
+<member name="TTF_Quit">
+<summary>Deinitialize SDL_ttf.</summary>
+<remarks>
+<para>You must call this when done with the library, to free internal resources.
+It is safe to call this when the library isn't initialized, as it will just
+return immediately.</para>
+<para>Once you have as many quit calls as you have had successful calls to
+<see cref="SDL_ttf.TTF_Init">TTF_Init</see>, the library will actually deinitialize.</para>
+<para>Please note that this does not automatically close any fonts that are still
+open at the time of deinitialization, and it is possibly not safe to close
+them afterwards, as parts of the library will no longer be initialized to
+deal with it. A well-written program should call <see cref="SDL_ttf.TTF_CloseFont">TTF_CloseFont()</see> on any
+open fonts before calling this function!</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+</member>
+<member name="TTF_WasInit">
+<summary>Check if SDL_ttf is initialized.</summary>
+<returns>
+the current number of initialization calls, that need to
+eventually be paired with this many calls to <see cref="SDL_ttf.TTF_Quit">TTF_Quit()</see>.
+</returns>
+<remarks>
+<para>This reports the number of times the library has been initialized by a call
+to <see cref="SDL_ttf.TTF_Init">TTF_Init()</see>, without a paired deinitialization request from <see cref="SDL_ttf.TTF_Quit">TTF_Quit()</see>.</para>
+<para>In short: if it's greater than zero, the library is currently initialized
+and ready to work. If zero, it is not initialized.</para>
+<para>Despite the return value being a signed integer, this function should not
+return a negative number.</para>
+<para>This function is available since SDL_ttf 2.0.12.</para>
+</remarks>
+<seealso cref="SDL_ttf.TTF_Init"/>
+</member>
+<member name="TTF_GetFontKerningSizeGlyphs">
+<summary>Query the kerning size of two 16-bit glyphs.</summary>
+<param name="font">the font to query.</param>
+<param name="previous_ch">the previous character's code, 16 bits.</param>
+<param name="ch">the current character's code, 16 bits.</param>
+<returns>The kerning size between the two specified characters, in pixels, or -1 on error.</returns>
+<remarks>
+<para>Note that this version of the function takes 16-bit character
+codes, which covers the Basic Multilingual Plane, but is insufficient
+to cover the entire set of possible Unicode values, including emoji
+glyphs. You should use <see cref="SDL_ttf.TTF_GetFontKerningSizeGlyphs32">TTF_GetFontKerningSizeGlyphs32()</see> instead, which
+offers the same functionality but takes a 32-bit codepoints instead.</para>
+<para>The only reason to use this function is that it was available since
+the beginning of time, more or less.</para>
+<para>This function is available since SDL_ttf 2.0.14.</para>
+</remarks>
+</member>
+<member name="TTF_GetFontKerningSizeGlyphs32">
+<summary>Query the kerning size of two 32-bit glyphs.</summary>
+<param name="font">the font to query.</param>
+<param name="previous_ch">the previous character's code, 32 bits.</param>
+<param name="ch">the current character's code, 32 bits.</param>
+<returns>The kerning size between the two specified characters, in pixels, or -1 on error.</returns>
+<remarks>
+<para>This is the same as <see cref="SDL_ttf.TTF_GetFontKerningSizeGlyphs">TTF_GetFontKerningSizeGlyphs()</see>, but takes 32-bit
+characters instead of 16-bit, and thus can manage a larger range. If
+you are sure you'll have an SDL_ttf that's version 2.0.18 or newer,
+there's no reason not to use this function exclusively.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_SetFontSDF">
+<summary>Enable Signed Distance Field rendering for a font.</summary>
+<param name="font">the font to set SDF support on.</param>
+<param name="on_off">SDL_TRUE to enable SDF, SDL_FALSE to disable.</param>
+<returns>0 on success, -1 on error.</returns>
+<remarks>
+<para>This works with the Blended APIs. SDF is a technique that
+helps fonts look sharp even when scaling and rotating.</para>
+<para>This clears already-generated glyphs, if any, from the cache.</para>
+<para>This function is available since SDL_ttf 2.0.18.</para>
+</remarks>
+</member>
+<member name="TTF_GetFontSDF">
+<summary>Query whether Signed Distance Field rendering is enabled for a font.</summary>
+<param name="font">the font to query</param>
+<returns>SDL_TRUE if enabled, SDL_FALSE otherwise.</returns>
+<remarks><para>This function is available since SDL_ttf 2.0.18.</para></remarks>
+</member>
+<member name="TTF_Direction">
+<summary>Direction flags</summary>
+</member>
+<member name="TTF_SetFontDirection">
+<summary>Set direction to be used for text shaping by a font.</summary>
+<param name="font">the font to specify a direction for.</param>
+<param name="direction">the new direction for text to flow.</param>
+<returns>0 on success, or -1 on error.</returns>
+<remarks>
+<para>Any value supplied here will override the global direction set with the
+deprecated TTF_SetDirection().</para>
+<para>Possible direction values are:</para>
+<list type="bullet">
+<item><description><see cref="TTF_Direction.TTF_DIRECTION_LTR">TTF_DIRECTION_LTR</see> (Left to Right)</description></item>
+<item><description><see cref="TTF_Direction.TTF_DIRECTION_RTL">TTF_DIRECTION_RTL</see> (Right to Left)</description></item>
+<item><description><see cref="TTF_Direction.TTF_DIRECTION_TTB">TTF_DIRECTION_TTB</see> (Top to Bottom)</description></item>
+<item><description><see cref="TTF_Direction.TTF_DIRECTION_BTT">TTF_DIRECTION_BTT</see> (Bottom to Top)</description></item>
+</list>
+<para>If SDL_ttf was not built with HarfBuzz support, this function returns -1.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_SetFontScriptName">
+<summary>Set script to be used for text shaping by a font.</summary>
+<param name="font">the font to specify a direction for.</param>
+<param name="script">null-terminated string of exactly 4 characters.</param>
+<returns>0 on success, or -1 on error.</returns>
+<remarks>
+<para>Any value supplied here will override the global script set with the
+deprecated TTF_SetScript().</para>
+<para>The supplied script value must be a null-terminated string of exactly four
+characters.</para>
+<para>If SDL_ttf was not built with HarfBuzz support, this function returns -1.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+<member name="TTF_SetFontScriptName(TTF_Font, string)">
+<summary>Set script to be used for text shaping by a font.</summary>
+<param name="font">the font to specify a direction for.</param>
+<param name="script">a string of exactly 4 characters.</param>
+<returns>0 on success, or -1 on error.</returns>
+<remarks>
+<para>Any value supplied here will override the global script set with the
+deprecated TTF_SetScript().</para>
+<para>The supplied script value must be a string of exactly four characters.</para>
+<para>If SDL_ttf was not built with HarfBuzz support, this function returns -1.</para>
+<para>This function is available since SDL_ttf 2.20.0.</para>
+</remarks>
+</member>
+</doc>

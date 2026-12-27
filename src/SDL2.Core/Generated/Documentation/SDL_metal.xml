@@ -1,0 +1,55 @@
+<!-- Adapted from the comments of SDL_metal.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_MetalView">
+<summary>A handle to a CAMetalLayer-backed NSView (macOS) or UIView (iOS/tvOS).</summary>
+<remarks><para>This can be cast directly to an NSView or UIView.</para></remarks>
+</member>
+<member name="SDL_Metal_CreateView">
+<summary>
+Create a CAMetalLayer-backed NSView/UIView and attach it to the specified
+window.
+</summary>
+<remarks>
+<para>On macOS, this does <i>not</i> associate a MTLDevice with the CAMetalLayer on
+its own. It is up to user code to do that.</para>
+<para>The returned handle can be casted directly to a NSView or UIView. To access
+the backing CAMetalLayer, call <see cref="SDL.SDL_Metal_GetLayer">SDL_Metal_GetLayer()</see>.</para>
+<para>This function is available since SDL 2.0.12.</para>
+</remarks>
+<seealso cref="SDL.SDL_Metal_DestroyView"/>
+</member>
+<member name="SDL_Metal_DestroyView">
+<summary>Destroy an existing <see cref="SDL_MetalView">SDL_MetalView</see> object.</summary>
+<remarks>
+<para>This should be called before <see cref="SDL.SDL_DestroyWindow">SDL_DestroyWindow</see>, if <see cref="SDL.SDL_Metal_CreateView">SDL_Metal_CreateView</see> was
+called after <see cref="SDL.SDL_CreateWindow">SDL_CreateWindow</see>.</para>
+<para>This function is available since SDL 2.0.12.</para>
+</remarks>
+</member>
+<member name="SDL_Metal_GetLayer">
+<summary>Get a pointer to the backing CAMetalLayer for the given view.</summary>
+<remarks><para>This function is available since SDL 2.0.14.</para></remarks>
+</member>
+<member name="SDL_Metal_GetDrawableSize">
+<summary>
+Get the size of a window's underlying drawable in pixels (for use with
+setting viewport, scissor &amp; etc).
+</summary>
+<param name="window"><see cref="SDL_Window">SDL_Window</see> from which the drawable size should be queried.</param>
+<param name="w">Pointer to variable for storing the width in pixels, may be NULL.</param>
+<param name="h">Pointer to variable for storing the height in pixels, may be NULL.</param>
+<remarks><para>This function is available since SDL 2.0.14.</para></remarks>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
+</member>
+<member name="SDL_Metal_GetDrawableSize(SDL_Window, out int, out int)">
+<summary>
+Get the size of a window's underlying drawable in pixels (for use with
+setting viewport, scissor &amp; etc).
+</summary>
+<param name="window"><see cref="SDL_Window">SDL_Window</see> from which the drawable size should be queried.</param>
+<param name="w">the width in pixels.</param>
+<param name="h">the height in pixels.</param>
+<remarks><para>This function is available since SDL 2.0.14.</para></remarks>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
+</member>
+</doc>

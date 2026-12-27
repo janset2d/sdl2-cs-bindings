@@ -1,0 +1,485 @@
+<!-- Adapted from the comments of SDL_system.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_SetWindowsMessageHook">
+<summary>Set a callback for every Windows message, run before TranslateMessage().</summary>
+<param name="callback">The SDL_WindowsMessageHook function to call.</param>
+<param name="userdata">a pointer to pass to every iteration of <c>callback</c>.</param>
+<remarks><para>This function is available since SDL 2.0.4.</para></remarks>
+</member>
+<member name="SDL_Direct3D9GetAdapterIndex">
+<summary>Get the D3D9 adapter index that matches the specified display index.</summary>
+<param name="displayIndex">
+the display index for which to get the D3D9 adapter
+index.
+</param>
+<returns>
+the D3D9 adapter index on success or a negative error code on
+failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>The returned adapter index can be passed to <c>IDirect3D9::CreateDevice</c> and
+controls on which monitor a full screen application will appear.</para>
+<para>This function is available since SDL 2.0.1.</para>
+</remarks>
+</member>
+<member name="SDL_RenderGetD3D9Device">
+<summary>Get the D3D9 device associated with a renderer.</summary>
+<param name="renderer">the renderer from which to get the associated D3D device.</param>
+<returns>
+the D3D9 device associated with given renderer or NULL if it is
+not a D3D9 renderer; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>Once you are done using the device, you should release it to avoid a
+resource leak.</para>
+<para>This function is available since SDL 2.0.1.</para>
+</remarks>
+</member>
+<member name="SDL_RenderGetD3D11Device">
+<summary>Get the D3D11 device associated with a renderer.</summary>
+<param name="renderer">the renderer from which to get the associated D3D11 device.</param>
+<returns>
+the D3D11 device associated with given renderer or NULL if it is
+not a D3D11 renderer; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>Once you are done using the device, you should release it to avoid a
+resource leak.</para>
+<para>This function is available since SDL 2.0.16.</para>
+</remarks>
+</member>
+<member name="SDL_RenderGetD3D12Device">
+<summary>Get the D3D12 device associated with a renderer.</summary>
+<param name="renderer">the renderer from which to get the associated D3D12 device.</param>
+<returns>
+the D3D12 device associated with given renderer or NULL if it is
+not a D3D12 renderer; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>Once you are done using the device, you should release it to avoid a
+resource leak.</para>
+<para>This function is available since SDL 2.24.0.</para>
+</remarks>
+</member>
+<member name="SDL_DXGIGetOutputInfo">
+<summary>Get the DXGI Adapter and Output indices for the specified display index.</summary>
+<param name="displayIndex">the display index for which to get both indices.</param>
+<param name="adapterIndex">a pointer to be filled in with the adapter index.</param>
+<param name="outputIndex">a pointer to be filled in with the output index.</param>
+<returns>
+SDL_TRUE on success or SDL_FALSE on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see>
+for more information.
+</returns>
+<remarks>
+<para>The DXGI Adapter and Output indices can be passed to <c>EnumAdapters</c> and
+<c>EnumOutputs</c> respectively to get the objects required to create a DX10 or
+DX11 device and swap chain.</para>
+<para>Before SDL 2.0.4 this function did not return a value. Since SDL 2.0.4 it
+returns an <see cref="SDL_bool">SDL_bool</see>.</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+<member name="SDL_DXGIGetOutputInfo(int, out int, out int)">
+<summary>Get the DXGI Adapter and Output indices for the specified display index.</summary>
+<param name="displayIndex">the display index for which to get both indices.</param>
+<param name="adapterIndex">filled in with the adapter index.</param>
+<param name="outputIndex">filled in with the output index.</param>
+<returns>
+SDL_TRUE on success or SDL_FALSE on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see>
+for more information.
+</returns>
+<remarks>
+<para>The DXGI Adapter and Output indices can be passed to <c>EnumAdapters</c> and
+<c>EnumOutputs</c> respectively to get the objects required to create a DX10 or
+DX11 device and swap chain.</para>
+<para>Before SDL 2.0.4 this function did not return a value. Since SDL 2.0.4 it
+returns an <see cref="SDL_bool">SDL_bool</see>.</para>
+<para>This function is available since SDL 2.0.2.</para>
+</remarks>
+</member>
+<member name="SDL_LinuxSetThreadPriority">
+<summary>Sets the UNIX nice value for a thread.</summary>
+<param name="threadID">the Unix thread ID to change priority of.</param>
+<param name="priority">The new, Unix-specific, priority value.</param>
+<returns>0 on success, or -1 on error.</returns>
+<remarks>
+<para>This uses setpriority() if possible, and RealtimeKit if available.</para>
+<para>This function is available since SDL 2.0.9.</para>
+</remarks>
+</member>
+<member name="SDL_LinuxSetThreadPriorityAndPolicy">
+<summary>Sets the priority (not nice level) and scheduling policy for a thread.</summary>
+<param name="threadID">The Unix thread ID to change priority of.</param>
+<param name="sdlPriority">The new <see cref="SDL_ThreadPriority">SDL_ThreadPriority</see> value.</param>
+<param name="schedPolicy">
+The new scheduling policy (SCHED_FIFO, SCHED_RR,
+SCHED_OTHER, etc...).
+</param>
+<returns>0 on success, or -1 on error.</returns>
+<remarks>
+<para>This uses setpriority() if possible, and RealtimeKit if available.</para>
+<para>This function is available since SDL 2.0.18.</para>
+</remarks>
+</member>
+<member name="SDL_iPhoneSetAnimationCallback">
+<summary>Use this function to set the animation callback on Apple iOS.</summary>
+<param name="window">the window for which the animation callback should be set.</param>
+<param name="interval">
+the number of frames after which <b>callback</b> will be
+called.
+</param>
+<param name="callback">the function to call for every frame.</param>
+<param name="callbackParam">a pointer that is passed to <c>callback</c>.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>The function prototype for <c>callback</c> is:</para>
+<code>
+void callback(void* callbackParam);
+</code>
+<para>Where its parameter, <c>callbackParam</c>, is what was passed as <c>callbackParam</c>
+to SDL_iPhoneSetAnimationCallback().</para>
+<para>This function is only available on Apple iOS.</para>
+<para>For more information see:
+https://github.com/libsdl-org/SDL/blob/main/docs/README-ios.md</para>
+<para>This functions is also accessible using the macro
+SDL_iOSSetAnimationCallback() since SDL 2.0.4.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_iPhoneSetEventPump">
+<summary>Use this function to enable or disable the SDL event pump on Apple iOS.</summary>
+<param name="enabled">SDL_TRUE to enable the event pump, SDL_FALSE to disable it.</param>
+<remarks>
+<para>This function is only available on Apple iOS.</para>
+<para>This functions is also accessible using the macro SDL_iOSSetEventPump()
+since SDL 2.0.4.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AndroidGetJNIEnv">
+<summary>Get the Android Java Native Interface Environment of the current thread.</summary>
+<returns>
+a pointer to Java native interface object (JNIEnv) to which the
+current thread is attached, or 0 on error.
+</returns>
+<remarks>
+<para>This is the JNIEnv one needs to access the Java virtual machine from native
+code, and is needed for many Android APIs to be usable from C.</para>
+<para>The prototype of the function in SDL's code actually declare a void* return
+type, even if the implementation returns a pointer to a JNIEnv. The
+rationale being that the SDL headers can avoid including jni.h.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AndroidGetActivity">
+<summary>Retrieve the Java instance of the Android activity class.</summary>
+<returns>
+the jobject representing the instance of the Activity class of the
+Android application, or NULL on error.
+</returns>
+<remarks>
+<para>The prototype of the function in SDL's code actually declares a void*
+return type, even if the implementation returns a jobject. The rationale
+being that the SDL headers can avoid including jni.h.</para>
+<para>The jobject returned by the function is a local reference and must be
+released by the caller. See the PushLocalFrame() and PopLocalFrame() or
+DeleteLocalRef() functions of the Java native interface:</para>
+<para>https://docs.oracle.com/javase/1.5.0/docs/guide/jni/spec/functions.html</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetAndroidSDKVersion">
+<summary>Query Android API level of the current device.</summary>
+<returns>the Android API level.</returns>
+<remarks>
+<list type="bullet">
+<item><description>API level 31: Android 12</description></item>
+<item><description>API level 30: Android 11</description></item>
+<item><description>API level 29: Android 10</description></item>
+<item><description>API level 28: Android 9</description></item>
+<item><description>API level 27: Android 8.1</description></item>
+<item><description>API level 26: Android 8.0</description></item>
+<item><description>API level 25: Android 7.1</description></item>
+<item><description>API level 24: Android 7.0</description></item>
+<item><description>API level 23: Android 6.0</description></item>
+<item><description>API level 22: Android 5.1</description></item>
+<item><description>API level 21: Android 5.0</description></item>
+<item><description>API level 20: Android 4.4W</description></item>
+<item><description>API level 19: Android 4.4</description></item>
+<item><description>API level 18: Android 4.3</description></item>
+<item><description>API level 17: Android 4.2</description></item>
+<item><description>API level 16: Android 4.1</description></item>
+<item><description>API level 15: Android 4.0.3</description></item>
+<item><description>API level 14: Android 4.0</description></item>
+<item><description>API level 13: Android 3.2</description></item>
+<item><description>API level 12: Android 3.1</description></item>
+<item><description>API level 11: Android 3.0</description></item>
+<item><description>API level 10: Android 2.3.3</description></item>
+</list>
+<para>This function is available since SDL 2.0.12.</para>
+</remarks>
+</member>
+<member name="SDL_IsAndroidTV">
+<summary>Query if the application is running on Android TV.</summary>
+<returns>SDL_TRUE if this is Android TV, SDL_FALSE otherwise.</returns>
+<remarks><para>This function is available since SDL 2.0.8.</para></remarks>
+</member>
+<member name="SDL_IsChromebook">
+<summary>Query if the application is running on a Chromebook.</summary>
+<returns>SDL_TRUE if this is a Chromebook, SDL_FALSE otherwise.</returns>
+<remarks><para>This function is available since SDL 2.0.9.</para></remarks>
+</member>
+<member name="SDL_IsDeXMode">
+<summary>Query if the application is running on a Samsung DeX docking station.</summary>
+<returns>SDL_TRUE if this is a DeX docking station, SDL_FALSE otherwise.</returns>
+<remarks><para>This function is available since SDL 2.0.9.</para></remarks>
+</member>
+<member name="SDL_AndroidBackButton">
+<summary>Trigger the Android system back button behavior.</summary>
+<remarks><para>This function is available since SDL 2.0.9.</para></remarks>
+</member>
+<member name="SDL_ANDROID_EXTERNAL_STORAGE_READ">
+<summary>
+See the official Android developer guide for more information:
+http://developer.android.com/guide/topics/data/data-storage.html
+</summary>
+</member>
+<member name="SDL_AndroidGetInternalStoragePath">
+<summary>Get the path used for internal storage for this application.</summary>
+<returns>
+the path used for internal storage or NULL on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This path is unique to your application and cannot be written to by other
+applications.</para>
+<para>Your internal storage path is typically:
+<c>/data/data/your.app.package/files</c>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AndroidGetExternalStorageState">
+<summary>Get the current state of external storage.</summary>
+<returns>
+the current state of external storage on success or 0 on failure;
+call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>The current state of external storage, a bitmask of these values:
+<see cref="SDL.SDL_ANDROID_EXTERNAL_STORAGE_READ">SDL_ANDROID_EXTERNAL_STORAGE_READ</see>, <see cref="SDL.SDL_ANDROID_EXTERNAL_STORAGE_WRITE">SDL_ANDROID_EXTERNAL_STORAGE_WRITE</see>.</para>
+<para>If external storage is currently unavailable, this will return 0.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AndroidGetExternalStoragePath">
+<summary>Get the path used for external storage for this application.</summary>
+<returns>
+the path used for external storage for this application on success
+or NULL on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This path is unique to your application, but is public and can be written
+to by other applications.</para>
+<para>Your external storage path is typically:
+<c>/storage/sdcard0/Android/data/your.app.package/files</c>.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AndroidRequestPermission">
+<summary>Request permissions at runtime.</summary>
+<param name="permission">The permission to request.</param>
+<returns>SDL_TRUE if the permission was granted, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>This blocks the calling thread until the permission is granted or denied.</para>
+<para>This function is available since SDL 2.0.14.</para>
+</remarks>
+</member>
+<member name="SDL_AndroidShowToast">
+<summary>Shows an Android toast notification.</summary>
+<param name="message">text message to be shown.</param>
+<param name="duration">0=short, 1=long.</param>
+<param name="gravity">where the notification should appear on the screen.</param>
+<param name="xoffset">set this parameter only when gravity &gt;=0.</param>
+<param name="yoffset">set this parameter only when gravity &gt;=0.</param>
+<returns>0 if success, -1 if any error occurs.</returns>
+<remarks>
+<para>Toasts are a sort of lightweight notification that are unique to Android.</para>
+<para>https://developer.android.com/guide/topics/ui/notifiers/toasts</para>
+<para>Shows toast in UI thread.</para>
+<para>For the <c>gravity</c> parameter, choose a value from here, or -1 if you don't
+have a preference:</para>
+<para>https://developer.android.com/reference/android/view/Gravity</para>
+<para>This function is available since SDL 2.0.16.</para>
+</remarks>
+</member>
+<member name="SDL_AndroidSendMessage">
+<summary>Send a user command to SDLActivity.</summary>
+<param name="command">user command that must be greater or equal to 0x8000.</param>
+<param name="param1">user parameter.</param>
+<remarks>
+<para>Override "boolean onUnhandledMessage(Message msg)" to handle the message.</para>
+<para>This function is available since SDL 2.0.22.</para>
+</remarks>
+</member>
+<member name="SDL_WinRT_Path">
+<summary>WinRT / Windows Phone path types</summary>
+</member>
+<member name="SDL_WinRT_Path.SDL_WINRT_PATH_INSTALLED_LOCATION">
+<summary>
+The installed app's root directory.
+Files here are likely to be read-only.
+</summary>
+</member>
+<member name="SDL_WinRT_Path.SDL_WINRT_PATH_LOCAL_FOLDER">
+<summary>The app's local data store.  Files may be written here</summary>
+</member>
+<member name="SDL_WinRT_Path.SDL_WINRT_PATH_ROAMING_FOLDER">
+<summary>
+The app's roaming data store.  Unsupported on Windows Phone.
+Files written here may be copied to other machines via a network
+connection.
+</summary>
+</member>
+<member name="SDL_WinRT_Path.SDL_WINRT_PATH_TEMP_FOLDER">
+<summary>
+The app's temporary data store.  Unsupported on Windows Phone.
+Files written here may be deleted at any time.
+</summary>
+</member>
+<member name="SDL_WinRT_DeviceFamily">
+<summary>WinRT Device Family</summary>
+</member>
+<member name="SDL_WinRT_DeviceFamily.SDL_WINRT_DEVICEFAMILY_UNKNOWN">
+<summary>Unknown family</summary>
+</member>
+<member name="SDL_WinRT_DeviceFamily.SDL_WINRT_DEVICEFAMILY_DESKTOP">
+<summary>Desktop family</summary>
+</member>
+<member name="SDL_WinRT_DeviceFamily.SDL_WINRT_DEVICEFAMILY_MOBILE">
+<summary>Mobile family (for example smartphone)</summary>
+</member>
+<member name="SDL_WinRT_DeviceFamily.SDL_WINRT_DEVICEFAMILY_XBOX">
+<summary>XBox family</summary>
+</member>
+<member name="SDL_WinRTGetFSPathUNICODE">
+<summary>Retrieve a WinRT defined path on the local file system.</summary>
+<param name="pathType">the type of path to retrieve, one of <see cref="SDL_WinRT_Path">SDL_WinRT_Path</see>.</param>
+<returns>
+a UCS-2 string (16-bit, wide-char) containing the path, or NULL if
+the path is not available for any reason; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for
+more information.
+</returns>
+<remarks>
+<para>Not all paths are available on all versions of Windows. This is especially
+true on Windows Phone. Check the documentation for the given <see cref="SDL_WinRT_Path">SDL_WinRT_Path</see>
+for more information on which path types are supported where.</para>
+<para>Documentation on most app-specific path types on WinRT can be found on
+MSDN, at the URL:</para>
+<para>https://msdn.microsoft.com/en-us/library/windows/apps/hh464917.aspx</para>
+<para>This function is available since SDL 2.0.3.</para>
+</remarks>
+</member>
+<member name="SDL_WinRTGetFSPathUTF8">
+<summary>Retrieve a WinRT defined path on the local file system.</summary>
+<param name="pathType">the type of path to retrieve, one of <see cref="SDL_WinRT_Path">SDL_WinRT_Path</see>.</param>
+<returns>
+a UTF-8 string (8-bit, multi-byte) containing the path, or NULL if
+the path is not available for any reason; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for
+more information.
+</returns>
+<remarks>
+<para>Not all paths are available on all versions of Windows. This is especially
+true on Windows Phone. Check the documentation for the given <see cref="SDL_WinRT_Path">SDL_WinRT_Path</see>
+for more information on which path types are supported where.</para>
+<para>Documentation on most app-specific path types on WinRT can be found on
+MSDN, at the URL:</para>
+<para>https://msdn.microsoft.com/en-us/library/windows/apps/hh464917.aspx</para>
+<para>This function is available since SDL 2.0.3.</para>
+</remarks>
+</member>
+<member name="SDL_WinRTGetFSPathUTF8(SDL_WinRT_Path)">
+<summary>Retrieve a WinRT defined path on the local file system.</summary>
+<param name="pathType">the type of path to retrieve, one of <see cref="SDL_WinRT_Path">SDL_WinRT_Path</see>.</param>
+<returns>
+a UTF-8 string (8-bit, multi-byte) containing the path, or NULL if
+the path is not available for any reason; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for
+more information.
+</returns>
+<remarks>
+<para>Not all paths are available on all versions of Windows. This is especially
+true on Windows Phone. Check the documentation for the given <see cref="SDL_WinRT_Path">SDL_WinRT_Path</see>
+for more information on which path types are supported where.</para>
+<para>Documentation on most app-specific path types on WinRT can be found on
+MSDN, at the URL:</para>
+<para>https://msdn.microsoft.com/en-us/library/windows/apps/hh464917.aspx</para>
+<para>This function is available since SDL 2.0.3.</para>
+</remarks>
+</member>
+<member name="SDL_WinRTGetDeviceFamily">
+<summary>Detects the device family of WinRT platform at runtime.</summary>
+<returns>a value from the <see cref="SDL_WinRT_DeviceFamily">SDL_WinRT_DeviceFamily</see> enum.</returns>
+<remarks><para>This function is available since SDL 2.0.8.</para></remarks>
+</member>
+<member name="SDL_IsTablet">
+<summary>Query if the current device is a tablet.</summary>
+<returns>SDL_TRUE if the device is a tablet, SDL_FALSE otherwise.</returns>
+<remarks>
+<para>If SDL can't determine this, it will return SDL_FALSE.</para>
+<para>This function is available since SDL 2.0.9.</para>
+</remarks>
+</member>
+<member name="SDL_GDKGetTaskQueue">
+<summary>
+Gets a reference to the global async task queue handle for GDK,
+initializing if needed.
+</summary>
+<param name="outTaskQueue">a pointer to be filled in with task queue handle.</param>
+<returns>0 if success, -1 if any error occurs.</returns>
+<remarks>
+<para>Once you are done with the task queue, you should call
+XTaskQueueCloseHandle to reduce the reference count to avoid a resource
+leak.</para>
+<para>This function is available since SDL 2.24.0.</para>
+</remarks>
+</member>
+<member name="SDL_GDKGetTaskQueue(out nint)">
+<summary>
+Gets a reference to the global async task queue handle for GDK,
+initializing if needed.
+</summary>
+<param name="outTaskQueue">filled in with task queue handle.</param>
+<returns>0 if success, -1 if any error occurs.</returns>
+<remarks>
+<para>Once you are done with the task queue, you should call
+XTaskQueueCloseHandle to reduce the reference count to avoid a resource
+leak.</para>
+<para>This function is available since SDL 2.24.0.</para>
+</remarks>
+</member>
+<member name="SDL_GDKGetDefaultUser">
+<summary>Gets a reference to the default user handle for GDK.</summary>
+<param name="outUserHandle">
+a pointer to be filled in with the default user
+handle.
+</param>
+<returns>0 if success, -1 if any error occurs.</returns>
+<remarks>
+<para>This is effectively a synchronous version of XUserAddAsync, which always
+prefers the default user and allows a sign-in UI.</para>
+<para>This function is available since SDL 2.28.0.</para>
+</remarks>
+</member>
+<member name="SDL_GDKGetDefaultUser(out nint)">
+<summary>Gets a reference to the default user handle for GDK.</summary>
+<param name="outUserHandle">filled in with the default user handle.</param>
+<returns>0 if success, -1 if any error occurs.</returns>
+<remarks>
+<para>This is effectively a synchronous version of XUserAddAsync, which always
+prefers the default user and allows a sign-in UI.</para>
+<para>This function is available since SDL 2.28.0.</para>
+</remarks>
+</member>
+</doc>

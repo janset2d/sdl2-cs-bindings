@@ -1,0 +1,45 @@
+<!-- Adapted from the comments of SDL_gesture.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_RecordGesture">
+<summary>Begin recording a gesture on a specified touch device or all touch devices.</summary>
+<param name="touchId">the touch device id, or -1 for all touch devices.</param>
+<returns>1 on success or 0 if the specified device could not be found.</returns>
+<remarks>
+<para>If the parameter <c>touchId</c> is -1 (i.e., all devices), this function will
+always return 1, regardless of whether there actually are any devices.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_SaveAllDollarTemplates">
+<summary>Save all currently loaded Dollar Gesture templates.</summary>
+<param name="dst">a <see cref="SDL_RWops">SDL_RWops</see> to save to.</param>
+<returns>
+the number of saved templates on success or 0 on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LoadDollarTemplates"/>
+</member>
+<member name="SDL_SaveDollarTemplate">
+<summary>Save a currently loaded Dollar Gesture template.</summary>
+<param name="gestureId">a gesture id.</param>
+<param name="dst">a <see cref="SDL_RWops">SDL_RWops</see> to save to.</param>
+<returns>
+1 on success or 0 on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
+information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_LoadDollarTemplates"/>
+</member>
+<member name="SDL_LoadDollarTemplates">
+<summary>Load Dollar Gesture templates from a file.</summary>
+<param name="touchId">a touch id.</param>
+<param name="src">a <see cref="SDL_RWops">SDL_RWops</see> to load from.</param>
+<returns>
+the number of loaded templates on success or a negative error code
+(or 0) on failure; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_SaveAllDollarTemplates"/>
+</member>
+</doc>

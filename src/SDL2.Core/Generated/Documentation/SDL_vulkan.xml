@@ -1,0 +1,145 @@
+<!-- Adapted from the comments of SDL_vulkan.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_Vulkan_LoadLibrary">
+<summary>Dynamically load the Vulkan loader library.</summary>
+<param name="path">The platform dependent Vulkan loader library name or NULL.</param>
+<returns>
+0 on success or -1 if the library couldn't be loaded; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>This should be called after initializing the video driver, but before
+creating any Vulkan windows. If no Vulkan loader library is loaded, the
+default library will be loaded upon creation of the first Vulkan window.</para>
+<para>It is fairly common for Vulkan applications to link with libvulkan instead
+of explicitly loading it at run time. This will work with SDL provided the
+application links to a dynamic library and both it and SDL use the same
+search path.</para>
+<para>If you specify a non-NULL <c>path</c>, an application should retrieve all of the
+Vulkan functions it uses from the dynamic library using
+<see cref="SDL.SDL_Vulkan_GetVkGetInstanceProcAddr">SDL_Vulkan_GetVkGetInstanceProcAddr</see> unless you can guarantee <c>path</c> points
+to the same vulkan loader library the application linked to.</para>
+<para>On Apple devices, if <c>path</c> is NULL, SDL will attempt to find the
+<c>vkGetInstanceProcAddr</c> address within all the Mach-O images of the current
+process. This is because it is fairly common for Vulkan applications to
+link with libvulkan (and historically MoltenVK was provided as a static
+library). If it is not found, on macOS, SDL will attempt to load
+<c>vulkan.framework/vulkan</c>, <c>libvulkan.1.dylib</c>,
+<c>MoltenVK.framework/MoltenVK</c>, and <c>libMoltenVK.dylib</c>, in that order. On
+iOS, SDL will attempt to load <c>libMoltenVK.dylib</c>. Applications using a
+dynamic framework or .dylib must ensure it is included in its application
+bundle.</para>
+<para>On non-Apple devices, application linking with a static libvulkan is not
+supported. Either do not link to the Vulkan loader or link to a dynamic
+library version.</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+<seealso cref="SDL.SDL_Vulkan_GetVkGetInstanceProcAddr"/>
+</member>
+<member name="SDL_Vulkan_GetVkGetInstanceProcAddr">
+<summary>Get the address of the <c>vkGetInstanceProcAddr</c> function.</summary>
+<returns>the function pointer for <c>vkGetInstanceProcAddr</c> or NULL on error.</returns>
+<remarks>
+<para>This should be called after either calling <see cref="SDL.SDL_Vulkan_LoadLibrary">SDL_Vulkan_LoadLibrary()</see> or
+creating an <see cref="SDL_Window">SDL_Window</see> with the <see cref="SDL_WindowFlags.SDL_WINDOW_VULKAN">SDL_WINDOW_VULKAN</see> flag.</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+</member>
+<member name="SDL_Vulkan_UnloadLibrary">
+<summary>Unload the Vulkan library previously loaded by <see cref="SDL.SDL_Vulkan_LoadLibrary">SDL_Vulkan_LoadLibrary()</see></summary>
+<remarks><para>This function is available since SDL 2.0.6.</para></remarks>
+</member>
+<member name="SDL_Vulkan_GetInstanceExtensions">
+<summary>
+Get the names of the Vulkan instance extensions needed to create a surface
+with <see cref="SDL.SDL_Vulkan_CreateSurface(SDL_Window, nint, out ulong)">SDL_Vulkan_CreateSurface</see>.
+</summary>
+<param name="window">
+A window for which the required Vulkan instance extensions
+should be retrieved (will be deprecated in a future release).
+</param>
+<param name="pCount">
+A pointer to an unsigned int corresponding to the number of
+extensions to be returned.
+</param>
+<param name="pNames">
+NULL or a pointer to an array to be filled with required
+Vulkan instance extensions.
+</param>
+<returns>SDL_TRUE on success, SDL_FALSE on error.</returns>
+<remarks>
+<para>If <c>pNames</c> is NULL, then the number of required Vulkan instance extensions
+is returned in <c>pCount</c>. Otherwise, <c>pCount</c> must point to a variable set
+to the number of elements in the <c>pNames</c> array, and on return the variable
+is overwritten with the number of names actually written to <c>pNames</c>. If
+<c>pCount</c> is less than the number of required extensions, at most <c>pCount</c>
+structures will be written. If <c>pCount</c> is smaller than the number of
+required extensions, SDL_FALSE will be returned instead of SDL_TRUE, to
+indicate that not all the required extensions were returned.</para>
+<para>The <c>window</c> parameter is currently needed to be valid as of SDL 2.0.8,
+however, this parameter will likely be removed in future releases</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+</member>
+<member name="SDL_Vulkan_CreateSurface">
+<summary>Create a Vulkan rendering surface for a window.</summary>
+<param name="window">The window to which to attach the Vulkan surface.</param>
+<param name="instance">The Vulkan instance handle.</param>
+<param name="surface">
+A pointer to a VkSurfaceKHR handle to output the newly
+created surface.
+</param>
+<returns>SDL_TRUE on success, SDL_FALSE on error.</returns>
+<remarks>
+<para>The <c>window</c> must have been created with the <see cref="SDL_WindowFlags.SDL_WINDOW_VULKAN">SDL_WINDOW_VULKAN</see> flag and
+<c>instance</c> must have been created with extensions returned by
+<see cref="SDL.SDL_Vulkan_GetInstanceExtensions">SDL_Vulkan_GetInstanceExtensions()</see> enabled.</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+<seealso cref="SDL.SDL_Vulkan_GetInstanceExtensions"/>
+</member>
+<member name="SDL_Vulkan_CreateSurface(SDL_Window, nint, out ulong)">
+<summary>Create a Vulkan rendering surface for a window.</summary>
+<param name="window">The window to which to attach the Vulkan surface.</param>
+<param name="instance">The Vulkan instance handle.</param>
+<param name="surface">a VkSurfaceKHR handle to output the newly created surface.</param>
+<returns>SDL_TRUE on success, SDL_FALSE on error.</returns>
+<remarks>
+<para>The <c>window</c> must have been created with the <see cref="SDL_WindowFlags.SDL_WINDOW_VULKAN">SDL_WINDOW_VULKAN</see> flag and
+<c>instance</c> must have been created with extensions returned by
+<see cref="SDL.SDL_Vulkan_GetInstanceExtensions">SDL_Vulkan_GetInstanceExtensions()</see> enabled.</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+<seealso cref="SDL.SDL_Vulkan_GetInstanceExtensions"/>
+</member>
+<member name="SDL_Vulkan_GetDrawableSize">
+<summary>Get the size of the window's underlying drawable dimensions in pixels.</summary>
+<param name="window">an <see cref="SDL_Window">SDL_Window</see> for which the size is to be queried.</param>
+<param name="w">Pointer to the variable to write the width to or NULL.</param>
+<param name="h">Pointer to the variable to write the height to or NULL.</param>
+<remarks>
+<para>This may differ from <see cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)">SDL_GetWindowSize()</see> if we're rendering to a high-DPI
+drawable, i.e. the window was created with <see cref="SDL_WindowFlags.SDL_WINDOW_ALLOW_HIGHDPI">SDL_WINDOW_ALLOW_HIGHDPI</see> on a
+platform with high-DPI support (Apple calls this "Retina"), and not
+disabled by the <see cref="SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED">SDL_HINT_VIDEO_HIGHDPI_DISABLED</see> hint.</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_CreateWindow"/>
+</member>
+<member name="SDL_Vulkan_GetDrawableSize(SDL_Window, out int, out int)">
+<summary>Get the size of the window's underlying drawable dimensions in pixels.</summary>
+<param name="window">an <see cref="SDL_Window">SDL_Window</see> for which the size is to be queried.</param>
+<param name="w">filled in with the width in pixels.</param>
+<param name="h">filled in with the height in pixels.</param>
+<remarks>
+<para>This may differ from <see cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)">SDL_GetWindowSize()</see> if we're rendering to a high-DPI
+drawable, i.e. the window was created with <see cref="SDL_WindowFlags.SDL_WINDOW_ALLOW_HIGHDPI">SDL_WINDOW_ALLOW_HIGHDPI</see> on a
+platform with high-DPI support (Apple calls this "Retina"), and not
+disabled by the <see cref="SDL.SDL_HINT_VIDEO_HIGHDPI_DISABLED">SDL_HINT_VIDEO_HIGHDPI_DISABLED</see> hint.</para>
+<para>This function is available since SDL 2.0.6.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetWindowSize(SDL_Window, out int, out int)"/>
+<seealso cref="SDL.SDL_CreateWindow"/>
+</member>
+</doc>

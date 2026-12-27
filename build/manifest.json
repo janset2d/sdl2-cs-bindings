@@ -1409,6 +1409,91 @@
           "SDL_Finger": {},
           "SDL_hid_device_info": { "path": "text?" }
         },
+        "documentation": {
+          "mistakes": {
+            "SDL_Log": { "= * \\param fmt": "\\param fmt" }
+          },
+          "added_parameters": {
+            "SDL_hid_open_path": { "bExclusive": "non-zero to keep other programs from opening the device at the same time. Only Windows does this; the other systems ignore it." }
+          },
+          "friendly_sentences": {
+            "SDL_AtomicCASPtr": { "a pointer to a pointer.": "the pointer to change." },
+            "SDL_AtomicGetPtr": { "a pointer to a pointer.": "the pointer to read." },
+            "SDL_AtomicSetPtr": { "a pointer to a pointer.": "the pointer to change." },
+            "SDL_CreateWindowAndRenderer": {
+              "a pointer filled with the window, or NULL on error.": "filled with the window, or NULL on error.",
+              "a pointer filled with the renderer, or NULL on error.": "filled with the renderer, or NULL on error."
+            },
+            "SDL_DequeueAudio": { "a pointer into where audio data should be copied.": "the memory that the audio data is copied into." },
+            "SDL_EncloseFPoints": { "If `clip` is not NULL then only points inside of the clipping rectangle are considered.": null },
+            "SDL_EnclosePoints": { "If `clip` is not NULL then only points inside of the clipping rectangle are considered.": null },
+            "SDL_GL_BindTexture": { "If not NULL, `texw` and `texh` will be filled with the width and height values suitable for the provided texture.": "`texw` and `texh` will be filled with the width and height values suitable for the provided texture." },
+            "SDL_GL_GetProcAddress": { "This means that, for at least some common OpenGL implementations, if you look up a function that doesn't exist, you'll get a non-NULL result that is _NOT_ safe to call.": null },
+            "SDL_GetAudioDeviceName": { "This function is only valid after successfully initializing the audio subsystem.": null },
+            "SDL_GetClipboardText": { "This functions returns empty string if there was not enough memory left for a copy of the clipboard's content.": null },
+            "SDL_GetDefaultAudioInfo": { "If `name` is provided, will be filled with either a dynamically-allocated UTF-8 string or NULL.": "`name` will be filled with either a string or NULL." },
+            "SDL_GetDisplayDPI": { "Diagonal, horizontal and vertical DPI can all be optionally returned if the appropriate parameter is non-NULL.": "" },
+            "SDL_GetMouseState": { "You can pass NULL for either `x` or `y`.": "" },
+            "SDL_GetPrimarySelectionText": { "This functions returns empty string if there was not enough memory left for a copy of the primary selection's content.": null },
+            "SDL_GetRelativeMouseState": { "You can pass NULL for either `x` or `y`.": "" },
+            "SDL_GetShapedWindowMode": {
+              "An empty shape-mode structure to fill, or NULL to check whether the window has a shape.": "filled with the shape mode of the window.",
+              "0 if the window has a shape and, provided shape_mode was not NULL, shape_mode has been filled with the mode data, SDL_NONSHAPEABLE_WINDOW if the SDL_Window given is not a shaped window, or SDL_WINDOW_LACKS_SHAPE if the SDL_Window given is a shapeable window currently lacking a shape.": "0 if the window has a shape and `shape_mode` has been filled with the mode data, SDL_NONSHAPEABLE_WINDOW if the SDL_Window given is not a shaped window, or SDL_WINDOW_LACKS_SHAPE if the SDL_Window given is a shapeable window currently lacking a shape."
+            },
+            "SDL_GetWindowBordersSize": { "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0 (if a non-NULL pointer is provided), as if the window in question was borderless.": "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0, as if the window in question was borderless." },
+            "SDL_GetWindowData": { "the name of the pointer.": null },
+            "SDL_GetWindowOpacity": { "The parameter `opacity` is ignored if it is NULL.": "" },
+            "SDL_GetWindowPosition": { "If you do not need the value for one of the positions a NULL may be passed in the `x` or `y` parameter.": "" },
+            "SDL_GetWindowSize": { "NULL can safely be passed as the `w` or `h` parameter if the width or height value is not desired.": "" },
+            "SDL_HasIntersection": { "If either pointer is NULL the function will return SDL_FALSE.": "" },
+            "SDL_HasIntersectionF": { "If either pointer is NULL the function will return SDL_FALSE.": "" },
+            "SDL_LoadFile": { "The data is allocated with a zero byte at the end (null terminated) for convenience.": null },
+            "SDL_LockTexture": { "this is filled in with a pointer to the locked pixels, appropriately offset by the locked area.": null },
+            "SDL_MixAudio": { "SDL_MixAudioFormat(dst, src, format, len, volume);": "SDL_MixAudioFormat(dst, src, format, volume);" },
+            "SDL_MixAudioFormat": {
+              "This takes an audio buffer `src` of `len` bytes of `format` data and mixes it into `dst`, performing addition, volume adjustment, and overflow clipping.": "This takes an audio buffer `src` of `format` data and mixes it into `dst`, performing addition, volume adjustment, and overflow clipping.",
+              "The buffer pointed to by `dst` must also be `len` bytes of `format` data.": "`dst` must be as long as `src` and hold `format` data too."
+            },
+            "SDL_OpenAudio": {
+              "With two notable exceptions:": "With one notable exception:",
+              "SDL_OpenAudioDevice(NULL, 0, desired, obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);": "SDL_OpenAudioDevice(null, 0, desired, out obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);"
+            },
+            "SDL_OpenAudioDevice": {
+              "Passing in a `device` name of NULL requests the most reasonable default (and is equivalent to what SDL_OpenAudio() does to choose a device).": null,
+              "Alternately, you may pass a NULL pointer here, and call SDL_QueueAudio() with some frequency, to queue more audio samples to be played (or for capture devices, call SDL_DequeueAudio() with some frequency, to obtain audio samples).": null,
+              "If you passed a NULL callback, this value is ignored.": null
+            },
+            "SDL_PeepEvents": {
+              "`SDL_ADDEVENT`: up to `numevents` events will be added to the back of the event queue.": "`SDL_ADDEVENT`: the events in `events` will be added to the back of the event queue.",
+              "`SDL_PEEKEVENT`: `numevents` events at the front of the event queue, within the specified minimum and maximum type, will be returned to the caller and will _not_ be removed from the queue.": "`SDL_PEEKEVENT`: as many events at the front of the event queue as `events` has room for, within the specified minimum and maximum type, will be returned to the caller and will _not_ be removed from the queue.",
+              "`SDL_GETEVENT`: up to `numevents` events at the front of the event queue, within the specified minimum and maximum type, will be returned to the caller and will be removed from the queue.": "`SDL_GETEVENT`: as many events at the front of the event queue as `events` has room for, within the specified minimum and maximum type, will be returned to the caller and will be removed from the queue."
+            },
+            "SDL_PollEvent": { "while (game_is_still_running) { SDL_Event event; while (SDL_PollEvent(&event)) { // poll until all events are handled! // decide what to do with this event. } // update game state, draw the current frame }": "while (game_is_still_running)\n{\n    while (SDL_PollEvent(out var e) != 0)  // poll until all events are handled!\n    {\n        // decide what to do with this event.\n    }\n\n    // update game state, draw the current frame\n}" },
+            "SDL_RWread": {
+              "This function reads up to `maxnum` objects each of size `size` from the data source to the area pointed at by `ptr`.": "This function reads as many bytes from the data source as `ptr` has room for.",
+              "This function may read less objects than requested.": "This function may read less bytes than requested.",
+              "the number of objects read, or 0 at error or end of file; call SDL_GetError() for more information.": "the number of bytes read, or 0 at error or end of file; call SDL_GetError() for more information."
+            },
+            "SDL_RWwrite": {
+              "This function writes exactly `num` objects each of size `size` from the area pointed at by `ptr` to the stream.": "This function writes all bytes of `ptr` to the stream.",
+              "If this fails for any reason, it'll return less than `num` to demonstrate how far the write progressed.": "If this fails for any reason, it'll return less than the length of `ptr` to demonstrate how far the write progressed.",
+              "On success, it returns `num`.": "On success, it returns the length of `ptr`.",
+              "the number of objects written, which will be less than **num** on error; call SDL_GetError() for more information.": "the number of bytes written, which will be less than the length of `ptr` on error; call SDL_GetError() for more information."
+            },
+            "SDL_RenderGeometry": { "(optional) An array of integer indices into the 'vertices' array, if NULL all vertices will be rendered in sequential order.": "(optional) An array of integer indices into the 'vertices' array. If it is empty, all vertices will be rendered in sequential order." },
+            "SDL_SetError": { "if (error_code) { return SDL_SetError(\"This operation has failed: %d\", error_code); }": "if (error_code != 0)\n{\n    return SDL_SetError($\"This operation has failed: {error_code}\");\n}" },
+            "SDL_SetWindowData": { "the name of the pointer.": null },
+            "SDL_ShowMessageBox": { "the pointer to which user id of hit button should be copied.": "filled with the user id of the hit button." },
+            "SDL_Vulkan_GetDrawableSize": {
+              "Pointer to the variable to write the width to or NULL.": "filled in with the width in pixels.",
+              "Pointer to the variable to write the height to or NULL.": "filled in with the height in pixels."
+            },
+            "SDL_WaitThread": {
+              "The return code for the thread function is placed in the area pointed to by `status`, if `status` is not NULL.": "The return code for the thread function is placed in `status`.",
+              "It is safe to pass a NULL thread to this function; it is a no-op.": null
+            }
+          }
+        },
         "friendly_forms": {
           "SDL_GetAudioDriver": { "return": "utf8?" },
           "SDL_AudioInit": { "driver_name": "utf8?" },
@@ -1860,6 +1945,15 @@
         "records": {
           "IMG_Animation": { "frames": "ReadOnlySpan(count)", "delays": "ReadOnlySpan(count)" }
         },
+        "documentation": {
+          "added_parameters": {
+            "IMG_SaveJPG_RW": {
+              "freedst": "non-zero to close/free the SDL_RWops before returning, zero to leave it open.",
+              "quality": "[0; 33] is Lowest quality, [34; 66] is Middle quality, [67; 100] is Highest quality."
+            },
+            "IMG_SavePNG_RW": { "freedst": "non-zero to close/free the SDL_RWops before returning, zero to leave it open." }
+          }
+        },
         "friendly_forms": {
           "SDL_IMAGE_VERSION": { "X": "out" },
           "IMG_LoadTyped_RW": { "type": "utf8?" },
@@ -2106,6 +2200,47 @@
             "TTF_RenderUTF8",
             "TTF_VERSION"
           ]
+        },
+        "documentation": {
+          "added_parameters": {
+            "TTF_GlyphMetrics": {
+              "minx": "filled in with the left edge of the glyph, in pixels.",
+              "maxx": "filled in with the right edge of the glyph, in pixels.",
+              "miny": "filled in with the bottom edge of the glyph, in pixels.",
+              "maxy": "filled in with the top edge of the glyph, in pixels.",
+              "advance": "filled in with the distance to the next glyph, in pixels."
+            },
+            "TTF_GlyphMetrics32": {
+              "minx": "filled in with the left edge of the glyph, in pixels.",
+              "maxx": "filled in with the right edge of the glyph, in pixels.",
+              "miny": "filled in with the bottom edge of the glyph, in pixels.",
+              "maxy": "filled in with the top edge of the glyph, in pixels.",
+              "advance": "filled in with the distance to the next glyph, in pixels."
+            },
+            "TTF_RenderGlyph32_Shaded": { "bg": "the background color for the text." },
+            "TTF_RenderText_LCD_Wrapped": { "wrapLength": "the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels." },
+            "TTF_RenderText_Shaded_Wrapped": { "wrapLength": "the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels." },
+            "TTF_RenderText_Solid_Wrapped": { "wrapLength": "the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels." },
+            "TTF_RenderUNICODE_LCD_Wrapped": { "wrapLength": "the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels." },
+            "TTF_RenderUNICODE_Shaded": { "bg": "the background color for the text." },
+            "TTF_RenderUNICODE_Shaded_Wrapped": {
+              "bg": "the background color for the text.",
+              "wrapLength": "the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels."
+            },
+            "TTF_RenderUNICODE_Solid_Wrapped": { "wrapLength": "the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels." },
+            "TTF_RenderUTF8_LCD_Wrapped": { "wrapLength": "the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels." },
+            "TTF_RenderUTF8_Shaded_Wrapped": {
+              "bg": "the background color for the text.",
+              "wrapLength": "the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels."
+            },
+            "TTF_RenderUTF8_Solid_Wrapped": { "wrapLength": "the text is wrapped to multiple lines on line endings and on word boundaries if it extends beyond this value in pixels." }
+          },
+          "friendly_sentences": {
+            "TTF_SetFontScriptName": {
+              "null-terminated string of exactly 4 characters.": "a string of exactly 4 characters.",
+              "The supplied script value must be a null-terminated string of exactly four characters.": "The supplied script value must be a string of exactly four characters."
+            }
+          }
         },
         "friendly_forms": {
           "SDL_TTF_VERSION": { "X": "out" },

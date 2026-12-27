@@ -1,0 +1,6 @@
+<!-- Adapted from the comments of SDL_keycode.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_Keymod">
+<summary>Enumeration of valid key mods (possibly OR'd together).</summary>
+</member>
+</doc>

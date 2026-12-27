@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace Janset.SDL2.Mixer
 {
+    /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="MIX_InitFlags"]/*'/>
     [System.Flags]
     public enum MIX_InitFlags : int
     {
@@ -16,6 +17,7 @@ namespace Janset.SDL2.Mixer
         MIX_INIT_WAVPACK = 0x00000080,
     }
 
+    /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Chunk"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public unsafe partial struct Mix_Chunk
     {
@@ -32,6 +34,7 @@ namespace Janset.SDL2.Mixer
     }
 
     #nullable enable
+    /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Chunk"]/*'/>
     [StructLayout(LayoutKind.Sequential)]
     public readonly unsafe partial struct Mix_ChunkPtr : IEquatable<Mix_ChunkPtr>
     {
@@ -75,6 +78,7 @@ namespace Janset.SDL2.Mixer
     }
     #nullable restore
 
+    /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Fading"]/*'/>
     public enum Mix_Fading : int
     {
         MIX_NO_FADING,
@@ -82,6 +86,7 @@ namespace Janset.SDL2.Mixer
         MIX_FADING_IN,
     }
 
+    /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_MusicType"]/*'/>
     public enum Mix_MusicType : int
     {
         MUS_NONE,
@@ -102,33 +107,40 @@ namespace Janset.SDL2.Mixer
     #nullable enable
     public static unsafe partial class SDL_mixer
     {
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Linked_Version"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_Linked_Version")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const SDL_version *")]
         public static partial SDL_version* Mix_Linked_VersionPtr();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Linked_Version()"]/*'/>
         public static SDL_version Mix_Linked_Version()
         {
             var result = (nint)Mix_Linked_VersionPtr();
             return result == 0 ? default : *(SDL_version*)result;
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Init"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial MIX_InitFlags Mix_Init(MIX_InitFlags flags);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Quit"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_Quit();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_OpenAudio"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_OpenAudio(int frequency, [NativeTypeName("Uint16")] ushort format, int channels, int chunksize);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_OpenAudioDevice"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_OpenAudioDevice")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_OpenAudioDevicePtr(int frequency, [NativeTypeName("Uint16")] ushort format, int channels, int chunksize, [NativeTypeName("const char *")] byte* device, int allowed_changes);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_OpenAudioDevice(int, ushort, int, int, string, int)"]/*'/>
         public static int Mix_OpenAudioDevice(int frequency, ushort format, int channels, int chunksize, string? device, int allowed_changes)
         {
             using var deviceText = new NativeText(device, stackalloc byte[NativeText.StackSize]);
@@ -138,14 +150,17 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_PauseAudio"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_PauseAudio(int pause_on);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_QuerySpec"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_QuerySpec(int* frequency, [NativeTypeName("Uint16 *")] ushort* format, int* channels);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_QuerySpec(out int, out ushort, out int)"]/*'/>
         public static int Mix_QuerySpec(out int frequency, out ushort format, out int channels)
         {
             int frequencyValue = default;
@@ -158,18 +173,22 @@ namespace Janset.SDL2.Mixer
             return result;
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_AllocateChannels"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_AllocateChannels(int numchans);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_LoadWAV_RW"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_ChunkPtr Mix_LoadWAV_RW(SDL_RWops src, int freesrc);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_LoadWAV"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_LoadWAV")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_ChunkPtr Mix_LoadWAVPtr([NativeTypeName("const char *")] byte* file);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_LoadWAV(string)"]/*'/>
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static Mix_ChunkPtr Mix_LoadWAV(string file)
         {
@@ -180,6 +199,7 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <inheritdoc cref="Mix_LoadWAV(string)"/>
         public static Mix_ChunkPtr Mix_LoadWAV(ReadOnlySpan<byte> file)
         {
             using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
@@ -189,10 +209,12 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_LoadMUS"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_LoadMUS")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_Music Mix_LoadMUSPtr([NativeTypeName("const char *")] byte* file);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_LoadMUS(string)"]/*'/>
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static Mix_Music Mix_LoadMUS(string file)
         {
@@ -203,6 +225,7 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <inheritdoc cref="Mix_LoadMUS(string)"/>
         public static Mix_Music Mix_LoadMUS(ReadOnlySpan<byte> file)
         {
             using var fileText = new NativeText(file, stackalloc byte[NativeText.StackSize]);
@@ -212,49 +235,60 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_LoadMUS_RW"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_Music Mix_LoadMUS_RW(SDL_RWops src, int freesrc);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_LoadMUSType_RW"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_Music Mix_LoadMUSType_RW(SDL_RWops src, Mix_MusicType type, int freesrc);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_QuickLoad_WAV"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_ChunkPtr Mix_QuickLoad_WAV([NativeTypeName("Uint8 *")] byte* mem);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_QuickLoad_RAW"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_ChunkPtr Mix_QuickLoad_RAW([NativeTypeName("Uint8 *")] byte* mem, [NativeTypeName("Uint32")] uint len);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FreeChunk"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_FreeChunk(Mix_ChunkPtr chunk);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FreeMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_FreeMusic(Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetNumChunkDecoders"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GetNumChunkDecoders();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetChunkDecoder"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_GetChunkDecoder")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* Mix_GetChunkDecoderPtr(int index);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetChunkDecoder(int)"]/*'/>
         public static string? Mix_GetChunkDecoder(int index)
         {
             var result = (nint)Mix_GetChunkDecoderPtr(index);
             return result == 0 ? null : NativeText.Read(result);
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_HasChunkDecoder"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_HasChunkDecoder")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool Mix_HasChunkDecoderPtr([NativeTypeName("const char *")] byte* name);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_HasChunkDecoder(string)"]/*'/>
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static SDL_bool Mix_HasChunkDecoder(string name)
         {
@@ -265,6 +299,7 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <inheritdoc cref="Mix_HasChunkDecoder(string)"/>
         public static SDL_bool Mix_HasChunkDecoder(ReadOnlySpan<byte> name)
         {
             using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
@@ -274,25 +309,30 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetNumMusicDecoders"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GetNumMusicDecoders();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicDecoder"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_GetMusicDecoder")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* Mix_GetMusicDecoderPtr(int index);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicDecoder(int)"]/*'/>
         public static string? Mix_GetMusicDecoder(int index)
         {
             var result = (nint)Mix_GetMusicDecoderPtr(index);
             return result == 0 ? null : NativeText.Read(result);
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_HasMusicDecoder"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_HasMusicDecoder")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial SDL_bool Mix_HasMusicDecoderPtr([NativeTypeName("const char *")] byte* name);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_HasMusicDecoder(string)"]/*'/>
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
         public static SDL_bool Mix_HasMusicDecoder(string name)
         {
@@ -303,6 +343,7 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <inheritdoc cref="Mix_HasMusicDecoder(string)"/>
         public static SDL_bool Mix_HasMusicDecoder(ReadOnlySpan<byte> name)
         {
             using var nameText = new NativeText(name, stackalloc byte[NativeText.StackSize]);
@@ -312,297 +353,369 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicType"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_MusicType Mix_GetMusicType([NativeTypeName("const Mix_Music *")] Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicTitle"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* Mix_GetMusicTitle([NativeTypeName("const Mix_Music *")] Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicTitleTag"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* Mix_GetMusicTitleTag([NativeTypeName("const Mix_Music *")] Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicArtistTag"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* Mix_GetMusicArtistTag([NativeTypeName("const Mix_Music *")] Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicAlbumTag"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* Mix_GetMusicAlbumTag([NativeTypeName("const Mix_Music *")] Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicCopyrightTag"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* Mix_GetMusicCopyrightTag([NativeTypeName("const Mix_Music *")] Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetPostMix"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_SetPostMix([NativeTypeName("Mix_MixCallback")] delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, [NativeTypeName("void*")] nint arg);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_HookMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_HookMusic([NativeTypeName("Mix_MixCallback")] delegate* unmanaged[Cdecl]<nint, byte*, int, void> mix_func, [NativeTypeName("void*")] nint arg);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_HookMusicFinished"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_HookMusicFinished([NativeTypeName("Mix_MusicFinishedCallback")] delegate* unmanaged[Cdecl]<void> music_finished);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicHookData"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("void*")]
         public static partial nint Mix_GetMusicHookData();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_ChannelFinished"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_ChannelFinished([NativeTypeName("Mix_ChannelFinishedCallback")] delegate* unmanaged[Cdecl]<int, void> channel_finished);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_RegisterEffect"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_RegisterEffect(int chan, [NativeTypeName("Mix_EffectFunc_t")] delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f, [NativeTypeName("Mix_EffectDone_t")] delegate* unmanaged[Cdecl]<int, nint, void> d, [NativeTypeName("void*")] nint arg);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_UnregisterEffect"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_UnregisterEffect(int channel, [NativeTypeName("Mix_EffectFunc_t")] delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_UnregisterAllEffects"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_UnregisterAllEffects(int channel);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetPanning"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_SetPanning(int channel, [NativeTypeName("Uint8")] byte left, [NativeTypeName("Uint8")] byte right);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetPosition"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_SetPosition(int channel, [NativeTypeName("Sint16")] short angle, [NativeTypeName("Uint8")] byte distance);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetDistance"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_SetDistance(int channel, [NativeTypeName("Uint8")] byte distance);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetReverseStereo"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_SetReverseStereo(int channel, int flip);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_ReserveChannels"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_ReserveChannels(int num);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GroupChannel"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GroupChannel(int which, int tag);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GroupChannels"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GroupChannels(int from, int to, int tag);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GroupAvailable"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GroupAvailable(int tag);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GroupCount"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GroupCount(int tag);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GroupOldest"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GroupOldest(int tag);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GroupNewer"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GroupNewer(int tag);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_PlayChannel"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_PlayChannel(int channel, Mix_ChunkPtr chunk, int loops);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_PlayChannelTimed"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_PlayChannelTimed(int channel, Mix_ChunkPtr chunk, int loops, int ticks);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_PlayMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_PlayMusic(Mix_Music music, int loops);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FadeInMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_FadeInMusic(Mix_Music music, int loops, int ms);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FadeInMusicPos"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_FadeInMusicPos(Mix_Music music, int loops, int ms, double position);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FadeInChannel"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_FadeInChannel(int channel, Mix_ChunkPtr chunk, int loops, int ms);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FadeInChannelTimed"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_FadeInChannelTimed(int channel, Mix_ChunkPtr chunk, int loops, int ms, int ticks);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Volume"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_Volume(int channel, int volume);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_VolumeChunk"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_VolumeChunk(Mix_ChunkPtr chunk, int volume);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_VolumeMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_VolumeMusic(int volume);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicVolume"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GetMusicVolume(Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_MasterVolume"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_MasterVolume(int volume);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_HaltChannel"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_HaltChannel(int channel);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_HaltGroup"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_HaltGroup(int tag);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_HaltMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_HaltMusic();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_ExpireChannel"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_ExpireChannel(int channel, int ticks);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FadeOutChannel"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_FadeOutChannel(int which, int ms);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FadeOutGroup"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_FadeOutGroup(int tag, int ms);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FadeOutMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_FadeOutMusic(int ms);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FadingMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_Fading Mix_FadingMusic();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_FadingChannel"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_Fading Mix_FadingChannel(int which);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Pause"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_Pause(int channel);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Resume"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_Resume(int channel);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Paused"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_Paused(int channel);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_PauseMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_PauseMusic();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_ResumeMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_ResumeMusic();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_RewindMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_RewindMusic();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_PausedMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_PausedMusic();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_ModMusicJumpToOrder"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_ModMusicJumpToOrder(int order);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_StartTrack"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_StartTrack(Mix_Music music, int track);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetNumTracks"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GetNumTracks(Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetMusicPosition"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_SetMusicPosition(double position);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicPosition"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial double Mix_GetMusicPosition(Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_MusicDuration"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial double Mix_MusicDuration(Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicLoopStartTime"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial double Mix_GetMusicLoopStartTime(Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicLoopEndTime"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial double Mix_GetMusicLoopEndTime(Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetMusicLoopLengthTime"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial double Mix_GetMusicLoopLengthTime(Mix_Music music);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_Playing"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_Playing(int channel);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_PlayingMusic"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_PlayingMusic();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetMusicCMD"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_SetMusicCMD([NativeTypeName("const char *")] byte* command);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetSynchroValue"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_SetSynchroValue(int value);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetSynchroValue"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_GetSynchroValue();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetSoundFonts"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_SetSoundFonts([NativeTypeName("const char *")] byte* paths);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetSoundFonts"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* Mix_GetSoundFonts();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_EachSoundFont"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_EachSoundFont([NativeTypeName("Mix_EachSoundFontCallback")] delegate* unmanaged[Cdecl]<byte*, nint, int> function, [NativeTypeName("void*")] nint data);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetTimidityCfg"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_SetTimidityCfg")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int Mix_SetTimidityCfgPtr([NativeTypeName("const char *")] byte* path);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_SetTimidityCfg(string)"]/*'/>
         public static int Mix_SetTimidityCfg(string? path)
         {
             using var pathText = new NativeText(path, stackalloc byte[NativeText.StackSize]);
@@ -612,25 +725,30 @@ namespace Janset.SDL2.Mixer
             }
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetTimidityCfg"]/*'/>
         [LibraryImport("SDL2_mixer", EntryPoint = "Mix_GetTimidityCfg")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("const char *")]
         public static partial byte* Mix_GetTimidityCfgPtr();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetTimidityCfg()"]/*'/>
         public static string? Mix_GetTimidityCfg()
         {
             var result = (nint)Mix_GetTimidityCfgPtr();
             return result == 0 ? null : NativeText.Read(result);
         }
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_GetChunk"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial Mix_ChunkPtr Mix_GetChunk(int channel);
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="Mix_CloseAudio"]/*'/>
         [LibraryImport("SDL2_mixer")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void Mix_CloseAudio();
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="SDL_MIXER_MAJOR_VERSION"]/*'/>
         [NativeTypeName("#define SDL_MIXER_MAJOR_VERSION 2")]
         public const int SDL_MIXER_MAJOR_VERSION = 2;
 
@@ -649,6 +767,7 @@ namespace Janset.SDL2.Mixer
         [NativeTypeName("#define MIX_PATCHLEVEL SDL_MIXER_PATCHLEVEL")]
         public const int MIX_PATCHLEVEL = 2;
 
+        /// <include file='../Documentation/SDL_mixer.xml' path='doc/member[@name="SDL_MIXER_COMPILEDVERSION"]/*'/>
         [NativeTypeName("#define SDL_MIXER_COMPILEDVERSION SDL_VERSIONNUM(SDL_MIXER_MAJOR_VERSION, SDL_MIXER_MINOR_VERSION, SDL_MIXER_PATCHLEVEL)")]
         public const int SDL_MIXER_COMPILEDVERSION = ((2) * 1000 + (8) * 100 + (2));
 

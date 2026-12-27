@@ -1,0 +1,343 @@
+<!-- Adapted from the comments of SDL_pixels.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_PixelType">
+<summary>Pixel type.</summary>
+</member>
+<member name="SDL_BitmapOrder">
+<summary>Bitmap pixel order, high bit -&gt; low bit.</summary>
+</member>
+<member name="SDL_PackedOrder">
+<summary>Packed component order, high bit -&gt; low bit.</summary>
+</member>
+<member name="SDL_ArrayOrder">
+<summary>Array component order, low byte -&gt; high byte.</summary>
+</member>
+<member name="SDL_PackedLayout">
+<summary>Packed component layout.</summary>
+</member>
+<member name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_YV12">
+<summary>Planar mode: Y + V + U  (3 planes)</summary>
+</member>
+<member name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_IYUV">
+<summary>Planar mode: Y + U + V  (3 planes)</summary>
+</member>
+<member name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_YUY2">
+<summary>Packed mode: Y0+U0+Y1+V0 (1 plane)</summary>
+</member>
+<member name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_UYVY">
+<summary>Packed mode: U0+Y0+V0+Y1 (1 plane)</summary>
+</member>
+<member name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_YVYU">
+<summary>Packed mode: Y0+V0+Y1+U0 (1 plane)</summary>
+</member>
+<member name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_NV12">
+<summary>Planar mode: Y + U/V interleaved  (2 planes)</summary>
+</member>
+<member name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_NV21">
+<summary>Planar mode: Y + V/U interleaved  (2 planes)</summary>
+</member>
+<member name="SDL_PixelFormatEnum.SDL_PIXELFORMAT_EXTERNAL_OES">
+<summary>Android video texture format</summary>
+</member>
+<member name="SDL_Color">
+<summary>
+The bits of this structure can be directly reinterpreted as an
+integer-packed color which uses the <see cref="SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGBA32">SDL_PIXELFORMAT_RGBA32</see> format
+(<see cref="SDL_PixelFormatEnum.SDL_PIXELFORMAT_ABGR8888">SDL_PIXELFORMAT_ABGR8888</see> on little-endian systems and
+<see cref="SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGBA8888">SDL_PIXELFORMAT_RGBA8888</see> on big-endian systems).
+</summary>
+</member>
+<member name="SDL_PixelFormat">
+<summary>A structure that contains pixel format information.</summary>
+<remarks>
+<para>Everything in the pixel format structure is read-only.</para>
+<para>A pixel format has either a palette or masks. If a palette is used <c>Rmask</c>,
+<c>Gmask</c>, <c>Bmask</c>, and <c>Amask</c> will be 0.</para>
+<para>An SDL_PixelFormat describes the format of the pixel data stored at the
+<c>pixels</c> field of an <see cref="SDL_Surface">SDL_Surface</see>. Every surface stores an SDL_PixelFormat
+in the <c>format</c> field.</para>
+<para>If you wish to do pixel level modifications on a surface, then
+understanding how SDL stores its color information is essential.</para>
+<para>For information on modern pixel color spaces, see the following Wikipedia
+article: http://en.wikipedia.org/wiki/RGBA_color_space</para>
+</remarks>
+<seealso cref="SDL.SDL_ConvertSurface"/>
+<seealso cref="SDL.SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_MapRGB"/>
+<seealso cref="SDL.SDL_MapRGBA"/>
+<seealso cref="SDL.SDL_AllocFormat"/>
+</member>
+<member name="SDL_GetPixelFormatName">
+<summary>Get the human readable name of a pixel format.</summary>
+<param name="format">the pixel format to query.</param>
+<returns>
+the human readable name of the specified pixel format or
+<see cref="SDL_PixelFormatEnum.SDL_PIXELFORMAT_UNKNOWN">SDL_PIXELFORMAT_UNKNOWN</see> if the format isn't recognized.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_GetPixelFormatName(SDL_PixelFormatEnum)">
+<summary>Get the human readable name of a pixel format.</summary>
+<param name="format">the pixel format to query.</param>
+<returns>
+the human readable name of the specified pixel format or
+<see cref="SDL_PixelFormatEnum.SDL_PIXELFORMAT_UNKNOWN">SDL_PIXELFORMAT_UNKNOWN</see> if the format isn't recognized.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_PixelFormatEnumToMasks">
+<summary>Convert one of the enumerated pixel formats to a bpp value and RGBA masks.</summary>
+<param name="format">one of the <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see> values.</param>
+<param name="bpp">a bits per pixel value; usually 15, 16, or 32.</param>
+<param name="Rmask">a pointer filled in with the red mask for the format.</param>
+<param name="Gmask">a pointer filled in with the green mask for the format.</param>
+<param name="Bmask">a pointer filled in with the blue mask for the format.</param>
+<param name="Amask">a pointer filled in with the alpha mask for the format.</param>
+<returns>
+SDL_TRUE on success or SDL_FALSE if the conversion wasn't
+possible; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_PixelFormatEnumToMasks(SDL_PixelFormatEnum, out int, out uint, out uint, out uint, out uint)">
+<summary>Convert one of the enumerated pixel formats to a bpp value and RGBA masks.</summary>
+<param name="format">one of the <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see> values.</param>
+<param name="bpp">a bits per pixel value; usually 15, 16, or 32.</param>
+<param name="Rmask">filled in with the red mask for the format.</param>
+<param name="Gmask">filled in with the green mask for the format.</param>
+<param name="Bmask">filled in with the blue mask for the format.</param>
+<param name="Amask">filled in with the alpha mask for the format.</param>
+<returns>
+SDL_TRUE on success or SDL_FALSE if the conversion wasn't
+possible; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_MasksToPixelFormatEnum">
+<summary>Convert a bpp value and RGBA masks to an enumerated pixel format.</summary>
+<param name="bpp">a bits per pixel value; usually 15, 16, or 32.</param>
+<param name="Rmask">the red mask for the format.</param>
+<param name="Gmask">the green mask for the format.</param>
+<param name="Bmask">the blue mask for the format.</param>
+<param name="Amask">the alpha mask for the format.</param>
+<returns>one of the <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see> values.</returns>
+<remarks>
+<para>This will return <see cref="SDL_PixelFormatEnum.SDL_PIXELFORMAT_UNKNOWN">SDL_PIXELFORMAT_UNKNOWN</see> if the conversion wasn't
+possible.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_AllocFormat">
+<summary>Create an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure corresponding to a pixel format.</summary>
+<param name="pixel_format">one of the <see cref="SDL_PixelFormatEnum">SDL_PixelFormatEnum</see> values.</param>
+<returns>
+the new <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure or NULL on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>Returned structure may come from a shared global cache (i.e. not newly
+allocated), and hence should not be modified, especially the palette. Weird
+errors such as <c>Blit combination not supported</c> may occur.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_FreeFormat">
+<summary>Free an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure allocated by <see cref="SDL.SDL_AllocFormat">SDL_AllocFormat()</see>.</summary>
+<param name="format">the <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure to free.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_AllocPalette">
+<summary>Create a palette structure with the specified number of color entries.</summary>
+<param name="ncolors">represents the number of color entries in the color palette.</param>
+<returns>
+a new <see cref="SDL_Palette">SDL_Palette</see> structure on success or NULL on failure (e.g. if
+there wasn't enough memory); call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more
+information.
+</returns>
+<remarks>
+<para>The palette entries are initialized to white.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_SetPixelFormatPalette">
+<summary>Set the palette for a pixel format structure.</summary>
+<param name="format">the <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure that will use the palette.</param>
+<param name="palette">the <see cref="SDL_Palette">SDL_Palette</see> structure that will be used.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_AllocPalette"/>
+</member>
+<member name="SDL_SetPaletteColors">
+<summary>Set a range of colors in a palette.</summary>
+<param name="palette">the <see cref="SDL_Palette">SDL_Palette</see> structure to modify.</param>
+<param name="colors">an array of <see cref="SDL_Color">SDL_Color</see> structures to copy into the palette.</param>
+<param name="firstcolor">the index of the first palette entry to modify.</param>
+<param name="ncolors">the number of entries to modify.</param>
+<returns>
+0 on success or a negative error code if not all of the colors
+could be set; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL.SDL_AllocPalette"/>
+</member>
+<member name="SDL_FreePalette">
+<summary>Free a palette created with <see cref="SDL.SDL_AllocPalette">SDL_AllocPalette()</see>.</summary>
+<param name="palette">the <see cref="SDL_Palette">SDL_Palette</see> structure to be freed.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_MapRGB">
+<summary>Map an RGB triple to an opaque pixel value for a given pixel format.</summary>
+<param name="format">an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure describing the pixel format.</param>
+<param name="r">the red component of the pixel in the range 0-255.</param>
+<param name="g">the green component of the pixel in the range 0-255.</param>
+<param name="b">the blue component of the pixel in the range 0-255.</param>
+<returns>a pixel value.</returns>
+<remarks>
+<para>This function maps the RGB color value to the specified pixel format and
+returns the pixel value best approximating the given RGB color value for
+the given pixel format.</para>
+<para>If the format has a palette (8-bit) the index of the closest matching color
+in the palette will be returned.</para>
+<para>If the specified pixel format has an alpha component it will be returned as
+all 1 bits (fully opaque).</para>
+<para>If the pixel format bpp (color depth) is less than 32-bpp then the unused
+upper bits of the return value can safely be ignored (e.g., with a 16-bpp
+format the return value can be assigned to a Uint16, and similarly a Uint8
+for an 8-bpp format).</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"/>
+</member>
+<member name="SDL_MapRGBA">
+<summary>Map an RGBA quadruple to a pixel value for a given pixel format.</summary>
+<param name="format">
+an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure describing the format of the
+pixel.
+</param>
+<param name="r">the red component of the pixel in the range 0-255.</param>
+<param name="g">the green component of the pixel in the range 0-255.</param>
+<param name="b">the blue component of the pixel in the range 0-255.</param>
+<param name="a">the alpha component of the pixel in the range 0-255.</param>
+<returns>a pixel value.</returns>
+<remarks>
+<para>This function maps the RGBA color value to the specified pixel format and
+returns the pixel value best approximating the given RGBA color value for
+the given pixel format.</para>
+<para>If the specified pixel format has no alpha component the alpha value will
+be ignored (as it will be in formats with a palette).</para>
+<para>If the format has a palette (8-bit) the index of the closest matching color
+in the palette will be returned.</para>
+<para>If the pixel format bpp (color depth) is less than 32-bpp then the unused
+upper bits of the return value can safely be ignored (e.g., with a 16-bpp
+format the return value can be assigned to a Uint16, and similarly a Uint8
+for an 8-bpp format).</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"/>
+</member>
+<member name="SDL_GetRGB">
+<summary>Get RGB values from a pixel in the specified format.</summary>
+<param name="pixel">a pixel value.</param>
+<param name="format">
+an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure describing the format of the
+pixel.
+</param>
+<param name="r">a pointer filled in with the red component.</param>
+<param name="g">a pointer filled in with the green component.</param>
+<param name="b">a pointer filled in with the blue component.</param>
+<remarks>
+<para>This function uses the entire 8-bit [0..255] range when converting color
+components from pixel formats with less than 8-bits per RGB component
+(e.g., a completely white pixel in 16-bit RGB565 format would return [0xff,
+0xff, 0xff] not [0xf8, 0xfc, 0xf8]).</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_MapRGB"/>
+</member>
+<member name="SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)">
+<summary>Get RGB values from a pixel in the specified format.</summary>
+<param name="pixel">a pixel value.</param>
+<param name="format">
+an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure describing the format of the
+pixel.
+</param>
+<param name="r">filled in with the red component.</param>
+<param name="g">filled in with the green component.</param>
+<param name="b">filled in with the blue component.</param>
+<remarks>
+<para>This function uses the entire 8-bit [0..255] range when converting color
+components from pixel formats with less than 8-bits per RGB component
+(e.g., a completely white pixel in 16-bit RGB565 format would return [0xff,
+0xff, 0xff] not [0xf8, 0xfc, 0xf8]).</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_MapRGB"/>
+</member>
+<member name="SDL_GetRGBA">
+<summary>Get RGBA values from a pixel in the specified format.</summary>
+<param name="pixel">a pixel value.</param>
+<param name="format">
+an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure describing the format of the
+pixel.
+</param>
+<param name="r">a pointer filled in with the red component.</param>
+<param name="g">a pointer filled in with the green component.</param>
+<param name="b">a pointer filled in with the blue component.</param>
+<param name="a">a pointer filled in with the alpha component.</param>
+<remarks>
+<para>This function uses the entire 8-bit [0..255] range when converting color
+components from pixel formats with less than 8-bits per RGB component
+(e.g., a completely white pixel in 16-bit RGB565 format would return [0xff,
+0xff, 0xff] not [0xf8, 0xfc, 0xf8]).</para>
+<para>If the surface has no alpha component, the alpha will be returned as 0xff
+(100% opaque).</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_MapRGB"/>
+</member>
+<member name="SDL_GetRGBA(uint, SDL_PixelFormatPtr, out byte, out byte, out byte, out byte)">
+<summary>Get RGBA values from a pixel in the specified format.</summary>
+<param name="pixel">a pixel value.</param>
+<param name="format">
+an <see cref="SDL_PixelFormat">SDL_PixelFormat</see> structure describing the format of the
+pixel.
+</param>
+<param name="r">filled in with the red component.</param>
+<param name="g">filled in with the green component.</param>
+<param name="b">filled in with the blue component.</param>
+<param name="a">filled in with the alpha component.</param>
+<remarks>
+<para>This function uses the entire 8-bit [0..255] range when converting color
+components from pixel formats with less than 8-bits per RGB component
+(e.g., a completely white pixel in 16-bit RGB565 format would return [0xff,
+0xff, 0xff] not [0xf8, 0xfc, 0xf8]).</para>
+<para>If the surface has no alpha component, the alpha will be returned as 0xff
+(100% opaque).</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+<seealso cref="SDL.SDL_GetRGB(uint, SDL_PixelFormatPtr, out byte, out byte, out byte)"/>
+<seealso cref="SDL.SDL_MapRGB"/>
+</member>
+<member name="SDL_CalculateGammaRamp">
+<summary>Calculate a 256 entry gamma ramp for a gamma value.</summary>
+<param name="gamma">a gamma value where 0.0 is black and 1.0 is identity.</param>
+<param name="ramp">an array of 256 values filled in with the gamma ramp.</param>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_CalculateGammaRamp(float, Span{ushort})">
+<summary>Calculate a 256 entry gamma ramp for a gamma value.</summary>
+<param name="gamma">a gamma value where 0.0 is black and 1.0 is identity.</param>
+<param name="ramp">an array of 256 values filled in with the gamma ramp.</param>
+<exception cref="System.ArgumentException"><paramref name="ramp"/>: It needs 256 elements.</exception>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+</doc>

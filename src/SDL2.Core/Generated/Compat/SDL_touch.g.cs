@@ -75,23 +75,29 @@ namespace Janset.SDL2
 
     public static unsafe partial class SDL
     {
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetNumTouchDevices"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetNumTouchDevices();
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetTouchDevice"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("SDL_TouchID")]
         public static extern long SDL_GetTouchDevice(int index);
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetTouchName"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("const char *")]
         public static extern byte* SDL_GetTouchName(int index);
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetTouchDeviceType"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_TouchDeviceType SDL_GetTouchDeviceType([NativeTypeName("SDL_TouchID")] long touchID);
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetNumTouchFingers"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_GetNumTouchFingers([NativeTypeName("SDL_TouchID")] long touchID);
 
+        /// <include file='../Documentation/SDL_touch.xml' path='doc/member[@name="SDL_GetTouchFinger"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern SDL_FingerPtr SDL_GetTouchFinger([NativeTypeName("SDL_TouchID")] long touchID, int index);
 

@@ -250,6 +250,7 @@ namespace Janset.SDL2
         SDLK_ENDCALL = (SDL_SCANCODE_ENDCALL | (1 << 30)),
     }
 
+    /// <include file='../Documentation/SDL_keycode.xml' path='doc/member[@name="SDL_Keymod"]/*'/>
     [System.Flags]
     public enum SDL_Keymod : int
     {

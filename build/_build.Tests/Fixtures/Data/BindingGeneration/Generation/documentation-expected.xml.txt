@@ -1,0 +1,83 @@
+<!-- Adapted from the comments of SDL_door.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_Size">
+<summary>A size.</summary>
+<remarks>
+<code>
+| w | h |
+|---|---|
+</code>
+</remarks>
+</member>
+<member name="SDL_Size.w">
+<summary>the width, &lt; 10 &amp; &gt; 0</summary>
+</member>
+<member name="SDL_Flags">
+<summary>What a door does.</summary>
+<seealso cref="SDL_Flags.SDL_FLAG_OPEN"/>
+</member>
+<member name="SDL_Flags.SDL_FLAG_OPEN">
+<summary>open</summary>
+</member>
+<member name="SDL_HINT_SPEED">
+<summary>A variable for the speed.</summary>
+<remarks>
+<para>The values are:</para>
+<list type="bullet">
+<item><description>"0": <i>slow</i>,
+the default</description></item>
+<item><description>"1": <c>fast</c></description></item>
+</list>
+</remarks>
+</member>
+<member name="SDL_GetName">
+<summary>Get a name, which must be freed with SDL_free().</summary>
+<param name="key">the key to look up.</param>
+<returns>a pointer to a name. Call SDL_free() on it.</returns>
+<remarks>
+<para>The pointer returned is owned by the caller. It is
+never <c>NULL</c>.</para>
+<code>
+SDL_GetName("a");
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_GetName(string)">
+<summary>Get a name.</summary>
+<param name="key">the key to look up.</param>
+<returns>a name.</returns>
+<remarks>
+<para>It is
+never <c>NULL</c>.</para>
+<code>
+SDL_GetName("a");
+</code>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_Measure">
+<summary>Measure <c>count</c> points into an <see cref="SDL_Size">SDL_Size</see>.</summary>
+<param name="points">a pointer to an array of points.</param>
+<param name="count">the number of points.</param>
+<param name="size">a pointer filled in with the size, may be NULL.</param>
+<returns>0 or -1.</returns>
+<remarks>
+<para>If <c>size</c> is NULL, nothing happens. If <c>size</c> is not NULL, it is
+filled.</para>
+</remarks>
+</member>
+<member name="SDL_Measure(ReadOnlySpan{byte}, out SDL_Size)">
+<summary>Measure points into an <see cref="SDL_Size">SDL_Size</see>.</summary>
+<param name="points">an array of points.</param>
+<param name="size">filled in with the size.</param>
+<returns>0 or -1.</returns>
+<exception cref="System.ArgumentException"><paramref name="points"/>: It needs 4 elements.</exception>
+<remarks><para>It is filled.</para></remarks>
+</member>
+<member name="SDL_Say">
+<summary>Say something.</summary>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<returns>0.</returns>
+</member>
+</doc>

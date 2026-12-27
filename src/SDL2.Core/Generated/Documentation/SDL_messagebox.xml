@@ -1,0 +1,200 @@
+<!-- Adapted from the comments of SDL_messagebox.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_MessageBoxFlags">
+<summary>SDL_MessageBox flags.</summary>
+<remarks><para>If supported will display warning icon, etc.</para></remarks>
+</member>
+<member name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR">
+<summary>error dialog</summary>
+</member>
+<member name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_WARNING">
+<summary>warning dialog</summary>
+</member>
+<member name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_INFORMATION">
+<summary>informational dialog</summary>
+</member>
+<member name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT">
+<summary>buttons placed left to right</summary>
+</member>
+<member name="SDL_MessageBoxFlags.SDL_MESSAGEBOX_BUTTONS_RIGHT_TO_LEFT">
+<summary>buttons placed right to left</summary>
+</member>
+<member name="SDL_MessageBoxButtonFlags">
+<summary>Flags for <see cref="SDL_MessageBoxButtonData">SDL_MessageBoxButtonData</see>.</summary>
+</member>
+<member name="SDL_MessageBoxButtonFlags.SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT">
+<summary>Marks the default button when return is hit</summary>
+</member>
+<member name="SDL_MessageBoxButtonFlags.SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT">
+<summary>Marks the default button when escape is hit</summary>
+</member>
+<member name="SDL_MessageBoxButtonData">
+<summary>Individual button data.</summary>
+</member>
+<member name="SDL_MessageBoxButtonData.flags">
+<summary><see cref="SDL_MessageBoxButtonFlags">SDL_MessageBoxButtonFlags</see></summary>
+</member>
+<member name="SDL_MessageBoxButtonData.buttonid">
+<summary>User defined button id (value returned via <see cref="SDL.SDL_ShowMessageBox(in SDL_MessageBoxData, out int)">SDL_ShowMessageBox</see>)</summary>
+</member>
+<member name="SDL_MessageBoxButtonData.text">
+<summary>The UTF-8 button text</summary>
+</member>
+<member name="SDL_MessageBoxColor">
+<summary>RGB value used in a message box color scheme</summary>
+</member>
+<member name="SDL_MessageBoxColorScheme">
+<summary>A set of colors to use for message box dialogs</summary>
+</member>
+<member name="SDL_MessageBoxData">
+<summary>MessageBox structure containing title, text, window, etc.</summary>
+</member>
+<member name="SDL_MessageBoxData.flags">
+<summary><see cref="SDL_MessageBoxFlags">SDL_MessageBoxFlags</see></summary>
+</member>
+<member name="SDL_MessageBoxData.window">
+<summary>Parent window, can be NULL</summary>
+</member>
+<member name="SDL_MessageBoxData.title">
+<summary>UTF-8 title</summary>
+</member>
+<member name="SDL_MessageBoxData.message">
+<summary>UTF-8 message text</summary>
+</member>
+<member name="SDL_MessageBoxData.colorScheme">
+<summary><see cref="SDL_MessageBoxColorScheme">SDL_MessageBoxColorScheme</see>, can be NULL to use system settings</summary>
+</member>
+<member name="SDL_ShowMessageBox">
+<summary>Create a modal message box.</summary>
+<param name="messageboxdata">
+the <see cref="SDL_MessageBoxData">SDL_MessageBoxData</see> structure with title, text and
+other options.
+</param>
+<param name="buttonid">
+the pointer to which user id of hit button should be
+copied.
+</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>If your needs aren't complex, it might be easier to use
+<see cref="SDL.SDL_ShowSimpleMessageBox">SDL_ShowSimpleMessageBox</see>.</para>
+<para>This function should be called on the thread that created the parent
+window, or on the main thread if the messagebox has no parent. It will
+block execution of that thread until the user clicks a button or closes the
+messagebox.</para>
+<para>This function may be called at any time, even before <see cref="SDL.SDL_Init">SDL_Init()</see>. This makes
+it useful for reporting errors like a failure to create a renderer or
+OpenGL context.</para>
+<para>On X11, SDL rolls its own dialog box with X11 primitives instead of a
+formal toolkit like GTK+ or Qt.</para>
+<para>Note that if <see cref="SDL.SDL_Init">SDL_Init()</see> would fail because there isn't any available video
+target, this function is likely to fail for the same reasons. If this is a
+concern, check the return value from this function and fall back to writing
+to stderr if you can.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_ShowMessageBox(in SDL_MessageBoxData, out int)">
+<summary>Create a modal message box.</summary>
+<param name="messageboxdata">
+the <see cref="SDL_MessageBoxData">SDL_MessageBoxData</see> structure with title, text and
+other options.
+</param>
+<param name="buttonid">filled with the user id of the hit button.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>If your needs aren't complex, it might be easier to use
+<see cref="SDL.SDL_ShowSimpleMessageBox">SDL_ShowSimpleMessageBox</see>.</para>
+<para>This function should be called on the thread that created the parent
+window, or on the main thread if the messagebox has no parent. It will
+block execution of that thread until the user clicks a button or closes the
+messagebox.</para>
+<para>This function may be called at any time, even before <see cref="SDL.SDL_Init">SDL_Init()</see>. This makes
+it useful for reporting errors like a failure to create a renderer or
+OpenGL context.</para>
+<para>On X11, SDL rolls its own dialog box with X11 primitives instead of a
+formal toolkit like GTK+ or Qt.</para>
+<para>Note that if <see cref="SDL.SDL_Init">SDL_Init()</see> would fail because there isn't any available video
+target, this function is likely to fail for the same reasons. If this is a
+concern, check the return value from this function and fall back to writing
+to stderr if you can.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_ShowSimpleMessageBox">
+<summary>Display a simple modal message box.</summary>
+<param name="flags">an <see cref="SDL_MessageBoxFlags">SDL_MessageBoxFlags</see> value.</param>
+<param name="title">UTF-8 title text.</param>
+<param name="message">UTF-8 message text.</param>
+<param name="window">the parent window, or NULL for no parent.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>If your needs aren't complex, this function is preferred over
+<see cref="SDL.SDL_ShowMessageBox(in SDL_MessageBoxData, out int)">SDL_ShowMessageBox</see>.</para>
+<para><c>flags</c> may be any of the following:</para>
+<list type="bullet">
+<item><description><see cref="SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR">SDL_MESSAGEBOX_ERROR</see>: error dialog</description></item>
+<item><description><see cref="SDL_MessageBoxFlags.SDL_MESSAGEBOX_WARNING">SDL_MESSAGEBOX_WARNING</see>: warning dialog</description></item>
+<item><description><see cref="SDL_MessageBoxFlags.SDL_MESSAGEBOX_INFORMATION">SDL_MESSAGEBOX_INFORMATION</see>: informational dialog</description></item>
+</list>
+<para>This function should be called on the thread that created the parent
+window, or on the main thread if the messagebox has no parent. It will
+block execution of that thread until the user clicks a button or closes the
+messagebox.</para>
+<para>This function may be called at any time, even before <see cref="SDL.SDL_Init">SDL_Init()</see>. This makes
+it useful for reporting errors like a failure to create a renderer or
+OpenGL context.</para>
+<para>On X11, SDL rolls its own dialog box with X11 primitives instead of a
+formal toolkit like GTK+ or Qt.</para>
+<para>Note that if <see cref="SDL.SDL_Init">SDL_Init()</see> would fail because there isn't any available video
+target, this function is likely to fail for the same reasons. If this is a
+concern, check the return value from this function and fall back to writing
+to stderr if you can.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDL_ShowSimpleMessageBox(SDL_MessageBoxFlags, string, string, SDL_Window)">
+<summary>Display a simple modal message box.</summary>
+<param name="flags">an <see cref="SDL_MessageBoxFlags">SDL_MessageBoxFlags</see> value.</param>
+<param name="title">UTF-8 title text.</param>
+<param name="message">UTF-8 message text.</param>
+<param name="window">the parent window, or NULL for no parent.</param>
+<returns>
+0 on success or a negative error code on failure; call
+<see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
+</returns>
+<remarks>
+<para>If your needs aren't complex, this function is preferred over
+<see cref="SDL.SDL_ShowMessageBox(in SDL_MessageBoxData, out int)">SDL_ShowMessageBox</see>.</para>
+<para><c>flags</c> may be any of the following:</para>
+<list type="bullet">
+<item><description><see cref="SDL_MessageBoxFlags.SDL_MESSAGEBOX_ERROR">SDL_MESSAGEBOX_ERROR</see>: error dialog</description></item>
+<item><description><see cref="SDL_MessageBoxFlags.SDL_MESSAGEBOX_WARNING">SDL_MESSAGEBOX_WARNING</see>: warning dialog</description></item>
+<item><description><see cref="SDL_MessageBoxFlags.SDL_MESSAGEBOX_INFORMATION">SDL_MESSAGEBOX_INFORMATION</see>: informational dialog</description></item>
+</list>
+<para>This function should be called on the thread that created the parent
+window, or on the main thread if the messagebox has no parent. It will
+block execution of that thread until the user clicks a button or closes the
+messagebox.</para>
+<para>This function may be called at any time, even before <see cref="SDL.SDL_Init">SDL_Init()</see>. This makes
+it useful for reporting errors like a failure to create a renderer or
+OpenGL context.</para>
+<para>On X11, SDL rolls its own dialog box with X11 primitives instead of a
+formal toolkit like GTK+ or Qt.</para>
+<para>Note that if <see cref="SDL.SDL_Init">SDL_Init()</see> would fail because there isn't any available video
+target, this function is likely to fail for the same reasons. If this is a
+concern, check the return value from this function and fall back to writing
+to stderr if you can.</para>
+<para>This function is available since SDL 2.0.0.</para>
+</remarks>
+</member>
+</doc>

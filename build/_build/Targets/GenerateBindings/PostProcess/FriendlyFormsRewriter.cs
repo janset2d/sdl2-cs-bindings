@@ -16,7 +16,7 @@ namespace Build.Targets.GenerateBindings.PostProcess;
 /// </summary>
 internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : GeneratedCodeRewriter
 {
-    private const string Result = "return";
+    private const string Result = FriendlyFormKind.Result;
 
     /// <summary>A constant that is not text stops the generation in place of changing its bytes.</summary>
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);

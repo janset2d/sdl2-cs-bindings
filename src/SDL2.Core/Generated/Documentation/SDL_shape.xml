@@ -1,0 +1,147 @@
+<!-- Adapted from the comments of SDL_shape.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_CreateShapedWindow">
+<summary>
+Create a window that can be shaped with the specified position, dimensions,
+and flags.
+</summary>
+<param name="title">The title of the window, in UTF-8 encoding.</param>
+<param name="x">
+The x position of the window, <see cref="SDL.SDL_WINDOWPOS_CENTERED">SDL_WINDOWPOS_CENTERED</see>, or
+<see cref="SDL.SDL_WINDOWPOS_UNDEFINED">SDL_WINDOWPOS_UNDEFINED</see>.
+</param>
+<param name="y">
+The y position of the window, <see cref="SDL.SDL_WINDOWPOS_CENTERED">SDL_WINDOWPOS_CENTERED</see>, or
+<see cref="SDL.SDL_WINDOWPOS_UNDEFINED">SDL_WINDOWPOS_UNDEFINED</see>.
+</param>
+<param name="w">The width of the window.</param>
+<param name="h">The height of the window.</param>
+<param name="flags">
+The flags for the window, a mask of <see cref="SDL_WindowFlags.SDL_WINDOW_BORDERLESS">SDL_WINDOW_BORDERLESS</see> with
+any of the following: <see cref="SDL_WindowFlags.SDL_WINDOW_OPENGL">SDL_WINDOW_OPENGL</see>,
+<see cref="SDL_WindowFlags.SDL_WINDOW_INPUT_GRABBED">SDL_WINDOW_INPUT_GRABBED</see>, <see cref="SDL_WindowFlags.SDL_WINDOW_HIDDEN">SDL_WINDOW_HIDDEN</see>,
+<see cref="SDL_WindowFlags.SDL_WINDOW_RESIZABLE">SDL_WINDOW_RESIZABLE</see>, <see cref="SDL_WindowFlags.SDL_WINDOW_MAXIMIZED">SDL_WINDOW_MAXIMIZED</see>,
+<see cref="SDL_WindowFlags.SDL_WINDOW_MINIMIZED">SDL_WINDOW_MINIMIZED</see>, <see cref="SDL_WindowFlags.SDL_WINDOW_BORDERLESS">SDL_WINDOW_BORDERLESS</see> is always set, and
+<see cref="SDL_WindowFlags.SDL_WINDOW_FULLSCREEN">SDL_WINDOW_FULLSCREEN</see> is always unset.
+</param>
+<returns>the window created, or NULL if window creation failed.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_CreateShapedWindow(string, uint, uint, uint, uint, SDL_WindowFlags)">
+<summary>
+Create a window that can be shaped with the specified position, dimensions,
+and flags.
+</summary>
+<param name="title">The title of the window, in UTF-8 encoding.</param>
+<param name="x">
+The x position of the window, <see cref="SDL.SDL_WINDOWPOS_CENTERED">SDL_WINDOWPOS_CENTERED</see>, or
+<see cref="SDL.SDL_WINDOWPOS_UNDEFINED">SDL_WINDOWPOS_UNDEFINED</see>.
+</param>
+<param name="y">
+The y position of the window, <see cref="SDL.SDL_WINDOWPOS_CENTERED">SDL_WINDOWPOS_CENTERED</see>, or
+<see cref="SDL.SDL_WINDOWPOS_UNDEFINED">SDL_WINDOWPOS_UNDEFINED</see>.
+</param>
+<param name="w">The width of the window.</param>
+<param name="h">The height of the window.</param>
+<param name="flags">
+The flags for the window, a mask of <see cref="SDL_WindowFlags.SDL_WINDOW_BORDERLESS">SDL_WINDOW_BORDERLESS</see> with
+any of the following: <see cref="SDL_WindowFlags.SDL_WINDOW_OPENGL">SDL_WINDOW_OPENGL</see>,
+<see cref="SDL_WindowFlags.SDL_WINDOW_INPUT_GRABBED">SDL_WINDOW_INPUT_GRABBED</see>, <see cref="SDL_WindowFlags.SDL_WINDOW_HIDDEN">SDL_WINDOW_HIDDEN</see>,
+<see cref="SDL_WindowFlags.SDL_WINDOW_RESIZABLE">SDL_WINDOW_RESIZABLE</see>, <see cref="SDL_WindowFlags.SDL_WINDOW_MAXIMIZED">SDL_WINDOW_MAXIMIZED</see>,
+<see cref="SDL_WindowFlags.SDL_WINDOW_MINIMIZED">SDL_WINDOW_MINIMIZED</see>, <see cref="SDL_WindowFlags.SDL_WINDOW_BORDERLESS">SDL_WINDOW_BORDERLESS</see> is always set, and
+<see cref="SDL_WindowFlags.SDL_WINDOW_FULLSCREEN">SDL_WINDOW_FULLSCREEN</see> is always unset.
+</param>
+<returns>the window created, or NULL if window creation failed.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="SDL_IsShapedWindow">
+<summary>Return whether the given window is a shaped window.</summary>
+<param name="window">The window to query for being shaped.</param>
+<returns>
+SDL_TRUE if the window is a window that can be shaped, SDL_FALSE if
+the window is unshaped or NULL.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+</member>
+<member name="WindowShapeMode">
+<summary>An enum denoting the specific type of contents present in an <see cref="SDL_WindowShapeParams">SDL_WindowShapeParams</see> union.</summary>
+</member>
+<member name="WindowShapeMode.ShapeModeDefault">
+<summary>The default mode, a binarized alpha cutoff of 1.</summary>
+</member>
+<member name="WindowShapeMode.ShapeModeBinarizeAlpha">
+<summary>A binarized alpha cutoff with a given integer value.</summary>
+</member>
+<member name="WindowShapeMode.ShapeModeReverseBinarizeAlpha">
+<summary>A binarized alpha cutoff with a given integer value, but with the opposite comparison.</summary>
+</member>
+<member name="WindowShapeMode.ShapeModeColorKey">
+<summary>A color key is applied.</summary>
+</member>
+<member name="SDL_WindowShapeParams">
+<summary>A union containing parameters for shaped windows.</summary>
+</member>
+<member name="SDL_WindowShapeParams.binarizationCutoff">
+<summary>A cutoff alpha value for binarization of the window shape's alpha channel.</summary>
+</member>
+<member name="SDL_WindowShapeMode">
+<summary>A struct that tags the <see cref="SDL_WindowShapeParams">SDL_WindowShapeParams</see> union with an enum describing the type of its contents.</summary>
+</member>
+<member name="SDL_WindowShapeMode.mode">
+<summary>The mode of these window-shape parameters.</summary>
+</member>
+<member name="SDL_WindowShapeMode.parameters">
+<summary>Window-shape parameters.</summary>
+</member>
+<member name="SDL_SetWindowShape">
+<summary>Set the shape and parameters of a shaped window.</summary>
+<param name="window">The shaped window whose parameters should be set.</param>
+<param name="shape">A surface encoding the desired shape for the window.</param>
+<param name="shape_mode">The parameters to set for the shaped window.</param>
+<returns>
+0 on success, <see cref="SDL.SDL_INVALID_SHAPE_ARGUMENT">SDL_INVALID_SHAPE_ARGUMENT</see> on an invalid shape
+argument, or <see cref="SDL.SDL_NONSHAPEABLE_WINDOW">SDL_NONSHAPEABLE_WINDOW</see> if the <see cref="SDL_Window">SDL_Window</see> given does
+not reference a valid shaped window.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL_WindowShapeMode"/>
+</member>
+<member name="SDL_SetWindowShape(SDL_Window, SDL_SurfacePtr, ref SDL_WindowShapeMode)">
+<summary>Set the shape and parameters of a shaped window.</summary>
+<param name="window">The shaped window whose parameters should be set.</param>
+<param name="shape">A surface encoding the desired shape for the window.</param>
+<param name="shape_mode">The parameters to set for the shaped window.</param>
+<returns>
+0 on success, <see cref="SDL.SDL_INVALID_SHAPE_ARGUMENT">SDL_INVALID_SHAPE_ARGUMENT</see> on an invalid shape
+argument, or <see cref="SDL.SDL_NONSHAPEABLE_WINDOW">SDL_NONSHAPEABLE_WINDOW</see> if the <see cref="SDL_Window">SDL_Window</see> given does
+not reference a valid shaped window.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL_WindowShapeMode"/>
+</member>
+<member name="SDL_GetShapedWindowMode">
+<summary>Get the shape parameters of a shaped window.</summary>
+<param name="window">The shaped window whose parameters should be retrieved.</param>
+<param name="shape_mode">
+An empty shape-mode structure to fill, or NULL to check
+whether the window has a shape.
+</param>
+<returns>
+0 if the window has a shape and, provided shape_mode was not NULL,
+shape_mode has been filled with the mode data,
+<see cref="SDL.SDL_NONSHAPEABLE_WINDOW">SDL_NONSHAPEABLE_WINDOW</see> if the <see cref="SDL_Window">SDL_Window</see> given is not a shaped
+window, or <see cref="SDL.SDL_WINDOW_LACKS_SHAPE">SDL_WINDOW_LACKS_SHAPE</see> if the <see cref="SDL_Window">SDL_Window</see> given is a
+shapeable window currently lacking a shape.
+</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL_WindowShapeMode"/>
+</member>
+<member name="SDL_GetShapedWindowMode(SDL_Window, out SDL_WindowShapeMode)">
+<summary>Get the shape parameters of a shaped window.</summary>
+<param name="window">The shaped window whose parameters should be retrieved.</param>
+<param name="shape_mode">filled with the shape mode of the window.</param>
+<returns>0 if the window has a shape and <c>shape_mode</c> has been filled with the mode data, <see cref="SDL.SDL_NONSHAPEABLE_WINDOW">SDL_NONSHAPEABLE_WINDOW</see> if the <see cref="SDL_Window">SDL_Window</see> given is not a shaped window, or <see cref="SDL.SDL_WINDOW_LACKS_SHAPE">SDL_WINDOW_LACKS_SHAPE</see> if the <see cref="SDL_Window">SDL_Window</see> given is a shapeable window currently lacking a shape.</returns>
+<remarks><para>This function is available since SDL 2.0.0.</para></remarks>
+<seealso cref="SDL_WindowShapeMode"/>
+</member>
+</doc>

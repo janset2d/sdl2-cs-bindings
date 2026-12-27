@@ -1,0 +1,74 @@
+using System;
+using System.Runtime.InteropServices;
+
+namespace SDL2
+{
+    /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Size"]/*'/>
+    public partial struct SDL_Size
+    {
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Size.w"]/*'/>
+        public int w;
+
+        /// <summary>Ours.</summary>
+        public int h;
+    }
+
+    /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Flags"]/*'/>
+    [Flags]
+    public enum SDL_Flags : int
+    {
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Flags.SDL_FLAG_OPEN"]/*'/>
+        SDL_FLAG_OPEN = 1,
+        SDL_FLAG_SHUT = 2,
+    }
+
+    public static unsafe partial class SDL
+    {
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_HINT_SPEED"]/*'/>
+        [NativeTypeName("#define SDL_HINT_SPEED \"SDL_SPEED\"")]
+        public static ReadOnlySpan<byte> SDL_HINT_SPEED => "SDL_SPEED"u8;
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_GetName"]/*'/>
+        [DllImport("SDL2", EntryPoint = "SDL_GetName")]
+        public static extern byte* SDL_GetNamePtr(byte* key);
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_GetName(string)"]/*'/>
+        public static string SDL_GetName(string key)
+        {
+            return NativeText.ReadAndFree(SDL_GetNamePtr(null));
+        }
+
+        /// <inheritdoc cref="SDL_GetName(string)"/>
+        public static string SDL_GetName(ReadOnlySpan<byte> key)
+        {
+            return NativeText.ReadAndFree(SDL_GetNamePtr(null));
+        }
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Measure"]/*'/>
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+        [DllImport("SDL2")]
+        public static extern int SDL_Measure(byte* points, int count, SDL_Size* size);
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Measure(ReadOnlySpan{byte}, out SDL_Size)"]/*'/>
+        #if NET5_0_OR_GREATER
+        [SupportedOSPlatform("windows")]
+        #endif
+        public static int SDL_Measure(ReadOnlySpan<byte> points, out SDL_Size size)
+        {
+            if (points.Length < 4)
+            {
+                throw new ArgumentException("It needs 4 elements.", nameof(points));
+            }
+
+            return 0;
+        }
+
+        /// <include file='../Documentation/SDL_door.xml' path='doc/member[@name="SDL_Say"]/*'/>
+        public static int SDL_Say(string message)
+        {
+            return 0;
+        }
+    }
+}
