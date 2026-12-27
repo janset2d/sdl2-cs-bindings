@@ -83,6 +83,7 @@ public sealed class CallbackFormsRewriterTests
     [Arguments("SDL_SetFilter", "SDL_EventFilter", "slot", "bool (SDL_Event @event)")]
     [Arguments("SDL_SetHitTest", "SDL_HitTest", "slot of win until SDL_DestroyWindow", "SDL_HitTestResult (SDL_Window win, in SDL_Point area)")]
     [Arguments("SDL_AddEffect", "SDL_Effect", "until the call of done", "void (int chan, Span<byte> stream)")]
+    [Arguments("SDL_AddEffect", "SDL_Effect", "call", "void (int chan, Span<byte> stream)")]
     [Arguments("SDL_SetFilter", "SDL_EventFilter", "slot", "bool ref SDL_Event @event")]
     public async Task Rewrite_Should_Refuse_What_The_Header_Rules_Out(string function, string type, string lifetime, string signature)
     {

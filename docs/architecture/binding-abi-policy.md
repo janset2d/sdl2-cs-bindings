@@ -323,14 +323,18 @@ uint dev = SDL_OpenAudioDevice(null, 0, spec, out _, 0, stream => Fill(MemoryMar
 - SDL gives the number of a closed device to the next one at once. So a function that closes or destroys asks for the entry before the call and
   lets it go behind it, and a new entry takes the place of an older one with the same number.
 - A registration that SDL refuses leaves nothing behind. The format of an audio buffer stands in the record, so the buffer is a span of bytes.
-- The callback runs on the thread that SDL uses: the audio thread for the mixer, the thread of the timers, the thread that raises an event. The
-  binding holds no lock while SDL runs, so a callback may remove itself. Set and clear one slot from one thread.
+- The callback runs on the thread that SDL uses: the audio thread for the mixer, the thread of the timers, the thread that raises an event. An
+  effect has two callbacks, and the last one runs on the thread that ends the effect. The binding holds no lock while SDL runs, so an event
+  watch, a hint, a timer and a slot may end inside their own callback. An effect may not, because SDL_mixer goes on from the entry that it
+  has just freed, and an audio device may not, because the close waits for the thread of the callback. Set and clear one slot from one thread.
 - A delegate brings its own state, so the form has no user data. A record comes by `ref`, a buffer as a span and a text as a copy. Apart from
   that copy a call allocates nothing; a registration allocates its entry.
 - `SDL_Quit` forgets event watches, timers and hints without telling anyone, and so do the end of a subsystem and `SDL_ClearHints`. Their delegates
   stay until the program removes them. A removal takes the newest of two equal ones, because after a restart SDL only knows that one. An event
-  filter goes with `SDL_Quit` as well, and its delegate stays until the next one or `null`. The log output and the callbacks of the mixer
-  stay in force.
+  filter goes with `SDL_Quit` as well, and its delegate stays until the next one or `null`. The log output, the
+  assertion handler, the message hook and the callbacks of the mixer stay in force.
+- The end of the audio or the video subsystem closes devices and destroys windows without telling anyone as well, and a function pointer that takes a
+  slot says nothing about the delegate before it. SDL does not call these delegates any more. They stay until the number or the slot is used again.
 - **An exception that leaves the callback ends the process**, with its text and the name of the function. On Windows it would unwind through SDL
   to the code that called SDL, and the lock of SDL would stay held: another thread then waits for ever. A callback given as a function pointer
   has no such guard and must catch everything itself. SDL has no place that could take the exception later, so the binding does not hide it.

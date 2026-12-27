@@ -103,16 +103,19 @@ public sealed class MixerCallbackTests
             listener.OnNative(channel);
             ended.Set();
         }));
+        var quiet = Listener.Register(seen, listener => _ = Mix_RegisterEffect(2, (_, stream) => listener.OnStream(stream)));
         var never = Listener.Register(seen, listener => refused = Mix_RegisterEffect(99, (_, stream) => listener.OnStream(stream)));
 
+        var isUnregistered = Mix_UnregisterAllEffects(2) != 0;
         mixer.Play(channel: 3);
         var hasEnded = ended.Wait(TimeSpan.FromSeconds(10));
         mixer.Play(channel: 3);
         _ = Mix_HaltChannel(3);
 
         await Assert.That((registered != 0, refused, hasEnded)).IsEqualTo((true, 0, true));
+        await Assert.That(isUnregistered).IsTrue();
         await Assert.That(string.Join(' ', seen)).IsEqualTo($"stream{BufferBytes} channel3");
-        await Assert.That((kept.IsAlive, never.IsAlive)).IsEqualTo((false, false));
+        await Assert.That((kept.IsAlive, quiet.IsAlive, never.IsAlive)).IsEqualTo((false, false, false));
     }
 
     [Test]
@@ -121,12 +124,12 @@ public sealed class MixerCallbackTests
         List<string> paths = [];
         SetSoundFonts("a.sf2;ğ.sf2\0"u8);
 
-        var isRefused = Mix_EachSoundFont(path =>
+        var isAccepted = Mix_EachSoundFont(path =>
         {
             paths.Add(path);
-            return false;
+            return paths.Count == 1;
         });
-        var isAccepted = Mix_EachSoundFont(path => path == "ğ.sf2");
+        var isRefused = Mix_EachSoundFont(_ => false);
 
         await Assert.That(string.Join('|', paths)).IsEqualTo("a.sf2|ğ.sf2");
         await Assert.That((isRefused, isAccepted)).IsEqualTo((0, 1));

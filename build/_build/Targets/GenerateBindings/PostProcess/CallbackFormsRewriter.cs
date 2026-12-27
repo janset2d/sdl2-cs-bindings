@@ -185,10 +185,12 @@ internal sealed class CallbackFormsRewriter(BindingGenerationConfig profile, boo
     private static bool Fits(MethodDeclarationSyntax method, CallbackParameter callback, CallbackLifetime lifetime)
     {
         var isVoid = method.ReturnType.ToString() == "void";
+        var others = method.ParameterList.Parameters.Count(parameter => parameter.Type is FunctionPointerTypeSyntax && parameter != callback.Syntax);
         var hasOwner = method.ParameterList.Parameters.Any(parameter => parameter.Identifier.ValueText == lifetime.Owner);
         return (lifetime is { IsSlot: true, Owner.Length: 0 } ? isVoid : callback.Signature.HasUserData)
             && lifetime.EndsWithZero == callback.Signature.GivesNumber
             && (lifetime.Owner.Length == 0 || (hasOwner && !isVoid))
+            && others == (callback.Last is null ? 0 : 1)
             && (lifetime.Last.Length == 0 || (callback.Last is not null && !isVoid));
     }
 

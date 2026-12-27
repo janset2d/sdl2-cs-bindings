@@ -34,22 +34,23 @@ public sealed class OwnedCallbackTests
         using (new SdlSubsystemScope(SDL_INIT_AUDIO))
         {
             closed = Player.Open(played);
-            closed.Play(played);
+            await Assert.That(closed.Play(played)).IsTrue();
             SDL_CloseAudioDevice(closed.Device);
+            await Assert.That(closed.Listener.IsAlive).IsFalse().Because("the close lets the callback go, and not the next device with the number");
             forgotten = Player.Open(played);
-            forgotten.Play(played);
+            await Assert.That(forgotten.Play(played)).IsTrue();
         }
 
         var calls = (closed.Seen.Count, forgotten.Seen.Count);
         using SdlSubsystemScope audio = new(SDL_INIT_AUDIO);
         var last = Player.Open(played);
-        last.Play(played);
+        await Assert.That(last.Play(played)).IsTrue();
         SDL_CloseAudioDevice(last.Device);
 
         await Assert.That((forgotten.Device, last.Device)).IsEqualTo((closed.Device, closed.Device)).Because("the test is about a number that comes back");
         await Assert.That((closed.Seen[0], last.Seen[0])).IsEqualTo(($"stream{BufferSamples * sizeof(float)}", $"stream{BufferSamples * sizeof(float)}"));
         await Assert.That((closed.Seen.Count, forgotten.Seen.Count)).IsEqualTo(calls);
-        await Assert.That((closed.Listener.IsAlive, forgotten.Listener.IsAlive, last.Listener.IsAlive)).IsEqualTo((false, false, false));
+        await Assert.That((forgotten.Listener.IsAlive, last.Listener.IsAlive)).IsEqualTo((false, false));
     }
 
     [Test]
@@ -116,21 +117,22 @@ public sealed class OwnedCallbackTests
         using SdlSubsystemScope video = new(SDL_INIT_VIDEO);
         List<string> seen = [];
         List<string> messages = [];
-        var (first, second) = (Create("janset-first"), Create("janset-second"));
+        var (firstTitle, secondTitle) = ($"janset-{Guid.NewGuid()}", $"janset-{Guid.NewGuid()}");
+        var (first, second) = (Create(firstTitle), Create(secondTitle));
         var replaced = HitTest(first, seen, "replaced");
         var kept = HitTest(first, seen, "first");
         var other = HitTest(second, seen, "second");
         SDL_SetWindowsMessageHook((_, message, _, _) => messages.Add(message == Application ? "hook" : "other"));
 
-        var answer = Ask("janset-first");
-        _ = Ask("janset-second");
-        _ = PostMessageW(FindWindowW(null, "janset-first"), Application, 0, 0);
+        var answer = Ask(firstTitle);
+        _ = Ask(secondTitle);
+        _ = PostMessageW(FindWindowW(null, firstTitle), Application, 0, 0);
         SDL_PumpEvents();
         SDL_SetWindowsMessageHook(null);
-        _ = PostMessageW(FindWindowW(null, "janset-first"), Application, 0, 0);
+        _ = PostMessageW(FindWindowW(null, firstTitle), Application, 0, 0);
         SDL_PumpEvents();
         _ = SDL_SetWindowHitTest(second, null);
-        _ = Ask("janset-second");
+        _ = Ask(secondTitle);
         SDL_DestroyWindow(first);
         var isGone = (replaced.IsAlive, kept.IsAlive, other.IsAlive);
         SDL_DestroyWindow(second);
@@ -199,11 +201,11 @@ public sealed class OwnedCallbackTests
             return new Player(device, seen, listener);
         }
 
-        public void Play(ManualResetEventSlim played)
+        public bool Play(ManualResetEventSlim played)
         {
             played.Reset();
             SDL_PauseAudioDevice(Device, 0);
-            _ = played.Wait(TimeSpan.FromSeconds(10));
+            return played.Wait(TimeSpan.FromSeconds(10));
         }
     }
 }
