@@ -12,7 +12,7 @@ internal sealed class GuardedMemory : IDisposable
     public GuardedMemory(int size)
     {
         var page = Environment.SystemPageSize;
-        _writable = (size + page - 1) / page * page;
+        _writable = (Math.Max(size, 1) + page - 1) / page * page;
         _length = _writable + (2 * page);
         _start = Reserve(_length);
         First = _start + page;

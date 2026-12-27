@@ -59,9 +59,14 @@ public sealed class FriendlyFormsRewriterTests
     [Arguments("SDL_DrawLines", "points ReadOnlySpan(length)", "ReadOnlySpan(length)", "points")]
     [Arguments("SDL_GetKeys", "numkeys out, return ReadOnlySpan(16)", "ReadOnlySpan(16)", "return")]
     [Arguments("SDL_GetKeys", "numkeys out, return ReadOnlySpan(event)", "ReadOnlySpan(event)", "return")]
+    [Arguments("SDL_GetKeys", "numkeys in, return ReadOnlySpan(numkeys)", "in", "numkeys")]
+    [Arguments("SDL_GetKeys", "numkeys ref, return ReadOnlySpan(numkeys)", "ReadOnlySpan(numkeys)", "return")]
+    [Arguments("SDL_GetKeys", "numkeys pointer, return ReadOnlySpan(numkeys)", "ReadOnlySpan(numkeys)", "return")]
     [Arguments("SDL_GetFilter", "filter out", "out", "filter")]
     [Arguments("SDL_Ramp", "ramp out(256), red ReadOnlySpan?(256)", "out(256)", "ramp")]
     [Arguments("SDL_Ramp", "ramp Span(0), red ReadOnlySpan?(256)", "Span(0)", "ramp")]
+    [Arguments("SDL_Ramp", "ramp Span(256abc), red ReadOnlySpan?(256)", "Span(256abc)", "ramp")]
+    [Arguments("SDL_Ramp", "ramp Span(9999999999), red ReadOnlySpan?(256)", "Span(9999999999)", "ramp")]
     public async Task Rewrite_Should_Refuse_A_Kind_That_The_Header_Rules_Out(string function, string form, string kind, string slot)
     {
         var profile = With(function, form) with { RawForms = Profile.RawForms.Remove("A function pointer needs unsafe in every form.") };

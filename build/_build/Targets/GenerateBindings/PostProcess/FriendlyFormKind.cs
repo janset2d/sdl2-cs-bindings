@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Build.Targets.GenerateBindings.PostProcess;
@@ -22,7 +23,7 @@ internal sealed partial record FriendlyFormKind(string Name, bool TakesNull = fa
 
     public bool IsText => Name is Utf8 or Latin1 or Utf16;
 
-    public bool HasFixedLength => Length is [>= '1' and <= '9', ..];
+    public bool HasFixedLength => Length is [>= '1' and <= '9', ..] && int.TryParse(Length, NumberStyles.None, CultureInfo.InvariantCulture, out _);
 
     public static FriendlyFormKind Parse(string text) => Shape().Match(text) is { Success: true } kind
         ? new FriendlyFormKind(kind.Groups["name"].Value, kind.Groups["null"].Success, kind.Groups["length"].Value)

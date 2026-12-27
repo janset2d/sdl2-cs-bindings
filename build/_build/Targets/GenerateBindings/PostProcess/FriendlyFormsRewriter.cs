@@ -118,7 +118,7 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
 
         var form = kinds.ToDictionary(slot => slot.Key, slot => FriendlyFormKind.Parse(slot.Value), StringComparer.Ordinal);
 
-        if (slots.Find(slot => !Fits(method, slot, form[slot])) is { } misfit)
+        if (slots.Find(slot => !Fits(method, slot, form)) is { } misfit)
         {
             _errors.Add($"'{name}' takes no '{kinds[misfit]}' for {misfit}");
             return [method];
@@ -133,15 +133,12 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
         IEnumerable<MethodDeclarationSyntax> friendly = hasByteSpans
             ? [FriendlyForm(method, form, pointerName, byteSpans: false).AddAttributeLists(Priority()), FriendlyForm(method, form, pointerName, byteSpans: true)]
             : [FriendlyForm(method, form, pointerName, byteSpans: false)];
-        var forms = ClongDualDispatchRewriter.AttachReplacementTrivia(method, friendly.Prepend(PointerForm(method, pointerName)).Select(member => member.NormalizeWhitespace()));
+        var pointerForm = isRenamed ? PointerForm(method, pointerName) : method;
+        var forms = ClongDualDispatchRewriter.AttachReplacementTrivia(method, friendly.Prepend(pointerForm).Select(member => member.NormalizeWhitespace()));
 
         if (isRenamed)
         {
             _pointerForms.Add(pointerName);
-        }
-        else
-        {
-            forms = forms.Skip(1).Prepend(method.WithoutTrailingTrivia());
         }
 
         // The platform of a function stands above it in a conditional block, and it holds for every form.
@@ -164,8 +161,9 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
     }
 
     /// <summary>The header decides which kinds can stand for a slot. A wrong one would hide a write or invent a text.</summary>
-    private static bool Fits(MethodDeclarationSyntax method, string slot, FriendlyFormKind kind)
+    private static bool Fits(MethodDeclarationSyntax method, string slot, Dictionary<string, FriendlyFormKind> form)
     {
+        var kind = form[slot];
         var parameters = method.ParameterList.Parameters;
         var parameter = parameters.FirstOrDefault(parameter => parameter.Identifier.ValueText == slot);
         var type = (PointerTypeSyntax)(parameter?.Type ?? method.ReturnType);
@@ -181,7 +179,7 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
             { Name: not (FriendlyFormKind.ReadOnlySpan or FriendlyFormKind.Span), Length.Length: > 0 } => false,
             { Name: FriendlyFormKind.Pointer, TakesNull: false } => !isText,
             { Name: FriendlyFormKind.Utf8 } when parameter is null => isText,
-            { Name: FriendlyFormKind.ReadOnlySpan, TakesNull: false } when parameter is null => isValue && length is "int*",
+            { Name: FriendlyFormKind.ReadOnlySpan, TakesNull: false } when parameter is null => isValue && length is "int*" && form[kind.Length].Name == FriendlyFormKind.Out,
             _ when parameter is null => false,
             { Name: FriendlyFormKind.Utf8 } or { Name: FriendlyFormKind.Latin1, TakesNull: false } => isText && isConstant,
             { Name: FriendlyFormKind.Utf16, TakesNull: false } => isConstant && type.ToString() == "ushort*",

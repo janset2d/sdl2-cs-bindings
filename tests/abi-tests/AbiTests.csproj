@@ -44,6 +44,7 @@
     <Content Include="TestAssets\sdl2-upstream\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="TestAssets\fonts\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="TestAssets\animation\red-green.gif" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\build\manifest.json" Link="manifest.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
