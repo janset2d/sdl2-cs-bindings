@@ -34,7 +34,7 @@ runs:
     # The files with the versions of every package, tool and SDK. A project names no version, so a new reference is
     # only a download until the next key. The path is relative, because GitHub tells an absolute one apart by system.
     - name: Restore NuGet cache
-      if: inputs.save != 'true'
+      if: inputs.save != 'true' || github.ref != 'refs/heads/master'
       uses: actions/cache/restore@v6
       with:
         path: .nuget/packages
@@ -44,7 +44,7 @@ runs:
 
     # Without restore-keys, so that an entry never carries the packages of older versions.
     - name: Restore NuGet cache and save a new one
-      if: inputs.save == 'true'
+      if: inputs.save == 'true' && github.ref == 'refs/heads/master'
       uses: actions/cache@v6
       with:
         path: .nuget/packages
