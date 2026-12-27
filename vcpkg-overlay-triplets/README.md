@@ -8,7 +8,7 @@ of such a library can collide in a consumer's folder
 
 | File | Content |
 |---|---|
-| [_hybrid-common.cmake](_hybrid-common.cmake) | Everything that the triplets share: linkage, the list of SDL ports that stay dynamic, release-only builds, hidden symbols on Linux and macOS |
+| [_hybrid-common.cmake](_hybrid-common.cmake) | Everything that the triplets share: linkage, the list of SDL ports that stay dynamic, release-only builds, hidden symbols on Linux and macOS, the oldest macOS |
 | `<arch>-<system>-hybrid.cmake` | Architecture and system name, then the include of the shared fragment |
 
 The [manifest](../build/manifest.json) maps each runtime to its triplet. A new SDL port needs one change, in the

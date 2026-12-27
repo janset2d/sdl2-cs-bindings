@@ -53,6 +53,8 @@ The native build matrix covers seven desktop RIDs:
 Linux assets. The host must also provide the normal OS libraries required by SDL; bundled codecs
 do not remove all operating-system dependencies.
 
+**macOS requires 11.0 or newer.** .NET 10 and 11 themselves need a newer one.
+
 The [manifest](https://github.com/janset2d/sdl2-cs-bindings/blob/master/build/manifest.json) owns the
 native matrix and exact upstream versions. Managed framework targets are defined in
 [build properties](https://github.com/janset2d/sdl2-cs-bindings/blob/master/Directory.Build.props).

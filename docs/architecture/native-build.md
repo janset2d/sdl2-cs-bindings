@@ -28,6 +28,8 @@ Their [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) owns 
 settings: default static linkage, dynamic CRT, and a dynamic override for SDL ports.
 Unix builds hide dependency symbols; Linux also fixes ELF rpaths.
 Every triplet builds only the release configuration.
+The macOS triplets fix the oldest system at 11.0, the first one on Apple Silicon. Otherwise each library would ask
+for the macOS version of its build machine.
 Runtime rows have no strategy field; there is no strategy CLI switch.
 
 Harvest derives the binary closure from actual binaries and vcpkg metadata. It does not use a
