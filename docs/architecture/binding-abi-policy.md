@@ -337,7 +337,7 @@ allow-list. Powers-of-two values alone are not evidence of flags. Preserve KMOD_
 do not invent a flag enum from loose TTF_STYLE constants.
 
 Use a closed, C-header-cited roster to substitute existing enums into individual scalar import
-parameters, returns and struct fields. Each substitution preserves the native width and bit pattern,
+parameters, returns, struct fields and pointers to one value. Each substitution preserves the native width and bit pattern,
 including when the enum and the original integer differ in signedness. Keep C names, native entry
 points and field layout. The [generation profile](binding-generation.md#configuration-owns-scope-code-owns-mechanism)
 owns the selected slots.

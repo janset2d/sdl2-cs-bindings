@@ -145,7 +145,7 @@ public sealed class EnumTypingTests
     public async Task ApplyAsync_Should_Refuse_C_Long_And_Distinguish_Long_Long(
         [Matrix("Compat", "Modern")] string codegen,
         [Matrix("long", "long int", "signed long", "signed long int", "unsigned long", "unsigned long int",
-            "long unsigned int", "const unsigned long", "volatile long", "const volatile long int", "unsigned long *", "long long")] string annotation)
+            "long unsigned int", "const unsigned long", "volatile long", "const volatile long int", "long long")] string annotation)
     {
         var fixture = codegen == "Compat" ? "compat" : "modern";
         var managedType = annotation switch
@@ -196,12 +196,18 @@ public sealed class EnumTypingTests
         "uint**", "SDL_RendererFlags", "SDL_render.h",
         "enum-typing: sdl2-core SDL_TestEnum.flags: 'uint**' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
     [Arguments(
+        "[NativeTypeName(\"Uint32[4]\")] uint*", "SDL_RendererFlags", "SDL_render.h",
+        "enum-typing: sdl2-core SDL_TestEnum.flags: 'uint*' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
+    [Arguments(
+        "[NativeTypeName(\"unsigned long *\")] uint*", "SDL_RendererFlags", "SDL_render.h",
+        "enum-typing: sdl2-core SDL_TestEnum.flags: 'uint*' and enum 'SDL_RendererFlags' with underlying type 'int' do not have the same ABI width.")]
+    [Arguments(
         "uint", "SDL_RendererFlags", "SDL_pixels.h",
         "enum-typing: sdl2-core SDL_TestEnum.flags: expected one generated enum 'SDL_RendererFlags' in 'SDL_pixels.h'.")]
     public async Task ApplyAsync_Should_Refuse_An_Unsupported_Slot_Or_Wrong_Header(string oldType, string enumName, string header, string message)
     {
         var input = FixtureLoader.Load(CompatFixture)
-            .Replace("uint flags, uint keep", $"{oldType} flags, uint keep", StringComparison.Ordinal);
+            .Replace("[NativeTypeName(\"Uint32\")] uint flags, uint keep", $"{oldType} flags, uint keep", StringComparison.Ordinal);
         var profile = ManifestFixture.RealCoreLibrary.BindingGeneration with
         {
             FamilyId = "sdl2-core",

@@ -2777,7 +2777,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/DllImportToLibraryImportRewriter.cs": "sha256:3837eaf5ee2887b2b80f06c09db968fe6e84597dad85d8e80895fea81fc64fa7",
     "build/_build/Targets/GenerateBindings/PostProcess/ElementIndexerRewriter.cs": "sha256:a4c644e0e658b30dc1158660661bc31cc7d1361bc29781e776290fc28e5393f7",
     "build/_build/Targets/GenerateBindings/PostProcess/EnumComparisonRewriter.cs": "sha256:36f2bf8969bc6cab5fb58b0b7e2f600a297dc5c173572c19e53ac73e3237072c",
-    "build/_build/Targets/GenerateBindings/PostProcess/EnumSlotEdits.cs": "sha256:31d4c4ccb21f422bf37a09c1ec088edd7dfec4a87111b820eaf2026e28faa1c1",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumSlotEdits.cs": "sha256:9e4d9b8ba717b22d92c1a20c8d712b36b85d797a92a2bf5accba4fd7624e1425",
     "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:3b71758498895cd0c555d62a1c6bc47de857c3dbe68221f5c508c72240c75deb",
     "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
     "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:2ddd17f31df7e2f3471150820203da105accb353a3fce979213ddf225e840ec9",
@@ -2816,7 +2816,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Core/SDL2.Core.csproj": "sha256:0cdc7750ceb02896350f86c4a1ed9e70050e42821a789acec032fb633289f2d8"
   },
-  "generator_source_fingerprint": "sha256:7475759a78a6e5f1086edffc73a09f3d1918069b36d4d7247145ab88ee13ad87",
+  "generator_source_fingerprint": "sha256:e8f8aa4e2e7581ee05a35fded5c25761b892c272abbdd943b128912b9492ec35",
   "header_count": 51,
   "header_fingerprint": "sha256:55957dc572a4da57e80b54eb39031601f6f89e040c9fa957cc8d6266a749a6db",
   "header_input_count": 103,
@@ -3048,7 +3048,7 @@
     "build/binding-generation/rsp/per-header/SDL_surface.rsp": "sha256:23025721821f2f37486330d956d42d3989accd24f678a74e5a9b88ae27771d85",
     "build/binding-generation/rsp/per-header/SDL_system.rsp": "sha256:aa78f4845a41e3f189633d441e7a3206a7dc7aa923bd554fa0b2f7e0904deda7",
     "build/binding-generation/rsp/per-header/SDL_vulkan.rsp": "sha256:d50dd553c2ca671841ecd5cda5f456f9ba30c00ff06f34b0d01e7db30a5c8a97",
-    "build/binding-generation/rsp/sdl2-core.rsp": "sha256:d5df361d7a4bfc52d40b3bddfc17df3b01edb6f81148a00029cad0c65babdc83"
+    "build/binding-generation/rsp/sdl2-core.rsp": "sha256:c251bbfbafe94e9d118886a5f267d1c0546109d9c81b058b820a4402925fe31a"
   },
   "schema_version": 3,
   "selected_headers": [

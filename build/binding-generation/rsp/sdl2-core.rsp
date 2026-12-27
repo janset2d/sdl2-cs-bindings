@@ -2,8 +2,8 @@
 # SDL_PixelFormatEnum from the SDL_PixelFormat struct (Uint32 typedef in SDL2,
 # vs collapsed enum in SDL3 — ppy's `SDL_PixelFormat=uint` RSP would break SDL2).
 #
-# The two window positions are Uint32 in C, and every function that takes a
-# position takes an int. C converts by itself, C# asks for a cast.
+# The two window positions are Uint32 in C, and the functions that place a window
+# take an int, all but SDL_CreateShapedWindow. C converts by itself, C# does not.
 --with-type
 SDL_PixelFormatEnum=uint
 SDL_WINDOWPOS_UNDEFINED=int
