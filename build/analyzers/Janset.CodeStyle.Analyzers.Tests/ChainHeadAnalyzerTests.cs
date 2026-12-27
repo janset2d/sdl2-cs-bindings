@@ -94,7 +94,7 @@ internal sealed class ChainHeadAnalyzerTests
             ChainHeadData.ConditionalLink, new ChainHeadAnalyzer(), CancellationToken.None);
 
         await Assert.That(diagnostics)
-            .IsEquivalentTo(ChainHeadData.ConditionalDiagnostics, CollectionOrdering.Matching);
+            .IsEquivalentTo(ChainHeadData.ConditionalDiagnostics(), CollectionOrdering.Matching);
     }
 
     [Test]

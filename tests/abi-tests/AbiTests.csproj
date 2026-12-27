@@ -20,14 +20,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
-    <PackageReference Include="Janset.SDL2.Core.Native" VersionOverride="[$(JansetSdl2CorePackageVersion)]" PrivateAssets="all" />
-    <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
-    <PackageReference Include="Janset.SDL2.Image.Native" VersionOverride="[$(JansetSdl2ImagePackageVersion)]" PrivateAssets="all" />
-    <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
-    <PackageReference Include="Janset.SDL2.Mixer.Native" VersionOverride="[$(JansetSdl2MixerPackageVersion)]" PrivateAssets="all" />
-    <!-- slopwatch-ignore: SW006 Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. -->
-    <PackageReference Include="Janset.SDL2.Ttf.Native" VersionOverride="[$(JansetSdl2TtfPackageVersion)]" PrivateAssets="all" />
+    <PackageVersion Include="Janset.SDL2.Core.Native" Version="[$(JansetSdl2CorePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Core.Native" PrivateAssets="all" />
+    <PackageVersion Include="Janset.SDL2.Image.Native" Version="[$(JansetSdl2ImagePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Image.Native" PrivateAssets="all" />
+    <PackageVersion Include="Janset.SDL2.Mixer.Native" Version="[$(JansetSdl2MixerPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Mixer.Native" PrivateAssets="all" />
+    <PackageVersion Include="Janset.SDL2.Ttf.Native" Version="[$(JansetSdl2TtfPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Ttf.Native" PrivateAssets="all" />
     <PackageReference Include="TUnit" />
   </ItemGroup>
 

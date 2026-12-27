@@ -1,5 +1,6 @@
 using System.Formats.Tar;
 using System.IO.Compression;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using Build.Host;
@@ -38,7 +39,7 @@ public sealed partial class VerifyGlibcFloorTask : AsyncFrostingTask<BuildContex
 
         foreach (var archive in archives)
         {
-            await foreach (var (library, version) in ReadNeededVersionsAsync(context, archive))
+            await foreach (var (library, version) in ReadNeededVersionsAsync(context, archive, context.CancellationToken))
             {
                 context.Information("{0} needs glibc {1}", library, version);
 
@@ -55,13 +56,16 @@ public sealed partial class VerifyGlibcFloorTask : AsyncFrostingTask<BuildContex
         }
     }
 
-    private static async IAsyncEnumerable<(string Library, Version Version)> ReadNeededVersionsAsync(BuildContext context, FilePath archive)
+    private static async IAsyncEnumerable<(string Library, Version Version)> ReadNeededVersionsAsync(
+        BuildContext context,
+        FilePath archive,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         await using var file = context.FileSystem.GetFile(archive).OpenRead();
         await using var unpacked = new GZipStream(file, CompressionMode.Decompress);
         await using var reader = new TarReader(unpacked);
 
-        while (await reader.GetNextEntryAsync(copyData: true, context.CancellationToken) is { } entry)
+        while (await reader.GetNextEntryAsync(copyData: true, cancellationToken) is { } entry)
         {
             if (entry.DataStream is null)
             {
@@ -69,7 +73,7 @@ public sealed partial class VerifyGlibcFloorTask : AsyncFrostingTask<BuildContex
             }
 
             using var text = new StreamReader(entry.DataStream, Encoding.Latin1);
-            var versions = GlibcVersion().Matches(await text.ReadToEndAsync(context.CancellationToken)).Select(match => Version.Parse(match.Value));
+            var versions = GlibcVersion().Matches(await text.ReadToEndAsync(cancellationToken)).Select(match => Version.Parse(match.Value));
             yield return (entry.Name, versions.DefaultIfEmpty(new Version(0, 0)).Max()!);
         }
     }

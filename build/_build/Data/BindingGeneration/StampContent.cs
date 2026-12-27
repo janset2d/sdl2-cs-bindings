@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -12,16 +11,6 @@ internal static class StampContent
     public static string Normalize(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
 
     public static string Hash(string text) => "sha256:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Normalize(text))));
-
-    public static string BlobHash(string text)
-    {
-        var bytes = Encoding.UTF8.GetBytes(Normalize(text));
-        var prefix = Encoding.UTF8.GetBytes("blob " + bytes.Length.ToString(CultureInfo.InvariantCulture) + "\0");
-        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA1);
-        hash.AppendData(prefix);
-        hash.AppendData(bytes);
-        return "git-sha1:" + Convert.ToHexStringLower(hash.GetHashAndReset());
-    }
 
     public static string Canonical<T>(ICakeContext context, T value) where T : notnull
     {

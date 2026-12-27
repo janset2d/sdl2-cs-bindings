@@ -59,7 +59,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
 
         foreach (var file in generated.Where(file => file.RelativePath.EndsWith(".g.cs", StringComparison.Ordinal)))
         {
-            output.Add(file.RelativePath.Replace('\\', '/'), StampContent.BlobHash(file.Content));
+            output.Add(file.RelativePath.Replace('\\', '/'), StampContent.Hash(file.Content));
         }
 
         return new GeneratedStamp
@@ -142,7 +142,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         {
             ct.ThrowIfCancellationRequested();
             await using var stream = context.FileSystem.GetFile(file).OpenRead();
-            // A BOM is part of a Git blob, not an encoding hint to discard while checking output.
+            // A BOM is part of the file, not an encoding hint to discard while checking output.
             using var reader = new StreamReader(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), detectEncodingFromByteOrderMarks: false);
             files.Add(new GeneratedFile(root.GetRelativePath(file).FullPath, await reader.ReadToEndAsync(ct)));
         }

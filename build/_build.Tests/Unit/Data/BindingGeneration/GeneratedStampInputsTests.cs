@@ -22,7 +22,7 @@ public sealed class GeneratedStampInputsTests
     }
 
     [Test]
-    public async Task CaptureAsync_Should_Serialize_Identically_For_Reversed_Output_Discovery_And_Hash_Empty_Git_Blobs()
+    public async Task CaptureAsync_Should_Serialize_Identically_For_Reversed_Output_Discovery_And_Hash_Empty_Files()
     {
         var world = GeneratedStampWorld.Create();
         var context = world.CreateBuildContext();
@@ -36,8 +36,8 @@ public sealed class GeneratedStampInputsTests
         await repository.SaveAsync(world.RepoRoot.Combine("two"), second);
         await Assert.That(world.ReadAllText("one/.generated-stamp")).IsEqualTo(world.ReadAllText("two/.generated-stamp"));
         await Assert.That(first.GeneratedFiles.Keys).IsEquivalentTo(["A.g.cs", "Z.g.cs"], CollectionOrdering.Matching);
-        await Assert.That(first.GeneratedFiles["A.g.cs"]).IsEqualTo("git-sha1:78981922613b2afb6025042ff6bd878ac1994e85");
-        await Assert.That(first.GeneratedFiles["Z.g.cs"]).IsEqualTo("git-sha1:e69de29bb2d1d6434b8b29ae775ad8c2e48c5391");
+        await Assert.That(first.GeneratedFiles["A.g.cs"]).IsEqualTo("sha256:87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7");
+        await Assert.That(first.GeneratedFiles["Z.g.cs"]).IsEqualTo("sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
         var headers = await inputs.CaptureHeadersAsync(first, family, CancellationToken.None);
         await Assert.That(headers!.HeaderCount).IsEqualTo(1);
         await Assert.That(headers.HeaderInputCount).IsEqualTo(5);

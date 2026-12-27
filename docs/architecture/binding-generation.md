@@ -1,6 +1,6 @@
 # Binding Generation
 
-Date: 2026-12-13
+Date: 2026-12-26
 
 [ABI policy](binding-abi-policy.md) owns translation and public shape. This document owns generator
 inputs, isolation, configuration, mechanism and promotion evidence.
@@ -80,12 +80,12 @@ Schema 2 records these groups:
 | `use_platform_header_shims`, `codegen_passes`, `parse_views` | Recorded shim mode, backend/postprocess order and neutral/platform view definitions; not native-platform evidence |
 | `selected_headers`, `header_count` | Ordered direct parse inventory; excludes supplemental SDL.h and shims |
 | `header_inputs`, `header_fingerprint`, `header_input_count` | Conservative recursive inventory of every file in the family's installed include directory, including SDL.h/transitive files, plus enabled shims; the count includes supplemental inputs |
-| `generated_files`, `generated_file_count` | Complete relative `*.g.cs` inventory, including empty files and both backends; Git blob hashes computed in-process |
+| `generated_files`, `generated_file_count` | Complete relative `*.g.cs` inventory, including empty files and both backends, with a hash of each file |
 
-Content fingerprints are labelled `sha256:`; output hashes are labelled `git-sha1:` and use the Git
-blob prefix and LF-normalized UTF-8 content. JSON object keys and path inventories sort ordinally;
-semantic arrays retain their order. Serialization is UTF-8 without BOM, LF, with exactly one final
-newline. There are no execution timestamps, user names, commit IDs or machine paths.
+Every hash is labelled `sha256:` and covers LF-normalized UTF-8 content. JSON object keys and path
+inventories sort ordinally; semantic arrays retain their order. Serialization is UTF-8 without BOM,
+LF, with exactly one final newline. There are no execution timestamps, user names, commit IDs or
+machine paths.
 
 Generation captures stamps from validated staged complete-family snapshots. Source replacement and
 stamp writing share one transaction: failure or cancellation, including while writing a later stamp,

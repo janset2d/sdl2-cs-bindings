@@ -175,15 +175,9 @@ dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,exte
 
 The exclusions mirror [.slopwatch/slopwatch.json](../../.slopwatch/slopwatch.json).
 They cover generated payloads, upstream submodules, installed natives, reference clones,
-the CI package cache, scratch work and build output. Fix new findings rather than hiding them in the baseline.
-After deleting or moving code, rebuild the baseline to remove stale paths, using the same exclusions:
-
-```pwsh
-dotnet tool run slopwatch init -f --exclude "artifacts/**,external/**,vcpkg_installed/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
-```
-
-Review the baseline diff: it must not conceal a new finding. The pin stays at 0.4.2 until a newer version gives a
-project-file entry the same identity on Linux as on Windows; 0.5.0 does not, and one baseline cannot serve both.
+the CI package cache, scratch work and build output. Fix a new finding. The baseline is empty and stays
+empty: Slopwatch gives an entry of a project file another identity on Linux than on Windows, so one
+baseline cannot serve both.
 
 Agent sessions also get Slopwatch's verdict while they edit. A Claude Code `PostToolUse` hook in
 [its settings](../../.claude/settings.json) and an opencode

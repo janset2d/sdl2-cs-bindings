@@ -52,7 +52,7 @@ internal static class ChainHeadData
     public static string[] WrappedDiagnostics => Expected(WrappedInstance.IndexOf("value.Next()", StringComparison.Ordinal) + "value".Length);
     public static string[] InvocationDiagnostics => Expected(WrappedInvocation.IndexOf("Start().Next()", StringComparison.Ordinal) + "Start()".Length);
     public static string[] GeneratedDiagnostics => Expected(GeneratedControl.IndexOf("value.Next()", StringComparison.Ordinal) + "value".Length);
-    public static string[] ConditionalDiagnostics =>
+    public static string[] ConditionalDiagnostics() =>
         [.. Expected(ConditionalLink.IndexOf("value?.Next()", StringComparison.Ordinal) + "value".Length), .. ControlDiagnostics(ConditionalLink)];
 
     public static string[] ControlDiagnostics(string source) => Expected(source.LastIndexOf("value.Next()", StringComparison.Ordinal) + "value".Length);

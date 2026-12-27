@@ -14,8 +14,8 @@ no-warn: 2
 nullable: 0
 pragma: 0
 slopwatch: 14
-slopwatch-baseline: 12
-slopwatch-ignore: 6
+slopwatch-baseline: 0
+slopwatch-ignore: 2
 slopwatch-suppress: 0
 staging-marker: 0
 suppress-message: 0
@@ -219,18 +219,5 @@ slopwatch .slopwatch/slopwatch.json [] exclude = external/**
 slopwatch .slopwatch/slopwatch.json [] exclude = temp/**
 slopwatch .slopwatch/slopwatch.json [] exclude = vcpkg_installed/**
 slopwatch .slopwatch/slopwatch.json [] minSeverity = warning
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 2f79f8ef4f31ea60
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 5fd54881b35294e7
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 7ebcd48a18760e14
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 929ffbc460182bbf
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 94ff501af69e1e7c
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = 950e7df61977fa05
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = a48cc078114bab4e
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = ad5d445b27227140
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = de08ba0197cdea4e
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = e7df10e555ef0a54
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = ee119cb8d2752ffd
-slopwatch-baseline .slopwatch/baseline.json [build/msbuild/Janset.Smoke.targets] SW006 = f7114e38b2afe118
 slopwatch-ignore build/msbuild/Janset.PackageValidation.props [] SW005 | On .NET 6 and later every enum inherits ISpanFormattable from System.Enum, and the rule reports each one. The reviewed API text compares the interfaces of all other types on every framework.
 slopwatch-ignore src/native/Directory.Build.props [] SW005 | Native payload packages intentionally have no lib/ref assemblies.
-slopwatch-ignore tests/abi-tests/AbiTests.csproj [] SW006 | Exact local-feed version is supplied by tools setup; CPM cannot own generated native package versions. x4
