@@ -83,6 +83,28 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
     }
 
     [Test]
+    [WindowsOnly]
+    [Arguments("win-x64", "", "net-framework")]
+    [Arguments("win-x86", "-p:PlatformTarget=x86", "net-frameworkx86")]
+    [Arguments("win-arm64", "-p:PlatformTarget=ARM64", "net-frameworkARM64")]
+    public async Task RunAsync_Should_Start_The_Framework_Program_From_Both_Folders_With_PlatformTarget_At_Most(string rid, string architecture, string folder)
+    {
+        var world = NewSeededWorld(rid);
+
+        var result = await CreateHost(world, framework: "net472").RunAsync();
+        var publish = world.ProcessInvocations.Single(invocation => invocation.Arguments.Contains("Publish.NetFramework.csproj", StringComparison.Ordinal));
+        var programs = world.ProcessInvocations
+            .Select(invocation => invocation.Command.FullPath)
+            .Where(command => command.EndsWith("Publish.NetFramework.exe", StringComparison.Ordinal));
+
+        await Assert.That(result.Exception).IsNull();
+        await Assert.That(publish.Arguments).Matches($@"-f net472\s*{architecture}\s*-o ");
+        await Assert.That(string.Join(", ", programs)).IsEqualTo(
+            "C:/repo/tests/smoke-tests/package-smoke/Publish.NetFramework/bin/Release/net472/Publish.NetFramework.exe, " +
+            $"C:/repo/artifacts/package-consumer-smoke/{folder}/Publish.NetFramework.exe");
+    }
+
+    [Test]
     [Arguments("win-x86", "net11.0", "PackageConsumer.Smoke")]
     [Arguments("win-x86", "net10.0", "PackageConsumer.Smoke, AbiTests")]
     [Arguments("win-x64", "net11.0", "PackageConsumer.Smoke, AbiTests")]
@@ -209,7 +231,8 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
             .WithTextFile(VersionsFilePath, FixtureLoader.Load("Versions/versions-multi-family.json"))
             .WithProcessResult("dotnet", exitCode: 0, stdOut: "")
             .WithProcessResult("Publish.NativeAot", exitCode: 0, stdOut: "")
-            .WithProcessResult("Publish.NativeAot.exe", exitCode: 0, stdOut: "");
+            .WithProcessResult("Publish.NativeAot.exe", exitCode: 0, stdOut: "")
+            .WithProcessResult("Publish.NetFramework.exe", exitCode: 0, stdOut: "");
     }
 
     private static FakeCakeWorld NewSeededWorld(string rid = "win-x64")
@@ -226,6 +249,7 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
         world.WithTextFile("tests/smoke-tests/package-smoke/PackageConsumer.Smoke/PackageConsumer.Smoke.csproj", csproj);
         world.WithTextFile("tests/smoke-tests/package-smoke/Compile.NetStandard/Compile.NetStandard.csproj", csproj);
         world.WithTextFile("tests/smoke-tests/package-smoke/Publish.NativeAot/Publish.NativeAot.csproj", csproj);
+        world.WithTextFile("tests/smoke-tests/package-smoke/Publish.NetFramework/Publish.NetFramework.csproj", csproj);
     }
 
     private static void SeedFeedNupkgs(FakeCakeWorld world, params (string Family, string Version)[] entries)

@@ -45,10 +45,9 @@
         land in the same output folder. This file locates each archive via its item
         metadata and extracts with shell `tar -xzf`, which preserves symlinks on POSIX
         by default, then removes the staged archive.
-      - .NETFramework on Windows AnyCPU: the SDK does not honour runtimes/ for AnyCPU
-        projects, so we copy the per-RID *.dll files explicitly into $(TargetDir).
-        Matches the historical behaviour that shipped with this repo's .Native
-        packages for .NET Framework consumers.
+      - .NETFramework on Windows, SDK-style and old-style projects: one folder holds the DLLs of
+        one architecture, so this file selects those of the process; MSBuild copies, publishes and
+        cleans them like any other reference.
 
     Intentionally NOT supported by this file:
       - .NETFramework + runtime tar extraction (Mono on Linux/macOS). Rare path; if it
@@ -61,8 +60,7 @@
   <PropertyGroup>
     <!--
       RID resolution priority:
-        1. $(RuntimeIdentifier) — set by explicit `-r <rid>`, by <RuntimeIdentifier> in csproj,
-           or by the SDK when $(PlatformTarget) is set on .NETFramework.
+        1. $(RuntimeIdentifier) — set by explicit `-r <rid>` or by <RuntimeIdentifier> in csproj.
         2. Probe System.Runtime.InteropServices.RuntimeInformation at build time
            to derive OS+arch for the current machine (framework-dependent consumers).
     -->
@@ -71,28 +69,6 @@
     <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and $([MSBuild]::IsOSPlatform('Linux')) and $([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()) == 'Arm64'">linux-arm64</_JansetSdlEffectiveRid>
     <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and $([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()) == 'X64'">osx-x64</_JansetSdlEffectiveRid>
     <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and $([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()) == 'Arm64'">osx-arm64</_JansetSdlEffectiveRid>
-
-    <!--
-      .NETFramework on Windows: arch resolution when <RuntimeIdentifier> is unset.
-      Priority:
-        1. Explicit <Platform> (x86 / ARM64).
-        2. OSArchitecture fallback — AnyCPU consumer runs at OS arch, not MSBuild
-           process arch, so OSArchitecture is the correct inference surface (not
-           ProcessArchitecture used by the .NETCoreApp Linux/macOS branches above).
-           This mirrors the pattern used by Directory.Build.props $(BuildArch) at the
-           repo level, inlined here because Common.targets ships into consumer
-           packages without our repo-level helpers.
-        3. If neither path resolves a RID, _JansetSdlNativeErrorOnUnresolvedFrameworkRid
-           fails the build loudly. Silently picking win-x64 was the pre-fix behaviour
-           and shipped DllNotFoundException to x86 / arm64 / Prefer32Bit consumers.
-      All branches gated on $(OS) == 'Windows_NT' so .NETFramework on Mono / Linux
-      falls through to the Linux/macOS ProcessArchitecture branches above instead.
-    -->
-    <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and '$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and '$(Platform)' == 'x86'">win-x86</_JansetSdlEffectiveRid>
-    <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and '$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and '$(Platform)' == 'ARM64'">win-arm64</_JansetSdlEffectiveRid>
-    <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and '$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) == 'X64'">win-x64</_JansetSdlEffectiveRid>
-    <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and '$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) == 'Arm64'">win-arm64</_JansetSdlEffectiveRid>
-    <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and '$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) == 'X86'">win-x86</_JansetSdlEffectiveRid>
 
     <!--
       Unix = anywhere except Windows. $(OS) is set by MSBuild to 'Windows_NT' on Windows
@@ -256,110 +232,37 @@
   </Target>
 
   <!--
-    AnyCPU-arch-inference warning. Fires when the consumer did not set <RuntimeIdentifier>
-    or <Platform>, so the RID came from the OSArchitecture fallback above. The assumption
-    (OS arch == runtime arch) breaks for Prefer32Bit=true, explicit 32-bit-required EXEs,
-    or arm64 Windows running x64 binaries under emulation. We cannot detect those cases
-    at MSBuild eval time, so we emit a visible Warning instead of silently shipping the
-    wrong native DLL set.
+    .NETFramework on Windows: the DLLs of the architecture that the process will have. Only PlatformTarget says
+    that, after ResolvePackageAssets: there the SDK selects the win-x86 DLLs for a project that names no
+    architecture, and then compiles its program as AnyCPU. An old-style project has only the second hook.
+    An AnyCPU program runs as x64, on Windows ARM64 too, unless it asks for something else.
   -->
-  <Target Name="_JansetSdlNativeWarnAnyCpuArchAssumption"
-          BeforeTargets="Build"
-          Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and '$(RuntimeIdentifier)' == '' and ('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and '$(_JansetSdlEffectiveRid.StartsWith(`win-`))' == 'true' and '@(_JansetSdlNativePayload)' != ''">
-    <Warning
-      Code="JANSET_SDL_ANYCPU_ARCH_ASSUMPTION"
-      Text="AnyCPU .NETFramework consumer detected; selected native RID '$(_JansetSdlEffectiveRid)' from OSArchitecture '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString())'. If the deployed process will run under a different architecture (Prefer32Bit=true, 32BIT_REQUIRED manifest, or x64 under arm64 emulation), set &lt;RuntimeIdentifier&gt; (e.g. win-x64) or &lt;Platform&gt; (e.g. x64) explicitly in the csproj to avoid DllNotFoundException at runtime." />
-  </Target>
-
-  <!--
-    Fail-fast when .NETFramework-on-Windows cannot resolve a RID. Reached when Platform
-    is not x86/ARM64 and OSArchitecture is neither X64/Arm64/X86 (exotic / future Windows
-    arch). Silently copying nothing would ship DllNotFoundException to the consumer at
-    runtime; emitting a clear Error with the detected OSArchitecture value + remediation
-    guidance is strictly better.
-  -->
-  <Target Name="_JansetSdlNativeErrorOnUnresolvedFrameworkRid"
-          BeforeTargets="Build"
-          Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and '$(_JansetSdlEffectiveRid)' == '' and '@(_JansetSdlNativePayload)' != ''">
-    <Error
-      Code="JANSET_SDL_NATIVE_RID_UNRESOLVED"
-      Text="Unable to resolve native RID for .NETFramework consumer on Windows. &lt;RuntimeIdentifier&gt; is unset, &lt;Platform&gt; is '$(Platform)', OSArchitecture is '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString())' (expected X64, Arm64, or X86). Set &lt;RuntimeIdentifier&gt; (e.g. win-x64) or &lt;Platform&gt; (e.g. x64) explicitly in the csproj." />
-  </Target>
-
-  <!--
-    .NETFramework on Windows: explicit DLL copy, batched per payload item.
-
-    SDK-style .NETFramework projects only honour runtimes/<rid>/native/ when a
-    <RuntimeIdentifier> or non-AnyCPU <PlatformTarget> is set. AnyCPU — the
-    default for new .NETFramework SDK-style projects — leaves the runtimes/
-    directory untouched (or, if the SDK detects RID-specific package content,
-    auto-sets PlatformTarget=x86 + RuntimeIdentifier=win-x86 — see
-    https://learn.microsoft.com/en-us/nuget/create-packages/native-files-in-net-packages
-    "SDK style projects targeting .NET Framework"). For modern SDK-style net4x
-    projects with Prefer32Bit=false (the default), the apphost runs at host
-    OSArchitecture (typically x64), producing a hard process-vs-native arch
-    mismatch when the SDK chose x86 native DLLs while the process is x64
-    (BadImageFormatException at first P/Invoke).
-
-    We resolve the copy RID at target evaluation time (NOT initial property
-    eval) so we can override the SDK's auto-x86 inference based on the actual
-    host architecture, while still respecting any explicit consumer choice
-    (Platform=x86/x64/ARM64 or RuntimeIdentifier set).
-
-    Resolution priority (first match wins):
-      1. Explicit RuntimeIdentifier passed by consumer or smoke runner (`-r win-x64`).
-      2. Explicit non-AnyCPU Platform: x86/x64/ARM64 mapped to win-x86/x64/arm64.
-      3. AnyCPU + Prefer32Bit=true: win-x86 (32-bit-required intent honoured).
-      4. AnyCPU + Prefer32Bit unset/false: host OSArchitecture (the canonical
-         "AnyCPU runs at host arch" semantic). Overrides SDK auto-x86 selection.
-
-    $(TargetDir) (not $(OutDir)) matches the historical pre-S1 contract and is
-    what downstream .NETFramework tooling (e.g. NUnit console, ClickOnce
-    publish) expects.
-  -->
-  <Target Name="_JansetSdlNativeCopyDllsForFrameworkWindows"
-          AfterTargets="Build"
-          Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and '@(_JansetSdlNativePayload)' != ''"
-          Outputs="%(_JansetSdlNativePayload.Identity).copied">
+  <Target Name="_JansetSdlNativeSelectDllsForFrameworkWindows"
+          BeforeTargets="ResolveLockFileCopyLocalFiles;ResolveAssemblyReferences"
+          Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and '@(_JansetSdlNativePayload)' != ''">
 
     <PropertyGroup>
-      <!--
-        Resolve copy RID at target evaluation time. We deliberately do NOT consult
-        $(RuntimeIdentifier) — under SDK's auto-x86 inference for AnyCPU + .NETFramework
-        + native package presence, $(RuntimeIdentifier) is set to win-x86 indistinguishably
-        from a consumer who explicitly passed `-r win-x86`. The two scenarios produce
-        identical MSBuild property states, and treating SDK auto-x86 as "user intent"
-        yields the BadImageFormatException we are trying to prevent.
-
-        Resolution priority (first match wins):
-          1. Explicit Platform mapping: Platform=x86/x64/ARM64 set by consumer (or by
-             smoke runners that pass `-p:Platform=<arch>` alongside `-r <rid>`).
-          2. AnyCPU + Prefer32Bit=true → win-x86 (32-bit-required intent honoured).
-          3. AnyCPU + Prefer32Bit unset/false → host OSArchitecture (the canonical
-             "AnyCPU runs at host arch" semantic). Overrides SDK auto-x86 selection.
-      -->
-      <_JansetSdlNet4xCopyRid></_JansetSdlNet4xCopyRid>
-      <_JansetSdlNet4xCopyRid Condition="'$(Platform)' == 'x64'">win-x64</_JansetSdlNet4xCopyRid>
-      <_JansetSdlNet4xCopyRid Condition="'$(Platform)' == 'x86'">win-x86</_JansetSdlNet4xCopyRid>
-      <_JansetSdlNet4xCopyRid Condition="'$(Platform)' == 'ARM64'">win-arm64</_JansetSdlNet4xCopyRid>
-      <_JansetSdlNet4xCopyRid Condition="'$(_JansetSdlNet4xCopyRid)' == '' and ('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and '$(Prefer32Bit)' == 'true'">win-x86</_JansetSdlNet4xCopyRid>
-      <_JansetSdlNet4xCopyRid Condition="'$(_JansetSdlNet4xCopyRid)' == '' and ('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) == 'X64'">win-x64</_JansetSdlNet4xCopyRid>
-      <_JansetSdlNet4xCopyRid Condition="'$(_JansetSdlNet4xCopyRid)' == '' and ('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) == 'Arm64'">win-arm64</_JansetSdlNet4xCopyRid>
-      <_JansetSdlNet4xCopyRid Condition="'$(_JansetSdlNet4xCopyRid)' == '' and ('$(Platform)' == '' or '$(Platform)' == 'AnyCPU') and $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) == 'X86'">win-x86</_JansetSdlNet4xCopyRid>
+      <_JansetSdlOsArch>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</_JansetSdlOsArch>
+      <_JansetSdlProcessArch Condition="'$(PlatformTarget)' != 'AnyCPU'">$(PlatformTarget.ToLowerInvariant())</_JansetSdlProcessArch>
+      <_JansetSdlProcessArch Condition="'$(_JansetSdlProcessArch)' == '' and ('$(Prefer32Bit)' == 'true' or '$(_JansetSdlOsArch)' == 'X86')">x86</_JansetSdlProcessArch>
+      <_JansetSdlArchDependsOnMachine Condition="'$(_JansetSdlProcessArch)' == '' and '$(PreferNativeArm64)' == 'true'">true</_JansetSdlArchDependsOnMachine>
+      <_JansetSdlProcessArch Condition="'$(_JansetSdlArchDependsOnMachine)' == 'true' and '$(_JansetSdlOsArch)' == 'Arm64'">arm64</_JansetSdlProcessArch>
+      <_JansetSdlProcessArch Condition="'$(_JansetSdlProcessArch)' == ''">x64</_JansetSdlProcessArch>
     </PropertyGroup>
 
     <ItemGroup>
-      <_JansetSdlNativeDllForCopy Include="%(_JansetSdlNativePayload.PackageRoot)runtimes/$(_JansetSdlNet4xCopyRid)/native/*.dll"
-                                  Condition="'$(_JansetSdlNet4xCopyRid)' != ''" />
+      <_JansetSdlNativeDll Include="%(_JansetSdlNativePayload.PackageRoot)runtimes/win-*/native/*.dll" />
+      <NativeCopyLocalItems Remove="@(_JansetSdlNativeDll)" />
+      <_JansetSdlSelectedNativeDll Include="%(_JansetSdlNativePayload.PackageRoot)runtimes/win-$(_JansetSdlProcessArch)/native/*.dll" />
+      <ReferenceCopyLocalPaths Include="@(_JansetSdlSelectedNativeDll)" />
     </ItemGroup>
 
-    <Message Importance="normal"
-             Condition="'@(_JansetSdlNativeDllForCopy)' != ''"
-             Text="[%(_JansetSdlNativePayload.Identity)] copying $(_JansetSdlNet4xCopyRid) DLLs to '$(TargetDir)' (Platform=$(Platform), Prefer32Bit=$(Prefer32Bit); ignoring SDK-inferred RuntimeIdentifier=$(RuntimeIdentifier))." />
+    <Error Code="JANSET_SDL_NATIVE_ARCH_UNSUPPORTED"
+           Condition="'@(_JansetSdlSelectedNativeDll)' == ''"
+           Text="The Janset.SDL2 packages hold no native libraries for win-$(_JansetSdlProcessArch). Set PlatformTarget to x64, x86 or ARM64." />
 
-    <Copy SourceFiles="@(_JansetSdlNativeDllForCopy)"
-          DestinationFolder="$(TargetDir)"
-          SkipUnchangedFiles="true"
-          Condition="'@(_JansetSdlNativeDllForCopy)' != ''" />
+    <Warning Code="JANSET_SDL_NATIVE_ARCH_DEPENDS_ON_MACHINE"
+             Condition="'$(_JansetSdlArchDependsOnMachine)' == 'true'"
+             Text="With PreferNativeArm64 this program runs as ARM64 on ARM64 Windows and as x64 elsewhere, and its folder holds the native SDL libraries of one of them, here win-$(_JansetSdlProcessArch). Set PlatformTarget to ARM64 or x64 instead, and build once for each." />
   </Target>
 </Project>

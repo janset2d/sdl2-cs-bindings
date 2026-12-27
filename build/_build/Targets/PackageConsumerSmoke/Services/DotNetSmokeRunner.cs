@@ -34,17 +34,21 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
         Execute("dotnet", description, arguments, workingDirectory, echoStdout: true, environmentVariables: null);
     }
 
-    /// <summary>Publishes with <c>dotnet publish</c> and then starts the published program, which must end with 0.</summary>
-    public void PublishAndRun(string description, ProcessArgumentBuilder arguments, FilePath program, DirectoryPath workingDirectory)
+    /// <summary>Publishes with <c>dotnet publish</c> and then starts each program, which must end with 0.</summary>
+    public void PublishAndRun(string description, ProcessArgumentBuilder arguments, IReadOnlyList<FilePath> programs, DirectoryPath workingDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(description);
         ArgumentNullException.ThrowIfNull(arguments);
-        ArgumentNullException.ThrowIfNull(program);
+        ArgumentNullException.ThrowIfNull(programs);
         ArgumentNullException.ThrowIfNull(workingDirectory);
 
         AppendBuildServerSuppressionFlags(arguments);
         Execute("dotnet", description, arguments, workingDirectory, echoStdout: true, LinkerEnvironment());
-        Execute(program.FullPath, $"after {description}", new ProcessArgumentBuilder(), workingDirectory, echoStdout: true, environmentVariables: null);
+
+        foreach (var program in programs)
+        {
+            Execute(program.FullPath, $"after {description}", new ProcessArgumentBuilder(), workingDirectory, echoStdout: true, environmentVariables: null);
+        }
     }
 
     public void RunSmokeForTfm(

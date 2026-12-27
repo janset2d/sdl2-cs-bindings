@@ -35,7 +35,7 @@ New executable invariants ship with tests that prove refusal at the owning bound
 | Binding layouts | Compare the generated bindings with the native layout measured in the same job | [ValidateBindingLayoutsTask](../../build/_build/Targets/ValidateBindingLayouts/ValidateBindingLayoutsTask.cs) |
 | Consolidation | Replace cross-RID receipts and license union atomically | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs) |
 | Pack | Prepare metadata, pack both family members, validate output | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs) |
-| ConsumerSmoke | Restore, extract and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and a program published with native AOT | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
+| ConsumerSmoke | Restore, extract and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and programs published with native AOT and for .NET Framework | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
 | Staging | Push coherent family pairs; refuse local-suffix packages | [PublishStagingTask](../../build/_build/Targets/PublishStaging/PublishStagingTask.cs) |
 | Public | Refuse a version that may not go to nuget.org, then fill one private staging group there | [PublishPublicTask](../../build/_build/Targets/PublishPublic/PublishPublicTask.cs) |
 

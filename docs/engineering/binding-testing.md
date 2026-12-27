@@ -22,6 +22,7 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | Managed layout | Physical storage, union byte images and the results of the translated macros from the five compiled binding assets compared with a native compiler receipt | [LayoutProof](../../tests/layout-proof/) |
 | Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
 | Native AOT | The same stage publishes a small program for .NET 10 and .NET 11 and runs it. The compiler reads every member of the five packages, and a trim or AOT warning fails the publish. win-x86 leaves out .NET 11 for the reason in the ABI row | [Native AOT program](../../tests/smoke-tests/package-smoke/Publish.NativeAot/) |
+| .NET Framework publish | On Windows the same stage publishes a program that names `PlatformTarget` or nothing, and starts it from the build output and from the publish folder. win-arm64 takes both forms when the packages hold x64 | [.NET Framework program](../../tests/smoke-tests/package-smoke/Publish.NetFramework/) |
 | Manual diagnostics | Visible display/audio/input/backend behavior | Explicit non-CI apps with documented observations |
 
 Compilation does not prove ABI, package landing or lifetime. Export existence does not prove wire

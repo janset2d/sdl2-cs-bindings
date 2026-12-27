@@ -60,6 +60,9 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
     private FilePath NativeAotProject =>
         _pathService.SmokeTestsRoot.CombineWithFilePath("package-smoke/Publish.NativeAot/Publish.NativeAot.csproj");
 
+    private FilePath NetFrameworkProject =>
+        _pathService.SmokeTestsRoot.CombineWithFilePath("package-smoke/Publish.NetFramework/Publish.NetFramework.csproj");
+
     private sealed record SmokePackage(string FamilyName, string ManagedPackageId, string NativePackageId, string VersionPropertyName)
     {
         public static SmokePackage FromFamily(PackageFamilyConfig family)
@@ -131,7 +134,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
 
         DeleteDirectoryIfExists(context, workingRoot);
 
-        foreach (var project in new[] { smokeProject, abiTestsProject, compileSanityProject, NativeAotProject })
+        foreach (var project in new[] { smokeProject, abiTestsProject, compileSanityProject, NativeAotProject, NetFrameworkProject })
         {
             DeleteDirectoryIfExists(context, project.GetDirectory().Combine("bin"));
             DeleteDirectoryIfExists(context, project.GetDirectory().Combine("obj"));
@@ -210,7 +213,24 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             }
             else
             {
-                PublishAndRunNativeAot(smokePackages, familyVersions, packagesCache, feedPath, tfm, context.BuildConfiguration);
+                var publishPath = workingRoot.Combine("native-aot").Combine(tfm);
+                PublishAndRun(
+                    NativeAotProject, $"-r {_runtimeProfile.Rid}", publishPath, [publishPath],
+                    smokePackages, familyVersions, packagesCache, feedPath, tfm, context.BuildConfiguration);
+            }
+
+            if (_runtimeProfile.Family == RuntimeFamily.Windows && tfm.StartsWith("net4", StringComparison.OrdinalIgnoreCase))
+            {
+                var buildPath = NetFrameworkProject.GetDirectory().Combine("bin").Combine(context.BuildConfiguration).Combine(tfm);
+                var holdsX64 = context.GetFiles($"{packagesCache}/*/*/runtimes/win-x64/native/SDL2.dll").Count > 0;
+
+                foreach (var platform in FrameworkPlatformArguments(_runtimeProfile.Rid, holdsX64))
+                {
+                    var publishPath = workingRoot.Combine($"net-framework{platform.Split('=')[^1]}");
+                    PublishAndRun(
+                        NetFrameworkProject, platform, publishPath, [buildPath, publishPath],
+                        smokePackages, familyVersions, packagesCache, feedPath, tfm, context.BuildConfiguration);
+                }
             }
 
             _reporter.FinishTfm(tfm);
@@ -270,6 +290,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             (_pathService.PackageConsumerSmokeProject, "PackageConsumer.Smoke"),
             (_pathService.CompileSanityProject, "Compile.NetStandard"),
             (NativeAotProject, "Publish.NativeAot"),
+            (NetFrameworkProject, "Publish.NetFramework"),
         };
 
         foreach (var (projectPath, description) in consumerProjects)
@@ -387,7 +408,24 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         _runner.RunSmokeForTfm($"test {projectPath.GetFilenameWithoutExtension()} ({tfm})", arguments, _pathService.RepoRoot, runtimeEnvironment);
     }
 
-    private void PublishAndRunNativeAot(
+    /// <summary>
+    /// A RID or a Platform would hide a wrong choice of the packages, so the project gets PlatformTarget or nothing. Without one it runs
+    /// as x64, on Windows ARM64 too, and packages of a local run hold the libraries of one RID only.
+    /// </summary>
+    private static string[] FrameworkPlatformArguments(string rid, bool holdsX64) =>
+        rid switch
+        {
+            "win-x86" => ["-p:PlatformTarget=x86"],
+            "win-arm64" when holdsX64 => ["-p:PlatformTarget=ARM64", ""],
+            "win-arm64" => ["-p:PlatformTarget=ARM64"],
+            _ => [""],
+        };
+
+    private void PublishAndRun(
+        FilePath project,
+        string architectureArguments,
+        DirectoryPath publishPath,
+        IReadOnlyList<DirectoryPath> startFrom,
         IReadOnlyList<SmokePackage> smokePackages,
         PackageFamilyVersionSet familyVersions,
         DirectoryPath packagesCache,
@@ -395,26 +433,25 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         string tfm,
         string buildConfiguration)
     {
-        var name = NativeAotProject.GetFilenameWithoutExtension().FullPath;
-        var publishPath = packagesCache.GetParent().Combine("native-aot").Combine(tfm);
-        var program = publishPath.CombineWithFilePath(_runtimeProfile.Family == RuntimeFamily.Windows ? $"{name}.exe" : name);
+        var name = project.GetFilenameWithoutExtension().FullPath;
+        var file = _runtimeProfile.Family == RuntimeFamily.Windows ? $"{name}.exe" : name;
 
         var arguments = new ProcessArgumentBuilder()
             .Append("publish")
-            .AppendQuoted(NativeAotProject.FullPath)
+            .AppendQuoted(project.FullPath)
             .Append("-c")
             .Append(buildConfiguration)
             .Append("-f")
             .Append(tfm)
-            .Append("-r")
-            .Append(_runtimeProfile.Rid)
+            .Append(architectureArguments)
             .Append("-o")
             .AppendQuoted(publishPath.FullPath);
 
         AppendFeedArguments(arguments, packagesCache, feedPath);
         AppendSmokePackageVersionProperties(arguments, smokePackages, familyVersions);
 
-        _runner.PublishAndRun($"publish {name} ({tfm})", arguments, program, _pathService.RepoRoot);
+        var programs = startFrom.Select(folder => folder.CombineWithFilePath(file)).ToList();
+        _runner.PublishAndRun($"publish {name} ({tfm}) {architectureArguments}", arguments, programs, _pathService.RepoRoot);
     }
 
     private static void AppendNet4xPlatformArgument(ProcessArgumentBuilder arguments, string rid, string tfm)
