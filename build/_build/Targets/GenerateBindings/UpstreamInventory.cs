@@ -65,6 +65,7 @@ internal sealed partial class UpstreamInventory(
         [
             .. CheckFunctions(source, exports, imported, excluded),
             .. CheckTypes(source, code, excluded, [.. family.LeftOutTypes.Values.SelectMany(names => names)]),
+            .. CheckHandles(source, family.OpaqueHandles.AutoDetectWellKnown.Select(handle => handle.Name)),
         ];
 
         foreach (var declaration in undecided)
@@ -138,6 +139,11 @@ internal sealed partial class UpstreamInventory(
         }
     }
 
+    /// <summary>The generator would drop the fields and go on with the handle.</summary>
+    public static IEnumerable<string> CheckHandles(string headers, IEnumerable<string> handles) => handles
+        .Where(handle => Regex.IsMatch(headers, $@"\bstruct\s+_?{handle}\s*\{{", RegexOptions.None, TimeSpan.FromSeconds(1)))
+        .Select(handle => $"The handle '{handle}' has fields now: decide in opaque_handles whether it stays one.");
+
     private async Task<string> ReadAsync(IEnumerable<FilePath> files)
     {
         var texts = new List<string>();
@@ -156,12 +162,14 @@ internal sealed partial class UpstreamInventory(
     private static partial Regex Comment();
 
     /// <summary>The name stands behind SDLCALL, because an annotation with brackets can stand before it. SDL2_gfx has no SDLCALL.</summary>
-    [GeneratedRegex(@"^[\w \t]*(DECLSPEC\b[^;{#]*?\bSDLCALL[\s*]+|SCOPE\b[^;{(#]*?\b)(?<name>\w+)\s*\(", RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
+    [GeneratedRegex(
+        @"^[\w \t]*(DECLSPEC\b[^;{#]*?\bSDLCALL[\s*]+|(DECLSPEC|SCOPE)\b(?![^;{#]*\bSDLCALL\b)[^;{(#]*?\b)(?<name>\w+)\s*\(",
+        RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
     private static partial Regex Declaration();
 
     /// <summary>A name behind a brace counts at the start of a line only, because the unions inside a record end the same way.</summary>
     [GeneratedRegex(
-        @"^\s*typedef\s+(struct|union|enum)\b[^;{]*(\{[^{}]*\}\s*|\b)(?<name>\w+)\s*;" +
+        @"^\s*typedef\s+(struct|union|enum)\b[^;{]*(\{([^\n]*|[^{}]*)\}\s*|\b)(?<name>\w+)\s*;" +
         @"|^\}\s*(?<name>\w+)\s*;" +
         @"|^\s*(struct|union|enum)\s+(?<name>\w+)\s*\{" +
         @"|\btypedef\b[^;{(]*\(\s*(\w+\s*)?\*\s*(?<name>\w+)\s*\)\s*\(",

@@ -12,7 +12,7 @@ public sealed class UpstreamInventoryTests
         extern DECLSPEC int SDLCALL SDL_Init(Uint32 flags);
         extern DECLSPEC const char *SDLCALL
         SDL_GetNew(void);
-        extern SDL_DEPRECATED DECLSPEC int SDLCALL SDL_Old(int script);
+        extern SDL_DEPRECATED DECLSPEC int SDL_Old(int script);
         extern SDL_DECLSPEC SDL_MALLOC SDL_ALLOC_SIZE2(1, 2) void * SDLCALL SDL_Annotated(size_t count, size_t size);
         SDL2_GFXPRIMITIVES_SCOPE int pixelColor(SDL_Renderer * renderer, Sint16 x);
         #define SDL2_GFXPRIMITIVES_SCOPE extern
@@ -64,6 +64,7 @@ public sealed class UpstreamInventoryTests
                 int size;
             } SDL_Record;
             typedef enum { SDL_ONE } SDL_NewEnum;
+            typedef struct { union { int i; float f; } value; } SDL_NewNested;
             typedef enum
             {
                 SDL_TWO
@@ -81,10 +82,19 @@ public sealed class UpstreamInventoryTests
 
         await Assert.That(undecided).IsEquivalentTo(
             [
-                NewType("SDL_NewCallback"), NewType("SDL_NewEnum"), NewType("SDL_NewerEnum"),
+                NewType("SDL_NewCallback"), NewType("SDL_NewEnum"), NewType("SDL_NewNested"), NewType("SDL_NewerEnum"),
                 "left_out_types names 'SDL_OldType', and no header declares it.",
             ],
             CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task CheckHandles_Should_Name_A_Handle_That_Got_Fields()
+    {
+        const string headers = "typedef struct TTF_Font { int size; } TTF_Font; typedef struct _TTF_Text TTF_Text;";
+
+        await Assert.That(UpstreamInventory.CheckHandles(headers, ["TTF_Font", "TTF_Text"]))
+            .IsEquivalentTo(["The handle 'TTF_Font' has fields now: decide in opaque_handles whether it stays one."], CollectionOrdering.Matching);
     }
 
     private static string New(string function) =>
