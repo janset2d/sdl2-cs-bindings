@@ -123,7 +123,7 @@ public sealed class MacroAbiTests
     public async Task Quit_Event_Should_Be_Seen_And_Stay_In_The_Queue()
     {
         using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
-        var quit = new SDL_Event { type = (uint)SDL_EventType.SDL_QUIT };
+        var quit = new SDL_Event { type = SDL_EventType.SDL_QUIT };
         SDL_FlushEvent(quit.type);
 
         var before = SDL_QuitRequested();

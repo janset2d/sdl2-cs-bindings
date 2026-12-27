@@ -58,7 +58,7 @@ internal static class Program
         {
             while (SDL_PollEvent(out var sdlEvent) != 0)
             {
-                if (sdlEvent.type != (uint)SDL_EventType.SDL_QUIT && sdlEvent is not { type: (uint)SDL_EventType.SDL_KEYDOWN, key.keysym.sym: SDL_KeyCode.SDLK_ESCAPE })
+                if (sdlEvent.type != SDL_EventType.SDL_QUIT && sdlEvent is not { type: SDL_EventType.SDL_KEYDOWN, key.keysym.sym: SDL_KeyCode.SDLK_ESCAPE })
                 {
                     continue;
                 }

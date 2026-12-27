@@ -43,7 +43,7 @@ public sealed class EventFilterCallbackAbiTests
     {
         using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
 
-        uint userEventType = (uint)SDL_EventType.SDL_USEREVENT;
+        SDL_EventType userEventType = SDL_EventType.SDL_USEREVENT;
         SDL_FlushEvents(userEventType, userEventType);
 
         EventFilterState state = new();
@@ -125,7 +125,7 @@ public sealed class EventFilterCallbackAbiTests
         state.CallbackCount++;
         state.SawUserdata = true;
 
-        if (@event->type != (uint)SDL_EventType.SDL_USEREVENT)
+        if (@event->type != SDL_EventType.SDL_USEREVENT)
         {
             return 1;
         }
@@ -146,7 +146,7 @@ public sealed class EventFilterCallbackAbiTests
 
     private static SDL_Event CreateUserEvent(int code)
     {
-        uint userEventType = (uint)SDL_EventType.SDL_USEREVENT;
+        SDL_EventType userEventType = SDL_EventType.SDL_USEREVENT;
         SDL_Event @event = default;
         @event.type = userEventType;
         @event.user.type = userEventType;

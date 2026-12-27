@@ -68,7 +68,7 @@ public sealed class AllocationAbiTests
         yield return ("freed output, without a text", () => SDL_GetDefaultAudioInfo(out _, out _, iscapture: 0), null);
         yield return ("text in a record, as bytes", ReadTextOfRecord, null);
 
-        yield return ("log call that SDL filters out", () => SDL_LogDebug(0, "100% done: %d %x %s %% é✓😀"), null);
+        yield return ("log call that SDL filters out", () => SDL_LogDebug(SDL_LogCategory.SDL_LOG_CATEGORY_APPLICATION, "100% done: %d %x %s %% é✓😀"), null);
 
         var points = new SDL_Point[] { new() { x = 2, y = 3 }, new() { x = 6, y = 9 } };
         var samples = new byte[64];

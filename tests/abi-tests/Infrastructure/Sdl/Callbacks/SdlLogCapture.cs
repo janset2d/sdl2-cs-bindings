@@ -48,7 +48,7 @@ internal sealed unsafe partial class SdlLogCapture : IDisposable
         // SDL2 cannot remove one override, so restoring an inherited priority makes it explicit.
         for (int category = 0; category < CategoryCount; category++)
         {
-            SDL.SDL_LogSetPriority(category, _previousPriorities[category]);
+            SDL.SDL_LogSetPriority((SDL_LogCategory)category, _previousPriorities[category]);
         }
 
         ActiveUserdata.Value = 0;
@@ -62,12 +62,12 @@ internal sealed unsafe partial class SdlLogCapture : IDisposable
 
         for (int category = 0; category < CategoryCount; category++)
         {
-            previous[category] = SDL.SDL_LogGetPriority(category);
+            previous[category] = SDL.SDL_LogGetPriority((SDL_LogCategory)category);
         }
 
         for (int category = 0; category < CategoryCount; category++)
         {
-            SDL.SDL_LogSetPriority(category, SDL_LogPriority.SDL_LOG_PRIORITY_VERBOSE);
+            SDL.SDL_LogSetPriority((SDL_LogCategory)category, SDL_LogPriority.SDL_LOG_PRIORITY_VERBOSE);
         }
 
         return previous;

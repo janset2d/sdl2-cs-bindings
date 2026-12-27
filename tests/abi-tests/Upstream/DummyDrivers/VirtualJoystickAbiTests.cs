@@ -33,7 +33,7 @@ public sealed class VirtualJoystickAbiTests
         SDL_VirtualJoystickDesc descriptor = new()
         {
             version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION,
-            type = (ushort)SDL_JoystickType.SDL_JOYSTICK_TYPE_GAMECONTROLLER,
+            type = SDL_JoystickType.SDL_JOYSTICK_TYPE_GAMECONTROLLER,
             userdata = (nint)(&state),
         };
 #if NETFRAMEWORK
