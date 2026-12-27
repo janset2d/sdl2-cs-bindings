@@ -19,7 +19,7 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
 | Native build and smoke | Harvest checks dependency closure; the C harness exercises the installed libraries without C# interop | [Stage responsibilities](../architecture/packaging-and-release.md#stage-routing), [native harness](../../tests/smoke-tests/native-smoke/) |
 | Native layout | Compiler sizes, alignments, offsets and enum values from the installed C headers | [Native layout receipt](../../tests/smoke-tests/native-smoke/README.md#native-layout-receipt) |
-| Managed layout | Physical storage and union byte images from the five compiled binding assets compared with a native compiler receipt | [LayoutProof](../../tests/layout-proof/) |
+| Managed layout | Physical storage, union byte images and the results of the translated macros from the five compiled binding assets compared with a native compiler receipt | [LayoutProof](../../tests/layout-proof/) |
 | Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
 | Manual diagnostics | Visible display/audio/input/backend behavior | Explicit non-CI apps with documented observations |
 

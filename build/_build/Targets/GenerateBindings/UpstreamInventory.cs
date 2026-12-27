@@ -46,7 +46,7 @@ internal sealed partial class UpstreamInventory(
         var headers = GenerationPlan.Headers(family)
             .Append(family.RequiredSurfaceHeader)
             .OfType<string>()
-            .Select(header => plan.IncludeDirectory(family).CombineWithFilePath(header));
+            .Select(header => plan.HeaderFile(family, header));
         var excluded = new HashSet<string>(family.ExcludedFunctions, StringComparer.Ordinal);
 
         foreach (var file in GenerationPlan.Headers(family).SelectMany(header => plan.ResponseFiles(family, header)).DistinctBy(file => file.FullPath, StringComparer.Ordinal))
@@ -61,10 +61,13 @@ internal sealed partial class UpstreamInventory(
             : [];
         var source = Comment().Replace(await ReadAsync(headers), " ");
         var code = await ReadAsync(context.FileSystem.GetDirectory(generated).GetFiles("*.cs", SearchScope.Recursive).Select(file => file.Path));
+        var project = context.Paths.RepoRoot.CombineWithFilePath(family.GenerationProject).GetDirectory();
+        var byHand = await ReadAsync(context.FileSystem.GetDirectory(project).GetFiles("*.cs", SearchScope.Current).Select(file => file.Path));
         string[] undecided =
         [
             .. CheckFunctions(source, exports, imported, excluded),
             .. CheckTypes(source, code, excluded, [.. family.LeftOutTypes.Values.SelectMany(names => names)]),
+            .. CheckMacros(source, code + '\n' + byHand, [.. family.LeftOutMacros.Values.SelectMany(names => names)]),
             .. CheckHandles(source, family.OpaqueHandles.AutoDetectWellKnown.Select(handle => handle.Name)),
         ];
 
@@ -139,6 +142,25 @@ internal sealed partial class UpstreamInventory(
         }
     }
 
+    /// <param name="headers">The headers that the family generates from, without comments.</param>
+    /// <param name="code">The generated code and the hand-written files beside it.</param>
+    /// <param name="leftOut">The macros that the family leaves out.</param>
+    public static IEnumerable<string> CheckMacros(string headers, string code, IReadOnlyCollection<string> leftOut)
+    {
+        var defined = MacroDefinition().Matches(headers).Select(match => match.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
+        var methods = PublicMethod().Matches(code).Select(match => match.Groups["name"].Value);
+
+        foreach (var macro in defined.Except(methods, StringComparer.Ordinal).Except(leftOut, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        {
+            yield return $"The macro '{macro}' is new or no longer there: wrap it in the header of macro_header, write it in C#, or name it in left_out_macros with the reason.";
+        }
+
+        foreach (var macro in leftOut.Except(defined, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        {
+            yield return $"left_out_macros names '{macro}', and no header defines it.";
+        }
+    }
+
     /// <summary>The generator would drop the fields and go on with the handle.</summary>
     public static IEnumerable<string> CheckHandles(string headers, IEnumerable<string> handles) => handles
         .Where(handle => Regex.IsMatch(headers, $@"\bstruct\s+_?{handle}\s*\{{", RegexOptions.None, TimeSpan.FromSeconds(1)))
@@ -175,6 +197,12 @@ internal sealed partial class UpstreamInventory(
         @"|\btypedef\b[^;{(]*\(\s*(\w+\s*)?\*\s*(?<name>\w+)\s*\)\s*\(",
         RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
     private static partial Regex TypeDeclaration();
+
+    [GeneratedRegex(@"^[ \t]*#[ \t]*define[ \t]+(?<name>\w+)\(", RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
+    private static partial Regex MacroDefinition();
+
+    [GeneratedRegex(@"^\s*public static [^=;{(]*?\b(?<name>\w+)\(", RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
+    private static partial Regex PublicMethod();
 
     [GeneratedRegex(@"\w+", RegexOptions.None, 1000)]
     private static partial Regex Word();

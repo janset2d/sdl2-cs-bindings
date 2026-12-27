@@ -230,6 +230,7 @@ The compiler measures record size, alignment and member paths, including union a
 Array rows include element extent, count and stride. A member's effective alignment accounts
 for the enclosing storage. Enum rows include width, signedness and the signed and unsigned
 interpretations of enumerator bits. WinRT-only enums carry their guard and owning view.
+`binding_macros.inc` calls the function-like macros with a few arguments, and each row holds the result.
 Opaque pointer shells and quarantined declarations have explicit dispositions.
 
 The [binding testing guide](../../../docs/engineering/binding-testing.md) describes what

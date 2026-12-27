@@ -13,8 +13,12 @@ public sealed class GenerationPolicyTests
     {
         var family = OracleFamilyFixture.Profile("sdl2-core");
         var entry = family.HeaderSet!.Headers[0];
-        family = family with { HeaderSet = family.HeaderSet with { Headers = [entry with { Order = 20, Name = "A.h" }, entry with { Order = 10, Name = "Z.h" }] } };
-        await Assert.That(GenerationPlan.Headers(family)).IsEquivalentTo(["Z.h", "A.h"], CollectionOrdering.Matching);
+        family = family with
+        {
+            HeaderSet = family.HeaderSet with { Headers = [entry with { Order = 20, Name = "A.h" }, entry with { Order = 10, Name = "Z.h" }] },
+            MacroHeader = "macros/M.h",
+        };
+        await Assert.That(GenerationPlan.Headers(family)).IsEquivalentTo(["Z.h", "A.h", "M.h"], CollectionOrdering.Matching);
     }
 
     [Test]

@@ -43,7 +43,7 @@ set(layout_root "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
 execute_process(COMMAND git rev-parse HEAD WORKING_DIRECTORY "${layout_root}"
     OUTPUT_VARIABLE layout_commit OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
 set(layout_sources_match true)
-foreach(input IN ITEMS CMakeLists.txt CMakePresets.json binding_layout.c binding_layout.inc main.c)
+foreach(input IN ITEMS CMakeLists.txt CMakePresets.json binding_layout.c binding_layout.inc binding_macros.inc main.c)
     set(source "tests/smoke-tests/native-smoke/${input}")
     execute_process(COMMAND git hash-object --no-filters "${source}" WORKING_DIRECTORY "${layout_root}"
         OUTPUT_VARIABLE source_blob OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)

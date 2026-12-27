@@ -12,7 +12,7 @@ internal static class BindingPostProcess
     {
         string[] modes =
             [
-                "platform-delta", "fixed-buffer", "strip-varargs", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
+                "platform-delta", "fixed-buffer", "strip-varargs", "enum-comparison", "libraryimport", "flags-detect", "guid-substitute", "bool-struct", "clong-dispatch",
                 "uniform-opaque", "callback-typing", "callback-field", "audio-cvt", "element-indexer", "pointer-aligned", "struct-layout", "constant-filter",
                 "enum-typing", "explicit-enum-bases", "record-types", "friendly-forms",
             ];
@@ -60,6 +60,9 @@ internal static class BindingPostProcess
                 break;
             case "strip-varargs":
                 await StripVarargsRewriter.ApplyAsync(files, directory, config.PreformattedFunctions(family));
+                break;
+            case "enum-comparison":
+                await files.RewriteAsync(directory, directory, new EnumComparisonRewriter());
                 break;
             case "libraryimport":
                 await files.RewriteAsync(directory, directory, new DllImportToLibraryImportRewriter());

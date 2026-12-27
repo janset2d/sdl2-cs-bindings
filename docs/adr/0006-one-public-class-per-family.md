@@ -1,6 +1,6 @@
 # One Public Class per Family
 
-Date: 2026-11-05
+Date: 2026-12-27
 
 Emit one public `static unsafe partial class` per family. Public, C-named, typed P/Invokes form the
 binding tier; friendly overloads live in the same class. Use a private extern behind a public managed
@@ -34,13 +34,13 @@ internal research, 2026-05-29, "Layer 2 peer mapping".
 - Converting eligible parameters together avoids a cartesian overload set. Nullable value-type defaults
   cover optional struct-pointer combinations without heap allocation. This makes safe alternatives
   practical without charging pointer callers for opt-in string conveniences.
-- ClangSharp does not emit function-like macro bodies. A curated symbol/kind roster and reusable
-  per-kind emitters separate family facts from policy; irregular hand-authored forms remain a last resort.
+- ClangSharp does not emit function-like macros, because they have no types, but it translates inline functions. So a C header of
+  ours wraps each macro in one. The body stays SDL's; a copy written by hand grows old, as `SDL_ISPIXELFORMAT_INDEXED` in SDL2-CS did when SDL added a
+  format. Irregular hand-authored forms remain a last resort (revised on 2026-12-27; before, a roster of emitters).
 - Preprocessing erases endian conditionals. Differential parsing recovers an auditable roster;
   runtime aliases retain byte-order meaning, while enum members need fixed values. The supported
   little-endian platforms make the `PIXELFORMAT_*32` enum choice valid.
-- Satellite error macros already alias Core functions, so convention-derived redirects avoid a second
-  mapping roster. Satellites call Core's public surface; `InternalsVisibleTo` is granted only to test assemblies.
+- Satellite error macros alias Core functions in another assembly, which the parser cannot name. They are few, so each is one line of C#. Satellites call Core's public surface; `InternalsVisibleTo` is granted only to test assemblies.
   Sharing Core-owned types avoids competing handle and struct identities.
 - Family-blind mechanisms avoid Core-only assumptions. Empty work sets occur in real satellites and
   should add no machinery. Core's return-only C `long` cases cannot prove TTF's input range checks;
