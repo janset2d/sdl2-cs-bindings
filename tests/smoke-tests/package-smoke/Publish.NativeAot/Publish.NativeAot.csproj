@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A game as a user publishes it with native AOT. Cake PackageConsumerSmoke publishes and runs it.
+    Feeds + versions + guards come from build/msbuild/Janset.Smoke.{props,targets} via
+    tests/smoke-tests/Directory.Build.{props,targets}.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <PublishAot>true</PublishAot>
+    <!-- Each warning names its member. The default is one warning for a whole package. -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx</JansetSmokeSdl2Families>
+  </PropertyGroup>
+
+  <!-- Without a root the compiler reads only the members that this program calls. -->
+  <ItemGroup>
+    <_RootedFamily Include="$(JansetSmokeSdl2Families)" />
+    <TrimmerRootAssembly Include="@(_RootedFamily->'Janset.SDL2.%(Identity)')" />
+  </ItemGroup>
+</Project>
