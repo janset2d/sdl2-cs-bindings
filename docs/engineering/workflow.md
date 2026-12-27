@@ -44,8 +44,18 @@ Agents may delete a work branch without asking once its content is verified on `
 its tip. Record its name and tip SHA in the companion repository first, and delete it only while it still
 points to that SHA. Any other branch, and any branch of unknown origin, needs Deniz's word.
 
-A brief for delegated work under [build](../../build/) names [build/AGENTS.md](../../build/AGENTS.md)
-as required reading. Workers started at the repository root may not load those scoped rules.
+## Delegated work
+
+An agent in a checkout of its own sees this repository and its brief. It does not see the memory of the lead or an
+earlier conversation. So the lead sends:
+
+- **With the brief:** the pages from [Task Routing](../../AGENTS.md#task-routing) for the part, and [build/AGENTS.md](../../build/AGENTS.md)
+  for work under [build](../../build/), because workers started at the repository root may not load those scoped rules; the
+  maintainer's decisions about the part in his own words, as far as the canon does not have them; the approved price.
+- **While the work runs:** every new rule or decision of the maintainer, and every change on `master` that touches the part.
+  They go to each running agent, reviewers included, when they arrive and not with the next question.
+
+A correction that holds for later work too goes into the canon, not only into the memory of the lead.
 
 ## Findings
 
@@ -56,6 +66,7 @@ matters, canonical references and concrete exit criteria. Use existing `type:*` 
 an optional `platform:*` label, and an existing milestone: the one of the next public release for all that the release waits for,
 so that its page shows how far it is. A new issue starts at `needs-triage`;
 [the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
+An issue or a pull request that waits for a decision of the maintainer has the label `ready-for-human`, and loses it with the answer.
 A review or an audit that finds two rules in conflict files the issue before it ends: a report that only mentions it is
 read once. Deferred work has an issue, and the roadmap names it in one line under the time it belongs to. Close a declined issue as not
 planned, with the reason. A finding about process alone, and process records such as plans, handoffs and ledgers, live in the private
@@ -66,7 +77,6 @@ would find the same thing again. A reading without a pull request puts that line
 was asked for. Scratch notes, session messages, and review reports are evidence, not records.
 
 ## Design proposals
-An issue or a pull request that waits for a decision of the maintainer has the label `ready-for-human`, and loses it with the answer.
 
 A question about the design reaches the maintainer with these answers, in plain words. Without them he has to ask
 for each one, and the proposal looks like a shortcut.
@@ -77,6 +87,9 @@ for each one, and the proposal looks like a shortcut.
 4. **Why do we want it?** The line of the [purpose](../../AGENTS.md#purpose) or of the plan that it serves.
 5. **Which recorded decision does it touch?** Quote the rule, ADR or plan line, and say how a conflict goes away.
    "None" is the result of a search.
+6. **Which general rule covers it?** How many functions use that rule today and in SDL3, what stays written by hand,
+   repeated lines of configuration included, and which check turns red when SDL changes it. Something made for one
+   function needs the reason why no rule can serve it.
 
 The price and the plain alternative stand beside the recommendation. Count the price in the style of this repository and
 not in that of the trial. For the tests, name the cases first and count their data too. Work that passes an approved number by a
@@ -91,9 +104,6 @@ This rule covers every new claim that SDL, a satellite library, ClangSharp, vcpk
 with cannot do something, in any words and in any text: a design, a plan, an issue, a pull request, a review,
 a message. It does not cover the limits of .NET, of a target framework or of these bindings.
 
-6. **Which general rule covers it?** How many functions use that rule today and in SDL3, what stays written by hand,
-   repeated lines of configuration included, and which check turns red when SDL changes it. Something made for one
-   function needs the reason why no rule can serve it.
 What one part of a library does not offer, another part often does. Check all of these places:
 
 1. the public headers, and the whole family of functions around the subject; for a tool, its command line and
