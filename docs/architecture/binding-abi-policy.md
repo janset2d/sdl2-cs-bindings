@@ -301,7 +301,7 @@ int id = SDL_AddTimer(500, interval => interval);         // zero ends it, or SD
 |---|---|---|
 | `slot` | Another callback or `null` takes its place | There is only one |
 | `call` | The function returns | |
-| `until SDL_Del...` | That function gets an equal delegate, and for a hint the same name | One of two equal registrations. `once until` counts two as one, because SDL does |
+| `until SDL_Del...` | That function gets an equal delegate, and for a hint the same name | The newest of two equal registrations. `once until` counts two as one, because SDL does |
 | `until zero or SDL_Remove...` | The callback returns zero, or that function gets the number of the timer | The one with this number |
 
 - SDL gets one static method for each function, and a table or a field leads from there to the delegate. SDL does not wait for a timer that it
@@ -310,7 +310,10 @@ int id = SDL_AddTimer(500, interval => interval);         // zero ends it, or SD
   binding holds no lock while SDL runs, so a callback may remove itself. Set and clear one slot from one thread.
 - A delegate brings its own state, so the form has no user data. A record comes by `ref`, a buffer as a span and a text as a copy. Apart from
   that copy a call allocates nothing; a registration allocates its entry.
-- `SDL_Quit` forgets events and timers without telling anyone. Their delegates stay until the program removes them.
+- `SDL_Quit` forgets event watches, timers and hints without telling anyone, and so do the end of a subsystem and `SDL_ClearHints`. Their delegates
+  stay until the program removes them. A removal takes the newest of two equal ones, because after a restart SDL only knows that one. An event
+  filter goes with `SDL_Quit` as well, and its delegate stays until the next one or `null`. The log output and the callbacks of the mixer
+  stay in force.
 - **An exception that leaves the callback ends the process**, with its text and the name of the function. On Windows it would unwind through SDL
   to the code that called SDL, and the lock of SDL would stay held: another thread then waits for ever. A callback given as a function pointer
   has no such guard and must catch everything itself. SDL has no place that could take the exception later, so the binding does not hide it.

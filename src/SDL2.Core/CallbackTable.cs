@@ -27,18 +27,30 @@ internal sealed class CallbackTable<T>
 
     public void Remove(nint number) => _entries.TryRemove((int)number, out _);
 
-    /// <summary>Takes one entry with an equal callback out and gives its number, or zero when there is none.</summary>
+    /// <summary>
+    /// Takes the newest entry with an equal callback out and gives its number, or zero when there is none. An older one can be from before
+    /// SDL_Quit, and SDL has forgotten that one.
+    /// </summary>
     public nint Take(T callback, string? key = null)
     {
-        foreach (var pair in _entries)
+        while (true)
         {
-            if (pair.Value.Callback.Equals(callback) && string.Equals(pair.Value.Key, key, StringComparison.Ordinal) && _entries.TryRemove(pair.Key, out _))
+            var newest = 0;
+
+            foreach (var pair in _entries)
             {
-                return pair.Key;
+                if (pair.Key > newest && pair.Value.Callback.Equals(callback) && string.Equals(pair.Value.Key, key, StringComparison.Ordinal))
+                {
+                    newest = pair.Key;
+                }
+            }
+
+            // Another thread can have taken it in the meantime.
+            if (newest == 0 || _entries.TryRemove(newest, out _))
+            {
+                return newest;
             }
         }
-
-        return 0;
     }
 
     /// <summary>Notes what SDL calls the entry. Zero says that SDL did not take the callback.</summary>
@@ -57,8 +69,9 @@ internal sealed class CallbackTable<T>
     /// <summary>SDL counts from one again after SDL_Quit, so an older entry can have the same number, and SDL has forgotten that one.</summary>
     public void RemoveResult(int result)
     {
-        // Walking the table allocates, and a program can go on with function pointers alone.
-        if (_entries.IsEmpty)
+        // Zero is no timer, and an entry has it until SDL gives the number. Walking the table allocates, and a program can go on with function
+        // pointers alone.
+        if (result == 0 || _entries.IsEmpty)
         {
             return;
         }

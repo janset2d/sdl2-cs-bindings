@@ -40,6 +40,11 @@
     <PackageReference Include="System.Runtime.CompilerServices.Unsafe" />
   </ItemGroup>
 
+  <!-- The moment in which a timer has no number yet cannot be held from outside, so one test works on the table itself. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\SDL2.Core\CallbackTable.cs" LinkBase="Shared" />
+  </ItemGroup>
+
   <ItemGroup>
     <Content Include="TestAssets\sdl2-upstream\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="TestAssets\fonts\**\*" CopyToOutputDirectory="PreserveNewest" />

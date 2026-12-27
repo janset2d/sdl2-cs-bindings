@@ -45,6 +45,48 @@ public sealed class CallbackLifetimeTests
         await Assert.That(twice.IsAlive).IsFalse();
     }
 
+    /// <summary>The end of the first scope frees the watches of SDL and tells nobody, so the binding still has the first one.</summary>
+    [Test]
+    [Category(AbiCategories.SdlEvents)]
+    public async Task SdlDelEventWatch_Should_End_The_Watch_That_Sdl_Knows_After_A_Restart()
+    {
+        List<string> seen = [];
+        Listener listener = new(seen);
+
+        using (new SdlSubsystemScope(SDL_INIT_EVENTS))
+        {
+            SDL_AddEventWatch(listener.OnEvent);
+        }
+
+        using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
+        Push(1);
+        SDL_AddEventWatch(listener.OnEvent);
+        Push(2);
+        SDL_DelEventWatch(listener.OnEvent);
+        Push(3);
+        SDL_DelEventWatch(listener.OnEvent);
+
+        await Assert.That(string.Join(' ', seen)).IsEqualTo("event2");
+    }
+
+    /// <summary><c>SDL_RemoveTimer(0)</c> does nothing in C. A callback calls it when it runs before the caller has the number.</summary>
+    [Test]
+    [Category(AbiCategories.SdlTimer)]
+    public async Task A_Timer_Without_Its_Number_Should_Not_End_With_Number_Zero()
+    {
+        CallbackTable<SDL_TimerCallback> timers = new();
+        SDL_TimerCallback callback = interval => interval;
+        var entry = timers.Add(callback);
+
+        timers.RemoveResult(0);
+        var isKept = timers.Find(entry) == callback;
+        timers.SetResult(entry, 7);
+        timers.RemoveResult(7);
+
+        await Assert.That(isKept).IsTrue();
+        await Assert.That(timers.Find(entry)).IsNull();
+    }
+
     [Test]
     [Category(AbiCategories.SdlEvents)]
     public async Task SdlDelEventWatch_Should_Work_Inside_The_Callback()
