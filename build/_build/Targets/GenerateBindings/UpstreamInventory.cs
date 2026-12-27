@@ -180,21 +180,13 @@ internal sealed partial class UpstreamInventory(
         foreach (var (slot, comment) in PlainIntegers(headers.ReplaceLineEndings("\n")).OrderBy(integer => integer.Slot, StringComparer.Ordinal))
         {
             var named = Word().Matches(comment).Select(word => word.Value).FirstOrDefault(enums.Contains);
-
-            if (named is null)
-            {
-                continue;
-            }
-
             var given = roster.Where(entry => entry.Value.Any(pattern => EnumSlotEdits.Fits(pattern, slot))).Select(entry => entry.Key).ToList();
 
-            if (given.Count == 0)
+            if (named is not null && !given.Contains(named, StringComparer.Ordinal))
             {
-                yield return $"'{slot}' is a plain integer, and its comment names '{named}': give it that enum in enum_typing.";
-            }
-            else if (!given.Contains(named, StringComparer.Ordinal))
-            {
-                yield return $"enum_typing gives '{slot}' the enum '{given[0]}', and its comment names '{named}'.";
+                yield return given.Count == 0
+                    ? $"'{slot}' is a plain integer, and its comment names '{named}': give it that enum in enum_typing."
+                    : $"enum_typing gives '{slot}' the enum '{given[0]}', and its comment names '{named}'.";
             }
         }
     }
