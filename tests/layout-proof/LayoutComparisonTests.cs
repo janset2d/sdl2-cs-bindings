@@ -78,18 +78,22 @@ public sealed class LayoutComparisonTests
         await Assert.That(error.Message).Contains("SDL_ControllerSensorEvent.data");
     }
 
-    /// <summary>Only what C names as absent goes, with everything below it.</summary>
+    /// <summary>A wrong condition in C names a member absent on the system that has to measure it, or one that every system measures.</summary>
     [Test]
-    public async Task LeaveOutAbsent_Should_Forgive_A_Member_Of_Another_System_And_Nothing_Else()
+    [Arguments("x11", "win-x64", true)]
+    [Arguments("x11", "linux-x64", false)]
+    [Arguments("win", "win-x64", false)]
+    [Arguments("wl", "win-x64", false)]
+    public async Task LeaveOutAbsent_Should_Forgive_Only_A_Member_That_Another_System_Measures(string member, string rid, bool isForgiven)
     {
+        var path = $"SDL2/SDL_SysWMinfo.info.{member}";
         var managed = new LayoutMeasurements([]);
-        managed.Rows.AddRange([new("R.x11.offset", 8), new("R.x11.window.offset", 16), new("R.wl.offset", 8)]);
-        KeyValuePair<string, long>[] native = [new("R.x11.not-declared", 1), new("R.win.not-declared", 1)];
+        managed.Rows.AddRange([new($"{path}.offset", 8), new($"{path}.window.offset", 16)]);
+        KeyValuePair<string, long>[] native = [new($"{path}.not-declared", 1)];
 
-        managed.LeaveOutAbsent(native);
+        managed.LeaveOutAbsent(native, rid);
 
-        await Assert.That(LayoutComparison.Compare(native, managed.Rows)).IsEquivalentTo(
-            ["R.win.not-declared: native 1, managed missing", "R.wl.offset: native missing, managed 8"], CollectionOrdering.Matching);
+        await Assert.That(LayoutComparison.Compare(native, managed.Rows).Length).IsEqualTo(isForgiven ? 0 : 3);
     }
 
     [Test]

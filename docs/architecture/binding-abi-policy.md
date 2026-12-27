@@ -268,7 +268,7 @@ drops loses that memory each time, unless it calls `SDL_EventState(SDL_EventType
 ### The native handle of a window
 
 `SDL_GetWindowWMInfo(window, out var info)` gives what a renderer of another library asks for. `info.subsystem` says which member of `info.info` is
-valid, such as `info.info.win.window` for the `HWND` on Windows. As with `SDL_Event`, another member reads the same bytes and means nothing. The handles belong to SDL, so nobody frees them.
+valid, such as `info.info.win.window` for the `HWND` on Windows. As with `SDL_Event`, another member reads the same bytes and means nothing. The call hands over no ownership, so nobody frees the handles.
 The form writes the version that SDL asks for; who forgets it in the pointer form gets no handle on Linux and only a part of them on Windows.
 
 [ADR-0008](../adr/0008-no-safehandle-in-v1.md) excludes SafeHandle types from the v1 binding.

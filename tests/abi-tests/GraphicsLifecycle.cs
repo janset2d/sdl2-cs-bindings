@@ -148,29 +148,35 @@ internal static class GraphicsLifecycle
     {
         var driver = SDL_GetCurrentVideoDriver();
         SDL_SetWindowTitle(window, WindowTitle);
-
-        if (!SDL_GetWindowWMInfo(window, out var info) && driver is not ("dummy" or "offscreen"))
+        var isKnown = SDL_GetWindowWMInfo(window, out var info);
+        (SDL_SYSWM_TYPE System, nint Handle)? expected = driver switch
         {
-            throw new InvalidOperationException($"The video driver '{driver}' gave no handle: {SdlError.Current}");
-        }
-
-        nint? handle = info switch
-        {
-            { subsystem: SDL_SYSWM_TYPE.SDL_SYSWM_WINDOWS } => info.info.win.window,
-            { subsystem: SDL_SYSWM_TYPE.SDL_SYSWM_X11 } => (nint)info.info.x11.window,
-            { subsystem: SDL_SYSWM_TYPE.SDL_SYSWM_COCOA } => info.info.cocoa.window,
+            "windows" => (SDL_SYSWM_TYPE.SDL_SYSWM_WINDOWS, info.info.win.window),
+            "x11" => (SDL_SYSWM_TYPE.SDL_SYSWM_X11, (nint)info.info.x11.window),
+            "cocoa" => (SDL_SYSWM_TYPE.SDL_SYSWM_COCOA, info.info.cocoa.window),
             _ => null,
         };
 
-        if (handle is null)
+        if (expected is not var (system, handle))
         {
             return (null, $"The video driver '{driver}' takes no window from outside.");
         }
 
-        var adopted = SDL_CreateWindowFrom(handle.Value);
+        if (!isKnown || info.subsystem != system)
+        {
+            throw new InvalidOperationException($"The video driver '{driver}' gave {info.subsystem}: {SdlError.Current}");
+        }
+
+        var adopted = SDL_CreateWindowFrom(handle);
+
+        if (adopted.IsNull)
+        {
+            throw new InvalidOperationException($"SDL did not take the window back: {SdlError.Current}");
+        }
+
         var title = SDL_GetWindowTitle(adopted);
 
-        // The window of the system stays, but the first one gets no events after this. It is destroyed next.
+        // The window of the system stays. On Windows and macOS the first one gets no events after this; it is destroyed next.
         SDL_DestroyWindow(adopted);
         return (new { Title = title }, null);
     }

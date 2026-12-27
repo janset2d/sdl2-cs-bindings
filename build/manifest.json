@@ -809,7 +809,7 @@
             {
               "name": "SDL_SysWMmsg",
               "header": "SDL_syswm.h",
-              "reason": "A union without a common size: it has 40 bytes on Windows x64, 24 on Windows x86 and 200 on Linux x64, because each system puts its own message or event in it. SDL_SetWindowsMessageHook gives the messages of Windows.",
+              "reason": "The record has no common size: 40 bytes on Windows x64, 24 on Windows x86 and 200 on Linux x64, because each system puts its own message or event in its union. SDL_SetWindowsMessageHook gives the messages of Windows.",
               "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMmsg",
               "wiki_evidence": "The custom event structure."
             }
@@ -1056,6 +1056,7 @@
         "documentation": {
           "mistakes": {
             "SDL_Log": { "= * \\param fmt": "\\param fmt" },
+            "SDL_GetWindowWMInfo": { "You must include SDL_syswm.h for the declaration of SDL_SysWMinfo.": "" },
             "SDL_SysWMinfo": { "will be one of SDL_SYSWM_TYPE.": "`subsystem` is one of SDL_SYSWM_TYPE. Only the member of `info` that it names is valid." }
           },
           "added_parameters": {
@@ -1084,7 +1085,7 @@
             "SDL_GetWindowBordersSize": { "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0 (if a non-NULL pointer is provided), as if the window in question was borderless.": "Note: If this function fails (returns -1), the size values will be initialized to 0, 0, 0, 0, as if the window in question was borderless." },
             "SDL_GetWindowData": { "the name of the pointer.": null },
             "SDL_GetWindowOpacity": { "The parameter `opacity` is ignored if it is NULL.": "" },
-            "SDL_GetWindowWMInfo": { "The caller must initialize the `info` structure's version by using `SDL_VERSION(&info.version)`, and then this function will fill in the rest of the structure with information about the given window.": "This function fills in the structure with information about the given window. The member of `info.info` that `info.subsystem` names is valid, and no other. The handles belong to SDL: free none of them." },
+            "SDL_GetWindowWMInfo": { "The caller must initialize the `info` structure's version by using `SDL_VERSION(&info.version)`, and then this function will fill in the rest of the structure with information about the given window.": "This function fills in the structure with information about the given window. The member of `info.info` that `info.subsystem` names is valid, and no other. The call hands over no ownership: free none of the handles." },
             "SDL_LoadFile": { "The data is allocated with a zero byte at the end (null terminated) for convenience.": null },
             "SDL_LoadWAV_RW": {
               "If `freesrc` is non-zero, the data source gets automatically closed and freed before the function returns.": null,

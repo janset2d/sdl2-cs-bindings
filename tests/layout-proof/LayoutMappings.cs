@@ -270,6 +270,14 @@ internal static class LayoutMappings
     internal static readonly string[] ManagedOnly =
         ["SDL2/PreformattedText", "SDL2/NativeText", "SDL2_image/NativeText", "SDL2_mixer/NativeText", "SDL2_ttf/NativeText"];
 
+    /// <summary>The system whose C compiler has to measure a member that needs a header of that system. It may be absent on the others, and no other member may be.</summary>
+    internal static readonly Dictionary<string, string> MeasuredOn = new(StringComparer.Ordinal)
+    {
+        ["SDL2/SDL_SysWMinfo.info.win"] = "win",
+        ["SDL2/SDL_SysWMinfo.info.winrt"] = "win",
+        ["SDL2/SDL_SysWMinfo.info.x11"] = "linux",
+    };
+
     internal static readonly string[] ConditionalEnums = ["SDL_WinRT_DeviceFamily", "SDL_WinRT_Path"];
 
     internal static readonly Dictionary<Type, Type> WrapperElements = new()

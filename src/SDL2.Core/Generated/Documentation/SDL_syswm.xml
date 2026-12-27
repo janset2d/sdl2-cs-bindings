@@ -89,7 +89,6 @@ of the <c>info</c> struct is valid, or SDL_FALSE if the information
 could not be retrieved; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks>
-<para>You must include SDL_syswm.h for the declaration of <see cref="SDL_SysWMinfo">SDL_SysWMinfo</see>.</para>
 <para>The caller must initialize the <c>info</c> structure's version by using
 <c>SDL_VERSION(&amp;info.version)</c>, and then this function will fill in the rest
 of the structure with information about the given window.</para>
@@ -106,8 +105,7 @@ of the <c>info</c> struct is valid, or SDL_FALSE if the information
 could not be retrieved; call <see cref="SDL.SDL_GetError">SDL_GetError()</see> for more information.
 </returns>
 <remarks>
-<para>You must include SDL_syswm.h for the declaration of <see cref="SDL_SysWMinfo">SDL_SysWMinfo</see>.</para>
-<para>This function fills in the structure with information about the given window. The member of <c>info.info</c> that <c>info.subsystem</c> names is valid, and no other. The handles belong to SDL: free none of them.</para>
+<para>This function fills in the structure with information about the given window. The member of <c>info.info</c> that <c>info.subsystem</c> names is valid, and no other. The call hands over no ownership: free none of the handles.</para>
 <para>This function is available since SDL 2.0.0.</para>
 </remarks>
 </member>

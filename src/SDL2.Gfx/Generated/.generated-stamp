@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:7a9b236fafa2e8378f6c122a362af35c048edc0734ab388e38973cb7d8a4a303",
+  "config_fingerprint": "sha256:54fa4e1fe53526b9810b015776c2cd43e5fe5ba707dd6cd772dd5e3635cc7448",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -245,7 +245,7 @@
         {
           "header": "SDL_syswm.h",
           "name": "SDL_SysWMmsg",
-          "reason": "A union without a common size: it has 40 bytes on Windows x64, 24 on Windows x86 and 200 on Linux x64, because each system puts its own message or event in it. SDL_SetWindowsMessageHook gives the messages of Windows.",
+          "reason": "The record has no common size: 40 bytes on Windows x64, 24 on Windows x86 and 200 on Linux x64, because each system puts its own message or event in its union. SDL_SetWindowsMessageHook gives the messages of Windows.",
           "wiki_evidence": "The custom event structure.",
           "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMmsg"
         }
@@ -804,9 +804,9 @@
     "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
     "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:298effbaf9102ed8ea748802102f9a22397991acd776cd045c9552e0cb8b8922",
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:0064fcadb14b979b1b8910367f3f3792e205ea2c670834af45df48062855e420",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:11824200b648e7be2ccfbb03e4138f0627e5f98af5ace6dbc45940305d94afae",
     "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:0eeff759cbf4699ce53c81486601295df76b37e37e3b3c68db16d1c39caa1d5b",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:de2e9440a9162441d989fcaf70e5ddbfae9468994611e8888189bb5877e7ec8b",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:0fca2b446eae436b20d87a076e4d571d259a6aae2d20c70bf6e59fa5c8073d5f",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -840,7 +840,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Gfx/SDL2.Gfx.csproj": "sha256:6a69092ef67700bfddb2f39a91a1d56ce93d31c7f5352c51b2be86830d5940a9"
   },
-  "generator_source_fingerprint": "sha256:9bbc20e645bab1a5d229b03f378fc9723fd683a4464f3668165a61cd84c18c26",
+  "generator_source_fingerprint": "sha256:57eae61acb52b9e53e98568a4781ed334c1fc7d51573c92a7d380dc3a1a13a42",
   "header_count": 4,
   "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
   "header_input_count": 106,
