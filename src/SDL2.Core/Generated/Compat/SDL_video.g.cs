@@ -267,6 +267,9 @@ namespace Janset.SDL2
     }
 
     #nullable enable
+    /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_HitTest"]/*'/>
+    public delegate SDL_HitTestResult SDL_HitTest(SDL_Window win, in SDL_Point area);
+
     public static unsafe partial class SDL
     {
         /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_GetNumVideoDrivers"]/*'/>
@@ -935,13 +938,62 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetWindowHitTest(SDL_Window window, [NativeTypeName("SDL_HitTest")] delegate* unmanaged[Cdecl]<SDL_Window, SDL_Point*, nint, SDL_HitTestResult> callback, [NativeTypeName("void*")] nint callback_data);
 
+        /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_SetWindowHitTest(SDL_Window, SDL_HitTest?)"]/*'/>
+        public static int SDL_SetWindowHitTest(SDL_Window window, SDL_HitTest? callback)
+        {
+            if (callback is null)
+            {
+                var removed = SDL_SetWindowHitTest(window, null, 0);
+                SDL_SetWindowHitTestCallbacks.Table.Remove(removed == 0 ? SDL_SetWindowHitTestCallbacks.Table.NumberOf((nint)window) : 0);
+                return removed;
+            }
+
+            var number = SDL_SetWindowHitTestCallbacks.Table.Add(callback);
+            SDL_DestroyWindow_Owners ??= SDL_SetWindowHitTestCallbacks.Table;
+            var result = SDL_SetWindowHitTest(window, SDL_SetWindowHitTestCallbacks.Pointer, number);
+            SDL_SetWindowHitTestCallbacks.Table.SetOwner(number, result == 0 ? (nint)window : 0);
+            return result;
+        }
+
+        private static class SDL_SetWindowHitTestCallbacks
+        {
+            internal static readonly CallbackTable<SDL_HitTest> Table = new CallbackTable<SDL_HitTest>();
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            private delegate SDL_HitTestResult Native(SDL_Window win, SDL_Point* area, nint userdata);
+            private static readonly Native Rooted = Run;
+            internal static delegate* unmanaged[Cdecl]<SDL_Window, SDL_Point*, nint, SDL_HitTestResult> Pointer => (delegate* unmanaged[Cdecl]<SDL_Window, SDL_Point*, nint, SDL_HitTestResult> )Marshal.GetFunctionPointerForDelegate(Rooted);
+
+            private static SDL_HitTestResult Run(SDL_Window win, SDL_Point* area, nint userdata)
+            {
+                try
+                {
+                    return Table.Find(userdata)?.Invoke(win, in *area) ?? default;
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_SetWindowHitTest", error);
+                    throw;
+                }
+            }
+        }
+
         /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_FlashWindow"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_FlashWindow(SDL_Window window, SDL_FlashOperation operation);
 
+        private static volatile ICallbackOwners? SDL_DestroyWindow_Owners;
+
         /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_DestroyWindow"]/*'/>
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_DestroyWindow(SDL_Window window);
+        public static void SDL_DestroyWindow(SDL_Window window)
+        {
+            var owners = SDL_DestroyWindow_Owners;
+            var number = owners?.NumberOf((nint)window) ?? 0;
+            SDL_DestroyWindow_Import(window);
+            owners?.Remove(number);
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_DestroyWindow")]
+        private static extern void SDL_DestroyWindow_Import(SDL_Window window);
 
         /// <include file='../Documentation/SDL_video.xml' path='doc/member[@name="SDL_IsScreenSaverEnabled"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

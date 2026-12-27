@@ -42,7 +42,7 @@
 
   <!-- The moment in which a timer has no number yet cannot be held from outside, so one test works on the table itself. -->
   <ItemGroup>
-    <Compile Include="..\..\src\SDL2.Core\CallbackTable.cs" LinkBase="Shared" />
+    <Compile Include="..\..\src\SDL2.Core\ICallbackOwners.cs;..\..\src\SDL2.Core\CallbackTable.cs" LinkBase="Shared" />
   </ItemGroup>
 
   <ItemGroup>

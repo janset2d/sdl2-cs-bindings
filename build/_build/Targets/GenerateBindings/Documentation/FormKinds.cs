@@ -1,7 +1,6 @@
 using Build.Data.BindingGeneration.Models;
 using Build.Targets.GenerateBindings.PostProcess;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Build.Targets.GenerateBindings.Documentation;
@@ -45,8 +44,9 @@ internal static class FormKinds
         foreach (var parameter in parameters.Parameters)
         {
             var type = parameter.Type!.ToString();
-            var kind = parameter.Modifiers.Any(SyntaxKind.RefKeyword) ? FriendlyFormKind.Ref : type.TrimEnd('?') switch
+            var kind = type.TrimEnd('?') switch
             {
+                _ when parameter.Modifiers.Any() => parameter.Modifiers[0].Text,
                 "string" => FriendlyFormKind.Utf8,
                 "Span<byte>" => FriendlyFormKind.Span,
                 _ => FriendlyFormKind.Pointer,

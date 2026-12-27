@@ -285,11 +285,12 @@ Full RWops and SysWM layouts require platform proof before replacing quarantine.
 
 Callback parameters, pointer-to-callback slots and returns use typed `delegate* unmanaged[Cdecl]<…>`
 signatures on every TFM. Callback fields use the same pointer-sized callback struct on every TFM.
-Its name comes from the C typedef or takes the form `<Struct>_<field>` for an inline callback type.
+Its name comes from the C typedef. It takes the form `<Struct>_<field>` for an inline callback type, and where the
+C name belongs to a delegate, as `SDL_AudioSpec_callback` does.
 It stores the pointer as `void*` to preserve sequential layout on .NET Framework and converts
 implicitly to and from the typed function pointer;
 [ADR-0011](../adr/0011-callback-fields-as-pointer-structs.md) has the evidence. Assign a method address with the constructor,
-as in `spec.callback = new SDL_AudioCallback(&MyCallback)`, because C# requires a function-pointer
+as in `spec.callback = new SDL_AudioSpec_callback(&MyCallback)`, because C# requires a function-pointer
 target type for `&MyCallback`. Call through the field with `spec.callback.Value(userdata, stream, len)`.
 
 Callback identity does not prove rooting or registration lifetime. The next section says who keeps what alive.
@@ -304,6 +305,7 @@ SDL_AddEventWatch(OnEvent);                               // bool OnEvent(ref SD
 SDL_DelEventWatch(OnEvent);
 Mix_ChannelFinished(channel => free.Enqueue(channel));    // null switches it off
 int id = SDL_AddTimer(500, interval => interval);         // zero ends it, or SDL_RemoveTimer(id)
+uint dev = SDL_OpenAudioDevice(null, 0, spec, out _, 0, stream => Fill(MemoryMarshal.Cast<byte, float>(stream)));
 ```
 
 | `callback_forms` | SDL may call until | Which callback ends |
@@ -312,9 +314,15 @@ int id = SDL_AddTimer(500, interval => interval);         // zero ends it, or SD
 | `call` | The function returns | |
 | `until SDL_Del...` | That function gets an equal delegate, and for a hint the same name | The newest of two equal registrations. `once until` counts two as one, because SDL does |
 | `until zero or SDL_Remove...` | The callback returns zero, or that function gets the number of the timer | The one with this number |
+| `until SDL_Close...` | That function closes the device. The callback stands in a record in C, and here behind the others | The one of this device |
+| `slot of window until SDL_Destroy...` | Another callback or `null` takes its place for the same window, or the window is destroyed | One for each window |
+| `until the call of d` | SDL calls the second callback of the function, once and at the end | The one that SDL ended |
 
 - SDL gets one static method for each function, and a table or a field leads from there to the delegate. SDL does not wait for a timer that it
-  removes, so a late call finds nothing: an event passes, and a timer ends. A callback that has begun still runs to its end.
+  removes, so a late call finds nothing: an event passes, a timer ends, and an assertion is asked again. A callback that has begun still runs to its end.
+- SDL gives the number of a closed device to the next one at once. So a function that closes or destroys asks for the entry before the call and
+  lets it go behind it, and a new entry takes the place of an older one with the same number.
+- A registration that SDL refuses leaves nothing behind. The format of an audio buffer stands in the record, so the buffer is a span of bytes.
 - The callback runs on the thread that SDL uses: the audio thread for the mixer, the thread of the timers, the thread that raises an event. The
   binding holds no lock while SDL runs, so a callback may remove itself. Set and clear one slot from one thread.
 - A delegate brings its own state, so the form has no user data. A record comes by `ref`, a buffer as a span and a text as a copy. Apart from

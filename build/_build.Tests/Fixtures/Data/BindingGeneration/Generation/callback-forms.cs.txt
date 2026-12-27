@@ -1,8 +1,23 @@
 namespace SDL2
 {
-    public unsafe struct SDL_AudioCallback
+    public unsafe struct SDL_Spec_callback
     {
         public delegate* unmanaged[Cdecl]<nint, byte*, int, void> Value => null;
+    }
+
+    public unsafe struct SDL_Desc_Update
+    {
+        public delegate* unmanaged[Cdecl]<nint, void> Value => null;
+    }
+
+    public struct SDL_Spec
+    {
+        public int freq;
+
+        [NativeTypeName("SDL_AudioCallback")]
+        public SDL_Spec_callback callback;
+
+        public nint userdata;
     }
 
     public static unsafe partial class SDL
@@ -30,5 +45,25 @@ namespace SDL2
 
         [DllImport("SDL2")]
         public static extern int SDL_GetTicks();
+
+        public static uint SDL_OpenDevice(in SDL_Spec desired, out SDL_Spec obtained)
+        {
+            return 0;
+        }
+
+        [DllImport("SDL2")]
+        public static extern int SDL_GetSpec(SDL_Spec* spec);
+
+        [DllImport("SDL2")]
+        public static extern void SDL_CloseDevice(uint dev);
+
+        [DllImport("SDL2")]
+        public static extern int SDL_SetHitTest(SDL_Window window, [NativeTypeName("SDL_HitTest")] delegate* unmanaged[Cdecl]<SDL_Window, SDL_Point*, nint, SDL_HitTestResult> callback, [NativeTypeName("void*")] nint data);
+
+        [DllImport("SDL2")]
+        public static extern void SDL_DestroyWindow(SDL_Window window);
+
+        [DllImport("SDL2")]
+        public static extern int SDL_AddEffect(int chan, [NativeTypeName("SDL_Effect")] delegate* unmanaged[Cdecl]<int, nint, int, nint, void> f, [NativeTypeName("SDL_EffectDone")] delegate* unmanaged[Cdecl]<int, nint, void> d, [NativeTypeName("void*")] nint arg);
     }
 }

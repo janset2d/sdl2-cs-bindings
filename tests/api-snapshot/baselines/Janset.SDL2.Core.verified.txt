@@ -1108,6 +1108,7 @@ namespace Janset.SDL2
         public static int SDL_OpenAudio(ref Janset.SDL2.SDL_AudioSpec desired, out Janset.SDL2.SDL_AudioSpec obtained) { }
         public static unsafe int SDL_OpenAudio(Janset.SDL2.SDL_AudioSpec* desired, Janset.SDL2.SDL_AudioSpec* obtained) { }
         public static uint SDL_OpenAudioDevice(string? device, int iscapture, in Janset.SDL2.SDL_AudioSpec desired, out Janset.SDL2.SDL_AudioSpec obtained, int allowed_changes) { }
+        public static uint SDL_OpenAudioDevice(string? device, int iscapture, in Janset.SDL2.SDL_AudioSpec desired, out Janset.SDL2.SDL_AudioSpec obtained, int allowed_changes, Janset.SDL2.SDL_AudioCallback callback) { }
         public static unsafe uint SDL_OpenAudioDevicePtr(byte* device, int iscapture, Janset.SDL2.SDL_AudioSpec* desired, Janset.SDL2.SDL_AudioSpec* obtained, int allowed_changes) { }
         public static int SDL_OpenURL(System.ReadOnlySpan<byte> url) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -1294,6 +1295,7 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_SensorType SDL_SensorGetType(Janset.SDL2.SDL_Sensor sensor) { }
         public static Janset.SDL2.SDL_Sensor SDL_SensorOpen(int device_index) { }
         public static void SDL_SensorUpdate() { }
+        public static void SDL_SetAssertionHandler(Janset.SDL2.SDL_AssertionHandler? handler) { }
         public static void SDL_SetAssertionHandler(method handler, nint userdata) { }
         public static Janset.SDL2.SDL_bool SDL_SetClipRect(Janset.SDL2.SDL_SurfacePtr surface, Janset.SDL2.SDL_Rect? rect = default) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_SetClipRectPtr(Janset.SDL2.SDL_SurfacePtr surface, Janset.SDL2.SDL_Rect* rect) { }
@@ -1349,6 +1351,7 @@ namespace Janset.SDL2
         public static int SDL_SetWindowGammaRamp(Janset.SDL2.SDL_Window window, System.ReadOnlySpan<ushort> red, System.ReadOnlySpan<ushort> green, System.ReadOnlySpan<ushort> blue) { }
         public static unsafe int SDL_SetWindowGammaRampPtr(Janset.SDL2.SDL_Window window, ushort* red, ushort* green, ushort* blue) { }
         public static void SDL_SetWindowGrab(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_bool grabbed) { }
+        public static int SDL_SetWindowHitTest(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_HitTest? callback) { }
         public static int SDL_SetWindowHitTest(Janset.SDL2.SDL_Window window, method callback, nint callback_data) { }
         public static void SDL_SetWindowIcon(Janset.SDL2.SDL_Window window, Janset.SDL2.SDL_SurfacePtr icon) { }
         public static int SDL_SetWindowInputFocus(Janset.SDL2.SDL_Window window) { }
@@ -1367,6 +1370,8 @@ namespace Janset.SDL2
         public static void SDL_SetWindowSize(Janset.SDL2.SDL_Window window, int w, int h) { }
         public static void SDL_SetWindowTitle(Janset.SDL2.SDL_Window window, string? title) { }
         public static unsafe void SDL_SetWindowTitlePtr(Janset.SDL2.SDL_Window window, byte* title) { }
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+        public static void SDL_SetWindowsMessageHook(Janset.SDL2.SDL_WindowsMessageHook? callback) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         public static void SDL_SetWindowsMessageHook(method callback, nint userdata) { }
         public static void SDL_SetYUVConversionMode(Janset.SDL2.SDL_YUV_CONVERSION_MODE mode) { }
@@ -1656,6 +1661,7 @@ namespace Janset.SDL2
         SDL_ASSERTION_IGNORE = 3,
         SDL_ASSERTION_ALWAYS_IGNORE = 4,
     }
+    public delegate Janset.SDL2.SDL_AssertState SDL_AssertionHandler(Janset.SDL2.SDL_AssertDataPtr data);
     public readonly ref struct SDL_AudioCVT
     {
         public const int FilterCount = 10;
@@ -1678,13 +1684,7 @@ namespace Janset.SDL2
     }
     public struct SDL_AudioCVTNative { }
     public struct SDL_AudioCVTStorage { }
-    public readonly struct SDL_AudioCallback
-    {
-        public SDL_AudioCallback(method value) { }
-        public method Value { get; }
-        public static method op_Implicit(Janset.SDL2.SDL_AudioCallback value) { }
-        public static Janset.SDL2.SDL_AudioCallback op_Implicit(method value) { }
-    }
+    public delegate void SDL_AudioCallback(System.Span<byte> stream);
     public struct SDL_AudioDeviceEvent
     {
         public byte iscapture;
@@ -1704,7 +1704,7 @@ namespace Janset.SDL2
     }
     public struct SDL_AudioSpec
     {
-        public Janset.SDL2.SDL_AudioCallback callback;
+        public Janset.SDL2.SDL_AudioSpec_callback callback;
         public byte channels;
         public ushort format;
         public int freq;
@@ -1713,6 +1713,13 @@ namespace Janset.SDL2
         public byte silence;
         public uint size;
         public nint userdata;
+    }
+    public readonly struct SDL_AudioSpec_callback
+    {
+        public SDL_AudioSpec_callback(method value) { }
+        public method Value { get; }
+        public static method op_Implicit(Janset.SDL2.SDL_AudioSpec_callback value) { }
+        public static Janset.SDL2.SDL_AudioSpec_callback op_Implicit(method value) { }
     }
     public enum SDL_AudioStatus
     {
@@ -2345,6 +2352,7 @@ namespace Janset.SDL2
         SDL_HINT_NORMAL = 1,
         SDL_HINT_OVERRIDE = 2,
     }
+    public delegate Janset.SDL2.SDL_HitTestResult SDL_HitTest(Janset.SDL2.SDL_Window win, in Janset.SDL2.SDL_Point area);
     public enum SDL_HitTestResult
     {
         SDL_HITTEST_NORMAL = 0,
@@ -3864,6 +3872,7 @@ namespace Janset.SDL2
         public byte binarizationCutoff;
         public Janset.SDL2.SDL_Color colorKey;
     }
+    public delegate void SDL_WindowsMessageHook(nint hWnd, uint message, ulong wParam, long lParam);
     public enum SDL_YUV_CONVERSION_MODE
     {
         SDL_YUV_CONVERSION_JPEG = 0,
@@ -4059,14 +4068,14 @@ method Janset.SDL2.SDL.SDL_TLSSet(uint id, nint value, delegate* unmanaged[Cdecl
 method Janset.SDL2.SDL.SDL_bsearch(nint key, nint base, nuint nmemb, nuint size, delegate* unmanaged[Cdecl]<nint, nint, int> compare): nint
 method Janset.SDL2.SDL.SDL_iPhoneSetAnimationCallback(Janset.SDL2.SDL_Window window, int interval, delegate* unmanaged[Cdecl]<nint, void> callback, nint callbackParam): int
 method Janset.SDL2.SDL.SDL_qsort(nint base, nuint nmemb, nuint size, delegate* unmanaged[Cdecl]<nint, nint, int> compare): void
-method Janset.SDL2.SDL_AudioCallback..ctor(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value): void
-method Janset.SDL2.SDL_AudioCallback.get_Value(): delegate* unmanaged[Cdecl]<nint, byte*, int, void>
-method Janset.SDL2.SDL_AudioCallback.op_Implicit(Janset.SDL2.SDL_AudioCallback value): delegate* unmanaged[Cdecl]<nint, byte*, int, void>
-method Janset.SDL2.SDL_AudioCallback.op_Implicit(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value): Janset.SDL2.SDL_AudioCallback
 method Janset.SDL2.SDL_AudioFilter..ctor(delegate* unmanaged[Cdecl]<Janset.SDL2.SDL_AudioCVTNative*, ushort, void> value): void
 method Janset.SDL2.SDL_AudioFilter.get_Value(): delegate* unmanaged[Cdecl]<Janset.SDL2.SDL_AudioCVTNative*, ushort, void>
 method Janset.SDL2.SDL_AudioFilter.op_Implicit(Janset.SDL2.SDL_AudioFilter value): delegate* unmanaged[Cdecl]<Janset.SDL2.SDL_AudioCVTNative*, ushort, void>
 method Janset.SDL2.SDL_AudioFilter.op_Implicit(delegate* unmanaged[Cdecl]<Janset.SDL2.SDL_AudioCVTNative*, ushort, void> value): Janset.SDL2.SDL_AudioFilter
+method Janset.SDL2.SDL_AudioSpec_callback..ctor(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value): void
+method Janset.SDL2.SDL_AudioSpec_callback.get_Value(): delegate* unmanaged[Cdecl]<nint, byte*, int, void>
+method Janset.SDL2.SDL_AudioSpec_callback.op_Implicit(Janset.SDL2.SDL_AudioSpec_callback value): delegate* unmanaged[Cdecl]<nint, byte*, int, void>
+method Janset.SDL2.SDL_AudioSpec_callback.op_Implicit(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value): Janset.SDL2.SDL_AudioSpec_callback
 method Janset.SDL2.SDL_VirtualJoystickDesc_Rumble..ctor(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value): void
 method Janset.SDL2.SDL_VirtualJoystickDesc_Rumble.get_Value(): delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>
 method Janset.SDL2.SDL_VirtualJoystickDesc_Rumble.op_Implicit(Janset.SDL2.SDL_VirtualJoystickDesc_Rumble value): delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>

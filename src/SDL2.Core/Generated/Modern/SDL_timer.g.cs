@@ -48,9 +48,9 @@ namespace Janset.SDL2
         public static int SDL_AddTimer(uint interval, SDL_TimerCallback callback)
         {
             var number = SDL_AddTimerCallbacks.Table.Add(callback ?? throw new ArgumentNullException(nameof(callback)));
-            SDL_RemoveTimer_Removed ??= SDL_AddTimerCallbacks.Table.RemoveResult;
+            SDL_RemoveTimer_Owners ??= SDL_AddTimerCallbacks.Table;
             var result = SDL_AddTimer(interval, SDL_AddTimerCallbacks.Pointer, number);
-            SDL_AddTimerCallbacks.Table.SetResult(number, result);
+            SDL_AddTimerCallbacks.Table.SetOwner(number, (nint)result);
             return result;
         }
 
@@ -80,13 +80,15 @@ namespace Janset.SDL2
             }
         }
 
-        private static volatile Action<int>? SDL_RemoveTimer_Removed;
+        private static volatile ICallbackOwners? SDL_RemoveTimer_Owners;
 
         /// <include file='../Documentation/SDL_timer.xml' path='doc/member[@name="SDL_RemoveTimer"]/*'/>
         public static SDL_bool SDL_RemoveTimer([NativeTypeName("SDL_TimerID")] int id)
         {
+            var owners = SDL_RemoveTimer_Owners;
+            var number = owners?.NumberOf((nint)id) ?? 0;
             var result = SDL_RemoveTimer_Import(id);
-            SDL_RemoveTimer_Removed?.Invoke(id);
+            owners?.Remove(number);
             return result;
         }
 

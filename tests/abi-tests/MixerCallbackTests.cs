@@ -89,6 +89,57 @@ public sealed class MixerCallbackTests
         await Assert.That(seen).IsEqualTo((BufferBytes, (byte)7, (byte)7));
     }
 
+    /// <summary>The end of the channel ends its effects, and SDL_mixer says so with the second callback. A channel that is not there keeps nothing.</summary>
+    [Test]
+    public async Task MixRegisterEffect_Should_Keep_The_Callbacks_Until_The_Channel_Ends()
+    {
+        using MixerScope mixer = new();
+        using ManualResetEventSlim ended = new();
+        List<string> seen = [];
+        var registered = 0;
+        var refused = 0;
+        var kept = Listener.Register(seen, listener => registered = Mix_RegisterEffect(3, (_, stream) => listener.OnStream(stream), channel =>
+        {
+            listener.OnNative(channel);
+            ended.Set();
+        }));
+        var never = Listener.Register(seen, listener => refused = Mix_RegisterEffect(99, (_, stream) => listener.OnStream(stream)));
+
+        mixer.Play(channel: 3);
+        var hasEnded = ended.Wait(TimeSpan.FromSeconds(10));
+        mixer.Play(channel: 3);
+        _ = Mix_HaltChannel(3);
+
+        await Assert.That((registered != 0, refused, hasEnded)).IsEqualTo((true, 0, true));
+        await Assert.That(string.Join(' ', seen)).IsEqualTo($"stream{BufferBytes} channel3");
+        await Assert.That((kept.IsAlive, never.IsAlive)).IsEqualTo((false, false));
+    }
+
+    [Test]
+    public async Task MixEachSoundFont_Should_Give_Each_Path_And_Take_The_Answer()
+    {
+        List<string> paths = [];
+        SetSoundFonts("a.sf2;ğ.sf2\0"u8);
+
+        var isRefused = Mix_EachSoundFont(path =>
+        {
+            paths.Add(path);
+            return false;
+        });
+        var isAccepted = Mix_EachSoundFont(path => path == "ğ.sf2");
+
+        await Assert.That(string.Join('|', paths)).IsEqualTo("a.sf2|ğ.sf2");
+        await Assert.That((isRefused, isAccepted)).IsEqualTo((0, 1));
+    }
+
+    private static unsafe void SetSoundFonts(ReadOnlySpan<byte> paths)
+    {
+        fixed (byte* text = paths)
+        {
+            _ = Mix_SetSoundFonts(text);
+        }
+    }
+
     /// <summary>A WAVE file with one buffer of silence. SDL_mixer does not play the compression of the upstream sample as music.</summary>
     private static byte[] Wave() =>
     [

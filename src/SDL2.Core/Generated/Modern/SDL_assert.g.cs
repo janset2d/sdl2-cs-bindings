@@ -96,6 +96,10 @@ namespace Janset.SDL2
     }
     #nullable restore
 
+    #nullable enable
+    /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_AssertionHandler"]/*'/>
+    public delegate SDL_AssertState SDL_AssertionHandler(SDL_AssertDataPtr data);
+
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -106,6 +110,40 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_SetAssertionHandler([NativeTypeName("SDL_AssertionHandler")] delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> handler, [NativeTypeName("void*")] nint userdata);
+
+        /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_SetAssertionHandler(SDL_AssertionHandler?)"]/*'/>
+        public static void SDL_SetAssertionHandler(SDL_AssertionHandler? handler)
+        {
+            if (handler is null)
+            {
+                SDL_SetAssertionHandler(null, 0);
+                SDL_SetAssertionHandlerCallbacks.Current = null;
+                return;
+            }
+
+            SDL_SetAssertionHandlerCallbacks.Current = handler;
+            SDL_SetAssertionHandler(SDL_SetAssertionHandlerCallbacks.Pointer, 0);
+        }
+
+        private static class SDL_SetAssertionHandlerCallbacks
+        {
+            internal static volatile SDL_AssertionHandler? Current;
+            internal static delegate* unmanaged[Cdecl]<SDL_AssertData*, nint, SDL_AssertState> Pointer => &Run;
+
+            [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+            private static SDL_AssertState Run(SDL_AssertData* data, nint userdata)
+            {
+                try
+                {
+                    return Current?.Invoke(data) ?? default;
+                }
+                catch (Exception error)
+                {
+                    CallbackFailure.End("SDL_SetAssertionHandler", error);
+                    throw;
+                }
+            }
+        }
 
         /// <include file='../Documentation/SDL_assert.xml' path='doc/member[@name="SDL_GetDefaultAssertionHandler"]/*'/>
         [LibraryImport("SDL2")]
@@ -130,4 +168,5 @@ namespace Janset.SDL2
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial void SDL_ResetAssertionReport();
     }
+    #nullable restore
 }

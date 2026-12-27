@@ -18,7 +18,7 @@ without regenerating. No published package carries the generated bindings yet.
 
 The milestone [First SDL2 preview](https://github.com/janset2d/sdl2-cs-bindings/milestone/16) shows how far it is. In this order:
 
-1. **Everyday calls without `unsafe`:** a WAV file ([#301](https://github.com/janset2d/sdl2-cs-bindings/issues/301)), event types ([#298](https://github.com/janset2d/sdl2-cs-bindings/issues/298)) and the callbacks that are left ([#304](https://github.com/janset2d/sdl2-cs-bindings/issues/304)). The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
+1. **Everyday calls without `unsafe`:** a WAV file ([#301](https://github.com/janset2d/sdl2-cs-bindings/issues/301)) and event types ([#298](https://github.com/janset2d/sdl2-cs-bindings/issues/298)). The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
    are a preview.
 2. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
