@@ -74,6 +74,47 @@ public sealed class AudioCvtAbiTests
         await Assert.That(result.Impulse).IsEqualTo(0.5f).Within(0.001f);
     }
 
+    [Test]
+    public async Task Native_Filter_Should_Convert_The_Same_When_Managed_Code_Calls_It()
+    {
+        var bySdl = ConvertToStereo(callFilter: false);
+        var byHand = ConvertToStereo(callFilter: true);
+
+        await Assert.That(bySdl).Count().IsEqualTo(64);
+        await Assert.That(byHand).IsEquivalentTo(bySdl, CollectionOrdering.Matching);
+    }
+
+    /// <summary>Each filter calls the next one, so the first call does the whole conversion.</summary>
+    private static unsafe byte[] ConvertToStereo(bool callFilter)
+    {
+        SDL_AudioCVTStorage storage = default;
+        var cvt = SDL_AudioCVT.FromStorage(&storage);
+
+        if (SDL_BuildAudioCVT(cvt.Pointer, AUDIO_S16LSB, 1, 22050, AUDIO_F32LSB, 2, 44100) != 1)
+        {
+            throw new InvalidOperationException($"SDL_BuildAudioCVT failed: {SdlError.Current}");
+        }
+
+        ReadOnlySpan<byte> input = [0, 16, 32, 48, 64, 80, 96, 112];
+        var buffer = stackalloc byte[input.Length * cvt.len_mult];
+        input.CopyTo(new Span<byte>(buffer, input.Length));
+        cvt.buf = buffer;
+        cvt.len = input.Length;
+
+        if (callFilter)
+        {
+            cvt.len_cvt = cvt.len;
+            cvt.filter_index = 0;
+            cvt[0].Value(cvt.Pointer, cvt.src_format);
+        }
+        else if (SDL_ConvertAudio(cvt.Pointer) != 0)
+        {
+            throw new InvalidOperationException($"SDL_ConvertAudio failed: {SdlError.Current}");
+        }
+
+        return new Span<byte>(buffer, cvt.len_cvt).ToArray();
+    }
+
     private static unsafe (bool Outer, bool Inner, int CallerDuringInner, int OuterAfterInner, int Length, int Converted, bool Swapped) ConvertWithFilters()
     {
         SDL_AudioCVTStorage storage = default;

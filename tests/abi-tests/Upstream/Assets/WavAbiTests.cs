@@ -18,11 +18,8 @@ public sealed class WavAbiTests
 
         WavResult result = LoadWav(samplePath);
 
-        await Assert.That(result.Frequency).IsGreaterThan(0);
-        await Assert.That(result.Format).IsNotEqualTo((ushort)0);
-        await Assert.That(result.Channels).IsGreaterThan((byte)0);
-        await Assert.That(result.Samples).IsGreaterThan((ushort)0);
-        await Assert.That(result.AudioLength).IsGreaterThan(0U);
+        // The header of the file says 22050 Hz, one channel and 238 blocks of 1012 samples, which SDL decodes to 16 bits each.
+        await Assert.That(result).IsEqualTo(new WavResult(22050, AUDIO_S16LSB, 1, 4096, 238 * 1012 * sizeof(short)));
     }
 
     [Test]
@@ -133,9 +130,9 @@ public sealed class WavAbiTests
             uint audioLength = 0;
             SDL_AudioSpec* loadedSpec = SDL_LoadWAV_RW(source, 1, &spec, &audioBuffer, &audioLength);
 
-            if (loadedSpec is null)
+            if (loadedSpec != &spec)
             {
-                throw new InvalidOperationException($"SDL_LoadWAV_RW failed: {SdlError.Current}");
+                throw new InvalidOperationException($"SDL_LoadWAV_RW gave another record or none: {SdlError.Current}");
             }
 
             return new WavResult(spec.freq, spec.format, spec.channels, spec.samples, audioLength);

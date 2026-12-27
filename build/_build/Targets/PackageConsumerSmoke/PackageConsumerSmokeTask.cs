@@ -92,6 +92,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         }
 
         var smokeProject = _pathService.PackageConsumerSmokeProject;
+        var abiTestsProject = _pathService.AbiTestsProject;
         var compileSanityProject = _pathService.CompileSanityProject;
         var feedPath = _pathService.PackagesOutput;
         var manifest = _manifestRepository.Load();
@@ -126,10 +127,12 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         var packagesCache = workingRoot.Combine("packages-cache");
 
         DeleteDirectoryIfExists(context, workingRoot);
-        DeleteDirectoryIfExists(context, smokeProject.GetDirectory().Combine("bin"));
-        DeleteDirectoryIfExists(context, smokeProject.GetDirectory().Combine("obj"));
-        DeleteDirectoryIfExists(context, compileSanityProject.GetDirectory().Combine("bin"));
-        DeleteDirectoryIfExists(context, compileSanityProject.GetDirectory().Combine("obj"));
+
+        foreach (var project in new[] { smokeProject, abiTestsProject, compileSanityProject })
+        {
+            DeleteDirectoryIfExists(context, project.GetDirectory().Combine("bin"));
+            DeleteDirectoryIfExists(context, project.GetDirectory().Combine("obj"));
+        }
 
         context.EnsureDirectoryExists(workingRoot);
         context.EnsureDirectoryExists(packagesCache);
@@ -173,16 +176,30 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             _runner.ShutdownBuildServers(_pathService.RepoRoot);
             _reporter.StartTfm(tfm);
 
-            RunSmokeForTfm(
-                smokeProject,
-                smokePackages,
-                familyVersions,
-                packagesCache,
-                feedPath,
-                _runtimeProfile.Rid,
-                tfm,
-                runtimeEnvironmentDelta,
-                context.BuildConfiguration);
+            var testProjects = new List<FilePath> { smokeProject };
+
+            if (WhyAbiTestsStayOut(_runtimeProfile.Rid, tfm) is { } abiSkipReason)
+            {
+                _reporter.ReportSkippedTfm($"{tfm}, ABI tests", abiSkipReason);
+            }
+            else
+            {
+                testProjects.Add(abiTestsProject);
+            }
+
+            foreach (var testProject in testProjects)
+            {
+                RunSmokeForTfm(
+                    testProject,
+                    smokePackages,
+                    familyVersions,
+                    packagesCache,
+                    feedPath,
+                    _runtimeProfile.Rid,
+                    tfm,
+                    runtimeEnvironmentDelta,
+                    context.BuildConfiguration);
+            }
 
             _reporter.FinishTfm(tfm);
             ranCount++;
@@ -343,6 +360,9 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             .Append(rid)
             .Append("-p:UseSharedCompilation=false");
 
+        // Without it a run in which every test is skipped counts as a success.
+        arguments.Append("--zero-tests-policy").Append("strict");
+
         // .NET Framework + AnyCPU + native package presence triggers SDK's auto-x86
         // RuntimeIdentifierInference. Forwarding -p:Platform=<arch> alongside -r <rid>
         // makes the smoke runner's intent explicit. Only applies on Windows + net4x.
@@ -351,7 +371,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         AppendFeedArguments(arguments, packagesCache, feedPath);
         AppendSmokePackageVersionProperties(arguments, smokePackages, familyVersions);
 
-        _runner.RunSmokeForTfm($"test package-smoke ({tfm})", arguments, _pathService.RepoRoot, runtimeEnvironment);
+        _runner.RunSmokeForTfm($"test {projectPath.GetFilenameWithoutExtension()} ({tfm})", arguments, _pathService.RepoRoot, runtimeEnvironment);
     }
 
     private static void AppendNet4xPlatformArgument(ProcessArgumentBuilder arguments, string rid, string tfm)
@@ -426,6 +446,18 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
 
         reason = $"TFM '{tfm}' runtime execution is skipped on Linux: Mono 6.12 cannot host TUnit (MissingMethodException in Microsoft Testing Platform discovery).";
         return true;
+    }
+
+    private static string? WhyAbiTestsStayOut(string rid, string tfm)
+    {
+        if (rid == "win-x86" && tfm == "net11.0")
+        {
+            return ".NET 11.0.0 and 11.0.1 can pass on the argument of a native call in place of its result (dotnet/runtime#137821).";
+        }
+
+        return tfm.StartsWith("net4", StringComparison.OrdinalIgnoreCase) && !OperatingSystem.IsWindows()
+            ? "Mono runs the consumer project only."
+            : null;
     }
 
     private static void DeleteDirectoryIfExists(BuildContext context, DirectoryPath directoryPath)

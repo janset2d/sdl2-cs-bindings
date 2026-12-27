@@ -1,6 +1,6 @@
 # Quality Gates
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 Assurance posture, Analyzer policy, Clone gate and Performance are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -134,7 +134,7 @@ changed area and inspect their actual output:
 | [build](../../build/) | The full build-host suite |
 | `Directory.Build.*`, package pins, `global.json`, `dotnet-tools.json` | Every row of this table that the host can run |
 | The native declaration reader | Its separate suite with the restored tool root ([command](binding-generator-maintenance.md#configuration-audit)) |
-| Generator, its configuration or generated sources | Regeneration and the stamp check; then the API, ABI, layout and .NET Framework callback tests ([binding testing](binding-testing.md)) |
+| Generator, its configuration or generated sources | Regeneration and the stamp check; then the API, ABI and layout tests ([binding testing](binding-testing.md)) |
 | Native build, packaging, interop | The affected RID/TFM runtime checks, on Windows, Linux and macOS where their contracts apply |
 
 Read the supported matrices from the [manifest](../../build/manifest.json)
