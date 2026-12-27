@@ -42,11 +42,10 @@ internal static unsafe class GuardedBuffers
 
         var window = SDL_CreateWindow("guarded", 0, 0, 80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
         var surface = SDL_CreateRGBSurfaceWithFormat(0, 80, 60, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
-        var palette = SDL_AllocPalette(Lengths[^1] * 2);
 
         if (SDL_OpenAudio(ref audio, out _) != 0 ||
             SDL_CreateWindowAndRenderer(80, 60, SDL_WindowFlags.SDL_WINDOW_HIDDEN, out _, out var renderer) != 0 ||
-            SDL_GetWindowSurface(window).IsNull || surface.IsNull || palette.IsNull)
+            SDL_GetWindowSurface(window).IsNull || surface.IsNull)
         {
             throw new InvalidOperationException(SDL_GetError());
         }
@@ -56,7 +55,6 @@ internal static unsafe class GuardedBuffers
             [typeof(SDL_Renderer)] = renderer,
             [typeof(SDL_Window)] = window,
             [typeof(SDL_SurfacePtr)] = surface,
-            [typeof(SDL_PalettePtr)] = palette,
         };
         var classes = new[] { typeof(SDL), typeof(SDL_image), typeof(SDL_mixer), typeof(SDL_ttf), typeof(SDL2_gfx) }.ToDictionary(type => type.Name, StringComparer.Ordinal);
         var report = new Dictionary<string, bool>(StringComparer.Ordinal);

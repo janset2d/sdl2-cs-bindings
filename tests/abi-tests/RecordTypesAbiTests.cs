@@ -60,13 +60,12 @@ public sealed class RecordTypesAbiTests
     [Category(AbiCategories.Mechanical)]
     public async Task Palette_Should_Show_Its_Colors_In_Place()
     {
-        var palette = SDL_AllocPalette(3);
-        var set = SDL_SetPaletteColors(palette, [new SDL_Color { r = 1 }, new SDL_Color { r = 2 }], firstcolor: 1);
-        var reds = palette.colors.ToArray().Select(color => color.r).ToArray();
-        SDL_FreePalette(palette);
+        // SDL makes the palette of a picture with one bit for each pixel itself: white, then black.
+        var surface = SDL_CreateRGBSurfaceWithFormat(0, 8, 8, 1, SDL_PixelFormatEnum.SDL_PIXELFORMAT_INDEX1MSB);
+        var reds = surface.format.palette.colors.ToArray().Select(color => color.r).ToArray();
+        SDL_FreeSurface(surface);
 
-        await Assert.That(set).IsEqualTo(0);
-        await Assert.That(reds).IsEquivalentTo(new byte[] { 255, 1, 2 }, CollectionOrdering.Matching);
+        await Assert.That(reds).IsEquivalentTo(new byte[] { 255, 0 }, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -84,6 +83,7 @@ public sealed class RecordTypesAbiTests
     }
 
     [Test]
+    [NotInParallel(AbiParallelKeys.SdlGlobalState)]
     [Category(AbiCategories.Mechanical)]
     [Category(AbiCategories.SdlRender)]
     public async Task Texture_Should_Hand_Out_Its_Pixels_As_A_Surface_Only_When_It_Can_Be_Locked()
@@ -103,6 +103,7 @@ public sealed class RecordTypesAbiTests
 
         await Assert.That(locked).IsEqualTo(0);
         await Assert.That(size).IsEqualTo((5, 3));
+        await Assert.That(fixedTexture.IsNotNull).IsTrue();
         await Assert.That(refused).IsEqualTo(-1);
         await Assert.That(nothing.IsNull).IsTrue();
     }

@@ -92,9 +92,9 @@ An empty span is an empty array, not NULL, so SDL decides about it as in C: draw
 for the indices of `SDL_RenderGeometry` or the events of `SDL_PeepEvents`, the empty span is NULL. A NULL that changes what a function with an
 `out` value does stays with the pointer form: `SDL_PollEvent(null)` only asks whether an event waits.
 None of these forms allocates. The memory is only valid during the call, so a function that keeps the pointer gets none of them. Neither does
-one that can go past the length it was given, such as the HID functions, whose backends move the report by a byte.
-A friendly form guards the memory that the caller passes and nothing else. Where C trusts another argument, the form trusts it too:
-`SDL_SetPaletteColors` writes wherever `firstcolor` points.
+one that can go past the length it was given, such as the HID functions, whose backends move the report by a byte, and `SDL_SetPaletteColors`, where a wrong `firstcolor` makes the
+length negative.
+A friendly form guards the memory that the caller passes and nothing else. A handle that was destroyed is as wrong as in C.
 An untyped `default` for an `in` parameter means the pointer form; write `default(SDL_Rect)`.
 A pointer that C calls `void *` is a `nint` here. The roster does not ask about it, and the caller pins the memory.
 

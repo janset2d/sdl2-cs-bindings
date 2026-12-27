@@ -1408,11 +1408,13 @@
           "SDL_UpperBlitScaled": { "srcrect": "in?", "dstrect": "ref?" },
           "SDL_SoftStretch": { "srcrect": "in?", "dstrect": "in?" },
           "SDL_SoftStretchLinear": { "srcrect": "in?", "dstrect": "in?" },
-          "SDL_SetPaletteColors": { "colors": "ReadOnlySpan(ncolors)" },
           "SDL_SetWindowShape": { "shape_mode": "ref" },
           "SDL_GetWindowMouseRect": { "return": "value?" }
         },
         "raw_forms": {
+          "A first color behind the palette makes the length negative, and SDL copies without an end.": [
+            "SDL_SetPaletteColors"
+          ],
           "SDL writes outside the surface unless the caller has clipped the rectangles. The upper blits clip.": [
             "SDL_LowerBlit",
             "SDL_LowerBlitScaled"
