@@ -7,9 +7,9 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_VirtualJoystickDesc_Rumble
     {
-        private readonly unsafe void* _value;
+        private readonly void* _value;
 
-        public unsafe SDL_VirtualJoystickDesc_Rumble(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value) 
+        public unsafe SDL_VirtualJoystickDesc_Rumble(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value)
         {
             unsafe
             {
@@ -17,19 +17,40 @@ namespace Janset.SDL2
             }
         }
 
-        public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Value => unsafe((delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>)_value);
+        public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>)_value;
+                }
+            }
+        }
 
-        public static unsafe implicit operator SDL_VirtualJoystickDesc_Rumble(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value) => unsafe(new SDL_VirtualJoystickDesc_Rumble(value));
+        public static unsafe implicit operator SDL_VirtualJoystickDesc_Rumble(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value)
+        {
+            unsafe
+            {
+                return new SDL_VirtualJoystickDesc_Rumble(value);
+            }
+        }
 
-        public static implicit operator delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>(SDL_VirtualJoystickDesc_Rumble value) => unsafe(value.Value);
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>(SDL_VirtualJoystickDesc_Rumble value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_VirtualJoystickDesc_RumbleTriggers
     {
-        private readonly unsafe void* _value;
+        private readonly void* _value;
 
-        public unsafe SDL_VirtualJoystickDesc_RumbleTriggers(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value) 
+        public unsafe SDL_VirtualJoystickDesc_RumbleTriggers(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value)
         {
             unsafe
             {
@@ -37,19 +58,40 @@ namespace Janset.SDL2
             }
         }
 
-        public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Value => unsafe((delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>)_value);
+        public delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>)_value;
+                }
+            }
+        }
 
-        public static unsafe implicit operator SDL_VirtualJoystickDesc_RumbleTriggers(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value) => unsafe(new SDL_VirtualJoystickDesc_RumbleTriggers(value));
+        public static unsafe implicit operator SDL_VirtualJoystickDesc_RumbleTriggers(delegate* unmanaged[Cdecl]<nint, ushort, ushort, int> value)
+        {
+            unsafe
+            {
+                return new SDL_VirtualJoystickDesc_RumbleTriggers(value);
+            }
+        }
 
-        public static implicit operator delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>(SDL_VirtualJoystickDesc_RumbleTriggers value) => unsafe(value.Value);
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, ushort, ushort, int>(SDL_VirtualJoystickDesc_RumbleTriggers value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_VirtualJoystickDesc_SendEffect
     {
-        private readonly unsafe void* _value;
+        private readonly void* _value;
 
-        public unsafe SDL_VirtualJoystickDesc_SendEffect(delegate* unmanaged[Cdecl]<nint, nint, int, int> value) 
+        public unsafe SDL_VirtualJoystickDesc_SendEffect(delegate* unmanaged[Cdecl]<nint, nint, int, int> value)
         {
             unsafe
             {
@@ -57,19 +99,40 @@ namespace Janset.SDL2
             }
         }
 
-        public delegate* unmanaged[Cdecl]<nint, nint, int, int> Value => unsafe((delegate* unmanaged[Cdecl]<nint, nint, int, int>)_value);
+        public delegate* unmanaged[Cdecl]<nint, nint, int, int> Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (delegate* unmanaged[Cdecl]<nint, nint, int, int>)_value;
+                }
+            }
+        }
 
-        public static unsafe implicit operator SDL_VirtualJoystickDesc_SendEffect(delegate* unmanaged[Cdecl]<nint, nint, int, int> value) => unsafe(new SDL_VirtualJoystickDesc_SendEffect(value));
+        public static unsafe implicit operator SDL_VirtualJoystickDesc_SendEffect(delegate* unmanaged[Cdecl]<nint, nint, int, int> value)
+        {
+            unsafe
+            {
+                return new SDL_VirtualJoystickDesc_SendEffect(value);
+            }
+        }
 
-        public static implicit operator delegate* unmanaged[Cdecl]<nint, nint, int, int>(SDL_VirtualJoystickDesc_SendEffect value) => unsafe(value.Value);
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, nint, int, int>(SDL_VirtualJoystickDesc_SendEffect value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_VirtualJoystickDesc_SetLED
     {
-        private readonly unsafe void* _value;
+        private readonly void* _value;
 
-        public unsafe SDL_VirtualJoystickDesc_SetLED(delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> value) 
+        public unsafe SDL_VirtualJoystickDesc_SetLED(delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> value)
         {
             unsafe
             {
@@ -77,19 +140,40 @@ namespace Janset.SDL2
             }
         }
 
-        public delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> Value => unsafe((delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>)_value);
+        public delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>)_value;
+                }
+            }
+        }
 
-        public static unsafe implicit operator SDL_VirtualJoystickDesc_SetLED(delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> value) => unsafe(new SDL_VirtualJoystickDesc_SetLED(value));
+        public static unsafe implicit operator SDL_VirtualJoystickDesc_SetLED(delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int> value)
+        {
+            unsafe
+            {
+                return new SDL_VirtualJoystickDesc_SetLED(value);
+            }
+        }
 
-        public static implicit operator delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>(SDL_VirtualJoystickDesc_SetLED value) => unsafe(value.Value);
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, byte, byte, byte, int>(SDL_VirtualJoystickDesc_SetLED value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_VirtualJoystickDesc_SetPlayerIndex
     {
-        private readonly unsafe void* _value;
+        private readonly void* _value;
 
-        public unsafe SDL_VirtualJoystickDesc_SetPlayerIndex(delegate* unmanaged[Cdecl]<nint, int, void> value) 
+        public unsafe SDL_VirtualJoystickDesc_SetPlayerIndex(delegate* unmanaged[Cdecl]<nint, int, void> value)
         {
             unsafe
             {
@@ -97,19 +181,40 @@ namespace Janset.SDL2
             }
         }
 
-        public delegate* unmanaged[Cdecl]<nint, int, void> Value => unsafe((delegate* unmanaged[Cdecl]<nint, int, void>)_value);
+        public delegate* unmanaged[Cdecl]<nint, int, void> Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (delegate* unmanaged[Cdecl]<nint, int, void>)_value;
+                }
+            }
+        }
 
-        public static unsafe implicit operator SDL_VirtualJoystickDesc_SetPlayerIndex(delegate* unmanaged[Cdecl]<nint, int, void> value) => unsafe(new SDL_VirtualJoystickDesc_SetPlayerIndex(value));
+        public static unsafe implicit operator SDL_VirtualJoystickDesc_SetPlayerIndex(delegate* unmanaged[Cdecl]<nint, int, void> value)
+        {
+            unsafe
+            {
+                return new SDL_VirtualJoystickDesc_SetPlayerIndex(value);
+            }
+        }
 
-        public static implicit operator delegate* unmanaged[Cdecl]<nint, int, void>(SDL_VirtualJoystickDesc_SetPlayerIndex value) => unsafe(value.Value);
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, int, void>(SDL_VirtualJoystickDesc_SetPlayerIndex value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_VirtualJoystickDesc_Update
     {
-        private readonly unsafe void* _value;
+        private readonly void* _value;
 
-        public unsafe SDL_VirtualJoystickDesc_Update(delegate* unmanaged[Cdecl]<nint, void> value) 
+        public unsafe SDL_VirtualJoystickDesc_Update(delegate* unmanaged[Cdecl]<nint, void> value)
         {
             unsafe
             {
@@ -117,11 +222,32 @@ namespace Janset.SDL2
             }
         }
 
-        public delegate* unmanaged[Cdecl]<nint, void> Value => unsafe((delegate* unmanaged[Cdecl]<nint, void>)_value);
+        public delegate* unmanaged[Cdecl]<nint, void> Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (delegate* unmanaged[Cdecl]<nint, void>)_value;
+                }
+            }
+        }
 
-        public static unsafe implicit operator SDL_VirtualJoystickDesc_Update(delegate* unmanaged[Cdecl]<nint, void> value) => unsafe(new SDL_VirtualJoystickDesc_Update(value));
+        public static unsafe implicit operator SDL_VirtualJoystickDesc_Update(delegate* unmanaged[Cdecl]<nint, void> value)
+        {
+            unsafe
+            {
+                return new SDL_VirtualJoystickDesc_Update(value);
+            }
+        }
 
-        public static implicit operator delegate* unmanaged[Cdecl]<nint, void>(SDL_VirtualJoystickDesc_Update value) => unsafe(value.Value);
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, void>(SDL_VirtualJoystickDesc_Update value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
     }
 
 

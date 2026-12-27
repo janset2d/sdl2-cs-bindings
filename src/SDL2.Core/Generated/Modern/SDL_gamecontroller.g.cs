@@ -149,8 +149,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerMappingForIndex(int mapping_index)
         {
-            var result = (nint)SDL_GameControllerMappingForIndexPtr(mapping_index);
-            return result == 0 ? null : NativeText.ReadAndFree(result);
+            unsafe
+            {
+                var result = (nint)SDL_GameControllerMappingForIndexPtr(mapping_index);
+                return result == 0 ? null : NativeText.ReadAndFree(result);
+            }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMappingForGUID")]
@@ -160,8 +163,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerMappingForGUID(Guid guid)
         {
-            var result = (nint)SDL_GameControllerMappingForGUIDPtr(guid);
-            return result == 0 ? null : NativeText.ReadAndFree(result);
+            unsafe
+            {
+                var result = (nint)SDL_GameControllerMappingForGUIDPtr(guid);
+                return result == 0 ? null : NativeText.ReadAndFree(result);
+            }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerMapping")]
@@ -171,8 +177,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerMapping(SDL_GameController gamecontroller)
         {
-            var result = (nint)SDL_GameControllerMappingPtr(gamecontroller);
-            return result == 0 ? null : NativeText.ReadAndFree(result);
+            unsafe
+            {
+                var result = (nint)SDL_GameControllerMappingPtr(gamecontroller);
+                return result == 0 ? null : NativeText.ReadAndFree(result);
+            }
         }
 
         [LibraryImport("SDL2")]
@@ -200,8 +209,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerMappingForDeviceIndex(int joystick_index)
         {
-            var result = (nint)SDL_GameControllerMappingForDeviceIndexPtr(joystick_index);
-            return result == 0 ? null : NativeText.ReadAndFree(result);
+            unsafe
+            {
+                var result = (nint)SDL_GameControllerMappingForDeviceIndexPtr(joystick_index);
+                return result == 0 ? null : NativeText.ReadAndFree(result);
+            }
         }
 
         [LibraryImport("SDL2")]
@@ -320,8 +332,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerGetStringForAxis(SDL_GameControllerAxis axis)
         {
-            var result = (nint)SDL_GameControllerGetStringForAxisPtr(axis);
-            return result == 0 ? null : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GameControllerGetStringForAxisPtr(axis);
+                return result == 0 ? null : NativeText.Read(result);
+            }
         }
 
         [LibraryImport("SDL2")]
@@ -373,8 +388,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerGetStringForButton(SDL_GameControllerButton button)
         {
-            var result = (nint)SDL_GameControllerGetStringForButtonPtr(button);
-            return result == 0 ? null : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GameControllerGetStringForButtonPtr(button);
+                return result == 0 ? null : NativeText.Read(result);
+            }
         }
 
         [LibraryImport("SDL2")]
@@ -521,8 +539,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerGetAppleSFSymbolsNameForButton(SDL_GameController gamecontroller, SDL_GameControllerButton button)
         {
-            var result = (nint)SDL_GameControllerGetAppleSFSymbolsNameForButtonPtr(gamecontroller, button);
-            return result == 0 ? null : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GameControllerGetAppleSFSymbolsNameForButtonPtr(gamecontroller, button);
+                return result == 0 ? null : NativeText.Read(result);
+            }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GameControllerGetAppleSFSymbolsNameForAxis")]
@@ -532,8 +553,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GameControllerGetAppleSFSymbolsNameForAxis(SDL_GameController gamecontroller, SDL_GameControllerAxis axis)
         {
-            var result = (nint)SDL_GameControllerGetAppleSFSymbolsNameForAxisPtr(gamecontroller, axis);
-            return result == 0 ? null : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GameControllerGetAppleSFSymbolsNameForAxisPtr(gamecontroller, axis);
+                return result == 0 ? null : NativeText.Read(result);
+            }
         }
     }
     #nullable restore

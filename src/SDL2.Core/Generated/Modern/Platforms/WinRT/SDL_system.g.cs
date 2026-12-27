@@ -50,8 +50,11 @@ namespace Janset.SDL2
 
         public static string? SDL_WinRTGetFSPathUTF8(SDL_WinRT_Path pathType)
         {
-            var result = (nint)SDL_WinRTGetFSPathUTF8Ptr(pathType);
-            return result == 0 ? null : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_WinRTGetFSPathUTF8Ptr(pathType);
+                return result == 0 ? null : NativeText.Read(result);
+            }
         }
 
         #if NET5_0_OR_GREATER

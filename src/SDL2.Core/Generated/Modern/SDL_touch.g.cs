@@ -19,8 +19,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_FingerID")]
         public long id
         {
-            readonly get => unsafe((long)_id.Value);
-            set 
+            readonly get
+            {
+                unsafe
+                {
+                    return (long)_id.Value;
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -40,9 +46,9 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_FingerPtr : IEquatable<SDL_FingerPtr>
     {
-        private readonly unsafe nint _value;
+        private readonly nint _value;
 
-        public unsafe SDL_FingerPtr(SDL_Finger* value) 
+        public unsafe SDL_FingerPtr(SDL_Finger* value)
         {
             unsafe
             {
@@ -52,37 +58,142 @@ namespace Janset.SDL2
 
         public static SDL_FingerPtr Null => default;
 
-        public SDL_Finger* Value => unsafe((SDL_Finger*)_value);
+        public SDL_Finger* Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (SDL_Finger*)_value;
+                }
+            }
+        }
 
-        public bool IsNull => unsafe(_value == 0);
+        public bool IsNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value == 0;
+                }
+            }
+        }
 
-        public bool IsNotNull => unsafe(_value != 0);
+        public bool IsNotNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value != 0;
+                }
+            }
+        }
 
-        public long id => unsafe(Value->id);
+        public long id
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->id;
+                }
+            }
+        }
 
-        public float x => unsafe(Value->x);
+        public float x
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->x;
+                }
+            }
+        }
 
-        public float y => unsafe(Value->y);
+        public float y
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->y;
+                }
+            }
+        }
 
-        public float pressure => unsafe(Value->pressure);
+        public float pressure
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->pressure;
+                }
+            }
+        }
 
-        public bool Equals(SDL_FingerPtr other) => unsafe(_value == other._value);
+        public bool Equals(SDL_FingerPtr other)
+        {
+            unsafe
+            {
+                return _value == other._value;
+            }
+        }
 
-        public override bool Equals(object? obj) => unsafe(obj is SDL_FingerPtr other && Equals(other));
+        public override bool Equals(object? obj)
+        {
+            unsafe
+            {
+                return obj is SDL_FingerPtr other && Equals(other);
+            }
+        }
 
-        public override int GetHashCode() => unsafe(_value.GetHashCode());
+        public override int GetHashCode()
+        {
+            unsafe
+            {
+                return _value.GetHashCode();
+            }
+        }
 
         public static bool operator ==(SDL_FingerPtr left, SDL_FingerPtr right) => left.Equals(right);
 
         public static bool operator !=(SDL_FingerPtr left, SDL_FingerPtr right) => !left.Equals(right);
 
-        public static unsafe implicit operator SDL_FingerPtr(SDL_Finger* value) => unsafe(new SDL_FingerPtr(value));
+        public static unsafe implicit operator SDL_FingerPtr(SDL_Finger* value)
+        {
+            unsafe
+            {
+                return new SDL_FingerPtr(value);
+            }
+        }
 
-        public static implicit operator SDL_Finger*(SDL_FingerPtr value) => unsafe(value.Value);
+        public static implicit operator SDL_Finger*(SDL_FingerPtr value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
 
-        public static unsafe explicit operator SDL_FingerPtr(nint value) => unsafe(new SDL_FingerPtr((SDL_Finger*)value));
+        public static unsafe explicit operator SDL_FingerPtr(nint value)
+        {
+            unsafe
+            {
+                return new SDL_FingerPtr((SDL_Finger*)value);
+            }
+        }
 
-        public static explicit operator nint(SDL_FingerPtr value) => unsafe(value._value);
+        public static explicit operator nint(SDL_FingerPtr value)
+        {
+            unsafe
+            {
+                return value._value;
+            }
+        }
     }
     #nullable restore
 

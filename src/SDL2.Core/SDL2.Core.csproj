@@ -12,7 +12,8 @@
   <!-- Trial: the updated memory-safety rules of C#, which need the preview of the language. -->
   <PropertyGroup Condition="$([MSBuild]::GetTargetFrameworkIdentifier('$(TargetFramework)')) == '.NETCoreApp'">
     <LangVersion>preview</LangVersion>
-    <Features>$(Features);updated-memory-safety-rules</Features>
+    <!-- The LibraryImport generator of .NET 10 writes an unsafe class, which the rules refuse. -->
+    <Features Condition="'$(TargetFramework)' != 'net10.0'">$(Features);updated-memory-safety-rules</Features>
   </PropertyGroup>
 
   <ItemGroup>

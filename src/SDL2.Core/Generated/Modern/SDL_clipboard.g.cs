@@ -29,8 +29,11 @@ namespace Janset.SDL2
 
         public static string SDL_GetClipboardText()
         {
-            var result = (nint)SDL_GetClipboardTextPtr();
-            return result == 0 ? string.Empty : NativeText.ReadAndFree(result);
+            unsafe
+            {
+                var result = (nint)SDL_GetClipboardTextPtr();
+                return result == 0 ? string.Empty : NativeText.ReadAndFree(result);
+            }
         }
 
         [LibraryImport("SDL2")]
@@ -60,8 +63,11 @@ namespace Janset.SDL2
 
         public static string SDL_GetPrimarySelectionText()
         {
-            var result = (nint)SDL_GetPrimarySelectionTextPtr();
-            return result == 0 ? string.Empty : NativeText.ReadAndFree(result);
+            unsafe
+            {
+                var result = (nint)SDL_GetPrimarySelectionTextPtr();
+                return result == 0 ? string.Empty : NativeText.ReadAndFree(result);
+            }
         }
 
         [LibraryImport("SDL2")]

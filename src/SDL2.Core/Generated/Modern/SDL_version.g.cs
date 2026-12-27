@@ -41,8 +41,11 @@ namespace Janset.SDL2
 
         public static string SDL_GetRevision()
         {
-            var result = (nint)SDL_GetRevisionPtr();
-            return result == 0 ? string.Empty : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GetRevisionPtr();
+                return result == 0 ? string.Empty : NativeText.Read(result);
+            }
         }
 
         [LibraryImport("SDL2")]

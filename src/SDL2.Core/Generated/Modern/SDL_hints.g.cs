@@ -213,10 +213,19 @@ namespace Janset.SDL2
         private static class SDL_AddHintCallbackCallbacks
         {
             internal static readonly CallbackTable<SDL_HintCallback> Table = new CallbackTable<SDL_HintCallback>();
-            internal static delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> Pointer => unsafe(&Run);
+            internal static delegate* unmanaged[Cdecl]<nint, byte*, byte*, byte*, void> Pointer
+            {
+                get
+                {
+                    unsafe
+                    {
+                        return &Run;
+                    }
+                }
+            }
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-            private static unsafe void Run(nint userdata, byte* name, byte* oldValue, byte* newValue)
+            private static void Run(nint userdata, byte* name, byte* oldValue, byte* newValue)
             {
                 unsafe
                 {

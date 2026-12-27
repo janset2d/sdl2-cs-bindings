@@ -22,8 +22,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GetThreadName(SDL_Thread thread)
         {
-            var result = (nint)SDL_GetThreadNamePtr(thread);
-            return result == 0 ? null : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GetThreadNamePtr(thread);
+                return result == 0 ? null : NativeText.Read(result);
+            }
         }
 
         [return: NativeTypeName("SDL_threadID")]

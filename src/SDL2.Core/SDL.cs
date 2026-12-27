@@ -28,24 +28,60 @@ public static partial class SDL
 
     /// <summary>Loads a surface from a BMP file. Free it with <see cref="SDL_FreeSurface"/>. NULL says that it failed.</summary>
     [OverloadResolutionPriority(1)]
-    public static SDL_SurfacePtr SDL_LoadBMP(string file) => SDL_LoadBMP_RW(SDL_RWFromFile(file, "rb"), 1);
+    public static SDL_SurfacePtr SDL_LoadBMP(string file)
+    {
+        unsafe
+        {
+            return SDL_LoadBMP_RW(SDL_RWFromFile(file, "rb"), 1);
+        }
+    }
 
     /// <inheritdoc cref="SDL_LoadBMP(string)"/>
-    public static SDL_SurfacePtr SDL_LoadBMP(ReadOnlySpan<byte> file) => SDL_LoadBMP_RW(SDL_RWFromFile(file, "rb"u8), 1);
+    public static SDL_SurfacePtr SDL_LoadBMP(ReadOnlySpan<byte> file)
+    {
+        unsafe
+        {
+            return SDL_LoadBMP_RW(SDL_RWFromFile(file, "rb"u8), 1);
+        }
+    }
 
     /// <summary>Saves a surface to a file in BMP format. Zero says that it worked.</summary>
     [OverloadResolutionPriority(1)]
-    public static int SDL_SaveBMP(SDL_SurfacePtr surface, string file) => SDL_SaveBMP_RW(surface, SDL_RWFromFile(file, "wb"), 1);
+    public static int SDL_SaveBMP(SDL_SurfacePtr surface, string file)
+    {
+        unsafe
+        {
+            return SDL_SaveBMP_RW(surface, SDL_RWFromFile(file, "wb"), 1);
+        }
+    }
 
     /// <inheritdoc cref="SDL_SaveBMP(SDL_SurfacePtr, string)"/>
-    public static int SDL_SaveBMP(SDL_SurfacePtr surface, ReadOnlySpan<byte> file) => SDL_SaveBMP_RW(surface, SDL_RWFromFile(file, "wb"u8), 1);
+    public static int SDL_SaveBMP(SDL_SurfacePtr surface, ReadOnlySpan<byte> file)
+    {
+        unsafe
+        {
+            return SDL_SaveBMP_RW(surface, SDL_RWFromFile(file, "wb"u8), 1);
+        }
+    }
 
     /// <summary>Adds the game controller mappings of a file and returns how many it added, or -1 when it failed.</summary>
     [OverloadResolutionPriority(1)]
-    public static int SDL_GameControllerAddMappingsFromFile(string file) => SDL_GameControllerAddMappingsFromRW(SDL_RWFromFile(file, "rb"), 1);
+    public static int SDL_GameControllerAddMappingsFromFile(string file)
+    {
+        unsafe
+        {
+            return SDL_GameControllerAddMappingsFromRW(SDL_RWFromFile(file, "rb"), 1);
+        }
+    }
 
     /// <inheritdoc cref="SDL_GameControllerAddMappingsFromFile(string)"/>
-    public static int SDL_GameControllerAddMappingsFromFile(ReadOnlySpan<byte> file) => SDL_GameControllerAddMappingsFromRW(SDL_RWFromFile(file, "rb"u8), 1);
+    public static int SDL_GameControllerAddMappingsFromFile(ReadOnlySpan<byte> file)
+    {
+        unsafe
+        {
+            return SDL_GameControllerAddMappingsFromRW(SDL_RWFromFile(file, "rb"u8), 1);
+        }
+    }
 
     /// <summary>Sets the error text that SDL uses for a wrong argument and returns -1.</summary>
     public static int SDL_InvalidParamError(string param) => SDL_SetError($"Parameter '{param}' is invalid");

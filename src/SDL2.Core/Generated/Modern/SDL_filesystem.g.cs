@@ -13,8 +13,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GetBasePath()
         {
-            var result = (nint)SDL_GetBasePathPtr();
-            return result == 0 ? null : NativeText.ReadAndFree(result);
+            unsafe
+            {
+                var result = (nint)SDL_GetBasePathPtr();
+                return result == 0 ? null : NativeText.ReadAndFree(result);
+            }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_GetPrefPath")]

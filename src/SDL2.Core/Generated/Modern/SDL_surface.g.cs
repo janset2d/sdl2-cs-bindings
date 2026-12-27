@@ -40,9 +40,9 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_SurfacePtr : IEquatable<SDL_SurfacePtr>
     {
-        private readonly unsafe nint _value;
+        private readonly nint _value;
 
-        public unsafe SDL_SurfacePtr(SDL_Surface* value) 
+        public unsafe SDL_SurfacePtr(SDL_Surface* value)
         {
             unsafe
             {
@@ -52,28 +52,115 @@ namespace Janset.SDL2
 
         public static SDL_SurfacePtr Null => default;
 
-        public SDL_Surface* Value => unsafe((SDL_Surface*)_value);
+        public SDL_Surface* Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (SDL_Surface*)_value;
+                }
+            }
+        }
 
-        public bool IsNull => unsafe(_value == 0);
+        public bool IsNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value == 0;
+                }
+            }
+        }
 
-        public bool IsNotNull => unsafe(_value != 0);
+        public bool IsNotNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value != 0;
+                }
+            }
+        }
 
-        public uint flags => unsafe(Value->flags);
+        public uint flags
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->flags;
+                }
+            }
+        }
 
-        public SDL_PixelFormatPtr format => unsafe(Value->format);
+        public SDL_PixelFormatPtr format
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->format;
+                }
+            }
+        }
 
-        public int w => unsafe(Value->w);
+        public int w
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->w;
+                }
+            }
+        }
 
-        public int h => unsafe(Value->h);
+        public int h
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->h;
+                }
+            }
+        }
 
-        public int pitch => unsafe(Value->pitch);
+        public int pitch
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->pitch;
+                }
+            }
+        }
 
-        public nint pixels => unsafe(Value->pixels);
+        public nint pixels
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->pixels;
+                }
+            }
+        }
 
         public nint userdata
         {
-            get => unsafe(Value->userdata);
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Value->userdata;
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -82,29 +169,98 @@ namespace Janset.SDL2
             }
         }
 
-        public int locked => unsafe(Value->locked);
+        public int locked
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->locked;
+                }
+            }
+        }
 
-        public SDL_Rect clip_rect => unsafe(Value->clip_rect);
+        public SDL_Rect clip_rect
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->clip_rect;
+                }
+            }
+        }
 
-        public int refcount => unsafe(Value->refcount);
+        public int refcount
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->refcount;
+                }
+            }
+        }
 
-        public bool Equals(SDL_SurfacePtr other) => unsafe(_value == other._value);
+        public bool Equals(SDL_SurfacePtr other)
+        {
+            unsafe
+            {
+                return _value == other._value;
+            }
+        }
 
-        public override bool Equals(object? obj) => unsafe(obj is SDL_SurfacePtr other && Equals(other));
+        public override bool Equals(object? obj)
+        {
+            unsafe
+            {
+                return obj is SDL_SurfacePtr other && Equals(other);
+            }
+        }
 
-        public override int GetHashCode() => unsafe(_value.GetHashCode());
+        public override int GetHashCode()
+        {
+            unsafe
+            {
+                return _value.GetHashCode();
+            }
+        }
 
         public static bool operator ==(SDL_SurfacePtr left, SDL_SurfacePtr right) => left.Equals(right);
 
         public static bool operator !=(SDL_SurfacePtr left, SDL_SurfacePtr right) => !left.Equals(right);
 
-        public static unsafe implicit operator SDL_SurfacePtr(SDL_Surface* value) => unsafe(new SDL_SurfacePtr(value));
+        public static unsafe implicit operator SDL_SurfacePtr(SDL_Surface* value)
+        {
+            unsafe
+            {
+                return new SDL_SurfacePtr(value);
+            }
+        }
 
-        public static implicit operator SDL_Surface*(SDL_SurfacePtr value) => unsafe(value.Value);
+        public static implicit operator SDL_Surface*(SDL_SurfacePtr value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
 
-        public static unsafe explicit operator SDL_SurfacePtr(nint value) => unsafe(new SDL_SurfacePtr((SDL_Surface*)value));
+        public static unsafe explicit operator SDL_SurfacePtr(nint value)
+        {
+            unsafe
+            {
+                return new SDL_SurfacePtr((SDL_Surface*)value);
+            }
+        }
 
-        public static explicit operator nint(SDL_SurfacePtr value) => unsafe(value._value);
+        public static explicit operator nint(SDL_SurfacePtr value)
+        {
+            unsafe
+            {
+                return value._value;
+            }
+        }
     }
     #nullable restore
 

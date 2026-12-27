@@ -14,13 +14,40 @@ namespace Janset.SDL2
     _value = value;             }
         }
         public static SDL_bool SDL_FALSE => default;
-        public static SDL_bool SDL_TRUE => unsafe(new(1));
-        public bool Equals(SDL_bool other) => unsafe((_value != 0) == (other._value != 0));
+        public static SDL_bool SDL_TRUE
+        {
+            get
+            {
+                unsafe
+                {
+                    return new(1);
+                }
+            }
+        }
+        public bool Equals(SDL_bool other)
+        {
+            unsafe
+            {
+                return (_value != 0) == (other._value != 0);
+            }
+        }
         public override bool Equals(object obj) => obj is SDL_bool other && Equals(other);
-        public override int GetHashCode() => unsafe(_value != 0 ? 1 : 0);
+        public override int GetHashCode()
+        {
+            unsafe
+            {
+                return _value != 0 ? 1 : 0;
+            }
+        }
         public static bool operator ==(SDL_bool left, SDL_bool right) => left.Equals(right);
         public static bool operator !=(SDL_bool left, SDL_bool right) => !left.Equals(right);
-        public static implicit operator bool(SDL_bool value) => unsafe(value._value != 0);
+        public static implicit operator bool(SDL_bool value)
+        {
+            unsafe
+            {
+                return value._value != 0;
+            }
+        }
         public static implicit operator SDL_bool(bool value) => value ? SDL_TRUE : SDL_FALSE;
     }
 

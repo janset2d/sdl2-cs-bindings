@@ -581,8 +581,14 @@ namespace Janset.SDL2
         [NativeTypeName("Uint64")]
         public ulong timestamp_us
         {
-            readonly get => unsafe(_timestamp_us.Value);
-            set 
+            readonly get
+            {
+                unsafe
+                {
+                    return _timestamp_us.Value;
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -631,8 +637,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_TouchID")]
         public long touchId
         {
-            readonly get => unsafe((long)_touchId.Value);
-            set 
+            readonly get
+            {
+                unsafe
+                {
+                    return (long)_touchId.Value;
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -646,8 +658,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_FingerID")]
         public long fingerId
         {
-            readonly get => unsafe((long)_fingerId.Value);
-            set 
+            readonly get
+            {
+                unsafe
+                {
+                    return (long)_fingerId.Value;
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -684,8 +702,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_TouchID")]
         public long touchId
         {
-            readonly get => unsafe((long)_touchId.Value);
-            set 
+            readonly get
+            {
+                unsafe
+                {
+                    return (long)_touchId.Value;
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -723,8 +747,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_TouchID")]
         public long touchId
         {
-            readonly get => unsafe((long)_touchId.Value);
-            set 
+            readonly get
+            {
+                unsafe
+                {
+                    return (long)_touchId.Value;
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -738,8 +768,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_GestureID")]
         public long gestureId
         {
-            readonly get => unsafe((long)_gestureId.Value);
-            set 
+            readonly get
+            {
+                unsafe
+                {
+                    return (long)_gestureId.Value;
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -794,8 +830,14 @@ namespace Janset.SDL2
         [NativeTypeName("Uint64")]
         public ulong timestamp_us
         {
-            readonly get => unsafe(_timestamp_us.Value);
-            set 
+            readonly get
+            {
+                unsafe
+                {
+                    return _timestamp_us.Value;
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -1086,10 +1128,19 @@ namespace Janset.SDL2
         private static class SDL_SetEventFilterCallbacks
         {
             internal static volatile SDL_EventFilter? Current;
-            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => unsafe(&Run);
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer
+            {
+                get
+                {
+                    unsafe
+                    {
+                        return &Run;
+                    }
+                }
+            }
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-            private static unsafe int Run(nint userdata, SDL_Event* @event)
+            private static int Run(nint userdata, SDL_Event* @event)
             {
                 unsafe
                 {
@@ -1131,10 +1182,19 @@ namespace Janset.SDL2
         private static class SDL_AddEventWatchCallbacks
         {
             internal static readonly CallbackTable<SDL_EventFilter> Table = new CallbackTable<SDL_EventFilter>();
-            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => unsafe(&Run);
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer
+            {
+                get
+                {
+                    unsafe
+                    {
+                        return &Run;
+                    }
+                }
+            }
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-            private static unsafe int Run(nint userdata, SDL_Event* @event)
+            private static int Run(nint userdata, SDL_Event* @event)
             {
                 unsafe
                 {
@@ -1191,10 +1251,19 @@ namespace Janset.SDL2
         private static class SDL_FilterEventsCallbacks
         {
             internal static readonly CallbackTable<SDL_EventFilter> Table = new CallbackTable<SDL_EventFilter>();
-            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer => unsafe(&Run);
+            internal static delegate* unmanaged[Cdecl]<nint, SDL_Event*, int> Pointer
+            {
+                get
+                {
+                    unsafe
+                    {
+                        return &Run;
+                    }
+                }
+            }
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-            private static unsafe int Run(nint userdata, SDL_Event* @event)
+            private static int Run(nint userdata, SDL_Event* @event)
             {
                 unsafe
                 {

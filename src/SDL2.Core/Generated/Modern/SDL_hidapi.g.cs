@@ -50,9 +50,9 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_hid_device_infoPtr : IEquatable<SDL_hid_device_infoPtr>
     {
-        private readonly unsafe nint _value;
+        private readonly nint _value;
 
-        public unsafe SDL_hid_device_infoPtr(SDL_hid_device_info* value) 
+        public unsafe SDL_hid_device_infoPtr(SDL_hid_device_info* value)
         {
             unsafe
             {
@@ -62,59 +62,260 @@ namespace Janset.SDL2
 
         public static SDL_hid_device_infoPtr Null => default;
 
-        public SDL_hid_device_info* Value => unsafe((SDL_hid_device_info*)_value);
+        public SDL_hid_device_info* Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (SDL_hid_device_info*)_value;
+                }
+            }
+        }
 
-        public bool IsNull => unsafe(_value == 0);
+        public bool IsNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value == 0;
+                }
+            }
+        }
 
-        public bool IsNotNull => unsafe(_value != 0);
+        public bool IsNotNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value != 0;
+                }
+            }
+        }
 
-        public ReadOnlySpan<byte> path => unsafe(new ReadOnlySpan<byte>(Value->path, NativeText.Length((nint)Value->path)));
+        public ReadOnlySpan<byte> path
+        {
+            get
+            {
+                unsafe
+                {
+                    return new ReadOnlySpan<byte>(Value->path, NativeText.Length((nint)Value->path));
+                }
+            }
+        }
 
-        public string? GetPath() => unsafe(Value->path == null ? null : NativeText.Read((nint)Value->path));
+        public string? GetPath()
+        {
+            unsafe
+            {
+                return Value->path == null ? null : NativeText.Read((nint)Value->path);
+            }
+        }
 
-        public ushort vendor_id => unsafe(Value->vendor_id);
+        public ushort vendor_id
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->vendor_id;
+                }
+            }
+        }
 
-        public ushort product_id => unsafe(Value->product_id);
+        public ushort product_id
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->product_id;
+                }
+            }
+        }
 
-        public nint serial_number => unsafe(Value->serial_number);
+        public nint serial_number
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->serial_number;
+                }
+            }
+        }
 
-        public ushort release_number => unsafe(Value->release_number);
+        public ushort release_number
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->release_number;
+                }
+            }
+        }
 
-        public nint manufacturer_string => unsafe(Value->manufacturer_string);
+        public nint manufacturer_string
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->manufacturer_string;
+                }
+            }
+        }
 
-        public nint product_string => unsafe(Value->product_string);
+        public nint product_string
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->product_string;
+                }
+            }
+        }
 
-        public ushort usage_page => unsafe(Value->usage_page);
+        public ushort usage_page
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->usage_page;
+                }
+            }
+        }
 
-        public ushort usage => unsafe(Value->usage);
+        public ushort usage
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->usage;
+                }
+            }
+        }
 
-        public int interface_number => unsafe(Value->interface_number);
+        public int interface_number
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->interface_number;
+                }
+            }
+        }
 
-        public int interface_class => unsafe(Value->interface_class);
+        public int interface_class
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->interface_class;
+                }
+            }
+        }
 
-        public int interface_subclass => unsafe(Value->interface_subclass);
+        public int interface_subclass
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->interface_subclass;
+                }
+            }
+        }
 
-        public int interface_protocol => unsafe(Value->interface_protocol);
+        public int interface_protocol
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->interface_protocol;
+                }
+            }
+        }
 
-        public SDL_hid_device_infoPtr next => unsafe(Value->next);
+        public SDL_hid_device_infoPtr next
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->next;
+                }
+            }
+        }
 
-        public bool Equals(SDL_hid_device_infoPtr other) => unsafe(_value == other._value);
+        public bool Equals(SDL_hid_device_infoPtr other)
+        {
+            unsafe
+            {
+                return _value == other._value;
+            }
+        }
 
-        public override bool Equals(object? obj) => unsafe(obj is SDL_hid_device_infoPtr other && Equals(other));
+        public override bool Equals(object? obj)
+        {
+            unsafe
+            {
+                return obj is SDL_hid_device_infoPtr other && Equals(other);
+            }
+        }
 
-        public override int GetHashCode() => unsafe(_value.GetHashCode());
+        public override int GetHashCode()
+        {
+            unsafe
+            {
+                return _value.GetHashCode();
+            }
+        }
 
         public static bool operator ==(SDL_hid_device_infoPtr left, SDL_hid_device_infoPtr right) => left.Equals(right);
 
         public static bool operator !=(SDL_hid_device_infoPtr left, SDL_hid_device_infoPtr right) => !left.Equals(right);
 
-        public static unsafe implicit operator SDL_hid_device_infoPtr(SDL_hid_device_info* value) => unsafe(new SDL_hid_device_infoPtr(value));
+        public static unsafe implicit operator SDL_hid_device_infoPtr(SDL_hid_device_info* value)
+        {
+            unsafe
+            {
+                return new SDL_hid_device_infoPtr(value);
+            }
+        }
 
-        public static implicit operator SDL_hid_device_info*(SDL_hid_device_infoPtr value) => unsafe(value.Value);
+        public static implicit operator SDL_hid_device_info*(SDL_hid_device_infoPtr value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
 
-        public static unsafe explicit operator SDL_hid_device_infoPtr(nint value) => unsafe(new SDL_hid_device_infoPtr((SDL_hid_device_info*)value));
+        public static unsafe explicit operator SDL_hid_device_infoPtr(nint value)
+        {
+            unsafe
+            {
+                return new SDL_hid_device_infoPtr((SDL_hid_device_info*)value);
+            }
+        }
 
-        public static explicit operator nint(SDL_hid_device_infoPtr value) => unsafe(value._value);
+        public static explicit operator nint(SDL_hid_device_infoPtr value)
+        {
+            unsafe
+            {
+                return value._value;
+            }
+        }
     }
     #nullable restore
 

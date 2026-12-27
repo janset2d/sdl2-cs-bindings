@@ -219,10 +219,19 @@ namespace Janset.SDL2
         private static class SDL_LogSetOutputFunctionCallbacks
         {
             internal static volatile SDL_LogOutputFunction? Current;
-            internal static delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> Pointer => unsafe(&Run);
+            internal static delegate* unmanaged[Cdecl]<nint, int, SDL_LogPriority, byte*, void> Pointer
+            {
+                get
+                {
+                    unsafe
+                    {
+                        return &Run;
+                    }
+                }
+            }
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
-            private static unsafe void Run(nint userdata, int category, SDL_LogPriority priority, byte* message)
+            private static void Run(nint userdata, int category, SDL_LogPriority priority, byte* message)
             {
                 unsafe
                 {

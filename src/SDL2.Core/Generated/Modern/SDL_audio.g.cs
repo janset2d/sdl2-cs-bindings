@@ -6,9 +6,9 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_AudioCallback
     {
-        private readonly unsafe void* _value;
+        private readonly void* _value;
 
-        public unsafe SDL_AudioCallback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value) 
+        public unsafe SDL_AudioCallback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value)
         {
             unsafe
             {
@@ -16,19 +16,40 @@ namespace Janset.SDL2
             }
         }
 
-        public delegate* unmanaged[Cdecl]<nint, byte*, int, void> Value => unsafe((delegate* unmanaged[Cdecl]<nint, byte*, int, void>)_value);
+        public delegate* unmanaged[Cdecl]<nint, byte*, int, void> Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (delegate* unmanaged[Cdecl]<nint, byte*, int, void>)_value;
+                }
+            }
+        }
 
-        public static unsafe implicit operator SDL_AudioCallback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value) => unsafe(new SDL_AudioCallback(value));
+        public static unsafe implicit operator SDL_AudioCallback(delegate* unmanaged[Cdecl]<nint, byte*, int, void> value)
+        {
+            unsafe
+            {
+                return new SDL_AudioCallback(value);
+            }
+        }
 
-        public static implicit operator delegate* unmanaged[Cdecl]<nint, byte*, int, void>(SDL_AudioCallback value) => unsafe(value.Value);
+        public static implicit operator delegate* unmanaged[Cdecl]<nint, byte*, int, void>(SDL_AudioCallback value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_AudioFilter
     {
-        private readonly unsafe void* _value;
+        private readonly void* _value;
 
-        public unsafe SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> value) 
+        public unsafe SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> value)
         {
             unsafe
             {
@@ -36,11 +57,32 @@ namespace Janset.SDL2
             }
         }
 
-        public delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> Value => unsafe((delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void>)_value);
+        public delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void>)_value;
+                }
+            }
+        }
 
-        public static unsafe implicit operator SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> value) => unsafe(new SDL_AudioFilter(value));
+        public static unsafe implicit operator SDL_AudioFilter(delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void> value)
+        {
+            unsafe
+            {
+                return new SDL_AudioFilter(value);
+            }
+        }
 
-        public static implicit operator delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void>(SDL_AudioFilter value) => unsafe(value.Value);
+        public static implicit operator delegate* unmanaged[Cdecl]<SDL_AudioCVTNative*, ushort, void>(SDL_AudioFilter value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -83,14 +125,14 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential, Size = 136)]
     public struct SDL_AudioCVTStorage
     {
-        private unsafe nint _alignment;
+        private safe nint _alignment;
     }
 
     /// <summary>Borrowed access to one native record. Keep the record and its buffer alive and stationary.</summary>
     [StructLayout(LayoutKind.Sequential)]
     public readonly ref struct SDL_AudioCVT
     {
-        private readonly unsafe byte* _address;
+        private readonly byte* _address;
         private static readonly bool Windows = System.OperatingSystem.IsWindows();
         private static int LengthOffset => 16 + sizeof(nint);
         private static int RatioOffset => sizeof(nint) == 4 ? 32 : Windows ? 40 : 36;
@@ -115,15 +157,45 @@ namespace Janset.SDL2
         }
 
         /// <summary>Keep managed storage pinned for the entire borrow, including nested callbacks.</summary>
-        public static unsafe SDL_AudioCVT FromStorage(SDL_AudioCVTStorage* storage) => unsafe(new SDL_AudioCVT((SDL_AudioCVTNative*)storage));
+        public static unsafe SDL_AudioCVT FromStorage(SDL_AudioCVTStorage* storage)
+        {
+            unsafe
+            {
+                return new SDL_AudioCVT((SDL_AudioCVTNative*)storage);
+            }
+        }
 
-        private byte* Address => unsafe(_address != null ? _address : throw new System.InvalidOperationException("Uninitialized SDL_AudioCVT view."));
-        public SDL_AudioCVTNative* Pointer => unsafe((SDL_AudioCVTNative*)Address);
+        private byte* Address
+        {
+            get
+            {
+                unsafe
+                {
+                    return _address != null ? _address : throw new System.InvalidOperationException("Uninitialized SDL_AudioCVT view.");
+                }
+            }
+        }
+        public SDL_AudioCVTNative* Pointer
+        {
+            get
+            {
+                unsafe
+                {
+                    return (SDL_AudioCVTNative*)Address;
+                }
+            }
+        }
 
         public int needed
         {
-            get => unsafe(Unsafe.ReadUnaligned<int>(Address));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<int>(Address);
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -135,8 +207,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_AudioFormat")]
         public ushort src_format
         {
-            get => unsafe(Unsafe.ReadUnaligned<ushort>(Address + 4));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<ushort>(Address + 4);
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -148,8 +226,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_AudioFormat")]
         public ushort dst_format
         {
-            get => unsafe(Unsafe.ReadUnaligned<ushort>(Address + 6));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<ushort>(Address + 6);
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -160,8 +244,14 @@ namespace Janset.SDL2
 
         public double rate_incr
         {
-            get => unsafe(Unsafe.ReadUnaligned<double>(Address + 8));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<double>(Address + 8);
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -173,8 +263,14 @@ namespace Janset.SDL2
         [NativeTypeName("Uint8 *")]
         public byte* buf
         {
-            get => unsafe((byte*)Unsafe.ReadUnaligned<nint>(Address + 16));
-            unsafe set 
+            get
+            {
+                unsafe
+                {
+                    return (byte*)Unsafe.ReadUnaligned<nint>(Address + 16);
+                }
+            }
+            unsafe set
             {
                 unsafe
                 {
@@ -185,8 +281,14 @@ namespace Janset.SDL2
 
         public int len
         {
-            get => unsafe(Unsafe.ReadUnaligned<int>(Address + LengthOffset));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<int>(Address + LengthOffset);
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -197,8 +299,14 @@ namespace Janset.SDL2
 
         public int len_cvt
         {
-            get => unsafe(Unsafe.ReadUnaligned<int>(Address + LengthOffset + 4));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<int>(Address + LengthOffset + 4);
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -209,8 +317,14 @@ namespace Janset.SDL2
 
         public int len_mult
         {
-            get => unsafe(Unsafe.ReadUnaligned<int>(Address + LengthOffset + 8));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<int>(Address + LengthOffset + 8);
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -221,8 +335,14 @@ namespace Janset.SDL2
 
         public double len_ratio
         {
-            get => unsafe(Unsafe.ReadUnaligned<double>(Address + RatioOffset));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<double>(Address + RatioOffset);
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -233,8 +353,14 @@ namespace Janset.SDL2
 
         public int filter_index
         {
-            get => unsafe(Unsafe.ReadUnaligned<int>(Address + FiltersOffset + FilterCount * sizeof(nint)));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<int>(Address + FiltersOffset + FilterCount * sizeof(nint));
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -247,8 +373,14 @@ namespace Janset.SDL2
         [NativeTypeName("SDL_AudioFilter[10]")]
         public SDL_AudioFilter this[int slot]
         {
-            get => unsafe(Unsafe.ReadUnaligned<SDL_AudioFilter>(Slot(slot)));
-            set 
+            get
+            {
+                unsafe
+                {
+                    return Unsafe.ReadUnaligned<SDL_AudioFilter>(Slot(slot));
+                }
+            }
+            set
             {
                 unsafe
                 {
@@ -257,9 +389,15 @@ namespace Janset.SDL2
             }
         }
 
-        private byte* Slot(int slot) => (uint)slot < FilterCount
+        private byte* Slot(int slot)
+        {
+            unsafe
+            {
+                return (uint)slot < FilterCount
             ? Address + FiltersOffset + slot * sizeof(nint)
             : throw new System.ArgumentOutOfRangeException(nameof(slot));
+            }
+        }
     }
 
     public enum SDL_AudioStatus : int
@@ -283,8 +421,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GetAudioDriver(int index)
         {
-            var result = (nint)SDL_GetAudioDriverPtr(index);
-            return result == 0 ? null : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GetAudioDriverPtr(index);
+                return result == 0 ? null : NativeText.Read(result);
+            }
         }
 
         [LibraryImport("SDL2", EntryPoint = "SDL_AudioInit")]
@@ -314,8 +455,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GetCurrentAudioDriver()
         {
-            var result = (nint)SDL_GetCurrentAudioDriverPtr();
-            return result == 0 ? null : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GetCurrentAudioDriverPtr();
+                return result == 0 ? null : NativeText.Read(result);
+            }
         }
 
         [LibraryImport("SDL2")]
@@ -347,8 +491,11 @@ namespace Janset.SDL2
 
         public static string? SDL_GetAudioDeviceName(int index, int iscapture)
         {
-            var result = (nint)SDL_GetAudioDeviceNamePtr(index, iscapture);
-            return result == 0 ? null : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GetAudioDeviceNamePtr(index, iscapture);
+                return result == 0 ? null : NativeText.Read(result);
+            }
         }
 
         [LibraryImport("SDL2")]

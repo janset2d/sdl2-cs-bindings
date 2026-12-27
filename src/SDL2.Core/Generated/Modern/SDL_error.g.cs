@@ -39,8 +39,11 @@ namespace Janset.SDL2
 
         public static string SDL_GetError()
         {
-            var result = (nint)SDL_GetErrorPtr();
-            return result == 0 ? string.Empty : NativeText.Read(result);
+            unsafe
+            {
+                var result = (nint)SDL_GetErrorPtr();
+                return result == 0 ? string.Empty : NativeText.Read(result);
+            }
         }
 
         [LibraryImport("SDL2")]

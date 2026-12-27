@@ -33,7 +33,7 @@ internal sealed partial class MemorySafetyRewriter(IReadOnlySet<string> unsafeNa
             .ToHashSet(StringComparer.Ordinal);
         var names = roots
             .SelectMany(root => root.DescendantNodes().OfType<MemberDeclarationSyntax>())
-            .Where(member => IsUnsafe(member, handles))
+            .Where(member => IsUnsafe(member, handles) || MentionsPointer(member))
             .SelectMany(NamesOf)
             .ToHashSet(StringComparer.Ordinal);
 
@@ -65,7 +65,11 @@ internal sealed partial class MemorySafetyRewriter(IReadOnlySet<string> unsafeNa
     public override SyntaxNode? VisitPropertyDeclaration(PropertyDeclarationSyntax node)
     {
         var result = node.ExpressionBody is { } body && NeedsContext(body)
-            ? node.WithExpressionBody(InContext(body))
+            ? node
+                .WithIdentifier(node.Identifier.WithTrailingTrivia())
+                .WithExpressionBody(null)
+                .WithSemicolonToken(default)
+                .WithAccessorList(Getter(body.Expression, IndentationOf(node)))
             : node.WithAccessorList(Accessors(node.AccessorList, IsAddress(node.Type, node.AttributeLists, node.Identifier.ValueText)));
         AnyChanges |= result != node;
         return result;
@@ -81,7 +85,7 @@ internal sealed partial class MemorySafetyRewriter(IReadOnlySet<string> unsafeNa
     /// <summary>What the caller hands over points into memory. SDL only gives back what the header calls userdata, so any number is good there.</summary>
     private static bool IsAddress(TypeSyntax type, SyntaxList<AttributeListSyntax> attributes, string name)
     {
-        if (type.DescendantNodesAndSelf().Any(node => node is PointerTypeSyntax or FunctionPointerTypeSyntax))
+        if (IsPointer(type))
         {
             return true;
         }
@@ -95,9 +99,11 @@ internal sealed partial class MemorySafetyRewriter(IReadOnlySet<string> unsafeNa
 
     private static bool IsUnsafe(MemberDeclarationSyntax member, IReadOnlySet<string> handles) => member switch
     {
+        // SDL alone calls it.
+        MethodDeclarationSyntax method when method.AttributeLists.ToString().Contains("UnmanagedCallersOnly", StringComparison.Ordinal) => false,
         MethodDeclarationSyntax method => method.ParameterList.Parameters.Any(IsAddress) || EndsHandle(method, handles),
         BaseMethodDeclarationSyntax method => method.ParameterList.Parameters.Any(IsAddress),
-        FieldDeclarationSyntax field => !field.Modifiers.Any(SyntaxKind.StaticKeyword) && !field.Modifiers.Any(SyntaxKind.FixedKeyword) &&
+        FieldDeclarationSyntax field => !field.Modifiers.Any(modifier => modifier.Kind() is SyntaxKind.PrivateKeyword or SyntaxKind.StaticKeyword or SyntaxKind.FixedKeyword) &&
             IsAddress(field.Declaration.Type, field.AttributeLists, field.Declaration.Variables[0].Identifier.ValueText),
         _ => false,
     };
@@ -111,11 +117,23 @@ internal sealed partial class MemorySafetyRewriter(IReadOnlySet<string> unsafeNa
                 parameters.Any(parameter => parameter.Identifier.ValueText.StartsWith("free", StringComparison.Ordinal)));
     }
 
+    /// <summary>The preview of the language without the rules, which .NET 10 compiles with, asks for a context for every pointer in a signature.</summary>
+    private static bool MentionsPointer(MemberDeclarationSyntax member) => member switch
+    {
+        MethodDeclarationSyntax method => IsPointer(method.ReturnType) || method.ParameterList.Parameters.Any(parameter => IsPointer(parameter.Type!)),
+        PropertyDeclarationSyntax property => IsPointer(property.Type),
+        FieldDeclarationSyntax field => IsPointer(field.Declaration.Type),
+        _ => false,
+    };
+
+    private static bool IsPointer(TypeSyntax type) => type.DescendantNodesAndSelf().Any(node => node is PointerTypeSyntax or FunctionPointerTypeSyntax);
+
     private static IEnumerable<string> NamesOf(MemberDeclarationSyntax member) => member switch
     {
         MethodDeclarationSyntax method => [method.Identifier.ValueText],
         ConstructorDeclarationSyntax constructor => [constructor.Identifier.ValueText],
         ConversionOperatorDeclarationSyntax { Type: IdentifierNameSyntax type } => [type.Identifier.ValueText],
+        PropertyDeclarationSyntax property => [property.Identifier.ValueText],
         FieldDeclarationSyntax field => field.Declaration.Variables.Select(variable => variable.Identifier.ValueText),
         _ => [],
     };
@@ -165,9 +183,11 @@ internal sealed partial class MemorySafetyRewriter(IReadOnlySet<string> unsafeNa
         else if (method.ExpressionBody is { } body && NeedsContext(body))
         {
             var returnsNothing = method is ConstructorDeclarationSyntax || (method is MethodDeclarationSyntax { ReturnType: var type } && type.ToString() == "void");
-            result = returnsNothing
-                ? method.WithExpressionBody(null).WithSemicolonToken(default).WithBody(InContext(body.Expression, IndentationOf(method)))
-                : method.WithExpressionBody(InContext(body));
+            result = method
+                .WithExpressionBody(null)
+                .WithSemicolonToken(default)
+                .WithParameterList(method.ParameterList.WithTrailingTrivia())
+                .WithBody(InContext(body.Expression, IndentationOf(method), returnsNothing ? string.Empty : "return "));
         }
 
         AnyChanges |= result != method;
@@ -180,9 +200,11 @@ internal sealed partial class MemorySafetyRewriter(IReadOnlySet<string> unsafeNa
             var isSetter = accessor.IsKind(SyntaxKind.SetAccessorDeclaration);
             var result = accessor switch
             {
-                { ExpressionBody: { } body } when NeedsContext(body) && isSetter =>
-                    accessor.WithExpressionBody(null).WithSemicolonToken(default).WithBody(InContext(body.Expression, IndentationOf(accessor))),
-                { ExpressionBody: { } body } when NeedsContext(body) => accessor.WithExpressionBody(InContext(body)),
+                { ExpressionBody: { } body } when NeedsContext(body) => accessor
+                    .WithExpressionBody(null)
+                    .WithSemicolonToken(default)
+                    .WithKeyword(accessor.Keyword.WithTrailingTrivia())
+                    .WithBody(InContext(body.Expression, IndentationOf(accessor), isSetter ? string.Empty : "return ")),
                 { Body: { } block } when NeedsContext(block) => accessor.WithBody(InContext(block)),
                 _ => accessor,
             };
@@ -196,12 +218,9 @@ internal sealed partial class MemorySafetyRewriter(IReadOnlySet<string> unsafeNa
         {
             PointerTypeSyntax or FunctionPointerTypeSyntax or ImplicitObjectCreationExpressionSyntax => true,
             _ when node.Kind() is SyntaxKind.PointerIndirectionExpression or SyntaxKind.PointerMemberAccessExpression => true,
-            IdentifierNameSyntax name => name.Identifier.ValueText is "Unsafe" or "MemoryMarshal" or "Value" || unsafeNames.Contains(name.Identifier.ValueText),
+            IdentifierNameSyntax name => name.Identifier.ValueText is "Unsafe" or "MemoryMarshal" || unsafeNames.Contains(name.Identifier.ValueText),
             _ => false,
         });
-
-    private static ArrowExpressionClauseSyntax InContext(ArrowExpressionClauseSyntax body) =>
-        body.WithExpression(SyntaxFactory.IdentifierName($"unsafe({body.Expression.WithoutTrivia().ToFullString()})"));
 
     private static BlockSyntax InContext(BlockSyntax block)
     {
@@ -211,10 +230,17 @@ internal sealed partial class MemorySafetyRewriter(IReadOnlySet<string> unsafeNa
         return Block(string.Join('\n', inner), indentation, block);
     }
 
-    private static BlockSyntax InContext(ExpressionSyntax expression, string indentation) =>
-        Block($"{indentation}        {expression.WithoutTrivia().ToFullString()};\n", indentation, null)
+    private static BlockSyntax InContext(ExpressionSyntax expression, string indentation, string keyword) =>
+        Block($"{indentation}        {keyword}{expression.WithoutTrivia().ToFullString()};\n", indentation, null)
             .WithLeadingTrivia(SyntaxFactory.LineFeed, SyntaxFactory.Whitespace(indentation))
             .WithTrailingTrivia(SyntaxFactory.LineFeed);
+
+    private static AccessorListSyntax Getter(ExpressionSyntax expression, string indentation)
+    {
+        var body = InContext(expression, indentation + "    ", "return ").ToFullString();
+        var type = (TypeDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration($"class C {{ int P\n{indentation}{{\n{indentation}    get{body}{indentation}}}\n}}")!;
+        return ((PropertyDeclarationSyntax)type.Members[0]).AccessorList!.WithLeadingTrivia(SyntaxFactory.LineFeed, SyntaxFactory.Whitespace(indentation));
+    }
 
     private static BlockSyntax Block(string statements, string indentation, BlockSyntax? original)
     {

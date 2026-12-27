@@ -81,7 +81,10 @@ internal readonly ref struct NativeText
     public static string Read(nint text)
     {
 #if NET
-        return Marshal.PtrToStringUTF8(text) ?? string.Empty;
+        unsafe
+        {
+            return Marshal.PtrToStringUTF8(text) ?? string.Empty;
+        }
 #else
         var length = Length(text);
         var bytes = ArrayPool<byte>.Shared.Rent(length);
@@ -112,7 +115,10 @@ internal readonly ref struct NativeText
         }
         finally
         {
-            SDL.SDL_free(text);
+            unsafe
+            {
+                SDL.SDL_free(text);
+            }
         }
     }
 
@@ -121,16 +127,25 @@ internal readonly ref struct NativeText
     {
         var length = 0;
 
-        while (text != 0 && Marshal.ReadByte(text, length) != 0)
+        unsafe
         {
-            length = checked(length + 1);
+            while (text != 0 && Marshal.ReadByte(text, length) != 0)
+            {
+                length = checked(length + 1);
+            }
         }
 
         return length;
     }
 
     /// <summary>Lets <see langword="fixed"/> take the address. No text gives a null pointer.</summary>
-    public ref readonly byte GetPinnableReference() => ref MemoryMarshal.GetReference(_bytes);
+    public ref readonly byte GetPinnableReference()
+    {
+        unsafe
+        {
+            return ref MemoryMarshal.GetReference(_bytes);
+        }
+    }
 
     public void Dispose()
     {

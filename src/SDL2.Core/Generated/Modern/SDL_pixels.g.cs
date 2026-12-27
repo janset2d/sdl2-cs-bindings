@@ -163,9 +163,9 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_PalettePtr : IEquatable<SDL_PalettePtr>
     {
-        private readonly unsafe nint _value;
+        private readonly nint _value;
 
-        public unsafe SDL_PalettePtr(SDL_Palette* value) 
+        public unsafe SDL_PalettePtr(SDL_Palette* value)
         {
             unsafe
             {
@@ -175,37 +175,142 @@ namespace Janset.SDL2
 
         public static SDL_PalettePtr Null => default;
 
-        public SDL_Palette* Value => unsafe((SDL_Palette*)_value);
+        public SDL_Palette* Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (SDL_Palette*)_value;
+                }
+            }
+        }
 
-        public bool IsNull => unsafe(_value == 0);
+        public bool IsNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value == 0;
+                }
+            }
+        }
 
-        public bool IsNotNull => unsafe(_value != 0);
+        public bool IsNotNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value != 0;
+                }
+            }
+        }
 
-        public int ncolors => unsafe(Value->ncolors);
+        public int ncolors
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->ncolors;
+                }
+            }
+        }
 
-        public ReadOnlySpan<SDL_Color> colors => unsafe(new ReadOnlySpan<SDL_Color>(Value->colors, checked((int)Value->ncolors)));
+        public ReadOnlySpan<SDL_Color> colors
+        {
+            get
+            {
+                unsafe
+                {
+                    return new ReadOnlySpan<SDL_Color>(Value->colors, checked((int)Value->ncolors));
+                }
+            }
+        }
 
-        public uint version => unsafe(Value->version);
+        public uint version
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->version;
+                }
+            }
+        }
 
-        public int refcount => unsafe(Value->refcount);
+        public int refcount
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->refcount;
+                }
+            }
+        }
 
-        public bool Equals(SDL_PalettePtr other) => unsafe(_value == other._value);
+        public bool Equals(SDL_PalettePtr other)
+        {
+            unsafe
+            {
+                return _value == other._value;
+            }
+        }
 
-        public override bool Equals(object? obj) => unsafe(obj is SDL_PalettePtr other && Equals(other));
+        public override bool Equals(object? obj)
+        {
+            unsafe
+            {
+                return obj is SDL_PalettePtr other && Equals(other);
+            }
+        }
 
-        public override int GetHashCode() => unsafe(_value.GetHashCode());
+        public override int GetHashCode()
+        {
+            unsafe
+            {
+                return _value.GetHashCode();
+            }
+        }
 
         public static bool operator ==(SDL_PalettePtr left, SDL_PalettePtr right) => left.Equals(right);
 
         public static bool operator !=(SDL_PalettePtr left, SDL_PalettePtr right) => !left.Equals(right);
 
-        public static unsafe implicit operator SDL_PalettePtr(SDL_Palette* value) => unsafe(new SDL_PalettePtr(value));
+        public static unsafe implicit operator SDL_PalettePtr(SDL_Palette* value)
+        {
+            unsafe
+            {
+                return new SDL_PalettePtr(value);
+            }
+        }
 
-        public static implicit operator SDL_Palette*(SDL_PalettePtr value) => unsafe(value.Value);
+        public static implicit operator SDL_Palette*(SDL_PalettePtr value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
 
-        public static unsafe explicit operator SDL_PalettePtr(nint value) => unsafe(new SDL_PalettePtr((SDL_Palette*)value));
+        public static unsafe explicit operator SDL_PalettePtr(nint value)
+        {
+            unsafe
+            {
+                return new SDL_PalettePtr((SDL_Palette*)value);
+            }
+        }
 
-        public static explicit operator nint(SDL_PalettePtr value) => unsafe(value._value);
+        public static explicit operator nint(SDL_PalettePtr value)
+        {
+            unsafe
+            {
+                return value._value;
+            }
+        }
     }
     #nullable restore
 
@@ -272,9 +377,9 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_PixelFormatPtr : IEquatable<SDL_PixelFormatPtr>
     {
-        private readonly unsafe nint _value;
+        private readonly nint _value;
 
-        public unsafe SDL_PixelFormatPtr(SDL_PixelFormat* value) 
+        public unsafe SDL_PixelFormatPtr(SDL_PixelFormat* value)
         {
             unsafe
             {
@@ -284,63 +389,285 @@ namespace Janset.SDL2
 
         public static SDL_PixelFormatPtr Null => default;
 
-        public SDL_PixelFormat* Value => unsafe((SDL_PixelFormat*)_value);
+        public SDL_PixelFormat* Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (SDL_PixelFormat*)_value;
+                }
+            }
+        }
 
-        public bool IsNull => unsafe(_value == 0);
+        public bool IsNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value == 0;
+                }
+            }
+        }
 
-        public bool IsNotNull => unsafe(_value != 0);
+        public bool IsNotNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value != 0;
+                }
+            }
+        }
 
-        public SDL_PixelFormatEnum format => unsafe(Value->format);
+        public SDL_PixelFormatEnum format
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->format;
+                }
+            }
+        }
 
-        public SDL_PalettePtr palette => unsafe(Value->palette);
+        public SDL_PalettePtr palette
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->palette;
+                }
+            }
+        }
 
-        public byte BitsPerPixel => unsafe(Value->BitsPerPixel);
+        public byte BitsPerPixel
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->BitsPerPixel;
+                }
+            }
+        }
 
-        public byte BytesPerPixel => unsafe(Value->BytesPerPixel);
+        public byte BytesPerPixel
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->BytesPerPixel;
+                }
+            }
+        }
 
-        public uint Rmask => unsafe(Value->Rmask);
+        public uint Rmask
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Rmask;
+                }
+            }
+        }
 
-        public uint Gmask => unsafe(Value->Gmask);
+        public uint Gmask
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Gmask;
+                }
+            }
+        }
 
-        public uint Bmask => unsafe(Value->Bmask);
+        public uint Bmask
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Bmask;
+                }
+            }
+        }
 
-        public uint Amask => unsafe(Value->Amask);
+        public uint Amask
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Amask;
+                }
+            }
+        }
 
-        public byte Rloss => unsafe(Value->Rloss);
+        public byte Rloss
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Rloss;
+                }
+            }
+        }
 
-        public byte Gloss => unsafe(Value->Gloss);
+        public byte Gloss
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Gloss;
+                }
+            }
+        }
 
-        public byte Bloss => unsafe(Value->Bloss);
+        public byte Bloss
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Bloss;
+                }
+            }
+        }
 
-        public byte Aloss => unsafe(Value->Aloss);
+        public byte Aloss
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Aloss;
+                }
+            }
+        }
 
-        public byte Rshift => unsafe(Value->Rshift);
+        public byte Rshift
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Rshift;
+                }
+            }
+        }
 
-        public byte Gshift => unsafe(Value->Gshift);
+        public byte Gshift
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Gshift;
+                }
+            }
+        }
 
-        public byte Bshift => unsafe(Value->Bshift);
+        public byte Bshift
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Bshift;
+                }
+            }
+        }
 
-        public byte Ashift => unsafe(Value->Ashift);
+        public byte Ashift
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->Ashift;
+                }
+            }
+        }
 
-        public int refcount => unsafe(Value->refcount);
+        public int refcount
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->refcount;
+                }
+            }
+        }
 
-        public bool Equals(SDL_PixelFormatPtr other) => unsafe(_value == other._value);
+        public bool Equals(SDL_PixelFormatPtr other)
+        {
+            unsafe
+            {
+                return _value == other._value;
+            }
+        }
 
-        public override bool Equals(object? obj) => unsafe(obj is SDL_PixelFormatPtr other && Equals(other));
+        public override bool Equals(object? obj)
+        {
+            unsafe
+            {
+                return obj is SDL_PixelFormatPtr other && Equals(other);
+            }
+        }
 
-        public override int GetHashCode() => unsafe(_value.GetHashCode());
+        public override int GetHashCode()
+        {
+            unsafe
+            {
+                return _value.GetHashCode();
+            }
+        }
 
         public static bool operator ==(SDL_PixelFormatPtr left, SDL_PixelFormatPtr right) => left.Equals(right);
 
         public static bool operator !=(SDL_PixelFormatPtr left, SDL_PixelFormatPtr right) => !left.Equals(right);
 
-        public static unsafe implicit operator SDL_PixelFormatPtr(SDL_PixelFormat* value) => unsafe(new SDL_PixelFormatPtr(value));
+        public static unsafe implicit operator SDL_PixelFormatPtr(SDL_PixelFormat* value)
+        {
+            unsafe
+            {
+                return new SDL_PixelFormatPtr(value);
+            }
+        }
 
-        public static implicit operator SDL_PixelFormat*(SDL_PixelFormatPtr value) => unsafe(value.Value);
+        public static implicit operator SDL_PixelFormat*(SDL_PixelFormatPtr value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
 
-        public static unsafe explicit operator SDL_PixelFormatPtr(nint value) => unsafe(new SDL_PixelFormatPtr((SDL_PixelFormat*)value));
+        public static unsafe explicit operator SDL_PixelFormatPtr(nint value)
+        {
+            unsafe
+            {
+                return new SDL_PixelFormatPtr((SDL_PixelFormat*)value);
+            }
+        }
 
-        public static explicit operator nint(SDL_PixelFormatPtr value) => unsafe(value._value);
+        public static explicit operator nint(SDL_PixelFormatPtr value)
+        {
+            unsafe
+            {
+                return value._value;
+            }
+        }
     }
     #nullable restore
 

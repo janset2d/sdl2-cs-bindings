@@ -39,9 +39,9 @@ namespace Janset.SDL2
     [StructLayout(LayoutKind.Sequential)]
     public readonly partial struct SDL_AssertDataPtr : IEquatable<SDL_AssertDataPtr>
     {
-        private readonly unsafe nint _value;
+        private readonly nint _value;
 
-        public unsafe SDL_AssertDataPtr(SDL_AssertData* value) 
+        public unsafe SDL_AssertDataPtr(SDL_AssertData* value)
         {
             unsafe
             {
@@ -51,49 +51,199 @@ namespace Janset.SDL2
 
         public static SDL_AssertDataPtr Null => default;
 
-        public SDL_AssertData* Value => unsafe((SDL_AssertData*)_value);
+        public SDL_AssertData* Value
+        {
+            get
+            {
+                unsafe
+                {
+                    return (SDL_AssertData*)_value;
+                }
+            }
+        }
 
-        public bool IsNull => unsafe(_value == 0);
+        public bool IsNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value == 0;
+                }
+            }
+        }
 
-        public bool IsNotNull => unsafe(_value != 0);
+        public bool IsNotNull
+        {
+            get
+            {
+                unsafe
+                {
+                    return _value != 0;
+                }
+            }
+        }
 
-        public int always_ignore => unsafe(Value->always_ignore);
+        public int always_ignore
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->always_ignore;
+                }
+            }
+        }
 
-        public uint trigger_count => unsafe(Value->trigger_count);
+        public uint trigger_count
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->trigger_count;
+                }
+            }
+        }
 
-        public ReadOnlySpan<byte> condition => unsafe(new ReadOnlySpan<byte>(Value->condition, NativeText.Length((nint)Value->condition)));
+        public ReadOnlySpan<byte> condition
+        {
+            get
+            {
+                unsafe
+                {
+                    return new ReadOnlySpan<byte>(Value->condition, NativeText.Length((nint)Value->condition));
+                }
+            }
+        }
 
-        public string GetCondition() => unsafe(Value->condition == null ? string.Empty : NativeText.Read((nint)Value->condition));
+        public string GetCondition()
+        {
+            unsafe
+            {
+                return Value->condition == null ? string.Empty : NativeText.Read((nint)Value->condition);
+            }
+        }
 
-        public ReadOnlySpan<byte> filename => unsafe(new ReadOnlySpan<byte>(Value->filename, NativeText.Length((nint)Value->filename)));
+        public ReadOnlySpan<byte> filename
+        {
+            get
+            {
+                unsafe
+                {
+                    return new ReadOnlySpan<byte>(Value->filename, NativeText.Length((nint)Value->filename));
+                }
+            }
+        }
 
-        public string GetFilename() => unsafe(Value->filename == null ? string.Empty : NativeText.Read((nint)Value->filename));
+        public string GetFilename()
+        {
+            unsafe
+            {
+                return Value->filename == null ? string.Empty : NativeText.Read((nint)Value->filename);
+            }
+        }
 
-        public int linenum => unsafe(Value->linenum);
+        public int linenum
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->linenum;
+                }
+            }
+        }
 
-        public ReadOnlySpan<byte> function => unsafe(new ReadOnlySpan<byte>(Value->function, NativeText.Length((nint)Value->function)));
+        public ReadOnlySpan<byte> function
+        {
+            get
+            {
+                unsafe
+                {
+                    return new ReadOnlySpan<byte>(Value->function, NativeText.Length((nint)Value->function));
+                }
+            }
+        }
 
-        public string GetFunction() => unsafe(Value->function == null ? string.Empty : NativeText.Read((nint)Value->function));
+        public string GetFunction()
+        {
+            unsafe
+            {
+                return Value->function == null ? string.Empty : NativeText.Read((nint)Value->function);
+            }
+        }
 
-        public SDL_AssertDataPtr next => unsafe(Value->next);
+        public SDL_AssertDataPtr next
+        {
+            get
+            {
+                unsafe
+                {
+                    return Value->next;
+                }
+            }
+        }
 
-        public bool Equals(SDL_AssertDataPtr other) => unsafe(_value == other._value);
+        public bool Equals(SDL_AssertDataPtr other)
+        {
+            unsafe
+            {
+                return _value == other._value;
+            }
+        }
 
-        public override bool Equals(object? obj) => unsafe(obj is SDL_AssertDataPtr other && Equals(other));
+        public override bool Equals(object? obj)
+        {
+            unsafe
+            {
+                return obj is SDL_AssertDataPtr other && Equals(other);
+            }
+        }
 
-        public override int GetHashCode() => unsafe(_value.GetHashCode());
+        public override int GetHashCode()
+        {
+            unsafe
+            {
+                return _value.GetHashCode();
+            }
+        }
 
         public static bool operator ==(SDL_AssertDataPtr left, SDL_AssertDataPtr right) => left.Equals(right);
 
         public static bool operator !=(SDL_AssertDataPtr left, SDL_AssertDataPtr right) => !left.Equals(right);
 
-        public static unsafe implicit operator SDL_AssertDataPtr(SDL_AssertData* value) => unsafe(new SDL_AssertDataPtr(value));
+        public static unsafe implicit operator SDL_AssertDataPtr(SDL_AssertData* value)
+        {
+            unsafe
+            {
+                return new SDL_AssertDataPtr(value);
+            }
+        }
 
-        public static implicit operator SDL_AssertData*(SDL_AssertDataPtr value) => unsafe(value.Value);
+        public static implicit operator SDL_AssertData*(SDL_AssertDataPtr value)
+        {
+            unsafe
+            {
+                return value.Value;
+            }
+        }
 
-        public static unsafe explicit operator SDL_AssertDataPtr(nint value) => unsafe(new SDL_AssertDataPtr((SDL_AssertData*)value));
+        public static unsafe explicit operator SDL_AssertDataPtr(nint value)
+        {
+            unsafe
+            {
+                return new SDL_AssertDataPtr((SDL_AssertData*)value);
+            }
+        }
 
-        public static explicit operator nint(SDL_AssertDataPtr value) => unsafe(value._value);
+        public static explicit operator nint(SDL_AssertDataPtr value)
+        {
+            unsafe
+            {
+                return value._value;
+            }
+        }
     }
     #nullable restore
 

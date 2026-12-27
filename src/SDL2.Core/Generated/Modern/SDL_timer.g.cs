@@ -57,7 +57,16 @@ namespace Janset.SDL2
         private static class SDL_AddTimerCallbacks
         {
             internal static readonly CallbackTable<SDL_TimerCallback> Table = new CallbackTable<SDL_TimerCallback>();
-            internal static delegate* unmanaged[Cdecl]<uint, nint, uint> Pointer => unsafe(&Run);
+            internal static delegate* unmanaged[Cdecl]<uint, nint, uint> Pointer
+            {
+                get
+                {
+                    unsafe
+                    {
+                        return &Run;
+                    }
+                }
+            }
 
             [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
             private static uint Run(uint interval, nint userdata)
