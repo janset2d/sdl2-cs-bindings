@@ -191,6 +191,27 @@ namespace Janset.SDL2
         [NativeTypeName("char[32]")]
         public fixed byte text[32];
 
+        public readonly string GetText()
+        {
+            fixed (byte* first = text)
+            {
+                var bytes = new ReadOnlySpan<byte>(first, 32);
+                var length = NativeText.Length(bytes);
+                return System.Text.Encoding.UTF8.GetString(first, length);
+            }
+        }
+
+        public readonly int GetTextBytes(Span<byte> target)
+        {
+            fixed (byte* first = text)
+            {
+                var bytes = new ReadOnlySpan<byte>(first, 32);
+                var length = NativeText.Length(bytes);
+                bytes.Slice(0, length).CopyTo(target);
+                return length;
+            }
+        }
+
         [NativeTypeName("Sint32")]
         public int start;
 
@@ -213,6 +234,16 @@ namespace Janset.SDL2
         [NativeTypeName("char *")]
         public byte* text;
 
+        public readonly string GetText() => text == null ? string.Empty : NativeText.Read((nint)text);
+
+        public readonly ReadOnlySpan<byte> GetTextBytes() => new ReadOnlySpan<byte>(text, NativeText.Length((nint)text));
+
+        public void FreeText()
+        {
+            SDL.SDL_free((nint)text);
+            text = null;
+        }
+
         [NativeTypeName("Sint32")]
         public int start;
 
@@ -234,6 +265,27 @@ namespace Janset.SDL2
 
         [NativeTypeName("char[32]")]
         public fixed byte text[32];
+
+        public readonly string GetText()
+        {
+            fixed (byte* first = text)
+            {
+                var bytes = new ReadOnlySpan<byte>(first, 32);
+                var length = NativeText.Length(bytes);
+                return System.Text.Encoding.UTF8.GetString(first, length);
+            }
+        }
+
+        public readonly int GetTextBytes(Span<byte> target)
+        {
+            fixed (byte* first = text)
+            {
+                var bytes = new ReadOnlySpan<byte>(first, 32);
+                var length = NativeText.Length(bytes);
+                bytes.Slice(0, length).CopyTo(target);
+                return length;
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -598,7 +650,34 @@ namespace Janset.SDL2
         public SDL_SensorType sensor;
 
         [NativeTypeName("float[3]")]
-        public fixed float data[3];
+        public _data_e__FixedBuffer data;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _data_e__FixedBuffer
+        {
+            public float e0;
+            public float e1;
+            public float e2;
+
+            public unsafe float this[int index]
+            {
+                readonly get
+                {
+                    fixed (float* first = &e0)
+                    {
+                        return first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (float* first = &e0)
+                    {
+                        first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         private PointerAligned64 _timestamp_us;
 
@@ -758,6 +837,18 @@ namespace Janset.SDL2
         [NativeTypeName("char *")]
         public byte* file;
 
+        #nullable enable
+        public readonly string? GetFile() => file == null ? null : NativeText.Read((nint)file);
+        #nullable restore
+
+        public readonly ReadOnlySpan<byte> GetFileBytes() => new ReadOnlySpan<byte>(file, NativeText.Length((nint)file));
+
+        public void FreeFile()
+        {
+            SDL.SDL_free((nint)file);
+            file = null;
+        }
+
         [NativeTypeName("Uint32")]
         public uint windowID;
     }
@@ -775,7 +866,37 @@ namespace Janset.SDL2
         public int which;
 
         [NativeTypeName("float[6]")]
-        public fixed float data[6];
+        public _data_e__FixedBuffer data;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _data_e__FixedBuffer
+        {
+            public float e0;
+            public float e1;
+            public float e2;
+            public float e3;
+            public float e4;
+            public float e5;
+
+            public unsafe float this[int index]
+            {
+                readonly get
+                {
+                    fixed (float* first = &e0)
+                    {
+                        return first[(uint)index < 6 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (float* first = &e0)
+                    {
+                        first[(uint)index < 6 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         private PointerAligned64 _timestamp_us;
 

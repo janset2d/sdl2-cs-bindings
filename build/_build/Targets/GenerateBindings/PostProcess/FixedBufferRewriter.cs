@@ -82,6 +82,21 @@ internal sealed class FixedBufferRewriter : GeneratedCodeRewriter
         return field.WithModifiers(field.Modifiers.Add(fixedField.Modifiers.Last())).WithDeclaration(fixedField.Declaration);
     }
 
+    /// <summary>C# asks for unsafe to read a fixed buffer. A struct with an indexer has the same storage and checks its bounds.</summary>
+    internal static IEnumerable<MemberDeclarationSyntax> WithIndexer(FieldDeclarationSyntax field, string element)
+    {
+        var variable = field.Declaration.Variables.Single();
+        var array = $"_{variable.Identifier.ValueText}_e__FixedBuffer";
+        var length = int.Parse(variable.ArgumentList!.Arguments.Single().ToString(), CultureInfo.InvariantCulture);
+        var indent = field.GetLeadingTrivia().Last(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
+        var wrapper = (MemberDeclarationSyntax)new ElementIndexerRewriter().Visit(Wrapper(array, element, length, indent));
+
+        yield return SyntaxFactory.ParseMemberDeclaration($"{indent}public {array} {variable.Identifier.Text};")!
+            .WithAttributeLists(field.AttributeLists)
+            .WithTriviaFrom(field);
+        yield return wrapper.WithLeadingTrivia(SyntaxFactory.ParseLeadingTrivia("\n" + indent)).WithTrailingTrivia(field.GetTrailingTrivia());
+    }
+
     internal static MemberDeclarationSyntax Wrapper(string name, string element, int length, string indent)
     {
         var fields = string.Join('\n', Enumerable.Range(0, length)

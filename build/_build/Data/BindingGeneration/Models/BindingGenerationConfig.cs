@@ -50,6 +50,12 @@ public sealed record BindingGenerationConfig
     /// </summary>
     [JsonPropertyName("records")] public ImmutableDictionary<string, ImmutableDictionary<string, string>> Records { get; init; } = [];
 
+    /// <summary>
+    /// Records that the caller owns, then what each text in them is: <c>text</c> to read, <c>freed</c> when the caller has to give it back to SDL,
+    /// <c>pointer</c> when it stays a pointer. A <c>?</c> says that NULL has a meaning in C.
+    /// </summary>
+    [JsonPropertyName("record_texts")] public ImmutableDictionary<string, ImmutableDictionary<string, string>> RecordTexts { get; init; } = [];
+
     /// <summary>Types that a header declares and the code does not have, by the reason.</summary>
     [JsonPropertyName("left_out_types")] public ImmutableDictionary<string, ImmutableList<string>> LeftOutTypes { get; init; } = [];
 

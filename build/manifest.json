@@ -1970,6 +1970,17 @@
             "pfnSDL_CurrentEndThread"
           ]
         },
+        "record_texts": {
+          "SDL_DropEvent": { "file": "freed?" },
+          "SDL_Locale": { "language": "pointer", "country": "pointer" },
+          "SDL_MessageBoxButtonData": { "text": "pointer" },
+          "SDL_MessageBoxData": { "title": "pointer", "message": "pointer" },
+          "SDL_RendererInfo": { "name": "text" },
+          "SDL_TextEditingEvent": { "text": "text" },
+          "SDL_TextEditingExtEvent": { "text": "freed" },
+          "SDL_TextInputEvent": { "text": "text" },
+          "SDL_VirtualJoystickDesc": { "name": "pointer" }
+        },
         "records": {
           "SDL_Surface": { "userdata": "set", "list_blitmap": "hidden", "map": "hidden" },
           "SDL_PixelFormat": { "padding": "hidden", "next": "hidden" },

@@ -11,7 +11,34 @@ namespace Janset.SDL2
         public byte type;
 
         [NativeTypeName("Sint32[3]")]
-        public fixed int dir[3];
+        public _dir_e__FixedBuffer dir;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _dir_e__FixedBuffer
+        {
+            public int e0;
+            public int e1;
+            public int e2;
+
+            public unsafe int this[int index]
+            {
+                readonly get
+                {
+                    fixed (int* first = &e0)
+                    {
+                        return first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (int* first = &e0)
+                    {
+                        first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -116,22 +143,184 @@ namespace Janset.SDL2
         public ushort interval;
 
         [NativeTypeName("Uint16[3]")]
-        public fixed ushort right_sat[3];
+        public _right_sat_e__FixedBuffer right_sat;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _right_sat_e__FixedBuffer
+        {
+            public ushort e0;
+            public ushort e1;
+            public ushort e2;
+
+            public unsafe ushort this[int index]
+            {
+                readonly get
+                {
+                    fixed (ushort* first = &e0)
+                    {
+                        return first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (ushort* first = &e0)
+                    {
+                        first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         [NativeTypeName("Uint16[3]")]
-        public fixed ushort left_sat[3];
+        public _left_sat_e__FixedBuffer left_sat;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _left_sat_e__FixedBuffer
+        {
+            public ushort e0;
+            public ushort e1;
+            public ushort e2;
+
+            public unsafe ushort this[int index]
+            {
+                readonly get
+                {
+                    fixed (ushort* first = &e0)
+                    {
+                        return first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (ushort* first = &e0)
+                    {
+                        first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         [NativeTypeName("Sint16[3]")]
-        public fixed short right_coeff[3];
+        public _right_coeff_e__FixedBuffer right_coeff;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _right_coeff_e__FixedBuffer
+        {
+            public short e0;
+            public short e1;
+            public short e2;
+
+            public unsafe short this[int index]
+            {
+                readonly get
+                {
+                    fixed (short* first = &e0)
+                    {
+                        return first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (short* first = &e0)
+                    {
+                        first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         [NativeTypeName("Sint16[3]")]
-        public fixed short left_coeff[3];
+        public _left_coeff_e__FixedBuffer left_coeff;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _left_coeff_e__FixedBuffer
+        {
+            public short e0;
+            public short e1;
+            public short e2;
+
+            public unsafe short this[int index]
+            {
+                readonly get
+                {
+                    fixed (short* first = &e0)
+                    {
+                        return first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (short* first = &e0)
+                    {
+                        first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         [NativeTypeName("Uint16[3]")]
-        public fixed ushort deadband[3];
+        public _deadband_e__FixedBuffer deadband;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _deadband_e__FixedBuffer
+        {
+            public ushort e0;
+            public ushort e1;
+            public ushort e2;
+
+            public unsafe ushort this[int index]
+            {
+                readonly get
+                {
+                    fixed (ushort* first = &e0)
+                    {
+                        return first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (ushort* first = &e0)
+                    {
+                        first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
 
         [NativeTypeName("Sint16[3]")]
-        public fixed short center[3];
+        public _center_e__FixedBuffer center;
+
+        [StructLayout(LayoutKind.Sequential)]
+        public partial struct _center_e__FixedBuffer
+        {
+            public short e0;
+            public short e1;
+            public short e2;
+
+            public unsafe short this[int index]
+            {
+                readonly get
+                {
+                    fixed (short* first = &e0)
+                    {
+                        return first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))];
+                    }
+                }
+
+                set
+                {
+                    fixed (short* first = &e0)
+                    {
+                        first[(uint)index < 3 ? index : throw new System.ArgumentOutOfRangeException(nameof(index))] = value;
+                    }
+                }
+            }
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]

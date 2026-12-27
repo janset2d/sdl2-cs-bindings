@@ -1,4 +1,3 @@
-using System.Globalization;
 using Build.Data.BindingGeneration.Models;
 using Cake.Core.IO;
 using Microsoft.CodeAnalysis;
@@ -72,7 +71,7 @@ internal static class EnumTyping
             {
                 if (member is FieldDeclarationSyntax field && fields.TryGetValue(field, out var type))
                 {
-                    members.AddRange(Split(field, type.Text));
+                    members.AddRange(field.Modifiers.Any(SyntaxKind.FixedKeyword) ? FixedBufferRewriter.WithIndexer(field, type.Text) : Split(field, type.Text));
                     AnyChanges = true;
                 }
                 else
@@ -90,29 +89,19 @@ internal static class EnumTyping
             var variable = field.Declaration.Variables.Single();
             var (identifier, name, stored) = (variable.Identifier.Text, variable.Identifier.ValueText, field.Declaration.Type.ToString());
             var indent = field.GetLeadingTrivia().Last(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
-            MemberDeclarationSyntax enumMember;
+            var text = $$"""
+                {{indent}}public {{type}} {{identifier}}
+                {{indent}}{
+                {{indent}}    readonly get => ({{type}})_{{name}};
+                {{indent}}    set => _{{name}} = unchecked(({{stored}})value);
+                {{indent}}}
+                """;
 
-            if (variable.ArgumentList is { Arguments: [var length] })
-            {
-                var array = $"_{name}_e__FixedBuffer";
-                var count = int.Parse(length.ToString(), CultureInfo.InvariantCulture);
-                enumMember = (MemberDeclarationSyntax)new ElementIndexerRewriter().Visit(FixedBufferRewriter.Wrapper(array, type, count, indent));
-                yield return SyntaxFactory.ParseMemberDeclaration($"{indent}public {array} {identifier};")!.WithAttributeLists(field.AttributeLists).WithTriviaFrom(field);
-            }
-            else
-            {
-                var text = $$"""
-                    {{indent}}public {{type}} {{identifier}}
-                    {{indent}}{
-                    {{indent}}    readonly get => ({{type}})_{{name}};
-                    {{indent}}    set => _{{name}} = unchecked(({{stored}})value);
-                    {{indent}}}
-                    """;
-                enumMember = SyntaxFactory.ParseMemberDeclaration(text)!.WithAttributeLists(field.AttributeLists);
-                yield return SyntaxFactory.ParseMemberDeclaration($"private {stored} _{name};")!.WithTriviaFrom(field);
-            }
-
-            yield return enumMember.WithLeadingTrivia(SyntaxFactory.ParseLeadingTrivia("\n" + indent)).WithTrailingTrivia(field.GetTrailingTrivia());
+            yield return SyntaxFactory.ParseMemberDeclaration($"private {stored} _{name};")!.WithTriviaFrom(field);
+            yield return SyntaxFactory.ParseMemberDeclaration(text)!
+                .WithAttributeLists(field.AttributeLists)
+                .WithLeadingTrivia(SyntaxFactory.ParseLeadingTrivia("\n" + indent))
+                .WithTrailingTrivia(field.GetTrailingTrivia());
         }
     }
 }

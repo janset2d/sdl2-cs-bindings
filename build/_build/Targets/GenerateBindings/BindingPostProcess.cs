@@ -111,6 +111,7 @@ internal static class BindingPostProcess
                 await files.RewriteAsync(directory, directory, new ExplicitEnumBases());
                 break;
             case "record-types":
+                await RecordTextsRewriter.ApplyAsync(files, directory, profile);
                 await RecordTypesRewriter.ApplyAsync(files, directory, profile, config.RecordNames(family));
                 break;
             case "friendly-forms":

@@ -17,6 +17,10 @@ namespace Janset.SDL2
         [NativeTypeName("const char *")]
         public byte* name;
 
+        public readonly string GetName() => name == null ? string.Empty : NativeText.Read((nint)name);
+
+        public readonly ReadOnlySpan<byte> GetNameBytes() => new ReadOnlySpan<byte>(name, NativeText.Length((nint)name));
+
         [NativeTypeName("Uint32")]
         public SDL_RendererFlags flags;
 
