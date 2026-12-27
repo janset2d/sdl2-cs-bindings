@@ -231,8 +231,8 @@ public sealed class RenderAbiTests
         int queryTextureResult = -1;
         int setColorModResult = 0;
         int renderCopyResult = -1;
-        uint format = 0;
-        int access = 0;
+        SDL_PixelFormatEnum format = default;
+        SDL_TextureAccess access = default;
         int width = 0;
         int height = 0;
 
@@ -272,8 +272,8 @@ public sealed class RenderAbiTests
                 fillSurfaceResult,
                 texture.IsNotNull,
                 queryTextureResult,
-                format,
-                access,
+                (uint)format,
+                (int)access,
                 width,
                 height,
                 setColorModResult,

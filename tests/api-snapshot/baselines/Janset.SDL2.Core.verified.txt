@@ -145,9 +145,9 @@ namespace Janset.SDL2
         public const int SDL_TEXTINPUTEVENT_TEXT_SIZE = 32;
         public const uint SDL_TOUCH_MOUSEID = 4294967295u;
         public const int SDL_VIRTUAL_JOYSTICK_DESC_VERSION = 1;
-        public const uint SDL_WINDOWPOS_CENTERED = 805240832u;
+        public const int SDL_WINDOWPOS_CENTERED = 805240832;
         public const uint SDL_WINDOWPOS_CENTERED_MASK = 805240832u;
-        public const uint SDL_WINDOWPOS_UNDEFINED = 536805376u;
+        public const int SDL_WINDOWPOS_UNDEFINED = 536805376;
         public const uint SDL_WINDOWPOS_UNDEFINED_MASK = 536805376u;
         public const int SDL_WINDOW_LACKS_SHAPE = -3;
         public static ushort AUDIO_F32SYS { get; }
@@ -1122,8 +1122,8 @@ namespace Janset.SDL2
         public static void SDL_PumpEvents() { }
         public static int SDL_PushEvent(ref Janset.SDL2.SDL_Event @event) { }
         public static unsafe int SDL_PushEvent(Janset.SDL2.SDL_Event* @event) { }
-        public static int SDL_QueryTexture(Janset.SDL2.SDL_Texture texture, out uint format, out int access, out int w, out int h) { }
-        public static unsafe int SDL_QueryTexture(Janset.SDL2.SDL_Texture texture, uint* format, int* access, int* w, int* h) { }
+        public static int SDL_QueryTexture(Janset.SDL2.SDL_Texture texture, out Janset.SDL2.SDL_PixelFormatEnum format, out Janset.SDL2.SDL_TextureAccess access, out int w, out int h) { }
+        public static unsafe int SDL_QueryTexture(Janset.SDL2.SDL_Texture texture, Janset.SDL2.SDL_PixelFormatEnum* format, Janset.SDL2.SDL_TextureAccess* access, int* w, int* h) { }
         public static int SDL_QueueAudio(uint dev, System.ReadOnlySpan<byte> data) { }
         public static int SDL_QueueAudio(uint dev, nint data, uint len) { }
         public static void SDL_Quit() { }
@@ -1854,7 +1854,7 @@ namespace Janset.SDL2
     public struct SDL_DisplayMode
     {
         public nint driverdata;
-        public uint format;
+        public Janset.SDL2.SDL_PixelFormatEnum format;
         public int h;
         public int refresh_rate;
         public int w;
@@ -2958,7 +2958,7 @@ namespace Janset.SDL2
         public byte Rloss;
         public uint Rmask;
         public byte Rshift;
-        public uint format;
+        public Janset.SDL2.SDL_PixelFormatEnum format;
         public unsafe Janset.SDL2.SDL_PixelFormat* next;
         [System.Runtime.CompilerServices.FixedBuffer(typeof(byte), 2)]
         public Janset.SDL2.SDL_PixelFormat.<padding>e__FixedBuffer padding;
@@ -3044,7 +3044,7 @@ namespace Janset.SDL2
         public uint Rmask { get; }
         public byte Rshift { get; }
         public unsafe Janset.SDL2.SDL_PixelFormat* Value { get; }
-        public uint format { get; }
+        public Janset.SDL2.SDL_PixelFormatEnum format { get; }
         public Janset.SDL2.SDL_PalettePtr palette { get; }
         public int refcount { get; }
         public static Janset.SDL2.SDL_PixelFormatPtr Null { get; }

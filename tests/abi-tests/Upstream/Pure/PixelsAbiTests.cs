@@ -273,7 +273,7 @@ public sealed class PixelsAbiTests
         try
         {
             return new PixelFormatSnapshot(
-                allocated->format,
+                (uint)allocated->format,
                 allocated->BitsPerPixel,
                 allocated->BytesPerPixel,
                 allocated->Rmask | allocated->Gmask | allocated->Bmask | allocated->Amask);

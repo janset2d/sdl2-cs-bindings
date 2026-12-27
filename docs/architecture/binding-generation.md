@@ -154,7 +154,7 @@ IDs against production registrations. It never resolves installed headers or run
 | Flags | Family allow-list and audit provenance | Suffix match plus allow-list lookup |
 | Records | `records`: a record that SDL owns, then its fields that are not simply read, as `hidden`, `set`, `text` or a span with its length | Every public field is read or needs an entry; a function that returns the address of any other record stops at the friendly forms |
 | Friendly forms | `friendly_forms`: function, then parameter or `return`, then its kind; `raw_forms`: functions by the reason why they only have a pointer form | Every public function with a text or a data pointer needs an entry in one of the two, and a function pointer alone needs none; the header decides which kinds fit |
-| Enum typing | Optional `enum_typing` roster of C symbols, scalar slots and header citations | Staged declaration lookup, ABI width validation and type substitution |
+| Enum typing | Optional `enum_typing` roster of C symbols, slots with one value or a pointer to one, and header citations | Staged declaration lookup, ABI width validation and type substitution |
 | C long | Affected functions | Native-type discriminator, exact-width dispatch and input range checking |
 | Platforms | Views, defines, complete undefine inventory and OS attribution tokens | View merge, neutral subtraction and incompatible-signature refusal |
 | Macros | `macro_header`: our C header that wraps the function-like macros of the family; `left_out_macros`: macros by the reason | The parser translates the inline functions and takes the prefix `Macro_` off; a comparison with an enumerator gets the casts that C# asks for |
