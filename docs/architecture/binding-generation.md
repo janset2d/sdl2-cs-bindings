@@ -200,6 +200,7 @@ SDL adds headers, functions, types and macros. Each one is generated or stands i
 | A function-like macro | Wrapped in `macro_header`, written in C# beside the generated code, or `left_out_macros` with the reason |
 | A pointer to a struct without fields | `opaque_handles` |
 | A text, a pointer or a `void *` with a length in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
+| A `char *` in a record of the caller, whose comment does not name `SDL_free` | `records` when SDL owns the record; otherwise the rule in code has to change first |
 | A callback in a function or a field | `callback_forms` with `callback_types`, or `raw_callbacks` with the reason |
 | A plain integer whose comment names an enum, as in `Uint8 event; /**< SDL_WindowEventID */`, and an entry that gives it another enum | `enum_typing` |
 | A command in a comment, a parameter without a description, a sentence that is wrong for a friendly form | The translation in code, or `documentation` |
@@ -207,7 +208,7 @@ SDL adds headers, functions, types and macros. Each one is generated or stands i
 A decision about something that SDL no longer has stops the generation as well. The headers are checked before the parse, the rest after it.
 The check reads the text of the headers, so it also sees what stands behind the condition of another platform. It does not see a new
 constant, a new inline function or an integer whose comment only names enumerators: those are in the parser's output, and a review finds them.
-For an integer it reads the comment behind a field of a struct, on the same line, and the comment above a function that is declared with `DECLSPEC`.
+For an integer and a `char *` it reads the comment behind a field of a struct, on the same line, and for an integer also the one above a function that is declared with `DECLSPEC`.
 It does not see a comment before the field or on the next line, a field of a union, or a function behind another macro, such as the `SDL_DECLSPEC` of SDL3.
 
 ## Parser and backend mechanism
@@ -293,7 +294,7 @@ The normalization sequence is:
 | constant-filter | Remove host-frozen byte-order aliases and platform-control constants from the family class |
 | enum-typing | Give the numbers of the family roster their enum: in place of the type, in a property over a smaller number, or in the indexer of an array. Refuse platform-dependent native widths and entries that change nothing |
 | explicit-enum-bases | Spell the implicit C# enum base as `int` and preserve existing explicit bases and enum members |
-| record-types | Emit `<Record>Ptr` behind each record of the roster and put it in the place of the pointer in the functions, for a satellite also with the records of Core. Refuse a field that it cannot read without an entry |
+| record-types | First give every other record its [texts and indexers](binding-abi-policy.md#texts-and-arrays-in-records-of-the-caller) by the C type of each field. Then emit `<Record>Ptr` behind each record of the roster and put it in the place of the pointer in the functions, for a satellite also with the records of Core. Refuse a field that it cannot read without an entry |
 | friendly-forms | Add the forms without text and data pointers over the pointer form, and rename that to `<CName>Ptr` where a `null` would fit both. Refuse a text or a pointer without an entry, an entry that matches nothing, a kind that the header rules out and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend. Then add the [forms that take a delegate](binding-abi-policy.md#callbacks-that-take-a-delegate): refuse a callback without an entry, and one that differs from the header |
 
 Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern

@@ -1831,13 +1831,19 @@ namespace Janset.SDL2
     }
     public struct SDL_ControllerSensorEvent
     {
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(float), 3)]
-        public Janset.SDL2.SDL_ControllerSensorEvent.<data>e__FixedBuffer data;
+        public Janset.SDL2.SDL_ControllerSensorEvent._data_e__FixedBuffer data;
         public Janset.SDL2.SDL_SensorType sensor;
         public uint timestamp;
         public Janset.SDL2.SDL_EventType type;
         public int which;
         public ulong timestamp_us { get; set; }
+        public struct _data_e__FixedBuffer
+        {
+            public float e0;
+            public float e1;
+            public float e2;
+            public float this[int index] { get; set; }
+        }
     }
     public struct SDL_ControllerTouchpadEvent
     {
@@ -1918,6 +1924,9 @@ namespace Janset.SDL2
         public uint timestamp;
         public Janset.SDL2.SDL_EventType type;
         public uint windowID;
+        public void FreeFile() { }
+        public string? GetFile() { }
+        public System.ReadOnlySpan<byte> GetFileBytes() { }
     }
     public struct SDL_Event
     {
@@ -2250,23 +2259,59 @@ namespace Janset.SDL2
     public struct SDL_HapticCondition
     {
         public ushort button;
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(short), 3)]
-        public Janset.SDL2.SDL_HapticCondition.<center>e__FixedBuffer center;
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(ushort), 3)]
-        public Janset.SDL2.SDL_HapticCondition.<deadband>e__FixedBuffer deadband;
+        public Janset.SDL2.SDL_HapticCondition._center_e__FixedBuffer center;
+        public Janset.SDL2.SDL_HapticCondition._deadband_e__FixedBuffer deadband;
         public ushort delay;
         public Janset.SDL2.SDL_HapticDirection direction;
         public ushort interval;
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(short), 3)]
-        public Janset.SDL2.SDL_HapticCondition.<left_coeff>e__FixedBuffer left_coeff;
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(ushort), 3)]
-        public Janset.SDL2.SDL_HapticCondition.<left_sat>e__FixedBuffer left_sat;
+        public Janset.SDL2.SDL_HapticCondition._left_coeff_e__FixedBuffer left_coeff;
+        public Janset.SDL2.SDL_HapticCondition._left_sat_e__FixedBuffer left_sat;
         public uint length;
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(short), 3)]
-        public Janset.SDL2.SDL_HapticCondition.<right_coeff>e__FixedBuffer right_coeff;
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(ushort), 3)]
-        public Janset.SDL2.SDL_HapticCondition.<right_sat>e__FixedBuffer right_sat;
+        public Janset.SDL2.SDL_HapticCondition._right_coeff_e__FixedBuffer right_coeff;
+        public Janset.SDL2.SDL_HapticCondition._right_sat_e__FixedBuffer right_sat;
         public ushort type;
+        public struct _center_e__FixedBuffer
+        {
+            public short e0;
+            public short e1;
+            public short e2;
+            public short this[int index] { get; set; }
+        }
+        public struct _deadband_e__FixedBuffer
+        {
+            public ushort e0;
+            public ushort e1;
+            public ushort e2;
+            public ushort this[int index] { get; set; }
+        }
+        public struct _left_coeff_e__FixedBuffer
+        {
+            public short e0;
+            public short e1;
+            public short e2;
+            public short this[int index] { get; set; }
+        }
+        public struct _left_sat_e__FixedBuffer
+        {
+            public ushort e0;
+            public ushort e1;
+            public ushort e2;
+            public ushort this[int index] { get; set; }
+        }
+        public struct _right_coeff_e__FixedBuffer
+        {
+            public short e0;
+            public short e1;
+            public short e2;
+            public short this[int index] { get; set; }
+        }
+        public struct _right_sat_e__FixedBuffer
+        {
+            public ushort e0;
+            public ushort e1;
+            public ushort e2;
+            public ushort this[int index] { get; set; }
+        }
     }
     public struct SDL_HapticConstant
     {
@@ -2301,9 +2346,15 @@ namespace Janset.SDL2
     }
     public struct SDL_HapticDirection
     {
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(int), 3)]
-        public Janset.SDL2.SDL_HapticDirection.<dir>e__FixedBuffer dir;
+        public Janset.SDL2.SDL_HapticDirection._dir_e__FixedBuffer dir;
         public byte type;
+        public struct _dir_e__FixedBuffer
+        {
+            public int e0;
+            public int e1;
+            public int e2;
+            public int this[int index] { get; set; }
+        }
     }
     public struct SDL_HapticEffect
     {
@@ -2762,6 +2813,10 @@ namespace Janset.SDL2
     {
         public unsafe byte* country;
         public unsafe byte* language;
+        public string? GetCountry() { }
+        public System.ReadOnlySpan<byte> GetCountryBytes() { }
+        public string? GetLanguage() { }
+        public System.ReadOnlySpan<byte> GetLanguageBytes() { }
     }
     public enum SDL_LogCategory
     {
@@ -2802,6 +2857,8 @@ namespace Janset.SDL2
         public int buttonid;
         public Janset.SDL2.SDL_MessageBoxButtonFlags flags;
         public unsafe byte* text;
+        public string? GetText() { }
+        public System.ReadOnlySpan<byte> GetTextBytes() { }
     }
     [System.Flags]
     public enum SDL_MessageBoxButtonFlags
@@ -2846,6 +2903,10 @@ namespace Janset.SDL2
         public int numbuttons;
         public unsafe byte* title;
         public Janset.SDL2.SDL_Window window;
+        public string? GetMessage() { }
+        public System.ReadOnlySpan<byte> GetMessageBytes() { }
+        public string? GetTitle() { }
+        public System.ReadOnlySpan<byte> GetTitleBytes() { }
     }
     [System.Flags]
     public enum SDL_MessageBoxFlags
@@ -3192,6 +3253,8 @@ namespace Janset.SDL2
         public unsafe byte* name;
         public uint num_texture_formats;
         public Janset.SDL2.SDL_RendererInfo._texture_formats_e__FixedBuffer texture_formats;
+        public string? GetName() { }
+        public System.ReadOnlySpan<byte> GetNameBytes() { }
         public struct _texture_formats_e__FixedBuffer
         {
             public Janset.SDL2.SDL_PixelFormatEnum e0;
@@ -3506,12 +3569,21 @@ namespace Janset.SDL2
     }
     public struct SDL_SensorEvent
     {
-        [System.Runtime.CompilerServices.FixedBuffer(typeof(float), 6)]
-        public Janset.SDL2.SDL_SensorEvent.<data>e__FixedBuffer data;
+        public Janset.SDL2.SDL_SensorEvent._data_e__FixedBuffer data;
         public uint timestamp;
         public Janset.SDL2.SDL_EventType type;
         public int which;
         public ulong timestamp_us { get; set; }
+        public struct _data_e__FixedBuffer
+        {
+            public float e0;
+            public float e1;
+            public float e2;
+            public float e3;
+            public float e4;
+            public float e5;
+            public float this[int index] { get; set; }
+        }
     }
     public enum SDL_SensorType
     {
@@ -3629,6 +3701,8 @@ namespace Janset.SDL2
         public uint timestamp;
         public Janset.SDL2.SDL_EventType type;
         public uint windowID;
+        public string GetText() { }
+        public int GetTextBytes(System.Span<byte> target) { }
     }
     public struct SDL_TextEditingExtEvent
     {
@@ -3638,6 +3712,9 @@ namespace Janset.SDL2
         public uint timestamp;
         public Janset.SDL2.SDL_EventType type;
         public uint windowID;
+        public void FreeText() { }
+        public string? GetText() { }
+        public System.ReadOnlySpan<byte> GetTextBytes() { }
     }
     public struct SDL_TextInputEvent
     {
@@ -3646,6 +3723,8 @@ namespace Janset.SDL2
         public uint timestamp;
         public Janset.SDL2.SDL_EventType type;
         public uint windowID;
+        public string GetText() { }
+        public int GetTextBytes(System.Span<byte> target) { }
     }
     public readonly struct SDL_Texture : System.IEquatable<Janset.SDL2.SDL_Texture>
     {
@@ -3755,6 +3834,8 @@ namespace Janset.SDL2
         public ushort vendor_id;
         public ushort version;
         public Janset.SDL2.SDL_JoystickType type { get; set; }
+        public string? GetName() { }
+        public System.ReadOnlySpan<byte> GetNameBytes() { }
     }
     public readonly struct SDL_VirtualJoystickDesc_Rumble
     {
