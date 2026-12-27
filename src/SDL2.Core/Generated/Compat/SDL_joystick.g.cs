@@ -171,7 +171,7 @@ namespace Janset.SDL2
         /// <summary>Copies <c>name</c> into a string. NULL stays <see langword="null"/>.</summary>
         public readonly string? GetName() => name == null ? null : NativeText.Read((nint)name);
 
-        /// <summary>The UTF-8 bytes of <c>name</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.</summary>
+        /// <summary>The UTF-8 bytes of <c>name</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
         public readonly ReadOnlySpan<byte> GetNameBytes() => new ReadOnlySpan<byte>(name, NativeText.Length((nint)name));
 
         /// <include file='../Documentation/SDL_joystick.xml' path='doc/member[@name="SDL_VirtualJoystickDesc.userdata"]/*'/>

@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Build.Data.BindingGeneration.Models;
 using Build.Targets.GenerateBindings;
+using Build.Targets.GenerateBindings.PostProcess;
 using Build.Tests.Fixtures;
 using TUnit.Assertions.Enums;
 
@@ -116,26 +117,30 @@ public sealed class UpstreamInventoryTests
             [NewMacro("SDL_BUTTON"), NewMacro("SDL_NEW"), "left_out_macros names 'SDL_OLD', and no header defines it."], CollectionOrdering.Matching);
     }
 
+    /// <summary>The code comes from the pass itself, because a guard that no longer finds its methods would be silent.</summary>
     [Test]
-    public async Task CheckOwners_Should_Name_A_Text_Without_Const_That_Nobody_Says_To_Free()
+    public async Task CheckOwners_Should_Name_A_Text_That_Is_Freed_Without_The_Word_Of_SDL()
     {
         const string headers = """
-            typedef struct SDL_DropEvent
+            typedef struct SDL_AnyEvent
             {
-                char *file;       /**< The file name, which should be freed with SDL_free() */
-                const char *from; /**< Where it comes from */
-                char *other;      /**< Another text */
-                char text[32];
-            } SDL_DropEvent;
-            typedef struct SDL_Info
-            {
-                char *path;
-            } SDL_Info;
+                char *file ;         /**< The file name, which should be freed with SDL_free() */
+                int x; char* text;   /**< The same, on two lines:
+                                          SDL_free() */
+                char *one, *two;     /**< Two names, freed with SDL_free() */
+                char *three;         /**< Goes to SDL_freeable() */
+                char *four;
+                /* char *gone; */
+                const char *name;    /**< Belongs to SDL */
+            } SDL_AnyEvent;
             """;
+        string[] unproven = ["one", "two", "three", "four"];
+        var fields = string.Concat(unproven.Prepend("text").Prepend("file").Select(name => $"        [NativeTypeName(\"char *\")]\n        public byte* {name};\n"));
+        var source = $"namespace Janset.SDL2\n{{\n    public unsafe partial struct SDL_AnyEvent\n    {{\n{fields}    }}\n}}\n";
+        var code = PostProcessFixture.Rewrite(source, new RecordTextsRewriter(ManifestFixture.RealManifest.LibraryManifests[0].BindingGeneration));
 
-        await Assert.That(UpstreamInventory.CheckOwners(headers, ["SDL_Info"])).IsEquivalentTo(
-            ["'SDL_DropEvent.other' is a text that a caller may change, and its comment does not say who frees it."], CollectionOrdering.Matching);
-        await Assert.That(UpstreamInventory.CheckOwners(headers, [])).Contains("'SDL_Info.path' is a text that a caller may change, and its comment does not say who frees it.");
+        await Assert.That(UpstreamInventory.CheckOwners(headers, code)).IsEquivalentTo(
+            unproven.Select(name => $"'SDL_AnyEvent.{name}' gets a method that frees it, and no comment behind the field names SDL_free."), CollectionOrdering.Matching);
     }
 
     [Test]

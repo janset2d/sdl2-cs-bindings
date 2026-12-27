@@ -254,12 +254,14 @@ An event and the other records that a program holds itself read their texts and 
 | Field in C | Form |
 |---|---|
 | `char x[N]` | `GetX()` gives a string. `GetXBytes(target)` copies the bytes, because the record can move |
-| `const char *x` | `GetX()` gives a string, or `null` for NULL. `GetXBytes()` shows the bytes in place |
+| `const char *x` | `GetX()` gives a string, or `null` for NULL. `GetXBytes()` shows the bytes in place, as long as that memory lives and stays there |
 | `char *x` | The same, and `FreeX()`, because the text belongs to the program |
 | An array of numbers other than bytes | An indexer that checks its bounds, as in `e.csensor.data[1]` |
 
-Reading never frees: an event is a value, and a read that frees would free twice for two copies. After `e.drop.FreeFile()` the same variable gives
-`null`, and another copy must not be used. SDL copies the path of every drop for the program and never frees it, so a program that does not look at
+Reading never frees: an event is a value, and a read that frees would free twice for two copies. Only the program that takes an
+event out of the queue frees its text, once: `SDL_PEEKEVENT`, an event filter and an event watch only lend it. After `e.drop.FreeFile()` the same
+variable gives `null`. An `in` parameter or a `readonly` variable frees through a copy and keeps the old address, as every other copy does, and nobody may use that one.
+SDL copies the path of every drop for the program and never frees it, so a program that does not look at
 drops loses that memory each time, unless it calls `SDL_EventState(SDL_EventType.SDL_DROPFILE, SDL_IGNORE)`, and the same for `SDL_DROPTEXT`.
 
 [ADR-0008](../adr/0008-no-safehandle-in-v1.md) excludes SafeHandle types from the v1 binding.

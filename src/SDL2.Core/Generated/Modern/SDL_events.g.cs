@@ -329,10 +329,10 @@ namespace Janset.SDL2
         /// <summary>Copies <c>text</c> into a string. NULL stays <see langword="null"/>.</summary>
         public readonly string? GetText() => text == null ? null : NativeText.Read((nint)text);
 
-        /// <summary>The UTF-8 bytes of <c>text</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.</summary>
+        /// <summary>The UTF-8 bytes of <c>text</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
         public readonly ReadOnlySpan<byte> GetTextBytes() => new ReadOnlySpan<byte>(text, NativeText.Length((nint)text));
 
-        /// <summary>Frees <c>text</c> with <c>SDL_free</c> and sets it to NULL. Another copy of this record keeps the old address and must not use it.</summary>
+        /// <summary>Frees <c>text</c> with <c>SDL_free</c> and sets it to NULL. Only the program that took the record from SDL may do this, once. A copy and a readonly variable keep the old address.</summary>
         public void FreeText()
         {
             SDL.SDL_free((nint)text);
@@ -1075,10 +1075,10 @@ namespace Janset.SDL2
         /// <summary>Copies <c>file</c> into a string. NULL stays <see langword="null"/>.</summary>
         public readonly string? GetFile() => file == null ? null : NativeText.Read((nint)file);
 
-        /// <summary>The UTF-8 bytes of <c>file</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.</summary>
+        /// <summary>The UTF-8 bytes of <c>file</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.</summary>
         public readonly ReadOnlySpan<byte> GetFileBytes() => new ReadOnlySpan<byte>(file, NativeText.Length((nint)file));
 
-        /// <summary>Frees <c>file</c> with <c>SDL_free</c> and sets it to NULL. Another copy of this record keeps the old address and must not use it.</summary>
+        /// <summary>Frees <c>file</c> with <c>SDL_free</c> and sets it to NULL. Only the program that took the record from SDL may do this, once. A copy and a readonly variable keep the old address.</summary>
         public void FreeFile()
         {
             SDL.SDL_free((nint)file);

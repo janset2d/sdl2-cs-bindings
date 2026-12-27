@@ -54,12 +54,13 @@ internal sealed class RecordTextsRewriter(BindingGenerationConfig profile) : Gen
         var name = RecordTypesRewriter.Capitalized(field);
         yield return Member($"Copies <c>{field}</c> into a string. NULL stays <see langword=\"null\"/>.",
             $"public readonly string? Get{name}() => {field} == null ? null : NativeText.Read((nint){field});");
-        yield return Member($"The UTF-8 bytes of <c>{field}</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.",
+        yield return Member($"The UTF-8 bytes of <c>{field}</c> where they are, without a copy. That memory has to stay alive and in its place. NULL has none.",
             $"public readonly ReadOnlySpan<byte> Get{name}Bytes() => new ReadOnlySpan<byte>({field}, NativeText.Length((nint){field}));");
 
         if (isOwned)
         {
-            yield return Member($"Frees <c>{field}</c> with <c>SDL_free</c> and sets it to NULL. Another copy of this record keeps the old address and must not use it.",
+            yield return Member($"Frees <c>{field}</c> with <c>SDL_free</c> and sets it to NULL. Only the program that took the record from SDL may do this, once. " +
+                "A copy and a readonly variable keep the old address.",
                 $"public void Free{name}() {{ SDL.SDL_free((nint){field}); {field} = null; }}");
         }
     }

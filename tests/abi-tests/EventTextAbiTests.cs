@@ -21,12 +21,16 @@ public sealed class EventTextAbiTests
     {
         using SdlSubsystemScope events = new(SDL_INIT_EVENTS);
         var full = new string('x', 32);
-        Push(Typed(SDL_EventType.SDL_TEXTINPUT, "ağ€🌍"), Typed(SDL_EventType.SDL_TEXTINPUT, full), Typed(SDL_EventType.SDL_TEXTEDITING, "にほ"));
+
+        // What follows the full text in the record is no zero, so a reader that goes too far shows it.
+        var editing = Typed(SDL_EventType.SDL_TEXTEDITING, full);
+        editing.edit.start = 'A';
+        Push(Typed(SDL_EventType.SDL_TEXTINPUT, "ağ€🌍"), editing);
         Push(Allocated(SDL_EventType.SDL_TEXTEDITING_EXT, LongText), new SDL_Event { type = SDL_EventType.SDL_DROPBEGIN });
         Push(Allocated(SDL_EventType.SDL_DROPFILE, "C:/songs/ğüş.wav"));
 
         await Assert.That(Pump()).IsEquivalentTo(
-            ["ağ€🌍", full, "composing にほ", $"composing {LongText}, then nothing", "begin nothing", "C:/songs/ğüş.wav twice, then nothing"], CollectionOrdering.Matching);
+            ["ağ€🌍", $"composing {full}", $"composing {LongText}, then nothing", "begin nothing", "C:/songs/ğüş.wav twice, then nothing"], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -36,13 +40,15 @@ public sealed class EventTextAbiTests
     {
         var typed = Typed(SDL_EventType.SDL_TEXTINPUT, "ağ").text;
         var target = new byte[32];
+        var small = new byte[2];
         var length = typed.GetTextBytes(target);
         var drop = Allocated(SDL_EventType.SDL_DROPFILE, "ğ.wav").drop;
         var file = drop.GetFileBytes().ToArray();
         drop.FreeFile();
 
         await Assert.That(target.Take(length)).IsEquivalentTo("ağ"u8.ToArray(), CollectionOrdering.Matching);
-        await Assert.That(() => typed.GetTextBytes(new byte[2])).Throws<ArgumentException>();
+        await Assert.That(() => typed.GetTextBytes(small)).Throws<ArgumentException>();
+        await Assert.That(small).IsEquivalentTo(new byte[2], CollectionOrdering.Matching).Because("a text is not cut in silence");
         await Assert.That(file).IsEquivalentTo("ğ.wav"u8.ToArray(), CollectionOrdering.Matching);
         await Assert.That(drop.GetFileBytes().Length).IsEqualTo(0);
     }
@@ -138,7 +144,11 @@ public sealed class EventTextAbiTests
         foreach (var item in events)
         {
             var @event = item;
-            SDL_PushEvent(ref @event);
+
+            if (SDL_PushEvent(ref @event) != 1)
+            {
+                throw new InvalidOperationException($"SDL refused the event: {SDL_GetError()}");
+            }
         }
     }
 
