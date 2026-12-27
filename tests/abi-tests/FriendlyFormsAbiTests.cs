@@ -91,7 +91,7 @@ public sealed class FriendlyFormsAbiTests
         int[] size = [7, 7];
         SDL_GetWindowSize(SDL_Window.Null, out size[0], out size[1]);
 
-        await Assert.That(size).IsEquivalentTo([0, 0]).Because("SDL returns without a word about the size, and the caller cannot see that");
+        await Assert.That((size[0], size[1])).IsEqualTo((0, 0)).Because("SDL returns without a word about the size, and the caller cannot see that");
     }
 
     [Test]
