@@ -10,4 +10,10 @@ public interface INuGetFeedClient
     public Task<FilePath> DownloadAsync(string feedUrl, string authToken, string packageId, NuGetVersion version, DirectoryPath targetDir, CancellationToken ct = default);
 
     public Task PushAsync(string feedUrl, string authToken, FilePath nupkgPath, CancellationToken ct = default);
+
+    /// <summary>Every version that a public feed holds of a package, the unlisted ones included.</summary>
+    public Task<IReadOnlyList<NuGetVersion>> GetVersionsAsync(string feedUrl, string packageId, CancellationToken ct = default);
+
+    /// <summary>Uploads a package or a symbol package into a private staging group, which the feed creates when it is new.</summary>
+    public Task StageAsync(string feedUrl, string apiKey, string groupId, FilePath packagePath, CancellationToken ct = default);
 }

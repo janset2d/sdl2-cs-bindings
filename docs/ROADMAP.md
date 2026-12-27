@@ -8,7 +8,7 @@ values from [build properties](../Directory.Build.props). Issues hold detailed w
 
 ## Now
 
-The native harvest, family packaging and internal GitHub Packages staging pipeline exist. Lightweight
+The native harvest, family packaging, internal GitHub Packages staging and the upload into a private group on nuget.org exist. Lightweight
 managed CI runs separately from the reserved full release matrix. The five libraries under [src](../src/) compile
 the generated bindings, and their packages carry them. The generator is a target of the build host, reached through
 `tools.cs generate-bindings`. Deterministic family stamps are committed, and release and pack validate freshness
@@ -46,8 +46,7 @@ tests ([#59](https://github.com/janset2d/sdl2-cs-bindings/issues/59)) are part o
 | Question | Decision point |
 |---|---|
 | dotnet-affected library versus CLI integration | Feasibility evidence and an ADR before integration |
-| Public orchestration and promotion mechanism | Before first nuget.org prerelease; manual dispatch versus a single release-object event remains a design question, not a return to per-tag fan-out |
-| Recovery/manual operation | Decided: reuse the normal pipeline with an explicit version mapping. Open: an operator runbook with credential provisioning, explicit feed and audit trail, and a decision to implement or defer the family Pack/Smoke/Push helpers ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)) |
+| Manual operation | A decision to implement or defer the family Pack/Smoke/Push helpers ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)) |
 | RID-specific smoke versus framework-dependent resolver coverage | Promote the runtime checkpoint only with Windows/Linux/macOS evidence |
 | Linux MIDI runtime packaging | Before first public Mixer release; Timidity configuration/patch data and native MIDI are distinct contracts |
 | Shared-native duplicate policy | Reopen only if pure-dynamic packaging returns; dormant under hybrid-static |
@@ -66,10 +65,9 @@ The issue holds the facts, this list says when.
 
 Before the first public preview:
 
-- **Publishing:** nothing publishes to nuget.org yet, and setup cannot read from it ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)). The newest packages on GitHub Packages
+- **Publishing:** the upload to nuget.org has not run yet, and setup cannot read from it ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)). The newest packages on GitHub Packages
   still carry the SDL2-CS API, so the sandbox and the consumer tests need `setup --source=local` until the first wave with generated bindings.
-- **Checks before publishing:** nothing refuses a version that the feed already holds, or a satellite whose Core is not there ([#285](https://github.com/janset2d/sdl2-cs-bindings/issues/285)).
-- **Recovery:** a run that published only some of the packages has no written way out ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)).
+- **Recovery:** the [written way out](architecture/packaging-and-release.md#when-something-fails) has not been rehearsed ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)).
 - **Native AOT:** no published consumer proves it ([#252](https://github.com/janset2d/sdl2-cs-bindings/issues/252)).
 
 Later:
@@ -77,7 +75,7 @@ Later:
 - **Platform attributes:** only the modern assets carry `SupportedOSPlatform`, and no check compares them ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
 - **win-x86 on .NET 11:** the ABI suite cannot pass until the first runtime with the upstream fix ([#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229)).
 - **Packed libraries:** nothing compares their exports with the imports of the bindings ([#286](https://github.com/janset2d/sdl2-cs-bindings/issues/286)).
-- **One family alone:** a release always takes all of them ([#287](https://github.com/janset2d/sdl2-cs-bindings/issues/287)).
+- **One family alone:** a release always takes all of them. This ends before the first SDL3 preview, which would otherwise publish SDL2 again ([#287](https://github.com/janset2d/sdl2-cs-bindings/issues/287)).
 - **Linux exports:** the satellites show symbols of the libraries inside them ([#288](https://github.com/janset2d/sdl2-cs-bindings/issues/288)).
 
 ## Backlog

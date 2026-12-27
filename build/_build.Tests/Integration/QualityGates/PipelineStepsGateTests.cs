@@ -9,7 +9,7 @@ namespace Build.Tests.Integration.QualityGates;
 public sealed partial class PipelineStepsGateTests
 {
     /// <summary>They choose what a release run builds or where its packages go. A local run has no use for them.</summary>
-    private static readonly string[] ReleaseOnly = ["GenerateMatrix", "PublishStaging", "ResolveVersionsFromExplicit"];
+    private static readonly string[] ReleaseOnly = ["GenerateMatrix", "PublishPublic", "PublishStaging", "ResolveVersionsFromExplicit"];
 
     [Test]
     public async Task ReleaseSteps_Should_Run_Locally_Too()
@@ -43,6 +43,20 @@ public sealed partial class PipelineStepsGateTests
             .Because("nobody sees a test fail that no workflow runs: give it to a job with 'dotnet test', or to a target of the release run");
     }
 
+    [Test]
+    public async Task PublicPackages_Should_Be_The_Tested_Ones_And_Need_The_Checkbox()
+    {
+        var release = Commands(".github/workflows/release.yml").ReplaceLineEndings("\n");
+        var publish = Job(release, "publish-public");
+        const string testedPackages = "artifact-ids: ${{ needs.pack.outputs.packages-id }}";
+
+        await Assert.That(Job(release, "consumer-smoke")).Contains(testedPackages);
+        await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke]");
+        await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}");
+    }
+
+    private static string Job(string workflow, string name) => JobStart().Split(workflow).Single(job => job.StartsWith($"{name}:", StringComparison.Ordinal));
+
     /// <summary>The files that the path service names, as far as the code of one of these targets asks for them.</summary>
     private static HashSet<string> ProjectsOfTargets(HashSet<string> targets)
     {
@@ -64,6 +78,9 @@ public sealed partial class PipelineStepsGateTests
 
     [GeneratedRegex("""--target(?:", ")?\s*(?<name>\w+)""", RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex Target();
+
+    [GeneratedRegex(@"^  (?=[\w-]+:$)", RegexOptions.Multiline, 1000)]
+    private static partial Regex JobStart();
 
     [GeneratedRegex("dotnet test [^\n]+", RegexOptions.None, 1000)]
     private static partial Regex TestCommand();

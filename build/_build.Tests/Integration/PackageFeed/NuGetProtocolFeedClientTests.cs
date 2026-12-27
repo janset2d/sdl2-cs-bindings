@@ -157,4 +157,32 @@ public sealed class NuGetProtocolFeedClientTests
                 await client.PushAsync(feed.Path, AuthToken, new FilePath(System.IO.Path.Combine(feed.Path, "Missing.Pkg.1.0.0.nupkg"))))
             .Throws<Exception>();
     }
+
+    [Test]
+    public async Task GetVersionsAsync_Should_Return_Every_Version_Without_A_Token()
+    {
+        using var feed = new TempDirectory("janset-temp-feed-");
+        await WriteMinimalNupkgAsync(feed.Path, "Test.Pkg", "1.0.0");
+        await WriteMinimalNupkgAsync(feed.Path, "Test.Pkg", "2.0.0-preview.1");
+        var client = CreateRealClient();
+
+        var versions = await client.GetVersionsAsync(feed.Path, "Test.Pkg");
+
+        await Assert.That(versions.Order().Select(version => version.ToNormalizedString()))
+            .IsEquivalentTo(["1.0.0", "2.0.0-preview.1"], CollectionOrdering.Matching);
+        await Assert.That(await client.GetVersionsAsync(feed.Path, "Missing.Pkg")).IsEmpty();
+    }
+
+    [Test]
+    public async Task StageAsync_Should_Publish_Nothing_When_The_Feed_Has_No_Staging()
+    {
+        using var feed = new TempDirectory("janset-temp-feed-");
+        using var sourceDir = new TempDirectory("janset-temp-source-");
+        var sourcePath = await WriteMinimalNupkgAsync(sourceDir.Path, "Test.Pkg", "1.0.0");
+
+        await Assert.That(async () => await CreateRealClient().StageAsync(feed.Path, AuthToken, "group", new FilePath(sourcePath)))
+            .Throws<InvalidOperationException>();
+
+        await Assert.That(Directory.GetFiles(feed.Path, "*", SearchOption.AllDirectories)).IsEmpty();
+    }
 }

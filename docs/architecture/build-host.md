@@ -1,6 +1,6 @@
 # Build Host Architecture
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 The [Cake host](../../build/_build/) is target-centric with a contract-centric data layer.
 [The target-centric decision](../adr/0002-target-centric-build-host.md) and
@@ -89,6 +89,8 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
    dyld and Unix symlink extraction. Executable TFMs come from `$(ExecutableTargetFrameworks)` in
    [build properties](../../Directory.Build.props).
 5. **PublishStaging** pushes managed/native pairs to GitHub Packages with NuGet.Protocol.
+6. **PublishPublic** checks the versions against nuget.org and uploads the packages and their symbols into one private
+   staging group there. [Publishing to nuget.org](packaging-and-release.md#publishing-to-nugetorg) owns the steps around it.
 
 `PreFlightCheck` runs before the matrix.
 Discover current targets with `--tree`; do not maintain a second target list.

@@ -121,6 +121,37 @@ public sealed class NuGetProtocolFeedClient(ICakeContext cakeContext, ICakeLog l
         _log.Verbose("NuGetProtocolFeedClient pushed '{0}' -> '{1}'.", nupkgPath.FullPath, feedUrl);
     }
 
+    public async Task<IReadOnlyList<NuGetVersion>> GetVersionsAsync(string feedUrl, string packageId, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(feedUrl);
+        ArgumentException.ThrowIfNullOrWhiteSpace(packageId);
+
+        var resource = await NuGetResources.GetRequiredAsync<FindPackageByIdResource>(Repository.Factory.GetCoreV3(feedUrl), ct);
+
+        using var cache = new SourceCacheContext { NoCache = true };
+        return [.. await resource.GetAllVersionsAsync(packageId, cache, NullLogger.Instance, ct)];
+    }
+
+    public async Task StageAsync(string feedUrl, string apiKey, string groupId, FilePath packagePath, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(feedUrl);
+        ArgumentException.ThrowIfNullOrWhiteSpace(apiKey);
+        ArgumentException.ThrowIfNullOrWhiteSpace(groupId);
+        ArgumentNullException.ThrowIfNull(packagePath);
+
+        var resource = await NuGetResources.GetRequiredAsync<PackageStagingResourceV3>(Repository.Factory.GetCoreV3(feedUrl), ct);
+        var timeout = TimeSpan.FromMinutes(5);
+
+        if (packagePath.GetExtension() == ".snupkg")
+        {
+            await resource.PushSymbolsAsync(packagePath.FullPath, apiKey, groupId, timeout, allowInsecureConnections: false, NullLogger.Instance, ct);
+        }
+        else
+        {
+            await resource.PushPackageAsync(packagePath.FullPath, apiKey, groupId, timeout, allowInsecureConnections: false, NullLogger.Instance, ct);
+        }
+    }
+
     private static SourceRepository CreateRepository(string feedUrl, string authToken)
     {
         var packageSource = new PackageSource(feedUrl)
