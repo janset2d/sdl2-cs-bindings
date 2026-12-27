@@ -52,14 +52,14 @@ internal sealed class RecordTextsRewriter(BindingGenerationConfig profile) : Gen
     private static IEnumerable<MemberDeclarationSyntax> TextBehindPointer(string field, bool isOwned)
     {
         var name = RecordTypesRewriter.Capitalized(field);
-        yield return Member($"Copies the text of <c>{field}</c>. It is <see langword=\"null\"/> where C has NULL.",
+        yield return Member($"Copies <c>{field}</c> into a string. NULL stays <see langword=\"null\"/>.",
             $"public readonly string? Get{name}() => {field} == null ? null : NativeText.Read((nint){field});");
-        yield return Member($"The UTF-8 bytes of <c>{field}</c> where they are, without a copy.",
+        yield return Member($"The UTF-8 bytes of <c>{field}</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.",
             $"public readonly ReadOnlySpan<byte> Get{name}Bytes() => new ReadOnlySpan<byte>({field}, NativeText.Length((nint){field}));");
 
         if (isOwned)
         {
-            yield return Member($"Gives the memory of <c>{field}</c> back to SDL. Another copy of this record still has the old address.",
+            yield return Member($"Frees <c>{field}</c> with <c>SDL_free</c> and sets it to NULL. Another copy of this record keeps the old address and must not use it.",
                 $"public void Free{name}() {{ SDL.SDL_free((nint){field}); {field} = null; }}");
         }
     }
@@ -69,9 +69,9 @@ internal sealed class RecordTextsRewriter(BindingGenerationConfig profile) : Gen
     {
         var name = RecordTypesRewriter.Capitalized(field);
         var bytes = $"fixed (byte* first = {field}) {{ var length = NativeText.Length(new ReadOnlySpan<byte>(first, {size}));";
-        yield return Member($"Copies the text of <c>{field}</c>.",
+        yield return Member($"Copies <c>{field}</c> into a string.",
             $"public readonly string Get{name}() {{ {bytes} return System.Text.Encoding.UTF8.GetString(first, length); }} }}");
-        yield return Member($"Copies the UTF-8 bytes of <c>{field}</c>, at most {size}, and says how many.",
+        yield return Member($"Copies the UTF-8 bytes of <c>{field}</c> and returns how many, at most {size}. A target without room for them is refused.",
             $"public readonly int Get{name}Bytes(Span<byte> target) {{ {bytes} new ReadOnlySpan<byte>(first, length).CopyTo(target); return length; }} }}");
     }
 

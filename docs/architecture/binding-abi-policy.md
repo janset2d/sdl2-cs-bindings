@@ -411,6 +411,7 @@ A program may use numbers that have no enumerator, for events and for log catego
 `SDL_EventType.SDL_USEREVENT + 1`. The `(Uint32)-1` of `SDL_RegisterEvents` is below every event type: `first < SDL_EventType.SDL_USEREVENT`.
 The delegate of a callback takes the enum too, and its function pointer keeps the integer of C.
 A constant that C declares as unsigned and stores in a smaller field, such as `SDL_HAPTIC_SINE`, is an `int` here, because C# converts only such a constant by itself.
+Its complement needs a cast: `flags &= ~(uint)SDL_HAPTIC_SINE`. A capability that no smaller field takes, such as `SDL_HAPTIC_PAUSE`, stays unsigned.
 
 Object-like public macros enter a source-first pipeline. Required constants seed intentionally
 unreachable declarations, not ordinary header coverage. Emit literal numeric/string/character

@@ -274,7 +274,7 @@ namespace Janset.SDL2
         [NativeTypeName("char[32]")]
         public fixed byte text[32];
 
-        /// <summary>Copies the text of <c>text</c>.</summary>
+        /// <summary>Copies <c>text</c> into a string.</summary>
         public readonly string GetText()
         {
             fixed (byte* first = text)
@@ -284,7 +284,7 @@ namespace Janset.SDL2
             }
         }
 
-        /// <summary>Copies the UTF-8 bytes of <c>text</c>, at most 32, and says how many.</summary>
+        /// <summary>Copies the UTF-8 bytes of <c>text</c> and returns how many, at most 32. A target without room for them is refused.</summary>
         public readonly int GetTextBytes(Span<byte> target)
         {
             fixed (byte* first = text)
@@ -326,13 +326,13 @@ namespace Janset.SDL2
         [NativeTypeName("char *")]
         public byte* text;
 
-        /// <summary>Copies the text of <c>text</c>. It is <see langword="null"/> where C has NULL.</summary>
+        /// <summary>Copies <c>text</c> into a string. NULL stays <see langword="null"/>.</summary>
         public readonly string? GetText() => text == null ? null : NativeText.Read((nint)text);
 
-        /// <summary>The UTF-8 bytes of <c>text</c> where they are, without a copy.</summary>
+        /// <summary>The UTF-8 bytes of <c>text</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.</summary>
         public readonly ReadOnlySpan<byte> GetTextBytes() => new ReadOnlySpan<byte>(text, NativeText.Length((nint)text));
 
-        /// <summary>Gives the memory of <c>text</c> back to SDL. Another copy of this record still has the old address.</summary>
+        /// <summary>Frees <c>text</c> with <c>SDL_free</c> and sets it to NULL. Another copy of this record keeps the old address and must not use it.</summary>
         public void FreeText()
         {
             SDL.SDL_free((nint)text);
@@ -370,7 +370,7 @@ namespace Janset.SDL2
         [NativeTypeName("char[32]")]
         public fixed byte text[32];
 
-        /// <summary>Copies the text of <c>text</c>.</summary>
+        /// <summary>Copies <c>text</c> into a string.</summary>
         public readonly string GetText()
         {
             fixed (byte* first = text)
@@ -380,7 +380,7 @@ namespace Janset.SDL2
             }
         }
 
-        /// <summary>Copies the UTF-8 bytes of <c>text</c>, at most 32, and says how many.</summary>
+        /// <summary>Copies the UTF-8 bytes of <c>text</c> and returns how many, at most 32. A target without room for them is refused.</summary>
         public readonly int GetTextBytes(Span<byte> target)
         {
             fixed (byte* first = text)
@@ -1072,13 +1072,13 @@ namespace Janset.SDL2
         [NativeTypeName("char *")]
         public byte* file;
 
-        /// <summary>Copies the text of <c>file</c>. It is <see langword="null"/> where C has NULL.</summary>
+        /// <summary>Copies <c>file</c> into a string. NULL stays <see langword="null"/>.</summary>
         public readonly string? GetFile() => file == null ? null : NativeText.Read((nint)file);
 
-        /// <summary>The UTF-8 bytes of <c>file</c> where they are, without a copy.</summary>
+        /// <summary>The UTF-8 bytes of <c>file</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.</summary>
         public readonly ReadOnlySpan<byte> GetFileBytes() => new ReadOnlySpan<byte>(file, NativeText.Length((nint)file));
 
-        /// <summary>Gives the memory of <c>file</c> back to SDL. Another copy of this record still has the old address.</summary>
+        /// <summary>Frees <c>file</c> with <c>SDL_free</c> and sets it to NULL. Another copy of this record keeps the old address and must not use it.</summary>
         public void FreeFile()
         {
             SDL.SDL_free((nint)file);

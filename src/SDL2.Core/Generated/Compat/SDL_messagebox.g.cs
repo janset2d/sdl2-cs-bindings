@@ -44,10 +44,10 @@ namespace Janset.SDL2
         [NativeTypeName("const char *")]
         public byte* text;
 
-        /// <summary>Copies the text of <c>text</c>. It is <see langword="null"/> where C has NULL.</summary>
+        /// <summary>Copies <c>text</c> into a string. NULL stays <see langword="null"/>.</summary>
         public readonly string? GetText() => text == null ? null : NativeText.Read((nint)text);
 
-        /// <summary>The UTF-8 bytes of <c>text</c> where they are, without a copy.</summary>
+        /// <summary>The UTF-8 bytes of <c>text</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.</summary>
         public readonly ReadOnlySpan<byte> GetTextBytes() => new ReadOnlySpan<byte>(text, NativeText.Length((nint)text));
     }
     #nullable restore
@@ -129,20 +129,20 @@ namespace Janset.SDL2
         [NativeTypeName("const char *")]
         public byte* title;
 
-        /// <summary>Copies the text of <c>title</c>. It is <see langword="null"/> where C has NULL.</summary>
+        /// <summary>Copies <c>title</c> into a string. NULL stays <see langword="null"/>.</summary>
         public readonly string? GetTitle() => title == null ? null : NativeText.Read((nint)title);
 
-        /// <summary>The UTF-8 bytes of <c>title</c> where they are, without a copy.</summary>
+        /// <summary>The UTF-8 bytes of <c>title</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.</summary>
         public readonly ReadOnlySpan<byte> GetTitleBytes() => new ReadOnlySpan<byte>(title, NativeText.Length((nint)title));
 
         /// <include file='../Documentation/SDL_messagebox.xml' path='doc/member[@name="SDL_MessageBoxData.message"]/*'/>
         [NativeTypeName("const char *")]
         public byte* message;
 
-        /// <summary>Copies the text of <c>message</c>. It is <see langword="null"/> where C has NULL.</summary>
+        /// <summary>Copies <c>message</c> into a string. NULL stays <see langword="null"/>.</summary>
         public readonly string? GetMessage() => message == null ? null : NativeText.Read((nint)message);
 
-        /// <summary>The UTF-8 bytes of <c>message</c> where they are, without a copy.</summary>
+        /// <summary>The UTF-8 bytes of <c>message</c> where they are, without a copy. They are valid until that memory is freed, and NULL has none.</summary>
         public readonly ReadOnlySpan<byte> GetMessageBytes() => new ReadOnlySpan<byte>(message, NativeText.Length((nint)message));
 
         public int numbuttons;

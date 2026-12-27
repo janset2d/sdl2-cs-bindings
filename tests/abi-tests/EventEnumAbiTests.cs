@@ -25,8 +25,8 @@ public sealed class EventEnumAbiTests
     public async Task Events_Of_SDL_Should_Say_What_Happened_As_Enums()
     {
         using SdlDriverScope videoDriver = new("SDL_VIDEODRIVER", "dummy");
+        using SdlDriverScope withoutFocus = new("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1");
         using SdlSubsystemScope subsystems = new(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER);
-        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
         var window = SDL_CreateWindow("events", 0, 0, 64, 64, SDL_WindowFlags.SDL_WINDOW_HIDDEN);
         var device = SDL_JoystickAttachVirtualEx(new SDL_VirtualJoystickDesc
         {
@@ -67,7 +67,7 @@ public sealed class EventEnumAbiTests
         SDL_PushEvent(ref own);
 
         await Assert.That(Pump()).IsEquivalentTo(["key with both modifiers", "scored 7"], CollectionOrdering.Matching);
-        await Assert.That(SDL_RegisterEvents(100_000) < SDL_EventType.SDL_USEREVENT).IsTrue().Because("C gives (Uint32)-1 when no number is left");
+        await Assert.That(SDL_RegisterEvents(100_000)).IsEqualTo((SDL_EventType)(-1)).Because("C gives (Uint32)-1 when no number is left");
     }
 
     private static List<string> Pump()

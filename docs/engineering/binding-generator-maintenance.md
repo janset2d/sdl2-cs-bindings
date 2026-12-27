@@ -141,7 +141,8 @@ its shape checks do not require installed headers, but the other checks require 
   typedef/tag evidence, header, wiki evidence, rationale and audit date. Triangulate release headers,
   wiki and generated empty-struct output. Wiki absence is explicit, not invented evidence.
 - **Flags:** allow-list entries need bitmask rationale when the case-sensitive Flags suffix is absent.
-- **Enum typing:** the generation stops at a plain integer whose comment names an enum. Where the comment names only enumerators or nothing, as for
+- **Enum typing:** the generation stops at a plain integer whose comment names an enum, where the
+  [check can see that comment](../architecture/binding-generation.md#nothing-of-sdl-goes-unnoticed). Where the comment names only enumerators or nothing, as for
   the category of a log function, a reader of the header has to see it. Check the C declaration and what it allows, then add the number to the line of its enum in the
   [family roster](../architecture/binding-generation.md#configuration-owns-scope-code-owns-mechanism). Use a `*` only where every name that fits means the same.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return

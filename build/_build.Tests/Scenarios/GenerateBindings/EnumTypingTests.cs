@@ -73,13 +73,15 @@ public sealed class EnumTypingTests
     }
 
     [Test]
-    public async Task ApplyAsync_Should_Refuse_An_Entry_That_Fits_Nothing_Or_Fits_Twice()
+    public async Task ApplyAsync_Should_Refuse_An_Entry_That_Is_Empty_Or_Fits_Nothing_Or_Fits_Twice()
     {
         var profile = Profile(
+            ("SDL_EmptyEnum", []),
             ("SDL_MissingEnum", ["SDL_TestEnum.keep"]),
             (RendererEnum, ["SDL_TestEnum.flags", "SDL_Test*.flags", "SDL_TestEnum.missing", "SDL_Gone*.flags", "sdl_testenum.keep"]));
 
         await AssertRefusedAsync(profile, FixtureLoader.Load(CompatFixture), """
+            enum-typing: sdl2-core: 'SDL_EmptyEnum' names no parameter, result or field.
             enum-typing: sdl2-core: expected one generated enum 'SDL_MissingEnum'.
             enum-typing: sdl2-core: SDL_TestEnum.flags: the roster names it twice.
             enum-typing: sdl2-core: 'SDL_TestEnum.missing' fits no parameter, result or field.

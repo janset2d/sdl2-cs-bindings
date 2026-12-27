@@ -25,6 +25,12 @@ internal sealed class EnumSlotEdits
 
         foreach (var (name, patterns) in profile.EnumTyping.OrderBy(entry => entry.Key, StringComparer.Ordinal))
         {
+            if (patterns.Count == 0)
+            {
+                _errors.Add($"'{name}' names no parameter, result or field.");
+                continue;
+            }
+
             var enums = declarations
                 .OfType<EnumDeclarationSyntax>()
                 .Where(node => node.Identifier.ValueText == name && node.Modifiers.Any(SyntaxKind.PublicKeyword) && !node.ContainsDiagnostics && IsInNamespace(node))
