@@ -2540,7 +2540,7 @@ it up into separate paths, as delimited by semicolons in the string, and
 call a callback function for each separate path.</para>
 <para>If there are no paths available, this returns 0 without calling the
 callback at all.</para>
-<para>If the callback returns non-zero, this function stops iterating and returns
+<para>If the callback returns non-zero, this function still goes on to the last path and then returns
 non-zero. If the callback returns 0, this function will continue iterating,
 calling the callback again for further paths. If the callback never returns
 1, this function returns 0, so this can be used to decide if an available
@@ -2561,8 +2561,7 @@ it up into separate paths, as delimited by semicolons in the string, and
 call a callback function for each separate path.</para>
 <para>If there are no paths available, this returns 0 without calling the
 callback at all.</para>
-<para>If the callback returns non-zero, this function stops iterating and returns
-non-zero. If the callback returns false, this function will continue iterating, calling the callback again for further paths. If the callback never returns true, this function returns 0, so this can be used to decide if an available soundfont is acceptable for use.</para>
+<para>If the callback returns true, this function still goes on to the last path and then returns non-zero. If the callback returns false, this function will continue iterating, calling the callback again for further paths. If the callback never returns true, this function returns 0, so this can be used to decide if an available soundfont is acceptable for use.</para>
 <para>This function is available since SDL_mixer 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_mixer.Mix_GetSoundFonts"/>

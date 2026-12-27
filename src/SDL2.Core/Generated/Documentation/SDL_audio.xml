@@ -698,7 +698,8 @@ calculated by SDL_OpenAudioDevice(). You don't initialize this.</description></i
 <item><description><c>desired-&gt;silence</c> is the value used to set the buffer to silence, and is
 calculated by SDL_OpenAudioDevice(). You don't initialize this.</description></item>
 <item><description><c>desired-&gt;callback</c> should be set to a function that will be called when
-the audio device is ready for more data. It is passed the bytes of the audio buffer. This function
+the audio device is ready for more data. It is passed a pointer to the
+audio buffer, and the length in bytes of the audio buffer. This function
 usually runs in a separate thread, and so you should protect data
 structures that it accesses by calling <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see> and
 <see cref="SDL.SDL_UnlockAudioDevice">SDL_UnlockAudioDevice()</see> in your code. Alternately, you may pass a NULL
@@ -808,16 +809,11 @@ directly related to time by the following formula: `ms =
 calculated by SDL_OpenAudioDevice(). You don't initialize this.</description></item>
 <item><description><c>desired-&gt;silence</c> is the value used to set the buffer to silence, and is
 calculated by SDL_OpenAudioDevice(). You don't initialize this.</description></item>
-<item><description><c>desired-&gt;callback</c> should be set to a function that will be called when
-the audio device is ready for more data. It is passed the bytes of the audio buffer. This function
+<item><description><c>desired-&gt;callback</c> has no use here: <c>callback</c> is called when the audio device is ready for more data. It is passed the bytes of the audio buffer. This function
 usually runs in a separate thread, and so you should protect data
 structures that it accesses by calling <see cref="SDL.SDL_LockAudioDevice">SDL_LockAudioDevice()</see> and
-<see cref="SDL.SDL_UnlockAudioDevice">SDL_UnlockAudioDevice()</see> in your code. Alternately, you may pass a NULL
-pointer here, and call <see cref="SDL.SDL_QueueAudio(uint, nint, uint)">SDL_QueueAudio()</see> with some frequency, to queue
-more audio samples to be played (or for capture devices, call
-<see cref="SDL.SDL_DequeueAudio(uint, nint, uint)">SDL_DequeueAudio()</see> with some frequency, to obtain audio samples).</description></item>
-<item><description><c>desired-&gt;userdata</c> is passed as the first parameter to your callback
-function. If you passed a NULL callback, this value is ignored.</description></item>
+<see cref="SDL.SDL_UnlockAudioDevice">SDL_UnlockAudioDevice()</see> in your code. To call <see cref="SDL.SDL_QueueAudio(uint, nint, uint)">SDL_QueueAudio()</see> or <see cref="SDL.SDL_DequeueAudio(uint, nint, uint)">SDL_DequeueAudio()</see> in its place, open the device without <c>callback</c>.</description></item>
+<item><description><c>desired-&gt;userdata</c> has no use here, because a delegate brings its own state.</description></item>
 </list>
 <para><c>allowed_changes</c> can have the following flags OR'd together:</para>
 <list type="bullet">
