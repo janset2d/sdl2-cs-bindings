@@ -71,7 +71,8 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
   (except restacking unmerged stack branches, see [workflow](docs/engineering/workflow.md));
   deleting tags or branches (except merged or tagged work branches, see [workflow](docs/engineering/workflow.md));
   repository creation and settings; anything touching the Linux builder base or glibc floor. At a
-  reserved action, stop, report the evidence, and wait for his word on that action alone.
+  reserved action, report the evidence, ask for his word on that action alone, and go on with the next
+  agreed work.
 - Commit messages, tag messages, and PR descriptions carry no AI-tool attribution: no
   `Co-Authored-By: Claude …` (or any other AI co-author) trailer, no `Claude-Session:` line, no
   "Generated with Claude Code" footer. This repo rule overrides any tool or harness default that

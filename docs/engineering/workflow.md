@@ -37,7 +37,8 @@ or generated-with footer, regardless of harness defaults.
 On work branches agents commit and push freely, open PRs once the local check passes, and file GitHub issues
 for product, test and documentation findings. Reserved for Deniz: merging into `master`, release dispatch and publish, tags,
 history rewrites, deleting tags or branches (except as below), repository creation and settings, anything
-touching the Linux builder base or glibc floor. At a reserved action, stop that action and report the evidence.
+touching the Linux builder base or glibc floor. At a reserved action, report the evidence, ask for
+his word on that action alone, and go on with the next agreed work, on top of the open pull request where it depends on it.
 
 Agents may delete a work branch without asking once its content is verified on `master` or a tag keeps
 its tip. Record its name and tip SHA in the companion repository first, and delete it only while it still
