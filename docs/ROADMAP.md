@@ -20,14 +20,12 @@ In this order:
 
 1. **Everyday calls without `unsafe`:** the error macros of the satellites, macro helpers, buffers behind a `void *` ([#283](https://github.com/janset2d/sdl2-cs-bindings/issues/283)), runtime endian aliases and Mixer callback lifetimes. The net11.0 and net10.0 assets take the memory-safety rules of C# 15 with it, although they
    are a preview. Benchmarks measure speed and garbage ([#241](https://github.com/janset2d/sdl2-cs-bindings/issues/241)).
-2. **Nothing of SDL goes unnoticed** ([#281](https://github.com/janset2d/sdl2-cs-bindings/issues/281)): a header, function or type that SDL adds stops the generation until it is
-   generated or left out with a reason.
-3. **SDL's documentation in the editor** ([#279](https://github.com/janset2d/sdl2-cs-bindings/issues/279)).
-4. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
+2. **SDL's documentation in the editor** ([#279](https://github.com/janset2d/sdl2-cs-bindings/issues/279)).
+3. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
    platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
-5. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
+4. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
    keeps the older frameworks.
-6. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
+5. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
    ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), duplicate Core-type diagnostics and pack symbol checks.
 
 New platforms follow with SDL3. Android serves a game library first; Alpine's musl ([#82](https://github.com/janset2d/sdl2-cs-bindings/issues/82)) comes after it.

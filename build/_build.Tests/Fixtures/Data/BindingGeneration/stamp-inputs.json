@@ -16,7 +16,7 @@
   "src/SDL2.Image/SDL2.Image.csproj": "<Project />",
   "src/SDL2.Mixer/SDL2.Mixer.csproj": "<Project />",
   "src/SDL2.Ttf/SDL2.Ttf.csproj": "<Project />",
-  "build/binding-generation/rsp/base.rsp": "--config\n",
+  "build/binding-generation/rsp/base.rsp": "--with-type\n",
   "build/binding-generation/rsp/sdl2-core.rsp": "--exclude\n",
   "build/binding-generation/rsp/sdl2-image.rsp": "--exclude\n",
   "build/binding-generation/rsp/sdl2-gfx.rsp": "--exclude\n",

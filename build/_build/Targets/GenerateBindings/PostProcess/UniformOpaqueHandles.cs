@@ -21,7 +21,7 @@ internal static class UniformOpaqueHandles
         var handleNames = new HashSet<string>(autoDetect, StringComparer.Ordinal);
         handleNames.UnionWith(forceOpaque);
         var discovered = await OpaqueHandleEmitRewriter.DiscoverAutoDetectedHandlesAsync(files, inputDirectory);
-        OpaqueHandleEmitRewriter.ReportDrift(discovered, ownedAutoDetect, handleNames, config.PackageFamilyId(family), context.Log);
+        OpaqueHandleEmitRewriter.RefuseDrift(discovered, ownedAutoDetect, handleNames, config.PackageFamilyId(family));
         var isOwner = ownerMode ?? config.OwnerMode(family);
         var typedefs = config.TypedefHandles(family, isOwner);
         var rewriter = new OpaqueHandleEmitRewriter(handleNames, typedefs.KnownNames, config.PublicClass(family), config.Namespace(family));

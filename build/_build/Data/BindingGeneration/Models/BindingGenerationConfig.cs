@@ -47,6 +47,9 @@ public sealed record BindingGenerationConfig
     /// </summary>
     [JsonPropertyName("records")] public ImmutableDictionary<string, ImmutableDictionary<string, string>> Records { get; init; } = [];
 
+    /// <summary>Types that a header declares and the code does not have, by the reason.</summary>
+    [JsonPropertyName("left_out_types")] public ImmutableDictionary<string, ImmutableList<string>> LeftOutTypes { get; init; } = [];
+
     [JsonPropertyName("clong_methods")] public ImmutableList<string> ClongMethods { get; init; } = [];
     [JsonPropertyName("excluded_functions")] public ImmutableHashSet<string> ExcludedFunctions { get; init; } = DefaultExcludedFunctions;
     [JsonPropertyName("required_functions")] public ImmutableList<RequiredFunctionConfig> RequiredFunctions { get; init; } = [];

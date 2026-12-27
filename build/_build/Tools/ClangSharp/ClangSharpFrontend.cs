@@ -1,7 +1,9 @@
 using Build.Host.Cake;
 using Cake.Core;
+using Cake.Core.IO;
 using ClangSharp.Interop;
 using static ClangSharp.Interop.CXTranslationUnit_Flags;
+using Path = System.IO.Path;
 
 namespace Build.Tools.ClangSharp;
 
@@ -37,34 +39,7 @@ internal sealed record ClangSharpFrontend(
 
         foreach (var response in invocation.ResponseFiles)
         {
-            var current = "";
-
-            foreach (var row in (await context.ReadAllTextAsync(response)).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            {
-                if (row.StartsWith('#', StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                var token = row.StartsWith('-', StringComparison.Ordinal) ? row.Split('=', 2) : [current, row];
-                current = token[0];
-
-                var affectsFrontend = current is "--language" or "--std" or "--include-directory" or "--define-macro" or "--additional"
-                    or "--resource-directory" or "--include" or "--exclude" or "--remap" or "--traverse";
-                // This reader never looks for a resource directory on its own.
-                var emissionOnly = current is "--with-type" or "--with-constant-folded-value" or "--no-resource-directory-detection";
-
-                if ((!affectsFrontend && !emissionOnly) || row.StartsWith('@', StringComparison.Ordinal))
-                {
-                    throw new InvalidDataException($"Unsupported response-file token in {response}: {row}");
-                }
-
-                if (affectsFrontend && token.Length == 2)
-                {
-                    var value = current == "--traverse" ? Path.GetFullPath(token[1], root.FullPath) : token[1];
-                    options.Add((current, value));
-                }
-            }
+            options.AddRange(await ReadOptionsAsync(context, response, root));
         }
 
         var values = options.ToLookup(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
@@ -95,6 +70,42 @@ internal sealed record ClangSharpFrontend(
         var excluded = invocation.Exclusions.Concat(values["--exclude"]).ToHashSet(StringComparer.Ordinal);
         return new ClangSharpFrontend(arguments, (CXTranslationUnit_Flags)flags,
             resource ?? AdditionalResource(additional) ?? "none", remaps, excluded, values);
+    }
+
+    /// <summary>The options of one response file that decide what is read. An option that this reader does not know is an error.</summary>
+    public static async Task<IReadOnlyList<(string Key, string Value)>> ReadOptionsAsync(ICakeContext context, FilePath response, DirectoryPath root)
+    {
+        var options = new List<(string Key, string Value)>();
+        var current = "";
+
+        foreach (var row in (await context.ReadAllTextAsync(response)).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (row.StartsWith('#', StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var token = row.StartsWith('-', StringComparison.Ordinal) ? row.Split('=', 2) : [current, row];
+            current = token[0];
+
+            var affectsFrontend = current is "--language" or "--std" or "--include-directory" or "--define-macro" or "--additional"
+                or "--resource-directory" or "--include" or "--exclude" or "--remap" or "--traverse";
+            // This reader never looks for a resource directory on its own.
+            var emissionOnly = current is "--with-type" or "--with-constant-folded-value" or "--no-resource-directory-detection";
+
+            if ((!affectsFrontend && !emissionOnly) || row.StartsWith('@', StringComparison.Ordinal))
+            {
+                throw new InvalidDataException($"Unsupported response-file token in {response}: {row}");
+            }
+
+            if (affectsFrontend && token.Length == 2)
+            {
+                var value = current == "--traverse" ? Path.GetFullPath(token[1], root.FullPath) : token[1];
+                options.Add((current, value));
+            }
+        }
+
+        return options;
     }
 
     private static string? AdditionalResource(string[] additional)

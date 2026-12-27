@@ -131,18 +131,9 @@ public sealed class GenerateBindingsTask(
     private async Task GenerateAsync(BuildContext context, GenerationPlan plan, List<string> diagnostics)
     {
         RefuseHostIncludePaths(context);
-        var resolver = new HeaderSetResolver(context);
-
-        foreach (var family in plan.Families)
-        {
-            resolver.Resolve(family, context.Paths.GetVcpkgInstalledDir, plan.ShimRoot, context.Runtime.Triplet);
-
-            if (family.RequiredSurfaceHeader is { } surfaceHeader && !context.FileExists(plan.IncludeDirectory(family).CombineWithFilePath(surfaceHeader)))
-            {
-                throw new CakeException($"Family '{family.FamilyId}' required header was not found at '{plan.IncludeDirectory(family).FullPath}/{surfaceHeader}'.");
-            }
-        }
-
+        RefuseMissingHeaders(context, plan);
+        var inventory = new UpstreamInventory(context, plan, configurations, dynapiRepository);
+        inventory.RefuseUndecidedHeaders();
         var staging = new DirectoryPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "janset-binding-generation", Guid.NewGuid().ToString("N")));
         var clangSharp = new ClangSharpHeaderGeneration(context, diagnostics, nativeReader ?? new ClangSharpNativeReader(context, processRunner));
 
@@ -161,7 +152,7 @@ public sealed class GenerateBindingsTask(
             var requiredFailed = await GenerateRequiredSurfaceAsync(context, plan, staging, diagnostics);
             await clangSharp.GeneratePlatformViewsAsync(plan, staging);
             var postprocessFailed = await ApplyPostProcessAsync(context, plan, staging, diagnostics);
-            var validationFailed = await ValidateStagedAsync(context, plan, staging, diagnostics);
+            var validationFailed = await ValidateStagedAsync(context, plan, staging, inventory, diagnostics);
             var exitCode = ClangSharpOutputClassifier.ExitCode(clangSharp.HasFailure, requiredFailed || postprocessFailed, clangSharp.HasEmptyOutput);
 
             if (exitCode == 0 && (validationFailed || clangSharp.HasNativeFailure))
@@ -207,6 +198,21 @@ public sealed class GenerateBindingsTask(
             if (context.DirectoryExists(staging))
             {
                 context.DeleteDirectory(staging, new DeleteDirectorySettings { Recursive = true, Force = true });
+            }
+        }
+    }
+
+    private static void RefuseMissingHeaders(BuildContext context, GenerationPlan plan)
+    {
+        var resolver = new HeaderSetResolver(context);
+
+        foreach (var family in plan.Families)
+        {
+            resolver.Resolve(family, context.Paths.GetVcpkgInstalledDir, plan.ShimRoot, context.Runtime.Triplet);
+
+            if (family.RequiredSurfaceHeader is { } surfaceHeader && !context.FileExists(plan.IncludeDirectory(family).CombineWithFilePath(surfaceHeader)))
+            {
+                throw new CakeException($"Family '{family.FamilyId}' required header was not found at '{plan.IncludeDirectory(family).FullPath}/{surfaceHeader}'.");
             }
         }
     }
@@ -303,7 +309,8 @@ public sealed class GenerateBindingsTask(
         return failed;
     }
 
-    private async Task<bool> ValidateStagedAsync(BuildContext context, GenerationPlan plan, DirectoryPath staging, List<string> diagnostics)
+    private async Task<bool> ValidateStagedAsync(
+        BuildContext context, GenerationPlan plan, DirectoryPath staging, UpstreamInventory inventory, List<string> diagnostics)
     {
         var failed = false;
 
@@ -351,15 +358,19 @@ public sealed class GenerateBindingsTask(
                 diagnostics.Add($"Emitted macro: {family.FamilyId} {macro.Name} = {macro.Initializer}; {macro.SourcePath}");
             }
 
+            var entryPoints = evidence.Functions
+                .Where(function => function.IsNativeImportDeclaration && function.NativeEntryPoint.Length > 0)
+                .Select(function => function.NativeEntryPoint)
+                .ToHashSet(StringComparer.Ordinal);
+            var (complete, undecided) = await inventory.CheckDeclarationsAsync(family, entryPoints, root);
+            diagnostics.AddRange(undecided);
+            failed |= undecided.Count > 0;
+
             foreach (var validator in validators.Where(validator => family.Validators.TryGetValue(validator.ValidatorId, out var enabled) && enabled))
             {
                 try
                 {
-                    var entryPoints = evidence.Functions
-                        .Where(function => function.IsNativeImportDeclaration && function.NativeEntryPoint.Length > 0)
-                        .Select(function => function.NativeEntryPoint)
-                        .ToHashSet(StringComparer.Ordinal);
-                    var report = await validator.ValidateAsync(entryPoints, family, context.CancellationToken);
+                    var report = await validator.ValidateAsync(entryPoints, complete, context.CancellationToken);
                     diagnostics.Add(string.Create(CultureInfo.InvariantCulture,
                         $"Validator {validator.ValidatorId}: {family.FamilyId}; errors: {report.Errors.Count}; warnings: {report.Warnings.Count}"));
                     failed |= !report.IsValid;
