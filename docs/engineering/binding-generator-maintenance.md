@@ -164,7 +164,8 @@ its shape checks do not require installed headers, but the other checks require 
   C# does not compile because of a text, a comma or a variable argument, write it by hand.
 - **Documentation:** the generation stops at a sentence of SDL that can be wrong for a friendly form and prints it. Read the form, then add the sentence to
   `friendly_sentences` with what is true for it, with an empty text to drop it, or with `null` when it is right. Two entries that say the same are a rule. Read the lines with an
-  arrow in the run report too: they are what the rules changed. Put a parameter that SDL forgets into `added_parameters`, and a mistake in a comment into
+  arrow in the run report too: they are what the rules changed. Put a parameter that SDL forgets into `added_parameters`; nothing compares that text
+  with a new version of SDL, so read it again then. Put a mistake in a comment into
   `mistakes`. A new kind of friendly form needs its rule first. When a header changes its copyright, copy it into
   [the notices](../../THIRD-PARTY-NOTICES.txt).
 - **Variadics:** `preformatted_functions` lists the variadics that get the preformatted contract;
