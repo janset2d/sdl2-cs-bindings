@@ -413,7 +413,7 @@ namespace Janset.SDL2
         }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_SetWindowIcon(SDL_Window window, SDL_Surface* icon);
+        public static extern void SDL_SetWindowIcon(SDL_Window window, SDL_SurfacePtr icon);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SetWindowData")]
         [return: NativeTypeName("void*")]
@@ -584,7 +584,7 @@ namespace Janset.SDL2
         public static extern SDL_bool SDL_HasWindowSurface(SDL_Window window);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* SDL_GetWindowSurface(SDL_Window window);
+        public static extern SDL_SurfacePtr SDL_GetWindowSurface(SDL_Window window);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_UpdateWindowSurface(SDL_Window window);
@@ -634,9 +634,15 @@ namespace Janset.SDL2
             return SDL_SetWindowMouseRectPtr(window, rect.HasValue ? &rectValue : null);
         }
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_GetWindowMouseRect")]
         [return: NativeTypeName("const SDL_Rect *")]
-        public static extern SDL_Rect* SDL_GetWindowMouseRect(SDL_Window window);
+        public static extern SDL_Rect* SDL_GetWindowMouseRectPtr(SDL_Window window);
+
+        public static SDL_Rect? SDL_GetWindowMouseRect(SDL_Window window)
+        {
+            var result = (nint)SDL_GetWindowMouseRectPtr(window);
+            return result == 0 ? null : *(SDL_Rect*)result;
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_SetWindowBrightness(SDL_Window window, float brightness);

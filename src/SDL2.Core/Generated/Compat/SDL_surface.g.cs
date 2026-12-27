@@ -35,6 +35,62 @@ namespace Janset.SDL2
         public int refcount;
     }
 
+    #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_SurfacePtr : IEquatable<SDL_SurfacePtr>
+    {
+        private readonly SDL_Surface* _value;
+
+        public SDL_SurfacePtr(SDL_Surface* value) => _value = value;
+
+        public static SDL_SurfacePtr Null => default;
+
+        public SDL_Surface* Value => _value;
+
+        public bool IsNull => _value == null;
+
+        public bool IsNotNull => _value != null;
+
+        public uint flags => _value->flags;
+
+        public SDL_PixelFormatPtr format => _value->format;
+
+        public int w => _value->w;
+
+        public int h => _value->h;
+
+        public int pitch => _value->pitch;
+
+        public nint pixels => _value->pixels;
+
+        public nint userdata
+        {
+            get => _value->userdata;
+            set => _value->userdata = value;
+        }
+
+        public int locked => _value->locked;
+
+        public SDL_Rect clip_rect => _value->clip_rect;
+
+        public int refcount => _value->refcount;
+
+        public bool Equals(SDL_SurfacePtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is SDL_SurfacePtr other && Equals(other);
+
+        public override int GetHashCode() => ((nint)_value).GetHashCode();
+
+        public static bool operator ==(SDL_SurfacePtr left, SDL_SurfacePtr right) => left.Equals(right);
+
+        public static bool operator !=(SDL_SurfacePtr left, SDL_SurfacePtr right) => !left.Equals(right);
+
+        public static implicit operator SDL_SurfacePtr(SDL_Surface* value) => new SDL_SurfacePtr(value);
+
+        public static implicit operator SDL_Surface*(SDL_SurfacePtr value) => value._value;
+    }
+    #nullable restore
+
     public enum SDL_YUV_CONVERSION_MODE : int
     {
         SDL_YUV_CONVERSION_JPEG,
@@ -43,85 +99,141 @@ namespace Janset.SDL2
         SDL_YUV_CONVERSION_AUTOMATIC,
     }
 
+    #nullable enable
     public static unsafe partial class SDL
     {
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* SDL_CreateRGBSurface([NativeTypeName("Uint32")] uint flags, int width, int height, int depth, [NativeTypeName("Uint32")] uint Rmask, [NativeTypeName("Uint32")] uint Gmask, [NativeTypeName("Uint32")] uint Bmask, [NativeTypeName("Uint32")] uint Amask);
+        public static extern SDL_SurfacePtr SDL_CreateRGBSurface([NativeTypeName("Uint32")] uint flags, int width, int height, int depth, [NativeTypeName("Uint32")] uint Rmask, [NativeTypeName("Uint32")] uint Gmask, [NativeTypeName("Uint32")] uint Bmask, [NativeTypeName("Uint32")] uint Amask);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* SDL_CreateRGBSurfaceWithFormat([NativeTypeName("Uint32")] uint flags, int width, int height, int depth, [NativeTypeName("Uint32")] SDL_PixelFormatEnum format);
+        public static extern SDL_SurfacePtr SDL_CreateRGBSurfaceWithFormat([NativeTypeName("Uint32")] uint flags, int width, int height, int depth, [NativeTypeName("Uint32")] SDL_PixelFormatEnum format);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* SDL_CreateRGBSurfaceFrom([NativeTypeName("void*")] nint pixels, int width, int height, int depth, int pitch, [NativeTypeName("Uint32")] uint Rmask, [NativeTypeName("Uint32")] uint Gmask, [NativeTypeName("Uint32")] uint Bmask, [NativeTypeName("Uint32")] uint Amask);
+        public static extern SDL_SurfacePtr SDL_CreateRGBSurfaceFrom([NativeTypeName("void*")] nint pixels, int width, int height, int depth, int pitch, [NativeTypeName("Uint32")] uint Rmask, [NativeTypeName("Uint32")] uint Gmask, [NativeTypeName("Uint32")] uint Bmask, [NativeTypeName("Uint32")] uint Amask);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* SDL_CreateRGBSurfaceWithFormatFrom([NativeTypeName("void*")] nint pixels, int width, int height, int depth, int pitch, [NativeTypeName("Uint32")] SDL_PixelFormatEnum format);
+        public static extern SDL_SurfacePtr SDL_CreateRGBSurfaceWithFormatFrom([NativeTypeName("void*")] nint pixels, int width, int height, int depth, int pitch, [NativeTypeName("Uint32")] SDL_PixelFormatEnum format);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_FreeSurface(SDL_Surface* surface);
+        public static extern void SDL_FreeSurface(SDL_SurfacePtr surface);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetSurfacePalette(SDL_Surface* surface, SDL_Palette* palette);
+        public static extern int SDL_SetSurfacePalette(SDL_SurfacePtr surface, SDL_PalettePtr palette);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_LockSurface(SDL_Surface* surface);
+        public static extern int SDL_LockSurface(SDL_SurfacePtr surface);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_UnlockSurface(SDL_Surface* surface);
+        public static extern void SDL_UnlockSurface(SDL_SurfacePtr surface);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* SDL_LoadBMP_RW(SDL_RWops src, int freesrc);
+        public static extern SDL_SurfacePtr SDL_LoadBMP_RW(SDL_RWops src, int freesrc);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SaveBMP_RW(SDL_Surface* surface, SDL_RWops dst, int freedst);
+        public static extern int SDL_SaveBMP_RW(SDL_SurfacePtr surface, SDL_RWops dst, int freedst);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetSurfaceRLE(SDL_Surface* surface, int flag);
+        public static extern int SDL_SetSurfaceRLE(SDL_SurfacePtr surface, int flag);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_bool SDL_HasSurfaceRLE(SDL_Surface* surface);
+        public static extern SDL_bool SDL_HasSurfaceRLE(SDL_SurfacePtr surface);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetColorKey(SDL_Surface* surface, int flag, [NativeTypeName("Uint32")] uint key);
+        public static extern int SDL_SetColorKey(SDL_SurfacePtr surface, int flag, [NativeTypeName("Uint32")] uint key);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_bool SDL_HasColorKey(SDL_Surface* surface);
+        public static extern SDL_bool SDL_HasColorKey(SDL_SurfacePtr surface);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_GetColorKey(SDL_Surface* surface, [NativeTypeName("Uint32 *")] uint* key);
+        public static extern int SDL_GetColorKey(SDL_SurfacePtr surface, [NativeTypeName("Uint32 *")] uint* key);
+
+        public static int SDL_GetColorKey(SDL_SurfacePtr surface, out uint key)
+        {
+            key = default;
+            fixed (uint* keyPointer = &key)
+            {
+                return SDL_GetColorKey(surface, keyPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetSurfaceColorMod(SDL_Surface* surface, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b);
+        public static extern int SDL_SetSurfaceColorMod(SDL_SurfacePtr surface, [NativeTypeName("Uint8")] byte r, [NativeTypeName("Uint8")] byte g, [NativeTypeName("Uint8")] byte b);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_GetSurfaceColorMod(SDL_Surface* surface, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b);
+        public static extern int SDL_GetSurfaceColorMod(SDL_SurfacePtr surface, [NativeTypeName("Uint8 *")] byte* r, [NativeTypeName("Uint8 *")] byte* g, [NativeTypeName("Uint8 *")] byte* b);
+
+        public static int SDL_GetSurfaceColorMod(SDL_SurfacePtr surface, out byte r, out byte g, out byte b)
+        {
+            r = default;
+            g = default;
+            b = default;
+            fixed (byte* rPointer = &r)
+            fixed (byte* gPointer = &g)
+            fixed (byte* bPointer = &b)
+            {
+                return SDL_GetSurfaceColorMod(surface, rPointer, gPointer, bPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetSurfaceAlphaMod(SDL_Surface* surface, [NativeTypeName("Uint8")] byte alpha);
+        public static extern int SDL_SetSurfaceAlphaMod(SDL_SurfacePtr surface, [NativeTypeName("Uint8")] byte alpha);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_GetSurfaceAlphaMod(SDL_Surface* surface, [NativeTypeName("Uint8 *")] byte* alpha);
+        public static extern int SDL_GetSurfaceAlphaMod(SDL_SurfacePtr surface, [NativeTypeName("Uint8 *")] byte* alpha);
+
+        public static int SDL_GetSurfaceAlphaMod(SDL_SurfacePtr surface, out byte alpha)
+        {
+            alpha = default;
+            fixed (byte* alphaPointer = &alpha)
+            {
+                return SDL_GetSurfaceAlphaMod(surface, alphaPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SetSurfaceBlendMode(SDL_Surface* surface, SDL_BlendMode blendMode);
+        public static extern int SDL_SetSurfaceBlendMode(SDL_SurfacePtr surface, SDL_BlendMode blendMode);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_GetSurfaceBlendMode(SDL_Surface* surface, SDL_BlendMode* blendMode);
+        public static extern int SDL_GetSurfaceBlendMode(SDL_SurfacePtr surface, SDL_BlendMode* blendMode);
+
+        public static int SDL_GetSurfaceBlendMode(SDL_SurfacePtr surface, out SDL_BlendMode blendMode)
+        {
+            blendMode = default;
+            fixed (SDL_BlendMode* blendModePointer = &blendMode)
+            {
+                return SDL_GetSurfaceBlendMode(surface, blendModePointer);
+            }
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SetClipRect")]
+        public static extern SDL_bool SDL_SetClipRectPtr(SDL_SurfacePtr surface, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
+
+        public static SDL_bool SDL_SetClipRect(SDL_SurfacePtr surface, SDL_Rect? rect = null)
+        {
+            var rectValue = rect.GetValueOrDefault();
+            return SDL_SetClipRectPtr(surface, rect.HasValue ? &rectValue : null);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_bool SDL_SetClipRect(SDL_Surface* surface, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect);
+        public static extern void SDL_GetClipRect(SDL_SurfacePtr surface, SDL_Rect* rect);
+
+        public static void SDL_GetClipRect(SDL_SurfacePtr surface, out SDL_Rect rect)
+        {
+            rect = default;
+            fixed (SDL_Rect* rectPointer = &rect)
+            {
+                SDL_GetClipRect(surface, rectPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern void SDL_GetClipRect(SDL_Surface* surface, SDL_Rect* rect);
+        public static extern SDL_SurfacePtr SDL_DuplicateSurface(SDL_SurfacePtr surface);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* SDL_DuplicateSurface(SDL_Surface* surface);
+        public static extern SDL_SurfacePtr SDL_ConvertSurface(SDL_SurfacePtr src, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormatPtr fmt, [NativeTypeName("Uint32")] uint flags);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* SDL_ConvertSurface(SDL_Surface* src, [NativeTypeName("const SDL_PixelFormat *")] SDL_PixelFormat* fmt, [NativeTypeName("Uint32")] uint flags);
-
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern SDL_Surface* SDL_ConvertSurfaceFormat(SDL_Surface* src, [NativeTypeName("Uint32")] SDL_PixelFormatEnum pixel_format, [NativeTypeName("Uint32")] uint flags);
+        public static extern SDL_SurfacePtr SDL_ConvertSurfaceFormat(SDL_SurfacePtr src, [NativeTypeName("Uint32")] SDL_PixelFormatEnum pixel_format, [NativeTypeName("Uint32")] uint flags);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_ConvertPixels(int width, int height, [NativeTypeName("Uint32")] SDL_PixelFormatEnum src_format, [NativeTypeName("const void *")] nint src, int src_pitch, [NativeTypeName("Uint32")] SDL_PixelFormatEnum dst_format, [NativeTypeName("void*")] nint dst, int dst_pitch);
@@ -129,29 +241,106 @@ namespace Janset.SDL2
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDL_PremultiplyAlpha(int width, int height, [NativeTypeName("Uint32")] SDL_PixelFormatEnum src_format, [NativeTypeName("const void *")] nint src, int src_pitch, [NativeTypeName("Uint32")] SDL_PixelFormatEnum dst_format, [NativeTypeName("void*")] nint dst, int dst_pitch);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_FillRect(SDL_Surface* dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("Uint32")] uint color);
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_FillRect")]
+        public static extern int SDL_FillRectPtr(SDL_SurfacePtr dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rect, [NativeTypeName("Uint32")] uint color);
+
+        public static int SDL_FillRect(SDL_SurfacePtr dst, SDL_Rect? rect, uint color)
+        {
+            var rectValue = rect.GetValueOrDefault();
+            return SDL_FillRectPtr(dst, rect.HasValue ? &rectValue : null, color);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_FillRects(SDL_Surface* dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rects, int count, [NativeTypeName("Uint32")] uint color);
+        public static extern int SDL_FillRects(SDL_SurfacePtr dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* rects, int count, [NativeTypeName("Uint32")] uint color);
+
+        public static int SDL_FillRects(SDL_SurfacePtr dst, ReadOnlySpan<SDL_Rect> rects, uint color)
+        {
+            SDL_Rect rectsEmpty = default;
+            fixed (SDL_Rect* rectsPointer = rects)
+            {
+                return SDL_FillRects(dst, rectsPointer != null ? rectsPointer : &rectsEmpty, rects.Length, color);
+            }
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_UpperBlit")]
+        public static extern int SDL_UpperBlitPtr(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
+
+        public static int SDL_UpperBlit(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
+        {
+            var srcrectValue = srcrect.GetValueOrDefault();
+            fixed (SDL_Rect* dstrectPointer = &dstrect)
+            {
+                return SDL_UpperBlitPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
+            }
+        }
+
+        public static int SDL_UpperBlit(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst)
+        {
+            var srcrectValue = srcrect.GetValueOrDefault();
+            return SDL_UpperBlitPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_UpperBlit(SDL_Surface* src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect);
+        public static extern int SDL_LowerBlit(SDL_SurfacePtr src, SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
+
+        public static int SDL_LowerBlit(SDL_SurfacePtr src, ref SDL_Rect srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
+        {
+            fixed (SDL_Rect* srcrectPointer = &srcrect)
+            fixed (SDL_Rect* dstrectPointer = &dstrect)
+            {
+                return SDL_LowerBlit(src, srcrectPointer, dst, dstrectPointer);
+            }
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SoftStretch")]
+        public static extern int SDL_SoftStretchPtr(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* dstrect);
+
+        public static int SDL_SoftStretch(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst, SDL_Rect? dstrect = null)
+        {
+            var srcrectValue = srcrect.GetValueOrDefault();
+            var dstrectValue = dstrect.GetValueOrDefault();
+            return SDL_SoftStretchPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrect.HasValue ? &dstrectValue : null);
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_SoftStretchLinear")]
+        public static extern int SDL_SoftStretchLinearPtr(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* dstrect);
+
+        public static int SDL_SoftStretchLinear(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst, SDL_Rect? dstrect = null)
+        {
+            var srcrectValue = srcrect.GetValueOrDefault();
+            var dstrectValue = dstrect.GetValueOrDefault();
+            return SDL_SoftStretchLinearPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrect.HasValue ? &dstrectValue : null);
+        }
+
+        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true, EntryPoint = "SDL_UpperBlitScaled")]
+        public static extern int SDL_UpperBlitScaledPtr(SDL_SurfacePtr src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
+
+        public static int SDL_UpperBlitScaled(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
+        {
+            var srcrectValue = srcrect.GetValueOrDefault();
+            fixed (SDL_Rect* dstrectPointer = &dstrect)
+            {
+                return SDL_UpperBlitScaledPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, dstrectPointer);
+            }
+        }
+
+        public static int SDL_UpperBlitScaled(SDL_SurfacePtr src, SDL_Rect? srcrect, SDL_SurfacePtr dst)
+        {
+            var srcrectValue = srcrect.GetValueOrDefault();
+            return SDL_UpperBlitScaledPtr(src, srcrect.HasValue ? &srcrectValue : null, dst, null);
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_LowerBlit(SDL_Surface* src, SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect);
+        public static extern int SDL_LowerBlitScaled(SDL_SurfacePtr src, SDL_Rect* srcrect, SDL_SurfacePtr dst, SDL_Rect* dstrect);
 
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SoftStretch(SDL_Surface* src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_Surface* dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* dstrect);
-
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_SoftStretchLinear(SDL_Surface* src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_Surface* dst, [NativeTypeName("const SDL_Rect *")] SDL_Rect* dstrect);
-
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_UpperBlitScaled(SDL_Surface* src, [NativeTypeName("const SDL_Rect *")] SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect);
-
-        [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        public static extern int SDL_LowerBlitScaled(SDL_Surface* src, SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect);
+        public static int SDL_LowerBlitScaled(SDL_SurfacePtr src, ref SDL_Rect srcrect, SDL_SurfacePtr dst, ref SDL_Rect dstrect)
+        {
+            fixed (SDL_Rect* srcrectPointer = &srcrect)
+            fixed (SDL_Rect* dstrectPointer = &dstrect)
+            {
+                return SDL_LowerBlitScaled(src, srcrectPointer, dst, dstrectPointer);
+            }
+        }
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void SDL_SetYUVConversionMode(SDL_YUV_CONVERSION_MODE mode);
@@ -177,4 +366,5 @@ namespace Janset.SDL2
         [NativeTypeName("#define SDL_SIMD_ALIGNED 0x00000008")]
         public const int SDL_SIMD_ALIGNED = 0x00000008;
     }
+    #nullable restore
 }

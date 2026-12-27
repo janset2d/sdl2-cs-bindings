@@ -30,6 +30,46 @@ namespace Janset.SDL2
         public float pressure;
     }
 
+    #nullable enable
+    [StructLayout(LayoutKind.Sequential)]
+    public readonly unsafe partial struct SDL_FingerPtr : IEquatable<SDL_FingerPtr>
+    {
+        private readonly SDL_Finger* _value;
+
+        public SDL_FingerPtr(SDL_Finger* value) => _value = value;
+
+        public static SDL_FingerPtr Null => default;
+
+        public SDL_Finger* Value => _value;
+
+        public bool IsNull => _value == null;
+
+        public bool IsNotNull => _value != null;
+
+        public long id => _value->id;
+
+        public float x => _value->x;
+
+        public float y => _value->y;
+
+        public float pressure => _value->pressure;
+
+        public bool Equals(SDL_FingerPtr other) => _value == other._value;
+
+        public override bool Equals(object? obj) => obj is SDL_FingerPtr other && Equals(other);
+
+        public override int GetHashCode() => ((nint)_value).GetHashCode();
+
+        public static bool operator ==(SDL_FingerPtr left, SDL_FingerPtr right) => left.Equals(right);
+
+        public static bool operator !=(SDL_FingerPtr left, SDL_FingerPtr right) => !left.Equals(right);
+
+        public static implicit operator SDL_FingerPtr(SDL_Finger* value) => new SDL_FingerPtr(value);
+
+        public static implicit operator SDL_Finger*(SDL_FingerPtr value) => value._value;
+    }
+    #nullable restore
+
     public static unsafe partial class SDL
     {
         [LibraryImport("SDL2")]
@@ -56,7 +96,7 @@ namespace Janset.SDL2
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial SDL_Finger* SDL_GetTouchFinger([NativeTypeName("SDL_TouchID")] long touchID, int index);
+        public static partial SDL_FingerPtr SDL_GetTouchFinger([NativeTypeName("SDL_TouchID")] long touchID, int index);
 
         [NativeTypeName("#define SDL_TOUCH_MOUSEID ((Uint32)-1)")]
         public const uint SDL_TOUCH_MOUSEID = unchecked((uint)(-1));

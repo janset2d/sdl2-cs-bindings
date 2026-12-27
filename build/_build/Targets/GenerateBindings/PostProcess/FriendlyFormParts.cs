@@ -80,6 +80,8 @@ internal sealed class FriendlyFormParts
         }
     }
 
+    public void LeaveOut() => _arguments.Add("null");
+
     /// <summary>The spans know their length, so its parameter goes.</summary>
     public void AddLength(ParameterSyntax parameter, IReadOnlyList<string> spans)
     {

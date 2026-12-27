@@ -83,19 +83,26 @@ internal readonly ref struct NativeText
 #if NET
         return Marshal.PtrToStringUTF8(text) ?? string.Empty;
 #else
-        var length = 0;
-
-        while (Marshal.ReadByte(text, length) != 0)
-        {
-            length = checked(length + 1);
-        }
-
+        var length = Length(text);
         var bytes = ArrayPool<byte>.Shared.Rent(length);
         Marshal.Copy(text, bytes, 0, length);
         var result = Encoding.UTF8.GetString(bytes, 0, length);
         ArrayPool<byte>.Shared.Return(bytes);
         return result;
 #endif
+    }
+
+    /// <summary>The bytes before the zero of a text that native code owns. No text has none.</summary>
+    public static int Length(nint text)
+    {
+        var length = 0;
+
+        while (text != 0 && Marshal.ReadByte(text, length) != 0)
+        {
+            length = checked(length + 1);
+        }
+
+        return length;
     }
 
     /// <summary>Lets <see langword="fixed"/> take the address. No text gives a null pointer.</summary>

@@ -41,6 +41,12 @@ public sealed record BindingGenerationConfig
     /// <summary>Functions that only have their pointer form, by the reason.</summary>
     [JsonPropertyName("raw_forms")] public ImmutableDictionary<string, ImmutableList<string>> RawForms { get; init; } = [];
 
+    /// <summary>
+    /// Records whose address SDL hands out, then the fields that are not simply read: <c>hidden</c> for what SDL keeps to itself, <c>set</c> for
+    /// what it lets the caller write, <c>text</c> or <c>text?</c>, and a span with the field that holds its length.
+    /// </summary>
+    [JsonPropertyName("records")] public ImmutableDictionary<string, ImmutableDictionary<string, string>> Records { get; init; } = [];
+
     [JsonPropertyName("clong_methods")] public ImmutableList<string> ClongMethods { get; init; } = [];
     [JsonPropertyName("excluded_functions")] public ImmutableHashSet<string> ExcludedFunctions { get; init; } = DefaultExcludedFunctions;
     [JsonPropertyName("required_functions")] public ImmutableList<RequiredFunctionConfig> RequiredFunctions { get; init; } = [];
