@@ -30,7 +30,7 @@ internal static class CallbackFormParts
         }
 
         var replaced = lifetime.IsOnce ? $"{lifetime.Remover}({string.Join(", ", OtherArguments(method, callback).Append(argument))});\n" : string.Empty;
-        var add = $"{replaced}var number = {owner}.Table.Add({argument} ?? throw new ArgumentNullException(nameof({argument})){Key(method)});\n";
+        var add = $"{replaced}var number = {owner}.Table.Add({argument} ?? throw new ArgumentNullException(nameof({argument})){Key(method, refusesNull: true)});\n";
         var call = Call($"{owner}.Pointer", "number");
         return Form(method, callback, type, method.ReturnType.ToString() switch
         {
@@ -46,7 +46,7 @@ internal static class CallbackFormParts
     {
         var owner = Owner(registration);
         return Form(method, callback, signature.Delegate.Identifier.Text, $$"""
-            var number = {{owner}}.Table.Take({{callback.Identifier.Text}}{{Key(method)}});
+            var number = {{owner}}.Table.Take({{callback.Identifier.Text}}{{Key(method, refusesNull: false)}});
             if (number != 0)
             {
                 {{method.Identifier.Text}}({{Arguments(method, $"{owner}.Pointer", "number")}});
@@ -134,13 +134,15 @@ internal static class CallbackFormParts
     private static IEnumerable<string> OtherArguments(MethodDeclarationSyntax method, ParameterSyntax callback) =>
         method.ParameterList.Parameters.Where(parameter => parameter != callback && !IsUserData(parameter)).Select(parameter => parameter.Identifier.Text);
 
-    /// <summary>The text beside a callback belongs to what a removal looks for.</summary>
-    private static string Key(MethodDeclarationSyntax method) => string.Concat(method.ParameterList.Parameters.Select(parameter => parameter.Type?.ToString() switch
-    {
-        "string" => $", {parameter.Identifier.Text}",
-        "ReadOnlySpan<byte>" => $", NativeText.Read({parameter.Identifier.Text})",
-        _ => string.Empty,
-    }));
+    /// <summary>The text beside a callback belongs to what a removal looks for. A missing one is refused before the table has an entry.</summary>
+    private static string Key(MethodDeclarationSyntax method, bool refusesNull) =>
+        string.Concat(method.ParameterList.Parameters.Select(parameter => parameter.Type?.ToString() switch
+        {
+            "string" when refusesNull => $", {parameter.Identifier.Text} ?? throw new ArgumentNullException(nameof({parameter.Identifier.Text}))",
+            "string" => $", {parameter.Identifier.Text}",
+            "ReadOnlySpan<byte>" => $", NativeText.Read({parameter.Identifier.Text})",
+            _ => string.Empty,
+        }));
 
     private static bool IsUserData(ParameterSyntax parameter) =>
         parameter.Type?.ToString() == "nint" && parameter.Parent is ParameterListSyntax list && parameter == list.Parameters.Last();

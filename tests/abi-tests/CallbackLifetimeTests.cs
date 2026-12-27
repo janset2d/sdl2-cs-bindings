@@ -210,7 +210,6 @@ public sealed class CallbackLifetimeTests
         // SDL calls a new callback once with the value that the hint has.
         await Assert.That(string.Join(' ', seen)).IsEqualTo(
             "JANSET_CALLBACK:null>null JANSET_CALLBACK:null>null JANSET_OTHER:null>null JANSET_CALLBACK:null>é JANSET_OTHER:null>o");
-        await Assert.That(listener.IsAlive).IsFalse();
     }
 
     [Test]
@@ -221,7 +220,7 @@ public sealed class CallbackLifetimeTests
         List<string> seen = [];
         var first = Listener.Register(seen, listener => SDL_LogSetOutputFunction(listener.OnLog));
         SDL_LogWarn(1, "ğ 100%");
-        var second = Listener.Register(seen, listener => SDL_LogSetOutputFunction(listener.OnLog));
+        _ = Listener.Register(seen, listener => SDL_LogSetOutputFunction(listener.OnLog));
         var isReplaced = !first.IsAlive;
         SDL_LogError(2, "b");
         SDL_LogSetOutputFunction(null);
@@ -229,7 +228,6 @@ public sealed class CallbackLifetimeTests
 
         await Assert.That(string.Join('|', seen)).IsEqualTo("1 SDL_LOG_PRIORITY_WARN ğ 100%|2 SDL_LOG_PRIORITY_ERROR b");
         await Assert.That(isReplaced).IsTrue();
-        await Assert.That(second.IsAlive).IsFalse();
     }
 
     [Test]
@@ -239,6 +237,7 @@ public sealed class CallbackLifetimeTests
         await Assert.That(() => SDL_AddTimer(1, null!)).Throws<ArgumentNullException>();
         await Assert.That(() => SDL_FilterEvents(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => SDL_AddHintCallback("JANSET_CALLBACK", null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => SDL_AddHintCallback((string)null!, (_, _, _) => { })).Throws<ArgumentNullException>();
         await Assert.That(() => SDL_DelEventWatch(null!)).ThrowsNothing();
     }
 

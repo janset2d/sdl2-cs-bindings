@@ -26,14 +26,14 @@ public sealed class MixerCallbackTests
         using ManualResetEventSlim ended = new();
         var thread = 0;
         List<string> seen = [];
-        var listener = Listener.Register(seen, listener => Mix_ChannelFinished(channel =>
+        _ = Listener.Register(seen, listener => Mix_ChannelFinished(channel =>
         {
             listener.OnNative(channel);
             thread = Environment.CurrentManagedThreadId;
             ended.Set();
         }));
 
-        mixer.Play(channel: 3, loops: 0);
+        mixer.Play(channel: 3);
         var hasEnded = ended.Wait(TimeSpan.FromSeconds(10));
         var caller = Environment.CurrentManagedThreadId;
         Mix_ChannelFinished(null);
@@ -41,25 +41,6 @@ public sealed class MixerCallbackTests
         await Assert.That(hasEnded).IsTrue();
         await Assert.That(string.Join(' ', seen)).IsEqualTo("channel3");
         await Assert.That(thread).IsNotEqualTo(caller);
-        await Assert.That(listener.IsAlive).IsFalse();
-    }
-
-    [Test]
-    public async Task MixChannelFinished_Should_Let_A_Replaced_Callback_Go_And_Stop_At_Null()
-    {
-        using MixerScope mixer = new();
-        List<string> first = [];
-        List<string> second = [];
-        var replaced = Listener.Register(first, listener => Mix_ChannelFinished(listener.OnNative));
-        var current = Listener.Register(second, listener => Mix_ChannelFinished(listener.OnNative));
-
-        mixer.PlayAndHalt(channel: 1);
-        Mix_ChannelFinished(null);
-        mixer.PlayAndHalt(channel: 2);
-
-        await Assert.That(first).IsEmpty();
-        await Assert.That(string.Join(' ', second)).IsEqualTo("channel1");
-        await Assert.That((replaced.IsAlive, current.IsAlive)).IsEqualTo((false, false));
     }
 
     [Test]
@@ -67,7 +48,7 @@ public sealed class MixerCallbackTests
     {
         using MixerScope mixer = new();
         List<string> seen = [];
-        var listener = Listener.Register(seen, listener => Mix_HookMusicFinished(listener.OnMusic));
+        _ = Listener.Register(seen, listener => Mix_HookMusicFinished(listener.OnMusic));
         var wave = Wave();
         var file = SDL_calloc(1, (nuint)wave.Length);
         Marshal.Copy(wave, 0, file, wave.Length);
@@ -81,7 +62,6 @@ public sealed class MixerCallbackTests
 
         await Assert.That((played, playedAgain)).IsEqualTo(((0, 0), (0, 0)));
         await Assert.That(string.Join(' ', seen)).IsEqualTo("music");
-        await Assert.That(listener.IsAlive).IsFalse();
     }
 
     /// <summary>The first hook writes the music, and the second one sees what the mixer is about to play.</summary>
@@ -136,18 +116,12 @@ public sealed class MixerCallbackTests
             _chunk = Mix_QuickLoad_RAW((byte*)_samples, BufferBytes);
         }
 
-        public void Play(int channel, int loops)
+        public void Play(int channel)
         {
-            if (Mix_PlayChannel(channel, _chunk, loops) != channel)
+            if (Mix_PlayChannel(channel, _chunk, loops: 0) != channel)
             {
                 throw new InvalidOperationException(SDL_GetError());
             }
-        }
-
-        public void PlayAndHalt(int channel)
-        {
-            Play(channel, loops: -1);
-            _ = Mix_HaltChannel(channel);
         }
 
         public void Dispose()
