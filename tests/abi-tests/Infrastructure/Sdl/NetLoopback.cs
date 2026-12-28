@@ -6,13 +6,10 @@ namespace Janset.SDL2.AbiTests.Infrastructure.Sdl;
 /// <summary>A TCP connection from this process to itself. Nothing here is unsafe, because the package smoke compiles the same file.</summary>
 internal sealed class NetLoopback : IDisposable
 {
-    private const int FirstDynamicPort = 49152;
-    private const uint Patience = 10_000;
-
     public NetLoopback()
     {
         Check(SDLNet_Init() == 0);
-        var port = Enumerable.Range(FirstDynamicPort, ushort.MaxValue - FirstDynamicPort).FirstOrDefault(IsOpened);
+        var port = Enumerable.Range(49152, 16383).FirstOrDefault(IsOpened);
         Check(SDLNet_ResolveHost(out var address, "127.0.0.1", (ushort)port) == 0);
         Client = SDLNet_TCP_Open(ref address);
         Check(Client.IsNotNull && HasData(Server));
@@ -21,16 +18,14 @@ internal sealed class NetLoopback : IDisposable
     }
 
     public TCPsocket Server { get; private set; }
-
     public TCPsocket Client { get; }
-
     public TCPsocket Accepted { get; }
 
     /// <summary>Waits until the socket has something to read or to accept.</summary>
     public static bool HasData(TCPsocket socket)
     {
         var set = SDLNet_AllocSocketSet(1);
-        var isReady = SDLNet_TCP_AddSocket(set, socket) == 1 && SDLNet_CheckSockets(set, Patience) == 1 && SDLNet_SocketReady(socket);
+        var isReady = SDLNet_TCP_AddSocket(set, socket) == 1 && SDLNet_CheckSockets(set, 10_000) == 1 && SDLNet_SocketReady(socket);
         SDLNet_FreeSocketSet(set);
         return isReady;
     }

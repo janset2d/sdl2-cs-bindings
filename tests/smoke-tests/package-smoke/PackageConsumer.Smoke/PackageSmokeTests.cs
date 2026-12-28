@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Janset.SDL2;
+using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
@@ -65,13 +66,6 @@ public sealed class PackageSmokeTests
     {
         var matches = EnumerateOutputFileNames();
         await Assert.That(matches.Any(IsGfxNativeAsset)).IsTrue();
-    }
-
-    [Test]
-    [Category("PackageSmoke")]
-    public async Task Native_Net_Asset_Lands_In_Output()
-    {
-        await Assert.That(EnumerateOutputFileNames()).Contains(IsNetNativeAsset);
     }
 
     [Test]
@@ -208,6 +202,16 @@ public sealed class PackageSmokeTests
             Destroy(surface, renderer);
             SDL.SDL_Quit();
         }
+    }
+
+    /// <summary>Through the packaged assembly into the packaged library, and without unsafe code.</summary>
+    [Test]
+    [Category("PackageSmoke")]
+    public async Task Net_Carries_Bytes_Over_A_Loopback_Connection()
+    {
+        using var connection = new NetLoopback();
+        await Assert.That(SDL_net.SDLNet_TCP_Send(connection.Client, [7, 8, 9])).IsEqualTo(3);
+        await Assert.That(NetLoopback.Receive(connection.Accepted, 3)).IsEquivalentTo(new byte[] { 7, 8, 9 }, CollectionOrdering.Matching);
     }
 
     private static async Task<uint[]> DrawCircleAsync(SDL_Renderer renderer, short centerX)
@@ -438,11 +442,6 @@ public sealed class PackageSmokeTests
     private static bool IsGfxNativeAsset(string fileName)
     {
         return IsSatelliteNativeAsset(fileName, "SDL2_gfx.dll", "libSDL2_gfx");
-    }
-
-    private static bool IsNetNativeAsset(string fileName)
-    {
-        return IsSatelliteNativeAsset(fileName, "SDL2_net.dll", "libSDL2_net");
     }
 
     private static bool IsSatelliteNativeAsset(string fileName, string windowsFileName, string unixPrefix)
