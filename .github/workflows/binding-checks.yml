@@ -41,6 +41,7 @@ jobs:
           dotnet build src/SDL2.Gfx/SDL2.Gfx.csproj -c Release
           dotnet build src/SDL2.Ttf/SDL2.Ttf.csproj -c Release
           dotnet build src/SDL2.Mixer/SDL2.Mixer.csproj -c Release
+          dotnet build src/SDL2.Net/SDL2.Net.csproj -c Release
           dotnet build tests/api-snapshot/ApiSnapshot.csproj -c Release
           dotnet build tests/layout-proof/LayoutProof.csproj -c Release
       - name: API snapshot tests
@@ -64,7 +65,7 @@ jobs:
         shell: pwsh
         run: |
           $frameworks = (dotnet msbuild Directory.Build.props -getProperty:AllTargetFrameworks) -split ';'
-          foreach ($family in 'Core', 'Image', 'Gfx', 'Ttf', 'Mixer') {
+          foreach ($family in 'Core', 'Image', 'Gfx', 'Ttf', 'Mixer', 'Net') {
             $output = "artifacts/generated-packages/$family"
             dotnet pack "src/SDL2.$family/SDL2.$family.csproj" -c Release --no-build -o $output
             if ($LASTEXITCODE) { exit $LASTEXITCODE }

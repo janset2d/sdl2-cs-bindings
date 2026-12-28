@@ -162,4 +162,5 @@ generated table records exact upstream patch and port metadata; it is not a publ
 | Janset.SDL2.Mixer | 2.8.0 | SDL2_mixer 2.8.2 | 1 |
 | Janset.SDL2.Ttf | 2.24.0 | SDL2_ttf 2.24.0 | 0 |
 | Janset.SDL2.Gfx | 1.1.0 | SDL2_gfx 1.1.0 | 0 |
+| Janset.SDL2.Net | 2.2.0 | SDL2_net 2.2.0 | 3 |
 <!-- JANSET:MAPPING-TABLE-END -->

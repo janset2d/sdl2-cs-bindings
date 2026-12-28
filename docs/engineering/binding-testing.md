@@ -19,9 +19,9 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | Mechanical breadth | Names/exports, enum/flag/macro values, layouts and callback signatures | ABI suite and generator self-tests |
 | Native build and smoke | Harvest checks dependency closure; the C harness exercises the installed libraries without C# interop | [Stage responsibilities](../architecture/packaging-and-release.md#stage-routing), [native harness](../../tests/smoke-tests/native-smoke/) |
 | Native layout | Compiler sizes, alignments, offsets and enum values from the installed C headers | [Native layout receipt](../../tests/smoke-tests/native-smoke/README.md#native-layout-receipt) |
-| Managed layout | Physical storage, union byte images and the results of the translated macros from the five compiled binding assets compared with a native compiler receipt | [LayoutProof](../../tests/layout-proof/) |
+| Managed layout | Physical storage, union byte images and the results of the translated macros from the six compiled binding assets compared with a native compiler receipt | [LayoutProof](../../tests/layout-proof/) |
 | Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
-| Native AOT | The same stage publishes a small program for .NET 10 and .NET 11 and runs it. The compiler reads every member of the five packages, and a trim or AOT warning fails the publish. win-x86 leaves out .NET 11 for the reason in the ABI row | [Native AOT program](../../tests/smoke-tests/package-smoke/Publish.NativeAot/) |
+| Native AOT | The same stage publishes a small program for .NET 10 and .NET 11 and runs it. The compiler reads every member of the six packages, and a trim or AOT warning fails the publish. win-x86 leaves out .NET 11 for the reason in the ABI row | [Native AOT program](../../tests/smoke-tests/package-smoke/Publish.NativeAot/) |
 | .NET Framework publish | On Windows the same stage publishes a program that names `PlatformTarget` or nothing, and starts it from the build output and from the publish folder. win-arm64 takes both forms when the packages hold x64 | [.NET Framework program](../../tests/smoke-tests/package-smoke/Publish.NetFramework/) |
 | Manual diagnostics | Visible display/audio/input/backend behavior | Explicit non-CI apps with documented observations |
 
@@ -77,7 +77,7 @@ unit run require native setup. Add an opt-in lane only through an explicitly des
 
 One project holds the ABI runtime tests; do not split it by subsystem or by framework. .NET Framework marshals function pointers on its
 own path, so the suite also runs on `net472`, in a 64-bit and in a 32-bit process. It references the
-Core, Image, Mixer and Ttf projects in the tree and restores their matching native packages from the local feed.
+Core, Image, Mixer, Ttf, Gfx and Net projects in the tree and restores their matching native packages from the local feed.
 It provides evidence about the generated code alongside the package-first consumer checks. Upstream clones are
 reference-only and never runtime test dependencies. Copy selected assets with provenance and license.
 
@@ -160,7 +160,7 @@ measured fields. It accounts for
 compiler-generated fixed buffers and static data separately. Fixed-buffer probes address the
 actual `FixedElementField` on the owner, verify its type and start, and check the element count
 against the backing extent. `System.Guid` is a byte projection, not a fixed buffer.
-The scan decodes method and field signatures in all five assemblies. It rejects by-value
+The scan decodes method and field signatures in all six assemblies. It rejects by-value
 `SDL_iconv_t` and `SDL_AudioCVTNative` uses, including private imports and callbacks accessed through pointer slots.
 
 The test compares keyed measurements in both directions, including enum widths and enumerator
@@ -256,7 +256,7 @@ pixels, then draw off-screen on a cleared target and verify it stays clear.
 | Mixer | Decoder/init behavior, dummy audio open/close, known WAV samples and agreed codec loads; no audible playback requirement |
 | Ttf | Clean-license tiny font open, render to nonempty surface, close/free |
 | Gfx | Primitive call plus actual software-target pixel mutation |
-| Net | Local-only init/loopback when bindings and packaging support it; no external network dependency |
+| Net | Bytes over a TCP connection on the loopback address; no external network dependency |
 
 These are test-design targets, not a claim that every case is implemented. The
 [roadmap](../ROADMAP.md) owns depth/fixture gaps and capability work. Package scope is governed by

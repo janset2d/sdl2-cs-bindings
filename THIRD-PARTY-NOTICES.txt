@@ -1,8 +1,8 @@
 Third-party notices
 ===================
 
-The packages Janset.SDL2.Core, Janset.SDL2.Image, Janset.SDL2.Mixer, Janset.SDL2.Ttf and Janset.SDL2.Gfx are generated from the
-C headers of the libraries below. Their XML documentation is an altered version of the comments in those headers: it is translated
+The packages Janset.SDL2.Core, Janset.SDL2.Image, Janset.SDL2.Mixer, Janset.SDL2.Ttf, Janset.SDL2.Gfx and Janset.SDL2.Net are generated
+from the C headers of the libraries below. Their XML documentation is an altered version of the comments in those headers: it is translated
 into XML, and where a C# form differs from the C function, the sentence says what is true for that form. It is not the original
 software, and the authors of the libraries are not responsible for the changes.
 
@@ -144,3 +144,27 @@ misrepresented as being the original software.
 distribution.
 
 Andreas Schiffler -- aschiffler at ferzkopp dot net
+
+
+SDL_net
+-------
+
+  SDL_net:  An example cross-platform network library for use with SDL
+  Copyright (C) 1997-2022 Sam Lantinga <slouken@libsdl.org>
+  Copyright (C) 2012 Simeon Maxein <smaxein@googlemail.com>
+
+  This software is provided 'as-is', without any express or implied
+  warranty.  In no event will the authors be held liable for any damages
+  arising from the use of this software.
+
+  Permission is granted to anyone to use this software for any purpose,
+  including commercial applications, and to alter it and redistribute it
+  freely, subject to the following restrictions:
+
+  1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+  2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+  3. This notice may not be removed or altered from any source distribution.
