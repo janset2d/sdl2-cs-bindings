@@ -97,13 +97,7 @@ public sealed partial class LddRunner : Tool<LddSettings>
                 var libName = parts[0].Trim();
                 var remainingPart = parts[1].Trim();
 
-                // Handle "not found" case
-                if (remainingPart.Equals("not found", StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                // Remove the address part "(0x...)" if present
+                // Remove the address part "(0x...)" if present. A missing library has "not found" in place of a path, and the caller sees that.
                 var addressIndex = remainingPart.LastIndexOf(" (0x", StringComparison.Ordinal);
                 var libPath = addressIndex > 0
                     ? remainingPart[..addressIndex].Trim()

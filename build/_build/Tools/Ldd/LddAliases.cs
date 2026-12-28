@@ -56,7 +56,7 @@ public static class LddAliases
     /// </summary>
     /// <param name="context">The cake context.</param>
     /// <param name="filePath">The file to analyze.</param>
-    /// <returns>A dictionary of library names to their resolved paths.</returns>
+    /// <returns>A dictionary of library names to their resolved paths, or to <c>not found</c>.</returns>
     /// <example>
     /// <code>
     /// var dependencies = LddDependencies("./bin/myprogram");
@@ -77,7 +77,7 @@ public static class LddAliases
     /// </summary>
     /// <param name="context">The cake context.</param>
     /// <param name="settings">The ldd settings.</param>
-    /// <returns>A dictionary of library names to their resolved paths.</returns>
+    /// <returns>A dictionary of library names to their resolved paths, or to <c>not found</c>.</returns>
     /// <example>
     /// <code>
     /// var settings = new LddSettings("./bin/myprogram") { Verbose = true };

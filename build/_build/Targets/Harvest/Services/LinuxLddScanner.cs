@@ -16,39 +16,28 @@ public sealed class LinuxLddScanner(ICakeContext context) : IRuntimeScanner
     {
         ArgumentNullException.ThrowIfNull(binary);
 
-        try
+        var settings = new LddSettings(binary);
+        var dependencies = await Task.Run(() => _context.LddDependencies(settings), ct);
+
+        var result = new HashSet<FilePath>();
+
+        foreach (var (libName, libPath) in dependencies)
         {
-            var settings = new LddSettings(binary);
-            var dependencies = await Task.Run(() => _context.LddDependencies(settings), ct);
+            var filePath = new FilePath(libPath);
 
-            var result = new HashSet<FilePath>();
-
-            foreach (var (libName, libPath) in dependencies)
+            if (_context.FileExists(filePath))
             {
-                var filePath = new FilePath(libPath);
-
-                if (_context.FileExists(filePath))
-                {
-                    result.Add(filePath);
-                    _log.Verbose("Added dependency: {0} => {1}", libName, libPath);
-                }
-                else
-                {
-                    _log.Verbose("Dependency {0} at {1} not found on filesystem", libName, libPath);
-                }
+                result.Add(filePath);
+                _log.Verbose("Added dependency: {0} => {1}", libName, libPath);
             }
+            else if (!string.Equals(libName, libPath, StringComparison.Ordinal))
+            {
+                // Only the object that the kernel itself supplies, linux-vdso, has a name and no path.
+                throw new CakeException($"'{binary.GetFilename()}' depends on '{libName}', which does not exist (ldd: {libName} => {libPath}).");
+            }
+        }
 
-            _log.Verbose("LDD scan of {0} found {1} dependencies", binary.GetFilename(), result.Count);
-            return result.ToImmutableHashSet();
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Error("LDD scan failed for {0}: {1}", binary.GetFilename(), ex.Message);
-            return ImmutableHashSet<FilePath>.Empty;
-        }
+        _log.Verbose("LDD scan of {0} found {1} dependencies", binary.GetFilename(), result.Count);
+        return result.ToImmutableHashSet();
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Build.Host.Runtime;
 using Build.Tools.Dumpbin;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -6,9 +7,12 @@ using Cake.Core.IO;
 
 namespace Build.Targets.Harvest.Services;
 
-public sealed class WindowsDumpbinScanner(ICakeContext context) : IRuntimeScanner
+public sealed class WindowsDumpbinScanner(ICakeContext context, IRuntimeProfile profile) : IRuntimeScanner
 {
+    private const string StartMarker = "Image has the following dependencies:";
+
     private readonly ICakeContext _context = context ?? throw new ArgumentNullException(nameof(context));
+    private readonly IRuntimeProfile _profile = profile ?? throw new ArgumentNullException(nameof(profile));
 
     public async Task<IReadOnlySet<FilePath>> ScanAsync(FilePath binary, CancellationToken ct = default)
     {
@@ -25,6 +29,12 @@ public sealed class WindowsDumpbinScanner(ICakeContext context) : IRuntimeScanne
         };
 
         var rawOutput = await Task.Run(() => _context.DumpbinDependents(dumpbinSettings) ?? string.Empty, ct);
+
+        if (!rawOutput.Contains(StartMarker, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new CakeException($"dumpbin did not list the dependencies of '{binary.GetFilename()}'.");
+        }
+
         var dependentDllNames = ExtractDependentDlls(rawOutput.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries));
 
         var dependentPaths = new HashSet<FilePath>();
@@ -37,6 +47,10 @@ public sealed class WindowsDumpbinScanner(ICakeContext context) : IRuntimeScanne
             if (_context.FileSystem.GetFile(depDllPath).Exists)
             {
                 dependentPaths.Add(depDllPath);
+            }
+            else if (!_profile.IsSystemFile(depDllName))
+            {
+                throw new CakeException($"'{binary.GetFilename()}' depends on '{depDllName}', which is no system library and does not exist at '{depDllPath}'.");
             }
             else
             {
@@ -55,14 +69,13 @@ public sealed class WindowsDumpbinScanner(ICakeContext context) : IRuntimeScanne
 
     private static IReadOnlyList<string> ExtractDependentDlls(IEnumerable<string> lines)
     {
-        const string startMarker = "Image has the following dependencies:";
         const string endMarker = "Summary";
         const string dllSuffix = ".dll";
 
         return
         [
             .. lines
-                .SkipWhile(line => !line.Contains(startMarker, StringComparison.OrdinalIgnoreCase))
+                .SkipWhile(line => !line.Contains(StartMarker, StringComparison.OrdinalIgnoreCase))
                 .Skip(1) // Skip the marker line itself
                 .TakeWhile(line => !line.Contains(endMarker, StringComparison.OrdinalIgnoreCase))
                 .Select(line => line.Trim())
