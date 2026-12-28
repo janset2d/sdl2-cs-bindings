@@ -34,7 +34,8 @@ public sealed class WindowsDumpbinScannerTests
 
     [Test]
     [Arguments("", "dumpbin did not list the dependencies of 'SDL2_image.dll'.")]
-    [Arguments("Image has the following dependencies:\n    zlib1.dll\nSummary",
+    [Arguments("Image has the following dependencies:\nSummary", "dumpbin did not list the dependencies of 'SDL2_image.dll'.")]
+    [Arguments("Image has the following dependencies:\n    SDL2.dll\n    zlib1.dll\nSummary",
         "'SDL2_image.dll' depends on 'zlib1.dll', which is no system library and does not exist at 'C:/app/bin/zlib1.dll'.")]
     public async Task ScanAsync_Should_Throw_When_A_Dependency_Cannot_Be_Read_Or_Found(string output, string message)
     {
@@ -42,6 +43,7 @@ public sealed class WindowsDumpbinScannerTests
 
         var world = FakeCakeWorld.CreateWindows()
             .WithBinaryFile(binary, [])
+            .WithBinaryFile(new FilePath("C:/app/bin/SDL2.dll"), [])
             .WithToolPath(new FilePath("C:/tools/dumpbin.exe"))
             .WithProcessResult("dumpbin.exe", exitCode: 0, stdOut: output);
 

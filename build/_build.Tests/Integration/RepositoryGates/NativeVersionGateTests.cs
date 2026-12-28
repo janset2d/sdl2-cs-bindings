@@ -7,7 +7,7 @@ using Build.Validation.Models;
 
 namespace Build.Tests.Integration.RepositoryGates;
 
-/// <summary>PreFlightCheck compares the two files only in a release run. This compares the committed ones in every pull request.</summary>
+/// <summary>PreFlightCheck compares the two files only in a release run and in ci-sim. This compares the committed ones in every pull request.</summary>
 [GitWorkTreeOnly]
 public sealed class NativeVersionGateTests
 {

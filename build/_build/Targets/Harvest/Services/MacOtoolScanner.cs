@@ -25,6 +25,11 @@ public sealed class MacOtoolScanner : IRuntimeScanner
         var settings = new OtoolSettings(binary);
         var dependencies = await Task.Run(() => _context.OtoolDependencies(settings), ct);
 
+        if (dependencies.Count == 0)
+        {
+            throw new CakeException($"otool did not list the dependencies of '{binary.GetFilename()}'.");
+        }
+
         var result = new HashSet<FilePath>();
 
         foreach (var (libName, libPath) in dependencies)

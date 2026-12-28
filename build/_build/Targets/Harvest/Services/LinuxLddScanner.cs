@@ -30,11 +30,16 @@ public sealed class LinuxLddScanner(ICakeContext context) : IRuntimeScanner
                 result.Add(filePath);
                 _log.Verbose("Added dependency: {0} => {1}", libName, libPath);
             }
-            else if (!string.Equals(libName, libPath, StringComparison.Ordinal))
+            else if (!libName.StartsWith("linux-vdso.so", StringComparison.Ordinal))
             {
-                // Only the object that the kernel itself supplies, linux-vdso, has a name and no path.
+                // The kernel itself supplies linux-vdso, so that one has no file.
                 throw new CakeException($"'{binary.GetFilename()}' depends on '{libName}', which does not exist (ldd: {libName} => {libPath}).");
             }
+        }
+
+        if (result.Count == 0)
+        {
+            throw new CakeException($"ldd did not list the dependencies of '{binary.GetFilename()}'.");
         }
 
         _log.Verbose("LDD scan of {0} found {1} dependencies", binary.GetFilename(), result.Count);

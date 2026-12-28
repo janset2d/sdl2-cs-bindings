@@ -62,6 +62,8 @@ public sealed class FriendlyFormsRewriterTests
             .IsEqualTo("friendly-forms: sdl2-core: 'SDL_LoadBytes' has text or a pointer in file and size and return: describe it in friendly_forms or name it in raw_forms.");
         await Assert.That(Errors(Profile, "SDL_SetData(SDL_Window window", "SDL_SetData(ushort amount"))
             .IsEqualTo("friendly-forms: sdl2-core: 'SDL_SetData' has text or a pointer in userdata: describe it in friendly_forms or name it in raw_forms.");
+        await Assert.That(Errors(Profile, "SDL_SetData(SDL_Window window", "SDL_SetData(nuint* amount"))
+            .IsEqualTo("friendly-forms: sdl2-core: 'SDL_SetData' has text or a pointer in amount and userdata: describe it in friendly_forms or name it in raw_forms.");
     }
 
     [Test]

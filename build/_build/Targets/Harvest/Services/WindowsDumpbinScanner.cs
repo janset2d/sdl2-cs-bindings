@@ -9,8 +9,6 @@ namespace Build.Targets.Harvest.Services;
 
 public sealed class WindowsDumpbinScanner(ICakeContext context, IRuntimeProfile profile) : IRuntimeScanner
 {
-    private const string StartMarker = "Image has the following dependencies:";
-
     private readonly ICakeContext _context = context ?? throw new ArgumentNullException(nameof(context));
     private readonly IRuntimeProfile _profile = profile ?? throw new ArgumentNullException(nameof(profile));
 
@@ -29,13 +27,12 @@ public sealed class WindowsDumpbinScanner(ICakeContext context, IRuntimeProfile 
         };
 
         var rawOutput = await Task.Run(() => _context.DumpbinDependents(dumpbinSettings) ?? string.Empty, ct);
+        var dependentDllNames = ExtractDependentDlls(rawOutput.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries));
 
-        if (!rawOutput.Contains(StartMarker, StringComparison.OrdinalIgnoreCase))
+        if (dependentDllNames.Count == 0)
         {
             throw new CakeException($"dumpbin did not list the dependencies of '{binary.GetFilename()}'.");
         }
-
-        var dependentDllNames = ExtractDependentDlls(rawOutput.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries));
 
         var dependentPaths = new HashSet<FilePath>();
         var binaryDirectory = binary.GetDirectory();
@@ -69,13 +66,14 @@ public sealed class WindowsDumpbinScanner(ICakeContext context, IRuntimeProfile 
 
     private static IReadOnlyList<string> ExtractDependentDlls(IEnumerable<string> lines)
     {
+        const string startMarker = "Image has the following dependencies:";
         const string endMarker = "Summary";
         const string dllSuffix = ".dll";
 
         return
         [
             .. lines
-                .SkipWhile(line => !line.Contains(StartMarker, StringComparison.OrdinalIgnoreCase))
+                .SkipWhile(line => !line.Contains(startMarker, StringComparison.OrdinalIgnoreCase))
                 .Skip(1) // Skip the marker line itself
                 .TakeWhile(line => !line.Contains(endMarker, StringComparison.OrdinalIgnoreCase))
                 .Select(line => line.Trim())
