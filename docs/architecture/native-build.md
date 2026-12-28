@@ -94,6 +94,17 @@ missing. A satellite leaves the licenses of SDL2 to the core package. An SDL lib
 is part of its own source, such as TiMidity in SDL2_mixer. Those notices are in the `licenses` folder of each
 [native project](../../src/native/). Consolidation and package validation must not drop any of them.
 
+## .NET Framework consumers
+
+A .NET Framework program loads a native library from its own folder, which holds one architecture. The shared
+[consumer targets](../../src/native/_shared/Janset.SDL2.Native.Common.targets) therefore select the DLLs that fit the final
+`PlatformTarget`, and MSBuild copies, publishes and cleans them. AnyCPU gets x64, on Windows ARM64 too, or x86 with
+`Prefer32Bit`. `RuntimeIdentifier` and `Platform` count only through the `PlatformTarget` that the SDK derives from them.
+The packages have `buildTransitive` targets only, which `packages.config` does not import.
+
+A program that brings its own library, on any framework, keeps ours out with
+`<PackageReference Include="Janset.SDL2.Core.Native" ExcludeAssets="all" />` and the version of the managed package.
+
 ## Unix identity and visibility
 
 Unix native payloads travel as per-package tar.gz archives. ZIP-based NuGet packages cannot preserve

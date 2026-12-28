@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A .NET Framework program as a user writes it. Cake PackageConsumerSmoke publishes it, with PlatformTarget at
+    most, and starts it from the build output and from the publish folder.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <TargetFrameworks></TargetFrameworks>
+    <!-- Janset.Smoke.props names an architecture. Cake takes it away to test a project that names none. -->
+    <PlatformTarget Condition="'$(SmokeWithoutPlatformTarget)' == 'true'"></PlatformTarget>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx</JansetSmokeSdl2Families>
+  </PropertyGroup>
+</Project>
