@@ -1189,7 +1189,7 @@
           "SDL_GetKeyName": { "return": "utf8" },
           "SDL_GetKeyFromName": { "name": "utf8" },
           "SDL_LoadFunction": { "name": "utf8" },
-          "SDL_RegisterApp": { "name": "utf8?" },
+          "SDL_RegisterApp": { "name": "utf8?", "hInst": "pointer" },
           "SDL_ShowSimpleMessageBox": { "title": "utf8?", "message": "utf8?" },
           "SDL_OpenURL": { "url": "utf8" },
           "SDL_GetPixelFormatName": { "return": "utf8" },
@@ -1450,6 +1450,11 @@
             "SDL_CreateRGBSurfaceWithFormatFrom",
             "SDL_RWFromConstMem",
             "SDL_RWFromMem"
+          ],
+          "The pointer is a value of the caller, and SDL only hands it on.": [
+            "SDL_AddTimer",
+            "SDL_iPhoneSetAnimationCallback",
+            "SDL_TLSSet"
           ],
           "A span of .NET has the same, or the memory belongs to the allocator of SDL.": [
             "SDL_SIMDRealloc",
@@ -1816,6 +1821,9 @@
           "The buffer stays in use after the call.": [
             "Mix_QuickLoad_RAW",
             "Mix_QuickLoad_WAV"
+          ],
+          "The pointer is a value of the caller, and SDL_mixer only hands it on.": [
+            "Mix_RegisterEffect"
           ]
         },
         "documentation": {
@@ -2156,6 +2164,9 @@
           "The function works on bytes, not on text.": [
             "stringColor",
             "stringRGBA"
+          ],
+          "SDL2_gfx keeps the memory after the call.": [
+            "gfxPrimitivesSetFont"
           ]
         },
         "validators": {}

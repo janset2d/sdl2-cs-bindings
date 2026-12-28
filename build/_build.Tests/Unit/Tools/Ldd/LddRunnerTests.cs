@@ -67,6 +67,6 @@ public sealed class LddRunnerTests
         await Assert.That(dependencies).ContainsKey("libSDL2-2.0.so.0");
         await Assert.That(dependencies["libSDL2-2.0.so.0"]).IsEqualTo("/deps/libSDL2-2.0.so.0");
         await Assert.That(dependencies).ContainsKey("ld-linux-x86-64.so.2");
-        await Assert.That(dependencies).DoesNotContainKey("libmissing.so.1");
+        await Assert.That(dependencies["libmissing.so.1"]).IsEqualTo("not found");
     }
 }
