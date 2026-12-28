@@ -55,6 +55,9 @@ do not remove all operating-system dependencies.
 
 **macOS requires 11.0 or newer.** .NET 10 and 11 themselves need a newer one.
 
+**Build and publish for Linux and macOS on Linux or macOS.** The packages keep those libraries in an archive that the build unpacks with
+`tar`, and a build on Windows does not: `dotnet publish -r linux-x64` there gives a program without SDL.
+
 **.NET Framework** needs `PackageReference`; `packages.config` is not supported. On Windows a program gets the native libraries that fit
 its process, normally x64 when it names no `PlatformTarget`. For a library or a test that another program loads, set `PlatformTarget` to
 the architecture of that program.
@@ -102,13 +105,14 @@ Either the user installs them:
 
 Or your program brings a folder with instrument patches (`.pat` files) and a `timidity.cfg` that lists them, with paths
 relative to itself. From `freepats` that is `/usr/share/midi/freepats` and, as `timidity.cfg`, `/etc/timidity/freepats.cfg`.
-Mind the license of the instruments: FreePats is under the GPL. The code for the start of the program:
+Mind the license of the instruments: FreePats is under the GPL. The code for the start of the program, with the package
+`Janset.SDL2.Mixer` and implicit usings:
 
 ```csharp
 using Janset.SDL2;
 using Janset.SDL2.Mixer;
 
-// Only when the program brings its own instruments, and before Mix_OpenAudio.
+// Only when the program brings its own instruments, and before Mix_OpenAudio: SDL then looks nowhere else.
 SDL_mixer.Mix_SetTimidityCfg(Path.Combine(AppContext.BaseDirectory, "instruments", "timidity.cfg"));
 
 if (SDL.SDL_Init(SDL.SDL_INIT_AUDIO) != 0
