@@ -9,6 +9,11 @@ inputs:
 runs:
   using: composite
   steps:
+    # NuGet unpacks to C: otherwise. D: is the fast drive there, and the same restore takes 5 seconds instead of 44.
+    - name: Keep the NuGet packages on the fast drive (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: '"NUGET_PACKAGES=$env:RUNNER_TEMP\nuget-packages" >> $env:GITHUB_ENV'
     - uses: actions/setup-dotnet@v6
       with:
         global-json-file: global.json
