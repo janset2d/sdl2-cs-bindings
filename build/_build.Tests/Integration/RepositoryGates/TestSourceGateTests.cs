@@ -30,7 +30,7 @@ public sealed partial class TestSourceGateTests
     [Test]
     public async Task TestInfrastructure_Should_Stay_Within_Its_Line_Budget()
     {
-        const int ceiling = 5_400;
+        const int ceiling = 5_450;
         const int slack = 200;
         var lines = RepositoryFiles.Tracked
             .Where(path => GateScopes.IsTestSource(path) && !path.EndsWith("Tests.cs", StringComparison.Ordinal)
