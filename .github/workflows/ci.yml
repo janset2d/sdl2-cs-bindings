@@ -110,7 +110,7 @@ jobs:
       # and that global property reaches every project reference.
       X86_PROJECTS: >-
         src/SDL2.Core/SDL2.Core.csproj src/SDL2.Image/SDL2.Image.csproj src/SDL2.Gfx/SDL2.Gfx.csproj
-        src/SDL2.Mixer/SDL2.Mixer.csproj src/SDL2.Ttf/SDL2.Ttf.csproj
+        src/SDL2.Mixer/SDL2.Mixer.csproj src/SDL2.Ttf/SDL2.Ttf.csproj src/SDL2.Net/SDL2.Net.csproj
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/dotnet-setup
@@ -131,7 +131,7 @@ jobs:
         build/_build/Build.csproj build/_build.Tests/Build.Tests.csproj
         build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj
         src/SDL2.Core/SDL2.Core.csproj src/SDL2.Image/SDL2.Image.csproj src/SDL2.Gfx/SDL2.Gfx.csproj
-        src/SDL2.Mixer/SDL2.Mixer.csproj src/SDL2.Ttf/SDL2.Ttf.csproj
+        src/SDL2.Mixer/SDL2.Mixer.csproj src/SDL2.Ttf/SDL2.Ttf.csproj src/SDL2.Net/SDL2.Net.csproj
         tests/api-snapshot/ApiSnapshot.csproj
         tests/layout-proof/LayoutProof.csproj
         build/analyzers/Janset.CodeStyle.Analyzers/Janset.CodeStyle.Analyzers.csproj

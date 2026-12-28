@@ -1,6 +1,6 @@
 # Native Dependency Maintenance
 
-Date: 2026-12-26
+Date: 2026-12-28
 
 [Native build](../architecture/native-build.md) owns linkage, codecs, Unix identity and builder policy.
 This guide owns dependency and overlay procedures. Run native work in a provisioned checkout under
@@ -102,6 +102,8 @@ exists, even when empty. Remove an empty overlay directory to stop supplying its
 A port that only needs other CMake options needs no overlay: the shared fragment gives them to it.
 
 ## Add a satellite family
+
+[Adding a library](adding-a-library.md) has the whole order with a proof for each step. This is the part of the native build.
 
 1. Add the port, intended features and version override in the root vcpkg manifest. Follow the codec
    policy in [native build](../architecture/native-build.md#codecs-and-attribution).

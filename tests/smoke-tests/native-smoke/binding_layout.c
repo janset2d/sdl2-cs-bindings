@@ -15,6 +15,9 @@
 #include <SDL_mixer.h>
 #include <SDL_ttf.h>
 #include <SDL2_framerate.h>
+#include <SDL_net.h>
+/* The header names a pointer to this record, and only its tag names the record. */
+typedef struct _SDLNet_GenericSocket _SDLNet_GenericSocket;
 
 #include <inttypes.h>
 #include <limits.h>

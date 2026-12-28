@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Build.Host.Runtime;
 using Build.Tools.Dumpbin;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -6,9 +7,10 @@ using Cake.Core.IO;
 
 namespace Build.Targets.Harvest.Services;
 
-public sealed class WindowsDumpbinScanner(ICakeContext context) : IRuntimeScanner
+public sealed class WindowsDumpbinScanner(ICakeContext context, IRuntimeProfile profile) : IRuntimeScanner
 {
     private readonly ICakeContext _context = context ?? throw new ArgumentNullException(nameof(context));
+    private readonly IRuntimeProfile _profile = profile ?? throw new ArgumentNullException(nameof(profile));
 
     public async Task<IReadOnlySet<FilePath>> ScanAsync(FilePath binary, CancellationToken ct = default)
     {
@@ -27,6 +29,11 @@ public sealed class WindowsDumpbinScanner(ICakeContext context) : IRuntimeScanne
         var rawOutput = await Task.Run(() => _context.DumpbinDependents(dumpbinSettings) ?? string.Empty, ct);
         var dependentDllNames = ExtractDependentDlls(rawOutput.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries));
 
+        if (dependentDllNames.Count == 0)
+        {
+            throw new CakeException($"dumpbin did not list the dependencies of '{binary.GetFilename()}'.");
+        }
+
         var dependentPaths = new HashSet<FilePath>();
         var binaryDirectory = binary.GetDirectory();
 
@@ -37,6 +44,10 @@ public sealed class WindowsDumpbinScanner(ICakeContext context) : IRuntimeScanne
             if (_context.FileSystem.GetFile(depDllPath).Exists)
             {
                 dependentPaths.Add(depDllPath);
+            }
+            else if (!_profile.IsSystemFile(depDllName))
+            {
+                throw new CakeException($"'{binary.GetFilename()}' depends on '{depDllName}', which is no system library and does not exist at '{depDllPath}'.");
             }
             else
             {

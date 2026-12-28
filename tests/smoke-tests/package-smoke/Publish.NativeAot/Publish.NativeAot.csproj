@@ -11,7 +11,7 @@
     <PublishAot>true</PublishAot>
     <!-- Each warning names its member. The default is one warning for a whole package. -->
     <TrimmerSingleWarn>false</TrimmerSingleWarn>
-    <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx</JansetSmokeSdl2Families>
+    <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx;Net</JansetSmokeSdl2Families>
   </PropertyGroup>
 
   <!-- Without a root the compiler reads only the members that this program calls. -->

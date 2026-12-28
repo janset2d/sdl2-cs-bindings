@@ -3,6 +3,7 @@
   <PropertyGroup>
     <PackageId>Janset.SDL2.Gfx</PackageId>
     <Description>C# bindings for SDL2_gfx, generated from its headers</Description>
+    <PackageTags>sdl2;sdl2-gfx;native;bindings;graphics;drawing;cross-platform</PackageTags>
     <AssemblyName>Janset.SDL2.Gfx</AssemblyName>
     <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>

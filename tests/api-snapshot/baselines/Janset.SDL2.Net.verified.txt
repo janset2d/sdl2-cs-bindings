@@ -1,0 +1,185 @@
+﻿[assembly: System.Reflection.AssemblyMetadata("IsAotCompatible", "True")]
+[assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
+[assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/janset2d/sdl2-cs-bindings")]
+[assembly: System.Runtime.CompilerServices.DisableRuntimeMarshalling]
+namespace Janset.SDL2.Net
+{
+    public struct IPaddress
+    {
+        public uint host;
+        public ushort port;
+    }
+    public struct SDLNet_GenericSocket
+    {
+        public int ready;
+    }
+    public readonly struct SDLNet_GenericSocketPtr : System.IEquatable<Janset.SDL2.Net.SDLNet_GenericSocketPtr>
+    {
+        public SDLNet_GenericSocketPtr(Janset.SDL2.Net.SDLNet_GenericSocket* value) { }
+        public bool IsNotNull { get; }
+        public bool IsNull { get; }
+        public unsafe Janset.SDL2.Net.SDLNet_GenericSocket* Value { get; }
+        public int ready { get; }
+        public static Janset.SDL2.Net.SDLNet_GenericSocketPtr Null { get; }
+        public bool Equals(Janset.SDL2.Net.SDLNet_GenericSocketPtr other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.Net.SDLNet_GenericSocketPtr value) { }
+        public static Janset.SDL2.Net.SDLNet_GenericSocketPtr op_Explicit(nint value) { }
+        public static unsafe Janset.SDL2.Net.SDLNet_GenericSocketPtr op_Implicit(Janset.SDL2.Net.SDLNet_GenericSocket* value) { }
+        public static unsafe Janset.SDL2.Net.SDLNet_GenericSocket* op_Implicit(Janset.SDL2.Net.SDLNet_GenericSocketPtr value) { }
+        public static bool operator !=(Janset.SDL2.Net.SDLNet_GenericSocketPtr left, Janset.SDL2.Net.SDLNet_GenericSocketPtr right) { }
+        public static bool operator ==(Janset.SDL2.Net.SDLNet_GenericSocketPtr left, Janset.SDL2.Net.SDLNet_GenericSocketPtr right) { }
+    }
+    public readonly struct SDLNet_SocketSet : System.IEquatable<Janset.SDL2.Net.SDLNet_SocketSet>
+    {
+        public SDLNet_SocketSet(nint value) { }
+        public bool IsNotNull { get; }
+        public bool IsNull { get; }
+        public nint Value { get; }
+        public static Janset.SDL2.Net.SDLNet_SocketSet Null { get; }
+        public nint DangerousGetHandle() { }
+        public bool Equals(Janset.SDL2.Net.SDLNet_SocketSet other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.Net.SDLNet_SocketSet value) { }
+        public static Janset.SDL2.Net.SDLNet_SocketSet op_Explicit(nint value) { }
+        public static bool operator !=(Janset.SDL2.Net.SDLNet_SocketSet left, Janset.SDL2.Net.SDLNet_SocketSet right) { }
+        public static bool operator ==(Janset.SDL2.Net.SDLNet_SocketSet left, Janset.SDL2.Net.SDLNet_SocketSet right) { }
+    }
+    public static class SDL_net
+    {
+        public const int INADDR_ANY = 0;
+        public const uint INADDR_BROADCAST = 4294967295u;
+        public const int INADDR_LOOPBACK = 2130706433;
+        public const uint INADDR_NONE = 4294967295u;
+        public const int SDLNET_MAX_UDPADDRESSES = 4;
+        public const int SDLNET_MAX_UDPCHANNELS = 32;
+        public const int SDL_NET_COMPILEDVERSION = 2200;
+        public const int SDL_NET_MAJOR_VERSION = 2;
+        public const int SDL_NET_MINOR_VERSION = 2;
+        public const int SDL_NET_PATCHLEVEL = 0;
+        public static int SDLNet_AddSocket(Janset.SDL2.Net.SDLNet_SocketSet set, Janset.SDL2.Net.SDLNet_GenericSocketPtr sock) { }
+        public static Janset.SDL2.Net.UDPpacketPtr SDLNet_AllocPacket(int size) { }
+        public static unsafe Janset.SDL2.Net.UDPpacketPtr* SDLNet_AllocPacketV(int howmany, int size) { }
+        public static Janset.SDL2.Net.SDLNet_SocketSet SDLNet_AllocSocketSet(int maxsockets) { }
+        public static int SDLNet_CheckSockets(Janset.SDL2.Net.SDLNet_SocketSet set, uint timeout) { }
+        public static int SDLNet_DelSocket(Janset.SDL2.Net.SDLNet_SocketSet set, Janset.SDL2.Net.SDLNet_GenericSocketPtr sock) { }
+        public static void SDLNet_FreePacket(Janset.SDL2.Net.UDPpacketPtr packet) { }
+        public static unsafe void SDLNet_FreePacketV(Janset.SDL2.Net.UDPpacketPtr* packetV) { }
+        public static void SDLNet_FreeSocketSet(Janset.SDL2.Net.SDLNet_SocketSet set) { }
+        public static string SDLNet_GetError() { }
+        public static unsafe byte* SDLNet_GetErrorPtr() { }
+        public static int SDLNet_GetLocalAddresses(System.Span<Janset.SDL2.Net.IPaddress> addresses) { }
+        public static unsafe int SDLNet_GetLocalAddresses(Janset.SDL2.Net.IPaddress* addresses, int maxcount) { }
+        public static int SDLNet_Init() { }
+        public static Janset.SDL2.SDL_version SDLNet_Linked_Version() { }
+        public static unsafe Janset.SDL2.SDL_version* SDLNet_Linked_VersionPtr() { }
+        public static void SDLNet_Quit() { }
+        public static int SDLNet_ResizePacket(Janset.SDL2.Net.UDPpacketPtr packet, int newsize) { }
+        public static int SDLNet_ResolveHost(out Janset.SDL2.Net.IPaddress address, string? host, ushort port) { }
+        public static unsafe int SDLNet_ResolveHostPtr(Janset.SDL2.Net.IPaddress* address, byte* host, ushort port) { }
+        public static string? SDLNet_ResolveIP(in Janset.SDL2.Net.IPaddress ip) { }
+        public static unsafe byte* SDLNet_ResolveIPPtr(Janset.SDL2.Net.IPaddress* ip) { }
+        public static void SDLNet_SetError(string message) { }
+        public static Janset.SDL2.SDL_bool SDLNet_SocketReady(Janset.SDL2.Net.SDLNet_GenericSocketPtr sock) { }
+        public static Janset.SDL2.SDL_bool SDLNet_SocketReady(Janset.SDL2.Net.TCPsocket sock) { }
+        public static Janset.SDL2.SDL_bool SDLNet_SocketReady(Janset.SDL2.Net.UDPsocket sock) { }
+        public static Janset.SDL2.Net.TCPsocket SDLNet_TCP_Accept(Janset.SDL2.Net.TCPsocket server) { }
+        public static int SDLNet_TCP_AddSocket(Janset.SDL2.Net.SDLNet_SocketSet set, Janset.SDL2.Net.TCPsocket sock) { }
+        public static void SDLNet_TCP_Close(Janset.SDL2.Net.TCPsocket sock) { }
+        public static int SDLNet_TCP_DelSocket(Janset.SDL2.Net.SDLNet_SocketSet set, Janset.SDL2.Net.TCPsocket sock) { }
+        public static Janset.SDL2.Net.IPaddress? SDLNet_TCP_GetPeerAddress(Janset.SDL2.Net.TCPsocket sock) { }
+        public static unsafe Janset.SDL2.Net.IPaddress* SDLNet_TCP_GetPeerAddressPtr(Janset.SDL2.Net.TCPsocket sock) { }
+        public static Janset.SDL2.Net.TCPsocket SDLNet_TCP_Open(ref Janset.SDL2.Net.IPaddress ip) { }
+        public static unsafe Janset.SDL2.Net.TCPsocket SDLNet_TCP_Open(Janset.SDL2.Net.IPaddress* ip) { }
+        public static int SDLNet_TCP_Recv(Janset.SDL2.Net.TCPsocket sock, System.Span<byte> data) { }
+        public static int SDLNet_TCP_Recv(Janset.SDL2.Net.TCPsocket sock, nint data, int maxlen) { }
+        public static int SDLNet_TCP_Send(Janset.SDL2.Net.TCPsocket sock, System.ReadOnlySpan<byte> data) { }
+        public static int SDLNet_TCP_Send(Janset.SDL2.Net.TCPsocket sock, nint data, int len) { }
+        public static int SDLNet_UDP_AddSocket(Janset.SDL2.Net.SDLNet_SocketSet set, Janset.SDL2.Net.UDPsocket sock) { }
+        public static unsafe int SDLNet_UDP_Bind(Janset.SDL2.Net.UDPsocket sock, int channel, Janset.SDL2.Net.IPaddress* address) { }
+        public static int SDLNet_UDP_Bind(Janset.SDL2.Net.UDPsocket sock, int channel, in Janset.SDL2.Net.IPaddress address) { }
+        public static void SDLNet_UDP_Close(Janset.SDL2.Net.UDPsocket sock) { }
+        public static int SDLNet_UDP_DelSocket(Janset.SDL2.Net.SDLNet_SocketSet set, Janset.SDL2.Net.UDPsocket sock) { }
+        public static Janset.SDL2.Net.IPaddress? SDLNet_UDP_GetPeerAddress(Janset.SDL2.Net.UDPsocket sock, int channel) { }
+        public static unsafe Janset.SDL2.Net.IPaddress* SDLNet_UDP_GetPeerAddressPtr(Janset.SDL2.Net.UDPsocket sock, int channel) { }
+        public static Janset.SDL2.Net.UDPsocket SDLNet_UDP_Open(ushort port) { }
+        public static int SDLNet_UDP_Recv(Janset.SDL2.Net.UDPsocket sock, Janset.SDL2.Net.UDPpacketPtr packet) { }
+        public static unsafe int SDLNet_UDP_RecvV(Janset.SDL2.Net.UDPsocket sock, Janset.SDL2.Net.UDPpacketPtr* packets) { }
+        public static int SDLNet_UDP_Send(Janset.SDL2.Net.UDPsocket sock, int channel, Janset.SDL2.Net.UDPpacketPtr packet) { }
+        public static int SDLNet_UDP_SendV(Janset.SDL2.Net.UDPsocket sock, System.Span<Janset.SDL2.Net.UDPpacketPtr> packets) { }
+        public static unsafe int SDLNet_UDP_SendV(Janset.SDL2.Net.UDPsocket sock, Janset.SDL2.Net.UDPpacketPtr* packets, int npackets) { }
+        public static void SDLNet_UDP_SetPacketLoss(Janset.SDL2.Net.UDPsocket sock, int percent) { }
+        public static void SDLNet_UDP_Unbind(Janset.SDL2.Net.UDPsocket sock, int channel) { }
+        public static void SDL_NET_VERSION(out Janset.SDL2.SDL_version X) { }
+        public static unsafe void SDL_NET_VERSION(Janset.SDL2.SDL_version* X) { }
+        public static Janset.SDL2.SDL_bool SDL_NET_VERSION_ATLEAST(int X, int Y, int Z) { }
+    }
+    public readonly struct TCPsocket : System.IEquatable<Janset.SDL2.Net.TCPsocket>
+    {
+        public TCPsocket(nint value) { }
+        public bool IsNotNull { get; }
+        public bool IsNull { get; }
+        public nint Value { get; }
+        public static Janset.SDL2.Net.TCPsocket Null { get; }
+        public nint DangerousGetHandle() { }
+        public bool Equals(Janset.SDL2.Net.TCPsocket other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.Net.TCPsocket value) { }
+        public static Janset.SDL2.Net.TCPsocket op_Explicit(nint value) { }
+        public static bool operator !=(Janset.SDL2.Net.TCPsocket left, Janset.SDL2.Net.TCPsocket right) { }
+        public static bool operator ==(Janset.SDL2.Net.TCPsocket left, Janset.SDL2.Net.TCPsocket right) { }
+    }
+    public struct UDPpacket
+    {
+        public Janset.SDL2.Net.IPaddress address;
+        public int channel;
+        public unsafe byte* data;
+        public int len;
+        public int maxlen;
+        public int status;
+    }
+    public readonly struct UDPpacketPtr : System.IEquatable<Janset.SDL2.Net.UDPpacketPtr>
+    {
+        public UDPpacketPtr(Janset.SDL2.Net.UDPpacket* value) { }
+        public bool IsNotNull { get; }
+        public bool IsNull { get; }
+        public unsafe Janset.SDL2.Net.UDPpacket* Value { get; }
+        public Janset.SDL2.Net.IPaddress address { get; set; }
+        public int channel { get; set; }
+        public System.Span<byte> data { get; }
+        public int len { get; set; }
+        public int maxlen { get; }
+        public int status { get; }
+        public static Janset.SDL2.Net.UDPpacketPtr Null { get; }
+        public bool Equals(Janset.SDL2.Net.UDPpacketPtr other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.Net.UDPpacketPtr value) { }
+        public static Janset.SDL2.Net.UDPpacketPtr op_Explicit(nint value) { }
+        public static unsafe Janset.SDL2.Net.UDPpacketPtr op_Implicit(Janset.SDL2.Net.UDPpacket* value) { }
+        public static unsafe Janset.SDL2.Net.UDPpacket* op_Implicit(Janset.SDL2.Net.UDPpacketPtr value) { }
+        public static bool operator !=(Janset.SDL2.Net.UDPpacketPtr left, Janset.SDL2.Net.UDPpacketPtr right) { }
+        public static bool operator ==(Janset.SDL2.Net.UDPpacketPtr left, Janset.SDL2.Net.UDPpacketPtr right) { }
+    }
+    public readonly struct UDPsocket : System.IEquatable<Janset.SDL2.Net.UDPsocket>
+    {
+        public UDPsocket(nint value) { }
+        public bool IsNotNull { get; }
+        public bool IsNull { get; }
+        public nint Value { get; }
+        public static Janset.SDL2.Net.UDPsocket Null { get; }
+        public nint DangerousGetHandle() { }
+        public bool Equals(Janset.SDL2.Net.UDPsocket other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static nint op_Explicit(Janset.SDL2.Net.UDPsocket value) { }
+        public static Janset.SDL2.Net.UDPsocket op_Explicit(nint value) { }
+        public static bool operator !=(Janset.SDL2.Net.UDPsocket left, Janset.SDL2.Net.UDPsocket right) { }
+        public static bool operator ==(Janset.SDL2.Net.UDPsocket left, Janset.SDL2.Net.UDPsocket right) { }
+    }
+}
+
+// Function-pointer signatures: none

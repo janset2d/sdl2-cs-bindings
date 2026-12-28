@@ -6,10 +6,9 @@ Janset2D, not a game engine or a high-level game-object wrapper.
 
 ## Status
 
-**Under development; the first public NuGet preview has not shipped.** Internal package waves are
-used for validation. The bindings are generated from the headers of the SDL versions that the packages carry. SDL3, SDL2.Net and convenience metapackages are planned, not available packages.
-See the [roadmap](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/ROADMAP.md) for current
-coverage and release work. Do not treat an internal wave as a stable public API.
+**Public preview.** The packages are prereleases on [nuget.org](https://www.nuget.org/profiles/janset2d). They are meant to work, but the
+API may still change before the stable release. The bindings are generated from the headers of the SDL versions that the packages carry. SDL3 and convenience metapackages are planned, not available packages.
+See the [roadmap](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/ROADMAP.md) for what comes next.
 
 ## Why these bindings?
 
@@ -21,7 +20,7 @@ coverage and release work. Do not treat an internal wave as a stable public API.
   Linux/macOS symlink identities instead of losing them in NuGet's ZIP format.
 - **SDL's documentation in the editor.** The tooltip of a function, a type or a constant shows what SDL's header says about it,
   adapted where the C# form differs from C. SDL2_gfx documents its functions outside its headers, so they have no text.
-- **Choose the capabilities you need.** Core, image, mixer, font and graphics packages are separate
+- **Choose the capabilities you need.** Core, image, mixer, font, graphics and network packages are separate
   families, each with coherent managed/native versions.
 
 The product is C#/.NET bindings and packaging, not cross-language bindings or a tutorial framework.
@@ -36,9 +35,9 @@ Samples are separate work. Low-level SDL semantics and resource ownership remain
 | Janset.SDL2.Mixer | Audio mixing and the LGPL-free codec stack |
 | Janset.SDL2.Ttf | Font rendering and HarfBuzz text shaping |
 | Janset.SDL2.Gfx | Graphics primitives and rotozoom; a `...Color` function takes `0xRRGGBBAA` |
+| Janset.SDL2.Net | TCP and UDP sockets over IPv4 |
 
-These are the implemented package families, not a claim that they are published on nuget.org.
-SDL2.Net will add networking. Planned SDL3 coverage is Core, Image, Mixer and Ttf; it will coexist
+Planned SDL3 coverage is Core, Image, Mixer and Ttf; it will coexist
 with SDL2 rather than replacing the SDL2 package identities.
 
 ## Platform support
@@ -57,6 +56,9 @@ do not remove all operating-system dependencies.
 
 **macOS requires 11.0 or newer.** .NET 10 and 11 themselves need a newer one.
 
+**Build and publish for Linux and macOS on Linux or macOS.** The packages keep those libraries in an archive that the build unpacks with
+`tar`, and a build on Windows does not: `dotnet publish -r linux-x64` there gives a program without SDL.
+
 **.NET Framework** needs `PackageReference`; `packages.config` is not supported. On Windows a program gets the native libraries that fit
 its process, normally x64 when it names no `PlatformTarget`. For a library or a test that another program loads, set `PlatformTarget` to
 the architecture of that program.
@@ -68,17 +70,23 @@ Use package metadata for the framework assets in a specific published wave.
 
 ## Getting started
 
-Once the public preview is published, select the managed family packages you need:
+Select the managed family packages you need:
 
 ```bash
 dotnet add package Janset.SDL2.Core --prerelease
 dotnet add package Janset.SDL2.Image --prerelease
 ```
 
+The namespace of Core is `Janset.SDL2`, without the last part of the package name. The others have the name of their package:
+
+```csharp
+using Janset.SDL2;         // class SDL
+using Janset.SDL2.Image;   // class SDL_image
+```
+
 Native dependencies are pulled transitively; do not add a separate `.Native` reference for ordinary
 use. Use a coherent release wave for related families. There is no all-in-one metapackage to install
-yet. Until public previews exist, developer dogfooding uses the local/internal package procedure in
-the [development guide](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/developing.md).
+yet. To build the packages yourself, follow the [development guide](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/developing.md).
 
 Mixer intentionally excludes LGPL backends such as mpg123 and FluidSynth. The
 [codec registry](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/architecture/native-build.md#codecs-and-attribution)
@@ -98,13 +106,14 @@ Either the user installs them:
 
 Or your program brings a folder with instrument patches (`.pat` files) and a `timidity.cfg` that lists them, with paths
 relative to itself. From `freepats` that is `/usr/share/midi/freepats` and, as `timidity.cfg`, `/etc/timidity/freepats.cfg`.
-Mind the license of the instruments: FreePats is under the GPL. The code for the start of the program:
+Mind the license of the instruments: FreePats is under the GPL. The code for the start of the program, with the package
+`Janset.SDL2.Mixer` and implicit usings:
 
 ```csharp
 using Janset.SDL2;
 using Janset.SDL2.Mixer;
 
-// Only when the program brings its own instruments, and before Mix_OpenAudio.
+// Only when the program brings its own instruments, and before Mix_OpenAudio: SDL then looks nowhere else.
 SDL_mixer.Mix_SetTimidityCfg(Path.Combine(AppContext.BaseDirectory, "instruments", "timidity.cfg"));
 
 if (SDL.SDL_Init(SDL.SDL_INIT_AUDIO) != 0
@@ -154,4 +163,5 @@ generated table records exact upstream patch and port metadata; it is not a publ
 | Janset.SDL2.Mixer | 2.8.0 | SDL2_mixer 2.8.2 | 1 |
 | Janset.SDL2.Ttf | 2.24.0 | SDL2_ttf 2.24.0 | 0 |
 | Janset.SDL2.Gfx | 1.1.0 | SDL2_gfx 1.1.0 | 0 |
+| Janset.SDL2.Net | 2.2.0 | SDL2_net 2.2.0 | 3 |
 <!-- JANSET:MAPPING-TABLE-END -->

@@ -51,6 +51,7 @@ internal static class MacroValues
         "SDL2" => typeof(SDL),
         "SDL2_image" => typeof(Image.SDL_image),
         "SDL2_mixer" => typeof(Mixer.SDL_mixer),
+        "SDL2_net" => typeof(Net.SDL_net),
         "SDL2_ttf" => typeof(Ttf.SDL_ttf),
         _ => throw new InvalidDataException($"No macros of {family} are known."),
     };

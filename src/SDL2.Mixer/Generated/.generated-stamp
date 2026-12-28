@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:4150cdb2f7ee5d8f4a13afe6a882e9b52c5b0cc4d21f5d17ede19a2014d65610",
+  "config_fingerprint": "sha256:f330d007c935101aba6386ace8d6d65c2eb6f6ed1c0c07201dba5d2110d46383",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -290,7 +290,8 @@
         "sdl2-image",
         "sdl2-gfx",
         "sdl2-ttf",
-        "sdl2-mixer"
+        "sdl2-mixer",
+        "sdl2-net"
       ],
       "per_header_rsp_dir": "build/binding-generation/rsp/per-header",
       "platform_header_shims_dir": "build/binding-generation/shims/platform-headers",
@@ -531,6 +532,9 @@
           "Mix_SetMusicCMD",
           "Mix_SetSoundFonts",
           "Mix_GetSoundFonts"
+        ],
+        "The pointer is a value of the caller, and SDL_mixer only hands it on.": [
+          "Mix_RegisterEffect"
         ]
       },
       "records": {
@@ -554,7 +558,7 @@
     "Modern/SDL_mixer_macros.g.cs": "sha256:9e48d0b8572c753fa3bba0264ba0b69b3ad35cefc2219153bffb2bb285728d77"
   },
   "generator_inputs": {
-    "Directory.Build.props": "sha256:01a0194adfd322b8c485e88581a69ae3cf391ddf62a104939fc0ce53a2895d8a",
+    "Directory.Build.props": "sha256:75be06a9747142219cf883f3e82d587179f074558723654ee049e755be6b5174",
     "build/_build/Build.csproj": "sha256:96a659444ac8039b28bfbd4a6380ac9637ebd6cc26c9667c57da5803b28bfe5f",
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
@@ -716,7 +720,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
     "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:11824200b648e7be2ccfbb03e4138f0627e5f98af5ace6dbc45940305d94afae",
     "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:0eeff759cbf4699ce53c81486601295df76b37e37e3b3c68db16d1c39caa1d5b",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:0fca2b446eae436b20d87a076e4d571d259a6aae2d20c70bf6e59fa5c8073d5f",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:4ff6adabb6e92c8f5f7629cfe6adc4ef53a9174a12df2efc1156a842b73227b9",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -748,9 +752,9 @@
     "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
     "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
-    "src/SDL2.Mixer/SDL2.Mixer.csproj": "sha256:dae871ca21249d3caca474bbb8ff9cf15dde5811261ebe75e0d3f9705ad2a2ba"
+    "src/SDL2.Mixer/SDL2.Mixer.csproj": "sha256:a364aef8bc28498bff797ebb4284ee08ceaafece81ac4fb0a80b41f0ea917869"
   },
-  "generator_source_fingerprint": "sha256:e297c669a27ddef8dff621b9cd9a34c8d31480d69a8ca0c3225049e1be6273e3",
+  "generator_source_fingerprint": "sha256:ed32020016a7d009eefb9a2eea9e18cada55cbab7e2d2d99a50c329a11649a22",
   "header_count": 1,
   "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
   "header_input_count": 106,

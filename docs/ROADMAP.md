@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 Operational summary. Remove completed work; rules belong in architecture, engineering and ADRs.
 Read native versions and runtime coverage from [the manifest](../build/manifest.json), and framework
@@ -9,7 +9,7 @@ values from [build properties](../Directory.Build.props). Issues hold detailed w
 ## Now
 
 The native harvest, family packaging, internal GitHub Packages staging and the upload into a private group on nuget.org exist. Lightweight
-managed CI runs separately from the reserved full release matrix. The five libraries under [src](../src/) compile
+managed CI runs separately from the reserved full release matrix. The six libraries under [src](../src/) compile
 the generated bindings, and their packages carry them. The generator is a target of the build host, reached through
 `tools.cs generate-bindings`. Deterministic family stamps are committed, and release and pack validate freshness
 without regenerating. No published package carries the generated bindings yet.

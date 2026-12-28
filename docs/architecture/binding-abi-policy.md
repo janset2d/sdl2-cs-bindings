@@ -1,6 +1,6 @@
 # Binding ABI and API Policy
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 This document owns native-to-managed translation and public API shape.
 [Generation](binding-generation.md) owns input authority, determinism, configuration and promotion
@@ -104,9 +104,9 @@ one that can go past the length it was given, such as the HID functions, whose b
 length negative.
 A friendly form guards the memory that the caller passes and nothing else. A handle that was destroyed is as wrong as in C.
 An untyped `default` for an `in` parameter means the pointer form; write `default(SDL_Rect)`.
-A pointer that C calls `void *` is a `nint` here. With a length beside it, it is a buffer: the friendly form takes a span of bytes, and the
-roster asks for a decision as for a typed pointer. `SDL_RWread` and `SDL_RWwrite` count elements of a size in C; their forms count bytes.
-Without a length it is a value that SDL hands on, such as the user data of a callback.
+A pointer that C calls `void *` is a `nint` here. With a number or the address of one beside it, whatever its name, the roster asks for a decision as for a typed pointer.
+When the number is its length, it is a buffer, and the friendly form takes a span of bytes. `SDL_RWread` and `SDL_RWwrite` count elements of a size in C; their forms count bytes.
+Without a number it is a value that SDL hands on, such as the user data of a callback.
 
 Pixels need `(rows - 1) * pitch` bytes and the bytes of the last row. YV12, IYUV, NV12 and NV21 in one buffer need whole rows, `height * pitch` and
 then `2 * ((height + 1) / 2) * ((pitch + 1) / 2)`, because a conversion in place copies the last row up to its pitch; for every other call

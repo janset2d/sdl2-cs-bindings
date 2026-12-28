@@ -1,6 +1,6 @@
 # Quality Gates
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 Assurance posture, Analyzer policy, Clone gate and Performance are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -245,7 +245,8 @@ an `IsEquivalentTo` that does not name its `CollectionOrdering`, an `Assert.That
 a new `DOTNET_CLI_HOME`, a file over 800 lines, a unit test in another folder than its subject's, and a use of the real clock in the ABI
 suite. In every other project the analyzer bans the real clock; [Directory.Build.props](../../Directory.Build.props) names the
 two exceptions. The baseline shrinks only. Beside it, one test each caps the size of the test infrastructure, refuses a merge marker
-in any tracked text, refuses a hand-written file in a `Generated` folder and compares the README's version table with the manifest. Another
+in any tracked text, refuses a hand-written file in a `Generated` folder and compares the README's version table and the versions of
+`vcpkg.json` with the manifest. Another
 [gate](../../build/_build.Tests/Integration/RepositoryGates/HandWrittenBindingsGateTests.cs) asks for the reason of every hand-written C# file
 below `src/`, and turns red when a pinned library moves to a version whose source nobody has read for what no tool compares.
 

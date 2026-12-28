@@ -1,6 +1,6 @@
 # Binding Generator Maintenance
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 [Generation](../architecture/binding-generation.md) owns inputs, determinism, config boundaries and
 postprocess order. [ABI policy](../architecture/binding-abi-policy.md) owns translation.
@@ -147,7 +147,7 @@ its shape checks do not require installed headers, but the other checks require 
   [family roster](../architecture/binding-generation.md#configuration-owns-scope-code-owns-mechanism). Use a `*` only where every name that fits means the same.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return
   declarations semantically; avoid grep patterns that confuse long long, double or identifier names.
-- **Friendly forms:** a new function with a text or a data pointer stops the generation until it stands in `friendly_forms` or in
+- **Friendly forms:** a new function with a text, a data pointer or a `void *` with a number beside it stops the generation until it stands in `friendly_forms` or in
   `raw_forms`. Read its header and its source first: who frees the memory, whether SDL keeps the pointer, whether it reads,
   fills or changes the value, what NULL means, what holds the length, and which encoding a text has. Any doubt means `raw_forms` with the reason.
   The header is not enough for a span: look at every backend, because one that goes past the length damages foreign memory without
@@ -312,7 +312,7 @@ the manifest-pinned dynapi source; an empty buildtree is missing evidence, not z
 
 ## Add a satellite
 
-Follow [native maintenance](native-dependency-maintenance.md#add-a-satellite-family) for package,
+[Adding a library](adding-a-library.md) has the whole order with a proof for each step. This is the part of the generator. Follow [native maintenance](native-dependency-maintenance.md#add-a-satellite-family) for package,
 manifest, triplet and solution work. Then:
 
 1. Add the real manifest family profile, its explicit family-order entry, dependency-ordered headers and required surface. Add family RSP;
@@ -337,7 +337,7 @@ native/header/dynapi inputs. Rebuild it after a source edit. Do not bind-mount a
 into a Linux C/C++ or vcpkg operation; use COPY-into-image and isolated cache volumes.
 
 For ABI tests, provision the linux-x64 assets from `Janset.SDL2.Core.Native`, `Janset.SDL2.Image.Native`,
-`Janset.SDL2.Mixer.Native` and `Janset.SDL2.Ttf.Native` in the local feed first. Read the feed and
+`Janset.SDL2.Mixer.Native`, `Janset.SDL2.Ttf.Native`, `Janset.SDL2.Gfx.Native` and `Janset.SDL2.Net.Native` in the local feed first. Read the feed and
 versions from the generated local override. Copy the feed into a disposable container.
 
 ```pwsh
@@ -349,10 +349,13 @@ $coreVersion = [string]$local.Project.PropertyGroup.JansetSdl2CorePackageVersion
 $imageVersion = [string]$local.Project.PropertyGroup.JansetSdl2ImagePackageVersion
 $mixerVersion = [string]$local.Project.PropertyGroup.JansetSdl2MixerPackageVersion
 $ttfVersion = [string]$local.Project.PropertyGroup.JansetSdl2TtfPackageVersion
+$gfxVersion = [string]$local.Project.PropertyGroup.JansetSdl2GfxPackageVersion
+$netVersion = [string]$local.Project.PropertyGroup.JansetSdl2NetPackageVersion
 if ([string]::IsNullOrWhiteSpace($coreVersion) -or [string]::IsNullOrWhiteSpace($imageVersion) -or
     [string]::IsNullOrWhiteSpace($mixerVersion) -or [string]::IsNullOrWhiteSpace($ttfVersion) -or
+    [string]::IsNullOrWhiteSpace($gfxVersion) -or [string]::IsNullOrWhiteSpace($netVersion) -or
     -not (Test-Path -LiteralPath $feed -PathType Container)) {
-    throw 'Provision the local feed and all four native package versions first.'
+    throw 'Provision the local feed and all six native package versions first.'
 }
 $testCommand = @(
     'cd /workspace && dotnet test --project tests/abi-tests/AbiTests.csproj -c Release --framework net10.0 -p:LocalPackageFeed=/feed'
@@ -360,6 +363,8 @@ $testCommand = @(
     "-p:JansetSdl2ImagePackageVersion=$imageVersion"
     "-p:JansetSdl2MixerPackageVersion=$mixerVersion"
     "-p:JansetSdl2TtfPackageVersion=$ttfVersion"
+    "-p:JansetSdl2GfxPackageVersion=$gfxVersion"
+    "-p:JansetSdl2NetPackageVersion=$netVersion"
 ) -join ' '
 $container = docker create --entrypoint sh janset-binding-generator:latest -c $testCommand
 if ($LASTEXITCODE -ne 0) { throw 'Could not create ABI test container.' }

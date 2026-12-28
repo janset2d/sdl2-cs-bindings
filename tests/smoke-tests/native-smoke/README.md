@@ -15,13 +15,13 @@ The [headless checks](main.c) use dummy video and audio drivers.
 | Mixer | Requested codec flags, dummy driver registration, audio open and music decoder names | Decoded samples and playback |
 | Ttf | Font library initialization | Font loading, shaping and glyph rendering |
 | Gfx | Hidden window and software renderer: `filledCircleRGBA` changes interior pixels, preserves exterior pixels and leaves a cleared target unchanged when drawn off-screen | Exact edge rasterization and hardware rendering |
-| Net (when `SMOKE_INCLUDE_NET` is enabled) | Network library initialization | Sending or receiving data |
+| Net | Network library initialization | Sending or receiving data |
 
 ## Two Modes
 
 | Mode | Source | Preset name | Tests | What it does | Use case |
 | --- | --- | --- | --- | --- | --- |
-| **Headless** | `CMakePresets.json` (VCS-tracked) | `<rid>` (Release), `<rid>-debug` (Debug) | Core, codecs, rendering, optional Net | Dummy audio/video drivers, no display needed | CI, automated validation |
+| **Headless** | `CMakePresets.json` (VCS-tracked) | `<rid>` (Release), `<rid>-debug` (Debug) | Core, codecs, rendering, Net | Dummy audio/video drivers, no display needed | CI, automated validation |
 | **Interactive** | `CMakeUserPresets.json` (developer-local; opt-in via `CMakeUserPresets.json.example` template) | `<rid>-interactive` | Library checks and window lifecycle | Real display + audio, opens a window, renders SDL2_gfx circle | Local debugging, F5 in IDE |
 
 The interactive variant moved out of `CMakePresets.json` (P8 closure, 2026-04-25) into a developer-local opt-in pattern aligned with the official [`cmake-presets(7)` recommendation](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html#user-presets) — VCS-tracked presets carry only the canonical Release/Debug axis; per-developer feature toggles like `SMOKE_INTERACTIVE` ride `CMakeUserPresets.json` (gitignored). See **[Interactive Mode](#interactive-mode)** below for opt-in steps.

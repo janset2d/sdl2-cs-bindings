@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\src\SDL2.Mixer\SDL2.Mixer.csproj" />
     <ProjectReference Include="..\..\src\SDL2.Ttf\SDL2.Ttf.csproj" />
     <ProjectReference Include="..\..\src\SDL2.Gfx\SDL2.Gfx.csproj" />
+    <ProjectReference Include="..\..\src\SDL2.Net\SDL2.Net.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,6 +32,8 @@
     <PackageReference Include="Janset.SDL2.Ttf.Native" PrivateAssets="all" />
     <PackageVersion Include="Janset.SDL2.Gfx.Native" Version="[$(JansetSdl2GfxPackageVersion)]" />
     <PackageReference Include="Janset.SDL2.Gfx.Native" PrivateAssets="all" />
+    <PackageVersion Include="Janset.SDL2.Net.Native" Version="[$(JansetSdl2NetPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Net.Native" PrivateAssets="all" />
     <PackageReference Include="TUnit" />
   </ItemGroup>
 
