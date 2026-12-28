@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>Janset.SDL2.Image.Native</PackageId>
-    <Description>Native SDL_image libraries built via vcpkg</Description>
+    <Description>Native SDL2_image libraries built via vcpkg</Description>
+    <PackageTags>sdl2;sdl2-image;native;bindings;image;png;jpeg;webp;cross-platform</PackageTags>
   </PropertyGroup>
 </Project>

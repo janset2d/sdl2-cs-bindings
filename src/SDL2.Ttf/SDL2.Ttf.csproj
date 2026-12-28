@@ -3,6 +3,7 @@
   <PropertyGroup>
     <PackageId>Janset.SDL2.Ttf</PackageId>
     <Description>C# bindings for SDL2_ttf, generated from its headers</Description>
+    <PackageTags>sdl2;sdl2-ttf;native;bindings;font;text;truetype;cross-platform</PackageTags>
     <AssemblyName>Janset.SDL2.Ttf</AssemblyName>
     <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>

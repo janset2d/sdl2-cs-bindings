@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>Janset.SDL2.Ttf.Native</PackageId>
-    <Description>Native SDL_ttf libraries built via vcpkg</Description>
+    <Description>Native SDL2_ttf libraries built via vcpkg</Description>
+    <PackageTags>sdl2;sdl2-ttf;native;bindings;font;text;truetype;cross-platform</PackageTags>
   </PropertyGroup>
 </Project>
