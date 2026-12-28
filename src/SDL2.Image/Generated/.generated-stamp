@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:c3a32cadec6e681f9c534a8d934920e538f7ef9a8bad58d773c8f64964a20a5a",
+  "config_fingerprint": "sha256:c1d3b17dffa609066c587192c19f4a72e527083138f788c02e312e614f5d1e12",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -290,7 +290,8 @@
         "sdl2-image",
         "sdl2-gfx",
         "sdl2-ttf",
-        "sdl2-mixer"
+        "sdl2-mixer",
+        "sdl2-net"
       ],
       "per_header_rsp_dir": "build/binding-generation/rsp/per-header",
       "platform_header_shims_dir": "build/binding-generation/shims/platform-headers",
@@ -685,7 +686,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Image/SDL2.Image.csproj": "sha256:deb510703f905e9ba0a8e24804be47dd9f22e4ed30481196fbcfad637aae7509"
   },
-  "generator_source_fingerprint": "sha256:13df60674c2e59d8b508f0509a81e9f41db12372919b2076e399e91cbf9bdc66",
+  "generator_source_fingerprint": "sha256:79dc2fb6f9a04f4617c56db339e270d4a3472a2236e568a23cbc9b143aa76410",
   "header_count": 1,
   "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
   "header_input_count": 106,

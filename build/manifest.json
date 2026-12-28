@@ -116,6 +116,20 @@
         "src/SDL2.Gfx/**",
         "src/native/SDL2.Gfx.Native/**"
       ]
+    },
+    {
+      "name": "sdl2-net",
+      "tag_prefix": "sdl2-net",
+      "managed_project": "src/SDL2.Net/SDL2.Net.csproj",
+      "native_project": "src/native/SDL2.Net.Native/SDL2.Net.Native.csproj",
+      "library_ref": "SDL2_net",
+      "depends_on": [
+        "sdl2-core"
+      ],
+      "change_paths": [
+        "src/SDL2.Net/**",
+        "src/native/SDL2.Net.Native/**"
+      ]
     }
   ],
   "system_exclusions": {
@@ -491,9 +505,6 @@
               "SDL_test_md5.h",
               "SDL_test_memory.h",
               "SDL_test_random.h"
-            ],
-            "SDL2_net has no binding yet.": [
-              "SDL_net.h"
             ]
           }
         },
@@ -2160,6 +2171,193 @@
         },
         "validators": {}
       }
+    },
+    {
+      "name": "SDL2_net",
+      "vcpkg_name": "sdl2-net",
+      "vcpkg_version": "2.2.0",
+      "vcpkg_port_version": 3,
+      "native_lib_name": "SDL2.Net.Native",
+      "core_lib": false,
+      "primary_binaries": [
+        {
+          "os": "Windows",
+          "patterns": [
+            "SDL2_net.dll"
+          ]
+        },
+        {
+          "os": "Linux",
+          "patterns": [
+            "libSDL2_net*"
+          ]
+        },
+        {
+          "os": "OSX",
+          "patterns": [
+            "libSDL2_net*.dylib"
+          ]
+        }
+      ],
+      "binding_generation": {
+        "enabled": true,
+        "peer_evidence": {
+          "display_name": "SDL2 Net",
+          "sdl2_cs_file": "SDL2_net.cs"
+        },
+        "managed_namespace": "Janset.SDL2.Net",
+        "primary_class_name": "SDL_net",
+        "owned_prefixes": [
+          "SDLNet_",
+          "SDL_NET_",
+          "SDLNET_",
+          "INADDR_",
+          "IPaddress",
+          "TCPsocket",
+          "UDPsocket",
+          "UDPpacket"
+        ],
+        "generation_project": "src/SDL2.Net/SDL2.Net.csproj",
+        "rsp": "build/binding-generation/rsp/sdl2-net.rsp",
+        "macro_header": "build/binding-generation/macros/SDL_net_macros.h",
+        "owner_mode": true,
+        "header_set": {
+          "include_dir": "include/SDL2",
+          "headers": [
+            {
+              "order": 10,
+              "name": "SDL_net.h"
+            }
+          ]
+        },
+        "platform_sensitive_headers": [],
+        "opaque_handles": {
+          "last_audited": "2026-12-28",
+          "source": "SDL2_net release header and source + ClangSharp Modern output empty-struct verification",
+          "auto_detect_well_known": [
+            {
+              "name": "TCPsocket",
+              "header": "SDL_net.h",
+              "header_decl": "typedef struct _TCPsocket *TCPsocket;",
+              "wiki_evidence": "not_found"
+            },
+            {
+              "name": "UDPsocket",
+              "header": "SDL_net.h",
+              "header_decl": "typedef struct _UDPsocket *UDPsocket;",
+              "wiki_evidence": "not_found"
+            },
+            {
+              "name": "SDLNet_SocketSet",
+              "header": "SDL_net.h",
+              "header_decl": "typedef struct _SDLNet_SocketSet *SDLNet_SocketSet;",
+              "wiki_evidence": "not_found"
+            }
+          ],
+          "force_opaque_exceptions": [],
+          "excluded_candidates": []
+        },
+        "flags_enums": {
+          "last_audited": "2026-12-28",
+          "allow_list": []
+        },
+        "clong_methods": [],
+        "preformatted_functions": [
+          "SDLNet_SetError"
+        ],
+        "left_out_macros": {
+          ".NET has it: BinaryPrimitives, over a span.": [
+            "SDLNet_Read16",
+            "SDLNet_Read32",
+            "SDLNet_Write16",
+            "SDLNet_Write32"
+          ]
+        },
+        "records": {
+          "SDLNet_GenericSocket": {},
+          "UDPpacket": {
+            "channel": "set",
+            "data": "Span(maxlen)",
+            "len": "set",
+            "address": "set"
+          }
+        },
+        "documentation": {
+          "mistakes": {
+            "SDLNet_UDP_GetPeerAddress": {
+              "the address bound to the socket's channel, or": "the address bound to the socket's channel, or NULL."
+            },
+            "SDLNet_UDP_Send": {
+              "`src` member": "`address` member"
+            },
+            "SDLNet_UDP_SendV": {
+              "`src` member": "`address` member"
+            }
+          },
+          "added_parameters": {
+            "SDLNet_ResizePacket": {
+              "packet": "the packet to resize."
+            },
+            "SDLNet_UDP_Send": {
+              "channel": "the channel to send the packet to, or -1 for the address in the packet."
+            }
+          },
+          "friendly_sentences": {
+            "SDLNet_ResolveIP": {
+              "If the IP couldn't be resolved, this function returns NULL, otherwise a pointer to a static buffer containing the hostname is returned.": "If the IP couldn't be resolved, this function returns null, otherwise the hostname is returned."
+            },
+            "SDLNet_TCP_Send": {
+              "This function sends `len` bytes, pointed to by `data` over the non-server socket `sock`.": "This function sends the bytes of `data` over the non-server socket `sock`."
+            }
+          }
+        },
+        "friendly_forms": {
+          "SDL_NET_VERSION": {
+            "X": "out"
+          },
+          "SDLNet_Linked_Version": {
+            "return": "value"
+          },
+          "SDLNet_GetError": {
+            "return": "utf8"
+          },
+          "SDLNet_ResolveHost": {
+            "address": "out",
+            "host": "utf8?"
+          },
+          "SDLNet_ResolveIP": {
+            "ip": "in",
+            "return": "utf8?"
+          },
+          "SDLNet_GetLocalAddresses": {
+            "addresses": "Span(maxcount)"
+          },
+          "SDLNet_TCP_Open": {
+            "ip": "ref"
+          },
+          "SDLNet_TCP_GetPeerAddress": {
+            "return": "value?"
+          },
+          "SDLNet_TCP_Send": {
+            "data": "ReadOnlySpan(len)"
+          },
+          "SDLNet_UDP_Bind": {
+            "address": "in"
+          },
+          "SDLNet_UDP_GetPeerAddress": {
+            "return": "value?"
+          }
+        },
+        "raw_forms": {
+          "An array of packets that ends with NULL. SDLNet_AllocPacket, SDLNet_UDP_Send and SDLNet_UDP_Recv do the same for one packet.": [
+            "SDLNet_AllocPacketV",
+            "SDLNet_FreePacketV",
+            "SDLNet_UDP_RecvV",
+            "SDLNet_UDP_SendV"
+          ]
+        },
+        "validators": {}
+      }
     }
   ],
   "binding_generation": {
@@ -2171,7 +2369,8 @@
       "sdl2-image",
       "sdl2-gfx",
       "sdl2-ttf",
-      "sdl2-mixer"
+      "sdl2-mixer",
+      "sdl2-net"
     ],
     "platform_views": [
       {

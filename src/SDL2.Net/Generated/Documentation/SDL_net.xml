@@ -1,0 +1,709 @@
+<!-- Adapted from the comments of SDL_net.h. THIRD-PARTY-NOTICES.txt has its license. -->
+<doc>
+<member name="SDL_NET_COMPILEDVERSION">
+<summary>This is the version number macro for the current SDL_net version.</summary>
+<remarks>
+<para>In versions higher than 2.9.0, the minor version overflows into
+the thousands digit: for example, 2.23.0 is encoded as 4300.
+This macro will not be available in SDL 3.x or SDL_net 3.x.</para>
+<para>Deprecated, use <see cref="SDL_net.SDL_NET_VERSION_ATLEAST">SDL_NET_VERSION_ATLEAST</see> or <see cref="SDL_net.SDL_NET_VERSION(out SDL_version)">SDL_NET_VERSION</see> instead.</para>
+</remarks>
+</member>
+<member name="SDL_NET_VERSION_ATLEAST">
+<summary>This macro will evaluate to true if compiled with SDL_net at least X.Y.Z.</summary>
+</member>
+<member name="SDLNet_Linked_Version">
+<summary>Query the version of SDL_net that the program is linked against.</summary>
+<returns>a pointer to the version information.</returns>
+<remarks>
+<para>This function gets the version of the dynamically linked SDL_net library.
+This is separate from the <see cref="SDL_net.SDL_NET_VERSION(out SDL_version)">SDL_NET_VERSION()</see> macro, which tells you what
+version of the SDL_net headers you compiled against.</para>
+<para>This returns static internal data; do not free or modify it!</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_Linked_Version()">
+<summary>Query the version of SDL_net that the program is linked against.</summary>
+<returns>the version information.</returns>
+<remarks>
+<para>This function gets the version of the dynamically linked SDL_net library.
+This is separate from the <see cref="SDL_net.SDL_NET_VERSION(out SDL_version)">SDL_NET_VERSION()</see> macro, which tells you what
+version of the SDL_net headers you compiled against.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_Init">
+<summary>Initialize SDL_net.</summary>
+<returns>0 on success, -1 on error.</returns>
+<remarks>
+<para>You must successfully call this function before it is safe to call any
+other function in this library, with one exception: a human-readable error
+message can be retrieved from <see cref="SDL_net.SDLNet_GetError">SDLNet_GetError()</see> if this function fails.</para>
+<para>SDL must be initialized before calls to functions in this library, because
+this library uses utility functions from the SDL library.</para>
+<para>It is safe to call this more than once; the library keeps a counter of init
+calls, and decrements it on each call to <see cref="SDL_net.SDLNet_Quit">SDLNet_Quit</see>, so you must pair your
+init and quit calls.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_Quit">
+<summary>Deinitialize SDL_net.</summary>
+<remarks>
+<para>You must call this when done with the library, to free internal resources.
+It is safe to call this when the library isn't initialized, as it will just
+return immediately.</para>
+<para>Once you have as many quit calls as you have had successful calls to
+<see cref="SDL_net.SDLNet_Init">SDLNet_Init</see>, the library will actually deinitialize.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_ResolveHost">
+<summary>Resolve a host name and port to an IP address in network form.</summary>
+<param name="address">to be filled in with the resolved address and port.</param>
+<param name="host">the hostname to lookup (like "libsdl.org")</param>
+<param name="port">the port intended to be connected to, to fill into address.</param>
+<returns>zero on success, -1 on error.</returns>
+<remarks>
+<para>If <c>host</c> is NULL, the resolved host will be set to <see cref="SDL_net.INADDR_ANY">INADDR_ANY</see>.</para>
+<para>If the host couldn't be resolved, the host portion of the returned address
+will be <see cref="SDL_net.INADDR_NONE">INADDR_NONE</see>, and the function will return -1.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_ResolveHost(out IPaddress, string, ushort)">
+<summary>Resolve a host name and port to an IP address in network form.</summary>
+<param name="address">to be filled in with the resolved address and port.</param>
+<param name="host">the hostname to lookup (like "libsdl.org")</param>
+<param name="port">the port intended to be connected to, to fill into address.</param>
+<returns>zero on success, -1 on error.</returns>
+<remarks>
+<para>If <c>host</c> is NULL, the resolved host will be set to <see cref="SDL_net.INADDR_ANY">INADDR_ANY</see>.</para>
+<para>If the host couldn't be resolved, the host portion of the returned address
+will be <see cref="SDL_net.INADDR_NONE">INADDR_NONE</see>, and the function will return -1.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_ResolveIP">
+<summary>Resolve an IP address to a host name in canonical form.</summary>
+<param name="ip">the IP address to resolve into a hostname.</param>
+<remarks>
+<para>If the IP couldn't be resolved, this function returns NULL, otherwise a
+pointer to a static buffer containing the hostname is returned.</para>
+<para><b>Warning</b>: This function is not thread-safe!</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_ResolveIP(in IPaddress)">
+<summary>Resolve an IP address to a host name in canonical form.</summary>
+<param name="ip">the IP address to resolve into a hostname.</param>
+<remarks>
+<para>If the IP couldn't be resolved, this function returns null, otherwise the hostname is returned.</para>
+<para><b>Warning</b>: This function is not thread-safe!</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_GetLocalAddresses">
+<summary>Get the addresses of network interfaces on this system.</summary>
+<param name="addresses">where to store the returned information.</param>
+<param name="maxcount">the number of results that can be stored at <c>addresses</c></param>
+<returns>the number of addresses saved in <c>addresses</c></returns>
+<remarks><para>This function is available since SDL_net 2.0.0.</para></remarks>
+</member>
+<member name="SDLNet_GetLocalAddresses(Span{IPaddress})">
+<summary>Get the addresses of network interfaces on this system.</summary>
+<param name="addresses">where to store the returned information.</param>
+<returns>the number of addresses saved in <c>addresses</c></returns>
+<remarks><para>This function is available since SDL_net 2.0.0.</para></remarks>
+</member>
+<member name="SDLNet_TCP_Open">
+<summary>Open a TCP network socket.</summary>
+<param name="ip">The address to open a connection to (or to host a server on).</param>
+<returns>the newly created socket, or NULL if there was an error.</returns>
+<remarks>
+<para>If <c>ip-&gt;host</c> is <see cref="SDL_net.INADDR_NONE">INADDR_NONE</see> or <see cref="SDL_net.INADDR_ANY">INADDR_ANY</see>, this creates a local server
+socket on the given port, otherwise a TCP connection to the remote host and
+port is attempted. The address passed in should already be swapped to
+network byte order (addresses returned from <see cref="SDL_net.SDLNet_ResolveHost">SDLNet_ResolveHost()</see> are
+already in the correct form).</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_TCP_Close"/>
+</member>
+<member name="SDLNet_TCP_Open(ref IPaddress)">
+<summary>Open a TCP network socket.</summary>
+<param name="ip">The address to open a connection to (or to host a server on).</param>
+<returns>the newly created socket, or NULL if there was an error.</returns>
+<remarks>
+<para>If <c>ip-&gt;host</c> is <see cref="SDL_net.INADDR_NONE">INADDR_NONE</see> or <see cref="SDL_net.INADDR_ANY">INADDR_ANY</see>, this creates a local server
+socket on the given port, otherwise a TCP connection to the remote host and
+port is attempted. The address passed in should already be swapped to
+network byte order (addresses returned from <see cref="SDL_net.SDLNet_ResolveHost">SDLNet_ResolveHost()</see> are
+already in the correct form).</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_TCP_Close"/>
+</member>
+<member name="SDLNet_TCP_Accept">
+<summary>Accept an incoming connection on the given server socket.</summary>
+<param name="server">the server socket to accept a connection on.</param>
+<returns>the newly created socket, or NULL if there was an error.</returns>
+<remarks>
+<para><c>server</c> must be a socket returned by <see cref="SDL_net.SDLNet_TCP_Open(ref IPaddress)">SDLNet_TCP_Open</see> with an address of
+<see cref="SDL_net.INADDR_NONE">INADDR_NONE</see> or <see cref="SDL_net.INADDR_ANY">INADDR_ANY</see> (a "server socket"). Other sockets do not accept
+connections.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_TCP_GetPeerAddress">
+<summary>Get the IP address of the remote system associated with the socket.</summary>
+<param name="sock">the socket to query.</param>
+<returns>the address information for the socket.</returns>
+<remarks>
+<para>If the socket is a server socket, this function returns NULL.</para>
+<para>This returns a pointer to internal memory; you should not modify or free
+it, and should assume it's only valid until the socket is given to
+<see cref="SDL_net.SDLNet_TCP_Close">SDLNet_TCP_Close</see>.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_TCP_GetPeerAddress(TCPsocket)">
+<summary>Get the IP address of the remote system associated with the socket.</summary>
+<param name="sock">the socket to query.</param>
+<returns>the address information for the socket.</returns>
+<remarks>
+<para>If the socket is a server socket, this function returns NULL.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_TCP_Send">
+<summary>Send data over a non-server socket.</summary>
+<param name="sock">the socket to send data to.</param>
+<param name="data">a pointer to the bytes to send.</param>
+<param name="len">the number of bytes, pointed to by <c>data</c>, to transmit.</param>
+<returns>
+number of bytes sent, which might be less if there was a problem
+or connection failure. If the socket is invalid, this function can
+return -1, but in valid uses it'll return &gt;= 0.
+</returns>
+<remarks>
+<para><c>sock</c> must be a valid socket that was created by <see cref="SDL_net.SDLNet_TCP_Open(ref IPaddress)">SDLNet_TCP_Open</see> with a
+specific address, or <see cref="SDL_net.SDLNet_TCP_Accept">SDLNet_TCP_Accept</see>.</para>
+<para>This function sends <c>len</c> bytes, pointed to by <c>data</c> over the non-server
+socket <c>sock</c>.</para>
+<para>This function returns the actual amount of data sent. If the return value
+is less than the amount of data sent, then either the remote connection was
+closed, or an unknown socket error occurred.</para>
+<para>This function may block!</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_TCP_Recv"/>
+</member>
+<member name="SDLNet_TCP_Send(TCPsocket, ReadOnlySpan{byte})">
+<summary>Send data over a non-server socket.</summary>
+<param name="sock">the socket to send data to.</param>
+<param name="data">the bytes to send.</param>
+<returns>
+number of bytes sent, which might be less if there was a problem
+or connection failure. If the socket is invalid, this function can
+return -1, but in valid uses it'll return &gt;= 0.
+</returns>
+<remarks>
+<para><c>sock</c> must be a valid socket that was created by <see cref="SDL_net.SDLNet_TCP_Open(ref IPaddress)">SDLNet_TCP_Open</see> with a
+specific address, or <see cref="SDL_net.SDLNet_TCP_Accept">SDLNet_TCP_Accept</see>.</para>
+<para>This function sends the bytes of <c>data</c> over the non-server socket <c>sock</c>.</para>
+<para>This function returns the actual amount of data sent. If the return value
+is less than the amount of data sent, then either the remote connection was
+closed, or an unknown socket error occurred.</para>
+<para>This function may block!</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_TCP_Recv"/>
+</member>
+<member name="SDLNet_TCP_Recv">
+<summary>Receive data from a non-server socket.</summary>
+<param name="sock">the socket to send data to.</param>
+<param name="data">a pointer to where to store received data.</param>
+<param name="maxlen">the maximum number of bytes that can be stored at <c>data</c>.</param>
+<returns>number of bytes received, which might be less than <c>maxlen</c>.</returns>
+<remarks>
+<para><c>sock</c> must be a valid socket that was created by <see cref="SDL_net.SDLNet_TCP_Open(ref IPaddress)">SDLNet_TCP_Open</see> with a
+specific address, or <see cref="SDL_net.SDLNet_TCP_Accept">SDLNet_TCP_Accept</see>.</para>
+<para>Receive up to <c>maxlen</c> bytes of data over the non-server socket <c>sock</c>, and
+store them in the buffer pointed to by <c>data</c>.</para>
+<para>This function returns the actual amount of data received. If the return
+value is less than or equal to zero, then either the remote connection was
+closed, or an unknown socket error occurred.</para>
+<para>Note that this will return the number of bytes available at the first
+moment the socket is able to see new data. If packets are coming in slowly
+from the network, this might be less data than you expect at a given time.</para>
+<para>This function may block! Use <see cref="SDL_net.SDLNet_CheckSockets">SDLNet_CheckSockets()</see> to make sure there is
+data available before calling this function, if you want to avoid blocking.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_TCP_Send(TCPsocket, nint, int)"/>
+<seealso cref="SDL_net.SDLNet_CheckSockets"/>
+</member>
+<member name="SDLNet_TCP_Close">
+<summary>Close a TCP network socket.</summary>
+<param name="sock">socket to close.</param>
+<remarks>
+<para>All TCP sockets (server and non-server) are deinitialized through this
+function. Call this once you are done with a socket, and assume the handle
+is invalid once you have.</para>
+<para>Closing a socket will disconnect any communication and free its resources.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_AllocPacket">
+<summary>Allocate a single UDP packet.</summary>
+<param name="size">
+the maximum number of bytes of payload this packet will
+contain.
+</param>
+<returns>the new packet, or NULL if the function ran out of memory.</returns>
+<remarks>
+<para>This allocates a packet with <c>size</c> bytes of space for payload.</para>
+<para>When done with this packet, you can free it with <see cref="SDL_net.SDLNet_FreePacket">SDLNet_FreePacket</see>. Packets
+can be reused multiple times; you don't have to allocate a new one for each
+piece of data you intend to send.</para>
+<para>You can allocate multiple packets at once with <see cref="SDL_net.SDLNet_AllocPacketV">SDLNet_AllocPacketV</see>.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_ResizePacket"/>
+<seealso cref="SDL_net.SDLNet_FreePacket"/>
+<seealso cref="SDL_net.SDLNet_AllocPacketV"/>
+</member>
+<member name="SDLNet_ResizePacket">
+<summary>Reallocate a UDP packet's payload space.</summary>
+<param name="packet">the packet to resize.</param>
+<param name="newsize">
+the new maximum number of bytes of payload this packet will
+contain.
+</param>
+<returns>
+the new maximum payload size, which will be unchanged from the
+previous if the system ran out of memory.
+</returns>
+<remarks>
+<para>This takes an existing packet and makes sure it can contain at least
+<c>newsize</c> bytes of space for payload.</para>
+<para>When done with this packet, you can free it with <see cref="SDL_net.SDLNet_FreePacket">SDLNet_FreePacket</see>. Packets
+can be used multiple times; you don't have to allocate a new one for each
+piece of data you intend to send.</para>
+<para>Please note that on memory allocation failure, this function will leave the
+existing buffer alone, and <i>will return the original buffer size</i>. It will
+not return an error value, it'll just leave the packet as it was!</para>
+<para><b>Warning</b>: Existing contents of the packet's data are lost when resizing,
+whether you are growing or shrinking the payload space, since SDL_net does
+not realloc the existing data.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_AllocPacket"/>
+<seealso cref="SDL_net.SDLNet_FreePacket"/>
+</member>
+<member name="SDLNet_FreePacket">
+<summary>Dispose of a UDP packet.</summary>
+<param name="packet">the packet to free.</param>
+<remarks>
+<para>This frees both the packet's payload and the packet itself. Once this call
+completes, the packet's pointer is invalid and should not be used anymore.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_AllocPacket"/>
+<seealso cref="SDL_net.SDLNet_ResizePacket"/>
+</member>
+<member name="SDLNet_AllocPacketV">
+<summary>Allocate a UDP packet vector (array of packets).</summary>
+<param name="howmany">the number of packets to allocate.</param>
+<param name="size">the maximum bytes of payload each packet should contain.</param>
+<returns>
+a pointer to the first packet in the array, or NULL if the
+function ran out of memory.
+</returns>
+<remarks>
+<para>This allocates <c>howmany</c> packets at once, each <c>size</c> bytes long.</para>
+<para>You must free the results of this function with <see cref="SDL_net.SDLNet_FreePacketV">SDLNet_FreePacketV</see>, and
+must not free individual packets from this function with <see cref="SDL_net.SDLNet_FreePacket">SDLNet_FreePacket</see>.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_FreePacketV"/>
+</member>
+<member name="SDLNet_FreePacketV">
+<summary>Free a UDP packet vector (array of packets).</summary>
+<param name="packetV">the results of a call to <see cref="SDL_net.SDLNet_AllocPacketV">SDLNet_AllocPacketV()</see>.</param>
+<remarks>
+<para>This frees the results of a previous call to <see cref="SDL_net.SDLNet_AllocPacketV">SDLNet_AllocPacketV()</see>, freeing
+both the set of packets and the array that holds them.</para>
+<para>It is safe to free a NULL array through here; it's a harmless no-op.</para>
+<para>You must not use this to free packets allocated through any function other
+than <see cref="SDL_net.SDLNet_AllocPacketV">SDLNet_AllocPacketV()</see>.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_AllocPacketV"/>
+</member>
+<member name="SDLNet_UDP_Open">
+<summary>Open a UDP network socket.</summary>
+<param name="port">the UDP port to bind this socket to.</param>
+<returns>a new UDP socket, ready to communicate.</returns>
+<remarks>
+<para>If <c>port</c> is non-zero, the UDP socket is bound to a local port.</para>
+<para>The <c>port</c> should be given in native byte order, but is used internally in
+network (big endian) byte order, in addresses, etc. This allows other
+systems to send to this socket via a known port.</para>
+<para>Note that UDP sockets at the platform layer "bind" to a nework port number,
+but SDL_net's UDP sockets also "bind" to a "channel" on top of that, with
+<see cref="SDL_net.SDLNet_UDP_Bind(UDPsocket, int, in IPaddress)">SDLNet_UDP_Bind()</see>. But the term is used for both.</para>
+<para>When you are done communicating over the returned socket, you can shut it
+down and free its resources with <see cref="SDL_net.SDLNet_UDP_Close">SDLNet_UDP_Close()</see>.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_UDP_Close"/>
+<seealso cref="SDL_net.SDLNet_UDP_Bind(UDPsocket, int, in IPaddress)"/>
+</member>
+<member name="SDLNet_UDP_SetPacketLoss">
+<summary>Set the percentage of simulated packet loss for packets sent on the socket.</summary>
+<param name="sock">the socket to simulate packet loss on.</param>
+<param name="percent">
+a value from 0 to 100 of likelihood to drop a packet (higher
+the number means more likelihood of dropping.
+</param>
+<remarks>
+<para>SDL_net can optionally, at random, drop packets that are being sent and
+received, to simulate bad networking conditions. As these sort of
+conditions can happen in the real world but likely won't between machines
+on the same LAN, you can use this function in testing to make sure your app
+is robust against network problems even on a fast, reliable network.</para>
+<para>You probably don't want to use this function outside of local testing.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_UDP_Bind">
+<summary>Bind an address to the requested channel on the UDP socket.</summary>
+<param name="sock">the UDP socket to bind an address to a channel on.</param>
+<param name="channel">
+the channel of the socket to bind to, or -1 to use the first
+available channel.
+</param>
+<param name="address">the address to bind to the socket's channel.</param>
+<returns>the channel which was bound, or -1 on error.</returns>
+<remarks>
+<para>Note that UDP sockets at the platform layer "bind" to a nework port number,
+but SDL_net's UDP sockets also "bind" to a "channel" on top of that, with
+SDLNet_UDP_Bind(). But the term is used for both.</para>
+<para>If <c>channel</c> is -1, then the first unbound channel that has not yet been
+bound to the maximum number of addresses will be bound with the given
+address as it's primary address.</para>
+<para>If the channel is already bound, this new address will be added to the list
+of valid source addresses for packets arriving on the channel. If the
+channel is not already bound, then the address becomes the primary address,
+to which all outbound packets on the channel are sent.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_UDP_Unbind"/>
+</member>
+<member name="SDLNet_UDP_Bind(UDPsocket, int, in IPaddress)">
+<summary>Bind an address to the requested channel on the UDP socket.</summary>
+<param name="sock">the UDP socket to bind an address to a channel on.</param>
+<param name="channel">
+the channel of the socket to bind to, or -1 to use the first
+available channel.
+</param>
+<param name="address">the address to bind to the socket's channel.</param>
+<returns>the channel which was bound, or -1 on error.</returns>
+<remarks>
+<para>Note that UDP sockets at the platform layer "bind" to a nework port number,
+but SDL_net's UDP sockets also "bind" to a "channel" on top of that, with
+SDLNet_UDP_Bind(). But the term is used for both.</para>
+<para>If <c>channel</c> is -1, then the first unbound channel that has not yet been
+bound to the maximum number of addresses will be bound with the given
+address as it's primary address.</para>
+<para>If the channel is already bound, this new address will be added to the list
+of valid source addresses for packets arriving on the channel. If the
+channel is not already bound, then the address becomes the primary address,
+to which all outbound packets on the channel are sent.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_UDP_Unbind"/>
+</member>
+<member name="SDLNet_UDP_Unbind">
+<summary>Unbind all addresses from the given channel.</summary>
+<param name="sock">the UDP socket to unbind addresses from a channel on.</param>
+<param name="channel">the channel of the socket to unbind.</param>
+<remarks>
+<para>Note that UDP sockets at the platform layer "bind" to a nework port number,
+but SDL_net's UDP sockets also "bind" to a "channel" on top of that, with
+<see cref="SDL_net.SDLNet_UDP_Bind(UDPsocket, int, in IPaddress)">SDLNet_UDP_Bind()</see>. But the term is used for both.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_UDP_Bind(UDPsocket, int, in IPaddress)"/>
+</member>
+<member name="SDLNet_UDP_GetPeerAddress">
+<summary>Get the IP address of the remote system for a socket and channel.</summary>
+<param name="sock">the UDP socket to unbind addresses from a channel on.</param>
+<param name="channel">the channel of the socket to unbind.</param>
+<returns>the address bound to the socket's channel, or NULL.</returns>
+<remarks>
+<para>If <c>channel</c> is -1, then the primary IP port of the UDP socket is returned
+-- this is only meaningful for sockets opened with a specific port.</para>
+<para>If the channel is not bound and not -1, this function returns NULL.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_UDP_GetPeerAddress(UDPsocket, int)">
+<summary>Get the IP address of the remote system for a socket and channel.</summary>
+<param name="sock">the UDP socket to unbind addresses from a channel on.</param>
+<param name="channel">the channel of the socket to unbind.</param>
+<returns>the address bound to the socket's channel, or NULL.</returns>
+<remarks>
+<para>If <c>channel</c> is -1, then the primary IP port of the UDP socket is returned
+-- this is only meaningful for sockets opened with a specific port.</para>
+<para>If the channel is not bound and not -1, this function returns NULL.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_UDP_SendV">
+<summary>Send a vector of packets to the the channels specified within the packet.</summary>
+<param name="sock">the UDP socket to send packets on.</param>
+<param name="packets">an array of packets to send to the network.</param>
+<param name="npackets">the number of packets in the <c>packets</c> array.</param>
+<returns>the number of packets successfully sent from this machine.</returns>
+<remarks>
+<para>If the channel specified in the packet is -1, the packet will be sent to
+the address in the <c>address</c> member of the packet.</para>
+<para>Each packet will be updated with the status of the packet after it has been
+sent, -1 if the packet send failed.</para>
+<para>This function takes an array of packets but does not need to be allocated
+through <see cref="SDL_net.SDLNet_AllocPacketV">SDLNet_AllocPacketV</see>; if you supply your own array of packets you
+allocated individually, that is okay.</para>
+<para><b>Warning</b>: UDP is an <i>unreliable protocol</i>, which means we can report
+that your packet has been successfully sent from your machine, but then it
+never makes it to its destination when a router along the way quietly drops
+it. If this happens--and this is a common result on the internet!--you will
+not know the packet never made it. Also, packets may arrive in a different
+order than you sent them. Plan accordingly!</para>
+<para><b>Warning</b>: The maximum size of the packet is limited by the MTU (Maximum
+Transfer Unit) of the transport medium. It can be as low as 250 bytes for
+some PPP links, and as high as 1500 bytes for ethernet. Different sizes can
+be sent, but the system might split it into multiple transmission fragments
+behind the scenes, that need to be reassembled on the other side (and the
+packet is lost if any fragment is lost in transit). So the less you can
+reasonably send in a single packet, the better, as it will be more reliable
+and lower latency.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_UDP_Send">
+<summary>Send a single UDP packet to the specified channel.</summary>
+<param name="sock">the UDP socket to send packets on.</param>
+<param name="channel">the channel to send the packet to, or -1 for the address in the packet.</param>
+<param name="packet">a single packet to send to the network.</param>
+<returns>1 if the packet was sent, or 0 on error.</returns>
+<remarks>
+<para>If the channel specified is -1, the packet will be sent to the address in
+the <c>address</c> member of the packet.</para>
+<para>The packet will be updated with the status of the packet after it has been
+sent.</para>
+<para><b>Warning</b>: UDP is an <i>unreliable protocol</i>, which means we can report
+that your packet has been successfully sent from your machine, but then it
+never makes it to its destination when a router along the way quietly drops
+it. If this happens--and this is a common result on the internet!--you will
+not know the packet never made it. Also, packets may arrive in a different
+order than you sent them. Plan accordingly!</para>
+<para><b>Warning</b>: The maximum size of the packet is limited by the MTU (Maximum
+Transfer Unit) of the transport medium. It can be as low as 250 bytes for
+some PPP links, and as high as 1500 bytes for ethernet. Different sizes can
+be sent, but the system might split it into multiple transmission fragments
+behind the scenes, that need to be reassembled on the other side (and the
+packet is lost if any fragment is lost in transit). So the less you can
+reasonably send in a single packet, the better, as it will be more reliable
+and lower latency.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_UDP_RecvV">
+<summary>Receive a vector of pending packets from a UDP socket.</summary>
+<param name="sock">the UDP socket to receive packets on.</param>
+<param name="packets">an array of packets, NULL terminated.</param>
+<returns>
+the number of packets read from the network, or -1 on error. 0
+means no packets were currently available.
+</returns>
+<remarks>
+<para>The returned packets contain the source address and the channel they
+arrived on. If they did not arrive on a bound channel, the the channel will
+be set to -1.</para>
+<para>The channels are checked in highest to lowest order, so if an address is
+bound to multiple channels, the highest channel with the source address
+bound will be returned.</para>
+<para>This function takes an array of packets but does not need to be allocated
+through <see cref="SDL_net.SDLNet_AllocPacketV">SDLNet_AllocPacketV</see>; if you supply your own array of packets you
+allocated individually, that is okay, as long as the last element in the
+array is NULL, so SDL_net knows the array bounds. The arrays returned by
+<see cref="SDL_net.SDLNet_AllocPacketV">SDLNet_AllocPacketV</see> are properly NULL-terminated for these purposes.</para>
+<para>This function does not block, so it can return 0 packets pending, which is
+not an error condition.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_UDP_SendV"/>
+<seealso cref="SDL_net.SDLNet_UDP_Recv"/>
+</member>
+<member name="SDLNet_UDP_Recv">
+<summary>Receive a single packet from a UDP socket.</summary>
+<param name="sock">the UDP socket to receive packets on.</param>
+<param name="packet">a single packet to receive data into from the network.</param>
+<returns>
+1 if a new packet is available, or -1 on error. 0 means no packets
+were currently available.
+</returns>
+<remarks>
+<para>The returned packets contain the source address and the channel they
+arrived on. If they did not arrive on a bound channel, the the channel will
+be set to -1.</para>
+<para>The channels are checked in highest to lowest order, so if an address is
+bound to multiple channels, the highest channel with the source address
+bound will be returned.</para>
+<para>This function does not block, so it can return 0 packets pending, which is
+not an error condition.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_UDP_Send"/>
+<seealso cref="SDL_net.SDLNet_UDP_RecvV"/>
+</member>
+<member name="SDLNet_UDP_Close">
+<summary>Close a UDP socket.</summary>
+<param name="sock">UDP socket to close.</param>
+<remarks>
+<para>This disconnects the socket and frees any resources it retains.</para>
+<para>This socket may not be used again once given to this function.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_SocketSet">
+<summary>********************************************************************</summary>
+</member>
+<member name="SDLNet_AllocSocketSet">
+<summary>Allocate a socket set for use with <see cref="SDL_net.SDLNet_CheckSockets">SDLNet_CheckSockets()</see>.</summary>
+<param name="maxsockets">the maximum amount of sockets to include in this set.</param>
+<returns>
+a socket set for up to <c>maxsockets</c> sockets, or NULL if the
+function ran out of memory.
+</returns>
+<remarks>
+<para>To query if new data is available on a socket, you use a "socket set" with
+<see cref="SDL_net.SDLNet_CheckSockets">SDLNet_CheckSockets()</see>. A socket set is just a list of sockets behind the
+scenes; you allocate a set and then add/remove individual sockets to/from
+the set.</para>
+<para>When done with a socket set, you can free it with <see cref="SDL_net.SDLNet_FreeSocketSet">SDLNet_FreeSocketSet</see>.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_FreeSocketSet"/>
+</member>
+<member name="SDLNet_AddSocket">
+<summary>Add a socket to a socket set, to be checked for available data.</summary>
+<param name="set">the socket set to add a new socket to.</param>
+<param name="sock">the socket to add to the set.</param>
+<returns>
+the total number of sockets contained in the set (including this
+new one), or -1 if the set is already full.
+</returns>
+<remarks>
+<para>Generally you don't want to call this generic function, but rather the
+specific, inline function that wraps it: SDLNet_TCP_AddSocket() or
+SDLNet_UDP_AddSocket().</para>
+<para>This function will fail if you add a socket to the set when the set already
+has its maximum number of sockets added, but otherwise it will always
+succeed.</para>
+<para>If <c>sock</c> is NULL, nothing is added to the set; this lets you query the
+number of sockets currently contained in the set.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_DelSocket"/>
+<seealso cref="SDL_net.SDLNet_CheckSockets"/>
+</member>
+<member name="SDLNet_DelSocket">
+<summary>Remove a socket from a set of sockets to be checked for available data.</summary>
+<param name="set">the socket set to remove a socket from.</param>
+<param name="sock">the socket to remove from the set.</param>
+<returns>
+the total number of sockets contained in the set (after <c>sock</c>'s
+removal), or -1 if <c>sock</c> was not in the set.
+</returns>
+<remarks>
+<para>Generally you don't want to call this generic function, but rather the
+specific, inline function that wraps it: SDLNet_TCP_DelSocket() or
+SDLNet_UDP_DelSocket().</para>
+<para>If <c>sock</c> is NULL, nothing is removed from the set; this lets you query the
+number of sockets currently contained in the set.</para>
+<para>This will return -1 if the socket was not found in the set; in such a case,
+nothing is removed from the set.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_AddSocket"/>
+<seealso cref="SDL_net.SDLNet_CheckSockets"/>
+</member>
+<member name="SDLNet_CheckSockets">
+<summary>Check a socket set for data availability.</summary>
+<param name="set">the socket set to check for ready sockets.</param>
+<param name="timeout">
+the time to wait in milliseconds for new data to arrive. A
+timeout of zero checks for new data and returns without
+blocking.
+</param>
+<returns>
+the number of sockets ready for reading, or -1 if there was an
+error with the select() system call.
+</returns>
+<remarks>
+<para>This function checks to see if data is available for reading on the given
+set of sockets. If 'timeout' is 0, it performs a quick poll, otherwise the
+function returns when either data is available for reading, or the timeout
+in milliseconds has elapsed, whichever occurs first.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_FreeSocketSet">
+<summary>Free a set of sockets allocated by <see cref="SDL_net.SDLNet_AllocSocketSet">SDLNet_AllocSocketSet()</see>.</summary>
+<param name="set">the socket set to free.</param>
+<remarks>
+<para>When done with a socket set, call this function to free its resources.</para>
+<para>This only frees the socket set, not the individual sockets in the set,
+which would still (at some future point) need to be closed with
+<see cref="SDL_net.SDLNet_TCP_Close">SDLNet_TCP_Close</see> or <see cref="SDL_net.SDLNet_UDP_Close">SDLNet_UDP_Close</see>.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_SetError">
+<summary>Set an error message to be retrieved with <see cref="SDL_net.SDLNet_GetError">SDLNet_GetError</see>.</summary>
+<param name="message">the finished text. A percent sign has no special meaning in it.</param>
+<remarks>
+<para>Generally you don't need to call this (SDL_net will use it internally to
+report errors), but it could be useful if you need to inject an error
+message of your own in here.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_GetError">
+<summary>Get the latest error message from SDL_net.</summary>
+<returns>the last set error message in UTF-8 encoding.</returns>
+<remarks>
+<para>The error message, depending on how SDL_net was built, may or may not be
+thread-local data. Sometimes things will set an error message when no
+failure was reported; the error string is only meaningful right after a
+public API reports a failure, and should be ignored otherwise.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_GetError()">
+<summary>Get the latest error message from SDL_net.</summary>
+<returns>the last set error message.</returns>
+<remarks>
+<para>The error message, depending on how SDL_net was built, may or may not be
+thread-local data. Sometimes things will set an error message when no
+failure was reported; the error string is only meaningful right after a
+public API reports a failure, and should be ignored otherwise.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+</doc>
