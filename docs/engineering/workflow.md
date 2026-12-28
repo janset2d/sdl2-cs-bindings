@@ -78,8 +78,12 @@ was asked for. Scratch notes, session messages, and review reports are evidence,
 
 ## Design proposals
 
-A question about the design reaches the maintainer with these answers, in plain words. Without them he has to ask
-for each one, and the proposal looks like a shortcut.
+Answer the maintainer's last message first. Then bring one decision at a time, in plain words: one yes settles one question.
+Beside the recommendation stand the strongest argument against it and what was not looked at. Call a release ready only
+after comparing each [promotion gate](../architecture/packaging-and-release.md#promotion-gates) with the run that met it, and name
+the gate that no run has met.
+
+A question about the design also brings these answers:
 
 1. **What is it?** For a reader who has not seen it, with a short example of the code before and after.
 2. **What do the standards say?** The .NET guideline and the contract in SDL's header, with their source.
