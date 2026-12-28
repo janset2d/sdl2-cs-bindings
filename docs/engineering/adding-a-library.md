@@ -96,6 +96,7 @@ that is missing in them.** The last column is how you see today that the check c
 | Check | Where it lists the libraries | It covers yours when |
 |---|---|---|
 | Build-host suite | Reasons and source versions in the gate above, [ledger](../../build/_build.Tests/Integration/QualityGates/suppression-ledger.baseline) | It fails without the entries |
+| Clone gate | [Baseline](quality-gates.md#clone-gate), because every family carries the same `NativeTypeNameAttribute.cs` | It fails and names the file |
 | Native reader | [Handles](../../build/_build.ClangSharp.Tests/ClangSharpFrontendTests.cs) | It fails and names each missing row of the layout inventory |
 | Native layout | `binding_layout.c`, `binding_layout.inc` and `binding_macros.inc` in the [C program](../../tests/smoke-tests/native-smoke/); [mappings](../../tests/layout-proof/LayoutMappings.cs) and macro owner of the layout proof, and its project | **Silent.** `grep -c SDL2_net artifacts/binding-layout/win-x64/native.json` is not 0. A row on one side alone fails |
 | API text | [Project](../../tests/api-snapshot/ApiSnapshot.csproj), asset list, class list, baseline | **Silent.** Its output names `(Net)`, and there is a baseline for the library |
