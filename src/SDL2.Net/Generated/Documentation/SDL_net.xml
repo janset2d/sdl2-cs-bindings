@@ -198,7 +198,7 @@ closed, or an unknown socket error occurred.</para>
 <para>This function may block!</para>
 <para>This function is available since SDL_net 2.0.0.</para>
 </remarks>
-<seealso cref="SDL_net.SDLNet_TCP_Recv"/>
+<seealso cref="SDL_net.SDLNet_TCP_Recv(TCPsocket, nint, int)"/>
 </member>
 <member name="SDLNet_TCP_Send(TCPsocket, ReadOnlySpan{byte})">
 <summary>Send data over a non-server socket.</summary>
@@ -219,11 +219,11 @@ closed, or an unknown socket error occurred.</para>
 <para>This function may block!</para>
 <para>This function is available since SDL_net 2.0.0.</para>
 </remarks>
-<seealso cref="SDL_net.SDLNet_TCP_Recv"/>
+<seealso cref="SDL_net.SDLNet_TCP_Recv(TCPsocket, nint, int)"/>
 </member>
 <member name="SDLNet_TCP_Recv">
 <summary>Receive data from a non-server socket.</summary>
-<param name="sock">the socket to send data to.</param>
+<param name="sock">the socket to receive data from.</param>
 <param name="data">a pointer to where to store received data.</param>
 <param name="maxlen">the maximum number of bytes that can be stored at <c>data</c>.</param>
 <returns>number of bytes received, which might be less than <c>maxlen</c>.</returns>
@@ -232,6 +232,28 @@ closed, or an unknown socket error occurred.</para>
 specific address, or <see cref="SDL_net.SDLNet_TCP_Accept">SDLNet_TCP_Accept</see>.</para>
 <para>Receive up to <c>maxlen</c> bytes of data over the non-server socket <c>sock</c>, and
 store them in the buffer pointed to by <c>data</c>.</para>
+<para>This function returns the actual amount of data received. If the return
+value is less than or equal to zero, then either the remote connection was
+closed, or an unknown socket error occurred.</para>
+<para>Note that this will return the number of bytes available at the first
+moment the socket is able to see new data. If packets are coming in slowly
+from the network, this might be less data than you expect at a given time.</para>
+<para>This function may block! Use <see cref="SDL_net.SDLNet_CheckSockets">SDLNet_CheckSockets()</see> to make sure there is
+data available before calling this function, if you want to avoid blocking.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+<seealso cref="SDL_net.SDLNet_TCP_Send(TCPsocket, nint, int)"/>
+<seealso cref="SDL_net.SDLNet_CheckSockets"/>
+</member>
+<member name="SDLNet_TCP_Recv(TCPsocket, Span{byte})">
+<summary>Receive data from a non-server socket.</summary>
+<param name="sock">the socket to receive data from.</param>
+<param name="data">the memory for the received data.</param>
+<returns>number of bytes received, which might be less than the length of <c>data</c>.</returns>
+<remarks>
+<para><c>sock</c> must be a valid socket that was created by <see cref="SDL_net.SDLNet_TCP_Open(ref IPaddress)">SDLNet_TCP_Open</see> with a
+specific address, or <see cref="SDL_net.SDLNet_TCP_Accept">SDLNet_TCP_Accept</see>.</para>
+<para>Receive data over the non-server socket <c>sock</c>, and store as much as fits in <c>data</c>.</para>
 <para>This function returns the actual amount of data received. If the return
 value is less than or equal to zero, then either the remote connection was
 closed, or an unknown socket error occurred.</para>

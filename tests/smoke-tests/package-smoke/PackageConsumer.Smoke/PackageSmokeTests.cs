@@ -3,6 +3,7 @@ using Janset.SDL2;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
+using Janset.SDL2.Net;
 using Janset.SDL2.Ttf;
 using TUnit.Assertions.Enums;
 
@@ -64,6 +65,14 @@ public sealed class PackageSmokeTests
     {
         var matches = EnumerateOutputFileNames();
         await Assert.That(matches.Any(IsGfxNativeAsset)).IsTrue();
+    }
+
+    [Test]
+    [Category("PackageSmoke")]
+    public async Task Native_Net_Asset_Lands_In_Output()
+    {
+        var matches = EnumerateOutputFileNames();
+        await Assert.That(matches.Any(IsNetNativeAsset)).IsTrue();
     }
 
     [Test]
@@ -240,7 +249,7 @@ public sealed class PackageSmokeTests
         // SDL2 family always reports major=2. Specific minor/patch is tracked by
         // the upstream library version plane (manifest.json library_manifests[].vcpkg_version)
         // and validated by PreFlight G14/G15 — we just assert we linked against SDL2, not SDL3.
-        await Assert.That(LinkedMajors()).IsEquivalentTo(new byte[] { 2, 2, 2, 2 }, CollectionOrdering.Matching);
+        await Assert.That(LinkedMajors()).IsEquivalentTo(new byte[] { 2, 2, 2, 2, 2 }, CollectionOrdering.Matching);
     }
 
     /// <summary>Text, the error path and a callback, each through the packaged assembly into the packaged library.</summary>
@@ -270,7 +279,11 @@ public sealed class PackageSmokeTests
     private static byte[] LinkedMajors()
     {
         SDL.SDL_GetVersion(out var core);
-        return [core.major, SDL_image.IMG_Linked_Version().major, SDL_mixer.Mix_Linked_Version().major, SDL_ttf.TTF_Linked_Version().major];
+        return
+        [
+            core.major, SDL_image.IMG_Linked_Version().major, SDL_mixer.Mix_Linked_Version().major, SDL_ttf.TTF_Linked_Version().major,
+            SDL_net.SDLNet_Linked_Version().major,
+        ];
     }
 
     private static unsafe (List<int> Seen, List<int> Queued) PushThroughFilter(int[] codes)
@@ -426,6 +439,11 @@ public sealed class PackageSmokeTests
     private static bool IsGfxNativeAsset(string fileName)
     {
         return IsSatelliteNativeAsset(fileName, "SDL2_gfx.dll", "libSDL2_gfx");
+    }
+
+    private static bool IsNetNativeAsset(string fileName)
+    {
+        return IsSatelliteNativeAsset(fileName, "SDL2_net.dll", "libSDL2_net");
     }
 
     private static bool IsSatelliteNativeAsset(string fileName, string windowsFileName, string unixPrefix)

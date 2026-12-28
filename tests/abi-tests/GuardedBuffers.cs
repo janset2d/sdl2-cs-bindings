@@ -7,6 +7,7 @@ using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
+using Janset.SDL2.Net;
 using Janset.SDL2.Ttf;
 using static Janset.SDL2.SDL;
 
@@ -52,6 +53,8 @@ internal static unsafe class GuardedBuffers
 
         const uint playback = 1; // What SDL_OpenAudio opens has this number.
         var capture = OpenCapture();
+        using var connection = new NetLoopback();
+        _ = SDL_net.SDLNet_TCP_Send(connection.Client, Enumerable.Repeat((byte)1, 1 << 12).ToArray());
         var handles = new Dictionary<object, object>
         {
             [typeof(SDL_AudioStream)] = OpenStream(),
@@ -60,7 +63,7 @@ internal static unsafe class GuardedBuffers
             [typeof(SDL_Window)] = window,
             [typeof(SDL_SurfacePtr)] = surface,
         };
-        var classes = new[] { typeof(SDL), typeof(SDL_image), typeof(SDL_mixer), typeof(SDL_ttf), typeof(SDL2_gfx) }.ToDictionary(type => type.Name, StringComparer.Ordinal);
+        var classes = new[] { typeof(SDL), typeof(SDL_image), typeof(SDL_mixer), typeof(SDL_ttf), typeof(SDL2_gfx), typeof(SDL_net) }.ToDictionary(type => type.Name, StringComparer.Ordinal);
         var report = new Dictionary<string, bool>(StringComparer.Ordinal);
         Console.Error.WriteLine(Ready);
 
@@ -79,6 +82,7 @@ internal static unsafe class GuardedBuffers
                 .Single(method => (method.Name == name[1] || method.Name == name[1] + "Ptr") &&
                     method.GetParameters().Count(parameter => IsAddress(parameter.ParameterType) && function.Value.ContainsKey(parameter.Name!)) == function.Value.Count);
             handles["dev"] = name[1] == nameof(SDL_DequeueAudio) ? capture : playback;
+            handles[typeof(TCPsocket)] = name[1] == nameof(SDL_net.SDLNet_TCP_Recv) ? connection.Accepted : connection.Client;
             report[function.Key] = Run(pointerForm, function.Value, handles);
         }
 

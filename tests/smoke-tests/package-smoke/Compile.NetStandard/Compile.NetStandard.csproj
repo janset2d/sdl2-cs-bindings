@@ -21,6 +21,6 @@
       Smoke family declaration. Mirrors PackageConsumer.Smoke's family list so both probes
       validate the same package set. See build/msbuild/Janset.Smoke.{props,targets}.
     -->
-    <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx</JansetSmokeSdl2Families>
+    <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx;Net</JansetSmokeSdl2Families>
   </PropertyGroup>
 </Project>

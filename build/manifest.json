@@ -2284,6 +2284,9 @@
         },
         "documentation": {
           "mistakes": {
+            "SDLNet_TCP_Recv": {
+              "the socket to send data to.": "the socket to receive data from."
+            },
             "SDLNet_UDP_GetPeerAddress": {
               "the address bound to the socket's channel, or": "the address bound to the socket's channel, or NULL."
             },
@@ -2305,6 +2308,11 @@
           "friendly_sentences": {
             "SDLNet_ResolveIP": {
               "If the IP couldn't be resolved, this function returns NULL, otherwise a pointer to a static buffer containing the hostname is returned.": "If the IP couldn't be resolved, this function returns null, otherwise the hostname is returned."
+            },
+            "SDLNet_TCP_Recv": {
+              "Receive up to `maxlen` bytes of data over the non-server socket `sock`, and store them in the buffer pointed to by `data`.": "Receive data over the non-server socket `sock`, and store as much as fits in `data`.",
+              "a pointer to where to store received data.": "the memory for the received data.",
+              "number of bytes received, which might be less than `maxlen`.": "number of bytes received, which might be less than the length of `data`."
             },
             "SDLNet_TCP_Send": {
               "This function sends `len` bytes, pointed to by `data` over the non-server socket `sock`.": "This function sends the bytes of `data` over the non-server socket `sock`."
@@ -2337,6 +2345,9 @@
           },
           "SDLNet_TCP_GetPeerAddress": {
             "return": "value?"
+          },
+          "SDLNet_TCP_Recv": {
+            "data": "Span(maxlen)"
           },
           "SDLNet_TCP_Send": {
             "data": "ReadOnlySpan(len)"

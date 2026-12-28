@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:5514c142ea277c9dd5b059294197406aab0eada9687cb5bc8b2cd230406783e1",
+  "config_fingerprint": "sha256:bd18e6e94499b14f904efc107c42fb893b787bf5328117c985ea5a8650d09830",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -387,11 +387,19 @@
           "SDLNet_ResolveIP": {
             "If the IP couldn\u0027t be resolved, this function returns NULL, otherwise a pointer to a static buffer containing the hostname is returned.": "If the IP couldn\u0027t be resolved, this function returns null, otherwise the hostname is returned."
           },
+          "SDLNet_TCP_Recv": {
+            "Receive up to \u0060maxlen\u0060 bytes of data over the non-server socket \u0060sock\u0060, and store them in the buffer pointed to by \u0060data\u0060.": "Receive data over the non-server socket \u0060sock\u0060, and store as much as fits in \u0060data\u0060.",
+            "a pointer to where to store received data.": "the memory for the received data.",
+            "number of bytes received, which might be less than \u0060maxlen\u0060.": "number of bytes received, which might be less than the length of \u0060data\u0060."
+          },
           "SDLNet_TCP_Send": {
             "This function sends \u0060len\u0060 bytes, pointed to by \u0060data\u0060 over the non-server socket \u0060sock\u0060.": "This function sends the bytes of \u0060data\u0060 over the non-server socket \u0060sock\u0060."
           }
         },
         "mistakes": {
+          "SDLNet_TCP_Recv": {
+            "the socket to send data to.": "the socket to receive data from."
+          },
           "SDLNet_UDP_GetPeerAddress": {
             "the address bound to the socket\u0027s channel, or": "the address bound to the socket\u0027s channel, or NULL."
           },
@@ -431,6 +439,9 @@
         },
         "SDLNet_TCP_Open": {
           "ip": "ref"
+        },
+        "SDLNet_TCP_Recv": {
+          "data": "Span(maxlen)"
         },
         "SDLNet_TCP_Send": {
           "data": "ReadOnlySpan(len)"
@@ -536,11 +547,11 @@
   "generated_file_count": 7,
   "generated_files": {
     "Compat/Handles.g.cs": "sha256:456689219cfaf5e8e0d45f981886f92c65d77b289107fd789c53ac49a7565777",
-    "Compat/SDL_net.g.cs": "sha256:6d86a5ffaac4abba2448d764cc25d24df4666af638ff50ccc006267e2a02b078",
+    "Compat/SDL_net.g.cs": "sha256:56237b1629dfc76574f4492c1d3535799e10181a4b7f3d1a5687bdc5dcd3c36e",
     "Compat/SDL_net_macros.g.cs": "sha256:3d94253d1378cdbe240557a766460d86b26dc2ec9177fcd964c759456f465def",
-    "Documentation/SDL_net.xml": "sha256:58cdaafaa65182bb3fa5db9df1458bf6f83bf78d12cc09b53134242a5dec4de9",
+    "Documentation/SDL_net.xml": "sha256:5a17596defa2969b245ca5494df7f5d40c2736f2b795828868daded7951d6819",
     "Modern/Handles.g.cs": "sha256:456689219cfaf5e8e0d45f981886f92c65d77b289107fd789c53ac49a7565777",
-    "Modern/SDL_net.g.cs": "sha256:cf41b8eb7eba8eb43f15eb8e654edd1c0ff5e2bba4f05c98a5a8eb7235187fae",
+    "Modern/SDL_net.g.cs": "sha256:8f8a21b8230cb1677bf7d10ac2573d54e17a4fdc9eb9dfa67661031527bf51b4",
     "Modern/SDL_net_macros.g.cs": "sha256:3d94253d1378cdbe240557a766460d86b26dc2ec9177fcd964c759456f465def"
   },
   "generator_inputs": {
@@ -706,7 +717,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
     "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:11824200b648e7be2ccfbb03e4138f0627e5f98af5ace6dbc45940305d94afae",
     "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:0eeff759cbf4699ce53c81486601295df76b37e37e3b3c68db16d1c39caa1d5b",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:0fca2b446eae436b20d87a076e4d571d259a6aae2d20c70bf6e59fa5c8073d5f",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:eec98b00fb64024c198bf0630b7c600125434086f155ba6eb0b1baecc9611543",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -740,7 +751,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Net/SDL2.Net.csproj": "sha256:ac27a0e8c7cde2a721a2e02e20773ca6b3abff64f8e79c66a965e8dc78d28108"
   },
-  "generator_source_fingerprint": "sha256:c4c277d3e22d77adb540c535b5eaacfe6e1020a6944bcf4d2b1641f09195cca4",
+  "generator_source_fingerprint": "sha256:59314d80cc3ccc563bb9988ad1eccfb8c464249e187deed0e1870b7e50dc9ae7",
   "header_count": 1,
   "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
   "header_input_count": 106,

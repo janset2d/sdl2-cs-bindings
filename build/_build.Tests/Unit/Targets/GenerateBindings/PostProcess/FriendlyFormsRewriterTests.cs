@@ -60,6 +60,9 @@ public sealed class FriendlyFormsRewriterTests
             .IsEqualTo("friendly-forms: sdl2-core: 'SDL_ReadPixels' has text or a pointer in rect and pixels: describe it in friendly_forms or name it in raw_forms.");
         await Assert.That(Errors(With("SDL_LoadBytes", "file utf8, size out")))
             .IsEqualTo("friendly-forms: sdl2-core: 'SDL_LoadBytes' has text or a pointer in file and size and return: describe it in friendly_forms or name it in raw_forms.");
+        const string queue = "nint data, [NativeTypeName(\"Uint32\")] uint ";
+        await Assert.That(Errors(Profile with { FriendlyForms = Profile.FriendlyForms.Remove("SDL_Queue") }, queue + "len", queue + "maxlen"))
+            .IsEqualTo("friendly-forms: sdl2-core: 'SDL_Queue' has text or a pointer in data: describe it in friendly_forms or name it in raw_forms.");
     }
 
     [Test]

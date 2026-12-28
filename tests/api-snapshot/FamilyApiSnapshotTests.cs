@@ -12,6 +12,7 @@ public sealed class FamilyApiSnapshotTests
         ("Mixer", "netstandard2.0"), ("Mixer", "net472"), ("Mixer", "net10.0"), ("Mixer", "net11.0"),
         ("Ttf", "netstandard2.0"), ("Ttf", "net472"), ("Ttf", "net10.0"), ("Ttf", "net11.0"),
         ("Gfx", "netstandard2.0"), ("Gfx", "net472"), ("Gfx", "net10.0"), ("Gfx", "net11.0"),
+        ("Net", "netstandard2.0"), ("Net", "net472"), ("Net", "net10.0"), ("Net", "net11.0"),
     ];
 
     public static IEnumerable<string> Families() =>

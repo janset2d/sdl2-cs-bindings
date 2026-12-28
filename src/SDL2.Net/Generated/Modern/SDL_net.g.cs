@@ -262,6 +262,16 @@ namespace Janset.SDL2.Net
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDLNet_TCP_Recv([NativeTypeName("TCPsocket")] TCPsocket sock, [NativeTypeName("void*")] nint data, int maxlen);
 
+        /// <include file='../Documentation/SDL_net.xml' path='doc/member[@name="SDLNet_TCP_Recv(TCPsocket, Span{byte})"]/*'/>
+        public static int SDLNet_TCP_Recv(TCPsocket sock, Span<byte> data)
+        {
+            byte dataEmpty = default;
+            fixed (byte* dataPointer = data)
+            {
+                return SDLNet_TCP_Recv(sock, (nint)(dataPointer != null ? dataPointer : &dataEmpty), data.Length);
+            }
+        }
+
         /// <include file='../Documentation/SDL_net.xml' path='doc/member[@name="SDLNet_TCP_Close"]/*'/>
         [LibraryImport("SDL2_net")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

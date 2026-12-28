@@ -104,7 +104,7 @@ one that can go past the length it was given, such as the HID functions, whose b
 length negative.
 A friendly form guards the memory that the caller passes and nothing else. A handle that was destroyed is as wrong as in C.
 An untyped `default` for an `in` parameter means the pointer form; write `default(SDL_Rect)`.
-A pointer that C calls `void *` is a `nint` here. With a length beside it, it is a buffer: the friendly form takes a span of bytes, and the
+A pointer that C calls `void *` is a `nint` here. With a length beside it, named `len`, `maxlen`, `size` or `…pitch`, it is a buffer: the friendly form takes a span of bytes, and the
 roster asks for a decision as for a typed pointer. `SDL_RWread` and `SDL_RWwrite` count elements of a size in C; their forms count bytes.
 Without a length it is a value that SDL hands on, such as the user data of a callback.
 

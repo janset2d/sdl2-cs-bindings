@@ -5,10 +5,6 @@ project(native-smoke LANGUAGES C)
 # Build options
 # ---------------------------------------------------------------------------
 option(SMOKE_INTERACTIVE "Enable interactive mode (real display + audio)" OFF)
-# sdl2-net is in native scope today but remains a managed-package placeholder.
-# Give CI / contributors a safe off-switch for triplets where the upstream vcpkg
-# port is flaky so a net-only failure does not block the rest of the native smoke.
-option(SMOKE_INCLUDE_NET "Include SDL2_net in the native smoke harness" ON)
 
 # ---------------------------------------------------------------------------
 # SDL2 core + all satellites via vcpkg
@@ -19,9 +15,7 @@ find_package(SDL2_image CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PAT
 find_package(SDL2_mixer CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 find_package(SDL2_ttf   CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 find_package(SDL2_gfx   CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
-if(SMOKE_INCLUDE_NET)
-    find_package(SDL2_net CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
-endif()
+find_package(SDL2_net   CONFIG REQUIRED PATHS "${layout_install}" NO_DEFAULT_PATH)
 
 # ---------------------------------------------------------------------------
 # Executable
@@ -63,12 +57,8 @@ target_link_libraries(native-smoke PRIVATE
     SDL2_mixer::SDL2_mixer
     SDL2_ttf::SDL2_ttf
     SDL2_gfx::SDL2_gfx
+    SDL2_net::SDL2_net
 )
-
-if(SMOKE_INCLUDE_NET)
-    target_link_libraries(native-smoke PRIVATE SDL2_net::SDL2_net)
-    target_compile_definitions(native-smoke PRIVATE SMOKE_INCLUDE_NET=1)
-endif()
 
 if(SMOKE_INTERACTIVE)
     target_compile_definitions(native-smoke PRIVATE SMOKE_INTERACTIVE=1)

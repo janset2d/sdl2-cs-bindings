@@ -30,6 +30,14 @@ internal static class LayoutMappings
         Add<Mixer.Mix_Fading>,
         Add<Mixer.Mix_Music>,
         Add<Mixer.Mix_MusicType>,
+        Add<Net.IPaddress>,
+        Add<Net.SDLNet_GenericSocket>,
+        Add<Net.SDLNet_GenericSocketPtr>,
+        Add<Net.SDLNet_SocketSet>,
+        Add<Net.TCPsocket>,
+        Add<Net.UDPpacket>,
+        Add<Net.UDPpacketPtr>,
+        Add<Net.UDPsocket>,
         Add<SDL_ArrayOrder>,
         Add<SDL_AssertData>,
         Add<SDL_AssertDataPtr>,
@@ -240,6 +248,7 @@ internal static class LayoutMappings
         ("SDL2_gfx", typeof(Gfx.FPSmanager).Assembly),
         ("SDL2_image", typeof(Image.IMG_Animation).Assembly),
         ("SDL2_mixer", typeof(Mixer.Mix_Chunk).Assembly),
+        ("SDL2_net", typeof(Net.IPaddress).Assembly),
         ("SDL2_ttf", typeof(Ttf.TTF_Font).Assembly)
     ];
 
@@ -254,21 +263,28 @@ internal static class LayoutMappings
     internal static readonly string[] RecordPointers =
     [
         "IMG_AnimationPtr", "Mix_ChunkPtr", "SDL_AssertDataPtr", "SDL_FingerPtr", "SDL_PalettePtr", "SDL_PixelFormatPtr", "SDL_SurfacePtr",
-        "SDL_hid_device_infoPtr"
+        "SDL_hid_device_infoPtr", "SDLNet_GenericSocketPtr", "UDPpacketPtr"
     ];
 
     internal static readonly string[] Handles =
     [
         "SDL_AudioStream", "SDL_GameController", "SDL_Haptic", "SDL_hid_device", "SDL_Joystick", "SDL_Cursor",
         "SDL_cond", "SDL_mutex", "SDL_sem", "SDL_Renderer", "SDL_Texture", "SDL_Sensor", "SDL_Thread",
-        "SDL_Window", "SDL_GLContext", "SDL_MetalView", "Mix_Music", "TTF_Font"
+        "SDL_Window", "SDL_GLContext", "SDL_MetalView", "Mix_Music", "TTF_Font",
+        "TCPsocket", "UDPsocket", "SDLNet_SocketSet"
     ];
 
     internal static readonly string[] Quarantined = ["SDL_RWops", "SDL_SysWMmsg"];
 
     /// <summary>Value types that only managed code sees; no record, parameter or return value uses them.</summary>
     internal static readonly string[] ManagedOnly =
-        ["SDL2/PreformattedText", "SDL2/NativeText", "SDL2_image/NativeText", "SDL2_mixer/NativeText", "SDL2_ttf/NativeText"];
+    [
+        "SDL2/PreformattedText", "SDL2/NativeText", "SDL2_image/NativeText", "SDL2_mixer/NativeText", "SDL2_net/PreformattedText",
+        "SDL2_net/NativeText", "SDL2_ttf/NativeText"
+    ];
+
+    /// <summary>C names this record by its tag only, because the typedef is a pointer to it.</summary>
+    internal static readonly Dictionary<Type, string> Tags = new() { [typeof(Net.SDLNet_GenericSocket)] = "_SDLNet_GenericSocket" };
 
     /// <summary>The system whose C compiler has to measure a member that needs a header of that system. It may be absent on the others, and no other member may be.</summary>
     internal static readonly Dictionary<string, string> MeasuredOn = new(StringComparer.Ordinal)
