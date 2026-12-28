@@ -73,6 +73,13 @@ dotnet add package Janset.SDL2.Core --prerelease
 dotnet add package Janset.SDL2.Image --prerelease
 ```
 
+The namespace of Core is `Janset.SDL2`, without the last part of the package name. The others have the name of their package:
+
+```csharp
+using Janset.SDL2;         // class SDL
+using Janset.SDL2.Image;   // class SDL_image
+```
+
 Native dependencies are pulled transitively; do not add a separate `.Native` reference for ordinary
 use. Use a coherent release wave for related families. There is no all-in-one metapackage to install
 yet. To build the packages yourself, follow the [development guide](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/developing.md).
