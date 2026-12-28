@@ -34,8 +34,13 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
         Execute("dotnet", description, arguments, workingDirectory, echoStdout: true, environmentVariables: null);
     }
 
-    /// <summary>Publishes with <c>dotnet publish</c> and then starts each program, which must end with 0.</summary>
-    public void PublishAndRun(string description, ProcessArgumentBuilder arguments, IReadOnlyList<FilePath> programs, DirectoryPath workingDirectory)
+    /// <summary>Publishes with <c>dotnet publish</c> and then starts each program with the argument, which must end with 0.</summary>
+    public void PublishAndRun(
+        string description,
+        ProcessArgumentBuilder arguments,
+        IReadOnlyList<FilePath> programs,
+        string programArgument,
+        DirectoryPath workingDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(description);
         ArgumentNullException.ThrowIfNull(arguments);
@@ -47,7 +52,7 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
 
         foreach (var program in programs)
         {
-            Execute(program.FullPath, $"after {description}", new ProcessArgumentBuilder(), workingDirectory, echoStdout: true, environmentVariables: null);
+            Execute(program.FullPath, $"after {description}", new ProcessArgumentBuilder().Append(programArgument), workingDirectory, echoStdout: true, environmentVariables: null);
         }
     }
 

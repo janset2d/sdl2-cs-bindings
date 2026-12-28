@@ -215,20 +215,22 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             {
                 var publishPath = workingRoot.Combine("native-aot").Combine(tfm);
                 PublishAndRun(
-                    NativeAotProject, $"-r {_runtimeProfile.Rid}", publishPath, [publishPath],
+                    NativeAotProject, $"-r {_runtimeProfile.Rid} -o \"{publishPath}\"", [publishPath], programArgument: string.Empty,
                     smokePackages, familyVersions, packagesCache, feedPath, tfm, context.BuildConfiguration);
             }
 
             if (_runtimeProfile.Family == RuntimeFamily.Windows && tfm.StartsWith("net4", StringComparison.OrdinalIgnoreCase))
             {
-                var buildPath = NetFrameworkProject.GetDirectory().Combine("bin").Combine(context.BuildConfiguration).Combine(tfm);
                 var holdsX64 = context.GetFiles($"{packagesCache}/*/*/runtimes/win-x64/native/SDL2.dll").Count > 0;
 
-                foreach (var platform in FrameworkPlatformArguments(_runtimeProfile.Rid, holdsX64))
+                foreach (var (platformTarget, architecture) in FrameworkPrograms(_runtimeProfile.Rid, holdsX64))
                 {
-                    var publishPath = workingRoot.Combine($"net-framework{platform.Split('=')[^1]}");
+                    // Own folders: the compiler step does not see a changed PlatformTarget and would keep the program of the run before.
+                    var artifacts = workingRoot.Combine("net-framework").Combine(platformTarget ?? "none");
+                    var platform = platformTarget is null ? "-p:SmokeWithoutPlatformTarget=true" : $"-p:PlatformTarget={platformTarget}";
+                    var output = $"{NetFrameworkProject.GetFilenameWithoutExtension()}/{context.BuildConfiguration.ToLowerInvariant()}";
                     PublishAndRun(
-                        NetFrameworkProject, platform, publishPath, [buildPath, publishPath],
+                        NetFrameworkProject, $"{platform} --artifacts-path \"{artifacts}\"", [artifacts.Combine($"bin/{output}"), artifacts.Combine($"publish/{output}")], architecture,
                         smokePackages, familyVersions, packagesCache, feedPath, tfm, context.BuildConfiguration);
                 }
             }
@@ -409,23 +411,23 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
     }
 
     /// <summary>
-    /// A RID or a Platform would hide a wrong choice of the packages, so the project gets PlatformTarget or nothing. Without one it runs
-    /// as x64, on Windows ARM64 too, and packages of a local run hold the libraries of one RID only.
+    /// What a project names and the architecture that its process must have. A RID or a Platform would hide a wrong choice of the packages.
+    /// Without a PlatformTarget it is x64, on Windows ARM64 too, but packages of a local run hold the libraries of one RID only.
     /// </summary>
-    private static string[] FrameworkPlatformArguments(string rid, bool holdsX64) =>
+    private static (string? PlatformTarget, string Architecture)[] FrameworkPrograms(string rid, bool holdsX64) =>
         rid switch
         {
-            "win-x86" => ["-p:PlatformTarget=x86"],
-            "win-arm64" when holdsX64 => ["-p:PlatformTarget=ARM64", ""],
-            "win-arm64" => ["-p:PlatformTarget=ARM64"],
-            _ => [""],
+            "win-x86" => [("x86", "X86")],
+            "win-arm64" when holdsX64 => [("ARM64", "Arm64"), (null, "X64")],
+            "win-arm64" => [("ARM64", "Arm64")],
+            _ => [(null, "X64")],
         };
 
     private void PublishAndRun(
         FilePath project,
-        string architectureArguments,
-        DirectoryPath publishPath,
+        string projectArguments,
         IReadOnlyList<DirectoryPath> startFrom,
+        string programArgument,
         IReadOnlyList<SmokePackage> smokePackages,
         PackageFamilyVersionSet familyVersions,
         DirectoryPath packagesCache,
@@ -443,15 +445,13 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             .Append(buildConfiguration)
             .Append("-f")
             .Append(tfm)
-            .Append(architectureArguments)
-            .Append("-o")
-            .AppendQuoted(publishPath.FullPath);
+            .Append(projectArguments);
 
         AppendFeedArguments(arguments, packagesCache, feedPath);
         AppendSmokePackageVersionProperties(arguments, smokePackages, familyVersions);
 
         var programs = startFrom.Select(folder => folder.CombineWithFilePath(file)).ToList();
-        _runner.PublishAndRun($"publish {name} ({tfm}) {architectureArguments}", arguments, programs, _pathService.RepoRoot);
+        _runner.PublishAndRun($"publish {name} ({tfm}) {programArgument}", arguments, programs, programArgument, _pathService.RepoRoot);
     }
 
     private static void AppendNet4xPlatformArgument(ProcessArgumentBuilder arguments, string rid, string tfm)

@@ -57,7 +57,9 @@ do not remove all operating-system dependencies.
 
 **macOS requires 11.0 or newer.** .NET 10 and 11 themselves need a newer one.
 
-**A .NET Framework program** gets the native libraries that fit its process. Without a `PlatformTarget` that is normally x64.
+**.NET Framework** needs `PackageReference`; `packages.config` is not supported. On Windows a program gets the native libraries that fit
+its process, normally x64 when it names no `PlatformTarget`. For a library or a test that another program loads, set `PlatformTarget` to
+the architecture of that program.
 
 The [manifest](https://github.com/janset2d/sdl2-cs-bindings/blob/master/build/manifest.json) owns the
 native matrix and exact upstream versions. Managed framework targets are defined in

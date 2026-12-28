@@ -100,6 +100,10 @@ A .NET Framework program loads a native library from its own folder, which holds
 [consumer targets](../../src/native/_shared/Janset.SDL2.Native.Common.targets) therefore select the DLLs that fit the final
 `PlatformTarget`, and MSBuild copies, publishes and cleans them. AnyCPU gets x64, on Windows ARM64 too, or x86 with
 `Prefer32Bit`. `RuntimeIdentifier` and `Platform` count only through the `PlatformTarget` that the SDK derives from them.
+The packages have `buildTransitive` targets only, which `packages.config` does not import.
+
+A program that brings its own library, on any framework, keeps ours out with
+`<PackageReference Include="Janset.SDL2.Core.Native" ExcludeAssets="all" />` and the version of the managed package.
 
 ## Unix identity and visibility
 

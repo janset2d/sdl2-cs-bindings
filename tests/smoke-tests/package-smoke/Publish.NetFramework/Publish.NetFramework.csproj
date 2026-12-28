@@ -6,8 +6,8 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <TargetFrameworks></TargetFrameworks>
-    <!-- Janset.Smoke.props names an architecture. A user's project does not. -->
-    <PlatformTarget></PlatformTarget>
+    <!-- Janset.Smoke.props names an architecture. Cake takes it away to test a project that names none. -->
+    <PlatformTarget Condition="'$(SmokeWithoutPlatformTarget)' == 'true'"></PlatformTarget>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx</JansetSmokeSdl2Families>

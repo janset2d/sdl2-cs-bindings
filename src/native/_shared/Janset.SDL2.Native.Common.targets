@@ -234,8 +234,9 @@
   <!--
     .NETFramework on Windows: the DLLs of the architecture that the process will have. Only PlatformTarget says
     that, after ResolvePackageAssets: there the SDK selects the win-x86 DLLs for a project that names no
-    architecture, and then compiles its program as AnyCPU. An old-style project has only the second hook.
-    An AnyCPU program runs as x64, on Windows ARM64 too, unless it asks for something else.
+    architecture, and then compiles its program as AnyCPU, or as x86 when Microsoft.NETCore.Platforms is among
+    its dependencies. An old-style project has only the second hook. An AnyCPU program runs as x64, on Windows
+    ARM64 too, unless it prefers something else.
   -->
   <Target Name="_JansetSdlNativeSelectDllsForFrameworkWindows"
           BeforeTargets="ResolveLockFileCopyLocalFiles;ResolveAssemblyReferences"
@@ -243,14 +244,16 @@
 
     <PropertyGroup>
       <_JansetSdlOsArch>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</_JansetSdlOsArch>
-      <_JansetSdlProcessArch Condition="'$(PlatformTarget)' != 'AnyCPU'">$(PlatformTarget.ToLowerInvariant())</_JansetSdlProcessArch>
-      <_JansetSdlProcessArch Condition="'$(_JansetSdlProcessArch)' == '' and ('$(Prefer32Bit)' == 'true' or '$(_JansetSdlOsArch)' == 'X86')">x86</_JansetSdlProcessArch>
+      <_JansetSdlProcessArch Condition="'$(PlatformTarget)' != 'AnyCPU' and '$(PlatformTarget)' != 'anycpu32bitpreferred'">$(PlatformTarget.ToLowerInvariant())</_JansetSdlProcessArch>
+      <_JansetSdlProcessArch Condition="'$(_JansetSdlProcessArch)' == '' and ('$(Prefer32Bit)' == 'true' or '$(PlatformTarget)' == 'anycpu32bitpreferred' or '$(_JansetSdlOsArch)' == 'X86')">x86</_JansetSdlProcessArch>
       <_JansetSdlArchDependsOnMachine Condition="'$(_JansetSdlProcessArch)' == '' and '$(PreferNativeArm64)' == 'true'">true</_JansetSdlArchDependsOnMachine>
       <_JansetSdlProcessArch Condition="'$(_JansetSdlArchDependsOnMachine)' == 'true' and '$(_JansetSdlOsArch)' == 'Arm64'">arm64</_JansetSdlProcessArch>
       <_JansetSdlProcessArch Condition="'$(_JansetSdlProcessArch)' == ''">x64</_JansetSdlProcessArch>
     </PropertyGroup>
 
     <ItemGroup>
+      <!-- A project that brings its own library excludes ours. -->
+      <_JansetSdlNativePayload Remove="@(PackageReference)" Condition="$([System.String]::Copy('%(PackageReference.ExcludeAssets)').ToLowerInvariant().Contains('native'))" />
       <_JansetSdlNativeDll Include="%(_JansetSdlNativePayload.PackageRoot)runtimes/win-*/native/*.dll" />
       <NativeCopyLocalItems Remove="@(_JansetSdlNativeDll)" />
       <_JansetSdlSelectedNativeDll Include="%(_JansetSdlNativePayload.PackageRoot)runtimes/win-$(_JansetSdlProcessArch)/native/*.dll" />
@@ -258,7 +261,7 @@
     </ItemGroup>
 
     <Error Code="JANSET_SDL_NATIVE_ARCH_UNSUPPORTED"
-           Condition="'@(_JansetSdlSelectedNativeDll)' == ''"
+           Condition="'@(_JansetSdlNativePayload)' != '' and '@(_JansetSdlSelectedNativeDll)' == ''"
            Text="The Janset.SDL2 packages hold no native libraries for win-$(_JansetSdlProcessArch). Set PlatformTarget to x64, x86 or ARM64." />
 
     <Warning Code="JANSET_SDL_NATIVE_ARCH_DEPENDS_ON_MACHINE"
