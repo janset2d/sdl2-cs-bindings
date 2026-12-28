@@ -142,7 +142,7 @@ jobs:
       - uses: ./.github/actions/dotnet-setup
       - run: dotnet tool restore
         id: tools
-      - run: dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,.nuget/**,temp/**,**/bin/**,**/obj/**"
+      - run: dotnet tool run slopwatch analyze --fail-on warning --exclude "artifacts/**,external/**,vcpkg_installed/**,temp/**,**/bin/**,**/obj/**"
       # The checks below do not depend on each other, so one run shows every failure.
       - name: Compare the clones with their baselines
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
