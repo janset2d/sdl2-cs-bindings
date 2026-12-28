@@ -160,8 +160,9 @@ static void test_sdl2_core(void)
     printf("\n=== SDL2 Core ===\n");
 
 #ifndef SMOKE_INTERACTIVE
-    SDL_SetHint(SDL_HINT_VIDEODRIVER, "dummy");
-    SDL_SetHint(SDL_HINT_AUDIODRIVER, "dummy");
+    /* An environment variable wins over a hint of a lower priority. */
+    SDL_SetHintWithPriority(SDL_HINT_VIDEODRIVER, "dummy", SDL_HINT_OVERRIDE);
+    SDL_SetHintWithPriority(SDL_HINT_AUDIODRIVER, "dummy", SDL_HINT_OVERRIDE);
 #endif
 
     int rc = SDL_Init(SDL_INIT_AUDIO | SDL_INIT_TIMER | SDL_INIT_VIDEO);

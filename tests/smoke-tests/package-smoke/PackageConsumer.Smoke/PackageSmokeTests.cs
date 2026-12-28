@@ -482,8 +482,9 @@ public sealed class PackageSmokeTests
 
     private static void ConfigureHeadlessDrivers()
     {
-        SDL.SDL_SetHint(SDL.SDL_HINT_VIDEODRIVER, "dummy");
-        SDL.SDL_SetHint(SDL.SDL_HINT_AUDIODRIVER, "dummy");
+        // An environment variable wins over a hint of a lower priority.
+        SDL.SDL_SetHintWithPriority(SDL.SDL_HINT_VIDEODRIVER, "dummy", SDL_HintPriority.SDL_HINT_OVERRIDE);
+        SDL.SDL_SetHintWithPriority(SDL.SDL_HINT_AUDIODRIVER, "dummy", SDL_HintPriority.SDL_HINT_OVERRIDE);
     }
 
     private static bool IsDummyAudioDriverRegistered()
