@@ -147,7 +147,7 @@ its shape checks do not require installed headers, but the other checks require 
   [family roster](../architecture/binding-generation.md#configuration-owns-scope-code-owns-mechanism). Use a `*` only where every name that fits means the same.
 - **C long:** list affected functions, not ABI type rules. Inspect signed and unsigned input/return
   declarations semantically; avoid grep patterns that confuse long long, double or identifier names.
-- **Friendly forms:** a new function with a text or a data pointer stops the generation until it stands in `friendly_forms` or in
+- **Friendly forms:** a new function with a text, a data pointer or a `void *` with a number beside it stops the generation until it stands in `friendly_forms` or in
   `raw_forms`. Read its header and its source first: who frees the memory, whether SDL keeps the pointer, whether it reads,
   fills or changes the value, what NULL means, what holds the length, and which encoding a text has. Any doubt means `raw_forms` with the reason.
   The header is not enough for a span: look at every backend, because one that goes past the length damages foreign memory without

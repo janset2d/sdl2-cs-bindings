@@ -74,7 +74,6 @@ It stays silent about these, so look for them yourself:
 
 | Look for | How |
 |---|---|
-| A `void *` whose length has another name than `len`, `maxlen`, `size` or `…pitch` | `git grep --untracked -nE 'void ?\*"\)\] nint' src/SDL2.Net/Generated/Modern`. Each hit has a form with a span below it, or is a value that SDL only hands on |
 | An inline function of the header | It is translated without a question. Compile, and read its body: a cast between two handles or a compiler builtin does not work in C# |
 | A struct that the header names only by its tag | `grep '^} \*' vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_net.h`. Decide between a handle and an entry in `records` |
 | A new constant | Read the constants at the end of the generated class. Exclude what describes the C compiler |

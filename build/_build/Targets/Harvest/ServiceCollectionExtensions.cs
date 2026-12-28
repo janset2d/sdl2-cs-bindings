@@ -1,4 +1,5 @@
 using Build.Host.Cake;
+using Build.Host.Runtime;
 using Build.Targets.Harvest.Models;
 using Build.Targets.Harvest.Reporting;
 using Build.Targets.Harvest.Services;
@@ -35,7 +36,7 @@ public static class ServiceCollectionExtensions
             var currentRid = env.Platform.Rid();
             return currentRid switch
             {
-                Rids.WinX64 or Rids.WinX86 or Rids.WinArm64 => new WindowsDumpbinScanner(context),
+                Rids.WinX64 or Rids.WinX86 or Rids.WinArm64 => new WindowsDumpbinScanner(context, provider.GetRequiredService<IRuntimeProfile>()),
                 Rids.LinuxX64 or Rids.LinuxArm64 => new LinuxLddScanner(context),
                 Rids.OsxX64 or Rids.OsxArm64 => new MacOtoolScanner(context),
                 _ => throw new NotSupportedException($"Unsupported OS for IRuntimeScanner: {currentRid}"),

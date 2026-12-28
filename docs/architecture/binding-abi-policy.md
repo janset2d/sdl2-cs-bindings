@@ -67,9 +67,9 @@ the header promises a text.
 `SDL.PtrToStringUTF8` turns the pointer into a string on every framework, `null` for NULL, and frees nothing: a read that frees makes the second read an error.
 A text that SDL allocates for the caller, such as the clipboard, goes back to SDL as soon as it is copied. Only who calls
 `<CName>Ptr` frees it with `SDL_free`. The bytes are read as UTF-8, as the headers say, but SDL passes some on as the system has them:
-a path on Linux, an old X11 clipboard, and the name of a host on Windows. What is not UTF-8 there shows replacement characters, and the pointer form has the bytes.
+a path on Linux, and an old X11 clipboard. What is not UTF-8 there shows replacement characters, and the pointer form has the bytes.
 SDL's own rules hold until the copy is made: another thread must not remove the device or reuse the buffer
-that the text comes from. The name of a host is a `string` too: DNS knows only ASCII, which is the same in every encoding that a resolver uses. `SDL_GetHint` can return an environment variable, which Windows gives in the code
+that the text comes from. `SDL_GetHint` can return an environment variable, which Windows gives in the code
 page of the process.
 `friendly_forms` in the manifest names what stands for each text and each pointer of a function, and `raw_forms` the
 functions that only have their pointer form, with the reason.
@@ -104,9 +104,9 @@ one that can go past the length it was given, such as the HID functions, whose b
 length negative.
 A friendly form guards the memory that the caller passes and nothing else. A handle that was destroyed is as wrong as in C.
 An untyped `default` for an `in` parameter means the pointer form; write `default(SDL_Rect)`.
-A pointer that C calls `void *` is a `nint` here. With a length beside it, named `len`, `maxlen`, `size` or `…pitch`, it is a buffer: the friendly form takes a span of bytes, and the
-roster asks for a decision as for a typed pointer. `SDL_RWread` and `SDL_RWwrite` count elements of a size in C; their forms count bytes.
-Without a length it is a value that SDL hands on, such as the user data of a callback.
+A pointer that C calls `void *` is a `nint` here. With a number or the address of one beside it, whatever its name, the roster asks for a decision as for a typed pointer.
+When the number is its length, it is a buffer, and the friendly form takes a span of bytes. `SDL_RWread` and `SDL_RWwrite` count elements of a size in C; their forms count bytes.
+Without a number it is a value that SDL hands on, such as the user data of a callback.
 
 Pixels need `(rows - 1) * pitch` bytes and the bytes of the last row. YV12, IYUV, NV12 and NV21 in one buffer need whole rows, `height * pitch` and
 then `2 * ((height + 1) / 2) * ((pitch + 1) / 2)`, because a conversion in place copies the last row up to its pitch; for every other call
@@ -123,7 +123,7 @@ ownership of returned native storage unless the SDL contract explicitly requires
 
 Trace functions to pinned public headers, or an explicitly required declaration from an excluded
 umbrella header. Core dynapi/export evidence validates function **names**, not signatures or layouts.
-Satellites use their public declaration/export evidence: Image/Mixer/Ttf/Net use DECLSPEC; gfx uses
+Satellites use their public declaration/export evidence: Image/Mixer/Ttf use DECLSPEC; gfx uses
 per-header scope macros. Attribute platform-only functions to their exposing view. Startup glue,
 application entry points and dynapi internals are not ordinary public functions.
 
