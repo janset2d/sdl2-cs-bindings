@@ -6,10 +6,9 @@ Janset2D, not a game engine or a high-level game-object wrapper.
 
 ## Status
 
-**Under development; the first public NuGet preview has not shipped.** Internal package waves are
-used for validation. The bindings are generated from the headers of the SDL versions that the packages carry. SDL3, SDL2.Net and convenience metapackages are planned, not available packages.
-See the [roadmap](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/ROADMAP.md) for current
-coverage and release work. Do not treat an internal wave as a stable public API.
+**Public preview.** The packages are prereleases on [nuget.org](https://www.nuget.org/profiles/janset2d). They are meant to work, but the
+API may still change before the stable release. The bindings are generated from the headers of the SDL versions that the packages carry. SDL3, SDL2.Net and convenience metapackages are planned, not available packages.
+See the [roadmap](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/ROADMAP.md) for what comes next.
 
 ## Why these bindings?
 
@@ -37,7 +36,6 @@ Samples are separate work. Low-level SDL semantics and resource ownership remain
 | Janset.SDL2.Ttf | Font rendering and HarfBuzz text shaping |
 | Janset.SDL2.Gfx | Graphics primitives and rotozoom; a `...Color` function takes `0xRRGGBBAA` |
 
-These are the implemented package families, not a claim that they are published on nuget.org.
 SDL2.Net will add networking. Planned SDL3 coverage is Core, Image, Mixer and Ttf; it will coexist
 with SDL2 rather than replacing the SDL2 package identities.
 
@@ -68,7 +66,7 @@ Use package metadata for the framework assets in a specific published wave.
 
 ## Getting started
 
-Once the public preview is published, select the managed family packages you need:
+Select the managed family packages you need:
 
 ```bash
 dotnet add package Janset.SDL2.Core --prerelease
@@ -77,8 +75,7 @@ dotnet add package Janset.SDL2.Image --prerelease
 
 Native dependencies are pulled transitively; do not add a separate `.Native` reference for ordinary
 use. Use a coherent release wave for related families. There is no all-in-one metapackage to install
-yet. Until public previews exist, developer dogfooding uses the local/internal package procedure in
-the [development guide](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/developing.md).
+yet. To build the packages yourself, follow the [development guide](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/engineering/developing.md).
 
 Mixer intentionally excludes LGPL backends such as mpg123 and FluidSynth. The
 [codec registry](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/architecture/native-build.md#codecs-and-attribution)
