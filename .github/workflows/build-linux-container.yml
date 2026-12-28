@@ -1,0 +1,175 @@
+# Build the Janset SDL Linux builder image and push it to GHCR.
+#
+# Two native runners build it, ubuntu-24.04 for amd64 and ubuntu-24.04-arm for arm64, and
+# `docker buildx imagetools create` joins both under one name.
+#
+# Two tags are published per run:
+#   - `almalinux8-<yyyymmdd>-<short-sha>`  (never moves)
+#   - `almalinux8-latest`                  (the newest one; manifest.json uses it)
+#
+# It runs by hand, with `push: false` for a build that publishes nothing, and on the first of every
+# month to take the security updates of the distribution.
+#
+# The image has a package name of its own. The focal image before it stays under
+# `sdl2-bindings-linux-builder`, out of reach of the clean-up below.
+#
+name: Build Linux Container
+
+on:
+  workflow_dispatch:
+    inputs:
+      push:
+        description: "Push to GHCR (false = dry-run build only, no registry write)"
+        type: boolean
+        required: true
+        default: true
+  schedule:
+    - cron: '0 3 1 * *'  # 03:00 UTC, 1st of every month
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository_owner }}/sdl-bindings-linux-builder
+
+jobs:
+  build:
+    name: Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            platform: linux/amd64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            platform: linux/arm64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        if: ${{ inputs.push != false || github.event_name == 'schedule' }}
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./docker
+          file: ./docker/linux-builder.Dockerfile
+          platforms: ${{ matrix.platform }}
+          # SLSA provenance + SBOM attestations are disabled intentionally:
+          # with attestation on, each arch pushes 2 manifests (runtime +
+          # attestation) and the multi-arch image index references both.
+          # The attestation manifests are tagless and look like "untagged
+          # versions" to GHCR retention tooling, which then prunes them as
+          # noise — breaking multi-arch pull because a runtime manifest
+          # gets swept up in the same sweep. Attestations buy little for an
+          # internal CI toolchain image (Dockerfile is public in-repo, image
+          # is rebuild-from-source on every workflow run). Re-enable only if
+          # the image is promoted to a public consumer-facing surface and
+          # retention is reworked to ignore attestation manifests.
+          provenance: false
+          sbom: false
+          # push-by-digest outputs a content-addressed digest per arch; merge
+          # job stitches the two digests into a single multi-arch manifest.
+          outputs: >-
+            type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=${{ inputs.push != false || github.event_name == 'schedule' }}
+
+      - name: Export digest to artifact
+        if: ${{ inputs.push != false || github.event_name == 'schedule' }}
+        run: |
+          mkdir -p /tmp/digests
+          digest="${{ steps.build.outputs.digest }}"
+          echo "${digest}" > "/tmp/digests/${{ matrix.arch }}"
+          echo "Exported digest for ${{ matrix.arch }}: ${digest}"
+
+      - name: Upload digest artifact
+        if: ${{ inputs.push != false || github.event_name == 'schedule' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: /tmp/digests/${{ matrix.arch }}
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: Merge multi-arch manifest
+    needs: build
+    # Skip the merge on dry-run builds — nothing was pushed, nothing to merge.
+    if: ${{ inputs.push != false || github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: /tmp/digests
+          pattern: digest-*
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute tags
+        id: tags
+        run: |
+          DATE="$(date -u +%Y%m%d)"
+          SHA="${GITHUB_SHA::7}"
+          echo "immutable=almalinux8-${DATE}-${SHA}" >> "$GITHUB_OUTPUT"
+          echo "latest=almalinux8-latest" >> "$GITHUB_OUTPUT"
+
+      - name: Create multi-arch manifest (amd64 + arm64)
+        run: |
+          set -euxo pipefail
+          cd /tmp/digests
+          IMG="${REGISTRY}/${IMAGE_NAME}"
+          AMD64_DIGEST="$(cat amd64)"
+          ARM64_DIGEST="$(cat arm64)"
+          docker buildx imagetools create \
+            --tag "${IMG}:${IMMUTABLE_TAG}" \
+            --tag "${IMG}:${LATEST_TAG}" \
+            "${IMG}@${AMD64_DIGEST}" \
+            "${IMG}@${ARM64_DIGEST}"
+        env:
+          IMMUTABLE_TAG: ${{ steps.tags.outputs.immutable }}
+          LATEST_TAG: ${{ steps.tags.outputs.latest }}
+
+      - name: Inspect published manifest
+        run: |
+          docker buildx imagetools inspect "${REGISTRY}/${IMAGE_NAME}:${IMMUTABLE_TAG}"
+        env:
+          IMMUTABLE_TAG: ${{ steps.tags.outputs.immutable }}
+
+  retention:
+    name: Prune untagged image versions
+    needs: merge
+    # Only run after a successful push; dry-run and schedule-dry-run both skip.
+    if: ${{ inputs.push != false || github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Delete untagged package versions
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: sdl-bindings-linux-builder
+          package-type: container
+          # GitHub counts the two per-processor images under a tag as untagged. Each run adds two, so
+          # this keeps the newest five runs whole; the tags of older ones point to deleted images.
+          min-versions-to-keep: 10
+          delete-only-untagged-versions: true

@@ -1,0 +1,442 @@
+# Janset.SDL2 / Janset.SDL3 release pipeline.
+#
+# CI stays thin here: jobs build the Cake host once, move artifacts between stages,
+# and invoke a single Cake target for each behavior boundary.
+#
+# Current flow:
+# - check-inputs refuses a run for both feeds.
+# - build-cake-host builds, tests, and publishes the Cake host artifact.
+# - resolve-versions writes artifacts/resolve-versions/versions.json.
+# - preflight validates manifest and packaging invariants against that resolved mapping.
+# - generate-matrix emits the RID matrix from build/manifest.json.
+# - harvest runs Harvest and NativeSmoke per RID, compares the generated bindings with that run's
+#   native layout receipt, then uploads per-RID harvest output and layout evidence.
+# - consolidate-harvest merges the per-RID harvest artifacts.
+# - pack creates the nupkg set from consolidated harvest output and versions.json.
+# - consumer-smoke re-enters the same RID matrix to install and test the packed artifacts.
+#
+# Staging publish runs for explicit workflow_dispatch with publish-staging checkbox.
+# Public publish runs for explicit workflow_dispatch with publish-public checkbox. It fills a private
+# staging group on nuget.org; a person promotes the group there.
+# The weekly schedule skips unless RELEASE_SCHEDULE_ENABLED is 'true'.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Version source: manifest-derived | explicit'
+        type: choice
+        required: true
+        default: manifest-derived
+        options:
+          - manifest-derived
+          - explicit
+      explicit-versions:
+        description: 'For mode=explicit: sdl2-core=2.32.0,sdl2-image=2.8.0,... (repeated --explicit-version shape)'
+        required: false
+      publish-staging:
+        description: 'Run the publish-staging job (push nupkgs to GitHub Packages).'
+        type: boolean
+        required: false
+        default: false
+      publish-public:
+        description: 'Run the publish-public job (upload into a private staging group on nuget.org).'
+        type: boolean
+        required: false
+        default: false
+  schedule:
+    - cron: '0 4 * * 1'
+
+concurrency:
+  # A gated-off scheduled run gets its own group, so it never replaces a dispatch that
+  # is queued behind a running release; enabled runs share the per-ref group and never
+  # cancel a running release.
+  group: ${{ github.event_name == 'schedule' && vars.RELEASE_SCHEDULE_ENABLED != 'true' && format('release-skip-{0}', github.run_id) || format('release-{0}', github.ref) }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  VERSIONS_FILE: artifacts/resolve-versions/versions.json
+
+jobs:
+  check-inputs:
+    # Every other job depends on this one, so the schedule gate skips the full matrix
+    # while the repository variable is unset.
+    name: Check Inputs
+    if: github.event_name != 'schedule' || vars.RELEASE_SCHEDULE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Refuse one run for both feeds
+        if: ${{ inputs.publish-staging && inputs.publish-public }}
+        run: |
+          echo "::error::Choose publish-staging or publish-public, not both. GitHub Packages could take versions that nuget.org then refuses."
+          exit 1
+
+  build-cake-host:
+    needs: [check-inputs]
+    uses: ./.github/workflows/build-cake-host.yml
+    with:
+      runner: ubuntu-24.04
+
+  resolve-versions:
+    # Emit artifacts/resolve-versions/versions.json once so downstream jobs reuse
+    # the same family/version mapping instead of resolving versions independently.
+    name: Resolve Versions
+    needs: [build-cake-host]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: ./.github/actions/dotnet-setup
+        with:
+          nuget-cache: 'false'
+      - uses: ./.github/actions/cake-host
+      - name: Resolve manifest-derived dispatch versions
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'manifest-derived' }}
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target ResolveVersionsFromManifest
+          --suffix=ci.${{ github.run_id }}.${{ github.run_attempt }}
+          --versions-file ${{ env.VERSIONS_FILE }}
+      - name: Resolve explicit dispatch versions
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'explicit' }}
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target ResolveVersionsFromExplicit
+          --explicit-versions "${{ inputs.explicit-versions }}"
+          --versions-file ${{ env.VERSIONS_FILE }}
+      - name: Upload versions.json
+        uses: actions/upload-artifact@v7
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions/versions.json
+          if-no-files-found: error
+          retention-days: 7
+
+  preflight:
+    # Validate manifest and packaging invariants against the resolved version mapping.
+    name: PreFlight
+    needs: [build-cake-host, resolve-versions]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/dotnet-setup
+        with:
+          nuget-cache: 'false'
+      - uses: ./.github/actions/cake-host
+      - name: Download versions.json
+        uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - name: Run PreFlightCheck
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target PreFlightCheck
+          --versions-file ${{ env.VERSIONS_FILE }}
+      - name: Check committed generation stamps
+        run: dotnet ./cake-host/Build.dll --target GenerateBindings --check
+
+  generate-matrix:
+    # Emit the RID matrix from build/manifest.json. Harvest and consumer-smoke
+    # both consume this output so they stay aligned on runners, triplets, and containers.
+    name: Generate Matrix
+    needs: [build-cake-host]
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/dotnet-setup
+        with:
+          nuget-cache: 'false'
+      - uses: ./.github/actions/cake-host
+      - name: Emit matrix JSON
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target GenerateMatrix
+      - name: Expose matrix as job output
+        id: matrix
+        run: |
+          # GitHub Actions matrix expansion reads the include[] array verbatim.
+          matrix_json=$(jq -c . artifacts/matrix/runtimes.json)
+          echo "matrix=${matrix_json}" >> "$GITHUB_OUTPUT"
+      - name: Upload matrix artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: generate-matrix-output
+          path: artifacts/matrix/runtimes.json
+          retention-days: 7
+
+  harvest:
+    # Run Harvest, NativeSmoke and the layout comparison on the same runner. The harvested output and
+    # the native measurements stay on disk between steps, so both sides come from one checkout and run.
+    name: Harvest + NativeSmoke (${{ matrix.rid }})
+    needs: [build-cake-host, preflight, generate-matrix]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container_image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: ./.github/actions/dotnet-setup
+        with:
+          extra-versions: 10.0.x
+          nuget-cache: 'false'
+      - uses: ./.github/actions/platform-build-prereqs
+      - uses: ./.github/actions/vcpkg-setup
+        with:
+          # Single execution-surface identity: host jobs use the runner label, container
+          # jobs use the declared image ref. vcpkg-setup decides whether to resolve the
+          # value to an immutable digest by probing the current job-container environment.
+          platform-identity: ${{ matrix.container_image || matrix.runner }}
+          triplet: ${{ matrix.triplet }}
+          vcpkg-cache-path: .vcpkg-cache
+          vcpkg-feature-flags: binarycaching
+      - name: Cake Info
+        uses: ./.github/actions/cake-host
+        with:
+          rid: ${{ matrix.rid }}
+      - name: Check installed generation headers
+        run: dotnet ./cake-host/Build.dll --target GenerateBindings --check --require-headers --rid ${{ matrix.rid }}
+      - name: Run Harvest
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target Harvest
+          --rid ${{ matrix.rid }}
+      - name: Check the oldest glibc that the libraries load on
+        if: startsWith(matrix.rid, 'linux-')
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target VerifyGlibcFloor
+          --rid ${{ matrix.rid }}
+      - name: Run NativeSmoke
+        # Harvest output is already on disk, so NativeSmoke runs immediately after
+        # Harvest without an artifact round-trip.
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target NativeSmoke
+          --rid ${{ matrix.rid }}
+      - name: Run ValidateBindingLayouts
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target ValidateBindingLayouts
+          --rid ${{ matrix.rid }}
+      - name: Upload layout evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: binding-layout-${{ matrix.rid }}
+          path: artifacts/binding-layout/${{ matrix.rid }}
+          retention-days: 7
+      - name: Upload harvest output
+        uses: actions/upload-artifact@v7
+        with:
+          name: harvest-output-${{ matrix.rid }}
+          path: artifacts/harvest_output
+          retention-days: 7
+
+  consolidate-harvest:
+    # Download every per-RID harvest artifact, then run ConsolidateHarvest once to
+    # merge cross-RID outputs and shared evidence.
+    name: ConsolidateHarvest
+    needs: [build-cake-host, harvest]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/dotnet-setup
+        with:
+          nuget-cache: 'false'
+      - uses: ./.github/actions/cake-host
+      - name: Download every RID's harvest output
+        uses: actions/download-artifact@v8
+        with:
+          pattern: harvest-output-*
+          path: artifacts/harvest_output
+          merge-multiple: true
+      - name: Run ConsolidateHarvest
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target ConsolidateHarvest
+      - name: Upload consolidated harvest
+        uses: actions/upload-artifact@v7
+        with:
+          name: consolidated-harvest-output
+          path: artifacts/harvest_output
+          retention-days: 7
+
+  pack:
+    # Package the consolidated harvest output with the resolved versions mapping.
+    # The resulting nupkgs feed consumer-smoke and the publish stages.
+    name: Pack
+    needs: [build-cake-host, consolidate-harvest, resolve-versions]
+    runs-on: ubuntu-24.04
+    outputs:
+      packages-id: ${{ steps.packages.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/dotnet-setup
+      - uses: ./.github/actions/cake-host
+      - name: Download consolidated harvest
+        uses: actions/download-artifact@v8
+        with:
+          name: consolidated-harvest-output
+          path: artifacts/harvest_output
+      - name: Download versions.json
+        uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - name: Run Package
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target Package
+          --versions-file ${{ env.VERSIONS_FILE }}
+      - name: Upload nupkg artifacts
+        id: packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: nupkg-output
+          path: artifacts/packages/
+          retention-days: 7
+
+  consumer-smoke:
+    # Re-enter the same RID matrix used by Harvest so each platform installs and
+    # tests the packed artifacts under its own runtime/toolchain surface.
+    name: ConsumerSmoke (${{ matrix.rid }})
+    needs: [build-cake-host, pack, generate-matrix, resolve-versions]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container_image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      # The SDK covers the newest target; Cake owns Framework hosting and x86 runtime setup.
+      - uses: ./.github/actions/dotnet-setup
+        with:
+          extra-versions: 10.0.x
+      - name: Enable TUnit HTML report auto-upload
+        uses: ./.github/actions/tunit-report
+      - name: Cake Info
+        uses: ./.github/actions/cake-host
+        with:
+          rid: ${{ matrix.rid }}
+      - name: Download nupkg artifacts
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
+          path: artifacts/packages
+      - name: Download versions.json
+        uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - name: Run PackageConsumerSmoke
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target PackageConsumerSmoke
+          --rid ${{ matrix.rid }}
+          --versions-file ${{ env.VERSIONS_FILE }}
+
+  publish-staging:
+    # Pushes the packed nupkgs to the GitHub Packages internal feed.
+    # Dispatch stays checkbox-gated; scheduled runs never publish.
+    # Per-job 'packages: write' override keeps every other job at the workflow-level
+    # 'packages: read' default. PublishTaskRunner refuses to push 'local.*' prerelease
+    # versions so a stray operator dispatch can never leak a local-pack into staging.
+    name: Publish (Staging)
+    needs: [consumer-smoke]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-staging == true }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/dotnet-setup
+        with:
+          nuget-cache: 'false'
+      - uses: ./.github/actions/cake-host
+      - name: Download nupkg artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: nupkg-output
+          path: artifacts/packages
+      - name: Download versions.json
+        uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - name: Run PublishStaging
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target PublishStaging
+          --versions-file ${{ env.VERSIONS_FILE }}
+
+  publish-public:
+    # Uploads the packages that consumer-smoke tested, by the same artifact ID, into a private staging
+    # group on nuget.org. The key comes from Trusted Publishing, lives one hour and may only stage.
+    name: Publish (Public)
+    needs: [pack, consumer-smoke]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}
+    runs-on: ubuntu-24.04
+    environment: nuget-org
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/dotnet-setup
+        with:
+          nuget-cache: 'false'
+      - uses: ./.github/actions/cake-host
+      - name: Download nupkg artifacts
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
+          path: artifacts/packages
+      - name: Download versions.json
+        uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - name: Log in to nuget.org
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_TRUSTED_PUBLISHING_USER }}
+      - name: Run PublishPublic
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: >
+          dotnet ./cake-host/Build.dll
+          --target PublishPublic
+          --versions-file ${{ env.VERSIONS_FILE }}

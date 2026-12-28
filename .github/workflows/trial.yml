@@ -1,0 +1,34 @@
+name: Trial
+on: push
+permissions: {}
+jobs:
+  anycpu:
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    steps:
+      - shell: pwsh
+        run: |
+          [Environment]::OSVersion.VersionString
+          (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').DisplayVersion
+          'NET Framework release ' + (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full').Release
+          dotnet --version
+          $program = 'using System; using System.Runtime.InteropServices; class P { static void Main() { Console.WriteLine(RuntimeInformation.ProcessArchitecture + " process, " + Environment.Is64BitProcess + ", " + RuntimeInformation.FrameworkDescription); } }'
+          $cases = [ordered]@{
+            'net472-default' = '<TargetFramework>net472</TargetFramework>'
+            'net472-anycpu' = '<TargetFramework>net472</TargetFramework><PlatformTarget>AnyCPU</PlatformTarget>'
+            'net472-prefer32' = '<TargetFramework>net472</TargetFramework><PlatformTarget>AnyCPU</PlatformTarget><Prefer32Bit>true</Prefer32Bit>'
+            'net472-x64' = '<TargetFramework>net472</TargetFramework><PlatformTarget>x64</PlatformTarget>'
+            'net472-arm64' = '<TargetFramework>net472</TargetFramework><PlatformTarget>ARM64</PlatformTarget>'
+            'net472-prefernative' = '<TargetFramework>net472</TargetFramework><PreferNativeArm64>true</PreferNativeArm64>'
+            'net48-default' = '<TargetFramework>net48</TargetFramework>'
+            'net481-default' = '<TargetFramework>net481</TargetFramework>'
+          }
+          foreach ($name in $cases.Keys) {
+            New-Item -ItemType Directory $name | Out-Null
+            Set-Content "$name/P.cs" $program
+            Set-Content "$name/$name.csproj" "<Project Sdk=`"Microsoft.NET.Sdk`"><PropertyGroup><OutputType>Exe</OutputType>$($cases[$name])</PropertyGroup></Project>"
+            $log = dotnet build $name -c Release -o "out/$name" 2>&1
+            if ($LASTEXITCODE -ne 0) { "$name : build failed"; $log | Select-Object -Last 5; continue }
+            "$name : started by pwsh : " + (& "./out/$name/$name.exe")
+            "$name : started by cmd  : " + (cmd /c "out\$name\$name.exe")
+          }
