@@ -1,6 +1,6 @@
 # Binding ABI and API Policy
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 This document owns native-to-managed translation and public API shape.
 [Generation](binding-generation.md) owns input authority, determinism, configuration and promotion
@@ -123,7 +123,7 @@ ownership of returned native storage unless the SDL contract explicitly requires
 
 Trace functions to pinned public headers, or an explicitly required declaration from an excluded
 umbrella header. Core dynapi/export evidence validates function **names**, not signatures or layouts.
-Satellites use their public declaration/export evidence: Image/Mixer/Ttf use DECLSPEC; gfx uses
+Satellites use their public declaration/export evidence: Image/Mixer/Ttf/Net use DECLSPEC; gfx uses
 per-header scope macros. Attribute platform-only functions to their exposing view. Startup glue,
 application entry points and dynapi internals are not ordinary public functions.
 

@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 Operational summary. Remove completed work; rules belong in architecture, engineering and ADRs.
 Read native versions and runtime coverage from [the manifest](../build/manifest.json), and framework

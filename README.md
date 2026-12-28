@@ -7,7 +7,7 @@ Janset2D, not a game engine or a high-level game-object wrapper.
 ## Status
 
 **Public preview.** The packages are prereleases on [nuget.org](https://www.nuget.org/profiles/janset2d). They are meant to work, but the
-API may still change before the stable release. The bindings are generated from the headers of the SDL versions that the packages carry. SDL3, SDL2.Net and convenience metapackages are planned, not available packages.
+API may still change before the stable release. The bindings are generated from the headers of the SDL versions that the packages carry. SDL3 and convenience metapackages are planned, not available packages.
 See the [roadmap](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/ROADMAP.md) for what comes next.
 
 ## Why these bindings?
@@ -20,7 +20,7 @@ See the [roadmap](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/
   Linux/macOS symlink identities instead of losing them in NuGet's ZIP format.
 - **SDL's documentation in the editor.** The tooltip of a function, a type or a constant shows what SDL's header says about it,
   adapted where the C# form differs from C. SDL2_gfx documents its functions outside its headers, so they have no text.
-- **Choose the capabilities you need.** Core, image, mixer, font and graphics packages are separate
+- **Choose the capabilities you need.** Core, image, mixer, font, graphics and network packages are separate
   families, each with coherent managed/native versions.
 
 The product is C#/.NET bindings and packaging, not cross-language bindings or a tutorial framework.
@@ -35,8 +35,9 @@ Samples are separate work. Low-level SDL semantics and resource ownership remain
 | Janset.SDL2.Mixer | Audio mixing and the LGPL-free codec stack |
 | Janset.SDL2.Ttf | Font rendering and HarfBuzz text shaping |
 | Janset.SDL2.Gfx | Graphics primitives and rotozoom; a `...Color` function takes `0xRRGGBBAA` |
+| Janset.SDL2.Net | TCP and UDP sockets over IPv4 |
 
-SDL2.Net will add networking. Planned SDL3 coverage is Core, Image, Mixer and Ttf; it will coexist
+Planned SDL3 coverage is Core, Image, Mixer and Ttf; it will coexist
 with SDL2 rather than replacing the SDL2 package identities.
 
 ## Platform support

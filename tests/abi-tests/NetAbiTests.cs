@@ -22,14 +22,14 @@ public sealed class NetAbiTests
         var sent = (SDLNet_TCP_Send(connection.Client, Payload), SDLNet_TCP_Send(connection.Accepted, [7, 8, 9]));
         var there = NetLoopback.Receive(connection.Accepted, Payload.Length);
         var back = NetLoopback.Receive(connection.Client, 3);
-        var peers = (SDLNet_TCP_GetPeerAddress(connection.Client)?.host, SDLNet_TCP_GetPeerAddress(connection.Server));
+        var (peer, none) = (SDLNet_TCP_GetPeerAddress(connection.Client), SDLNet_TCP_GetPeerAddress(connection.Server));
         _ = SDLNet_ResolveHost(out var loopback, "127.0.0.1", 0);
 
         await Assert.That(sent).IsEqualTo((Payload.Length, 3));
         await Assert.That(there).IsEquivalentTo(Payload, CollectionOrdering.Matching);
         await Assert.That(back).IsEquivalentTo(new byte[] { 7, 8, 9 }, CollectionOrdering.Matching);
-        await Assert.That(peers.Item1).IsEqualTo(loopback.host);
-        await Assert.That(peers.Item2.HasValue).IsFalse().Because("a server socket has no peer, and C gives NULL");
+        await Assert.That(peer?.host).IsEqualTo(loopback.host);
+        await Assert.That(none.HasValue).IsFalse().Because("a server socket has no peer, and C gives NULL");
     }
 
     [Test]

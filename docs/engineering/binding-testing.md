@@ -1,6 +1,6 @@
 # Binding Testing
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 Keep generator correctness, compilation, native features, package layout, runtime ABI and friendly
 behavior separate. Each needs evidence at its own boundary. Curate tests for binding/package risks;

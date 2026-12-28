@@ -13,7 +13,7 @@ internal sealed class NetLoopback : IDisposable
     {
         Check(SDLNet_Init() == 0);
         var port = Enumerable.Range(FirstDynamicPort, ushort.MaxValue - FirstDynamicPort).FirstOrDefault(IsOpened);
-        Check(port != 0 && SDLNet_ResolveHost(out var address, "127.0.0.1", (ushort)port) == 0);
+        Check(SDLNet_ResolveHost(out var address, "127.0.0.1", (ushort)port) == 0);
         Client = SDLNet_TCP_Open(ref address);
         Check(Client.IsNotNull && HasData(Server));
         Accepted = SDLNet_TCP_Accept(Server);

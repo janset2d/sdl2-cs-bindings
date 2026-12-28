@@ -63,7 +63,8 @@ internal static unsafe class GuardedBuffers
             [typeof(SDL_Window)] = window,
             [typeof(SDL_SurfacePtr)] = surface,
         };
-        var classes = new[] { typeof(SDL), typeof(SDL_image), typeof(SDL_mixer), typeof(SDL_ttf), typeof(SDL2_gfx), typeof(SDL_net) }.ToDictionary(type => type.Name, StringComparer.Ordinal);
+        var classes = new[] { typeof(SDL), typeof(SDL_image), typeof(SDL_mixer), typeof(SDL_ttf), typeof(SDL2_gfx), typeof(SDL_net) }
+            .ToDictionary(type => type.Name, StringComparer.Ordinal);
         var report = new Dictionary<string, bool>(StringComparer.Ordinal);
         Console.Error.WriteLine(Ready);
 

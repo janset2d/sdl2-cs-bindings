@@ -71,7 +71,7 @@ public sealed class PackageSmokeTests
     [Category("PackageSmoke")]
     public async Task Native_Net_Asset_Lands_In_Output()
     {
-        await Assert.That(EnumerateOutputFileNames()).Contains(name => IsNetNativeAsset(name));
+        await Assert.That(EnumerateOutputFileNames()).Contains(IsNetNativeAsset);
     }
 
     [Test]
