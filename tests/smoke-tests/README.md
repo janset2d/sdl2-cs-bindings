@@ -6,7 +6,7 @@ New harnesses use a kebab-case `<subject>-smoke/` folder.
 | Harness | Boundary | Orchestration |
 |---|---|---|
 | [native-smoke](native-smoke/) | C/CMake loading, initialization and native API behavior | Cake `NativeSmoke` |
-| [package-smoke](package-smoke/) | PackageReference restore, native extraction/copy, managed P/Invoke and a native AOT publish | Cake `PackageConsumerSmoke` |
+| [package-smoke](package-smoke/) | PackageReference restore, native extraction/copy, managed P/Invoke, a native AOT publish and a .NET Framework publish | Cake `PackageConsumerSmoke` |
 
 Both harnesses check Gfx pixels. The C program reads the software renderer of a hidden window;
 the [package consumer](package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs) reads an ARGB
