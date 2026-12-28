@@ -26,6 +26,7 @@ public sealed class HandWrittenBindingsGateTests
         ["SDL2.Core/SDL.cs"] = "The parser cannot translate a macro with a text, a comma, a variable argument or the byte order. Older frameworks lack PtrToStringUTF8.",
         ["SDL2.Image/SDL_image.cs"] = "The parser cannot name a class of another assembly.",
         ["SDL2.Mixer/SDL_mixer.cs"] = "The parser cannot name a class of another assembly, and one format follows the byte order.",
+        ["SDL2.Net/SDL_net.cs"] = "An inline function or a macro of C casts a socket to the generic one, and C# has no cast between two handles.",
         ["SDL2.Ttf/SDL_ttf.cs"] = "The parser cannot name a class of another assembly.",
     };
 
@@ -40,6 +41,7 @@ public sealed class HandWrittenBindingsGateTests
         ["SDL2_mixer"] = "2.8.2#1",
         ["SDL2_ttf"] = "2.24.0#0",
         ["SDL2_gfx"] = "1.1.0#0",
+        ["SDL2_net"] = "2.2.0#3",
     };
 
     [Test]

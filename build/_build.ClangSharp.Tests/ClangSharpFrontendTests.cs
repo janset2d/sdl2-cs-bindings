@@ -304,6 +304,7 @@ internal sealed class ClangSharpFrontendTests
             "POINTER SDL2:SDL_sensor.h:SDL_Sensor", "POINTER SDL2:SDL_stdinc.h:SDL_iconv_t", "POINTER SDL2:SDL_surface.h:SDL_BlitMap",
             "POINTER SDL2:SDL_thread.h:SDL_Thread", "POINTER SDL2:SDL_video.h:SDL_Window", "POINTER SDL2:SDL_video.h:SDL_GLContext",
             "POINTER SDL2:SDL_metal.h:SDL_MetalView", "POINTER SDL2_mixer:SDL_mixer.h:Mix_Music", "POINTER SDL2_ttf:SDL_ttf.h:TTF_Font",
+            "POINTER SDL2_net:SDL_net.h:TCPsocket", "POINTER SDL2_net:SDL_net.h:UDPsocket", "POINTER SDL2_net:SDL_net.h:SDLNet_SocketSet",
             "HANDLE SDL2:SDL_vulkan.h:VkInstance", "HANDLE SDL2:SDL_vulkan.h:VkSurfaceKHR",
         ]);
         var conditional = rows

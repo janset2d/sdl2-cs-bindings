@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Janset.SDL2.Net.Native</PackageId>
+    <Description>Native SDL2_net libraries built via vcpkg</Description>
+    <PackageTags>sdl2;sdl2-net;native;bindings;network;tcp;udp;cross-platform</PackageTags>
+  </PropertyGroup>
+</Project>

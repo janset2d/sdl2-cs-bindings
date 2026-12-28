@@ -22,42 +22,35 @@ public sealed class MacOtoolScanner : IRuntimeScanner
     {
         ArgumentNullException.ThrowIfNull(binary);
 
-        try
+        var settings = new OtoolSettings(binary);
+        var dependencies = await Task.Run(() => _context.OtoolDependencies(settings), ct);
+
+        if (dependencies.Count == 0)
         {
-            var settings = new OtoolSettings(binary);
-            var dependencies = await Task.Run(() => _context.OtoolDependencies(settings), ct);
+            throw new CakeException($"otool did not list the dependencies of '{binary.GetFilename()}'.");
+        }
 
-            var result = new HashSet<FilePath>();
+        var result = new HashSet<FilePath>();
 
-            foreach (var (libName, libPath) in dependencies)
+        foreach (var (libName, libPath) in dependencies)
+        {
+            // For @rpath/@loader_path references, we need to try to resolve them
+            var resolvedPath = ResolveLibraryPath(libPath, binary);
+
+            if (resolvedPath != null && _context.FileExists(resolvedPath))
             {
-                // For @rpath/@loader_path references, we need to try to resolve them
-                var resolvedPath = ResolveLibraryPath(libPath, binary);
-
-                if (resolvedPath != null && _context.FileExists(resolvedPath))
-                {
-                    result.Add(resolvedPath);
-                    _log.Verbose("Added dependency: {0} => {1}", libName, resolvedPath);
-                }
-                else if (!libPath.StartsWith("/System/", StringComparison.Ordinal) && !libPath.StartsWith("/usr/lib/", StringComparison.Ordinal))
-                {
-                    // Log missing user libraries (but not system ones)
-                    _log.Verbose("Dependency {0} at {1} not found or unresolved", libName, libPath);
-                }
+                result.Add(resolvedPath);
+                _log.Verbose("Added dependency: {0} => {1}", libName, resolvedPath);
             }
+            else if (!libPath.StartsWith("/System/", StringComparison.Ordinal) && !libPath.StartsWith("/usr/lib/", StringComparison.Ordinal))
+            {
+                // macOS keeps its own libraries in a cache and not as files.
+                throw new CakeException($"'{binary.GetFilename()}' depends on '{libName}', which does not exist (otool: {libPath}).");
+            }
+        }
 
-            _log.Verbose("Otool scan of {0} found {1} dependencies", binary.GetFilename(), result.Count);
-            return result.ToImmutableHashSet();
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Error("Otool scan failed for {0}: {1}", binary.GetFilename(), ex.Message);
-            return ImmutableHashSet<FilePath>.Empty;
-        }
+        _log.Verbose("Otool scan of {0} found {1} dependencies", binary.GetFilename(), result.Count);
+        return result.ToImmutableHashSet();
     }
 
     private FilePath? ResolveLibraryPath(string libPath, FilePath binary)

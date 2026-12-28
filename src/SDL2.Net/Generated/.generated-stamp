@@ -1,0 +1,1065 @@
+{
+  "codegen_passes": [
+    "Compat",
+    "Modern",
+    "platform-delta:Compat",
+    "platform-delta:Modern",
+    "fixed-buffer:Modern",
+    "strip-varargs:Compat",
+    "strip-varargs:Modern",
+    "enum-comparison:Compat",
+    "enum-comparison:Modern",
+    "libraryimport:Modern",
+    "flags-detect:Compat",
+    "flags-detect:Modern",
+    "guid-substitute:Compat",
+    "guid-substitute:Modern",
+    "bool-struct:Compat",
+    "bool-struct:Modern",
+    "clong-dispatch:Compat",
+    "clong-dispatch:Modern",
+    "uniform-opaque:Compat",
+    "uniform-opaque:Modern",
+    "callback-typing:Compat",
+    "callback-field:Compat",
+    "callback-field:Modern",
+    "element-indexer:Compat",
+    "element-indexer:Modern",
+    "pointer-aligned:Compat",
+    "pointer-aligned:Modern",
+    "struct-layout:Compat",
+    "struct-layout:Modern",
+    "constant-filter:Compat",
+    "constant-filter:Modern",
+    "enum-typing:Compat",
+    "enum-typing:Modern",
+    "explicit-enum-bases:Compat",
+    "explicit-enum-bases:Modern",
+    "record-types:Compat",
+    "record-types:Modern",
+    "friendly-forms:Compat",
+    "friendly-forms:Modern"
+  ],
+  "config_fingerprint": "sha256:2d2979487968739f40e87d93b05207d48855499a2f1fbddf8ac85bbed4275885",
+  "config_inputs": {
+    "core_opaque_handles": {
+      "auto_detect_well_known": [
+        {
+          "header": "SDL_video.h",
+          "header_decl": "typedef struct SDL_Window SDL_Window;",
+          "name": "SDL_Window",
+          "wiki_evidence": "The opaque type used to identify a window.",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_Window"
+        },
+        {
+          "header": "SDL_render.h",
+          "header_decl": "typedef struct SDL_Renderer SDL_Renderer;",
+          "name": "SDL_Renderer",
+          "wiki_evidence": "A structure representing rendering state",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_Renderer"
+        },
+        {
+          "header": "SDL_render.h",
+          "header_decl": "typedef struct SDL_Texture SDL_Texture;",
+          "name": "SDL_Texture",
+          "wiki_evidence": "An efficient driver-specific representation of pixel data",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_Texture"
+        },
+        {
+          "header": "SDL_audio.h",
+          "header_decl": "typedef struct _SDL_AudioStream SDL_AudioStream;",
+          "name": "SDL_AudioStream",
+          "wiki_evidence": "An opaque structure that buffers, converts, resamples, and generally streams audio data.",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_AudioStream"
+        },
+        {
+          "header": "SDL_gamecontroller.h",
+          "header_decl": "typedef struct _SDL_GameController SDL_GameController;",
+          "name": "SDL_GameController",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_GameController"
+        },
+        {
+          "header": "SDL_joystick.h",
+          "header_decl": "typedef struct _SDL_Joystick SDL_Joystick;",
+          "name": "SDL_Joystick",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_Joystick"
+        },
+        {
+          "header": "SDL_haptic.h",
+          "header_decl": "typedef struct _SDL_Haptic SDL_Haptic;",
+          "name": "SDL_Haptic",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_Haptic"
+        },
+        {
+          "header": "SDL_sensor.h",
+          "header_decl": "typedef struct _SDL_Sensor SDL_Sensor;",
+          "name": "SDL_Sensor",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_Sensor"
+        },
+        {
+          "header": "SDL_mouse.h",
+          "header_decl": "typedef struct SDL_Cursor SDL_Cursor;   /**\u003C Implementation dependent */",
+          "name": "SDL_Cursor",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_Cursor"
+        },
+        {
+          "header": "SDL_thread.h",
+          "header_decl": "typedef struct SDL_Thread SDL_Thread;",
+          "name": "SDL_Thread",
+          "wiki_corroboration": "SDL_CreateThread documents its return value as \u0027an opaque pointer to the new thread object\u0027 (https://wiki.libsdl.org/SDL2/SDL_CreateThread).",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_Thread"
+        },
+        {
+          "header": "SDL_mutex.h",
+          "header_decl": "typedef struct SDL_mutex SDL_mutex;",
+          "name": "SDL_mutex",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_mutex"
+        },
+        {
+          "header": "SDL_mutex.h",
+          "header_decl": "typedef struct SDL_semaphore SDL_sem;",
+          "header_note": "Struct tag is SDL_semaphore but the typedef (and ClangSharp emit name) is SDL_sem. Roster records the typedef name because that is what OpaqueHandleEmitRewriter matches on in the generated C# output.",
+          "name": "SDL_sem",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_sem"
+        },
+        {
+          "header": "SDL_mutex.h",
+          "header_decl": "typedef struct SDL_cond SDL_cond;",
+          "name": "SDL_cond",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_cond"
+        },
+        {
+          "header": "SDL_hidapi.h",
+          "header_decl": "typedef struct SDL_hid_device_ SDL_hid_device; /**\u003C opaque hidapi structure */",
+          "header_note": "Struct tag is SDL_hid_device_ (with trailing underscore) but the typedef (and ClangSharp emit name) is SDL_hid_device. Header comment explicitly states \u0027opaque hidapi structure\u0027.",
+          "name": "SDL_hid_device",
+          "wiki_corroboration": "Header comment on the typedef itself reads \u0027/**\u003C opaque hidapi structure */\u0027.",
+          "wiki_evidence": "not_found",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_hid_device"
+        }
+      ],
+      "excluded_candidates": [
+        {
+          "name": "SDL_BlitMap",
+          "reason": "Field-scope only (SDL_Surface.map private field), no public API consumes or returns it. Header tags it as opaque \u002B Private. SDL3 removed it entirely (replaced with \u0060void* reserved\u0060). Peer convention: SDL2-CS, Chroma-2D, flibit-SDL3 all use \u0060IntPtr map\u0060 at the field. A handle that only a field uses drops to nint via RSP --remap instead of Pattern B. See rsp/per-header/SDL_surface.rsp."
+        },
+        {
+          "name": "SDL_iconv_t",
+          "reason": "The BCL replaces it: SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
+        },
+        {
+          "header": "SDL_timer.h",
+          "header_decl": "typedef int SDL_TimerID;",
+          "name": "SDL_TimerID",
+          "reason": "Value-type alias for int. ClangSharp emits this as int. Not a handle."
+        },
+        {
+          "header": "SDL_thread.h",
+          "header_decl": "typedef unsigned int SDL_TLSID;",
+          "name": "SDL_TLSID",
+          "reason": "Value-type alias for unsigned int. ClangSharp emits this as uint. Not a handle."
+        },
+        {
+          "header": "SDL_thread.h",
+          "header_decl": "typedef unsigned long SDL_threadID;",
+          "name": "SDL_threadID",
+          "reason": "Value-type alias for unsigned long. Handled separately by ClongDualDispatchRewriter for Win/POSIX width differences. Not an opaque struct handle."
+        },
+        {
+          "header": "SDL_audio.h",
+          "header_decl": "typedef Uint32 SDL_AudioDeviceID;",
+          "name": "SDL_AudioDeviceID",
+          "reason": "Value-type alias for Uint32. ClangSharp emits this as uint. Not a handle."
+        },
+        {
+          "header": "SDL_joystick.h",
+          "header_decl": "typedef Sint32 SDL_JoystickID;",
+          "name": "SDL_JoystickID",
+          "reason": "Value-type alias for Sint32. ClangSharp emits this as int. Not a handle (numeric instance identifier paired with the SDL_Joystick handle)."
+        },
+        {
+          "header": "SDL_sensor.h",
+          "header_decl": "typedef Sint32 SDL_SensorID;",
+          "name": "SDL_SensorID",
+          "reason": "Value-type alias for Sint32. ClangSharp emits this as int. Not a handle (numeric instance identifier paired with the SDL_Sensor handle)."
+        },
+        {
+          "header": "SDL_touch.h",
+          "header_decl": "typedef Sint64 SDL_TouchID;",
+          "name": "SDL_TouchID",
+          "reason": "Value-type alias for Sint64. ClangSharp emits this as long. Not a handle."
+        },
+        {
+          "header": "SDL_touch.h",
+          "header_decl": "typedef Sint64 SDL_FingerID;",
+          "name": "SDL_FingerID",
+          "reason": "Value-type alias for Sint64. ClangSharp emits this as long. Not a handle."
+        },
+        {
+          "header": "SDL_gesture.h",
+          "header_decl": "typedef Sint64 SDL_GestureID;",
+          "name": "SDL_GestureID",
+          "reason": "Value-type alias for Sint64. ClangSharp emits this as long. Not a handle."
+        }
+      ],
+      "force_opaque_exceptions": [
+        {
+          "header": "SDL_video.h",
+          "header_decl": "typedef void *SDL_GLContext;",
+          "name": "SDL_GLContext",
+          "reason": "SDL creates and deletes the OpenGL context.",
+          "typedef_positions": [
+            "SDL_GL_CreateContext.$return",
+            "SDL_GL_DeleteContext.context",
+            "SDL_GL_GetCurrentContext.$return",
+            "SDL_GL_MakeCurrent.context"
+          ]
+        },
+        {
+          "header": "SDL_metal.h",
+          "header_decl": "typedef void *SDL_MetalView;",
+          "name": "SDL_MetalView",
+          "reason": "SDL creates and destroys the view. Explicit pointer conversion preserves native view interoperability.",
+          "typedef_positions": [
+            "SDL_Metal_CreateView.$return",
+            "SDL_Metal_DestroyView.view",
+            "SDL_Metal_GetLayer.view"
+          ]
+        },
+        {
+          "header": "SDL_rwops.h",
+          "name": "SDL_RWops",
+          "reason": "Header declares full struct body with function-pointer fields (size/seek/read/write/close) plus subclass state (FileRWops, MemoryRWops, custom user implementations). Field offsets are unsafe to expose because the actual layout depends on the runtime subclass.",
+          "wiki_evidence": "This is the read/write operation structure -- very basic.",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_RWops"
+        },
+        {
+          "header": "SDL_syswm.h",
+          "name": "SDL_SysWMmsg",
+          "reason": "The record has no common size: 40 bytes on Windows x64, 24 on Windows x86 and 200 on Linux x64, because each system puts its own message or event in its union. SDL_SetWindowsMessageHook gives the messages of Windows.",
+          "wiki_evidence": "The custom event structure.",
+          "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMmsg"
+        }
+      ],
+      "last_audited": "2026-05-26",
+      "source": "SDL2 release headers (vcpkg_installed/x64-windows-hybrid/include/SDL2/) \u002B wiki.libsdl.org cross-validation \u002B ClangSharp Modern output empty-struct verification"
+    },
+    "family": "sdl2-net",
+    "global": {
+      "all_platform_macros": [
+        "_WIN32",
+        "WIN32",
+        "__WIN32__",
+        "__WINDOWS__",
+        "__WINRT__",
+        "__GDK__",
+        "__WINGDK__",
+        "linux",
+        "__linux",
+        "__linux__",
+        "__LINUX__",
+        "__APPLE__",
+        "__MACOSX__",
+        "__IPHONEOS__",
+        "__ANDROID__",
+        "SDL_VIDEO_DRIVER_WINDOWS",
+        "SDL_VIDEO_DRIVER_WINRT",
+        "SDL_VIDEO_DRIVER_X11",
+        "SDL_VIDEO_DRIVER_WAYLAND",
+        "SDL_VIDEO_DRIVER_KMSDRM",
+        "SDL_VIDEO_DRIVER_COCOA",
+        "SDL_VIDEO_DRIVER_UIKIT",
+        "SDL_VIDEO_DRIVER_ANDROID",
+        "SDL_VIDEO_DRIVER_DIRECTFB",
+        "SDL_VIDEO_DRIVER_VIVANTE",
+        "SDL_VIDEO_DRIVER_MIR",
+        "SDL_VIDEO_DRIVER_OS2"
+      ],
+      "base_rsp": "build/binding-generation/rsp/base.rsp",
+      "family_order": [
+        "sdl2-core",
+        "sdl2-image",
+        "sdl2-gfx",
+        "sdl2-ttf",
+        "sdl2-mixer",
+        "sdl2-net"
+      ],
+      "per_header_rsp_dir": "build/binding-generation/rsp/per-header",
+      "platform_header_shims_dir": "build/binding-generation/shims/platform-headers",
+      "platform_views": [
+        {
+          "defines": [
+            "_WIN32=1",
+            "WIN32=1",
+            "__WIN32__=1",
+            "__WINDOWS__=1",
+            "SDL_VIDEO_DRIVER_WINDOWS=1"
+          ],
+          "name": "WindowsDesktop",
+          "supported_os": "windows"
+        },
+        {
+          "defines": [
+            "_WIN32=1",
+            "__WINRT__=1",
+            "SDL_VIDEO_DRIVER_WINRT=1"
+          ],
+          "name": "WinRT",
+          "supported_os": "windows10.0.10240.0"
+        },
+        {
+          "defines": [
+            "_WIN32=1",
+            "__GDK__=1",
+            "__WINGDK__=1",
+            "SDL_VIDEO_DRIVER_WINDOWS=1"
+          ],
+          "name": "GDK",
+          "supported_os": "windows"
+        },
+        {
+          "defines": [
+            "linux=1",
+            "__linux=1",
+            "__linux__=1",
+            "__LINUX__=1",
+            "SDL_VIDEO_DRIVER_X11=1",
+            "SDL_VIDEO_DRIVER_WAYLAND=1",
+            "SDL_VIDEO_DRIVER_KMSDRM=1"
+          ],
+          "name": "Linux",
+          "supported_os": "linux"
+        },
+        {
+          "defines": [
+            "__APPLE__=1",
+            "__MACOSX__=1",
+            "MAC_OS_X_VERSION_MIN_REQUIRED=1070",
+            "SDL_VIDEO_DRIVER_COCOA=1"
+          ],
+          "name": "MacOS",
+          "supported_os": "macos"
+        },
+        {
+          "defines": [
+            "__APPLE__=1",
+            "__IPHONEOS__=1",
+            "TARGET_OS_IPHONE=1",
+            "SDL_VIDEO_DRIVER_UIKIT=1"
+          ],
+          "name": "IOS",
+          "supported_os": "ios"
+        },
+        {
+          "defines": [
+            "__ANDROID__=1",
+            "SDL_VIDEO_DRIVER_ANDROID=1"
+          ],
+          "name": "Android",
+          "supported_os": "android"
+        }
+      ]
+    },
+    "library_name": "SDL2_net",
+    "library_port_version": 3,
+    "library_version": "2.2.0",
+    "profile": {
+      "clong_methods": [],
+      "documentation": {
+        "added_parameters": {
+          "SDLNet_ResizePacket": {
+            "packet": "the packet to resize."
+          },
+          "SDLNet_UDP_Send": {
+            "channel": "the channel to send the packet to, from 0 to 31, or -1 for the address in the packet. SDL_net does not check it."
+          }
+        },
+        "friendly_sentences": {
+          "SDLNet_ResolveIP": {
+            "The result is a pointer to a static buffer that the next call overwrites.": "The name is read as UTF-8, and one from DNS is ASCII."
+          },
+          "SDLNet_TCP_Recv": {
+            "Receive up to \u0060maxlen\u0060 bytes of data over the non-server socket \u0060sock\u0060, and store them in the buffer pointed to by \u0060data\u0060.": "Receive data over the non-server socket \u0060sock\u0060, and store as much as fits in \u0060data\u0060.",
+            "a pointer to where to store received data.": "the memory for the received data.",
+            "number of bytes received, which might be less than \u0060maxlen\u0060.": "number of bytes received, which might be less than the length of \u0060data\u0060."
+          },
+          "SDLNet_TCP_Send": {
+            "This function sends \u0060len\u0060 bytes, pointed to by \u0060data\u0060 over the non-server socket \u0060sock\u0060.": "This function sends the bytes of \u0060data\u0060 over the non-server socket \u0060sock\u0060."
+          }
+        },
+        "mistakes": {
+          "SDLNet_AllocPacket": {
+            "This allocates a packet with \u0060size\u0060 bytes of space for payload.": "This allocates a packet with \u0060size\u0060 bytes of space for payload. Set its \u0060len\u0060 before a send, to a value from 0 to \u0060maxlen\u0060: it holds nothing until then."
+          },
+          "SDLNet_FreePacket": {
+            "the packet\u0027s pointer is invalid and should not be used anymore.": "the packet\u0027s pointer is invalid and should not be used anymore. A span over its data ends too."
+          },
+          "SDLNet_GetLocalAddresses": {
+            "the number of addresses saved in \u0060addresses\u0060": "the number of addresses that this system has. It can be more than were saved."
+          },
+          "SDLNet_ResizePacket": {
+            "not realloc the existing data.": "not realloc the existing data. A span over the old data ends, and \u0060len\u0060 stays as it was, so set it again before a send, to a value from 0 to \u0060maxlen\u0060."
+          },
+          "SDLNet_ResolveHost": {
+            "(like \u0022libsdl.org\u0022)": "(like \u0022libsdl.org\u0022). ASCII is the same in every encoding that a resolver uses. A name with other letters goes in as Punycode, like \u0022xn--mnchen-3ya.de\u0022."
+          },
+          "SDLNet_ResolveIP": {
+            "If the IP couldn\u0027t be resolved, this function returns NULL, otherwise a": "If the system knows no name for the IP, this gives the address in numbers, like \u0022127.0.0.1\u0022. The result is a",
+            "containing the hostname is returned.": "that the next call overwrites."
+          },
+          "SDLNet_SocketSet": {
+            "/***********************************************************************/": "/** The sockets that SDLNet_CheckSockets looks at together. */"
+          },
+          "SDLNet_TCP_Recv": {
+            "the socket to send data to.": "the socket to receive data from."
+          },
+          "SDLNet_UDP_GetPeerAddress": {
+            "the address bound to the socket\u0027s channel, or": "the address bound to the socket\u0027s channel, or NULL."
+          },
+          "SDLNet_UDP_Recv": {
+            "1 if a new packet is available, or -1 on error. 0 means no packets": "1 if a new packet is available, and never a negative number. 0 means no packets"
+          },
+          "SDLNet_UDP_RecvV": {
+            "the number of packets read from the network, or -1 on error. 0": "the number of packets read from the network, and never a negative one. 0"
+          },
+          "SDLNet_UDP_Send": {
+            "1 if the packet was sent, or 0 on error.": "how many addresses the packet was sent to. A channel sends to every address bound to it. 0 says that no send worked.",
+            "Send a single UDP packet to the specified channel.": "Send a single UDP packet to the specified channel.\n\nSet the \u0060len\u0060 of the packet first, to a value from 0 to \u0060maxlen\u0060: SDL_net does not check it.",
+            "The packet will be updated with the status of the packet after it has been": "When a send fails, \u0060status\u0060 keeps its old value. Otherwise it is the number of bytes",
+            "\u0060src\u0060 member": "\u0060address\u0060 member"
+          },
+          "SDLNet_UDP_SendV": {
+            "Each packet will be updated with the status of the packet after it has been": "Set the \u0060len\u0060 of each packet first, to a value from 0 to \u0060maxlen\u0060, and a channel below 32: SDL_net checks neither. Its \u0060status\u0060 is the number of bytes",
+            "\u0060src\u0060 member": "\u0060address\u0060 member",
+            "sent, -1 if the packet send failed.": "sent, and keeps its old value when the send fails.",
+            "the number of packets successfully sent from this machine.": "how many sends worked. A packet counts once for every address bound to its channel."
+          }
+        }
+      },
+      "enabled": true,
+      "flags_enums": {
+        "allow_list": [],
+        "last_audited": "2026-12-28"
+      },
+      "friendly_forms": {
+        "SDLNet_GetError": {
+          "return": "utf8"
+        },
+        "SDLNet_GetLocalAddresses": {
+          "addresses": "Span(maxcount)"
+        },
+        "SDLNet_Linked_Version": {
+          "return": "value"
+        },
+        "SDLNet_ResolveHost": {
+          "address": "out",
+          "host": "utf8?"
+        },
+        "SDLNet_ResolveIP": {
+          "ip": "in",
+          "return": "utf8?"
+        },
+        "SDLNet_TCP_GetPeerAddress": {
+          "return": "value?"
+        },
+        "SDLNet_TCP_Open": {
+          "ip": "ref"
+        },
+        "SDLNet_TCP_Recv": {
+          "data": "Span(maxlen)"
+        },
+        "SDLNet_TCP_Send": {
+          "data": "ReadOnlySpan(len)"
+        },
+        "SDLNet_UDP_Bind": {
+          "address": "in"
+        },
+        "SDLNet_UDP_GetPeerAddress": {
+          "return": "value?"
+        },
+        "SDLNet_UDP_SendV": {
+          "packets": "Span(npackets)"
+        },
+        "SDL_NET_VERSION": {
+          "X": "out"
+        }
+      },
+      "generation_project": "src/SDL2.Net/SDL2.Net.csproj",
+      "header_set": {
+        "headers": [
+          {
+            "name": "SDL_net.h",
+            "order": 10
+          }
+        ],
+        "include_dir": "include/SDL2"
+      },
+      "left_out_macros": {
+        ".NET has it: BinaryPrimitives, over a span.": [
+          "SDLNet_Read16",
+          "SDLNet_Read32",
+          "SDLNet_Write16",
+          "SDLNet_Write32"
+        ]
+      },
+      "macro_header": "build/binding-generation/macros/SDL_net_macros.h",
+      "managed_namespace": "Janset.SDL2.Net",
+      "opaque_handles": {
+        "auto_detect_well_known": [
+          {
+            "header": "SDL_net.h",
+            "header_decl": "typedef struct _TCPsocket *TCPsocket;",
+            "name": "TCPsocket",
+            "wiki_evidence": "not_found"
+          },
+          {
+            "header": "SDL_net.h",
+            "header_decl": "typedef struct _UDPsocket *UDPsocket;",
+            "name": "UDPsocket",
+            "wiki_evidence": "not_found"
+          },
+          {
+            "header": "SDL_net.h",
+            "header_decl": "typedef struct _SDLNet_SocketSet *SDLNet_SocketSet;",
+            "name": "SDLNet_SocketSet",
+            "wiki_evidence": "not_found"
+          }
+        ],
+        "excluded_candidates": [],
+        "force_opaque_exceptions": [],
+        "last_audited": "2026-12-28",
+        "source": "SDL2_net release header and source \u002B ClangSharp Modern output empty-struct verification"
+      },
+      "owned_prefixes": [
+        "SDLNet_",
+        "SDL_NET_",
+        "SDLNET_",
+        "INADDR_",
+        "IPaddress",
+        "TCPsocket",
+        "UDPsocket",
+        "UDPpacket"
+      ],
+      "owner_mode": true,
+      "peer_evidence": {
+        "display_name": "SDL2 Net",
+        "sdl2_cs_file": "SDL2_net.cs"
+      },
+      "platform_sensitive_headers": [],
+      "preformatted_functions": [
+        "SDLNet_SetError"
+      ],
+      "primary_class_name": "SDL_net",
+      "raw_forms": {
+        "An array of packets that ends with NULL. SDLNet_AllocPacket, SDLNet_FreePacket and SDLNet_UDP_Recv do the same for one packet.": [
+          "SDLNet_AllocPacketV",
+          "SDLNet_FreePacketV",
+          "SDLNet_UDP_RecvV"
+        ]
+      },
+      "records": {
+        "SDLNet_GenericSocket": {},
+        "UDPpacket": {
+          "address": "set",
+          "channel": "set",
+          "data": "Span(maxlen)",
+          "len": "set"
+        }
+      },
+      "rsp": "build/binding-generation/rsp/sdl2-net.rsp",
+      "validators": {}
+    }
+  },
+  "family": "sdl2-net",
+  "generated_file_count": 7,
+  "generated_files": {
+    "Compat/Handles.g.cs": "sha256:456689219cfaf5e8e0d45f981886f92c65d77b289107fd789c53ac49a7565777",
+    "Compat/SDL_net.g.cs": "sha256:35b34ab4fd9d543cf5d156d129ba4f6f1e5d6d63c6419ac5f33c22bb74fb0e6c",
+    "Compat/SDL_net_macros.g.cs": "sha256:3d94253d1378cdbe240557a766460d86b26dc2ec9177fcd964c759456f465def",
+    "Documentation/SDL_net.xml": "sha256:e0ca72edfcab4509eeb9ce7cf2555a8e6ba9c266c3255d72730fd676f0b94d38",
+    "Modern/Handles.g.cs": "sha256:456689219cfaf5e8e0d45f981886f92c65d77b289107fd789c53ac49a7565777",
+    "Modern/SDL_net.g.cs": "sha256:75bccd78b76a26803ecc1b99915a123b3ec253c0f118c8e21d4a9249df1cc7fe",
+    "Modern/SDL_net_macros.g.cs": "sha256:3d94253d1378cdbe240557a766460d86b26dc2ec9177fcd964c759456f465def"
+  },
+  "generator_inputs": {
+    "Directory.Build.props": "sha256:75be06a9747142219cf883f3e82d587179f074558723654ee049e755be6b5174",
+    "build/_build/Build.csproj": "sha256:96a659444ac8039b28bfbd4a6380ac9637ebd6cc26c9667c57da5803b28bfe5f",
+    "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
+    "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
+    "build/_build/Data/BindingGeneration/GeneratedOutputWriter.cs": "sha256:c0f8403f820f82401698684711ebf093e0f5ba2478ae3ea5cec34f0cf2574c11",
+    "build/_build/Data/BindingGeneration/GeneratedStampInputs.cs": "sha256:d3edbe82ab80fdc2ecd4db36fc3b012b44d0ce6596ef618ddaa81360d44f771b",
+    "build/_build/Data/BindingGeneration/GeneratedStampRepository.cs": "sha256:65bf73f0d8dec641799d68090786dd62211cabc550ac5d4a8ae3f0dc31e1f7fa",
+    "build/_build/Data/BindingGeneration/IBindingGenerationConfigRepository.cs": "sha256:b08d1d7af71cf041a9c1a9b23e480dd777b8b6d7022c6581b94e2dd74d8818f9",
+    "build/_build/Data/BindingGeneration/IDynapiManifestRepository.cs": "sha256:047c6d07a34c3a042e70a393e461183414125df5bc0a02959adc197425d9e17d",
+    "build/_build/Data/BindingGeneration/IGeneratedStampRepository.cs": "sha256:27813a39f7c74f38971d17b93dd9b889b209860d2badf5df5ead7c0544c5a2a5",
+    "build/_build/Data/BindingGeneration/Models/BindingGenerationConfig.cs": "sha256:beafa09c871d4cf77bc6c1e853251a066ac154ce157e0724e1dc2fd946775814",
+    "build/_build/Data/BindingGeneration/Models/BindingGenerationConfigError.cs": "sha256:1279776f766d60800ca65d03539f13f4e884109f2f432b2161fbaeecdb9c224d",
+    "build/_build/Data/BindingGeneration/Models/BindingGenerationConfigErrorKind.cs": "sha256:a180b5ea557bf77cd3388dc1af464114efc91b684786c2d8b6ca52fac8c8c469",
+    "build/_build/Data/BindingGeneration/Models/BindingGenerationSettings.cs": "sha256:0809ca36f45902553beda72b0e93b8ab5bfe6cee4e9283be032beb5f37d809d5",
+    "build/_build/Data/BindingGeneration/Models/ConstantKind.cs": "sha256:83afbe488b9a2809de7c7049c54c01c42b967b4c429a1a73678e1c05d4243e3e",
+    "build/_build/Data/BindingGeneration/Models/DocumentationConfig.cs": "sha256:4006c987d3745b65cd99ee89fbfa74d093c98d39de3dc79ca11359bda88f96b8",
+    "build/_build/Data/BindingGeneration/Models/DynapiConfig.cs": "sha256:1a36f80861a05a61108519c414d785f261b38737d44e136abdba7fad138b6f22",
+    "build/_build/Data/BindingGeneration/Models/DynapiManifest.cs": "sha256:dc4ef85d919b41f18f2981dcb793fbe1bdde76da7e036b13e69a12212abdd321",
+    "build/_build/Data/BindingGeneration/Models/DynapiManifestOrigin.cs": "sha256:acdf21c61d4e4d1844a4d46a19567cd9688e17c7d7b6b79c473f06b11ad94151",
+    "build/_build/Data/BindingGeneration/Models/FlagsEnumEntry.cs": "sha256:e8c8c703404dc35c74677cfbee710a0f240475881da44016b0f396cb1e0a30ec",
+    "build/_build/Data/BindingGeneration/Models/FlagsEnumsConfig.cs": "sha256:8c8dfacd7164d259d02ec6d67a6ffab10ad5dfb057690fb3408425ccab1d8999",
+    "build/_build/Data/BindingGeneration/Models/GeneratedFamilySnapshot.cs": "sha256:2a5d842f051a5ffcad379a97ab9d7b4a05535b9ef34c400d3e4d366d3fe14fd4",
+    "build/_build/Data/BindingGeneration/Models/GeneratedFile.cs": "sha256:f66225eb67be4ecc9823758097270973c402de7298f0ab3540c0f67a205c9434",
+    "build/_build/Data/BindingGeneration/Models/GeneratedStamp.cs": "sha256:96495051792a0d9c8a7bde907a341305849b78594adcd12f764f86cae077db61",
+    "build/_build/Data/BindingGeneration/Models/HeaderEntryConfig.cs": "sha256:d2c6a047b8ef290ca12317c56321b0a585f08755fe4e2634b87a739a5289cb8e",
+    "build/_build/Data/BindingGeneration/Models/HeaderSetConfig.cs": "sha256:588db053aab7721fa8fbd09de73993f73a6f66d2e32d951d9f6d24d926aaa55d",
+    "build/_build/Data/BindingGeneration/Models/ManifestResolutionError.cs": "sha256:3703a4a2fa6e0036c21caea375aab604e5a324369d73a7478e903e177930db86",
+    "build/_build/Data/BindingGeneration/Models/ManifestResolutionErrorKind.cs": "sha256:6b23cfd1884a59c97cea547148370ef383f57233e99784ad53a750bdaf1a2bba",
+    "build/_build/Data/BindingGeneration/Models/OpaqueHandleEntry.cs": "sha256:a4b2700c107f30fc426b2e70ad88f2c9ef31851755d0b612d2e75e9ed2bfd5ba",
+    "build/_build/Data/BindingGeneration/Models/OpaqueHandlesConfig.cs": "sha256:7a245efadc471ffa26bf2f7090d74b18c2f6f1b87a1b663e65128a9945570bcc",
+    "build/_build/Data/BindingGeneration/Models/PeerEvidenceConfig.cs": "sha256:123fdc6e7c40451db3fe8480eaa9c8bf2ea78d2cbb5811970523c3bc79d4dfc1",
+    "build/_build/Data/BindingGeneration/Models/PlatformViewConfig.cs": "sha256:31de84db480b76f02c5e648a93217a50c6e0135f45b93aad91197caffb457467",
+    "build/_build/Data/BindingGeneration/Models/RequiredConstantConfig.cs": "sha256:63901191fa34404dee180a2f422d7b4e1ae81cf2ec70a497d674ca32ed4c2c71",
+    "build/_build/Data/BindingGeneration/Models/RequiredFunctionConfig.cs": "sha256:26edbf55cbd02906e1518b3d3ac82bfc5d172e77da0a17c4aa4a4235c9fc2696",
+    "build/_build/Data/BindingGeneration/Models/RequiredFunctionParameter.cs": "sha256:59972241a1b6017ffae6a5f40d1cfc5479f667a8ec055c66abd66924fb83aaf9",
+    "build/_build/Data/BindingGeneration/StampContent.cs": "sha256:4be1031000699e2f2e179fc2c04c33f25712a4d6daef9a9f5de9cb77799d90c8",
+    "build/_build/Data/Manifest/IManifestRepository.cs": "sha256:847ff857bfe8b3779fbafabc44e4e987f944768a248623c2aa55ec047074f0e1",
+    "build/_build/Data/Manifest/IVcpkgManifestRepository.cs": "sha256:cd2c7b21ea3f9b3e1ce4325cc1e094a7f64e0786993b03c87afa77b53581c99f",
+    "build/_build/Data/Manifest/ManifestRepository.cs": "sha256:c1aba491e58ee39a2636df94b61e32d54efac9b7d7033cf85434b7d9f1d8613b",
+    "build/_build/Data/Manifest/Models/LibraryManifest.cs": "sha256:d5931469296cbe827d4a391bed1356033aea607cc86624c9e1ec61b3e84adbc1",
+    "build/_build/Data/Manifest/Models/LinuxSystemArtefacts.cs": "sha256:447942d88e1805a87eed2780a753759522cac0d00f559d06f92f50dbd8051367",
+    "build/_build/Data/Manifest/Models/ManifestConfig.cs": "sha256:ecccf91638c087265167789e422e4dc62582ca28e7e2cb51d655bd1abba9f909",
+    "build/_build/Data/Manifest/Models/OsxSystemArtefacts.cs": "sha256:ff80ed13e2de9363df9b143bd2847f55360e5495ac8e48e7e4acb9bec553d18c",
+    "build/_build/Data/Manifest/Models/PackageFamilyConfig.cs": "sha256:8084227ff26d1b4ade1663218b89b943e84028e48cce5bb34c69dd0ec2fe2fe2",
+    "build/_build/Data/Manifest/Models/PackagingConfig.cs": "sha256:2f6e9c94052f8245b6bae0de1f69305046c922bd23932f4a02e28909d9c65550",
+    "build/_build/Data/Manifest/Models/PrimaryBinary.cs": "sha256:004019ca867f9812e373f5ee5bca4fe72e55b9425231094b16c56faf8c078eac",
+    "build/_build/Data/Manifest/Models/RuntimeConfig.cs": "sha256:9d634271a9624478c15021fae0ca62acef53968cadc66cf8e16921879101e2ac",
+    "build/_build/Data/Manifest/Models/RuntimeInfo.cs": "sha256:b9ad9bb7cdc9fe7752dfce5ba14e848651aded21db22459f990fe88c0231e3e9",
+    "build/_build/Data/Manifest/Models/SystemArtefactsConfig.cs": "sha256:a3af90ba09447e494472218f8fefc6dc8f3499329b9315a7e9a5949f102f617e",
+    "build/_build/Data/Manifest/Models/ValidationMode.cs": "sha256:9169a1e8d22507c69fbfd90080f5a62c15f57c0fba850186ad3d90952723d628",
+    "build/_build/Data/Manifest/Models/VcpkgManifest.cs": "sha256:7af499ab956c19e99467410bf3f662f2fd738dde98d1a82b100e586b61fa3eff",
+    "build/_build/Data/Manifest/Models/VcpkgOverride.cs": "sha256:d60ae3355e5b1b57d5e071d60bb784f91c4560c2f1a0c080d5997dae2ae3714a",
+    "build/_build/Data/Manifest/Models/WindowsSystemArtefacts.cs": "sha256:5d545fab5d3f7ca88660b2a63c356b90a3bfacfa98637cef8221a2c558d6d314",
+    "build/_build/Data/Manifest/VcpkgManifestRepository.cs": "sha256:277a15cd34862901dac25518037638fc2095057d7cd96ab2e8e3519bb18de874",
+    "build/_build/Host/BuildContext.cs": "sha256:537ab8104fbbd39e8f030bc74b7e1c1a03428b4c980ed732317423ec35b75ca2",
+    "build/_build/Host/Cake/CakeFileSystemExtensions.cs": "sha256:612d5ecbf988bf9b0096fdd528ad1d67c84d43f8d8c47a2692fed448e6336441",
+    "build/_build/Host/Cake/CakeJsonExtensions.cs": "sha256:898e07c1f36bcf9e0ed351614f1861e622ebd7b0daed40579e17ed591bf4c543",
+    "build/_build/Host/Cake/CakePlatformExtensions.cs": "sha256:89c2e8f8f56d6d979c4e457540842c91fa2eb08730b7769c28ced7c3f5a8c72e",
+    "build/_build/Host/Cli/CakeHostCommandLine.cs": "sha256:a7d7d0bcefd3eee7771fe4607af0ea0c21aa2cc8785c6df0a91d8e44a21caed7",
+    "build/_build/Host/Cli/Options/CakeOptions.cs": "sha256:a23699494710f231cbf093089f506f191f1f97ff83d0012feff65b1f23163017",
+    "build/_build/Host/Cli/Options/DotNetOptions.cs": "sha256:1f9021d4b520d717af37bef285ae15bc47fa0aeb8271b7ebc2f3748dbf383e42",
+    "build/_build/Host/Cli/Options/DumpbinOptions.cs": "sha256:038f927f119e63c7ba0b3654973ca4405de741954d2c0176e74d323e09756634",
+    "build/_build/Host/Cli/Options/GenerateBindingsOptions.cs": "sha256:74c69b4b95e377b3e34df38387dff4673d4136d5016e65939b49582bbadcdcb1",
+    "build/_build/Host/Cli/Options/RepositoryOptions.cs": "sha256:0bd4c6fd22bcac327b37aa907f535ce13162a586ccba2803614dc2e5af39d721",
+    "build/_build/Host/Cli/Options/ResolveVersionsFromExplicitOptions.cs": "sha256:70a65b3608be1ed366c63efa86ef56e0e064db7760ca4700ec8ae982a26d8de3",
+    "build/_build/Host/Cli/Options/ResolveVersionsFromManifestOptions.cs": "sha256:31e19447c51b97f0ee6dddce165badd00055c96d8ccb63e51493df63b73dea6f",
+    "build/_build/Host/Cli/Options/StageVersionsOptions.cs": "sha256:37ff19891018582a752b2ade0f922ec787892c7d4029bfe59b9e8b72bcf0c74e",
+    "build/_build/Host/Cli/Options/VcpkgOptions.cs": "sha256:52f02caa2b39088c1d323bc368dc8b24adf89b01724f28ea036a1e3401ac7fdc",
+    "build/_build/Host/Clock/SystemClockRegistration.cs": "sha256:595ddce370ca01592e1412247e5ded3f754aa8228ca55e9e01d146dbd7c61603",
+    "build/_build/Host/Paths/IPathService.cs": "sha256:7f23a573f688d982bbee5cbcba6e741f7bb92eb03ec799f3133bd0d47c4c8e47",
+    "build/_build/Host/Paths/PathService.cs": "sha256:3ede68613230cab0dd152226e34f0af3fca7d4a97c13adfdbd005c62b37da26e",
+    "build/_build/Host/Paths/PathServiceExtensions.cs": "sha256:3ecb19e9770935a6faa0ae659b431375ced1ec2fba462da9411eefdd19aa19b6",
+    "build/_build/Host/Processes/DotNetRuntimeEnvironment.cs": "sha256:62ba5506608821b795595ec43fade461f2ec98fc698148257d3026759b975eaf",
+    "build/_build/Host/Processes/HostProcessRequest.cs": "sha256:bfeb0216ad20c3b7c70d1c39571ca870051349a687fe655a57261b0120622b97",
+    "build/_build/Host/Processes/HostProcessResult.cs": "sha256:d7babb305c36d9dd2b1d28c41175725a3d89fe445b57904737d2db407380ec7e",
+    "build/_build/Host/Processes/HostProcessRunner.cs": "sha256:e1ee896673176144a704e3bebf4dac0a1df9ad2aaa2ebe0976743a9bfc429147",
+    "build/_build/Host/Processes/IDotNetRuntimeEnvironment.cs": "sha256:a9480e1e336f8181a97bb139a6bfe6bb348807671a26b85c5f390d2cb2c125de",
+    "build/_build/Host/Processes/IHostProcessRunner.cs": "sha256:218df6b0891973a2d4f26a5122a19e86cb68031d7dabef2207efdc2946f81028",
+    "build/_build/Host/Runtime/IRuntimeProfile.cs": "sha256:c5aa52060a123deddb38f3e817521a0497681dfce79fae7e7af24b61c0a0ebad",
+    "build/_build/Host/Runtime/RuntimeFamily.cs": "sha256:6dcd9119a2f824972253546d726455ea7cc95a52c2925c5fd60e1a05df02f895",
+    "build/_build/Host/Runtime/RuntimeProfile.cs": "sha256:588fb98d902b41013ab94ef90f5844273ba5a38d471e1fd5ceafae3de3112190",
+    "build/_build/Host/ServiceCollectionExtensions.cs": "sha256:6773fb32c576b5f99214eecca0d806fd01dd9ca87ccaee4063d3e29841e424d3",
+    "build/_build/Host/Text/LfStringBuilderExtensions.cs": "sha256:615e7e1fd988852ae38360fd3bf72b65dba5d7681da841e7049a6c956e66185f",
+    "build/_build/ParsedArguments.cs": "sha256:582d43e308077654e151957b963772e057d8f7b99c8b6218e4331c392a1fada7",
+    "build/_build/Targets/GenerateBindings/BindingPostProcess.cs": "sha256:50d270d357a2ebbcaf15bad3246dd93731b39851d8bcf579b98c2ba4fd64ff43",
+    "build/_build/Targets/GenerateBindings/ClangSharpHeaderGeneration.cs": "sha256:43ef4d098d30ed36625e2bd1175bd59c99b20223e0e51431d6418d9d81837f2f",
+    "build/_build/Targets/GenerateBindings/ClangSharpInvocationCapture.cs": "sha256:050670000fecd89e2c35075409352c115d434da44cf79c1a90cd1d6a26ca978e",
+    "build/_build/Targets/GenerateBindings/ClangSharpOutput.cs": "sha256:f9ab60b223f1611426696f75b267da5a2111a31c67c58bda73c071d03d75459c",
+    "build/_build/Targets/GenerateBindings/ClangSharpOutputClassifier.cs": "sha256:7afd5348d23fd7507e7c23a01887f9ba23b5f92f24852b9312d960a82261f6a1",
+    "build/_build/Targets/GenerateBindings/Documentation/CommentMarkup.cs": "sha256:5a35f912f098379b855b447e67743ffa4fb3a98adbdc4511e7ded3c180b56f64",
+    "build/_build/Targets/GenerateBindings/Documentation/CommentParser.cs": "sha256:5b83d46fb2690afa6e8c2d32b5865150ee2f145d880732dc7c89b431226332d1",
+    "build/_build/Targets/GenerateBindings/Documentation/CommentSections.cs": "sha256:61173626f94715f5e7db56d313cebbeff14b9c9a4e41d6f3bb3331e70eed6819",
+    "build/_build/Targets/GenerateBindings/Documentation/DocumentationDecisions.cs": "sha256:7a5fedeb4c0c0faea5410b7a8349e41fa4d90183294c441606b8c2e304f4dcc2",
+    "build/_build/Targets/GenerateBindings/Documentation/DocumentationLinks.cs": "sha256:2b5504fd7907a4634a06f30c5afab3b0bc140c713a184654cbba823f2675fb04",
+    "build/_build/Targets/GenerateBindings/Documentation/DocumentationWriter.cs": "sha256:12aabbcd13131abe6135b90edc5eea52b1cab9555a609f730cd50a9297bf042c",
+    "build/_build/Targets/GenerateBindings/Documentation/DocumentedMember.cs": "sha256:54386a5aab5ccf3dedaf68858860320a71a22fee19943673969ef3bc81d8ae38",
+    "build/_build/Targets/GenerateBindings/Documentation/FormKinds.cs": "sha256:0a3721c35dff375af6524af433e3bca926b32f2516f0e7fa2fa4a119feb05a7d",
+    "build/_build/Targets/GenerateBindings/Documentation/FriendlySentenceRules.cs": "sha256:975abdad811505a1682f57dc63502652a631b407949490be80682f560f9402f0",
+    "build/_build/Targets/GenerateBindings/Documentation/FriendlyTextAdapter.cs": "sha256:02857af24397129848c3ce807dd392379d701161bbaedb57fe428199b3457a8e",
+    "build/_build/Targets/GenerateBindings/Documentation/HeaderComments.cs": "sha256:cc3649e7df2f000a726ac7cee7e2b12b839a6888ef92e8b92ba28c61adf1fc58",
+    "build/_build/Targets/GenerateBindings/Documentation/MarkdownBlock.cs": "sha256:0ab890e96e7d8cf5e34c01f230bb10c00a27b707269597f8d2dc62584d24a2d9",
+    "build/_build/Targets/GenerateBindings/Documentation/MemberDocumentation.cs": "sha256:654b3ddd85406af6d2a72ce97c41492c14509e3942cfa48e18339ba9b5d4af30",
+    "build/_build/Targets/GenerateBindings/Documentation/Sentences.cs": "sha256:8f8a5b2838f54d89788d44895cfd1d955be4e89560301e75d043960ee8495c52",
+    "build/_build/Targets/GenerateBindings/GenerateBindingsTask.cs": "sha256:1e4a7eed3feafc4ee52174e50b391220c6521e9bf52a9c46fefa7f290084c33a",
+    "build/_build/Targets/GenerateBindings/GeneratedFamilyPublisher.cs": "sha256:2e34e5984c024e14852a5116bbd515b11cebd5fa1518d3b9bf70da838a660c01",
+    "build/_build/Targets/GenerateBindings/GenerationPlan.cs": "sha256:a88c41d089f5cd8af3986d4fc18de3c322c1dc5866ff3d5ffe6cef7f717dba34",
+    "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetFingerprint.cs": "sha256:3b0440724def9356e249e24729cef85ae8b72bfe536da687965677032cbdfaac",
+    "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetFingerprintCalculator.cs": "sha256:a7e91b10cf965e89bb32d788a4673e8ba987012320b0afa9cbf833abe65273a2",
+    "build/_build/Targets/GenerateBindings/HeaderSet/HeaderSetResolver.cs": "sha256:46f8eedf4b9f112ce3bd2fbfb5a6a585fbf7177862064d7bcf370d9d96e10fa3",
+    "build/_build/Targets/GenerateBindings/HeaderSet/ResolvedHeaderSet.cs": "sha256:63b6b3d6d936c1b8523d3e3da1df4cc23e4d304809526fed6f50b48b75628be7",
+    "build/_build/Targets/GenerateBindings/NeutralSymbolExclusions.cs": "sha256:26da07279fa754ce77c48ab9999cad80a2a3a28f7a781e45dedc2029f34c1d00",
+    "build/_build/Targets/GenerateBindings/Oracle/CSharpEvidence.cs": "sha256:1d626005dd8ca79345c9fe89065ff2292031ae042e4cdd538d1c3edd7f3ff7dd",
+    "build/_build/Targets/GenerateBindings/Oracle/CSharpEvidenceExtractor.cs": "sha256:e76483879f64de97cbcfe0046ac55d1529c5aac3169050e16cb2ebdaad8f5d5d",
+    "build/_build/Targets/GenerateBindings/Oracle/CSharpEvidenceLoader.cs": "sha256:96c61f391b22818e316dd62b1a8f3a4f5d1f21ccd2c1901a2305ad3f7d3f5130",
+    "build/_build/Targets/GenerateBindings/Oracle/ConstantEvidence.cs": "sha256:defa60bcecf9a34acacd9f531850beb177352a006d9c1853db4b79772f885427",
+    "build/_build/Targets/GenerateBindings/Oracle/DynapiEvidence.cs": "sha256:1ea68a320f7d3bf285b5d77abcf91444282b6a23a4345a062078cde30b25773d",
+    "build/_build/Targets/GenerateBindings/Oracle/FamilyConfig.cs": "sha256:05749361e95379b4a58f25c74cbe95688ab628c51f2b3ad5e69b213baa4e1024",
+    "build/_build/Targets/GenerateBindings/Oracle/FamilyReport.cs": "sha256:378c09eb7ee23e85c2a5385b1a35bbf55da6da29abeab75d20f3b3537dc8bcd7",
+    "build/_build/Targets/GenerateBindings/Oracle/FunctionEvidence.cs": "sha256:deccd5b8117d9d9cb5c52817fb447eeb7f71a2dea3e2071b44742e05e007cce0",
+    "build/_build/Targets/GenerateBindings/Oracle/MarkdownReportRenderer.cs": "sha256:b3b4095fdf6ac86f4c1c619714699dcb5d7ee96129844a737bc0dc0f9888dbd6",
+    "build/_build/Targets/GenerateBindings/Oracle/OracleEvidenceCollector.cs": "sha256:242775388512037ddf809d996b9aab216e47318d8f7637220d51ab0cd4b9ef2c",
+    "build/_build/Targets/GenerateBindings/Oracle/OracleReport.cs": "sha256:8742f37e492f98ecd2cdecee757443e31a93f0254c60772ffe1b252a4dd66e84",
+    "build/_build/Targets/GenerateBindings/Oracle/OwnershipAudit.cs": "sha256:529a6353018b330137f40302bd527bc656c936b6812f4e94ff4572b288107f2f",
+    "build/_build/Targets/GenerateBindings/Oracle/ParameterEvidence.cs": "sha256:bf3b5f8c9164268beb02b82230c219e106376662b7872766430918f60831e417",
+    "build/_build/Targets/GenerateBindings/Oracle/RawAbiCheck.cs": "sha256:30225c80ccdc9f7ac46b38c2ac9b0e5005b84d8466ca581b7cc39769ce682e6a",
+    "build/_build/Targets/GenerateBindings/Oracle/RawAbiCheckSampler.cs": "sha256:56e0a221e877553404128843e2f652bff333ca597834bd3f6f7ffe6946f53621",
+    "build/_build/Targets/GenerateBindings/Oracle/RawAbiChecks.cs": "sha256:6501c02c1f0ac482104fdd086c4ab95608bc5b3e70f1631d48ee1d147782f723",
+    "build/_build/Targets/GenerateBindings/Oracle/RequiredSurface.cs": "sha256:92a50429f409cbe3baeff86d26f660f249d3df427b54e0c8f64a8dfcc91a611b",
+    "build/_build/Targets/GenerateBindings/Oracle/RequiredSurfaceAudit.cs": "sha256:1489ca09a5d34e40ebaceb6eba15562599545b11919246e8d4e1de6994f6fd0b",
+    "build/_build/Targets/GenerateBindings/Oracle/RequiredSurfaceResult.cs": "sha256:313eaf5458cac0167825b3723f1877dc92d3977938d31a01a78dc66cc1e75743",
+    "build/_build/Targets/GenerateBindings/Oracle/SourceEvidence.cs": "sha256:f882916a61261acb90b3d99c3aaa2ab28d241183cfe44c02630c629b16c8864d",
+    "build/_build/Targets/GenerateBindings/Oracle/SourceReport.cs": "sha256:3edfa4d1b87863668cb38adfd8e298e742f899e43364d299390d44cb10651ffc",
+    "build/_build/Targets/GenerateBindings/Oracle/SourceStatus.cs": "sha256:958896a0eb81a240cd60c1909574ccf4fe11b205444279b963f883377e6b8153",
+    "build/_build/Targets/GenerateBindings/Oracle/TypeEvidence.cs": "sha256:2342fb9dc77dae909f69fc3f10330690954de95431aa7a5af30887fcb199b598",
+    "build/_build/Targets/GenerateBindings/PostProcess/AudioCvtRewriter.cs": "sha256:2e5d6eada2312bd1640bff92d11893fc1448a6a178e492ce20192e5fd713b076",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackFieldRewriter.cs": "sha256:011359b6d23b2dfc1b15167d173330f857155dee89dd61ef3e948db14dc67e40",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackFormParts.cs": "sha256:7ce6ef3a20b0c7eba707c638257d91041286e5a63704bca83e6e649a3c821bfd",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackFormsRewriter.cs": "sha256:f8a93b68e88ff23170bab14ca1fdaa81aff612796a91789aaab4591c381e1437",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackLifetime.cs": "sha256:59538efdf635c8d5aa6f8d9d6d70b659943fdfae1f4faa8ab82ad189e5ecab21",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackParameter.cs": "sha256:00d7efdd2b56797edb9246a8c098831c14cada391c8df98d1f84156c3187f098",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackSignature.cs": "sha256:fc36e4f7cd5ce7e81ab7dfd6dce5415b03fcb06d81b79b31712f118103ca1752",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackSlot.cs": "sha256:e8efa95df7dafe767d6aadc4bdddab36edbf604aeaa8438f77ba86b72bdc3a5d",
+    "build/_build/Targets/GenerateBindings/PostProcess/CallbackSlots.cs": "sha256:fb4690ebfbdd93d524475e81b90ef9cb0c2389e369116e38a58e98cbc297d271",
+    "build/_build/Targets/GenerateBindings/PostProcess/ClongDualDispatchRewriter.cs": "sha256:947d766bce04236414a5dd97851b418f9f1782b8886ce46211b3451627fd59d1",
+    "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTyping.cs": "sha256:4b2393310601444c9abf21f0328d0369c87709834caff626aecfb756c78cb183",
+    "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTypingRewriter.cs": "sha256:16da67af0874edc81d33361bcca916f764ffde92aaf4020e58833a2c5c4e1018",
+    "build/_build/Targets/GenerateBindings/PostProcess/Config/FamilyConfig.cs": "sha256:79047a04b1b00ea627f4e70766be7d0ecf53367b61cd77abc1d5050419e3fb32",
+    "build/_build/Targets/GenerateBindings/PostProcess/Config/PlatformView.cs": "sha256:6aa1ad8a4f66a4be76b8f6e9cf458fb936c9393a5356c7eca72b6ea08eb764e1",
+    "build/_build/Targets/GenerateBindings/PostProcess/Config/TypedefHandles.cs": "sha256:a520ea465601704b3da72d1c6e216d4fe0a887d1388c183ae9a85275cc44a636",
+    "build/_build/Targets/GenerateBindings/PostProcess/ConstantFilterRewriter.cs": "sha256:e17d0604578ea5035c71f3e7568e6c3350441eb29e5909c87e0389fd83d207a7",
+    "build/_build/Targets/GenerateBindings/PostProcess/DeclarationCollector.cs": "sha256:fdf78f16de183ece145f5923e34afc3379790504a4d3bacd4a51ab091790aaa9",
+    "build/_build/Targets/GenerateBindings/PostProcess/DeclarationKey.cs": "sha256:ba2b788bc5a3156ff5b0e5f47c68d0c840de373c5432d659ce506cdb897e223e",
+    "build/_build/Targets/GenerateBindings/PostProcess/DllImportToLibraryImportRewriter.cs": "sha256:3837eaf5ee2887b2b80f06c09db968fe6e84597dad85d8e80895fea81fc64fa7",
+    "build/_build/Targets/GenerateBindings/PostProcess/ElementIndexerRewriter.cs": "sha256:a4c644e0e658b30dc1158660661bc31cc7d1361bc29781e776290fc28e5393f7",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumComparisonRewriter.cs": "sha256:36f2bf8969bc6cab5fb58b0b7e2f600a297dc5c173572c19e53ac73e3237072c",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumSlotEdits.cs": "sha256:9a04369138e8125d6700591082aa41425d7fa1beef467efe98e4a45b166a23d2",
+    "build/_build/Targets/GenerateBindings/PostProcess/EnumTyping.cs": "sha256:3a59fde29f6f9374ea56521a6201dace054a253fefb8bff7d621801b527446c1",
+    "build/_build/Targets/GenerateBindings/PostProcess/ExplicitEnumBases.cs": "sha256:99e5bc64f2c369f47cb481a27b07ce81953224c7f0ae9473f3f098853e48e8fb",
+    "build/_build/Targets/GenerateBindings/PostProcess/FixedBufferRewriter.cs": "sha256:298effbaf9102ed8ea748802102f9a22397991acd776cd045c9552e0cb8b8922",
+    "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:11824200b648e7be2ccfbb03e4138f0627e5f98af5ace6dbc45940305d94afae",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:0eeff759cbf4699ce53c81486601295df76b37e37e3b3c68db16d1c39caa1d5b",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:4ff6adabb6e92c8f5f7629cfe6adc4ef53a9174a12df2efc1156a842b73227b9",
+    "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
+    "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
+    "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
+    "build/_build/Targets/GenerateBindings/PostProcess/OpaqueHandleEmitRewriter.cs": "sha256:ea8b29f404d42ae194bd16aa087adfa20c33c4949dc4b779b64881d353ca0743",
+    "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaFileRewriter.cs": "sha256:9a3cb916e57f56c96f2887c0fb898beca9e328d21234ef87488133e0102c21b9",
+    "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaPostProcessor.cs": "sha256:994e509c28005282631d2388e951093b1bb14f75204e7ffca80f46257c96197e",
+    "build/_build/Targets/GenerateBindings/PostProcess/PlatformDeltaResult.cs": "sha256:23f02e03a8940e3c9532c7b5bd50290dc5c79bba7ffee3d635a9982204d269be",
+    "build/_build/Targets/GenerateBindings/PostProcess/PointerAlignedFieldRewriter.cs": "sha256:9930d3d014b7136879e2d9d2142ec8d2bd72b071e7aafdcc10fd5d2148c46224",
+    "build/_build/Targets/GenerateBindings/PostProcess/RecordTextsRewriter.cs": "sha256:1077c6bf5dc4fe1c2b50bdabea46a82f4168378422f425e1407b345ea26f01e3",
+    "build/_build/Targets/GenerateBindings/PostProcess/RecordTypesRewriter.cs": "sha256:a021fa4323201d896a6974a9ae3c620a8e090977f1cb8ae43ac784d5b992e814",
+    "build/_build/Targets/GenerateBindings/PostProcess/SdlBoolStructRewriter.cs": "sha256:fe96d70e55a04083dff6ecb413ce376b3d2ca158dcee2eae2c97a77c80ca3c2d",
+    "build/_build/Targets/GenerateBindings/PostProcess/StripVarargsRewriter.cs": "sha256:7fd8a08b0adeeab648853587f09fb60646e6256899fa3927bc30c846fea760be",
+    "build/_build/Targets/GenerateBindings/PostProcess/StructLayoutSequentialRewriter.cs": "sha256:7464f07cf8b025c42791c3d3e9e8558f96bd7e029c9aabe59d684cc351881c35",
+    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueFamilyIdentity.cs": "sha256:9fc4fb12389222fc5472fa848e4f91d686fe3c9b66f14636150dd4be21318f82",
+    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueHandles.cs": "sha256:a53159d0e7bef965061bff9b9590797c09c5bdb77047838d3fe4e671778fe158",
+    "build/_build/Targets/GenerateBindings/PostProcess/UniformOpaqueOwnerMode.cs": "sha256:611b9c4fa035f8d731a2678b0180dd3dbf8732f718b4b3c490858590035a3c5c",
+    "build/_build/Targets/GenerateBindings/PostProcessPass.cs": "sha256:ed035b7bbf1d06dc467bfe1b99603745acf1faa3b2ee3ed3c3dbadfcf7c8d669",
+    "build/_build/Targets/GenerateBindings/RequiredSdlHeader.cs": "sha256:20995a78479cf855313157005449e1f536f2977bb93bd262ce1e90b686320172",
+    "build/_build/Targets/GenerateBindings/UpstreamInventory.cs": "sha256:ccc70167e167db131b2c68e341dce3926b650dbb4e5593d497a0cdc228722518",
+    "build/_build/Tools/ClangSharp/ClangSharpFrontend.cs": "sha256:6d31ad762ccea71cd5e1f969169361715c127f002452e7e1001e1eadb624a961",
+    "build/_build/Tools/ClangSharp/ClangSharpNativeReader.cs": "sha256:6a9c65ba9a27cb0436cb5bc1a0f51040ca9aedcdb6ab260ab6cf4c7c1fcec216",
+    "build/_build/Tools/ClangSharp/ClangSharpNativeSignature.cs": "sha256:96cd87e507ed0675488fb5ca7f4c01722f2403b8e9576ea47cbb8e023ffa4c90",
+    "build/_build/Tools/ClangSharp/ClangSharpNativeTool.cs": "sha256:41417a1a8971b695a9f0f228e68bfcef39fa07c838c5c4d45ed260ffbb827a61",
+    "build/_build/Tools/ClangSharp/ClangSharpResult.cs": "sha256:27bee2a6f8794d9815d70f30bc19d759ee5aef1cf162ffdfe53c0e4e7462ec9c",
+    "build/_build/Tools/ClangSharp/ClangSharpSettings.cs": "sha256:5177ea0ac443e0383d6be2596e3e5c5366adbd7ebed9101687e391357e4fdfad",
+    "build/_build/Tools/ClangSharp/ClangSharpTool.cs": "sha256:176ddf677bf476c997939fc58514419374ad07d34758d7c425c87de62bcf3c73",
+    "build/_build/Tools/ClangSharp/IClangSharpNativeReader.cs": "sha256:dd178bf3532b0a47b037e0e0e3961c5e08f1470e95f3ff1814aa9c1e5b708ab6",
+    "build/_build/Tools/ClangSharp/NativeComment.cs": "sha256:6572d2598c47abe7119829f3065490f31da1ed539c7bb20ad6dc1697f0332d2f",
+    "build/_build/Tools/ClangSharp/NativeDeclaration.cs": "sha256:4374262884b09e437571a63dba47a2171a125bceef090b51ff9cc2bd0b6d0797",
+    "build/_build/Tools/ClangSharp/NativeSignaturePart.cs": "sha256:a20d137dbf8823f6a91fb207871350cd5b0be9b6508286b78b2ba800bf6c710c",
+    "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
+    "src/SDL2.Net/SDL2.Net.csproj": "sha256:de9668ceb7e3e26ed45f91e41fec5ab406864ab02f997cd7ade487bbc3831ee5"
+  },
+  "generator_source_fingerprint": "sha256:11b15de3871660f1da1717393f9ab39386cd964d10742a30ce3a2520229eea7f",
+  "header_count": 1,
+  "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
+  "header_input_count": 106,
+  "header_inputs": {
+    "include/SDL.h": "sha256:952e89e1dc4e0dd1a7bea6a153df632b8cdb6e433a9b3b0702c5ffe15b9b9360",
+    "include/SDL2_framerate.h": "sha256:67d1aa91c86f76d71f46ed34abc548af16aee151ded97b554e8b20e09c994990",
+    "include/SDL2_gfxPrimitives.h": "sha256:a5a24f56fb57e9d4feeb8834296fdf1b0ca8dccb958caec58c47ea411b77438a",
+    "include/SDL2_imageFilter.h": "sha256:41241f99ac2eb786db96440a7cd6ca93acc376f5d5fd5fd428d150355b7f428c",
+    "include/SDL2_rotozoom.h": "sha256:48d765069546663bf0319ea32649a878a18b691b2e5900519bd638708e666445",
+    "include/SDL_assert.h": "sha256:32fc342e0a5f3a55ea1ce2a5d9195e77215edcb6f4595c0dc3674dcca1cc81d8",
+    "include/SDL_atomic.h": "sha256:c561ce8f94de18ccb4f708bda45880ba6d3c9f052e166beb5dadc5544f35221e",
+    "include/SDL_audio.h": "sha256:047afc29591ac43a90f06169f67ee7d99a6256c6bbe5efe5de79a52565bb6853",
+    "include/SDL_bits.h": "sha256:63d22d1c8fe0d83bba5a49aba9bb700592f14462f7f7bf87e5838064047e3fa9",
+    "include/SDL_blendmode.h": "sha256:1985f81b886d9bc681821af4f23d28e6e51bf51f21e5ef28ccc13bc8c7cdfbae",
+    "include/SDL_clipboard.h": "sha256:3e8c73fb9b3ca5a544b70b66b683b78db53e1a187e066912a068c0ed7bb3e8ce",
+    "include/SDL_copying.h": "sha256:3f90be470c18f99f4aef39444e9374edba166cfeb1b90f99f35286cc33924642",
+    "include/SDL_cpuinfo.h": "sha256:fee0c489ed4364c21fe0b726a47f72df167fbcbf42cf569807b2bbf77dc30c54",
+    "include/SDL_egl.h": "sha256:72c119f4f7ec30f13b03d3e33d2266cb012ee103f0ad1973786d84d538a0b53d",
+    "include/SDL_endian.h": "sha256:7907cb3ab7b8d7bc99274f5aef5294bef215b01ea49d97226cbe6e911de557d5",
+    "include/SDL_error.h": "sha256:0931656a5825e5f1f319f2cd3f573fc527393bb02fa7a1ed3f7fae6c790328be",
+    "include/SDL_events.h": "sha256:ceb7bc717342e652e2c432fd1dd08a5508575cea6bd8615fb4ddea63c071ddc4",
+    "include/SDL_filesystem.h": "sha256:dcfaa010c73150e7b0d56f50f5adb3fc2e35621091a55bc5436b2fb85fe71675",
+    "include/SDL_gamecontroller.h": "sha256:c77c1d8287ee441843b9d8be87b71252bdb1ce76b7bfc4fcff46889ad8e9cfec",
+    "include/SDL_gesture.h": "sha256:a5a8f8bb8efb26860faa9694189aaf76df1cdb7755ccd30a8599b46b237a5d82",
+    "include/SDL_guid.h": "sha256:da8fef1d047b31e55d1b167de301a806481b6948e7c2497779fd71934c45d5db",
+    "include/SDL_haptic.h": "sha256:4267b6f039bea7ad0f5cb37c37d63d0704af84f73a36d2680684ff302f49f153",
+    "include/SDL_hidapi.h": "sha256:489a83d1073e528f82e821c23c515af8b5a59357ec5ab132c854bb588648f59f",
+    "include/SDL_hints.h": "sha256:96c1056e0734f019b1dafed5129d4a9d36253559ed8c7577a23c188bb75a48c1",
+    "include/SDL_image.h": "sha256:f72b0187df3b81109d0a561db0fbde3f1be1ee10f30552a9fd4756ae11bcf7fd",
+    "include/SDL_joystick.h": "sha256:a39fc5da97edc94eabff8616a413cf850efb35d1daf437a8cc16caa837766482",
+    "include/SDL_keyboard.h": "sha256:f68dfa4f784f0b22949a8df94f3c3653ea01a03ae02297d17579eb9e7ea94054",
+    "include/SDL_keycode.h": "sha256:291c769a05bc3e1ead011db3e07cb52415e1aa306f484904d203e94cbb3186cd",
+    "include/SDL_loadso.h": "sha256:8d3653b7b774b406a289519c74ae695eb5b52d71060712a88fce4c72d82b1bd3",
+    "include/SDL_locale.h": "sha256:c4a663ce8ea4ca22f961796cae644a04fc521fa2d0681333f7da8a581909560c",
+    "include/SDL_log.h": "sha256:3342cb31280c2dbf0e5809b03e5499f0cf5edf193efa5e3c5b17814526a92033",
+    "include/SDL_main.h": "sha256:622ffcd0e7fe0c755a987c5eb9dad6b3672774026b8250b66ad3c40d3a4dda9a",
+    "include/SDL_messagebox.h": "sha256:65df549cab0a515145ae55325c447159ae1d60171331a7508eac06034d25c972",
+    "include/SDL_metal.h": "sha256:1f3d0251522b735b0e37677eb1a0594440599fbbb2af86bbb508606cca001a06",
+    "include/SDL_misc.h": "sha256:5d5e4b42481a5ef44ec9d66159e88426be5632262731a3c3b223277771d30006",
+    "include/SDL_mixer.h": "sha256:d7284c74e5abe94049b5b483084edd0980faa0050144631931a7359c14f35851",
+    "include/SDL_mouse.h": "sha256:66b5353387d011a54b232931e86121cb5551e251b9491b9ed15afe293d5856ff",
+    "include/SDL_mutex.h": "sha256:c5ef9a8aeb056422ef878672770e1f60ae965933693df6d8ebd53d0e514a1794",
+    "include/SDL_name.h": "sha256:fdc6c648734220285056ad8b8273511c75d5be00d17fc1ea3eb4c06526b13fa3",
+    "include/SDL_net.h": "sha256:081090ed6900e7411276b54c947b1ff777bd2b3959b1a3aa7b224fb9695400e5",
+    "include/SDL_opengl.h": "sha256:c4d2857e757b2b2a83d7531cbeda19c383ad6d16648ab9b7544fc0a74eb2ff13",
+    "include/SDL_opengl_glext.h": "sha256:1abb28891c9b0661b6ff3749de2671da5fe12beb5bcb1833b2d6bdf5c89ecdf8",
+    "include/SDL_opengles.h": "sha256:0542791816fcdd84b74d98347ac1b00a97bc6c2cdf31334cd9083789ffb6594a",
+    "include/SDL_opengles2.h": "sha256:73a3b042f7b3d296904bff91268730d5180638f4ec1836d57258fe53ee60df8b",
+    "include/SDL_opengles2_gl2.h": "sha256:d6ec44b1d73f3afce3a20ac6976db7fb3dac656c5190f0b563e4ce90d79a15aa",
+    "include/SDL_opengles2_gl2ext.h": "sha256:4fc5b0034dcde9c125922e3e70d01489a6b335076856ee660294e1a6305a3719",
+    "include/SDL_opengles2_gl2platform.h": "sha256:4779be999acd1904458238f09c86983b7960ac40e612e05db2db97db615f1e0f",
+    "include/SDL_opengles2_khrplatform.h": "sha256:7b1e01aaa7ad8f6fc34b5c7bdf79ebf5189bb09e2c4d2e79fc5d350623d11e83",
+    "include/SDL_pixels.h": "sha256:fee61aee337a3823e832f5c26b3000315d6eb95da91ba20d4fb0b5bac9d4967a",
+    "include/SDL_platform.h": "sha256:9ce62823791d7a16b9ad17ad11f4de8dcbcde7918f67bf6d1dd4fc625b69e50c",
+    "include/SDL_power.h": "sha256:fbbdf3ff13b21095623edfc5659c1b76c6dbb1364a4dd14d8f9e5cf329048784",
+    "include/SDL_quit.h": "sha256:9c902abaea7560f98fc546bd35a04629a205d047df5433fc30b0c1d81af58b21",
+    "include/SDL_rect.h": "sha256:01db368d4b7736e2358cd29eec0d187d964cfd6182cffab57a938adf73b6a418",
+    "include/SDL_render.h": "sha256:a0cf0db1a13d0dd0d8bfdc01ffb371e2b19be36326f85058200ac9481876c7f0",
+    "include/SDL_revision.h": "sha256:3af4c430bd0707a3e4819d08497a8685a5a71f82e6ce895c64b27666b169645a",
+    "include/SDL_rwops.h": "sha256:10da91c08e96e5fca452e06e11029908a6f237356e4db11af1ad13ffa2e57a47",
+    "include/SDL_scancode.h": "sha256:eb14f3cedde58358f6456d185f473d7551e8234de260151ad0319861ff1444c2",
+    "include/SDL_sensor.h": "sha256:f4dabf5bae217fa6370d8af73abdcbba99aea626f35e17a381b636afe01bb81b",
+    "include/SDL_shape.h": "sha256:cbdcdd8ead6d61a7bfa09bc4c538cc598919d1c060d70524c0828d3af7418667",
+    "include/SDL_stdinc.h": "sha256:33edc0b35512b86162d1affe9df95165b4bc514a90b17238420efe85d24ca8a1",
+    "include/SDL_surface.h": "sha256:92299233370d645f78d9c655ce7f102c16f9d4ddde28a59bd82a962c49b51d94",
+    "include/SDL_system.h": "sha256:ffc5f3662a85f795c0b2e2b87b9fbf493bceeda4aacf7721a68225c5e318ca67",
+    "include/SDL_syswm.h": "sha256:34fec1a5f1089bd395ee11c3a25ad0fc10e7abc56d4a77cc6f17eb9e4e8a9607",
+    "include/SDL_test.h": "sha256:55e453735fb6a14cf350f663e8c7bc9aa273db95bb31bcf3abbfb5b3a91a414e",
+    "include/SDL_test_assert.h": "sha256:fe826feb054929284764718c67ae95b920729ae1336ffeec88a23d611e6498f0",
+    "include/SDL_test_common.h": "sha256:b619cc3020ffdc8f8a12f5d9d4af8b83e9b7c6c3bfc05c6502933c4b3f0103de",
+    "include/SDL_test_compare.h": "sha256:713af284d8520e910d94090396bfd2db2b2292096edd93e4d60aa69163b9c510",
+    "include/SDL_test_crc32.h": "sha256:74cb4c2f7f7130d6048a2c716260d6403620f0e358fa928136ed3560bf71a378",
+    "include/SDL_test_font.h": "sha256:b0b7e6ac8bcf7b9e5bf28695b05d3a084cd530c90322cbc9a0b198114b174231",
+    "include/SDL_test_fuzzer.h": "sha256:494e0e49882a9c2745d07da7b04761d8d992dd90a7a29dd34b605051ed8dcee5",
+    "include/SDL_test_harness.h": "sha256:30b9ccb36e07ff0442429a27540f6a796aee073355b538bd50ef0b98cc47982e",
+    "include/SDL_test_images.h": "sha256:35e7ad856a201fbaafe7ec3fc48db47fb5d9452c292267f8936aec5e5c77b81d",
+    "include/SDL_test_log.h": "sha256:3a8736e6d757666420616f83e7929493fcbe816a0cddf10347f3446818870be8",
+    "include/SDL_test_md5.h": "sha256:be73865b584b5eb207cab3d8dcff6ad057286b75053b547b0238df275e282491",
+    "include/SDL_test_memory.h": "sha256:556f676637fbb1a85f1998545c59addca358b8b95c71812337b370184f27483f",
+    "include/SDL_test_random.h": "sha256:1d8c7987ae39b74d83f40fb54394fd32c61037716c77ebcaf7ce87788934c035",
+    "include/SDL_thread.h": "sha256:0e546047dd407ca0e1d2d686cf2650ac77a987047184e3645f6ba2ec958ddc5c",
+    "include/SDL_timer.h": "sha256:d0497ad3d75701613a227134d63fdcbc62ed72f645153d52753e386ee4b498c7",
+    "include/SDL_touch.h": "sha256:4e5d7a083bbf5237daf5ccf06faed3fae81b1caa693e27841ebf4ec9bf8ff769",
+    "include/SDL_ttf.h": "sha256:0b83c6f2ec988e75c2fae73f020ccd4d52b8e0b40e9124b82d35e21406c0b526",
+    "include/SDL_types.h": "sha256:ed0c92bed5eec2648f744e8451f3ac5140c1ef11510175fa1b726273dbded9ed",
+    "include/SDL_version.h": "sha256:ee97570d0d6507b4687076336c07fd4a7fa1f5e7986c9b61893a279950febce8",
+    "include/SDL_video.h": "sha256:82ab63ff37834cd4bfcee490b8e37fb892bbb0b31a1a7913ec13c329271ca5ff",
+    "include/SDL_vulkan.h": "sha256:98ed6b3d354191019ae208fc861799237ba8ffb11fa6bd41b3569e6ce05555b8",
+    "include/begin_code.h": "sha256:9803dab29fb4522ce3500ab789260e9622df6307ce90f92ad20c1808e19c4e7b",
+    "include/close_code.h": "sha256:4599e9cedba7451ff07a6306f0b7531beed05b1c5a65b1a2613d1b771be43fda",
+    "shim/build/binding-generation/shims/platform-headers/AvailabilityMacros.h": "sha256:518ecd9ec4ce945e4486d9c1fc949a084c7f16225a23e722f410a9a800fc3e17",
+    "shim/build/binding-generation/shims/platform-headers/Inspectable.h": "sha256:fafdfa6ed93355e5d012e912e207e90521ea6f88d11a2a94dc2d729ed6d72dc1",
+    "shim/build/binding-generation/shims/platform-headers/SDL_config.h": "sha256:482be39892879bc20f1b7c99d29d39100690ef3b5339bba35c8c2f77ce093774",
+    "shim/build/binding-generation/shims/platform-headers/TargetConditionals.h": "sha256:d3f144158c3f5ad9831440f3901a996715a0726813b215415388cea4978306e8",
+    "shim/build/binding-generation/shims/platform-headers/X11/Xatom.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "shim/build/binding-generation/shims/platform-headers/X11/Xlib.h": "sha256:20f9fd8a5ee2298a505136b6d0534110c5bc9aa2086840d62d7f964bd03a0bbc",
+    "shim/build/binding-generation/shims/platform-headers/endian.h": "sha256:5ca730656bfd1e23f36855bdacb72c8e8001c0a230bd276431cb2851e2ac6404",
+    "shim/build/binding-generation/shims/platform-headers/immintrin.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "shim/build/binding-generation/shims/platform-headers/intrin.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "shim/build/binding-generation/shims/platform-headers/math.h": "sha256:79f5aa34f04ebef3ec73831d784cdee7e9443b6916a92a3712cc2a301289d87d",
+    "shim/build/binding-generation/shims/platform-headers/process.h": "sha256:571748e5c53b601c317efee2cbf43424326142d71f9c3df8e50f1a1fa125f36e",
+    "shim/build/binding-generation/shims/platform-headers/sal.h": "sha256:c1f7506db03df0e53fe4e3feb993cf3360ba174c3c5e9d1521b15ca6fc70b6f8",
+    "shim/build/binding-generation/shims/platform-headers/stdarg.h": "sha256:286e2525e4d8c9cc426f05fef4658de4e1837f8d0ef8e95f397c40aef0ca75e9",
+    "shim/build/binding-generation/shims/platform-headers/stddef.h": "sha256:3931ab7055622af3d6ad27817bd167e28399fe76d2fa94cfa5a8a2a3f02b62ab",
+    "shim/build/binding-generation/shims/platform-headers/stdint.h": "sha256:6f9429b73a0ed2f97b45714e00187d88c9e0181c2b937971f54a128595aa92ba",
+    "shim/build/binding-generation/shims/platform-headers/stdio.h": "sha256:ca39ef796da749444c9b8baa092103664c16391679d31261ac9cd9a8b1b5f1b3",
+    "shim/build/binding-generation/shims/platform-headers/stdlib.h": "sha256:ceee805cb70221937e775db984f601196a83bfbeea209faac120f7515258983c",
+    "shim/build/binding-generation/shims/platform-headers/string.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "shim/build/binding-generation/shims/platform-headers/winapifamily.h": "sha256:79e68cc447ae121f52457c84731602cc796c60cd5e1217b557a1571fd8563d69",
+    "shim/build/binding-generation/shims/platform-headers/windows.h": "sha256:ca22f15e57064b4391d335f0ab8b42da365b1e2f180b5493b72d6e5d2c2e6934"
+  },
+  "library_name": "SDL2_net",
+  "library_port_version": 3,
+  "library_version": "2.2.0",
+  "parse_views": {
+    "neutral": {
+      "undefines": [
+        "_WIN32",
+        "WIN32",
+        "__WIN32__",
+        "__WINDOWS__",
+        "__WINRT__",
+        "__GDK__",
+        "__WINGDK__",
+        "linux",
+        "__linux",
+        "__linux__",
+        "__LINUX__",
+        "__APPLE__",
+        "__MACOSX__",
+        "__IPHONEOS__",
+        "__ANDROID__",
+        "SDL_VIDEO_DRIVER_WINDOWS",
+        "SDL_VIDEO_DRIVER_WINRT",
+        "SDL_VIDEO_DRIVER_X11",
+        "SDL_VIDEO_DRIVER_WAYLAND",
+        "SDL_VIDEO_DRIVER_KMSDRM",
+        "SDL_VIDEO_DRIVER_COCOA",
+        "SDL_VIDEO_DRIVER_UIKIT",
+        "SDL_VIDEO_DRIVER_ANDROID",
+        "SDL_VIDEO_DRIVER_DIRECTFB",
+        "SDL_VIDEO_DRIVER_VIVANTE",
+        "SDL_VIDEO_DRIVER_MIR",
+        "SDL_VIDEO_DRIVER_OS2"
+      ]
+    },
+    "platforms": [
+      {
+        "defines": [
+          "_WIN32=1",
+          "WIN32=1",
+          "__WIN32__=1",
+          "__WINDOWS__=1",
+          "SDL_VIDEO_DRIVER_WINDOWS=1"
+        ],
+        "name": "WindowsDesktop",
+        "supported_os": "windows"
+      },
+      {
+        "defines": [
+          "_WIN32=1",
+          "__WINRT__=1",
+          "SDL_VIDEO_DRIVER_WINRT=1"
+        ],
+        "name": "WinRT",
+        "supported_os": "windows10.0.10240.0"
+      },
+      {
+        "defines": [
+          "_WIN32=1",
+          "__GDK__=1",
+          "__WINGDK__=1",
+          "SDL_VIDEO_DRIVER_WINDOWS=1"
+        ],
+        "name": "GDK",
+        "supported_os": "windows"
+      },
+      {
+        "defines": [
+          "linux=1",
+          "__linux=1",
+          "__linux__=1",
+          "__LINUX__=1",
+          "SDL_VIDEO_DRIVER_X11=1",
+          "SDL_VIDEO_DRIVER_WAYLAND=1",
+          "SDL_VIDEO_DRIVER_KMSDRM=1"
+        ],
+        "name": "Linux",
+        "supported_os": "linux"
+      },
+      {
+        "defines": [
+          "__APPLE__=1",
+          "__MACOSX__=1",
+          "MAC_OS_X_VERSION_MIN_REQUIRED=1070",
+          "SDL_VIDEO_DRIVER_COCOA=1"
+        ],
+        "name": "MacOS",
+        "supported_os": "macos"
+      },
+      {
+        "defines": [
+          "__APPLE__=1",
+          "__IPHONEOS__=1",
+          "TARGET_OS_IPHONE=1",
+          "SDL_VIDEO_DRIVER_UIKIT=1"
+        ],
+        "name": "IOS",
+        "supported_os": "ios"
+      },
+      {
+        "defines": [
+          "__ANDROID__=1",
+          "SDL_VIDEO_DRIVER_ANDROID=1"
+        ],
+        "name": "Android",
+        "supported_os": "android"
+      }
+    ]
+  },
+  "rsp_inputs": {
+    "build/binding-generation/macros/SDL_net_macros.h": "sha256:7ecf088415e8174d2d3a811b28934444f19b6fdf25773e44608769764a20a6e1",
+    "build/binding-generation/rsp/base.rsp": "sha256:42e348d69eef5297e82810632e47251c55bde2a3b96aa020c04a425d58617f56",
+    "build/binding-generation/rsp/sdl2-net.rsp": "sha256:4cdccb3ab7b42788ebbf113fdc4ca89719c11c0ae17053935bfdaf7d7a3f357b"
+  },
+  "schema_version": 3,
+  "selected_headers": [
+    "SDL_net.h"
+  ],
+  "shim_inputs": {
+    "build/binding-generation/shims/platform-headers/AvailabilityMacros.h": "sha256:518ecd9ec4ce945e4486d9c1fc949a084c7f16225a23e722f410a9a800fc3e17",
+    "build/binding-generation/shims/platform-headers/Inspectable.h": "sha256:fafdfa6ed93355e5d012e912e207e90521ea6f88d11a2a94dc2d729ed6d72dc1",
+    "build/binding-generation/shims/platform-headers/SDL_config.h": "sha256:482be39892879bc20f1b7c99d29d39100690ef3b5339bba35c8c2f77ce093774",
+    "build/binding-generation/shims/platform-headers/TargetConditionals.h": "sha256:d3f144158c3f5ad9831440f3901a996715a0726813b215415388cea4978306e8",
+    "build/binding-generation/shims/platform-headers/X11/Xatom.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "build/binding-generation/shims/platform-headers/X11/Xlib.h": "sha256:20f9fd8a5ee2298a505136b6d0534110c5bc9aa2086840d62d7f964bd03a0bbc",
+    "build/binding-generation/shims/platform-headers/endian.h": "sha256:5ca730656bfd1e23f36855bdacb72c8e8001c0a230bd276431cb2851e2ac6404",
+    "build/binding-generation/shims/platform-headers/immintrin.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "build/binding-generation/shims/platform-headers/intrin.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "build/binding-generation/shims/platform-headers/math.h": "sha256:79f5aa34f04ebef3ec73831d784cdee7e9443b6916a92a3712cc2a301289d87d",
+    "build/binding-generation/shims/platform-headers/process.h": "sha256:571748e5c53b601c317efee2cbf43424326142d71f9c3df8e50f1a1fa125f36e",
+    "build/binding-generation/shims/platform-headers/sal.h": "sha256:c1f7506db03df0e53fe4e3feb993cf3360ba174c3c5e9d1521b15ca6fc70b6f8",
+    "build/binding-generation/shims/platform-headers/stdarg.h": "sha256:286e2525e4d8c9cc426f05fef4658de4e1837f8d0ef8e95f397c40aef0ca75e9",
+    "build/binding-generation/shims/platform-headers/stddef.h": "sha256:3931ab7055622af3d6ad27817bd167e28399fe76d2fa94cfa5a8a2a3f02b62ab",
+    "build/binding-generation/shims/platform-headers/stdint.h": "sha256:6f9429b73a0ed2f97b45714e00187d88c9e0181c2b937971f54a128595aa92ba",
+    "build/binding-generation/shims/platform-headers/stdio.h": "sha256:ca39ef796da749444c9b8baa092103664c16391679d31261ac9cd9a8b1b5f1b3",
+    "build/binding-generation/shims/platform-headers/stdlib.h": "sha256:ceee805cb70221937e775db984f601196a83bfbeea209faac120f7515258983c",
+    "build/binding-generation/shims/platform-headers/string.h": "sha256:b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "build/binding-generation/shims/platform-headers/winapifamily.h": "sha256:79e68cc447ae121f52457c84731602cc796c60cd5e1217b557a1571fd8563d69",
+    "build/binding-generation/shims/platform-headers/windows.h": "sha256:ca22f15e57064b4391d335f0ab8b42da365b1e2f180b5493b72d6e5d2c2e6934"
+  },
+  "toolchain": {
+    "clangsharp_frontend": "C\u002B\u002B for x86_64-pc-windows-msvc without host headers; attributed and implicit attributes; detailed macro preprocessing",
+    "clangsharp_interop": "23.1.5",
+    "clangsharp_tool": {
+      "commands": [
+        "ClangSharpPInvokeGenerator"
+      ],
+      "rollForward": false,
+      "version": "23.1.5"
+    },
+    "dotnet_sdk": {
+      "allowPrerelease": false,
+      "rollForward": "latestFeature",
+      "version": "11.0.101"
+    },
+    "native_runtime": "Generation verifies native files from the declared ClangSharp package. System SDK headers are not fingerprinted.",
+    "roslyn": "5.12.0"
+  },
+  "vcpkg_baseline": "41536654189961b6bf8ff603207f7efc2cf98ca3",
+  "vcpkg_inputs": {
+    "vcpkg.json": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29"
+  },
+  "vcpkg_manifest_hash": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29"
+}

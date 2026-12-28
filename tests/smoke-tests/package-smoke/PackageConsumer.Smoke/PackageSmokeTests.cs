@@ -1,8 +1,10 @@
 using System.Runtime.InteropServices;
 using Janset.SDL2;
+using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
+using Janset.SDL2.Net;
 using Janset.SDL2.Ttf;
 using TUnit.Assertions.Enums;
 
@@ -64,6 +66,13 @@ public sealed class PackageSmokeTests
     {
         var matches = EnumerateOutputFileNames();
         await Assert.That(matches.Any(IsGfxNativeAsset)).IsTrue();
+    }
+
+    [Test]
+    [Category("PackageSmoke")]
+    public async Task Native_Net_Asset_Lands_In_Output()
+    {
+        await Assert.That(EnumerateOutputFileNames()).Contains(name => IsSatelliteNativeAsset(name, "SDL2_net.dll", "libSDL2_net"));
     }
 
     [Test]
@@ -202,6 +211,16 @@ public sealed class PackageSmokeTests
         }
     }
 
+    /// <summary>Through the packaged assembly into the packaged library, and without unsafe code.</summary>
+    [Test]
+    [Category("PackageSmoke")]
+    public async Task Net_Carries_Bytes_Over_A_Loopback_Connection()
+    {
+        using var connection = new NetLoopback();
+        await Assert.That(SDL_net.SDLNet_TCP_Send(connection.Client, [7, 8, 9])).IsEqualTo(3);
+        await Assert.That(NetLoopback.Receive(connection.Accepted, 3)).IsEquivalentTo(new byte[] { 7, 8, 9 }, CollectionOrdering.Matching);
+    }
+
     private static async Task<uint[]> DrawCircleAsync(SDL_Renderer renderer, short centerX)
     {
         await Assert.That(SDL.SDL_SetRenderDrawColor(renderer, 0x11, 0x22, 0x33, 255)).IsEqualTo(0);
@@ -240,7 +259,7 @@ public sealed class PackageSmokeTests
         // SDL2 family always reports major=2. Specific minor/patch is tracked by
         // the upstream library version plane (manifest.json library_manifests[].vcpkg_version)
         // and validated by PreFlight G14/G15 — we just assert we linked against SDL2, not SDL3.
-        await Assert.That(LinkedMajors()).IsEquivalentTo(new byte[] { 2, 2, 2, 2 }, CollectionOrdering.Matching);
+        await Assert.That(LinkedMajors()).IsEquivalentTo(new byte[] { 2, 2, 2, 2, 2 }, CollectionOrdering.Matching);
     }
 
     /// <summary>Text, the error path and a callback, each through the packaged assembly into the packaged library.</summary>
@@ -270,7 +289,11 @@ public sealed class PackageSmokeTests
     private static byte[] LinkedMajors()
     {
         SDL.SDL_GetVersion(out var core);
-        return [core.major, SDL_image.IMG_Linked_Version().major, SDL_mixer.Mix_Linked_Version().major, SDL_ttf.TTF_Linked_Version().major];
+        return
+        [
+            core.major, SDL_image.IMG_Linked_Version().major, SDL_mixer.Mix_Linked_Version().major, SDL_ttf.TTF_Linked_Version().major,
+            SDL_net.SDLNet_Linked_Version().major,
+        ];
     }
 
     private static unsafe (List<int> Seen, List<int> Queued) PushThroughFilter(int[] codes)
@@ -482,8 +505,9 @@ public sealed class PackageSmokeTests
 
     private static void ConfigureHeadlessDrivers()
     {
-        SDL.SDL_SetHint(SDL.SDL_HINT_VIDEODRIVER, "dummy");
-        SDL.SDL_SetHint(SDL.SDL_HINT_AUDIODRIVER, "dummy");
+        // An environment variable wins over a hint of a lower priority.
+        SDL.SDL_SetHintWithPriority(SDL.SDL_HINT_VIDEODRIVER, "dummy", SDL_HintPriority.SDL_HINT_OVERRIDE);
+        SDL.SDL_SetHintWithPriority(SDL.SDL_HINT_AUDIODRIVER, "dummy", SDL_HintPriority.SDL_HINT_OVERRIDE);
     }
 
     private static bool IsDummyAudioDriverRegistered()

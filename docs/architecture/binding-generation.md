@@ -1,6 +1,6 @@
 # Binding Generation
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 [ABI policy](binding-abi-policy.md) owns translation and public shape. This document owns generator
 inputs, isolation, configuration, mechanism and promotion evidence.
@@ -200,7 +200,7 @@ SDL adds headers, functions, types and macros. Each one is generated or stands i
 | A struct, union, enum or callback type | Generated, or `left_out_types` with the reason |
 | A function-like macro | Wrapped in `macro_header`, written in C# beside the generated code, or `left_out_macros` with the reason |
 | A pointer to a struct without fields | `opaque_handles` |
-| A text, a pointer or a `void *` with a length in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
+| A text, a pointer or a `void *` with a number beside it in a function, a field of a record | `friendly_forms`, `raw_forms` and `records` |
 | A text that the program frees, a `char *` in a record of the caller | SDL's own comment behind the field, which has to name `SDL_free`. Otherwise `records` when SDL owns the record, or a change of the rule in code |
 | A callback in a function or a field | `callback_forms` with `callback_types`, or `raw_callbacks` with the reason |
 | A plain integer whose comment names an enum, as in `Uint8 event; /**< SDL_WindowEventID */`, and an entry that gives it another enum | `enum_typing` |

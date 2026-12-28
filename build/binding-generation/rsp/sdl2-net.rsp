@@ -1,0 +1,26 @@
+# The sockets are pointer typedefs. Rename the private C struct tags to the public
+# typedef names everywhere (struct declaration + every reference).
+--remap
+_TCPsocket=TCPsocket
+_UDPsocket=UDPsocket
+_SDLNet_SocketSet=SDLNet_SocketSet
+_SDLNet_GenericSocket=SDLNet_GenericSocket
+
+# SDL_DATA_ALIGNED says how the C compiler reads a packet, and it follows the processor.
+#
+# The five _SDLNet_ functions are the bodies of macros of the same name. Four swap the bytes of a number with
+# compiler builtins, and System.Buffers.Binary.BinaryPrimitives does that over a span.
+#
+# SDLNet_SocketReady and the four functions for one kind of socket cast a TCPsocket or a UDPsocket to
+# SDLNet_GenericSocket. C# has no cast between two handles, so SDL_net.cs has them, written by hand.
+--exclude
+SDL_DATA_ALIGNED
+_SDLNet_Read16
+_SDLNet_Read32
+_SDLNet_Write16
+_SDLNet_Write32
+_SDLNet_SocketReady
+SDLNet_TCP_AddSocket
+SDLNet_UDP_AddSocket
+SDLNet_TCP_DelSocket
+SDLNet_UDP_DelSocket

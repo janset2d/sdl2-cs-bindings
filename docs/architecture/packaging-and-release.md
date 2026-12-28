@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-12-27
+Date: 2026-12-28
 
 ## Package and version contract
 
@@ -183,7 +183,7 @@ All families go out together, each with the next number of the wave.
 
    ```bash
    gh workflow run release.yml --ref master -f mode=explicit -f publish-public=true \
-     -f explicit-versions=sdl2-core=2.32.0-preview.1,sdl2-image=2.8.0-preview.1,sdl2-mixer=2.8.0-preview.1,sdl2-ttf=2.24.0-preview.1,sdl2-gfx=1.1.0-preview.1
+     -f explicit-versions=sdl2-core=2.32.0-preview.1,sdl2-image=2.8.0-preview.1,sdl2-mixer=2.8.0-preview.1,sdl2-ttf=2.24.0-preview.1,sdl2-gfx=1.1.0-preview.1,sdl2-net=2.2.0-preview.1
    ```
 
 2. When the run is green, compare the group with the list in the run's summary. Every entry must be ready.

@@ -20,9 +20,7 @@
 #include <SDL_image.h>
 #include <SDL_mixer.h>
 #include <SDL_ttf.h>
-#ifdef SMOKE_INCLUDE_NET
 #include <SDL_net.h>
-#endif
 
 #include <stdio.h>
 #include <string.h>
@@ -160,8 +158,9 @@ static void test_sdl2_core(void)
     printf("\n=== SDL2 Core ===\n");
 
 #ifndef SMOKE_INTERACTIVE
-    SDL_SetHint(SDL_HINT_VIDEODRIVER, "dummy");
-    SDL_SetHint(SDL_HINT_AUDIODRIVER, "dummy");
+    /* An environment variable wins over a hint of a lower priority. */
+    SDL_SetHintWithPriority(SDL_HINT_VIDEODRIVER, "dummy", SDL_HINT_OVERRIDE);
+    SDL_SetHintWithPriority(SDL_HINT_AUDIODRIVER, "dummy", SDL_HINT_OVERRIDE);
 #endif
 
     int rc = SDL_Init(SDL_INIT_AUDIO | SDL_INIT_TIMER | SDL_INIT_VIDEO);
@@ -384,11 +383,9 @@ static void test_sdl2_gfx(void)
 }
 
 /* ------------------------------------------------------------------ */
-/* SDL2_net (optional; gated on SMOKE_INCLUDE_NET so flaky upstream ports
- * on a given triplet do not block the rest of the native smoke harness)   */
+/* SDL2_net                                                            */
 /* ------------------------------------------------------------------ */
 
-#ifdef SMOKE_INCLUDE_NET
 static void test_sdl2_net(void)
 {
     printf("\n=== SDL2_net ===\n");
@@ -399,7 +396,6 @@ static void test_sdl2_net(void)
     const SDL_version *net_ver = SDLNet_Linked_Version();
     printf("  SDL_net version: %d.%d.%d\n", net_ver->major, net_ver->minor, net_ver->patch);
 }
-#endif
 
 /* ------------------------------------------------------------------ */
 /* Interactive mode — visual/audio test                                */
@@ -461,24 +457,20 @@ int main(int argc, char *argv[])
 #endif
     );
 
-    /* Core + all satellites (net optional per SMOKE_INCLUDE_NET). */
+    /* Core + all satellites. */
     test_sdl2_core();
     test_sdl2_image();
     test_sdl2_mixer();
     test_sdl2_ttf();
     test_sdl2_gfx();
-#ifdef SMOKE_INCLUDE_NET
     test_sdl2_net();
-#endif
 
 #ifdef SMOKE_INTERACTIVE
     test_interactive();
 #endif
 
     /* Cleanup */
-#ifdef SMOKE_INCLUDE_NET
     SDLNet_Quit();
-#endif
     TTF_Quit();
     Mix_Quit();
     IMG_Quit();

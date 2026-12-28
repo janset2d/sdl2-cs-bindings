@@ -2,6 +2,7 @@ using Janset.SDL2;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
+using Janset.SDL2.Net;
 using Janset.SDL2.Ttf;
 
 namespace Compile.NetStandard;
@@ -27,5 +28,6 @@ internal static class Probe
         typeof(SDL_mixer),
         typeof(SDL_ttf),
         typeof(SDL2_gfx),
+        typeof(SDL_net),
     ];
 }

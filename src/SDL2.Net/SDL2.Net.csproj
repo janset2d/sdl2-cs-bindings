@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageId>Janset.SDL2.Net</PackageId>
+    <Description>C# bindings for SDL2_net, generated from its headers</Description>
+    <PackageTags>sdl2;sdl2-net;native;bindings;network;tcp;udp;cross-platform</PackageTags>
+    <AssemblyName>Janset.SDL2.Net</AssemblyName>
+    <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>Janset.SDL2.Net</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Core-owned SDL types (SDL_version, SDL_bool) come
+       from Janset.SDL2.Core so satellite output does not redeclare them. -->
+  <ItemGroup>
+    <ProjectReference Include="../SDL2.Core/SDL2.Core.csproj" />
+    <ProjectReference Include="../native/SDL2.Net.Native/SDL2.Net.Native.csproj"
+                      IncludeAssets="all"
+                      PrivateAssets="none" />
+  </ItemGroup>
+
+  <!-- TFM-split generated source (matches SDL2.Core layout). -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <Compile Include="Generated/Compat/**/*.cs" />
+    <Compile Include="Support/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'">
+    <Compile Include="Generated/Modern/**/*.cs" />
+    <Compile Include="Support/**/*.cs" />
+  </ItemGroup>
+
+  <!-- The text helpers of Core. They are internal there, so each family compiles its own copy of the same files. -->
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../SDL2.Core/NativeText.cs" LinkBase="Shared" />
+    <Compile Include="../SDL2.Core/PreformattedText.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <!-- System.Memory polyfill for ReadOnlySpan<T> on legacy TFMs. -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="System.Memory" />
+  </ItemGroup>
+
+</Project>
