@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:54fa4e1fe53526b9810b015776c2cd43e5fe5ba707dd6cd772dd5e3635cc7448",
+  "config_fingerprint": "sha256:a6f7ad40c4c525f41bd5272b2c8c46f91b8eb4bf5c618a4d768ba7e6ba344369",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -619,6 +619,9 @@
       "platform_sensitive_headers": [],
       "primary_class_name": "SDL2_gfx",
       "raw_forms": {
+        "SDL2_gfx keeps the memory after the call.": [
+          "gfxPrimitivesSetFont"
+        ],
         "The function works on bytes, not on text.": [
           "stringColor",
           "stringRGBA"
@@ -806,7 +809,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/FlagsAttributeRewriter.cs": "sha256:09549b8bd9dc977520e97bc8c0b3d7742c9dac7d7ed44827f9a8ed4e476e14af",
     "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormKind.cs": "sha256:11824200b648e7be2ccfbb03e4138f0627e5f98af5ace6dbc45940305d94afae",
     "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormParts.cs": "sha256:0eeff759cbf4699ce53c81486601295df76b37e37e3b3c68db16d1c39caa1d5b",
-    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:0fca2b446eae436b20d87a076e4d571d259a6aae2d20c70bf6e59fa5c8073d5f",
+    "build/_build/Targets/GenerateBindings/PostProcess/FriendlyFormsRewriter.cs": "sha256:e2f13320d262c1aea32a256652437e92f4a03e31550a044d7c6fbecc9cace366",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedCodeRewriter.cs": "sha256:fa1ec71fb4908d03a6ce7861b8fb554d62900df0beeb1affd1ecaf7e129348ef",
     "build/_build/Targets/GenerateBindings/PostProcess/GeneratedSyntaxFiles.cs": "sha256:4b25590486b8bb294ee86ea65803b2c509499a6b124b6216e92ee1b904740407",
     "build/_build/Targets/GenerateBindings/PostProcess/GuidSubstitutionRewriter.cs": "sha256:848d5d0f66764e7ead8dacd95683b71731c43e1aa943d51dc92d6ca0b9cbbf4a",
@@ -840,7 +843,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Gfx/SDL2.Gfx.csproj": "sha256:efa22f86b5f61d27871cef33dc55fb3011ffaeca29b83ed6d5836bec3d933e32"
   },
-  "generator_source_fingerprint": "sha256:64ae305381bb32cd9b90666f9f558bbcdb6ca80ad651258d16d358492fd2516d",
+  "generator_source_fingerprint": "sha256:b2f2347c70fa73534fa9e6be6f0be1c49e4f08a5e52ac24bd9ec0628bd66b6f5",
   "header_count": 4,
   "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
   "header_input_count": 106,

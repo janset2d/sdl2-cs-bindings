@@ -204,10 +204,10 @@ internal sealed class FriendlyFormsRewriter(BindingGenerationConfig profile) : G
 
     private static bool IsLengthOfBytes(TypeSyntax? type) => type?.ToString() is "nuint*" or "uint*";
 
-    /// <summary>A <c>void *</c> with something that says how long it is. Without that, it is a value that SDL only hands on.</summary>
+    /// <summary>A <c>void *</c> with a number beside it, which can say how long it is. Without one, it is a value that SDL only hands on.</summary>
     private static bool IsBuffer(ParameterSyntax parameter, SeparatedSyntaxList<ParameterSyntax> parameters) =>
         NativeType(parameter.AttributeLists).Replace(" ", string.Empty, StringComparison.Ordinal) is "void*" or "constvoid*" &&
-        parameters.Any(other => other.Identifier.ValueText is "len" or "size" || other.Identifier.ValueText.EndsWith("pitch", StringComparison.Ordinal));
+        parameters.Any(other => other.Type?.ToString() is "int" or "uint" or "nuint" or "long" or "ulong" or "short" or "ushort" or "byte" or "sbyte");
 
     /// <summary>The header decides which kinds can stand for a slot. A wrong one would hide a write or invent a text.</summary>
     private static bool Fits(MethodDeclarationSyntax method, string slot, Dictionary<string, FriendlyFormKind> form)
