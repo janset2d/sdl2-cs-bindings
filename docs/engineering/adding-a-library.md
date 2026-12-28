@@ -58,10 +58,13 @@ field, and the [audit](binding-generator-maintenance.md#configuration-audit) say
   one for a single header does not reach the macro header.
 - A header that Core lists under `left_out` as "no binding yet" leaves that list.
 - `peer_evidence` wants a file name even when SDL2-CS has no such library.
+- Compare the comments of the header with the C code: what a result means, what a failure leaves behind, what the caller has to set. The entry `mistakes`
+  corrects the tooltip.
 
 **Proof:** run this until it ends with 0. Each stop names one decision that is missing; the reason stands in `artifacts/binding-generation/generation-run.md`.
 
 ```pwsh
+dotnet tool restore
 dotnet run --file tools.cs -- generate-bindings --execute --scope sdl2-net
 ```
 
@@ -71,7 +74,7 @@ It stays silent about these, so look for them yourself:
 
 | Look for | How |
 |---|---|
-| A `void *` whose length has another name than `len`, `maxlen`, `size` or `…pitch` | `git grep -nE 'void ?\*"\)\] nint' src/SDL2.Net/Generated/Modern`. Each hit has a form with a span below it, or is a value that SDL only hands on |
+| A `void *` whose length has another name than `len`, `maxlen`, `size` or `…pitch` | `git grep --untracked -nE 'void ?\*"\)\] nint' src/SDL2.Net/Generated/Modern`. Each hit has a form with a span below it, or is a value that SDL only hands on |
 | An inline function of the header | It is translated without a question. Compile, and read its body: a cast between two handles or a compiler builtin does not work in C# |
 | A struct that the header names only by its tag | `grep '^} \*' vcpkg_installed/x64-windows-hybrid/include/SDL2/SDL_net.h`. Decide between a handle and an entry in `records` |
 | A new constant | Read the constants at the end of the generated class. Exclude what describes the C compiler |
@@ -98,16 +101,17 @@ that is missing in them.** The last column is how you see today that the check c
 | Build-host suite | Reasons and source versions in the gate above, [ledger](../../build/_build.Tests/Integration/QualityGates/suppression-ledger.baseline) | It fails without the entries |
 | Clone gate | [Baseline](quality-gates.md#clone-gate), because every family carries the same `NativeTypeNameAttribute.cs` | It fails and names the file |
 | Native reader | [Handles](../../build/_build.ClangSharp.Tests/ClangSharpFrontendTests.cs) | It fails and names each missing row of the layout inventory |
-| Native layout | `binding_layout.c`, `binding_layout.inc` and `binding_macros.inc` in the [C program](../../tests/smoke-tests/native-smoke/); [mappings](../../tests/layout-proof/LayoutMappings.cs) and macro owner of the layout proof, and its project | **Silent.** `grep -c SDL2_net artifacts/binding-layout/win-x64/native.json` is not 0. A row on one side alone fails |
+| Native smoke | `find_package` and the link list in `CMakeLists.txt`, and a call in `main.c` of the [C program](../../tests/smoke-tests/native-smoke/) | **Silent.** The log of the stage prints a section for the library |
+| Native layout | `binding_layout.c`, `binding_layout.inc` and `binding_macros.inc` of the same program; [mappings](../../tests/layout-proof/LayoutMappings.cs) and macro owner of the layout proof, and its project | **Silent.** `grep -c SDL2_net artifacts/binding-layout/win-x64/native.json` is not 0. A row on one side alone fails |
 | API text | [Project](../../tests/api-snapshot/ApiSnapshot.csproj), asset list, class list, baseline | **Silent.** Its output names `(Net)`, and there is a baseline for the library |
 | ABI | [Project](../../tests/abi-tests/AbiTests.csproj), `LoadedLibraryAbiTests`, `GuardedBuffers`, version macros | **Silent** until the project knows it. The spans of the manifest then fail without an entry in `GuardedBuffers` |
-| Packages | The families in the four [consumer projects](../../tests/smoke-tests/package-smoke/) | It fails and names the project. **Silent** about the calls: add one to each program and a test of behaviour to the consumer |
+| Packages | The version in [Janset.Smoke.props](../../build/msbuild/Janset.Smoke.props), the reference and its guard in `Janset.Smoke.targets`, the families in the four [consumer projects](../../tests/smoke-tests/package-smoke/) | It fails and names the project. **Silent** about the calls: add one to each program and a test of behaviour to the consumer |
 | Workflows | Two lists each in [ci.yml](../../.github/workflows/ci.yml) and [binding-checks.yml](../../.github/workflows/binding-checks.yml) | **Silent.** The four lists name the project |
 
-Commit before the next command: the layout proof refuses a receipt whose C sources are not the committed ones. The commands of single suites stand in
-[quality gates](quality-gates.md#completion-gate).
+Commit before the next command: the layout proof refuses a receipt whose C sources are not the committed ones.
 
-**Proof:** every stage passes, and the third column holds for your library.
+**Proof:** every stage passes, and the third column holds for your library. `ci-sim` does not run the build-host suite, the native reader, the API text
+and the clone gate; run them too, with the commands in [quality gates](quality-gates.md#completion-gate).
 
 ```pwsh
 dotnet run --file tools.cs -- ci-sim

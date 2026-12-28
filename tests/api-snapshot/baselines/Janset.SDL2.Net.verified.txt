@@ -108,6 +108,7 @@ namespace Janset.SDL2.Net
         public static int SDLNet_UDP_Recv(Janset.SDL2.Net.UDPsocket sock, Janset.SDL2.Net.UDPpacketPtr packet) { }
         public static unsafe int SDLNet_UDP_RecvV(Janset.SDL2.Net.UDPsocket sock, Janset.SDL2.Net.UDPpacketPtr* packets) { }
         public static int SDLNet_UDP_Send(Janset.SDL2.Net.UDPsocket sock, int channel, Janset.SDL2.Net.UDPpacketPtr packet) { }
+        public static int SDLNet_UDP_SendV(Janset.SDL2.Net.UDPsocket sock, System.Span<Janset.SDL2.Net.UDPpacketPtr> packets) { }
         public static unsafe int SDLNet_UDP_SendV(Janset.SDL2.Net.UDPsocket sock, Janset.SDL2.Net.UDPpacketPtr* packets, int npackets) { }
         public static void SDLNet_UDP_SetPacketLoss(Janset.SDL2.Net.UDPsocket sock, int percent) { }
         public static void SDLNet_UDP_Unbind(Janset.SDL2.Net.UDPsocket sock, int channel) { }

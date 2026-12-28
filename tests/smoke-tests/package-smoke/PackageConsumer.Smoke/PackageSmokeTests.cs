@@ -70,6 +70,13 @@ public sealed class PackageSmokeTests
 
     [Test]
     [Category("PackageSmoke")]
+    public async Task Native_Net_Asset_Lands_In_Output()
+    {
+        await Assert.That(EnumerateOutputFileNames()).Contains(name => IsSatelliteNativeAsset(name, "SDL2_net.dll", "libSDL2_net"));
+    }
+
+    [Test]
+    [Category("PackageSmoke")]
     public async Task SDL_Init_Cycle_Succeeds()
     {
         var initResult = SDL.SDL_Init(0);

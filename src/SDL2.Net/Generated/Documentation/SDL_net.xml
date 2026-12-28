@@ -62,7 +62,7 @@ return immediately.</para>
 <member name="SDLNet_ResolveHost">
 <summary>Resolve a host name and port to an IP address in network form.</summary>
 <param name="address">to be filled in with the resolved address and port.</param>
-<param name="host">the hostname to lookup (like "libsdl.org")</param>
+<param name="host">the hostname to lookup (like "libsdl.org"). ASCII is the same in every encoding that a resolver uses. A name with other letters goes in as Punycode, like "xn--mnchen-3ya.de".</param>
 <param name="port">the port intended to be connected to, to fill into address.</param>
 <returns>zero on success, -1 on error.</returns>
 <remarks>
@@ -75,7 +75,7 @@ will be <see cref="SDL_net.INADDR_NONE">INADDR_NONE</see>, and the function will
 <member name="SDLNet_ResolveHost(out IPaddress, string, ushort)">
 <summary>Resolve a host name and port to an IP address in network form.</summary>
 <param name="address">to be filled in with the resolved address and port.</param>
-<param name="host">the hostname to lookup (like "libsdl.org")</param>
+<param name="host">the hostname to lookup (like "libsdl.org"). ASCII is the same in every encoding that a resolver uses. A name with other letters goes in as Punycode, like "xn--mnchen-3ya.de".</param>
 <param name="port">the port intended to be connected to, to fill into address.</param>
 <returns>zero on success, -1 on error.</returns>
 <remarks>
@@ -89,8 +89,8 @@ will be <see cref="SDL_net.INADDR_NONE">INADDR_NONE</see>, and the function will
 <summary>Resolve an IP address to a host name in canonical form.</summary>
 <param name="ip">the IP address to resolve into a hostname.</param>
 <remarks>
-<para>If the IP couldn't be resolved, this function returns NULL, otherwise a
-pointer to a static buffer containing the hostname is returned.</para>
+<para>If the system knows no name for the IP, this gives the address in numbers, like "127.0.0.1". The result is a
+pointer to a static buffer that the next call overwrites.</para>
 <para><b>Warning</b>: This function is not thread-safe!</para>
 <para>This function is available since SDL_net 2.0.0.</para>
 </remarks>
@@ -99,7 +99,7 @@ pointer to a static buffer containing the hostname is returned.</para>
 <summary>Resolve an IP address to a host name in canonical form.</summary>
 <param name="ip">the IP address to resolve into a hostname.</param>
 <remarks>
-<para>If the IP couldn't be resolved, this function returns null, otherwise the hostname is returned.</para>
+<para>If the system knows no name for the IP, this gives the address in numbers, like "127.0.0.1". The name is read as UTF-8, and one from DNS is ASCII.</para>
 <para><b>Warning</b>: This function is not thread-safe!</para>
 <para>This function is available since SDL_net 2.0.0.</para>
 </remarks>
@@ -108,13 +108,13 @@ pointer to a static buffer containing the hostname is returned.</para>
 <summary>Get the addresses of network interfaces on this system.</summary>
 <param name="addresses">where to store the returned information.</param>
 <param name="maxcount">the number of results that can be stored at <c>addresses</c></param>
-<returns>the number of addresses saved in <c>addresses</c></returns>
+<returns>the number of addresses that this system has. It can be more than were saved.</returns>
 <remarks><para>This function is available since SDL_net 2.0.0.</para></remarks>
 </member>
 <member name="SDLNet_GetLocalAddresses(Span{IPaddress})">
 <summary>Get the addresses of network interfaces on this system.</summary>
 <param name="addresses">where to store the returned information.</param>
-<returns>the number of addresses saved in <c>addresses</c></returns>
+<returns>the number of addresses that this system has. It can be more than were saved.</returns>
 <remarks><para>This function is available since SDL_net 2.0.0.</para></remarks>
 </member>
 <member name="SDLNet_TCP_Open">
@@ -286,7 +286,7 @@ contain.
 </param>
 <returns>the new packet, or NULL if the function ran out of memory.</returns>
 <remarks>
-<para>This allocates a packet with <c>size</c> bytes of space for payload.</para>
+<para>This allocates a packet with <c>size</c> bytes of space for payload. Set its <c>len</c> before a send, to a value from 0 to <c>maxlen</c>: it holds nothing until then.</para>
 <para>When done with this packet, you can free it with <see cref="SDL_net.SDLNet_FreePacket">SDLNet_FreePacket</see>. Packets
 can be reused multiple times; you don't have to allocate a new one for each
 piece of data you intend to send.</para>
@@ -319,7 +319,7 @@ existing buffer alone, and <i>will return the original buffer size</i>. It will
 not return an error value, it'll just leave the packet as it was!</para>
 <para><b>Warning</b>: Existing contents of the packet's data are lost when resizing,
 whether you are growing or shrinking the payload space, since SDL_net does
-not realloc the existing data.</para>
+not realloc the existing data. A span over the old data ends, and <c>len</c> stays as it was, so set it again before a send, to a value from 0 to <c>maxlen</c>.</para>
 <para>This function is available since SDL_net 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_net.SDLNet_AllocPacket"/>
@@ -330,7 +330,7 @@ not realloc the existing data.</para>
 <param name="packet">the packet to free.</param>
 <remarks>
 <para>This frees both the packet's payload and the packet itself. Once this call
-completes, the packet's pointer is invalid and should not be used anymore.</para>
+completes, the packet's pointer is invalid and should not be used anymore. A span over its data ends too.</para>
 <para>This function is available since SDL_net 2.0.0.</para>
 </remarks>
 <seealso cref="SDL_net.SDLNet_AllocPacket"/>
@@ -490,12 +490,42 @@ but SDL_net's UDP sockets also "bind" to a "channel" on top of that, with
 <param name="sock">the UDP socket to send packets on.</param>
 <param name="packets">an array of packets to send to the network.</param>
 <param name="npackets">the number of packets in the <c>packets</c> array.</param>
-<returns>the number of packets successfully sent from this machine.</returns>
+<returns>how many sends worked. A packet counts once for every address bound to its channel.</returns>
 <remarks>
 <para>If the channel specified in the packet is -1, the packet will be sent to
 the address in the <c>address</c> member of the packet.</para>
-<para>Each packet will be updated with the status of the packet after it has been
-sent, -1 if the packet send failed.</para>
+<para>Set the <c>len</c> of each packet first, to a value from 0 to <c>maxlen</c>, and a channel below 32: SDL_net checks neither. Its <c>status</c> is the number of bytes
+sent, and keeps its old value when the send fails.</para>
+<para>This function takes an array of packets but does not need to be allocated
+through <see cref="SDL_net.SDLNet_AllocPacketV">SDLNet_AllocPacketV</see>; if you supply your own array of packets you
+allocated individually, that is okay.</para>
+<para><b>Warning</b>: UDP is an <i>unreliable protocol</i>, which means we can report
+that your packet has been successfully sent from your machine, but then it
+never makes it to its destination when a router along the way quietly drops
+it. If this happens--and this is a common result on the internet!--you will
+not know the packet never made it. Also, packets may arrive in a different
+order than you sent them. Plan accordingly!</para>
+<para><b>Warning</b>: The maximum size of the packet is limited by the MTU (Maximum
+Transfer Unit) of the transport medium. It can be as low as 250 bytes for
+some PPP links, and as high as 1500 bytes for ethernet. Different sizes can
+be sent, but the system might split it into multiple transmission fragments
+behind the scenes, that need to be reassembled on the other side (and the
+packet is lost if any fragment is lost in transit). So the less you can
+reasonably send in a single packet, the better, as it will be more reliable
+and lower latency.</para>
+<para>This function is available since SDL_net 2.0.0.</para>
+</remarks>
+</member>
+<member name="SDLNet_UDP_SendV(UDPsocket, Span{UDPpacketPtr})">
+<summary>Send a vector of packets to the the channels specified within the packet.</summary>
+<param name="sock">the UDP socket to send packets on.</param>
+<param name="packets">an array of packets to send to the network.</param>
+<returns>how many sends worked. A packet counts once for every address bound to its channel.</returns>
+<remarks>
+<para>If the channel specified in the packet is -1, the packet will be sent to
+the address in the <c>address</c> member of the packet.</para>
+<para>Set the <c>len</c> of each packet first, to a value from 0 to <c>maxlen</c>, and a channel below 32: SDL_net checks neither. Its <c>status</c> is the number of bytes
+sent, and keeps its old value when the send fails.</para>
 <para>This function takes an array of packets but does not need to be allocated
 through <see cref="SDL_net.SDLNet_AllocPacketV">SDLNet_AllocPacketV</see>; if you supply your own array of packets you
 allocated individually, that is okay.</para>
@@ -519,13 +549,14 @@ and lower latency.</para>
 <member name="SDLNet_UDP_Send">
 <summary>Send a single UDP packet to the specified channel.</summary>
 <param name="sock">the UDP socket to send packets on.</param>
-<param name="channel">the channel to send the packet to, or -1 for the address in the packet.</param>
+<param name="channel">the channel to send the packet to, from 0 to 31, or -1 for the address in the packet. SDL_net does not check it.</param>
 <param name="packet">a single packet to send to the network.</param>
-<returns>1 if the packet was sent, or 0 on error.</returns>
+<returns>how many addresses the packet was sent to. A channel sends to every address bound to it. 0 says that no send worked.</returns>
 <remarks>
+<para>Set the <c>len</c> of the packet first, to a value from 0 to <c>maxlen</c>: SDL_net does not check it.</para>
 <para>If the channel specified is -1, the packet will be sent to the address in
 the <c>address</c> member of the packet.</para>
-<para>The packet will be updated with the status of the packet after it has been
+<para>When a send fails, <c>status</c> keeps its old value. Otherwise it is the number of bytes
 sent.</para>
 <para><b>Warning</b>: UDP is an <i>unreliable protocol</i>, which means we can report
 that your packet has been successfully sent from your machine, but then it
@@ -549,7 +580,7 @@ and lower latency.</para>
 <param name="sock">the UDP socket to receive packets on.</param>
 <param name="packets">an array of packets, NULL terminated.</param>
 <returns>
-the number of packets read from the network, or -1 on error. 0
+the number of packets read from the network, and never a negative one. 0
 means no packets were currently available.
 </returns>
 <remarks>
@@ -568,7 +599,7 @@ array is NULL, so SDL_net knows the array bounds. The arrays returned by
 not an error condition.</para>
 <para>This function is available since SDL_net 2.0.0.</para>
 </remarks>
-<seealso cref="SDL_net.SDLNet_UDP_SendV"/>
+<seealso cref="SDL_net.SDLNet_UDP_SendV(UDPsocket, Span{UDPpacketPtr})"/>
 <seealso cref="SDL_net.SDLNet_UDP_Recv"/>
 </member>
 <member name="SDLNet_UDP_Recv">
@@ -576,7 +607,7 @@ not an error condition.</para>
 <param name="sock">the UDP socket to receive packets on.</param>
 <param name="packet">a single packet to receive data into from the network.</param>
 <returns>
-1 if a new packet is available, or -1 on error. 0 means no packets
+1 if a new packet is available, and never a negative number. 0 means no packets
 were currently available.
 </returns>
 <remarks>
@@ -603,7 +634,7 @@ not an error condition.</para>
 </remarks>
 </member>
 <member name="SDLNet_SocketSet">
-<summary>********************************************************************</summary>
+<summary>The sockets that <see cref="SDL_net.SDLNet_CheckSockets">SDLNet_CheckSockets</see> looks at together.</summary>
 </member>
 <member name="SDLNet_AllocSocketSet">
 <summary>Allocate a socket set for use with <see cref="SDL_net.SDLNet_CheckSockets">SDLNet_CheckSockets()</see>.</summary>

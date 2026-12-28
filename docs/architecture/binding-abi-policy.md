@@ -67,9 +67,9 @@ the header promises a text.
 `SDL.PtrToStringUTF8` turns the pointer into a string on every framework, `null` for NULL, and frees nothing: a read that frees makes the second read an error.
 A text that SDL allocates for the caller, such as the clipboard, goes back to SDL as soon as it is copied. Only who calls
 `<CName>Ptr` frees it with `SDL_free`. The bytes are read as UTF-8, as the headers say, but SDL passes some on as the system has them:
-a path on Linux, and an old X11 clipboard. What is not UTF-8 there shows replacement characters, and the pointer form has the bytes.
+a path on Linux, an old X11 clipboard, and the name of a host on Windows. What is not UTF-8 there shows replacement characters, and the pointer form has the bytes.
 SDL's own rules hold until the copy is made: another thread must not remove the device or reuse the buffer
-that the text comes from. `SDL_GetHint` can return an environment variable, which Windows gives in the code
+that the text comes from. The name of a host is a `string` too: DNS knows only ASCII, which is the same in every encoding that a resolver uses. `SDL_GetHint` can return an environment variable, which Windows gives in the code
 page of the process.
 `friendly_forms` in the manifest names what stands for each text and each pointer of a function, and `raw_forms` the
 functions that only have their pointer form, with the reason.

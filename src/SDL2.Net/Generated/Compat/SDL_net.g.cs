@@ -325,6 +325,16 @@ namespace Janset.SDL2.Net
         [DllImport("SDL2_net", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDLNet_UDP_SendV([NativeTypeName("UDPsocket")] UDPsocket sock, UDPpacketPtr* packets, int npackets);
 
+        /// <include file='../Documentation/SDL_net.xml' path='doc/member[@name="SDLNet_UDP_SendV(UDPsocket, Span{UDPpacketPtr})"]/*'/>
+        public static int SDLNet_UDP_SendV(UDPsocket sock, Span<UDPpacketPtr> packets)
+        {
+            UDPpacketPtr packetsEmpty = default;
+            fixed (UDPpacketPtr* packetsPointer = packets)
+            {
+                return SDLNet_UDP_SendV(sock, packetsPointer != null ? packetsPointer : &packetsEmpty, packets.Length);
+            }
+        }
+
         /// <include file='../Documentation/SDL_net.xml' path='doc/member[@name="SDLNet_UDP_Send"]/*'/>
         [DllImport("SDL2_net", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int SDLNet_UDP_Send([NativeTypeName("UDPsocket")] UDPsocket sock, int channel, UDPpacketPtr packet);

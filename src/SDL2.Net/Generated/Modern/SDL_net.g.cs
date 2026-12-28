@@ -349,6 +349,16 @@ namespace Janset.SDL2.Net
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial int SDLNet_UDP_SendV([NativeTypeName("UDPsocket")] UDPsocket sock, UDPpacketPtr* packets, int npackets);
 
+        /// <include file='../Documentation/SDL_net.xml' path='doc/member[@name="SDLNet_UDP_SendV(UDPsocket, Span{UDPpacketPtr})"]/*'/>
+        public static int SDLNet_UDP_SendV(UDPsocket sock, Span<UDPpacketPtr> packets)
+        {
+            UDPpacketPtr packetsEmpty = default;
+            fixed (UDPpacketPtr* packetsPointer = packets)
+            {
+                return SDLNet_UDP_SendV(sock, packetsPointer != null ? packetsPointer : &packetsEmpty, packets.Length);
+            }
+        }
+
         /// <include file='../Documentation/SDL_net.xml' path='doc/member[@name="SDLNet_UDP_Send"]/*'/>
         [LibraryImport("SDL2_net")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]

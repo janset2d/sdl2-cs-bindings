@@ -256,7 +256,7 @@ pixels, then draw off-screen on a cleared target and verify it stays clear.
 | Mixer | Decoder/init behavior, dummy audio open/close, known WAV samples and agreed codec loads; no audible playback requirement |
 | Ttf | Clean-license tiny font open, render to nonempty surface, close/free |
 | Gfx | Primitive call plus actual software-target pixel mutation |
-| Net | Bytes over a TCP connection on the loopback address; no external network dependency |
+| Net | TCP and UDP over the loopback address; no external network dependency |
 
 These are test-design targets, not a claim that every case is implemented. The
 [roadmap](../ROADMAP.md) owns depth/fixture gaps and capability work. Package scope is governed by

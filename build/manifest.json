@@ -2284,17 +2284,51 @@
         },
         "documentation": {
           "mistakes": {
+            "SDLNet_AllocPacket": {
+              "This allocates a packet with `size` bytes of space for payload.": "This allocates a packet with `size` bytes of space for payload. Set its `len` before a send, to a value from 0 to `maxlen`: it holds nothing until then."
+            },
+            "SDLNet_FreePacket": {
+              "the packet's pointer is invalid and should not be used anymore.": "the packet's pointer is invalid and should not be used anymore. A span over its data ends too."
+            },
+            "SDLNet_GetLocalAddresses": {
+              "the number of addresses saved in `addresses`": "the number of addresses that this system has. It can be more than were saved."
+            },
+            "SDLNet_ResizePacket": {
+              "not realloc the existing data.": "not realloc the existing data. A span over the old data ends, and `len` stays as it was, so set it again before a send, to a value from 0 to `maxlen`."
+            },
+            "SDLNet_ResolveHost": {
+              "(like \"libsdl.org\")": "(like \"libsdl.org\"). ASCII is the same in every encoding that a resolver uses. A name with other letters goes in as Punycode, like \"xn--mnchen-3ya.de\"."
+            },
+            "SDLNet_ResolveIP": {
+              "If the IP couldn't be resolved, this function returns NULL, otherwise a": "If the system knows no name for the IP, this gives the address in numbers, like \"127.0.0.1\". The result is a",
+              "containing the hostname is returned.": "that the next call overwrites."
+            },
+            "SDLNet_SocketSet": {
+              "/***********************************************************************/": "/** The sockets that SDLNet_CheckSockets looks at together. */"
+            },
             "SDLNet_TCP_Recv": {
               "the socket to send data to.": "the socket to receive data from."
             },
             "SDLNet_UDP_GetPeerAddress": {
               "the address bound to the socket's channel, or": "the address bound to the socket's channel, or NULL."
             },
+            "SDLNet_UDP_Recv": {
+              "1 if a new packet is available, or -1 on error. 0 means no packets": "1 if a new packet is available, and never a negative number. 0 means no packets"
+            },
+            "SDLNet_UDP_RecvV": {
+              "the number of packets read from the network, or -1 on error. 0": "the number of packets read from the network, and never a negative one. 0"
+            },
             "SDLNet_UDP_Send": {
-              "`src` member": "`address` member"
+              "`src` member": "`address` member",
+              "The packet will be updated with the status of the packet after it has been": "When a send fails, `status` keeps its old value. Otherwise it is the number of bytes",
+              "Send a single UDP packet to the specified channel.": "Send a single UDP packet to the specified channel.\n\nSet the `len` of the packet first, to a value from 0 to `maxlen`: SDL_net does not check it.",
+              "1 if the packet was sent, or 0 on error.": "how many addresses the packet was sent to. A channel sends to every address bound to it. 0 says that no send worked."
             },
             "SDLNet_UDP_SendV": {
-              "`src` member": "`address` member"
+              "`src` member": "`address` member",
+              "Each packet will be updated with the status of the packet after it has been": "Set the `len` of each packet first, to a value from 0 to `maxlen`, and a channel below 32: SDL_net checks neither. Its `status` is the number of bytes",
+              "sent, -1 if the packet send failed.": "sent, and keeps its old value when the send fails.",
+              "the number of packets successfully sent from this machine.": "how many sends worked. A packet counts once for every address bound to its channel."
             }
           },
           "added_parameters": {
@@ -2302,12 +2336,12 @@
               "packet": "the packet to resize."
             },
             "SDLNet_UDP_Send": {
-              "channel": "the channel to send the packet to, or -1 for the address in the packet."
+              "channel": "the channel to send the packet to, from 0 to 31, or -1 for the address in the packet. SDL_net does not check it."
             }
           },
           "friendly_sentences": {
             "SDLNet_ResolveIP": {
-              "If the IP couldn't be resolved, this function returns NULL, otherwise a pointer to a static buffer containing the hostname is returned.": "If the IP couldn't be resolved, this function returns null, otherwise the hostname is returned."
+              "The result is a pointer to a static buffer that the next call overwrites.": "The name is read as UTF-8, and one from DNS is ASCII."
             },
             "SDLNet_TCP_Recv": {
               "Receive up to `maxlen` bytes of data over the non-server socket `sock`, and store them in the buffer pointed to by `data`.": "Receive data over the non-server socket `sock`, and store as much as fits in `data`.",
@@ -2357,14 +2391,16 @@
           },
           "SDLNet_UDP_GetPeerAddress": {
             "return": "value?"
+          },
+          "SDLNet_UDP_SendV": {
+            "packets": "Span(npackets)"
           }
         },
         "raw_forms": {
-          "An array of packets that ends with NULL. SDLNet_AllocPacket, SDLNet_UDP_Send and SDLNet_UDP_Recv do the same for one packet.": [
+          "An array of packets that ends with NULL. SDLNet_AllocPacket, SDLNet_FreePacket and SDLNet_UDP_Recv do the same for one packet.": [
             "SDLNet_AllocPacketV",
             "SDLNet_FreePacketV",
-            "SDLNet_UDP_RecvV",
-            "SDLNet_UDP_SendV"
+            "SDLNet_UDP_RecvV"
           ]
         },
         "validators": {}

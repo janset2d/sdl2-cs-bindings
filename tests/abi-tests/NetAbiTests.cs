@@ -23,7 +23,7 @@ public sealed class NetAbiTests
         var there = NetLoopback.Receive(connection.Accepted, Payload.Length);
         var back = NetLoopback.Receive(connection.Client, 3);
         var (peer, none) = (SDLNet_TCP_GetPeerAddress(connection.Client), SDLNet_TCP_GetPeerAddress(connection.Server));
-        _ = SDLNet_ResolveHost(out var loopback, "127.0.0.1", 0);
+        NetLoopback.Check(SDLNet_ResolveHost(out var loopback, "127.0.0.1", 0) == 0);
 
         await Assert.That(sent).IsEqualTo((Payload.Length, 3));
         await Assert.That(there).IsEquivalentTo(Payload, CollectionOrdering.Matching);
@@ -36,36 +36,43 @@ public sealed class NetAbiTests
     [Category(AbiCategories.Mechanical)]
     public async Task UDP_Packet_Should_Arrive_With_Its_Bytes_And_On_The_Channel_Of_Its_Sender()
     {
-        _ = SDLNet_Init();
-        var (sender, receiver) = (SDLNet_UDP_Open(0), SDLNet_UDP_Open(0));
-        var (outgoing, incoming) = (SDLNet_AllocPacket(4), SDLNet_AllocPacket(16));
-        var (from, to) = (OnLoopback(sender), OnLoopback(receiver));
-        var channels = (SDLNet_UDP_Bind(receiver, Channel, from), SDLNet_UDP_GetPeerAddress(receiver, Channel)?.port, SDLNet_UDP_GetPeerAddress(receiver, 0));
-        var size = SDLNet_ResizePacket(outgoing, 8);
+        using var pair = new UdpPair();
+        var (outgoing, incoming) = (pair.Outgoing, pair.Incoming);
+        await Assert.That(SDLNet_UDP_Bind(pair.Receiver, Channel, pair.From)).IsEqualTo(Channel);
+        await Assert.That(SDLNet_UDP_GetPeerAddress(pair.Receiver, Channel)?.port).IsEqualTo(pair.From.port);
+        await Assert.That(SDLNet_UDP_GetPeerAddress(pair.Receiver, 0).HasValue).IsFalse();
+        await Assert.That(SDLNet_ResizePacket(outgoing, 8)).IsEqualTo(8);
         Payload.AsSpan(1, 5).CopyTo(outgoing.data);
-        (outgoing.len, outgoing.address) = (5, to);
-        var set = SDLNet_AllocSocketSet(2);
-        var added = (SDLNet_UDP_AddSocket(set, sender), SDLNet_UDP_AddSocket(set, receiver));
-        var sent = (SDLNet_UDP_Send(sender, -1, outgoing), outgoing.status);
-        var ready = (SDLNet_CheckSockets(set, 10_000), (bool)SDLNet_SocketReady(sender), (bool)SDLNet_SocketReady(receiver));
-        var received = (SDLNet_UDP_Recv(receiver, incoming), incoming.len, incoming.channel, incoming.address.port);
-        var bytes = incoming.data[..incoming.len].ToArray();
-        var removed = (SDLNet_UDP_DelSocket(set, sender), SDLNet_UDP_DelSocket(set, sender));
-        SDLNet_FreeSocketSet(set);
-        SDLNet_FreePacket(outgoing);
-        SDLNet_FreePacket(incoming);
-        SDLNet_UDP_Close(sender);
-        SDLNet_UDP_Close(receiver);
-        SDLNet_Quit();
+        (outgoing.len, outgoing.address) = (5, pair.To);
 
-        await Assert.That(channels).IsEqualTo((Channel, from.port, null));
-        await Assert.That(size).IsEqualTo(8);
-        await Assert.That(added).IsEqualTo((1, 2));
-        await Assert.That(sent).IsEqualTo((1, 5));
-        await Assert.That(ready).IsEqualTo((1, false, true));
-        await Assert.That(received).IsEqualTo((1, 5, Channel, from.port));
-        await Assert.That(bytes).IsEquivalentTo(new byte[] { 1, 2, 3, 4, 5 }, CollectionOrdering.Matching);
-        await Assert.That(removed).IsEqualTo((1, -1));
+        await Assert.That((SDLNet_UDP_AddSocket(pair.Set, pair.Sender), SDLNet_UDP_AddSocket(pair.Set, pair.Receiver))).IsEqualTo((1, 2));
+        await Assert.That((SDLNet_UDP_Send(pair.Sender, -1, outgoing), outgoing.status)).IsEqualTo((1, 5));
+        await Assert.That(SDLNet_CheckSockets(pair.Set, 10_000)).IsEqualTo(1);
+        await Assert.That(((bool)SDLNet_SocketReady(pair.Sender), (bool)SDLNet_SocketReady(pair.Receiver))).IsEqualTo((false, true));
+        await Assert.That(SDLNet_UDP_Recv(pair.Receiver, incoming)).IsEqualTo(1);
+        await Assert.That((incoming.channel, incoming.address.port)).IsEqualTo((Channel, pair.From.port));
+        await Assert.That(incoming.data[..incoming.len].ToArray()).IsEquivalentTo(new byte[] { 1, 2, 3, 4, 5 }, CollectionOrdering.Matching);
+        await Assert.That((SDLNet_UDP_DelSocket(pair.Set, pair.Sender), SDLNet_UDP_DelSocket(pair.Set, pair.Sender))).IsEqualTo((1, -1));
+    }
+
+    [Test]
+    [Category(AbiCategories.Mechanical)]
+    public async Task UDP_SendV_Should_Send_Each_Packet_To_Every_Address_Of_Its_Channel()
+    {
+        using var pair = new UdpPair();
+        await Assert.That((SDLNet_UDP_Bind(pair.Sender, Channel, pair.To), SDLNet_UDP_Bind(pair.Sender, Channel, pair.From))).IsEqualTo((Channel, Channel));
+        var (first, second) = (pair.Outgoing, pair.Incoming);
+        (first.channel, first.len, first.data[0]) = (Channel, 3, 7);
+        (second.channel, second.len, second.address) = (-1, 2, pair.To);
+
+        await Assert.That(SDLNet_UDP_SendV(pair.Sender, [first, second])).IsEqualTo(3).Because("the channel has two addresses");
+        await Assert.That((first.status, second.status)).IsEqualTo((3, 2));
+        await Assert.That(SDLNet_UDP_SendV(pair.Sender, [])).IsEqualTo(0);
+        await Assert.That(SDLNet_UDP_AddSocket(pair.Set, pair.Receiver)).IsEqualTo(1);
+        await Assert.That(SDLNet_CheckSockets(pair.Set, 10_000)).IsEqualTo(1);
+        second.data[0] = 0;
+        await Assert.That(SDLNet_UDP_Recv(pair.Receiver, second)).IsEqualTo(1);
+        await Assert.That((second.len, second.data[0])).IsEqualTo((3, (byte)7));
     }
 
     [Test]
@@ -73,23 +80,65 @@ public sealed class NetAbiTests
     [Category(AbiCategories.Mechanical)]
     public async Task Texts_Should_Come_Back_From_SDL_net()
     {
-        _ = SDLNet_Init();
-        var resolved = SDLNet_ResolveHost(out var loopback, "127.0.0.1", 0x1234);
-        var name = SDLNet_ResolveIP(loopback);
-        SDLNet_SetError("100%s");
-        var error = SDLNet_GetError();
-        SDLNet_Quit();
+        await Assert.That(SDLNet_Init()).IsEqualTo(0);
 
-        await Assert.That((resolved, loopback.port)).IsEqualTo((0, (ushort)0x3412)).Because("the network has the high byte first");
-        await Assert.That(name).IsNotEmpty();
-        await Assert.That(error).IsEqualTo("100%s");
+        try
+        {
+            await Assert.That(SDLNet_ResolveHost(out var loopback, "127.0.0.1", 0x1234)).IsEqualTo(0);
+            await Assert.That(loopback.port).IsEqualTo((ushort)0x3412).Because("the network has the high byte first");
+            await Assert.That(SDLNet_ResolveIP(loopback)).IsNotEmpty();
+            await Assert.That(SetAndGetError("100%s")).IsEqualTo("100%s");
+        }
+        finally
+        {
+            SDLNet_Quit();
+        }
     }
 
-    /// <summary>A UDP socket knows its port, and listens on every address of the machine.</summary>
-    private static IPaddress OnLoopback(UDPsocket socket)
+    /// <summary>SDL keeps the error text for each thread, so nothing may wait between the two calls.</summary>
+    private static string SetAndGetError(string message)
     {
-        _ = SDLNet_ResolveHost(out var address, "127.0.0.1", 0);
-        address.port = SDLNet_UDP_GetPeerAddress(socket, -1)!.Value.port;
-        return address;
+        SDLNet_SetError(message);
+        return SDLNet_GetError();
+    }
+
+    /// <summary>Two sockets with their addresses, two packets and a set, all of them there or none.</summary>
+    private sealed class UdpPair : IDisposable
+    {
+        public UdpPair()
+        {
+            NetLoopback.Check(SDLNet_Init() == 0);
+
+            try
+            {
+                (Sender, Receiver, Set) = (SDLNet_UDP_Open(0), SDLNet_UDP_Open(0), SDLNet_AllocSocketSet(2));
+                (Outgoing, Incoming) = (SDLNet_AllocPacket(4), SDLNet_AllocPacket(16));
+                NetLoopback.Check(Sender.IsNotNull && Receiver.IsNotNull && Set.IsNotNull && Outgoing.IsNotNull && Incoming.IsNotNull);
+                (From, To) = (NetLoopback.AddressOf(Sender), NetLoopback.AddressOf(Receiver));
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        public UDPsocket Sender { get; }
+        public UDPsocket Receiver { get; }
+        public UDPpacketPtr Outgoing { get; }
+        public UDPpacketPtr Incoming { get; }
+        public SDLNet_SocketSet Set { get; }
+        public IPaddress From { get; }
+        public IPaddress To { get; }
+
+        public void Dispose()
+        {
+            SDLNet_FreeSocketSet(Set);
+            SDLNet_FreePacket(Outgoing);
+            SDLNet_FreePacket(Incoming);
+            SDLNet_UDP_Close(Sender);
+            SDLNet_UDP_Close(Receiver);
+            SDLNet_Quit();
+        }
     }
 }
