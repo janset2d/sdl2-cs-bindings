@@ -78,7 +78,8 @@ was asked for. Scratch notes, session messages, and review reports are evidence,
 
 ## Design proposals
 
-Answer the maintainer's last message first. Then bring one decision at a time, in plain words: one yes settles one question.
+Unless the maintainer asks otherwise, answer his last message first. Then bring one decision at a time, in plain words: one yes settles
+one question.
 Beside the recommendation stand the strongest argument against it and what was not looked at. Call a release ready only
 after comparing each [promotion gate](../architecture/packaging-and-release.md#promotion-gates) with the run that met it, and name
 the gate that no run has met.
