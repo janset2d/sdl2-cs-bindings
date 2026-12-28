@@ -644,7 +644,7 @@
     "Modern/SDL2_rotozoom.g.cs": "sha256:ea0008d3bfdba0e5e0d0af69d1a1a464464a7a1e452d569c817b797cfe536f80"
   },
   "generator_inputs": {
-    "Directory.Build.props": "sha256:01a0194adfd322b8c485e88581a69ae3cf391ddf62a104939fc0ce53a2895d8a",
+    "Directory.Build.props": "sha256:75be06a9747142219cf883f3e82d587179f074558723654ee049e755be6b5174",
     "build/_build/Build.csproj": "sha256:96a659444ac8039b28bfbd4a6380ac9637ebd6cc26c9667c57da5803b28bfe5f",
     "build/_build/Data/BindingGeneration/BindingGenerationConfigRepository.cs": "sha256:3ee6c51aa226138bfea5c39c11bcf88b8f17e386f81f2f4282c24baec439e715",
     "build/_build/Data/BindingGeneration/DynapiManifestRepository.cs": "sha256:3253dd87ce78d4ab366302e6d1211430174b3402e9c3678fac2dd4595db4f071",
@@ -840,7 +840,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Gfx/SDL2.Gfx.csproj": "sha256:efa22f86b5f61d27871cef33dc55fb3011ffaeca29b83ed6d5836bec3d933e32"
   },
-  "generator_source_fingerprint": "sha256:64ae305381bb32cd9b90666f9f558bbcdb6ca80ad651258d16d358492fd2516d",
+  "generator_source_fingerprint": "sha256:eb4adbd48234b3b7a6a75edacb20ddc6038584acdf544f9e150d6ef0d2d5f6a4",
   "header_count": 4,
   "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
   "header_input_count": 106,
