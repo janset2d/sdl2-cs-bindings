@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Build.Data;
 using Build.Data.ProjectMetadata;
 using Build.Host.Processes;
@@ -85,24 +84,27 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
 
     [Test]
     [WindowsOnly]
-    [Arguments("win-x64", "win-x64", "none X64")]
-    [Arguments("win-x86", "win-x64", "x86 X86")]
-    [Arguments("win-arm64", "win-arm64", "ARM64 Arm64")]
-    [Arguments("win-arm64", "win-x64", "ARM64 Arm64, none X64")]
+    [Arguments("win-x64", "win-x64", "none/bin X64, none/publish X64")]
+    [Arguments("win-x86", "win-x64", "x86/bin X86, x86/publish X86")]
+    [Arguments("win-arm64", "win-arm64", "ARM64/bin Arm64, ARM64/publish Arm64")]
+    [Arguments("win-arm64", "win-x64", "ARM64/bin Arm64, ARM64/publish Arm64, none/bin X64, none/publish X64")]
     public async Task RunAsync_Should_Start_Each_Framework_Program_From_Both_Folders_For_The_Architecture_It_Must_Have(string rid, string held, string expected)
     {
         var library = $"artifacts/package-consumer-smoke/packages-cache/janset.sdl2.core.native/2.32.0/runtimes/{held}/native/SDL2.dll";
         var world = NewSeededWorld(rid).WithProcessSideEffect("dotnet", restored => restored.WithBinaryFile(library, []));
 
         var result = await CreateHost(world, framework: "net472").RunAsync();
-        var commands = world.ProcessInvocations.Select(invocation => $"{invocation.Command.FullPath} {invocation.Arguments}").ToList();
-        var publishes = commands.Where(command => command.Contains("Publish.NetFramework.csproj", StringComparison.Ordinal)).ToList();
+        var publishes = string.Join('\n', world.ProcessInvocations
+            .Select(invocation => invocation.Arguments)
+            .Where(arguments => arguments.Contains("Publish.NetFramework.csproj", StringComparison.Ordinal)));
+        var programs = world.ProcessInvocations
+            .Where(invocation => invocation.Command.FullPath.EndsWith("/Publish.NetFramework/release/Publish.NetFramework.exe", StringComparison.Ordinal))
+            .Select(invocation => $"{invocation.Command.FullPath.Split("/net-framework/")[1].Split("/Publish.")[0]} {invocation.Arguments}");
 
         await Assert.That(result.Exception).IsNull();
-        await Assert.That(publishes.All(command => !Regex.IsMatch(command, "-r |-p:Platform="))).IsTrue();
-        await Assert.That(string.Join('\n', commands.Where(command => command.Contains("Publish.NetFramework.exe", StringComparison.Ordinal)))).IsEqualTo(
-            string.Join('\n', expected.Split(", ").Select(program => program.Split(' ')).SelectMany(program => new[] { "bin", "publish" }.Select(folder =>
-                $"C:/repo/artifacts/package-consumer-smoke/net-framework/{program[0]}/{folder}/Publish.NetFramework/release/Publish.NetFramework.exe {program[1]}"))));
+        await Assert.That(string.Join(", ", programs)).IsEqualTo(expected);
+        await Assert.That(publishes).DoesNotContain(" -r ", StringComparison.Ordinal);
+        await Assert.That(publishes).DoesNotContain("-p:Platform=", StringComparison.Ordinal);
     }
 
     [Test]

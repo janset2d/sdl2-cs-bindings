@@ -230,7 +230,10 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
                     var platform = platformTarget is null ? "-p:SmokeWithoutPlatformTarget=true" : $"-p:PlatformTarget={platformTarget}";
                     var output = $"{NetFrameworkProject.GetFilenameWithoutExtension()}/{context.BuildConfiguration.ToLowerInvariant()}";
                     PublishAndRun(
-                        NetFrameworkProject, $"{platform} --artifacts-path \"{artifacts}\"", [artifacts.Combine($"bin/{output}"), artifacts.Combine($"publish/{output}")], architecture,
+                        NetFrameworkProject,
+                        $"{platform} --artifacts-path \"{artifacts}\"",
+                        [artifacts.Combine($"bin/{output}"), artifacts.Combine($"publish/{output}")],
+                        architecture,
                         smokePackages, familyVersions, packagesCache, feedPath, tfm, context.BuildConfiguration);
                 }
             }
