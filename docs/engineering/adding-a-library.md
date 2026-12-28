@@ -4,9 +4,9 @@ Date: 2026-12-28
 
 The steps that bring one more SDL library through the whole pipeline: vcpkg, manifest, generator, packages, tests, CI. Each step ends
 with a command that proves it. The pages that a step links own their rules; this page owns the order, the proofs and the places that
-nothing else names. The marks **SDL3** say what differs there.
+nothing else names. The last section says what differs for SDL3.
 
-Expect some 600 lines by hand for a library of 35 functions: a third in the manifest, a sixth copied from a sibling, a third tests.
+Expect some 750 lines by hand for a library of 35 functions: a third in the manifest, a fifth copied from a sibling, over a third in tests.
 Take [SDL2_ttf](../../src/SDL2.Ttf/) as the sibling when the library has texts, spans or handles, and [SDL2_gfx](../../src/SDL2.Gfx/) when it has none.
 
 ## Before you start
