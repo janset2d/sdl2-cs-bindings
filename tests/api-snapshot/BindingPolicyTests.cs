@@ -15,6 +15,7 @@ public sealed class BindingPolicyTests
         ["Mixer"] = ("Janset.SDL2.Mixer", "SDL_mixer"),
         ["Ttf"] = ("Janset.SDL2.Ttf", "SDL_ttf"),
         ["Gfx"] = ("Janset.SDL2.Gfx", "SDL2_gfx"),
+        ["Net"] = ("Janset.SDL2.Net", "SDL_net"),
     };
 
     [Test]

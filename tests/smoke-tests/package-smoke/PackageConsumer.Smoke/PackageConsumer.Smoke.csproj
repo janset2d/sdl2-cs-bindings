@@ -21,7 +21,7 @@
       PackageReference entries. Set the property to one or more semicolon-delimited family
       roles (e.g. Core;Image;Mixer;Ttf;Gfx for a full SDL2 consumer).
     -->
-    <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx</JansetSmokeSdl2Families>
+    <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx;Net</JansetSmokeSdl2Families>
   </PropertyGroup>
 
   <ItemGroup>
@@ -35,6 +35,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\..\abi-tests\Infrastructure\Sdl\NetLoopback.cs" Link="NetLoopback.cs" />
     <None Include="..\..\..\..\assets\janset2d-sdl-min.png"
           Link="TestAssets\janset2d-sdl-min.png"
           CopyToOutputDirectory="PreserveNewest" />

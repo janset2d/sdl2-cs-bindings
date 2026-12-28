@@ -119,7 +119,7 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                     // Nested storage is measured through its enclosing field, not as a native root.
                     if (!clrType.IsNested)
                     {
-                        Root($"{family}/{clrType.Name}", clrType);
+                        Root($"{family}/{(LayoutMappings.Tags.TryGetValue(clrType, out var tag) ? tag : clrType.Name)}", clrType);
                     }
                 }
                 else if (assembly == typeof(SDL_AudioCVT).Assembly && token == typeof(SDL_AudioCVT).MetadataToken)

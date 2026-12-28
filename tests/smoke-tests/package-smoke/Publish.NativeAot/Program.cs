@@ -5,6 +5,7 @@ using Janset.SDL2;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
+using Janset.SDL2.Net;
 using Janset.SDL2.Ttf;
 
 namespace Publish.NativeAot;
@@ -97,6 +98,11 @@ internal static class Program
         Span<byte> sum = stackalloc byte[3];
         Expect(0, SDL2_gfx.SDL_imageFilterAdd([1, 2, 250], [10, 20, 30], sum));
         Expect("11, 22, 255", string.Join(", ", sum.ToArray()));
+
+        Expect(0, SDL_net.SDLNet_Init());
+        Expect(0, SDL_net.SDLNet_ResolveHost(out var address, "127.0.0.1", 0x1234));
+        Expect((ushort)0x3412, address.port);
+        SDL_net.SDLNet_Quit();
     }
 
     /// <summary>The loader also looks in the system, so an SDL there would hide a library that the publish left out.</summary>
@@ -107,6 +113,7 @@ internal static class Program
         Expect(true, IsPublished("SDL2_mixer", typeof(SDL_mixer).Assembly));
         Expect(true, IsPublished("SDL2_ttf", typeof(SDL_ttf).Assembly));
         Expect(true, IsPublished("SDL2_gfx", typeof(SDL2_gfx).Assembly));
+        Expect(true, IsPublished("SDL2_net", typeof(SDL_net).Assembly));
     }
 
     /// <summary>The import name must lead to the file beside the program: one loaded library has one handle.</summary>

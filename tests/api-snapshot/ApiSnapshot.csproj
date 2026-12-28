@@ -20,6 +20,7 @@
     <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\SDL2.Mixer\SDL2.Mixer.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Mixer" />
     <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\SDL2.Ttf\SDL2.Ttf.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Ttf" />
     <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\SDL2.Gfx\SDL2.Gfx.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Gfx" />
+    <ProjectReference Include="@(_ApiSnapshotTargetFramework->'..\..\src\SDL2.Net\SDL2.Net.csproj')" SetTargetFramework="TargetFramework=%(ApiSnapshotTargetFramework)" ReferenceOutputAssembly="false" OutputItemType="ApiSnapshotAsset" ApiSnapshotFamily="Net" />
   </ItemGroup>
 
   <ItemGroup>

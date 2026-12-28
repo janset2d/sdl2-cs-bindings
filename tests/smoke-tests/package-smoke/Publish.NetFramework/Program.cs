@@ -4,6 +4,7 @@ using Janset.SDL2;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
+using Janset.SDL2.Net;
 using Janset.SDL2.Ttf;
 
 namespace Publish.NetFramework;
@@ -11,7 +12,7 @@ namespace Publish.NetFramework;
 /// <summary>Loads each packaged library and ends with 0 when all lie beside the program and the process has the architecture of the argument.</summary>
 internal static class Program
 {
-    private static readonly string[] Libraries = ["SDL2.dll", "SDL2_image.dll", "SDL2_mixer.dll", "SDL2_ttf.dll", "SDL2_gfx.dll"];
+    private static readonly string[] Libraries = ["SDL2.dll", "SDL2_image.dll", "SDL2_mixer.dll", "SDL2_ttf.dll", "SDL2_gfx.dll", "SDL2_net.dll"];
 
     public static int Main(string[] args)
     {
@@ -22,6 +23,7 @@ internal static class Program
             SDL_mixer.Mix_Quit();
             SDL_ttf.TTF_Quit();
             SDL2_gfx.SDL_imageFilterMMXoff();
+            SDL_net.SDLNet_Quit();
         }
         catch (Exception missing) when (missing is BadImageFormatException or DllNotFoundException)
         {

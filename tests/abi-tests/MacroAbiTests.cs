@@ -5,6 +5,7 @@ using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
+using Janset.SDL2.Net;
 using Janset.SDL2.Ttf;
 using TUnit.Assertions.Enums;
 using static Janset.SDL2.SDL;
@@ -150,6 +151,7 @@ public sealed class MacroAbiTests
         SDL_image.SDL_IMAGE_VERSION(out var image);
         SDL_mixer.SDL_MIXER_VERSION(out var mixer);
         SDL_ttf.SDL_TTF_VERSION(out var font);
+        SDL_net.SDL_NET_VERSION(out var network);
 
         await Assert.That(added).IsEqualTo((0, 1));
         await Assert.That(last).IsEqualTo((false, true));
@@ -157,5 +159,6 @@ public sealed class MacroAbiTests
         await Assert.That(SDL_VERSIONNUM(image.major, image.minor, image.patch)).IsEqualTo(SDL_image.SDL_IMAGE_COMPILEDVERSION);
         await Assert.That(SDL_VERSIONNUM(mixer.major, mixer.minor, mixer.patch)).IsEqualTo(SDL_mixer.SDL_MIXER_COMPILEDVERSION);
         await Assert.That(SDL_VERSIONNUM(font.major, font.minor, font.patch)).IsEqualTo(SDL_ttf.SDL_TTF_COMPILEDVERSION);
+        await Assert.That(SDL_VERSIONNUM(network.major, network.minor, network.patch)).IsEqualTo(SDL_net.SDL_NET_COMPILEDVERSION);
     }
 }

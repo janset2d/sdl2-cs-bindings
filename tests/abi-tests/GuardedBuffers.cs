@@ -7,6 +7,7 @@ using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
+using Janset.SDL2.Net;
 using Janset.SDL2.Ttf;
 using static Janset.SDL2.SDL;
 
@@ -28,6 +29,10 @@ internal static unsafe class GuardedBuffers
 
     /// <summary>Nothing, and the lengths around the widths of vector code.</summary>
     private static readonly int[] Lengths = [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, TypicalLength, 63, 64, 65, 256];
+
+    /// <summary>They say how much they have done, so each length has to give its own number.</summary>
+    private static readonly string[] Counted =
+        [nameof(SDL_PeepEvents), nameof(SDL_net.SDLNet_TCP_Send), nameof(SDL_net.SDLNet_TCP_Recv), nameof(SDL_net.SDLNet_UDP_SendV)];
 
     private static readonly string Manifest = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "manifest.json"));
 
@@ -52,6 +57,12 @@ internal static unsafe class GuardedBuffers
 
         const uint playback = 1; // What SDL_OpenAudio opens has this number.
         var capture = OpenCapture();
+        using var connection = new NetLoopback();
+        byte[] received = [.. Enumerable.Repeat((byte)1, 1 << 12)];
+        NetLoopback.Check(SDL_net.SDLNet_TCP_Send(connection.Client, received) == received.Length && NetLoopback.HasData(connection.Accepted));
+        var (datagrams, packet) = (SDL_net.SDLNet_UDP_Open(0), SDL_net.SDLNet_AllocPacket(1));
+        NetLoopback.Check(datagrams.IsNotNull && packet.IsNotNull);
+        (packet.channel, packet.len, packet.address) = (-1, 1, NetLoopback.AddressOf(datagrams));
         var handles = new Dictionary<object, object>
         {
             [typeof(SDL_AudioStream)] = OpenStream(),
@@ -59,8 +70,11 @@ internal static unsafe class GuardedBuffers
             [typeof(SDL_Renderer)] = renderer,
             [typeof(SDL_Window)] = window,
             [typeof(SDL_SurfacePtr)] = surface,
+            [typeof(UDPsocket)] = datagrams,
+            [typeof(UDPpacketPtr)] = packet,
         };
-        var classes = new[] { typeof(SDL), typeof(SDL_image), typeof(SDL_mixer), typeof(SDL_ttf), typeof(SDL2_gfx) }.ToDictionary(type => type.Name, StringComparer.Ordinal);
+        var classes = new[] { typeof(SDL), typeof(SDL_image), typeof(SDL_mixer), typeof(SDL_ttf), typeof(SDL2_gfx), typeof(SDL_net) }
+            .ToDictionary(type => type.Name, StringComparer.Ordinal);
         var report = new Dictionary<string, bool>(StringComparer.Ordinal);
         Console.Error.WriteLine(Ready);
 
@@ -79,6 +93,7 @@ internal static unsafe class GuardedBuffers
                 .Single(method => (method.Name == name[1] || method.Name == name[1] + "Ptr") &&
                     method.GetParameters().Count(parameter => IsAddress(parameter.ParameterType) && function.Value.ContainsKey(parameter.Name!)) == function.Value.Count);
             handles["dev"] = name[1] == nameof(SDL_DequeueAudio) ? capture : playback;
+            handles[typeof(TCPsocket)] = name[1] == nameof(SDL_net.SDLNet_TCP_Recv) ? connection.Accepted : connection.Client;
             report[function.Key] = Run(pointerForm, function.Value, handles);
         }
 
@@ -120,8 +135,8 @@ internal static unsafe class GuardedBuffers
     private static bool Run(MethodInfo pointerForm, IReadOnlyDictionary<string, string> spans, Dictionary<object, object> handles)
     {
         // Events go in first, so that there is something to read afterwards.
-        var isCounted = pointerForm.Name == nameof(SDL_PeepEvents);
-        SDL_eventaction[] actions = isCounted
+        var isCounted = Counted.Contains(pointerForm.Name, StringComparer.Ordinal);
+        SDL_eventaction[] actions = pointerForm.Name == nameof(SDL_PeepEvents)
             ? [SDL_eventaction.SDL_ADDEVENT, SDL_eventaction.SDL_PEEKEVENT, SDL_eventaction.SDL_GETEVENT]
             : [default];
         var kind = spans.Values.First();
@@ -164,11 +179,10 @@ internal static unsafe class GuardedBuffers
                 var buffer = new GuardedMemory(size);
                 var address = atEnd ? buffer.Last(size) : buffer.First;
                 buffers.Add(buffer);
-                Fill(address, size, length, i, HoldsFloats(element));
+                Fill(address, size, length, i, element, handles);
                 arguments[i] = type.IsPointer ? Pointer.Box((void*)address, type) : address;
 
-                // The header of SDL2_gfx says of no array that it is only read, but calls those Src.
-                if (kind.StartsWith("Span", StringComparison.Ordinal) && !name.StartsWith("Src", StringComparison.Ordinal))
+                if (IsWritten(kind, name, element))
                 {
                     var before = new ReadOnlySpan<byte>((void*)address, size).ToArray();
                     outputs.Add(() => !new ReadOnlySpan<byte>((void*)address, size).SequenceEqual(before));
@@ -190,10 +204,10 @@ internal static unsafe class GuardedBuffers
 
         // Only reading an array leaves no trace. What fills or changes one has to show it, and events are counted.
         var hasWritten = outputs.Count > 0 && outputs.TrueForAll(hasChanged => hasChanged());
-        var isReading = handles[typeof(SDL_eventaction)] is SDL_eventaction.SDL_ADDEVENT;
+        var isReading = outputs.Count == 0 || (pointerForm.Name == nameof(SDL_PeepEvents) && handles[typeof(SDL_eventaction)] is SDL_eventaction.SDL_ADDEVENT);
         var hasWorked = result switch
         {
-            int count when pointerForm.Name == nameof(SDL_PeepEvents) => count == length && (isReading || hasWritten || length != TypicalLength),
+            int count when Counted.Contains(pointerForm.Name, StringComparer.Ordinal) => count == length && (isReading || hasWritten || length != TypicalLength),
             int code => code >= 0 && (outputs.Count == 0 || hasWritten),
             SDL_bool found => found == SDL_bool.SDL_TRUE,
             nuint count => count == (nuint)length && (outputs.Count == 0 || hasWritten),
@@ -203,6 +217,10 @@ internal static unsafe class GuardedBuffers
         buffers.ForEach(buffer => buffer.Dispose());
         return hasWorked;
     }
+
+    /// <summary>The header of SDL2_gfx says of no array that it is only read, but calls those Src. SDL_net only reads the array of packets.</summary>
+    private static bool IsWritten(string kind, string name, Type element) =>
+        kind.StartsWith("Span", StringComparison.Ordinal) && !name.StartsWith("Src", StringComparison.Ordinal) && element != typeof(UDPpacketPtr);
 
     private static bool IsAddress(Type type) => type.IsPointer || type == typeof(nint);
 
@@ -244,14 +262,20 @@ internal static unsafe class GuardedBuffers
     }
 
     /// <summary>Small numbers, so that points lie on the picture and indices stay below the number of vertices. Each array gets others.</summary>
-    private static void Fill(nint address, int size, int length, int seed, bool asFloats)
+    private static void Fill(nint address, int size, int length, int seed, Type element, Dictionary<object, object> handles)
     {
+        if (element == typeof(UDPpacketPtr))
+        {
+            new Span<UDPpacketPtr>((void*)address, length).Fill((UDPpacketPtr)handles[element]);
+            return;
+        }
+
         for (var i = 0; i < size; i++)
         {
             ((byte*)address)[i] = (byte)(i % 4 == 0 ? ((i / 4) + seed) % Math.Max(length, 1) % 60 : 0);
         }
 
-        for (var i = 0; asFloats && i < size / sizeof(float); i++)
+        for (var i = 0; HoldsFloats(element) && i < size / sizeof(float); i++)
         {
             ((float*)address)[i] = ((int*)address)[i];
         }
