@@ -467,7 +467,7 @@ jobs:
           --versions-file ${{ env.VERSIONS_FILE }}
 
   publish-public:
-    # Uploads the packages that consumer-smoke tested, by the same artifact ID, into a private staging
+    # Uploads the packages that the jobs above tested, by the same artifact ID, into a private staging
     # group on nuget.org. The key comes from Trusted Publishing, lives one hour and may only stage.
     name: Publish (Public)
     needs: [pack, consumer-smoke, linux-runtimes, run-from-windows]

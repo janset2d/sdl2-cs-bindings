@@ -83,6 +83,10 @@ namespace Tools
         [Description("Skip CleanArtifacts before local setup.")]
         public bool NoClean { get; init; }
 
+        [CommandOption("-v|--verbose")]
+        [Description("Show the output of each Cake step of a local setup, not only its log file.")]
+        public bool Verbose { get; init; }
+
         public override ValidationResult Validate()
         {
             if (Wave is not null && (string.Equals(Source?.Trim(), "local", StringComparison.OrdinalIgnoreCase) ||
@@ -143,7 +147,7 @@ namespace Tools
             var source = settings.Source.Trim().ToLowerInvariant();
             return source switch
             {
-                "local" => await RunLocalAsync(settings.NoClean),
+                "local" => await RunLocalAsync(settings.NoClean, settings.Verbose),
                 "remote-github" or "remote-nuget" => await RunRemoteAsync(source, settings.Wave, cancellationToken),
                 _ => FailUnknownSource(source),
             };
@@ -155,7 +159,7 @@ namespace Tools
             return 64;
         }
 
-        private static async Task<int> RunLocalAsync(bool noClean)
+        private static async Task<int> RunLocalAsync(bool noClean, bool verbose)
         {
             var repoRoot = await Shared.ResolveRepoRootAsync();
             var hostRid = Shared.ResolveHostRid();
@@ -184,37 +188,37 @@ namespace Tools
             var resolveArgs = new List<string> { "--target", "ResolveVersionsFromManifest", $"--suffix={suffix}", "--versions-file", versionsPath };
             resolveArgs.AddRange(scopeArgs);
 
-            if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "ResolveVersionsFromManifest", resolveArgs, verbose: false))
+            if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "ResolveVersionsFromManifest", resolveArgs, verbose))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "PreFlightCheck",
-                    ["--target", "PreFlightCheck", "--versions-file", versionsPath], verbose: false))
+                    ["--target", "PreFlightCheck", "--versions-file", versionsPath], verbose))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "EnsureVcpkgDependencies",
-                    ["--target", "EnsureVcpkgDependencies", "--rid", hostRid], verbose: false))
+                    ["--target", "EnsureVcpkgDependencies", "--rid", hostRid], verbose))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "Harvest",
-                    ["--target", "Harvest", "--rid", hostRid], verbose: false))
+                    ["--target", "Harvest", "--rid", hostRid], verbose))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "ConsolidateHarvest",
-                    ["--target", "ConsolidateHarvest"], verbose: false))
+                    ["--target", "ConsolidateHarvest"], verbose))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "Package",
-                    ["--target", "Package", "--versions-file", versionsPath], verbose: false))
+                    ["--target", "Package", "--versions-file", versionsPath], verbose))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }

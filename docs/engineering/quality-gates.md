@@ -281,7 +281,7 @@ and runs them in Lint. Release retains analysis by default. The generation job i
 generates every family, compares the result with the committed files and runs the native-reader suite.
 
 For pull requests touching native, build, smoke or workflow inputs, the same job runs
-`setup --source=local --no-clean` after comparison to keep the generation report.
+`setup --source=local --no-clean --verbose` after comparison to keep the generation report.
 `LinuxRuntimeSmoke` runs the resulting Linux x64 packages on Debian trixie (glibc 2.41).
 It reuses the generation job's vcpkg install. Those libraries link against the runner's glibc.
 

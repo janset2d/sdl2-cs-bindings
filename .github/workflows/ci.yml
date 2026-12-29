@@ -80,7 +80,7 @@ jobs:
           | sed -n '1s/^/file=/p' >> "$GITHUB_OUTPUT"
       - name: Pack the installed Linux libraries
         if: steps.native.outputs.file != ''
-        run: dotnet run --file tools.cs -- setup --source=local --no-clean
+        run: dotnet run --file tools.cs -- setup --source=local --no-clean --verbose
       - name: Run changed native packages on current glibc
         if: steps.native.outputs.file != ''
         run: dotnet run --file tools.cs -- build --target LinuxRuntimeSmoke --rid linux-x64 --versions-file artifacts/resolve-versions/versions.json
