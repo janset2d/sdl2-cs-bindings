@@ -162,7 +162,7 @@ dotnet run --file tools.cs -- build --target LinuxRuntimeSmoke --rid linux-x64 -
 ```
 
 Use `linux-arm64` on an ARM64 Docker host. Run each architecture natively. The containers
-need network access for the images, Ubuntu packages and scout archive. A host build that
+need network access for the images and Ubuntu packages. A host build that
 links to a newer glibc can fail on Ubuntu 18.04. Use packages from the Linux builder to
 test the release floor. See [the checks for each architecture](quality-gates.md#ci).
 

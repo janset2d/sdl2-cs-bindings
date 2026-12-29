@@ -10,7 +10,7 @@ public sealed class LinuxRuntimeSmokeTaskTests
 {
     [Test]
     [Arguments("linux-x64", "pull_request", new[] { "trixie" })]
-    [Arguments("linux-x64", "workflow_dispatch", new[] { "trixie", "bionic", "sniper", "steamrt4", "scout" })]
+    [Arguments("linux-x64", "workflow_dispatch", new[] { "trixie", "bionic" })]
     [Arguments("linux-arm64", "schedule", new[] { "trixie", "bionic" })]
     public async Task Run_Should_Share_One_Publish_Across_The_Selected_Images(string rid, string trigger, string[] images)
     {

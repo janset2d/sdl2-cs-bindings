@@ -294,9 +294,8 @@ owns the check contract.
 
 After pack, plain Linux runners run that Debian check and Ubuntu 18.04 (glibc 2.27) on
 x64 and ARM64. The Ubuntu run must also reject a library that requires newer glibc.
-On x64, Steam Runtime 3 and 4 use the packaged Core. Scout must use Steam's Core and then
-the packaged one when the game folder comes first. Each case starts a fresh process for
-each import order and checks decoded pixels, audio samples and a rendered glyph.
+Each case starts a fresh process for each import order and checks decoded pixels, audio
+samples and a rendered glyph.
 
 Windows publishes a portable consumer and one for each of Linux x64, Linux ARM64 and
 macOS ARM64. Each destination starts the portable and matching specific output without

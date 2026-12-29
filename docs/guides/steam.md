@@ -48,5 +48,6 @@ The search path cannot replace an SDL2 that is already loaded. SDL2 also has its
 If `SDL_DYNAMIC_API` names another compatible SDL2, SDL2 can send calls to that library
 even after the loader chose the packaged file. Leave it unset to use the usual implementation.
 
-We tested a package consumer in Valve's Linux x64 images and with scout's `run.sh` on
-Ubuntu 22.04. We have not tested a real game under the Steam client or on a Steam Deck.
+In December 2026 we tried a package consumer once in Valve's Linux x64 images and with scout's
+`run.sh` on Ubuntu 22.04. Our releases do not repeat it. We have not tested a real game
+under the Steam client or on a Steam Deck.

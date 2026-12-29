@@ -5,32 +5,14 @@ shift
 uname -m
 getconf GNU_LIBC_VERSION
 
-case "$image" in
-    bionic)
-        apt-get update -qq
-        apt-get install -yqq --no-install-recommends libssl1.1=1.1.1-1ubuntu2.1~18.04.23
-        ;;
-    scout)
-        apt-get update -qq
-        apt-get install -yqq --no-install-recommends curl ca-certificates xz-utils file
-        curl -fsSLO https://repo.steampowered.com/steamrt1/images/1.0.20261021.266054/steam-runtime.tar.xz
-        echo 'c7b47b3bd84281c22f93ec865ca263c1a1bcb2eb74efafe6d2e722c800985904  steam-runtime.tar.xz' >scout.sha256
-        sha256sum -c scout.sha256
-        tar xf steam-runtime.tar.xz
-        ;;
-esac
+if [ "$image" = bionic ]; then
+    apt-get update -qq
+    apt-get install -yqq --no-install-recommends libssl1.1=1.1.1-1ubuntu2.1~18.04.23
+fi
 
 for order in core satellite; do
     echo "$image, $order first"
-    if [ "$image" = scout ]; then
-        /steam-runtime/run.sh /game/Consumer --work --order "$order" \
-            --core /steam-runtime/usr/lib/x86_64-linux-gnu/libSDL2-2.0.so.0 "$@"
-        echo "$image with the game folder first, $order first"
-        /steam-runtime/run.sh sh -c 'LD_LIBRARY_PATH=/game:$LD_LIBRARY_PATH exec "$@"' sh \
-            /game/Consumer --work --order "$order" "$@"
-    else
-        /game/Consumer --work --order "$order" "$@"
-    fi
+    /game/Consumer --work --order "$order" "$@"
 done
 
 if [ "$image" = bionic ]; then

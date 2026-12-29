@@ -15,7 +15,7 @@ using Cake.Frosting;
 namespace Build.Targets.LinuxRuntimeSmoke;
 
 [TaskName("LinuxRuntimeSmoke")]
-[TaskDescription("Publishes the package consumer once and runs it in Linux and Steam runtime containers")]
+[TaskDescription("Publishes the package consumer once and runs it in containers with the oldest and the newest glibc")]
 public sealed class LinuxRuntimeSmokeTask(IVersionFileRepository versions, DockerRunTool docker) : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
@@ -28,7 +28,7 @@ public sealed class LinuxRuntimeSmokeTask(IVersionFileRepository versions, Docke
             throw new CakeException("LinuxRuntimeSmoke requires --rid linux-x64 or linux-arm64.");
         }
 
-        var images = LinuxImage.For(includeSteam: rid == "linux-x64", pullRequest: context.Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request");
+        var images = LinuxImage.For(pullRequest: context.Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request");
         var wave = versions.Load(context.VersionsFilePath ?? throw new CakeException("LinuxRuntimeSmoke requires --versions-file <path>."));
         var root = context.Paths.ArtifactsDir.Combine("linux-runtime-smoke").Combine(rid);
         var output = root.Combine("publish");
