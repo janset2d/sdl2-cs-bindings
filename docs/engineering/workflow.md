@@ -68,14 +68,16 @@ Before the first edit, each writer, and before the first finding, each reviewer:
    and runtime, targets, tools and aliases, data, validation, the [manifest](../../build/manifest.json), its tests and whoever calls it.
    Work outside the generator may leave out `GenerateBindings`;
 3. **answers with a list:** what the part needs, and for each need the code, file or upstream feature that already gives it, with path
-   and line. What is new says where the writer looked and found nothing.
+   and line. What is new says where the writer looked and found nothing. Before adding a mechanism to fix a reported problem, show a
+   failing run or a minimal reproduction and the specific gap in the existing tool or repository output. If that output already meets
+   the need, remove the duplicate.
 
 The lead reads that list before the edit starts. An agent that cannot read this much gets no work, and a part whose existing code the
 lead cannot name is not ready to hand over.
 
-The lead does the same reading, and does it again at the start of a session, after his context was compacted and when these pages or that
-project changed on `master`; a summary does not carry it over. He reads each final diff line by line before he calls it ready: a green CI
-and a review do not replace that.
+The lead does the same reading, and does it again at the start of a session, after its context was compacted and when these pages or that
+project changed on `master`; a summary does not carry it over. The lead reads each final diff line by line before calling it ready: a
+green CI and a review do not replace that.
 
 ## Where work stands
 
