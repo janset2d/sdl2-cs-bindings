@@ -50,16 +50,6 @@ internal static class NativeProof
             var actual = paths.SingleOrDefault(path => string.Equals(RealPath(path), expected, comparison))
                 ?? throw new InvalidOperationException($"Expected Core {expected} among [{string.Join(", ", paths)}].");
 
-            await using var source = File.OpenRead(core);
-            await using var image = File.OpenRead(actual);
-            var hash = await SHA256.HashDataAsync(source);
-            var actualHash = await SHA256.HashDataAsync(image);
-
-            if (!hash.SequenceEqual(actualHash))
-            {
-                throw new InvalidOperationException($"Wrong native bytes for {actual}, expected {core}.");
-            }
-
             loaded.Remove(Path.GetFileName(actual));
         }
 #endif

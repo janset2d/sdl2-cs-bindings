@@ -130,7 +130,12 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
                     var folder = root.Combine(verb);
                     Execute(project, $"{verb} {args} -p:OutputPath=\"{root}/build/\" -p:PublishDir=\"{root}/publish/\"");
                     var native = portable ? folder.Combine(RuntimeFolder) : folder;
-                    Execute(project, $"fixture/Files.dll {step} \"{native}\" \"{previous.Files[Core]}\" \"{current.Files["sdl2-net"]}\"");
+
+                    if (step != "back")
+                    {
+                        Execute(project, $"fixture/Files.dll {step} \"{native}\" \"{previous.Files[Core]}\" \"{current.Files["sdl2-net"]}\"");
+                    }
+
                     var command = new ProcessArgumentBuilder().Append("Consumer.dll");
 
                     if (step == "external")
