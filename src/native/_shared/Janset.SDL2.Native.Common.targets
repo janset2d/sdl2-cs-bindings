@@ -28,7 +28,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <!-- A project that brings its own library excludes ours. -->
       <_JansetSdl2PlainNativePayload Remove="@(PackageReference)" Condition="$([System.String]::Copy('%(PackageReference.ExcludeAssets)').ToLowerInvariant().Contains('native'))" />
       <_JansetSdl2PlainNativeDll Include="%(_JansetSdl2PlainNativePayload.PackageRoot)runtimes/win-*/native/*.dll" />
       <NativeCopyLocalItems Remove="@(_JansetSdl2PlainNativeDll)" />

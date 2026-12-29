@@ -107,10 +107,6 @@ that is missing in them.** The last column is how you see today that the check c
 | Packages | The version in [Janset.Smoke.props](../../build/msbuild/Janset.Smoke.props), the reference and its guard in `Janset.Smoke.targets`, the families in the five [consumer projects](../../tests/smoke-tests/package-smoke/) and the package in their `NativeProof.targets` | It fails and names the project. **Silent** about the calls: add one to each program and a test of behaviour to the consumer |
 | Workflows | Two lists each in [ci.yml](../../.github/workflows/ci.yml) and [binding-checks.yml](../../.github/workflows/binding-checks.yml) | **Silent.** The four lists name the project |
 
-In the [package proof](../../tests/smoke-tests/package-smoke/NativeProof.cs), make the satellite
-leave an error that the same thread reads through Core. Include the library in the complete
-consumer and its native package list. Keep the Image-only class library independent of it.
-
 Commit before the next command: the layout proof refuses a receipt whose C sources are not the committed ones.
 
 **Proof:** every stage passes, and the third column holds for your library. `ci-sim` does not run the build-host suite, the native reader, the API text

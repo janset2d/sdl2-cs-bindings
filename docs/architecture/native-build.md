@@ -104,27 +104,6 @@ A .NET Framework program loads a native library from its own folder, which holds
 `Prefer32Bit`. `RuntimeIdentifier` and `Platform` count only through the `PlatformTarget` that the SDK derives from them.
 The packages have `buildTransitive` targets only, which `packages.config` does not import.
 
-## Supplying Core
-
-To keep the packaged Core library out on any framework, reference `Janset.SDL2.Core.Native`
-directly at the managed Core version with `ExcludeAssets="all"`. The managed bindings stay.
-On Windows the replacement is `SDL2.dll` for the process architecture. In a portable .NET program put it beside
-the satellites too, in `runtimes/<rid>/native`: beside the executable, a satellite called first does not find it.
-
-For a .NET program on Unix, supply one compatible file under its native identity, with a
-relative symbolic link for the managed import. Put both beside the satellites, in
-`runtimes/<rid>/native` for a portable build or publish, or beside the program with `-r`.
-In that directory, after placing the real file, run the command for the system.
-
-| System | Command |
-|---|---|
-| Linux | `ln -s libSDL2-2.0.so.0 libSDL2.so` |
-| macOS | `ln -s libSDL2-2.0.0.dylib libSDL2.dylib` |
-
-The inner name alone does not satisfy the managed import in an otherwise empty search path.
-The short name alone leaves a satellite loaded first without its dependency. Copies can load
-independently. The [consumer checks](packaging-and-release.md#consumer-checks) exercise both orders.
-
 ## Unix identity and visibility
 
 Harvest resolves the links that vcpkg installed to find the one real file of each library. Even for

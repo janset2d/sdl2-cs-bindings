@@ -1,3 +1,1 @@
-using Library;
-
-await Picture.CheckAsync().ConfigureAwait(false);
+Console.WriteLine(string.Join(Environment.NewLine, await Library.Picture.CheckAsync()));

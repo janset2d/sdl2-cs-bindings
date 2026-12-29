@@ -18,7 +18,7 @@ internal static class Media
         try
         {
             Require(SDL_Init(SDL_INIT_AUDIO | SDL_INIT_VIDEO) == 0 && SDL_GetCurrentAudioDriver() == "dummy"
-                && SDL_GetCurrentVideoDriver() == "dummy", "SDL2");
+                && SDL_GetCurrentVideoDriver() == "dummy", nameof(SDL_Init));
             Picture();
             Sound();
             Glyph();

@@ -166,7 +166,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             projectMetadata.TargetFrameworks,
             ct);
 
-        await _consumer.RunAsync(workingRoot, projectMetadata.TargetFrameworks, familyVersions, runtimeEnvironmentDelta, context.BuildConfiguration);
+        await _consumer.RunAsync(workingRoot, projectMetadata, familyVersions, runtimeEnvironmentDelta, context.BuildConfiguration);
 
         var ranCount = 0;
         var skippedCount = 0;
