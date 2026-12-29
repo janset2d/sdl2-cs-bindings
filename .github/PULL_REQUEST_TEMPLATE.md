@@ -5,8 +5,11 @@ Please fill out this template to help us review your pull request.
 
 ## 📝 Description
 
-**What does this PR do?**
-Provide a clear and concise description of the changes.
+**What goes wrong today, and for whom?**
+The problem in the words of the person who has it. Then what is different now.
+
+**From now on:** What has to be installed, downloaded, reachable or run that was not before, on a developer's machine, in CI or in a
+release, and which supported user or contributor would notice if it were missing? Or "nothing".
 
 **Related Issue(s):**
 
