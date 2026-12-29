@@ -42,11 +42,7 @@ public sealed class NativePackageMetadataValidatorTests
     {
         // No nupkg seeded.
 
-        var result = await ValidateAsync();
-
-        await Assert.That(result).IsNotNull();
-        await Assert.That(result!.Code).IsEqualTo("G55");
-        await Assert.That(result.Message).Contains("metadata file cannot be validated");
+        await AssertFailureAsync("metadata file cannot be validated");
     }
 
     [Test]
@@ -55,11 +51,7 @@ public sealed class NativePackageMetadataValidatorTests
         NuspecBuilder.SeedEntries(_world, PackagePath, [("package.nuspec", "<package />")]);
         // No janset-native-metadata.json.
 
-        var result = await ValidateAsync();
-
-        await Assert.That(result).IsNotNull();
-        await Assert.That(result!.Code).IsEqualTo("G55");
-        await Assert.That(result.Message).Contains("does not contain root metadata file");
+        await AssertFailureAsync("does not contain root metadata file");
     }
 
     [Test]
@@ -67,11 +59,7 @@ public sealed class NativePackageMetadataValidatorTests
     {
         NuspecBuilder.SeedEntries(_world, PackagePath, [("janset-native-metadata.json", FixtureLoader.Load("NativePackageMetadata/native-metadata-invalid.json"))]);
 
-        var result = await ValidateAsync();
-
-        await Assert.That(result).IsNotNull();
-        await Assert.That(result!.Code).IsEqualTo("G55");
-        await Assert.That(result.Message).Contains("not valid JSON");
+        await AssertFailureAsync("not valid JSON");
     }
 
     [Test]
@@ -79,11 +67,7 @@ public sealed class NativePackageMetadataValidatorTests
     {
         SeedNupkg(ConsistentMetadata(_manifest, Family, "9.9.9", ExpectedCommit));
 
-        var result = await ValidateAsync();
-
-        await Assert.That(result).IsNotNull();
-        await Assert.That(result!.Code).IsEqualTo("G55");
-        await Assert.That(result.Message).Contains("janset_family_version expected '2.32.0' actual '9.9.9'");
+        await AssertFailureAsync("janset_family_version expected '2.32.0' actual '9.9.9'");
     }
 
     [Test]
@@ -119,6 +103,15 @@ public sealed class NativePackageMetadataValidatorTests
         await Assert.That(result!.Message).Contains("janset_family_version");
         await Assert.That(result.Message).Contains("family_identifier");
         await Assert.That(result.Message).Contains("upstream_library");
+    }
+
+    private async Task AssertFailureAsync(string expectedMessage)
+    {
+        var result = await ValidateAsync();
+
+        await Assert.That(result).IsNotNull();
+        await Assert.That(result!.Code).IsEqualTo("G55");
+        await Assert.That(result.Message).Contains(expectedMessage);
     }
 
     private Task<ValidationCheck?> ValidateAsync() =>

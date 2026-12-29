@@ -67,11 +67,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.Errors.Select(error => error.Code)).IsEquivalentTo(expectedCodes, CollectionOrdering.Matching);
-
-        foreach (var error in report.Errors)
-        {
-            await Assert.That(error.Message).Contains("fingerprint");
-        }
+        await Assert.That(report.Errors.Where(error => !error.Message.Contains("fingerprint", StringComparison.Ordinal))).IsEmpty();
     }
 
     [Test]
@@ -390,7 +386,7 @@ public sealed class PackageOutputValidatorTests
     {
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
-        var artifacts = CreateArtifacts(world, family, "1.2.3");
+        var artifacts = CreateArtifacts(world, family, "1.2.3", nativeLinuxContent: change == "bytes" ? "Linux-library" : null);
 
         var package = world.FileSystem.GetFile(artifacts.NativePackage);
         await using var bytes = new MemoryStream();
@@ -406,13 +402,6 @@ public sealed class PackageOutputValidatorTests
 
             switch (change)
             {
-                case "bytes":
-                    await using (var stream = await file.OpenAsync())
-                    {
-                        stream.WriteByte(0);
-                    }
-
-                    break;
                 case "time":
                     file.LastWriteTime = ClockData.Timestamp.AddDays(-1);
                     break;
@@ -520,6 +509,7 @@ public sealed class PackageOutputValidatorTests
         bool nativeIncludeSharedCommonTargets = true,
         bool harvestHasLicenses = true,
         bool nativeIncludeMetadataFile = true,
+        string? nativeLinuxContent = null,
         string? nativeLinuxFileName = null)
     {
         var managedPackageId = FamilyIdentifierConventions.ManagedPackageId(family.Name);
@@ -554,7 +544,7 @@ public sealed class PackageOutputValidatorTests
                 nativePackageVersion ?? version,
                 commit ?? ExpectedCommit,
                 authors ?? ExpectedAuthors)),
-            ($"runtimes/linux-x64/native/{nativeLinuxFileName ?? $"lib{family.LibraryRef}.so"}", "linux-library"),
+            ($"runtimes/linux-x64/native/{nativeLinuxFileName ?? $"lib{family.LibraryRef}.so"}", nativeLinuxContent ?? "linux-library"),
             ($"runtimes/osx-x64/native/lib{family.LibraryRef}.dylib", "osx-library"),
         };
 

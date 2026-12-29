@@ -88,15 +88,10 @@ public sealed class ConsolidateHarvestTaskScenarioTests
     public async Task RunAsync_Should_Aggregate_Failure_When_Rid_Receipt_Is_Invalid(string change, string reason)
     {
         var status = SuccessRidStatus(RidWindows, "x64-windows-hybrid");
-        var second = change switch
-        {
-            "invalid" => "{ not valid json",
-            "duplicate" => status,
-            _ => SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal),
-        };
+        var second = change == "conflict" ? SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal) : status;
         var world = FakeCakeWorld.CreateWindows()
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidWindows}.json", status)
-            .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidLinux}.json", second);
+            .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidLinux}.json", change == "invalid" ? "{ not valid json" : second);
 
         var result = await CreateHost(world).RunAsync();
 

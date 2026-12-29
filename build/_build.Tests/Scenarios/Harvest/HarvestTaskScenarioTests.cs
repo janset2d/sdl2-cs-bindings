@@ -77,9 +77,7 @@ public sealed class HarvestTaskScenarioTests
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("Binary closure failed", StringComparison.Ordinal);
-        var statusFileRelative = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
-        await Assert.That(world.FileExists(statusFileRelative)).IsTrue();
-        var status = await world.CakeContext.ToJsonAsync<RidHarvestStatus>(world.RepoRoot.CombineWithFilePath(statusFileRelative));
+        var status = await ReadReceiptAsync(world);
         await Assert.That(status.Success).IsFalse();
         await Assert.That(status.ErrorMessage).IsNotNull();
         await Assert.That(status.ErrorMessage!).Contains("vcpkg cache miss for sdl2", StringComparison.Ordinal);
@@ -115,9 +113,7 @@ public sealed class HarvestTaskScenarioTests
 
         var result = await CreateHost(world, manifest).RunAsync();
 
-        var statusFileRelative = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
-        await Assert.That(world.FileExists(statusFileRelative)).IsTrue();
-        var status = await world.CakeContext.ToJsonAsync<RidHarvestStatus>(world.RepoRoot.CombineWithFilePath(statusFileRelative));
+        var status = await ReadReceiptAsync(world);
 
         if (compiler != "matching")
         {
@@ -182,9 +178,7 @@ public sealed class HarvestTaskScenarioTests
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("Harvest failed", StringComparison.Ordinal);
-        var statusFileRelative = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
-        await Assert.That(world.FileExists(statusFileRelative)).IsTrue();
-        var status = await world.CakeContext.ToJsonAsync<RidHarvestStatus>(world.RepoRoot.CombineWithFilePath(statusFileRelative));
+        var status = await ReadReceiptAsync(world);
         await Assert.That(status.Success).IsFalse();
         await Assert.That(status.ErrorMessage).IsNotNull();
         await Assert.That(status.ErrorMessage!).Contains("disk full", StringComparison.Ordinal);
@@ -212,9 +206,7 @@ public sealed class HarvestTaskScenarioTests
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("Hybrid-static leak validation failed", StringComparison.Ordinal);
         await Assert.That(result.Log.HasMessage(LogLevel.Error, "zlib1.dll leaks")).IsTrue();
-        var statusFileRelative = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
-        await Assert.That(world.FileExists(statusFileRelative)).IsTrue();
-        var status = await world.CakeContext.ToJsonAsync<RidHarvestStatus>(world.RepoRoot.CombineWithFilePath(statusFileRelative));
+        var status = await ReadReceiptAsync(world);
         await Assert.That(status.Success).IsFalse();
         await Assert.That(status.ErrorMessage).IsNotNull();
         await Assert.That(status.ErrorMessage!).Contains("violation(s) detected", StringComparison.Ordinal);
@@ -239,12 +231,17 @@ public sealed class HarvestTaskScenarioTests
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("Harvest failed", StringComparison.Ordinal);
-        var statusFileRelative = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
-        await Assert.That(world.FileExists(statusFileRelative)).IsTrue();
-        var status = await world.CakeContext.ToJsonAsync<RidHarvestStatus>(world.RepoRoot.CombineWithFilePath(statusFileRelative));
+        var status = await ReadReceiptAsync(world);
         await Assert.That(status.Success).IsFalse();
         await Assert.That(status.ErrorMessage).IsNotNull();
         await Assert.That(status.ErrorMessage!).Contains("zero primary binaries", StringComparison.Ordinal);
+    }
+
+    private static async Task<RidHarvestStatus> ReadReceiptAsync(FakeCakeWorld world)
+    {
+        var statusFileRelative = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
+        await Assert.That(world.FileExists(statusFileRelative)).IsTrue();
+        return await world.CakeContext.ToJsonAsync<RidHarvestStatus>(world.RepoRoot.CombineWithFilePath(statusFileRelative));
     }
 
     private static FakeCakeWorld SeedVcpkgInstall() =>

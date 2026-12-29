@@ -16,17 +16,6 @@
         "deployed_packages_count": 1,
         "filtered_packages_count": 0,
         "deployment_strategy": "DirectCopy"
-      },
-      "fingerprint": {
-        "triplet": "x64-windows-hybrid", "version": "2.32.10", "port_version": 0,
-        "package_abi": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "features": ["core"], "dependencies": {}, "compiler": "MSVC", "compiler_version": "19.52",
-        "source_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "files": [{
-          "installed_name": "SDL2.dll", "package_name": "SDL2.dll", "role": "library",
-          "sha512": "08a5ae27988f91c1f84b86c12e38f66443c848a3d08d3fdeaceacfe15da1b131f3045bfb3ae1b8a194ecf3202cad0f9dbe30dd9c139c27021faad472f8830868"
-        }],
-        "links": {}
       }
     },
     {
