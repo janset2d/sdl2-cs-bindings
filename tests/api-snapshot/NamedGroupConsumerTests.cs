@@ -32,16 +32,21 @@ public sealed class NamedGroupConsumerTests
         }
         """;
 
+    public static IEnumerable<string> Frameworks() => ApiSnapshotAssets.Embedded().Select(asset => asset.TargetFramework).Distinct(StringComparer.Ordinal);
+
+    /// <summary>Outside modern .NET the SDK compiles a consumer as C# 7.3.</summary>
     [Test]
-    [Arguments(LanguageVersion.CSharp7_3, "netstandard2.0")]
-    [Arguments(LanguageVersion.Latest, "net11.0")]
-    public async Task NamedGroups_Should_Compile_Existing_Calls(LanguageVersion language, string framework, CancellationToken ct)
+    [MethodDataSource(nameof(Frameworks))]
+    public async Task NamedGroups_Should_Compile_Existing_Calls(string framework, CancellationToken ct)
     {
+        var modern = ApiSnapshotAssets.FrameworkOf("Core", framework).StartsWith(".NETCoreApp", StringComparison.Ordinal);
+        var language = modern ? LanguageVersion.Latest : LanguageVersion.CSharp7_3;
         var tree = CSharpSyntaxTree.ParseText(Consumer, new CSharpParseOptions(language), cancellationToken: ct);
         var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
         string[] references =
         [
             typeof(object).Assembly.Location, Path.Combine(runtime, "System.Runtime.dll"), Path.Combine(runtime, "netstandard.dll"),
+            Path.Combine(runtime, "mscorlib.dll"),
             ApiSnapshotAssets.PathOf("Core", framework), ApiSnapshotAssets.PathOf("Ttf", framework)
         ];
         var compilation = CSharpCompilation.Create("Consumer", [tree], references.Select(path => MetadataReference.CreateFromFile(path)),
