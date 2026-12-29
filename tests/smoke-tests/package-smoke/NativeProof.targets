@@ -1,23 +1,20 @@
 <Project>
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)NativeProof.cs" Link="NativeProof.cs" Condition="'$(NativeProofLibrary)' == ''" />
-    <ProjectReference Include="$(NativeProofLibrary)" Condition="'$(NativeProofLibrary)' != ''" />
+    <_SmokeFamily Include="$(JansetSmokeSdl2Families)" />
+    <Compile Include="$(MSBuildThisFileDirectory)NativeProof.cs;$(MSBuildThisFileDirectory)NativeProof.Satellites.cs" Link="%(Filename)%(Extension)" />
   </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+  <ItemGroup Condition="'$(TargetFramework)' != '' And $([MSBuild]::GetTargetFrameworkIdentifier('$(TargetFramework)')) == '.NETFramework'">
     <PackageReference Include="Polyfill" PrivateAssets="all" IncludeAssets="runtime;build;native;contentfiles;analyzers;buildtransitive" />
     <Reference Include="System.IO.Compression;System.IO.Compression.FileSystem" />
   </ItemGroup>
-  <Target Name="RecordNativePackages" BeforeTargets="PrepareForBuild" Condition="'$(NativeProofLibrary)' == ''">
+  <Target Name="RecordNativePackages" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <_SmokePackageIds>;@(_SmokeFamily->'Janset.SDL2.%(Identity)');</_SmokePackageIds>
+    </PropertyGroup>
     <ItemGroup>
+      <_NativePackage Include="$(LocalPackageFeed)/%(PackageVersion.Identity).Native.$([System.String]::Copy('%(PackageVersion.Version)').TrimStart('[').TrimEnd(']')).nupkg"
+                      Condition="$(_SmokePackageIds.Contains(';%(PackageVersion.Identity);'))" />
       <EmbeddedResource Include="$(IntermediateOutputPath)packages.txt" LogicalName="NativePackages" />
-      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Core.Native.$(JansetSdl2CorePackageVersion).nupkg" />
-      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Image.Native.$(JansetSdl2ImagePackageVersion).nupkg" />
-    </ItemGroup>
-    <ItemGroup Condition="'$(ImagePackage)' == ''">
-      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Ttf.Native.$(JansetSdl2TtfPackageVersion).nupkg" />
-      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Mixer.Native.$(JansetSdl2MixerPackageVersion).nupkg" />
-      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Gfx.Native.$(JansetSdl2GfxPackageVersion).nupkg" />
-      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Net.Native.$(JansetSdl2NetPackageVersion).nupkg" />
     </ItemGroup>
     <WriteLinesToFile File="$(IntermediateOutputPath)packages.txt" Lines="@(_NativePackage)" Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>

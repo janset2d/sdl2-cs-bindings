@@ -24,19 +24,7 @@
     <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx;Net</JansetSmokeSdl2Families>
   </PropertyGroup>
 
-  <!-- The isolated copy runs only the program or test that references the class library. -->
-  <PropertyGroup Condition="'$(ConsumerFramework)' != ''">
-    <TargetFramework>$(ConsumerFramework)</TargetFramework>
-    <NativeProofLibrary>Library/Library.csproj</NativeProofLibrary>
-    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <IsTestProject>$(PictureTest)</IsTestProject>
-    <IsTestingPlatformApplication>$(PictureTest)</IsTestingPlatformApplication>
-  </PropertyGroup>
-  <ItemGroup Condition="'$(ConsumerFramework)' != ''">
-    <Compile Include="$(ConsumerSource)/ImageApp.cs" Condition="'$(PictureTest)' != 'true'" />
-    <Compile Include="$(ConsumerSource)/PictureTests.cs" Condition="'$(PictureTest)' == 'true'" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+  <ItemGroup>
     <PackageReference Include="TUnit" />
   </ItemGroup>
 
@@ -45,7 +33,7 @@
     <PackageReference Include="System.Runtime.CompilerServices.Unsafe" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(ConsumerFramework)' == ''">
+  <ItemGroup>
     <Compile Include="..\..\..\abi-tests\Infrastructure\Sdl\NetLoopback.cs" Link="NetLoopback.cs" />
     <None Include="..\..\..\..\assets\janset2d-sdl-min.png"
           Link="TestAssets\janset2d-sdl-min.png"

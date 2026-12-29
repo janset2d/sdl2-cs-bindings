@@ -9,9 +9,7 @@
     <RestoreSources>$(ConsumerFeed);https://api.nuget.org/v3/index.json</RestoreSources>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(ConsumerSource)/Consumer.cs;$(ConsumerSource)/NativeProof.cs;$(ConsumerSource)/Media.cs" />
-    <None Include="$(ConsumerAssets)/sdl2-upstream/icon.bmp;$(ConsumerAssets)/sdl2-upstream/sample.wav;$(ConsumerAssets)/fonts/TTC.ttc"
-          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="'$(PublishSingleFile)' != 'true'" />
+    <Compile Include="$(ConsumerSource)/Consumer.cs;$(ConsumerSource)/NativeProof.cs;$(ConsumerSource)/NativeProof.Satellites.cs" />
     <PackageReference Include="Janset.SDL2.Core" Version="[$(JansetSdl2CorePackageVersion)]" />
     <PackageReference Include="Janset.SDL2.Image" Version="[$(JansetSdl2ImagePackageVersion)]" />
     <PackageReference Include="Janset.SDL2.Ttf" Version="[$(JansetSdl2TtfPackageVersion)]" />

@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 ## Package and version contract
 
@@ -114,9 +114,9 @@ version into its folder must load the current files. Comparing the earlier run w
 Core must fail. A file from another package must keep its bytes through build and publish, with
 and without a runtime identifier.
 
-On the default framework, portable and runtime-specific programs run before and after an
-in-place upgrade and a repeat publish. A portable program and a `dotnet test` project reach
-Image through a class library that alone references its package.
+On the default framework, both layouts run before and after an in-place upgrade and again after a second publish.
+An isolated `dotnet test` project reaches Image through a class library. The test checks its process architecture
+against the requested runtime and compares the loaded Image and Core files with this run's packages.
 
 The preview.1 targets can delete a whole native directory. The new guard detects their
 `_JansetSdlNativePayload` items and names the older packages before either cleanup can run.

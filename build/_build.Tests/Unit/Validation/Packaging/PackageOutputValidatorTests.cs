@@ -426,6 +426,7 @@ public sealed class PackageOutputValidatorTests
 
         var metadata = new EvaluatedProjectMetadata(
             TargetFrameworks: CsprojTargetFrameworks,
+            DefaultTargetFramework: CsprojTargetFrameworks[0],
             Authors: ExpectedAuthors,
             PackageLicenseFile: string.Empty,
             PackageIcon: ExpectedIcon);
@@ -444,6 +445,7 @@ public sealed class PackageOutputValidatorTests
     {
         return new EvaluatedProjectMetadata(
             TargetFrameworks: targetFrameworks ?? CsprojTargetFrameworks,
+            DefaultTargetFramework: CsprojTargetFrameworks[0],
             Authors: authors ?? ExpectedAuthors,
             PackageLicenseFile: licenseFile ?? ExpectedLicenseFile,
             PackageIcon: icon ?? ExpectedIcon);

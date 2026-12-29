@@ -299,7 +299,7 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
         metadataReader
             .Read(Arg.Any<FilePath>())
             .Returns(Result<EvaluatedProjectMetadata, ProjectMetadataError>.Success(
-                new EvaluatedProjectMetadata([framework], "Authors", "LICENSE", "icon.png")));
+                new EvaluatedProjectMetadata([framework], framework, "Authors", "LICENSE", "icon.png")));
 
         var rte = runtimeEnvironment ?? CreateDefaultRuntimeEnvironment();
 

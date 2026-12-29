@@ -1,12 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>$(ConsumerFramework)</TargetFramework>
-    <DefineConstants>$(DefineConstants);IMAGE_ONLY</DefineConstants>
-    <LocalPackageFeed>$(ConsumerFeed)</LocalPackageFeed>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="$(ImagePackage)" Version="[$(ImageVersion)]" />
-    <PackageReference Include="$(ImagePackage)" />
+    <PackageVersion Include="Janset.SDL2.Image" Version="[$(JansetSdl2ImagePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Image" />
   </ItemGroup>
-  <Import Project="$(ConsumerSource)/NativeProof.targets" />
 </Project>

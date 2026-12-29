@@ -166,7 +166,9 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             projectMetadata.TargetFrameworks,
             ct);
 
-        await _consumer.RunAsync(workingRoot, projectMetadata, familyVersions, runtimeEnvironmentDelta, context.BuildConfiguration);
+        var coreLibrary = manifest.CoreLibrary.Name;
+        var core = manifest.PackageFamilies.Single(family => family.LibraryRef == coreLibrary).Name;
+        await _consumer.RunAsync(workingRoot, projectMetadata, familyVersions, core, runtimeEnvironmentDelta, context.BuildConfiguration);
 
         var ranCount = 0;
         var skippedCount = 0;

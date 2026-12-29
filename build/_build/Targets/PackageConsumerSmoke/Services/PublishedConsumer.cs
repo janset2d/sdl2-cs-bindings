@@ -12,19 +12,9 @@ using NuGet.Versioning;
 
 namespace Build.Targets.PackageConsumerSmoke.Services;
 
-internal sealed class PublishedConsumer(ICakeContext context, IPathService paths, IRuntimeProfile runtime, DotNetSmokeRunner runner) : IPublishedConsumer
+internal sealed class PublishedConsumer(
+    ICakeContext context, IPathService paths, IRuntimeProfile runtime, DotNetSmokeRunner runner, IVersionFileRepository versionFiles) : IPublishedConsumer
 {
-    private const string Core = "sdl2-core";
-    private static readonly Dictionary<string, string> Preview = new(StringComparer.Ordinal)
-    {
-        [Core] = "2.32.0-preview.1",
-        ["sdl2-image"] = "2.8.0-preview.1",
-        ["sdl2-mixer"] = "2.8.0-preview.1",
-        ["sdl2-ttf"] = "2.24.0-preview.1",
-        ["sdl2-gfx"] = "1.1.0-preview.1",
-        ["sdl2-net"] = "2.2.0-preview.1",
-    };
-
     private string RuntimeFolder => $"runtimes/{runtime.Rid}/native";
     private string ForeignName => runtime.Family switch
     {
@@ -35,15 +25,9 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
     };
 
     public async Task RunAsync(
-        DirectoryPath root, EvaluatedProjectMetadata metadata, PackageFamilyVersionSet versions, IReadOnlyDictionary<string, string> environment, string configuration)
+        DirectoryPath root, EvaluatedProjectMetadata metadata, PackageFamilyVersionSet versions, string core,
+        IReadOnlyDictionary<string, string> environment, string configuration)
     {
-        var frameworks = metadata.TargetFrameworks.Where(tfm => NuGetFramework.ParseFolder(tfm).Framework == FrameworkConstants.FrameworkIdentifiers.NetCoreApp).ToArray();
-
-        if (!frameworks.Contains(metadata.DefaultTargetFramework, StringComparer.Ordinal))
-        {
-            throw new CakeException($"DefaultTargetFramework '{metadata.DefaultTargetFramework}' is missing from the published frameworks [{string.Join(", ", frameworks)}].");
-        }
-
         var source = paths.SmokeTestsRoot.Combine("package-smoke");
         var project = root.Combine("consumer");
         context.EnsureDirectoryExists(project);
@@ -56,6 +40,7 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
         }
 
         var current = versions.Families.ToDictionary(family => family.Value, family => versions.RequireVersion(family).ToNormalizedString(), StringComparer.Ordinal);
+        var archive = versionFiles.Load(source.CombineWithFilePath("archive-versions.json"));
         var previous = root.Combine("previous");
         await new PreviousWave(context, runtime).CreateAsync(paths.PackagesOutput, previous, current);
         var older = current.ToDictionary(item => item.Key, _ => PreviousWave.Version, StringComparer.Ordinal);
@@ -63,86 +48,100 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
         var wave = Arguments(current, paths.PackagesOutput);
         var priorFiles = Packages(older, previous);
         var currentFiles = Packages(current, paths.PackagesOutput);
-        var wrongCore = new Dictionary<string, string>(priorFiles, StringComparer.Ordinal) { [Core] = currentFiles[Core] };
-        var assets = paths.AbiTestsProject.GetDirectory().Combine("TestAssets");
+        var wrongCore = new Dictionary<string, string>(priorFiles, StringComparer.Ordinal) { [core] = currentFiles[core] };
+
+        var frameworks = metadata.TargetFrameworks.Where(tfm => NuGetFramework.ParseFolder(tfm).Framework == FrameworkConstants.FrameworkIdentifiers.NetCoreApp).ToArray();
+        var primary = frameworks.SingleOrDefault(tfm => tfm == metadata.DefaultTargetFramework)
+            ?? throw new CakeException($"DefaultTargetFramework '{metadata.DefaultTargetFramework}' is missing from the published frameworks: {string.Join(", ", frameworks)}.");
 
         foreach (var tfm in frameworks)
         {
-            var extended = tfm == metadata.DefaultTargetFramework;
             var options = $"-p:ConsumerSource=\"{source}\" -p:ConsumerFramework={tfm} -p:RestorePackagesPath=\"{root}/packages-cache\" " +
-                $"-p:Configuration={configuration} -p:UseSharedCompilation=false -p:ConsumerAssets=\"{assets}\"";
+                $"-p:Configuration={configuration} -p:UseSharedCompilation=false";
             var build = project.Combine($"bin/{configuration}/{tfm}");
             var publish = root.Combine($"publish/{tfm}");
 
-            if (extended)
+            await CheckOutputAsync(project, publish, $"publish {options} {prior} -o \"{publish}\"", RuntimeFolder);
+            Run(build, environment, priorFiles);
+            Run(publish, environment, priorFiles);
+            Run(publish, environment, wrongCore, ["Wrong native bytes", FamilyIdentifierConventions.NativePackageId(core)]);
+
+            await CheckOutputAsync(project, build, $"build {options} {wave}", RuntimeFolder);
+            Run(build, environment, currentFiles);
+            await PublishCurrentAsync(publish, $"{options} {wave}", RuntimeFolder);
+            await CheckMixAsync(project, build, publish, current, archive, new PackageFamilyId(core), options);
+
+            var target = $"-r {runtime.Rid} --self-contained false";
+            var specific = $"{options} {wave} {target}";
+            var flat = publish.Combine(runtime.Rid);
+            var output = build.Combine(runtime.Rid);
+
+            if (tfm == primary)
             {
-                CheckLibrary(source, project, $"{options} {wave}", current);
+                await CheckOutputAsync(project, flat, $"publish {options} {prior} {target} -o \"{flat}\"", string.Empty);
+                Run(output, environment, priorFiles);
+                Run(flat, environment, priorFiles);
+                await CheckLibraryAsync(source, project, $"{options} {wave}", currentFiles, currentFiles[core], environment);
             }
 
-            foreach (var portable in new[] { true, false })
-            {
-                var target = portable ? string.Empty : $"-r {runtime.Rid} --self-contained false";
-                var native = portable ? RuntimeFolder : string.Empty;
-                var output = portable ? build : build.Combine(runtime.Rid);
-                var folder = portable ? publish : publish.Combine(runtime.Rid);
+            await CheckOutputAsync(project, output, $"build {specific}", string.Empty);
+            Run(output, environment, currentFiles);
+            await PublishCurrentAsync(flat, specific, string.Empty);
 
-                if (portable || extended)
-                {
-                    await CheckOutputAsync(project, folder, $"publish {options} {prior} {target} -o \"{folder}\"", native);
-                    Run(output, environment, priorFiles);
-                    Run(folder, environment, priorFiles);
-                    Run(folder, environment, wrongCore, ["Wrong native bytes", FamilyIdentifierConventions.NativePackageId(Core)]);
-                }
-
-                await CheckOutputAsync(project, output, $"build {options} {wave} {target}", native);
-                Run(output, environment, currentFiles);
-
-                for (var pass = 0; pass < (extended ? 2 : 1); pass++)
-                {
-                    await CheckOutputAsync(project, folder, $"publish {options} {wave} {target} -o \"{folder}\"", native);
-                    Run(folder, environment, currentFiles);
-                }
-            }
-
-            await CheckMixAsync(project, build, publish, current, options);
             var single = root.Combine($"single/{tfm}");
             var bundle = "-p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --self-contained true";
             Execute(project, $"publish {options} {wave} -r {runtime.Rid} {bundle} -o \"{single}\"");
             var program = context.GetFiles($"{single}/*").Single();
             runner.Execute(program.FullPath, "single file", PackageArguments(currentFiles), single, true, environment);
+
+            async Task PublishCurrentAsync(DirectoryPath folder, string arguments, string nativeFolder)
+            {
+                for (var pass = 0; pass < (tfm == primary ? 2 : 1); pass++)
+                {
+                    await CheckOutputAsync(project, folder, $"publish {arguments} -o \"{folder}\"", nativeFolder);
+                    Run(folder, environment, currentFiles);
+                }
+            }
         }
     }
 
-    private void CheckLibrary(DirectoryPath source, DirectoryPath project, string options, IReadOnlyDictionary<string, string> current)
+    private async Task CheckLibraryAsync(DirectoryPath source, DirectoryPath project, string options,
+        Dictionary<string, string> files, string coreFile, IReadOnlyDictionary<string, string> environment)
     {
         var cases = project.Combine("Cases");
         context.CopyDirectory(source.Combine("Cases"), cases);
-        context.CopyFileToDirectory(source.CombineWithFilePath("NativeProof.targets"), project);
-        var smoke = paths.PackageConsumerSmokeProject;
-        context.CopyFiles([smoke, paths.RepoRoot.CombineWithFilePath("Directory.Packages.props")], cases);
-        var image = current.Keys.Single(key => FamilyIdentifierConventions.Parse(key).Role == "Image");
-        var picture = $"--project {smoke.GetFilename()} {options} -p:ImplicitUsings=enable -p:Nullable=enable -p:ManagePackageVersionsCentrally=true " +
-            $"-p:ImagePackage={FamilyIdentifierConventions.ManagedPackageId(image)} -p:ImageVersion={current[image]} -p:RestoreAdditionalProjectSources=\"{paths.PackagesOutput}\"";
-        Execute(cases, $"run {picture} -p:PictureTest=false");
-        Execute(cases, $"test {picture} -p:PictureTest=true --zero-tests-policy strict");
+        context.CopyFile(source.CombineWithFilePath("PictureTests.csproj.in"), cases.CombineWithFilePath("PictureTests.csproj"));
+        context.CopyFileToDirectory(paths.RepoRoot.CombineWithFilePath("Directory.Packages.props"), cases);
+        var library = await context.ReadAllTextAsync(cases.CombineWithFilePath("Library/Library.csproj"));
+        var package = SmokeScopeComparator.ParseJansetPackageReferences(library).Single();
+        var satellite = files.Keys.Single(key => string.Equals(FamilyIdentifierConventions.ManagedPackageId(key), package, StringComparison.OrdinalIgnoreCase));
+        var test = new ProcessArgumentBuilder()
+            .Append($"test --project PictureTests.csproj {options} -r {runtime.Rid}")
+            .Append("-p:ImplicitUsings=enable -p:Nullable=enable -p:ManagePackageVersionsCentrally=true")
+            .AppendQuoted($"-p:RestoreAdditionalProjectSources={paths.PackagesOutput}")
+            .Append($"--zero-tests-policy strict --test-parameter expected-architecture={runtime.Rid.Split('-')[^1]}")
+            .Append("--test-parameter").AppendQuoted($"core={coreFile}")
+            .Append("--test-parameter").AppendQuoted($"satellite={files[satellite]}");
+        runner.RunSmokeForTfm($"transitive {package} through a class library", test, cases, environment);
     }
 
-    private async Task CheckMixAsync(DirectoryPath project, DirectoryPath build, DirectoryPath publish, Dictionary<string, string> current, string options)
+    private async Task CheckMixAsync(DirectoryPath project, DirectoryPath build, DirectoryPath publish,
+        Dictionary<string, string> current, PackageFamilyVersionSet archive, PackageFamilyId core, string options)
     {
         foreach (var oldCore in new[] { true, false })
         {
-            string[] old = oldCore ? [Core] : [.. Preview.Keys.Where(key => key != Core)];
+            PackageFamilyId[] old = oldCore ? [core] : [.. archive.Families.Where(key => key != core)];
             var mixed = new Dictionary<string, string>(current, StringComparer.Ordinal);
 
             foreach (var key in old)
             {
-                mixed[key] = Preview[key];
+                mixed[key] = archive.RequireVersion(key).ToNormalizedString();
             }
 
-            // Local and CI versions sort below preview.1 and releases above. Only the downgrade needs the exception in this throwaway project.
-            var downgrade = NuGetVersion.Parse(mixed[Core]) < NuGetVersion.Parse(oldCore ? current[Core] : Preview[Core]);
+            // Only a downgrade of Core needs the exception in this throwaway project.
+            var downgrade = NuGetVersion.Parse(mixed[core]) < (oldCore ? NuGetVersion.Parse(current[core]) : archive.RequireVersion(core));
             var args = $"{options} {Arguments(mixed, paths.PackagesOutput)}" + (downgrade ? " -p:NoWarn=NU1605" : string.Empty);
-            string[] guard = ["JANSET_SDL_NATIVE_MIX", .. old.Select(FamilyIdentifierConventions.NativePackageId)];
+            string[] guard = ["JANSET_SDL_NATIVE_MIX", .. old.Select(id => FamilyIdentifierConventions.NativePackageId(id))];
             Execute(project, $"restore {args}");
             await CheckOutputAsync(project, publish, $"publish --no-build {args} -o \"{publish}\"", RuntimeFolder, guard);
             await CheckOutputAsync(project, build, $"build --no-restore {args}", RuntimeFolder, guard);

@@ -68,10 +68,10 @@ public sealed class ProjectMetadataReader(ICakeContext cakeContext, ICakeLog log
 
         var metadata = new EvaluatedProjectMetadata(
             TargetFrameworks: targetFrameworks,
+            DefaultTargetFramework: GetPropertyOrEmpty(properties, "DefaultTargetFramework"),
             Authors: authors,
             PackageLicenseFile: licenseFile,
-            PackageIcon: icon,
-            DefaultTargetFramework: GetPropertyOrEmpty(properties, "DefaultTargetFramework"));
+            PackageIcon: icon);
 
         return Result<EvaluatedProjectMetadata, ProjectMetadataError>.Success(metadata);
     }
