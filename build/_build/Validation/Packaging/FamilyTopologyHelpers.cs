@@ -1,6 +1,6 @@
 using Build.Data.Manifest.Models;
 
-namespace Build.Targets.Package.Services;
+namespace Build.Validation.Packaging;
 
 /// <summary>
 /// Topologically orders a selected set of <see cref="PackageFamilyConfig"/> entries by

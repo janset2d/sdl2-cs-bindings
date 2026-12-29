@@ -25,7 +25,7 @@ namespace Build.Targets.PublishStaging;
 
 public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 {
-    private const string GitHubPackagesFeedUrl = "https://nuget.pkg.github.com/janset2d/index.json";
+    internal const string GitHubPackagesFeedUrl = "https://nuget.pkg.github.com/janset2d/index.json";
     private const string LocalSuffixPrefix = "local.";
 
     private static readonly string[] AuthEnvVarChain = ["GH_TOKEN", "GITHUB_TOKEN"];
@@ -79,7 +79,7 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
         var concreteFamilies = PackedPackageLocator.ResolveFamilies(manifest, familyVersions);
         var packages = new List<FilePath>();
 
-        foreach (var familyName in concreteFamilies.OrderBy(family => family.DependsOn.Count).Select(family => family.Name))
+        foreach (var familyName in concreteFamilies.Select(family => family.Name))
         {
             var version = familyVersions.RequireVersion(new PackageFamilyId(familyName));
             EnsureNotLocalSuffix(familyName, version);

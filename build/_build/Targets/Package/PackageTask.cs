@@ -6,6 +6,7 @@ using Build.Host;
 using Build.Targets.Package.Reporting;
 using Build.Targets.Package.Services;
 using Build.Validation.BindingGeneration;
+using Build.Validation.Packaging;
 using Build.Validation.Versioning;
 using Cake.Common.Diagnostics;
 using Cake.Common.IO;

@@ -175,6 +175,12 @@ version reset. Package versions remain anchored to their upstream major/minor li
 Skip an alpha label: internal builds already serve the untrusted-development role. Public previews
 are expected to work even though their API may still move. Never promote merely because time passed.
 
+## Publishing to GitHub Packages
+
+If an upload fails, times out or is cancelled, check the confirmed versions and the last file on GitHub Packages.
+A push in progress can finish after cancellation. Leave those versions in place. Start a new run that packs the
+whole wave with a new [internal suffix](#versioning-and-labels). Repeating the push with the old versions fails on duplicates.
+
 ## Publishing to nuget.org
 
 A version on nuget.org can be unlisted but never replaced. So the release workflow does not publish: it fills a
@@ -228,7 +234,6 @@ group, so a group never mixes two sets.
 |---|---|
 | A check refused the versions | Nothing was uploaded. Dispatch again with other versions |
 | A nuget.org upload failed, timed out or was cancelled | Nothing is public. Do not promote. Check the group against the confirmed uploads in the message. The last file may have arrived too. Re-run the failed job within seven days with the same versions to fill the same group. [An identical file changes nothing](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L467-L498) |
-| A GitHub Packages upload failed, timed out or was cancelled | Check the confirmed versions and the last file on GitHub Packages. A push in progress can finish after cancellation. Leave those versions in place. Start a new run that packs the whole wave with a new `-ci.<run-id>.<attempt>` suffix. Repeating the push with the old versions fails on duplicates |
 | The packages themselves are wrong | Fix them and dispatch again with the same versions. nuget.org replaces the staged files |
 | The next run has other versions | It fills a new group. A package whose version did not change [moves there](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L815) from the old group, which keeps the rest. Delete the old group; never promote it |
 | A group expired | nuget.org deletes a group that nobody promotes. Until then it [refuses new files](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/StagingExpirationPolicy.cs) for it: delete the group and re-run |

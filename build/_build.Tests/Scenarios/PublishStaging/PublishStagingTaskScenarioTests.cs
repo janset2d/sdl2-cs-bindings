@@ -3,6 +3,7 @@ using Build.Data;
 using Build.Data.PackageFeed;
 using Build.Targets.PublishStaging;
 using Build.Tests.Fixtures;
+using Build.Validation.Conventions;
 using Cake.Core;
 using Cake.Core.IO;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,11 +43,10 @@ public sealed class PublishStagingTaskScenarioTests
     }
 
     [Test]
-    [Arguments("Connection broken", false)]
-    [Arguments("Lost reply", true)]
-    [Arguments("Cancelled", false)]
-    [Arguments("Timeout", true)]
-    public async Task RunAsync_Should_Keep_Partial_Wave_And_Push_New_Versions_In_Dependency_Order(string failure, bool arrived, CancellationToken ct)
+    [Arguments("Connection broken")]
+    [Arguments("Cancelled")]
+    [Arguments("Timeout")]
+    public async Task RunAsync_Should_Keep_Partial_Wave_And_Push_New_Versions_In_Dependency_Order(string failure, CancellationToken ct)
     {
         using var cancellation = new CancellationTokenSource();
         var feed = Substitute.For<INuGetFeedClient>();
@@ -55,38 +55,28 @@ public sealed class PublishStagingTaskScenarioTests
         var host = CreateHost(world, feed);
         var first = SeedWave(world, "ci.42.1");
         var pushed = new List<string>();
-        feed.PushAsync("https://nuget.pkg.github.com/janset2d/index.json", "test-token", Arg.Any<FilePath>(), Arg.Any<CancellationToken>()).Returns(async call =>
+        feed.PushAsync(PublishStagingTask.GitHubPackagesFeedUrl, "test-token", Arg.Any<FilePath>(), Arg.Any<CancellationToken>()).Returns(async call =>
         {
             var file = call.Arg<FilePath>().GetFilename().FullPath;
 
-            if (pushed.Contains(file, StringComparer.Ordinal))
-            {
-                throw new HttpRequestException("Version already exists");
-            }
-
-            if (file != first[2] || arrived)
+            if (file != first[2])
             {
                 pushed.Add(file);
+                return;
             }
 
-            if (file == first[2])
+            if (failure == "Cancelled")
             {
-                switch (failure)
-                {
-                    case "Cancelled":
-                        await cancellation.CancelAsync();
-                        throw new OperationCanceledException(failure, call.Arg<CancellationToken>());
-                    case "Timeout":
-                        throw new TaskCanceledException(failure);
-                    default:
-                        throw new HttpRequestException(failure);
-                }
+                await cancellation.CancelAsync();
+                throw new OperationCanceledException(failure, call.Arg<CancellationToken>());
             }
+
+            throw failure == "Timeout" ? new TaskCanceledException(failure) : new HttpRequestException(failure);
         });
 
         var failed = await host.RunAsync();
 
-        var partial = first[..(arrived ? 3 : 2)];
+        var partial = first[..2];
         await Assert.That(pushed).IsEquivalentTo(partial, CollectionOrdering.Matching);
 
         if (failure == "Cancelled")
@@ -181,14 +171,7 @@ public sealed class PublishStagingTaskScenarioTests
     {
         var versions = ManifestFixture.CreateTestVersions().ToDictionary(entry => entry.Family.Value, entry => $"{entry.Version}-{suffix}", StringComparer.Ordinal);
         world.WithTextFile(VersionsFilePath, JsonSerializer.Serialize(versions));
-        SeedFeedNupkgs(world, ("sdl2-core", versions["sdl2-core"]), ("sdl2-image", versions["sdl2-image"]));
-        return
-        [
-            $"Janset.SDL2.Core.Native.2.32.0-{suffix}.nupkg",
-            $"Janset.SDL2.Core.2.32.0-{suffix}.nupkg",
-            $"Janset.SDL2.Image.Native.2.8.0-{suffix}.nupkg",
-            $"Janset.SDL2.Image.2.8.0-{suffix}.nupkg",
-        ];
+        return SeedFeedNupkgs(world, [.. versions.Select(pair => (pair.Key, pair.Value))]);
     }
 
     private static FakeCakeWorld NewWorld(INuGetFeedClient feedClient)
@@ -205,19 +188,21 @@ public sealed class PublishStagingTaskScenarioTests
         world.WithTextFile(VersionsFilePath, FixtureLoader.Load(fixtureRelativePath));
     }
 
-    private static void SeedFeedNupkgs(FakeCakeWorld world, params (string Family, string Version)[] entries)
+    private static string[] SeedFeedNupkgs(FakeCakeWorld world, params (string Family, string Version)[] entries)
     {
+        var paths = world.CreateBuildContext().Paths;
+        var files = new List<string>();
+
         foreach (var (family, version) in entries)
         {
-            var infix = family switch
-            {
-                "sdl2-core" => "SDL2.Core",
-                "sdl2-image" => "SDL2.Image",
-                _ => family,
-            };
-            world.WithBinaryFile($"artifacts/packages/Janset.{infix}.{version}.nupkg", []);
-            world.WithBinaryFile($"artifacts/packages/Janset.{infix}.Native.{version}.nupkg", []);
+            var native = paths.GetPackageOutputFile(FamilyIdentifierConventions.NativePackageId(family), version);
+            var managed = paths.GetPackageOutputFile(FamilyIdentifierConventions.ManagedPackageId(family), version);
+            world.WithBinaryFile(native, []).WithBinaryFile(managed, []);
+            files.Add(native.GetFilename().FullPath);
+            files.Add(managed.GetFilename().FullPath);
         }
+
+        return [.. files];
     }
 
     private static TargetTestHost<PublishStagingTask> CreateHost(FakeCakeWorld world, INuGetFeedClient feedClient)

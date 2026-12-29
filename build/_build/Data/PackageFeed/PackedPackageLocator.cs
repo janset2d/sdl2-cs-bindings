@@ -1,6 +1,7 @@
 using Build.Data.Manifest.Models;
 using Build.Data.Versions;
 using Build.Host.Paths;
+using Build.Validation.Packaging;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.IO;
@@ -39,7 +40,9 @@ public sealed class PackedPackageLocator(ICakeContext cakeContext, IPathService 
             selected.Add(family);
         }
 
-        return selected;
+        return FamilyTopologyHelpers.TryOrderByDependencies(selected, out var ordered, out var error)
+            ? ordered
+            : throw new CakeException(error);
     }
 
     public FilePath Require(string packageId, NuGetVersion version, string extension = "nupkg")

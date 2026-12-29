@@ -56,8 +56,7 @@ public sealed class PublishPublicTask(
             throw new CakeException($"PublishPublic requires {ApiKeyVariable}. The NuGet login step of release.yml sets it.");
         }
 
-        // Core depends on no family, so it goes first.
-        var families = PackedPackageLocator.ResolveFamilies(_manifestRepository.Load(), versions).OrderBy(family => family.DependsOn.Count).ToArray();
+        var families = PackedPackageLocator.ResolveFamilies(_manifestRepository.Load(), versions);
         var packages = families.SelectMany(family => FindPackages(family.Name, versions.RequireVersion(new PackageFamilyId(family.Name)))).ToArray();
         var groupId = $"{families[0].Name}-{packages[0].Version.ToNormalizedString()}-{HashOf(versions)}";
 

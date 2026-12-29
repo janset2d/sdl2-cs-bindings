@@ -1,9 +1,9 @@
 using System.Collections.Immutable;
 using Build.Data.Manifest.Models;
-using Build.Targets.Package.Services;
+using Build.Validation.Packaging;
 using TUnit.Assertions.Enums;
 
-namespace Build.Tests.Unit.Targets.Package.Services;
+namespace Build.Tests.Unit.Validation.Packaging;
 
 /// <summary>
 /// Tests for <see cref="FamilyTopologyHelpers"/>.

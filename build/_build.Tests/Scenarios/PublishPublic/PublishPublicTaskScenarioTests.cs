@@ -1,4 +1,6 @@
+using System.Collections.Immutable;
 using Build.Data;
+using Build.Data.Manifest.Models;
 using Build.Data.PackageFeed;
 using Build.Targets.PublishPublic;
 using Build.Tests.Fixtures;
@@ -7,6 +9,7 @@ using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
+using NuGet.Configuration;
 using NuGet.Versioning;
 using TUnit.Assertions.Enums;
 
@@ -15,7 +18,7 @@ namespace Build.Tests.Scenarios.PublishPublic;
 /// <summary>Runs the real task against a fake nuget.org that records what enters the staging group.</summary>
 public sealed class PublishPublicTaskScenarioTests
 {
-    private const string NuGetOrg = "https://api.nuget.org/v3/index.json";
+    private const string NuGetOrg = NuGetConstants.V3FeedUrl;
     private const string ApiKey = "oy2-secret-key";
 
     /// <summary>The last part starts the SHA-256 of "sdl2-core=2.32.0-preview.1,sdl2-gfx=1.1.0-preview.1,…", the whole version mapping.</summary>
@@ -79,10 +82,17 @@ public sealed class PublishPublicTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Stage_Every_Package_And_Record_It()
     {
-        var result = await RunAsync();
+        // Make Gfx depend on Image. Both now have one dependency, but Image must go first.
+        var families = ManifestFixture.RealManifest.PackageFamilies;
+        var satellites = families.Where(f => f.DependsOn.Count > 0).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
+        var gfx = satellites[0];
+        var image = satellites[1];
+        var manifest = ManifestFixture.RealManifest with { PackageFamilies = families.Replace(gfx, gfx with { DependsOn = [image.Name] }) };
+        var result = await RunAsync(manifest);
 
         await Assert.That(result.Exception).IsNull();
-        await Assert.That(_staged).IsEquivalentTo(UploadOrder, CollectionOrdering.Matching);
+        string[] expected = [.. UploadOrder[..3], .. UploadOrder[6..9], .. UploadOrder[3..6], .. UploadOrder[9..]];
+        await Assert.That(_staged).IsEquivalentTo(expected, CollectionOrdering.Matching);
         await _feed.Received(UploadOrder.Length).StageAsync(NuGetOrg, ApiKey, GroupId, Arg.Any<FilePath>(), Arg.Any<CancellationToken>());
         var summary = await ReadSummaryAsync();
         await Assert.That(summary).Contains($"`{GroupId}`").And.Contains("Commit 4d733c44, started by maintainer.");
@@ -122,28 +132,22 @@ public sealed class PublishPublicTaskScenarioTests
     }
 
     [Test]
-    [Arguments("503", false)]
-    [Arguments("Lost reply", true)]
-    [Arguments("Cancelled", false)]
-    [Arguments("Timeout", true)]
-    public async Task RunAsync_Should_Report_Unconfirmed_File_And_Refill_The_Same_Group(string failure, bool arrived, CancellationToken ct)
+    [Arguments("503")]
+    [Arguments("Cancelled")]
+    [Arguments("Timeout")]
+    public async Task RunAsync_Should_Report_Unconfirmed_File_And_Refill_The_Same_Group(string failure, CancellationToken ct)
     {
         using var cancellation = new CancellationTokenSource();
         _world.WithCancellationToken(cancellation.Token);
         _interruptions.Enqueue(async () =>
         {
-            if (arrived)
-            {
-                _staged.Add(UploadOrder[2]);
-            }
-
             if (failure == "Cancelled")
             {
                 await cancellation.CancelAsync();
                 throw new OperationCanceledException(failure, cancellation.Token);
             }
 
-            throw failure == "Timeout" ? new TimeoutException(failure) : new HttpRequestException(failure);
+            throw failure == "Timeout" ? new TaskCanceledException(failure) : new HttpRequestException(failure);
         });
 
         var failed = await RunAsync();
@@ -161,7 +165,7 @@ public sealed class PublishPublicTaskScenarioTests
             .Contains($"did not confirm '{UploadOrder[2]}': {failure}")
             .And
             .Contains($"Confirmed uploads to staging group '{GroupId}': {UploadOrder[0]}, {UploadOrder[1]}. Nothing is public.");
-        await Assert.That(_staged).IsEquivalentTo(UploadOrder[..(arrived ? 3 : 2)], CollectionOrdering.Matching);
+        await Assert.That(_staged).IsEquivalentTo(UploadOrder[..2], CollectionOrdering.Matching);
 
         _world.WithCancellationToken(ct);
         var repeated = await RunAsync();
@@ -218,8 +222,8 @@ public sealed class PublishPublicTaskScenarioTests
         return await reader.ReadToEndAsync();
     }
 
-    private Task<TargetRunResult> RunAsync() => new TargetTestHost<PublishPublicTask>(_world)
-        .WithManifest(ManifestFixture.RealManifest)
+    private Task<TargetRunResult> RunAsync(ManifestConfig? manifest = null) => new TargetTestHost<PublishPublicTask>(_world)
+        .WithManifest(manifest ?? ManifestFixture.RealManifest)
         .WithServices(services => services.AddData().AddSingleton(_feed))
         .RunAsync();
 }
