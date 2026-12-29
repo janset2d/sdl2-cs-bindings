@@ -12,8 +12,7 @@ checkout does not run setup, native builds or harvest merely to validate a manag
 Install the SDK selected by [global.json](../../global.json), Git with submodule support, and the
 platform's C++ build tools. Executables that target an older framework than the SDK's own also need
 that framework's runtime at its current patch level; `ExecutableTargetFrameworks` in
-[Directory.Build.props](../../Directory.Build.props) owns the list. The package consumer test needs the .NET 8 runtime as well.
-An IDE is optional. Docker is needed only to
+[Directory.Build.props](../../Directory.Build.props) owns the list. An IDE is optional. Docker is needed only to
 [build the Linux libraries](#linux-libraries-on-any-machine) on another system.
 
 | Platform | Native prerequisites |

@@ -126,8 +126,7 @@ Each import order starts a new process and checks the resolved path and hash of 
 the packaged satellites and their shared error state.
 
 A portable application and a test run by `dotnet test` reach Image through a class library
-that alone references its package. A separate portable .NET 8 consumer checks that the SDK
-selected the .NET Standard 2.0 assemblies and runs them. This adds no package target.
+that alone references its package.
 
 The preview.1 targets can delete a whole native directory. The new guard detects their
 `_JansetSdlNativePayload` items and names the older packages before either cleanup can run.

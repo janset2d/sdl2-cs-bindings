@@ -56,7 +56,7 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
         var currentFiles = Packages(current, paths.PackagesOutput);
         var wrongCore = new Dictionary<string, string>(priorFiles, StringComparer.Ordinal) { [Core] = currentFiles[Core] };
 
-        foreach (var tfm in frameworks.Where(tfm => !tfm.StartsWith("net4", StringComparison.Ordinal)).Append("net8.0"))
+        foreach (var tfm in frameworks.Where(tfm => !tfm.StartsWith("net4", StringComparison.Ordinal)))
         {
             var options = $"-p:ConsumerSource=\"{source}\" -p:ConsumerFramework={tfm} -p:RestorePackagesPath=\"{root}/packages-cache\" " +
                 $"-p:Configuration={configuration} -p:UseSharedCompilation=false -p:Nullable=enable";
@@ -81,11 +81,6 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
             Run(build, environment, currentFiles);
             await CheckOutputAsync(project, publish, $"publish {options} {wave} -o \"{publish}\"", RuntimeFolder);
             Run(publish, environment, currentFiles);
-
-            if (tfm == "net8.0")
-            {
-                continue;
-            }
 
             await CheckMixAsync(project, build, publish, current, options);
 

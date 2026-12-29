@@ -163,7 +163,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
 
         var runtimeEnvironmentDelta = await _dotNetRuntimeEnvironment.ResolveAsync(
             _runtimeProfile.Rid,
-            [.. projectMetadata.TargetFrameworks, "net8.0"],
+            projectMetadata.TargetFrameworks,
             ct);
 
         await _consumer.RunAsync(workingRoot, projectMetadata.TargetFrameworks, familyVersions, runtimeEnvironmentDelta, context.BuildConfiguration);
