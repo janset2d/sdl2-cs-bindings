@@ -45,24 +45,30 @@ the same packages. Samples, sandboxes and other consumer projects follow
 [ADR-0001](../adr/0001-d3seg-and-package-first.md): no native ProjectReference injection, manual DLL
 copying or system SDL substitute for consumer validation.
 
-Setup cleans artifacts by default. `--no-clean` preserves existing artifacts when deliberately
+Local setup cleans artifacts by default. `--no-clean` preserves existing artifacts when deliberately
 iterating on setup. It does not establish that an old package matches new source.
 `CleanArtifacts` is a helper inside tools.cs, not a Cake target.
 
-### Validate a published internal wave
+### Validate a published wave
 
 ```pwsh
+dotnet run --file tools.cs -- setup --source=remote-nuget
+dotnet run --file tools.cs -- setup --source=remote-nuget --wave 2.32.0-preview.1
 dotnet run --file tools.cs -- setup --source=remote-github
 ```
 
-Use `remote-github` to test published packages. It downloads the latest managed/native pair for each
-concrete manifest family from GitHub Packages, rejects mismatched versions and prepares the same local
-feed and version files as `local` without vcpkg, harvest or packing. Use `local` when a sandbox or smoke
-consumer needs a change absent from the published packages. For nuget.org setup, see [#370](https://github.com/janset2d/sdl2-cs-bindings/issues/370).
+Both feeds take the exact Core version with `--wave`. Without it, setup selects the newest Core.
+Each family needs one managed and native pair at the same version, with Core's repository commit
+and prerelease label. Each managed satellite dependency on Core must start at that Core version.
+An incomplete or ambiguous wave fails and lists the candidates. Setup never falls back to an older wave.
+
+Remote setup reads the feed and stages the packages and a per-package `versions.json` under a new
+folder in `artifacts/published/`. Only a complete set replaces `build/msbuild/Janset.Local.props`.
+A failed setup leaves the previous selection intact. Previous folders last until artifact cleanup.
 
 ### Authentication
 
-tools.cs reads `GH_TOKEN`, then `GITHUB_TOKEN`; it does not query the GitHub CLI credential store.
+Only `remote-github` reads `GH_TOKEN`, then `GITHUB_TOKEN`. It does not query the GitHub CLI credential store.
 GitHub Packages NuGet needs authentication even for public packages. Use a classic PAT with
 `read:packages`; fine-grained PATs are not supported. Authorize SSO if the organization requires it.
 Never commit tokens or paste them into logs. A private shell/session environment or credential

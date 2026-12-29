@@ -20,14 +20,15 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Xml.Linq;
 using CliWrap;
-using Tools;
 using NuGet.Common;
 using NuGet.Configuration;
+using NuGet.Packaging;
 using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
 using Spectre.Console;
 using Spectre.Console.Cli;
+using Tools;
 
 var app = new CommandApp();
 app.Configure(config =>
@@ -74,12 +75,22 @@ namespace Tools
         [Description("Artifact source for local setup: local, remote-github, or remote-nuget.")]
         public string Source { get; init; } = "local";
 
+        [CommandOption("--wave <VERSION>")]
+        [Description("Exact Core version for either remote feed. Defaults to the newest Core.")]
+        public string? Wave { get; init; }
+
         [CommandOption("--no-clean")]
-        [Description("Skip CleanArtifacts before setup.")]
+        [Description("Skip CleanArtifacts before local setup.")]
         public bool NoClean { get; init; }
 
         public override ValidationResult Validate()
         {
+            if (Wave is not null && (string.Equals(Source?.Trim(), "local", StringComparison.OrdinalIgnoreCase) ||
+                !NuGetVersion.TryParse(Wave, out var version) || version.ToNormalizedString() != Wave))
+            {
+                return ValidationResult.Error("--wave needs an exact Core version and a remote source.");
+            }
+
             return string.IsNullOrWhiteSpace(Source)
                 ? ValidationResult.Error("--source cannot be empty. Expected: local, remote-github, remote-nuget.")
                 : ValidationResult.Success();
@@ -133,8 +144,7 @@ namespace Tools
             return source switch
             {
                 "local" => await RunLocalAsync(settings.NoClean),
-                "remote-github" => await RunRemoteGitHubAsync(settings.NoClean),
-                "remote-nuget" => RunRemoteNuGetStub(),
+                "remote-github" or "remote-nuget" => await RunRemoteAsync(source, settings.Wave, cancellationToken),
                 _ => FailUnknownSource(source),
             };
         }
@@ -142,12 +152,6 @@ namespace Tools
         private static int FailUnknownSource(string source)
         {
             AnsiConsole.MarkupLine($"[red]Unknown --source value '{Markup.Escape(source)}'. Expected: local, remote-github, remote-nuget.[/]");
-            return 64;
-        }
-
-        private static int RunRemoteNuGetStub()
-        {
-            AnsiConsole.MarkupLine("[yellow]remote-nuget source not yet implemented.[/]");
             return 64;
         }
 
@@ -270,201 +274,80 @@ namespace Tools
             return true;
         }
 
-        private static async Task<int> RunRemoteGitHubAsync(bool noClean)
+        private static async Task<int> RunRemoteAsync(string source, string? wave, CancellationToken cancellationToken)
         {
-            var repoRoot = await Shared.ResolveRepoRootAsync();
-            var hostRid = Shared.ResolveHostRid();
-            var families = await Shared.GetConcreteFamiliesAsync(repoRoot);
-            var logDir = Shared.CreateLogDir(repoRoot, "setup-remote-github");
+            var github = source == "remote-github";
+            var token = github ? Shared.ResolveGitHubToken() : null;
 
-            PrintHeader("setup --source=remote-github", repoRoot, hostRid, logDir);
-
-            var authToken = Shared.ResolveGitHubToken();
-
-            if (authToken is null)
+            if (github && token is null)
             {
                 AnsiConsole.MarkupLine("[red]GH_TOKEN or GITHUB_TOKEN env var required for --source=remote-github.[/]");
                 AnsiConsole.MarkupLine("[grey]Create a Classic PAT with read:packages scope. Fine-grained PATs are unsupported by GH Packages NuGet.[/]");
                 return 1;
             }
 
-            var totalStopwatch = Stopwatch.StartNew();
-            var results = new List<Shared.StepResult>();
-
-            if (!noClean)
-            {
-                AnsiConsole.MarkupLine("[grey]Cleaning artifacts/ ...[/]");
-                Shared.CleanArtifacts(repoRoot);
-            }
-            else
-            {
-                AnsiConsole.MarkupLine("[grey]Skipping CleanArtifacts (--no-clean).[/]");
-            }
-
-            var packagesDir = Path.Combine(repoRoot, "artifacts", "packages");
-            var acquisition = await RunRemoteGitHubAcquisitionStepAsync(results, logDir, families, packagesDir, authToken);
-
-            if (!acquisition.Succeeded)
-            {
-                return FinishSetup(results, totalStopwatch, 1);
-            }
-
-            var versions = acquisition.Resolved.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.ToNormalizedString(), StringComparer.OrdinalIgnoreCase);
-            await Shared.WriteLocalPropsAsync(repoRoot, packagesDir, versions);
-            await Shared.WriteVersionsJsonAsync(repoRoot, versions);
-
-            AnsiConsole.MarkupLine($"[green]{acquisition.Resolved.Count} families pulled from GH Packages into[/] [cyan]artifacts/packages/[/]");
-
-            return FinishSetup(results, totalStopwatch, 0);
-        }
-
-        private static async Task<(bool Succeeded, SortedDictionary<string, NuGetVersion> Resolved)> RunRemoteGitHubAcquisitionStepAsync(
-            List<Shared.StepResult> results,
-            string logDir,
-            IReadOnlyList<Shared.PackageFamilyConfig> families,
-            string packagesDir,
-            string authToken)
-        {
-            var stepNumber = results.Count + 1;
-            var label = "RemoteGitHubFeed";
-            var logPath = Shared.BuildStepLogPath(logDir, stepNumber, label);
-            var resolved = new SortedDictionary<string, NuGetVersion>(StringComparer.OrdinalIgnoreCase);
-
-            AnsiConsole.Write(new Rule(string.Create(CultureInfo.CurrentCulture, $"[yellow]{stepNumber:00}. {Markup.Escape(label)}[/]")).RuleStyle("grey").LeftJustified());
-            AnsiConsole.MarkupLine($"[grey]feed:[/] [cyan]{Markup.Escape(Shared.GitHubPackagesFeedUrl)}[/]");
-
-            var stopwatch = Stopwatch.StartNew();
+            var repoRoot = await Shared.ResolveRepoRootAsync();
+            var families = await Shared.GetConcreteFamiliesAsync(repoRoot);
+            var logDir = Shared.CreateLogDir(repoRoot, $"setup-{source}");
+            PrintHeader($"setup --source={source}", repoRoot, Shared.ResolveHostRid(), logDir);
+            var label = github ? "RemoteGitHubFeed" : "RemoteNuGetFeed";
+            var logPath = Shared.BuildStepLogPath(logDir, 1, label);
+            var feed = github ? Shared.GitHubPackagesFeedUrl : "https://api.nuget.org/v3/index.json";
+            var directory = Path.Combine(repoRoot, "artifacts", "published", Guid.NewGuid().ToString("N"));
+            var timer = Stopwatch.StartNew();
             var exitCode = 0;
-
-            await using var logStream = new FileStream(logPath, FileMode.Create, FileAccess.Write, FileShare.Read);
-            await using var logWriter = new StreamWriter(logStream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-            await logWriter.WriteLineAsync($"# feed={Shared.GitHubPackagesFeedUrl}");
-            await logWriter.WriteLineAsync($"# packages={packagesDir}");
-            await logWriter.WriteLineAsync();
 
             try
             {
-                Shared.WipeJansetPackages(packagesDir, message => logWriter.WriteLine(message));
-                await AcquireRemoteFamiliesAsync(families, packagesDir, authToken, logWriter, resolved);
-            }
-            catch (RemoteGitHubSetupException ex)
-            {
-                exitCode = 1;
-                AnsiConsole.MarkupLine($"[red]{Markup.Escape(ex.Message)}[/]");
-                await logWriter.WriteLineAsync();
-                await logWriter.WriteLineAsync(ex.ToString());
+                await StageWaveAsync(feed, token, wave, families, directory, logPath, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
+                // The active settings are the only pointer to the set. Replace them in one rename.
+                File.Move(Path.Combine(directory, "Janset.Local.props"), Shared.LocalPropsPath(repoRoot), overwrite: true);
             }
             catch (Exception ex)
             {
-                exitCode = 1;
-                var message = Shared.DescribeNuGetFailure(ex, "GitHub Packages", "query/download");
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, recursive: true);
+                }
+
+                var message = ex is InvalidDataException ? ex.Message : Shared.DescribeNuGetFailure(ex, feed);
                 AnsiConsole.MarkupLine($"[red]{Markup.Escape(message)}[/]");
-                await logWriter.WriteLineAsync();
-                await logWriter.WriteLineAsync(ex.ToString());
+                await File.AppendAllTextAsync(logPath, message + Environment.NewLine, CancellationToken.None);
+                exitCode = 1;
             }
-
-            stopwatch.Stop();
-            await logWriter.WriteLineAsync();
-            await logWriter.WriteLineAsync(string.Create(CultureInfo.InvariantCulture, $"# exit={exitCode} finished={DateTimeOffset.UtcNow:O}"));
-            await logWriter.FlushAsync();
-
-            results.Add(new Shared.StepResult(label, exitCode, stopwatch.Elapsed, logPath));
 
             if (exitCode == 0)
             {
-                AnsiConsole.MarkupLine(string.Create(CultureInfo.CurrentCulture,
-                    $"[green]OK[/]   ({stopwatch.Elapsed.TotalSeconds:F1}s) → [grey]{Markup.Escape(logPath)}[/]"));
-            }
-            else
-            {
-                AnsiConsole.MarkupLine(string.Create(CultureInfo.CurrentCulture,
-                    $"[red]FAIL[/] ({stopwatch.Elapsed.TotalSeconds:F1}s) → [cyan]{Markup.Escape(logPath)}[/]"));
+                AnsiConsole.MarkupLine($"[green]Installed {families.Count} families in[/] [cyan]{Markup.Escape(directory)}[/]");
             }
 
-            AnsiConsole.WriteLine();
-
-            return (exitCode == 0, resolved);
+            return FinishSetup([new Shared.StepResult(label, exitCode, timer.Elapsed, logPath)], timer, exitCode);
         }
 
-        private static async Task AcquireRemoteFamiliesAsync(
-            IReadOnlyList<Shared.PackageFamilyConfig> families, string packagesDir, string authToken,
-            TextWriter logWriter, SortedDictionary<string, NuGetVersion> resolved)
+        private static async Task StageWaveAsync(string feed, string? token, string? wave, List<Shared.PackageFamilyConfig> families,
+            string directory, string logPath, CancellationToken cancellationToken)
         {
-            foreach (var familyName in families.Select(family => family.Name))
+            var packages = Directory.CreateDirectory(Path.Combine(directory, "packages")).FullName;
+            var resource = await Shared.GetPackageSourceAsync(feed, token, cancellationToken);
+            await using var log = new StreamWriter(logPath);
+            await log.WriteLineAsync($"# feed={feed} wave={wave ?? "latest"}".AsMemory(), cancellationToken);
+            using var cache = new SourceCacheContext { NoCache = true };
+            var resolver = new PublishedWave(resource, cache, packages, log, cancellationToken);
+            var versions = await resolver.ResolveAsync(families, wave);
+
+            var packageVersions = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var (family, version) in versions)
             {
-                var managedId = Shared.ManagedPackageId(familyName);
-                var nativeId = Shared.NativePackageId(familyName);
-
-                var managedVersion = await GetLatestRemoteVersionAsync(authToken, familyName, managedId, logWriter);
-                var nativeVersion = await GetLatestRemoteVersionAsync(authToken, familyName, nativeId, logWriter);
-
-                if (managedVersion is null)
-                {
-                    throw new RemoteGitHubSetupException(
-                        $"Family '{familyName}' has no published managed package '{managedId}' on GitHub Packages. First publish wave has not " +
-                        "shipped yet, or this package was not pushed. Run local setup or publish a coherent staging wave.");
-                }
-
-                if (nativeVersion is null)
-                {
-                    throw new RemoteGitHubSetupException(
-                        $"Family '{familyName}' has no published native package '{nativeId}' on GitHub Packages while managed '{managedId}' is at " +
-                        $"{managedVersion.ToNormalizedString()}. This looks like a partial publish; re-run the failing publish wave or use local setup.");
-                }
-
-                if (!VersionComparer.Default.Equals(managedVersion, nativeVersion))
-                {
-                    throw new RemoteGitHubSetupException(
-                        $"Family '{familyName}' managed/native versions disagree: {managedId}@{managedVersion.ToNormalizedString()} vs " +
-                        $"{nativeId}@{nativeVersion.ToNormalizedString()}. This is likely a partial publish; repair the internal feed or supply a " +
-                        "coherent version set in a future explicit-version flow.");
-                }
-
-                AnsiConsole.MarkupLine($"  [green]✓[/] [cyan]{Markup.Escape(familyName)}[/] = [yellow]{managedVersion.ToNormalizedString()}[/]");
-                await logWriter.WriteLineAsync($"{familyName}={managedVersion.ToNormalizedString()}");
-
-                await DownloadRemotePackageAsync(authToken, managedId, managedVersion, packagesDir, logWriter);
-                await DownloadRemotePackageAsync(authToken, nativeId, nativeVersion, packagesDir, logWriter);
-
-                resolved[familyName] = managedVersion;
+                packageVersions.Add(Shared.ManagedPackageId(family), version);
+                packageVersions.Add(Shared.NativePackageId(family), version);
+                AnsiConsole.MarkupLine($"  [cyan]{Markup.Escape(family)}[/] = [yellow]{Markup.Escape(version)}[/]");
+                await log.WriteLineAsync($"{family}={version}".AsMemory(), cancellationToken);
             }
-        }
 
-        private static async Task<NuGetVersion?> GetLatestRemoteVersionAsync(
-            string authToken,
-            string familyName,
-            string packageId,
-            TextWriter logWriter)
-        {
-            await logWriter.WriteLineAsync($"discover {familyName} {packageId}");
-
-            try
-            {
-                return await Shared.GetLatestNuGetVersionAsync(Shared.GitHubPackagesFeedUrl, authToken, packageId);
-            }
-            catch (Exception ex)
-            {
-                throw new RemoteGitHubSetupException(Shared.DescribeNuGetFailure(ex, packageId, "query"), ex);
-            }
-        }
-
-        private static async Task DownloadRemotePackageAsync(
-            string authToken,
-            string packageId,
-            NuGetVersion version,
-            string packagesDir,
-            TextWriter logWriter)
-        {
-            await logWriter.WriteLineAsync($"download {packageId} {version.ToNormalizedString()}");
-
-            try
-            {
-                await Shared.DownloadNuGetPackageAsync(Shared.GitHubPackagesFeedUrl, authToken, packageId, version, packagesDir);
-            }
-            catch (Exception ex)
-            {
-                throw new RemoteGitHubSetupException(Shared.DescribeNuGetFailure(ex, packageId, "download"), ex);
-            }
+            await Shared.WriteVersionsJsonAsync(directory, packageVersions);
+            await Shared.WritePropsFileAsync(Path.Combine(directory, "Janset.Local.props"), packages, versions);
         }
 
         private static int FinishSetup(List<Shared.StepResult> results, Stopwatch totalStopwatch, int exitCode)
@@ -497,20 +380,160 @@ namespace Tools
 
     }
 
-    public sealed class RemoteGitHubSetupException : Exception
+    internal sealed class PublishedWave(FindPackageByIdResource resource, SourceCacheContext cache, string packages,
+        TextWriter log, CancellationToken cancellationToken)
     {
-        public RemoteGitHubSetupException()
+        private sealed record CorePackage(string Id, NuGetVersion Version, string Commit);
+
+        public async Task<Dictionary<string, string>> ResolveAsync(List<Shared.PackageFamilyConfig> families, string? wave)
         {
+            var coreFamily = families.Single(family => family.Name.EndsWith("-core", StringComparison.OrdinalIgnoreCase));
+            var core = await ResolveCoreAsync(coreFamily.Name, wave);
+            var versions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                [coreFamily.Name] = core.Version.ToNormalizedString()
+            };
+
+            foreach (var family in families.Where(family => family != coreFamily).Select(family => family.Name))
+            {
+                var match = await ResolveSatelliteAsync(family, core);
+                versions.Add(family, match.ToNormalizedString());
+            }
+
+            return versions;
         }
 
-        public RemoteGitHubSetupException(string message)
-            : base(message)
+        private async Task<CorePackage> ResolveCoreAsync(string family, string? wave)
         {
+            var id = Shared.ManagedPackageId(family);
+            var nativeId = Shared.NativePackageId(family);
+            var versions = await VersionsAsync(id);
+            var version = (wave is null ? versions.FirstOrDefault() : versions.SingleOrDefault(v => v.ToNormalizedString() == wave))
+                ?? throw new InvalidDataException($"Missing {id} {wave ?? "latest"}. Candidates: {Candidates(versions)}.");
+
+            var natives = await VersionsAsync(nativeId);
+
+            if (!natives.Any(candidate => SameVersion(candidate, version)))
+            {
+                throw new InvalidDataException($"Missing {nativeId} {version}. Candidates: {Candidates(natives)}.");
+            }
+
+            var managed = await DownloadAsync(id, version);
+            var commit = managed.GetRepositoryMetadata()?.Commit;
+
+            if (string.IsNullOrWhiteSpace(commit))
+            {
+                throw new InvalidDataException($"{id} {version} has no repository commit.");
+            }
+
+            var native = await DownloadAsync(nativeId, version);
+
+            if (native.GetRepositoryMetadata()?.Commit != commit)
+            {
+                throw new InvalidDataException($"Missing {nativeId} {version} at commit {commit}. Candidates: {Candidates(natives)}.");
+            }
+
+            return new CorePackage(id, version, commit);
         }
 
-        public RemoteGitHubSetupException(string message, Exception innerException)
-            : base(message, innerException)
+        private async Task<NuGetVersion> ResolveSatelliteAsync(string family, CorePackage core)
         {
+            var id = Shared.ManagedPackageId(family);
+            var nativeId = Shared.NativePackageId(family);
+            var managed = await VersionsAsync(id);
+            var native = await VersionsAsync(nativeId);
+            var matches = new List<NuGetVersion>();
+            var refusals = new List<string>();
+
+            foreach (var version in managed.Where(version => version.Release == core.Version.Release))
+            {
+                if (!native.Any(candidate => SameVersion(candidate, version)))
+                {
+                    refusals.Add($"Missing {nativeId} {version}.");
+                    continue;
+                }
+
+                var spec = await DownloadAsync(id, version);
+
+                if (spec.GetRepositoryMetadata()?.Commit != core.Commit || !DependsOnCore(spec, core))
+                {
+                    refusals.Add($"{id} {version} does not match the commit or Core dependency.");
+                    File.Delete(PackagePath(id, version));
+                    continue;
+                }
+
+                var partner = await DownloadAsync(nativeId, version);
+
+                if (partner.GetRepositoryMetadata()?.Commit != core.Commit)
+                {
+                    refusals.Add($"{nativeId} {version} does not match the commit.");
+                    File.Delete(PackagePath(id, version));
+                    File.Delete(PackagePath(nativeId, version));
+                    continue;
+                }
+
+                matches.Add(version);
+            }
+
+            if (matches.Count != 1)
+            {
+                var problem = matches.Count == 0 ? "Missing pair" : $"Ambiguous pairs ({Candidates(matches)})";
+                throw new InvalidDataException($"{problem} for {core.Id} {core.Version} at {core.Commit}. " +
+                    $"Candidates for {id}: {Candidates(managed)}. Candidates for {nativeId}: {Candidates(native)}. " +
+                    string.Join(' ', refusals));
+            }
+
+            return matches[0];
+        }
+
+        private static bool DependsOnCore(NuspecReader spec, CorePackage core)
+        {
+            var groups = spec.GetDependencyGroups().ToArray();
+            return groups.Length != 0 && groups.All(group =>
+            {
+                var dependencies = group.Packages.Where(package => package.Id.Equals(core.Id, StringComparison.OrdinalIgnoreCase)).ToArray();
+                return dependencies is [{ VersionRange: { IsMinInclusive: true, MinVersion: { } floor } }] &&
+                    SameVersion(floor, core.Version);
+            });
+        }
+
+        private static bool SameVersion(NuGetVersion left, NuGetVersion right) =>
+            left.ToNormalizedString() == right.ToNormalizedString();
+
+        private static string Candidates(IEnumerable<NuGetVersion> versions) =>
+            string.Join(", ", versions.Select(version => version.ToNormalizedString()).DefaultIfEmpty("none"));
+
+        private async Task<NuGetVersion[]> VersionsAsync(string id)
+        {
+            await log.WriteLineAsync($"discover {id}");
+            var versions = await resource.GetAllVersionsAsync(id, cache, NullLogger.Instance, cancellationToken);
+            return [.. versions.OrderDescending<NuGetVersion>(VersionComparer.Default)];
+        }
+
+        private string PackagePath(string id, NuGetVersion version) => Path.Combine(packages, $"{id}.{version.ToNormalizedString()}.nupkg");
+
+        private async Task<NuspecReader> DownloadAsync(string id, NuGetVersion version)
+        {
+            await log.WriteLineAsync($"download {id} {version}");
+            var path = PackagePath(id, version);
+
+            await using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                if (!await resource.CopyNupkgToStreamAsync(id, version, output, cache, NullLogger.Instance, cancellationToken))
+                {
+                    throw new InvalidDataException($"Missing {id} {version} during download.");
+                }
+            }
+
+            using var archive = new PackageArchiveReader(path);
+            var spec = await archive.GetNuspecReaderAsync(cancellationToken);
+
+            if (!string.Equals(spec.GetId(), id, StringComparison.OrdinalIgnoreCase) || !SameVersion(spec.GetVersion(), version))
+            {
+                throw new InvalidDataException($"Expected {id} {version}, downloaded {spec.GetId()} {spec.GetVersion()}.");
+            }
+
+            return spec;
         }
     }
 
@@ -1307,7 +1330,12 @@ namespace Tools
 
         // ── Janset.Local.props writing ──
 
-        public static async Task WriteLocalPropsAsync(string repoRoot, string feedPath, IReadOnlyDictionary<string, string> versions)
+        public static string LocalPropsPath(string repoRoot) => Path.Combine(repoRoot, "build", "msbuild", "Janset.Local.props");
+
+        public static Task WriteLocalPropsAsync(string repoRoot, string feedPath, IReadOnlyDictionary<string, string> versions) =>
+            WritePropsFileAsync(LocalPropsPath(repoRoot), feedPath, versions);
+
+        public static async Task WritePropsFileAsync(string targetPath, string feedPath, IReadOnlyDictionary<string, string> versions)
         {
             var propertyGroup = new XElement("PropertyGroup",
                 new XElement("LocalPackageFeed", feedPath));
@@ -1322,7 +1350,6 @@ namespace Tools
                 new XDeclaration("1.0", "utf-8", null),
                 new XElement("Project", propertyGroup));
 
-            var targetPath = Path.Combine(repoRoot, "build", "msbuild", "Janset.Local.props");
             var targetDir = Path.GetDirectoryName(targetPath)!;
 
             if (!Directory.Exists(targetDir))
@@ -1336,22 +1363,8 @@ namespace Tools
 
         // ── versions.json writing / reading ──
 
-        public static async Task WriteVersionsJsonAsync(string repoRoot, IReadOnlyDictionary<string, string> versions)
+        public static async Task WriteVersionsJsonAsync(string targetDir, SortedDictionary<string, string> sorted)
         {
-            var sorted = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var (key, value) in versions)
-            {
-                sorted[key] = value;
-            }
-
-            var targetDir = Path.Combine(repoRoot, "artifacts", "resolve-versions");
-
-            if (!Directory.Exists(targetDir))
-            {
-                Directory.CreateDirectory(targetDir);
-            }
-
             var targetPath = Path.Combine(targetDir, "versions.json");
             var json = JsonSerializer.Serialize(sorted, VersionsJsonOptions);
             await File.WriteAllTextAsync(targetPath, json + Environment.NewLine, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
@@ -1372,26 +1385,6 @@ namespace Tools
                 Path.Combine(packagesDir, $"{ManagedPackageId(familyName)}.{version}.nupkg"),
                 Path.Combine(packagesDir, $"{NativePackageId(familyName)}.{version}.nupkg"),
             ];
-        }
-
-        public static void WipeJansetPackages(string packagesDir, Action<string> log)
-        {
-            ArgumentNullException.ThrowIfNull(log);
-
-            if (!Directory.Exists(packagesDir))
-            {
-                Directory.CreateDirectory(packagesDir);
-                log($"created {packagesDir}");
-                return;
-            }
-
-            var patterns = new[] { "Janset.SDL2.*", "Janset.SDL3.*" };
-
-            foreach (var path in patterns.SelectMany(pattern => Directory.GetFiles(packagesDir, pattern, SearchOption.TopDirectoryOnly)))
-            {
-                File.Delete(path);
-                log($"deleted stale package {path}");
-            }
         }
 
         // ── Cake process execution (CliWrap) ──
@@ -1526,7 +1519,7 @@ namespace Tools
             return fullArgs;
         }
 
-        // ── NuGet protocol helpers (remote-github source) ──
+        // ── NuGet protocol helpers ──
 
         public const string GitHubPackagesFeedUrl = "https://nuget.pkg.github.com/janset2d/index.json";
 
@@ -1545,92 +1538,37 @@ namespace Tools
             return null;
         }
 
-        public static async Task<NuGetVersion?> GetLatestNuGetVersionAsync(string feedUrl, string authToken, string packageId)
+        public static async Task<FindPackageByIdResource> GetPackageSourceAsync(string feedUrl, string? authToken, CancellationToken cancellationToken)
         {
-            var repository = CreateNuGetRepository(feedUrl, authToken);
-            var resource = await GetRequiredNuGetResourceAsync<FindPackageByIdResource>(repository);
+            var packageSource = new PackageSource(feedUrl);
 
-            using var cache = new SourceCacheContext { NoCache = true };
-            var versions = await resource.GetAllVersionsAsync(packageId, cache, NullLogger.Instance, CancellationToken.None);
-
-            return versions
-                .OrderByDescending(v => v, VersionComparer.Default)
-                .FirstOrDefault();
-        }
-
-        public static async Task DownloadNuGetPackageAsync(
-            string feedUrl, string authToken, string packageId, NuGetVersion version, string targetDir)
-        {
-            var repository = CreateNuGetRepository(feedUrl, authToken);
-            var resource = await GetRequiredNuGetResourceAsync<FindPackageByIdResource>(repository);
-
-            using var cache = new SourceCacheContext { NoCache = true };
-
-            var fileName = $"{packageId}.{version.ToNormalizedString()}.nupkg";
-            var targetPath = Path.Combine(targetDir, fileName);
-
-            if (!Directory.Exists(targetDir))
+            if (authToken is not null)
             {
-                Directory.CreateDirectory(targetDir);
-            }
-
-            await using var fileStream = new FileStream(targetPath, FileMode.Create, FileAccess.Write, FileShare.None);
-            var copied = await resource.CopyNupkgToStreamAsync(packageId, version, fileStream, cache, NullLogger.Instance, CancellationToken.None);
-
-            if (!copied)
-            {
-                throw new InvalidOperationException(
-                    $"NuGet feed at '{feedUrl}' could not stream '{packageId}' {version.ToNormalizedString()}. Verify the package was published and the " +
-                    "auth token has read:packages scope.");
-            }
-        }
-
-        private static async Task<T> GetRequiredNuGetResourceAsync<T>(SourceRepository repository) where T : class, INuGetResource
-        {
-            return await repository.GetResourceAsync<T>(CancellationToken.None)
-                ?? throw new InvalidOperationException($"The source '{repository.PackageSource.Source}' does not provide {typeof(T).Name}.");
-        }
-
-        private static SourceRepository CreateNuGetRepository(string feedUrl, string authToken)
-        {
-            var packageSource = new PackageSource(feedUrl)
-            {
-                Credentials = new PackageSourceCredential(
+                packageSource.Credentials = new PackageSourceCredential(
                     source: feedUrl,
                     username: "anonymous",
                     passwordText: authToken,
                     isPasswordClearText: true,
-                    validAuthenticationTypesText: null),
-            };
-            return Repository.Factory.GetCoreV3(packageSource);
+                    validAuthenticationTypesText: null);
+            }
+
+            var repository = Repository.Factory.GetCoreV3(packageSource);
+            return await repository.GetResourceAsync<FindPackageByIdResource>(cancellationToken)
+                ?? throw new InvalidOperationException($"The source '{feedUrl}' does not provide package lookup.");
         }
 
-        public static string DescribeNuGetFailure(Exception exception, string packageId, string operation)
+        public static string DescribeNuGetFailure(Exception exception, string feed)
         {
             var exceptions = FlattenExceptions(exception).ToList();
             var message = string.Join(" | ", exceptions.Select(static ex => ex.Message));
-            var lower = message.ToLowerInvariant();
 
-            if (lower.Contains("401", StringComparison.Ordinal) || lower.Contains("unauthorized", StringComparison.Ordinal)
-                || lower.Contains("403", StringComparison.Ordinal) || lower.Contains("forbidden", StringComparison.Ordinal))
+            if (feed == GitHubPackagesFeedUrl && (message.Contains("401", StringComparison.Ordinal) ||
+                message.Contains("403", StringComparison.Ordinal)))
             {
-                return $"GitHub Packages {operation} failed for '{packageId}': GH_TOKEN/GITHUB_TOKEN is missing read access. " +
-                       $"Use a Classic PAT with read:packages; fine-grained PATs are unsupported by GitHub Packages NuGet. Raw error: {message}";
+                return "GitHub Packages refused access. Use a Classic PAT with read:packages.";
             }
 
-            if (lower.Contains("404", StringComparison.Ordinal) || lower.Contains("not found", StringComparison.Ordinal))
-            {
-                return $"GitHub Packages {operation} failed for '{packageId}': package/feed was not found. " +
-                       $"The first publish wave may not have shipped yet, or the package id/feed URL is wrong. Raw error: {message}";
-            }
-
-            if (exceptions.Any(static ex => ex is HttpRequestException or IOException or TimeoutException))
-            {
-                return $"GitHub Packages {operation} failed for '{packageId}': network or feed availability problem. " +
-                       $"Retry, or check connectivity to {GitHubPackagesFeedUrl}. Raw error: {message}";
-            }
-
-            return $"GitHub Packages {operation} failed for '{packageId}'. Raw error: {message}";
+            return $"Setup from {feed} failed. {message}";
         }
 
         // ── UI helpers ──
@@ -1690,7 +1628,7 @@ namespace Tools
 
         private static PipeTarget CreateLineLogPipe(string logPath, TextWriter? consoleWriter)
         {
-            var sync = LineLogLocks.GetOrAdd(logPath, static _ => new System.Threading.Lock());
+            var sync = LineLogLocks.GetOrAdd(logPath, static _ => new Lock());
             return PipeTarget.ToDelegate(line =>
             {
                 lock (sync)
@@ -1710,6 +1648,6 @@ namespace Tools
             }
         }
 
-        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, System.Threading.Lock> LineLogLocks = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lock> LineLogLocks = new(StringComparer.OrdinalIgnoreCase);
     }
 }
