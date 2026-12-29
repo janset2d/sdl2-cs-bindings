@@ -17,7 +17,8 @@ them; read those before a structural change.
 - Expected failures return `Result<T, TError>`; multi-check validation returns `ValidationReport`.
 - [`tools.cs`](../tools.cs) stays standalone: it reads [`manifest.json`](manifest.json) itself and references nothing in
   [`_build/`](_build/).
-- Tests use Cake `FakeFileSystem` and fixtures under [`Fixtures/Data/`](_build.Tests/Fixtures/Data/); use the real filesystem
-  only where the system under test bypasses Cake abstractions, or in [`Integration/`](_build.Tests/Integration/) tests. Names follow `<Method>_Should_<Verb>[_<When>]`.
+- Tests use Cake `FakeFileSystem` and [`Fixtures/Data/`](_build.Tests/Fixtures/Data/). Use the real filesystem only
+  in [`Integration/`](_build.Tests/Integration/) or when the code under test bypasses Cake abstractions. Follow the
+  [test naming rules](../docs/engineering/testing-style.md#5-tunit-mechanics).
 - Before reporting completion run
   `dotnet test --project build/_build.Tests/Build.Tests.csproj -c Release`.

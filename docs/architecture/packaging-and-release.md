@@ -220,7 +220,7 @@ GitHub Packages keeps its versions too: a failed internal wave gets a new run, a
 | Preview to release candidate | Every in-scope family has a public preview; every public function has a safe form or a written reason; no consumer-reported preview defect remains open for two weeks; one upstream-bump regeneration validated |
 | Release candidate to stable | Brand launch artifacts ready (blog, documentation site, samples); real downstream production-scenario validation; explicit maintainer commitment to maintenance |
 
-Each public wave has at least two weeks of consumer dwell time; reconsider this minimum only with feedback from real users. Wave counts do not replace evidence.
+No minimum time lies between two public waves. Neither time nor wave counts replace the evidence above.
 [Workflow](../engineering/workflow.md#agent-autonomy) reserves dispatch and publication for Deniz.
 
 ## Maintenance

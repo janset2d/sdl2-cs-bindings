@@ -1,13 +1,11 @@
 # Testing Style — authoring tests
 
-Date: 2026-12-26
+Date: 2026-12-29
 
-Mandatory authorship style for every test in this repository. [Quality gates](quality-gates.md) owns the current assurance
-posture and completion gates; a test that is still missing belongs in an [issue](workflow.md#where-work-stands). This document governs
-how tests are written inside that architecture and applies [coding style](coding-style.md) to test code - test
-infrastructure is code and follows every rule there. For the statics rule, a fake world, client, process
-runner or other seam that a test helper receives as an argument counts as an injected seam, so a helper
-without state of its own may stay static.
+Apply these rules and [coding style](coding-style.md) to every test and its infrastructure.
+[Quality gates](quality-gates.md) owns assurance and completion checks. Track missing tests in
+[issues](workflow.md#where-work-stands). A fake world, client, process runner or other seam passed
+as an argument counts as injected, so a test helper with no state of its own may stay static.
 
 Sections 1 to 8 are the text of [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet),
 changed only where a name, a missing counterpart or a decision of this repository asks for it. Section 9 holds
@@ -226,10 +224,14 @@ A test that starts a process owns it.
 
 ## 8. Mutation proofs
 
-A change to a rule about permissions, security, data loss, writes to a user's machine, or about work
-that never ends or ends with a wrong or incomplete result carries one mutation proof for each rule
-that it changes. Other changes need none. A planted fault that no test notices gets a test only when
-the behaviour is promised; otherwise one sentence in the pull request says that it is not.
+Provide one mutation proof per changed rule about permissions, security, data loss, writes to a user's
+machine or work that never ends or returns a wrong or incomplete result. See [section 9](#9-only-in-this-repository)
+for additional native rules and for test removal. Other changes need no mutation proof.
+The evidence rules for [new guards](slop-review.md#gardening) and
+[binding checks that could pass without checking](binding-testing.md#coverage-and-consumer-behavior) still apply.
+
+If no test catches a planted fault, add a test for promised behaviour. For unpromised behaviour,
+say so in the pull request.
 
 Invert or remove the rule in product code, show that a named test or other check fails for the
 asserted reason, then restore it. A proof counts only when:
