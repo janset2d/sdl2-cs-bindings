@@ -82,26 +82,18 @@ public sealed class ConsolidateHarvestTaskScenarioTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Aggregate_Failure_When_Rid_Status_File_Is_Invalid_Json()
-    {
-        var world = FakeCakeWorld.CreateWindows()
-            .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidWindows}.json", "{ not valid json");
-
-        var result = await CreateHost(world).RunAsync();
-
-        await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains("ConsolidateHarvest failed for 1", StringComparison.Ordinal);
-        await Assert.That(result.Exception.Message).Contains("unreadable or invalid", StringComparison.Ordinal);
-        await Assert.That(result.Log.HasMessage(LogLevel.Error, "Failed to consolidate harvest for library")).IsTrue();
-    }
-
-    [Test]
-    [Arguments(true)]
-    [Arguments(false)]
-    public async Task RunAsync_Should_Refuse_Duplicate_Or_Contradictory_Rid_Receipts(bool duplicate)
+    [Arguments("invalid", "unreadable or invalid")]
+    [Arguments("duplicate", "Duplicate or contradictory receipt")]
+    [Arguments("conflict", "version '2.32.9' from linux-x64, found '2.32.10'")]
+    public async Task RunAsync_Should_Aggregate_Failure_When_Rid_Receipt_Is_Invalid(string change, string reason)
     {
         var status = SuccessRidStatus(RidWindows, "x64-windows-hybrid");
-        var second = duplicate ? status : SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal);
+        var second = change switch
+        {
+            "invalid" => "{ not valid json",
+            "duplicate" => status,
+            _ => SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal),
+        };
         var world = FakeCakeWorld.CreateWindows()
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidWindows}.json", status)
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidLinux}.json", second);
@@ -109,8 +101,9 @@ public sealed class ConsolidateHarvestTaskScenarioTests
         var result = await CreateHost(world).RunAsync();
 
         await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains(RidWindows);
-        await Assert.That(result.Exception.Message).Contains(duplicate ? RidLinux : "version '2.32.9' from linux-x64, found '2.32.10'");
+        await Assert.That(result.Exception!.Message).Contains("ConsolidateHarvest failed for 1", StringComparison.Ordinal);
+        await Assert.That(result.Exception.Message).Contains(RidLinux).And.Contains(reason).And.Contains(change == "invalid" ? "linux-x64.json" : RidWindows);
+        await Assert.That(result.Log.HasMessage(LogLevel.Error, "Failed to consolidate harvest for library")).IsTrue();
     }
 
     [Test]

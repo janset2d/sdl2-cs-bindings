@@ -77,8 +77,7 @@ public sealed class NativePackageMetadataValidatorTests
     [Test]
     public async Task ValidateAsync_Should_Fail_When_Family_Version_Mismatches_Expected()
     {
-        var driftedMetadata = ConsistentMetadata(_manifest, Family, "9.9.9", ExpectedCommit);
-        SeedNupkg(driftedMetadata);
+        SeedNupkg(ConsistentMetadata(_manifest, Family, "9.9.9", ExpectedCommit));
 
         var result = await ValidateAsync();
 
@@ -90,8 +89,7 @@ public sealed class NativePackageMetadataValidatorTests
     [Test]
     public async Task ValidateAsync_Should_Fail_When_Build_Commit_Mismatches_Expected()
     {
-        var driftedMetadata = ConsistentMetadata(_manifest, Family, ExpectedFamilyVersion, "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef");
-        SeedNupkg(driftedMetadata);
+        SeedNupkg(ConsistentMetadata(_manifest, Family, ExpectedFamilyVersion, "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"));
 
         var result = await ValidateAsync();
 

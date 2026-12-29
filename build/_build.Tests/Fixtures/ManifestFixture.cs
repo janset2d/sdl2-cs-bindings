@@ -19,7 +19,9 @@ public static class ManifestFixture
 
     private static readonly Lazy<ManifestConfig> CachedManifest = new(() => Load<ManifestConfig>("Manifest/manifest-real.json"));
 
-    /// <summary>Full manifest contract fixture captured from production data.</summary>
+    /// <summary>
+    /// Full manifest contract fixture captured from production data.
+    /// </summary>
     public static ManifestConfig RealManifest => CachedManifest.Value;
 
     /// <summary>

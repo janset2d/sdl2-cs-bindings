@@ -48,28 +48,31 @@ public sealed class PackageOutputValidatorTests
             new SatelliteUpperBoundValidator());
 
     [Test]
-    [Arguments(true)]
-    [Arguments(false)]
-    public async Task Validate_Should_Require_Fingerprints_Regardless_Of_Runtime_Order(bool missing)
+    [Arguments("reordered", "")]
+    [Arguments("missing", "G48,G55")]
+    [Arguments("changed", "G55")]
+    public async Task Validate_Should_Require_Matching_Fingerprints_Regardless_Of_Runtime_Order(string change, string expectedErrors)
     {
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
         var artifacts = CreateArtifacts(world, family, "1.2.3");
         var validator = CreateValidator(world);
         var harvest = SatelliteHarvest();
-        var rids = missing ? harvest.Rids.Select(status => status with { Fingerprint = null }) : harvest.Rids.Reverse();
-        world.WithTextFile("artifacts/harvest_output/SDL2_image/harvest-manifest.json", world.CakeContext.SerializeJson(harvest with { Rids = [.. rids] }));
+        var first = harvest.Rids[0];
+        var fingerprint = change == "missing" ? null : first.Fingerprint! with { PackageAbi = new string('c', 64) };
+        var rids = change == "reordered" ? harvest.Rids.Reverse() : harvest.Rids.Skip(1).Prepend(first with { Fingerprint = fingerprint });
+        var path = world.CreateBuildContext().Paths.GetHarvestLibraryManifestFile(family.LibraryRef);
+        world.WithTextFile(path, world.CakeContext.SerializeJson(harvest with { Rids = [.. rids] }));
 
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
-        if (missing)
-        {
-            await Assert.That(report.Errors).Contains(error => error.Code == "G48" && error.Message.Contains("fingerprint", StringComparison.Ordinal));
-            await Assert.That(report.Errors).Contains(error => error.Code == "G55" && error.Message.Contains("fingerprint", StringComparison.Ordinal));
-            return;
-        }
+        var codes = expectedErrors.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        await Assert.That(report.Errors.Select(error => error.Code)).IsEquivalentTo(codes, CollectionOrdering.Matching);
 
-        await Assert.That(report.Errors).IsEmpty();
+        foreach (var error in report.Errors)
+        {
+            await Assert.That(error.Message).Contains("fingerprint");
+        }
     }
 
     [Test]

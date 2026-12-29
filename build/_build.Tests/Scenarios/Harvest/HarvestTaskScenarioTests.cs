@@ -7,7 +7,7 @@ using Build.Targets.Harvest;
 using Build.Targets.Harvest.Models;
 using Build.Targets.Harvest.Services;
 using Build.Tests.Fixtures;
-using Build.Tools.Vcpkg;
+using Build.Tests.Fixtures.Seeders;
 using Build.Validation;
 using Build.Validation.Harvesting;
 using Cake.Core.Diagnostics;
@@ -94,25 +94,25 @@ public sealed class HarvestTaskScenarioTests
         var manifest = CreateSingleLibraryManifest();
         var world = SeedVcpkgInstall();
 
+        const string triplet = "x64-windows-hybrid";
+        const string abi = "512f734b6c1bb7b21b4f17fab05e1463f6fec6a2e6d9648be5036fa51ddbca04";
         var dependencyAbi = new string('a', 64);
         var record = $"libsamplerate {dependencyAbi}\nfeatures core;vulkan\ntriplet_abi x-y-" + new string('c', 40);
-        world
-            .WithTextFile("vcpkg_installed/x64-windows-hybrid/share/sdl2/vcpkg_abi_info.txt", record)
-            .WithTextFile("SDL2.dll", "win-x64-dll");
+        world.WithToolPath("vcpkg.exe", world.CreateBuildContext().Paths.VcpkgWindowsExecutableFile)
+            .WithVcpkgPackageInfo("sdl2", triplet, ["bin/SDL2.dll", "share/sdl2/copyright"], [$"libsamplerate:{triplet}"], abi: abi)
+            .WithVcpkgPackageInfo("libsamplerate", triplet, ["share/libsamplerate/copyright"], [])
+            .WithTextFile($"vcpkg_installed/{triplet}/share/sdl2/vcpkg_abi_info.txt", record)
+            .WithTextFile($"vcpkg_installed/{triplet}/bin/SDL2.dll", "win-x64-dll")
+            .WithTextFile($"vcpkg_installed/{triplet}/share/sdl2/copyright", "SDL2")
+            .WithTextFile($"vcpkg_installed/{triplet}/share/libsamplerate/copyright", "libsamplerate");
 
         if (compiler != "missing")
         {
-            world.WithTextFile("external/vcpkg/buildtrees/detect_compiler/stdout-x64-windows-hybrid.log",
+            world.WithTextFile($"external/vcpkg/buildtrees/detect_compiler/stdout-{triplet}.log",
                 "#COMPILER_HASH#" + new string(compiler == "matching" ? 'c' : 'd', 40) + "\n#COMPILER_C_ID#MSVC\n#COMPILER_C_VERSION#19.52");
         }
 
-        var stats = CreateNonEmptyStatistics();
-        var walkerStub = StubWalkerSuccess();
-        var leakStub = StubLeakValidatorClean();
-        var plannerStub = StubPlannerSuccess(stats);
-        var deployerStub = StubDeployerSuccess(stats);
-
-        var result = await CreateHost(world, manifest, walkerStub, leakStub, plannerStub, deployerStub).RunAsync();
+        var result = await CreateHost(world, manifest).RunAsync();
 
         var statusFileRelative = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
         await Assert.That(world.FileExists(statusFileRelative)).IsTrue();
@@ -122,19 +122,20 @@ public sealed class HarvestTaskScenarioTests
         {
             await Assert.That(result.Success).IsFalse();
             await Assert.That(status.Success).IsFalse();
-            await Assert.That(status.ErrorMessage).Contains("compiler").And.Contains("sdl2:x64-windows-hybrid");
+            await Assert.That(status.ErrorMessage).Contains("compiler").And.Contains($"sdl2:{triplet}");
             return;
         }
 
+        await Assert.That(result.Success).IsTrue();
         await Assert.That(result.Exception).IsNull();
         await Assert.That(status.Success).IsTrue();
         await Assert.That(status.Statistics).IsNotNull();
-        await Assert.That(status.Fingerprint!.Compiler).IsEqualTo("MSVC");
+        await Assert.That(status.Fingerprint!.PackageAbi).IsEqualTo(abi);
+        await Assert.That(status.Fingerprint.Compiler).IsEqualTo("MSVC");
         await Assert.That(status.Fingerprint.CompilerVersion).IsEqualTo("19.52");
-        await Assert.That(status.Fingerprint.Dependencies["libsamplerate:x64-windows-hybrid"]).IsEqualTo(dependencyAbi);
+        await Assert.That(status.Fingerprint.Dependencies[$"libsamplerate:{triplet}"]).IsEqualTo(dependencyAbi);
         await Assert.That(status.Fingerprint.Features).Contains("vulkan");
-        await Assert.That(status.Fingerprint.Files.Single().Sha512).IsEqualTo(
-            "08a5ae27988f91c1f84b86c12e38f66443c848a3d08d3fdeaceacfe15da1b131f3045bfb3ae1b8a194ecf3202cad0f9dbe30dd9c139c27021faad472f8830868");
+        await Assert.That(status.Fingerprint.Files.Single().Sha512).IsEqualTo(ManifestFixture.CoreHarvest.Rids.Single().Fingerprint!.Files.Single().Sha512);
         await Assert.That(status.Statistics!.PrimaryFilesCount).IsEqualTo(1);
         await Assert.That(world.AnsiConsole.Output).Contains("Harvest completed successfully", StringComparison.Ordinal);
     }
@@ -254,13 +255,9 @@ public sealed class HarvestTaskScenarioTests
     {
         var walker = Substitute.For<IBinaryClosureWalker>();
         var closure = new BinaryClosure(
-            new HashSet<string>(StringComparer.Ordinal) { "C:/repo/SDL2.dll" },
-            [new BinaryNode("C:/repo/SDL2.dll", "sdl2", "sdl2")],
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "sdl2" })
-        {
-            Port = new VcpkgPackageInfo("sdl2", "x64-windows-hybrid", [], ["libsamplerate:x64-windows-hybrid"],
-                Version: "2.32.10", PortVersion: 0, Abi: "512f734b6c1bb7b21b4f17fab05e1463f6fec6a2e6d9648be5036fa51ddbca04"),
-        };
+            new HashSet<string>(StringComparer.Ordinal) { "C:/vcpkg_installed/x64-windows-hybrid/bin/SDL2.dll" },
+            [new BinaryNode("C:/vcpkg_installed/x64-windows-hybrid/bin/SDL2.dll", "sdl2", "sdl2")],
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "sdl2" });
         walker
             .BuildClosureAsync(Arg.Any<LibraryManifest>(), Arg.Any<CancellationToken>())
             .Returns(Result<BinaryClosure, ClosureError>.Success(closure));
@@ -297,16 +294,6 @@ public sealed class HarvestTaskScenarioTests
         return deployer;
     }
 
-    private static DeploymentStatistics CreateNonEmptyStatistics() =>
-        new(
-            LibraryName,
-            [new FileDeploymentInfo(new FilePath("C:/repo/SDL2.dll"), "sdl2", DeploymentLocation.FileSystem, "SDL2.dll")],
-            [],
-            [],
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "sdl2" },
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase),
-            DeploymentStrategy.DirectCopy);
-
     private static DeploymentStatistics CreateEmptyStatistics() =>
         new(
             LibraryName,
@@ -334,14 +321,12 @@ public sealed class HarvestTaskScenarioTests
 
         return host.WithServices(services =>
         {
-            // Stub external scanner integration so scenarios never invoke real tools against
-            // the fake filesystem. Vcpkg package metadata is hidden behind walker/planner
-            // overrides in these task-level scenarios.
-            services.AddSingleton(Substitute.For<IRuntimeScanner>());
-
             services.AddData();
             services.AddValidators();
             services.AddHarvest();
+            var scanner = Substitute.For<IRuntimeScanner>();
+            scanner.ScanAsync(Arg.Any<FilePath>(), Arg.Any<CancellationToken>()).Returns(new HashSet<FilePath>());
+            services.AddSingleton(scanner);
             services.AddSingleton(() => new string('b', 40));
 
             // Last-wins overrides: replace AddHarvest()/AddValidators()-registered collaborators
