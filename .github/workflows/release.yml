@@ -189,8 +189,6 @@ jobs:
           submodules: recursive
           fetch-depth: 0
       - uses: ./.github/actions/dotnet-setup
-        with:
-          extra-versions: 10.0.x
       - uses: ./.github/actions/platform-build-prereqs
       - uses: ./.github/actions/vcpkg-setup
         with:
@@ -326,8 +324,6 @@ jobs:
           submodules: recursive
       # The SDK covers the newest target; Cake owns Framework hosting and x86 runtime setup.
       - uses: ./.github/actions/dotnet-setup
-        with:
-          extra-versions: 10.0.x
       - name: Enable TUnit HTML report auto-upload
         uses: ./.github/actions/tunit-report
       - name: Cake Info

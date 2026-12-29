@@ -1,12 +1,14 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Build.Tests.Fixtures;
 using Build.Tests.Fixtures.QualityGates;
 using Build.Tests.Fixtures.RepositoryGates;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Integration.QualityGates;
 
 [GitWorkTreeOnly]
-public sealed class WorkflowRunnerGateTests
+public sealed partial class WorkflowRunnerGateTests
 {
     [Test]
     public async Task ThirdPartyActions_Should_Be_Pinned_By_Sha()
@@ -26,6 +28,26 @@ public sealed class WorkflowRunnerGateTests
                 .Matches(@"\A(?:[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-fA-F]{40}|docker://[^\s@]+@sha256:[0-9a-fA-F]{64})\z")
                 .Because(string.Create(CultureInfo.InvariantCulture, $"{path}:{reference.Line}"));
         }
+    }
+
+    /// <summary>global.json brings the newest one. A job that installed something else would test what we do not support.</summary>
+    [Test]
+    public async Task DotNet_Should_Be_The_Supported_One_Wherever_It_Is_Installed()
+    {
+        const string setup = ".github/actions/dotnet-setup/action.yml";
+        var older = DefaultFramework().Match(RepositoryFiles.ReadText("Directory.Build.props")!).Groups["version"].Value;
+        var files = RepositoryFiles.Tracked
+            .Where(path => path.StartsWith(".github/", StringComparison.Ordinal) || path.StartsWith("docker/", StringComparison.Ordinal))
+            .ToDictionary(path => path, path => RepositoryFiles.ReadText(path) ?? string.Empty, StringComparer.Ordinal);
+        var installed = files
+            .SelectMany(file => InstalledDotNet().Matches(file.Value).Select(match => $"{file.Key}: {match.Groups["version"].Value}"))
+            .ToArray();
+        var owners = files.Where(file => file.Value.Contains("actions/setup-dotnet@", StringComparison.Ordinal)).Select(file => file.Key);
+
+        await Assert.That(owners).IsEquivalentTo([setup], CollectionOrdering.Matching);
+        await Assert.That(installed).Contains($"{setup}: {older}");
+        var others = installed.Where(entry => !entry.EndsWith($": {older}", StringComparison.Ordinal));
+        await Assert.That(others).IsEmpty().Because($"beside the SDK of global.json only .NET {older} is installed, the DefaultTargetFramework of Directory.Build.props");
     }
 
     [Test]
@@ -57,4 +79,13 @@ public sealed class WorkflowRunnerGateTests
             .ToArray();
         await Assert.That(violations).IsEmpty();
     }
+
+    [GeneratedRegex("<DefaultTargetFramework>net(?<version>[0-9.]+)<", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex DefaultFramework();
+
+    /// <summary>Each version on a line of setup-dotnet or dotnet-install, and each one in a list below it.</summary>
+    [GeneratedRegex(
+        @"(?<=(dotnet-version|channel)[^\n]*)\b(?<version>[0-9]+\.[0-9]+)|^[ -]*(?<version>[0-9]+\.[0-9]+)\.x[ ]*\r?$",
+        RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
+    private static partial Regex InstalledDotNet();
 }
