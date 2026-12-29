@@ -2,7 +2,7 @@
 
 Source at [c298b921d63bd0fa5336dca1d57e2dbd3c25de21](https://github.com/harfbuzz/harfbuzz/tree/c298b921d63bd0fa5336dca1d57e2dbd3c25de21/test/subset/data/expected/layout.gpos8.amiri).
 
-The subset is unchanged, renamed to `Amiri.ttf`. [Original font license](https://github.com/aliftype/amiri/blob/d3d0c5cb6fe7196cb4a58608fc5c8ecd2e6e80fa/OFL.txt).
+The subset is unchanged, renamed to `Amiri.ttf`. [Amiri 0.113 license](https://github.com/aliftype/amiri/blob/3577e4e3956cdf5fa68da75c16666129b0b8a83c/OFL.txt).
 
 | Original file | Bytes | SHA-256 |
 |---|---:|---|

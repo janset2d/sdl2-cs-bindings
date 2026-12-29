@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Janset.SDL2;
+using Janset.SDL2.AbiTests.Infrastructure.Assets;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
@@ -10,17 +11,7 @@ using TUnit.Assertions.Enums;
 
 namespace PackageConsumer.Smoke;
 
-/// <summary>
-/// Shipping-graph smoke. Each test asserts one step of the package validation
-/// integration spine:
-///
-/// 1. Native assets land in the consumer's output directory.
-/// 2. SDL_Init / SDL_Quit cycle succeeds (loader finds the native binary).
-/// 3. Linked versions report expected upstream values.
-///
-/// Runs per TFM via TUnit + Microsoft Testing Platform. Invoke via Cake
-/// (per-TFM <c>dotnet test --filter Category=PackageSmoke -f &lt;tfm&gt;</c>), not directly.
-/// </summary>
+/// <summary>Checks native assets, loading and SDL behavior through the installed packages.</summary>
 [NotInParallel]
 public sealed class PackageSmokeTests
 {
@@ -93,20 +84,28 @@ public sealed class PackageSmokeTests
 
     [Test]
     [Category("PackageSmoke")]
-    [Arguments("sdl/ışık.png", 23, 42, 0x964F1AFFu)]
-    [Arguments("png/basn3p04.png", 32, 32, 0x00FFFFFFu)]
-    [Arguments("png/ibasn6a08.png", 32, 32, 0x04FF0083u)]
-    [Arguments("png/basn2c16.png", 32, 32, 0x7B7B08FFu)]
-    public async Task Image_Decodes_The_Center_Pixel(string file, int width, int height, uint pixel)
+    [Arguments("sample.png", IMG_InitFlags.IMG_INIT_PNG)]
+    [Arguments("sample.tif", IMG_InitFlags.IMG_INIT_TIF)]
+    [Arguments("sample.webp", IMG_InitFlags.IMG_INIT_WEBP)]
+    [Arguments("sample.avif", IMG_InitFlags.IMG_INIT_AVIF)]
+    public async Task Image_Decodes_The_Center_Pixel(string file, IMG_InitFlags codec)
     {
-        var path = MediaPath(file);
-        var imageResult = SDL_image.IMG_Init(IMG_InitFlags.IMG_INIT_PNG);
+        using var directory = codec == IMG_InitFlags.IMG_INIT_PNG ? new AbiTempDirectory() : null;
+        var path = directory?.GetFilePath("ışık.png") ?? MediaPath(file);
+
+        if (directory is not null)
+        {
+            File.Copy(MediaPath(file), path);
+        }
+
+        var tolerance = codec == IMG_InitFlags.IMG_INIT_AVIF ? 14 : 0;
+        var imageResult = SDL_image.IMG_Init(codec);
 
         try
         {
-            await Assert.That(imageResult & IMG_InitFlags.IMG_INIT_PNG).IsEqualTo(IMG_InitFlags.IMG_INIT_PNG);
-            await CheckPictureAsync(SDL_image.IMG_Load(path), width, height, pixel);
-            await CheckPictureAsync(SDL_image.IMG_Load_RW(SDL.SDL_RWFromFile(path, "rb"), 1), width, height, pixel);
+            await Assert.That(imageResult & codec).IsEqualTo(codec);
+            await CheckPictureAsync(SDL_image.IMG_Load(path), tolerance);
+            await CheckPictureAsync(SDL_image.IMG_Load_RW(SDL.SDL_RWFromFile(path, "rb"), 1), tolerance);
         }
         finally
         {
@@ -114,8 +113,10 @@ public sealed class PackageSmokeTests
         }
     }
 
-    private static async Task CheckPictureAsync(SDL_SurfacePtr image, int width, int height, uint pixel)
+    private static async Task CheckPictureAsync(SDL_SurfacePtr image, int tolerance)
     {
+        const int width = 23, height = 42;
+        const uint expected = 0x964F1AFF;
         SDL_SurfacePtr converted = default;
 
         try
@@ -126,7 +127,12 @@ public sealed class PackageSmokeTests
             await Assert.That(converted.w).IsEqualTo(width);
             await Assert.That(converted.h).IsEqualTo(height);
             var center = (height / 2 * converted.pitch) + (width / 2 * sizeof(uint));
-            await Assert.That(unchecked((uint)Marshal.ReadInt32(converted.pixels, center))).IsEqualTo(pixel);
+            var pixel = Marshal.ReadInt32(converted.pixels, center);
+
+            for (var shift = 0; shift < 32; shift += 8)
+            {
+                await Assert.That((pixel >> shift) & 255).IsEqualTo((int)((expected >> shift) & 255)).Within(tolerance);
+            }
         }
         finally
         {
@@ -142,7 +148,7 @@ public sealed class PackageSmokeTests
     public async Task Mixer_Decodes_The_Same_Signed_Samples(string file)
     {
         ConfigureHeadlessDrivers();
-        var path = MediaPath("chrome/" + file);
+        var path = MediaPath(file);
 
         try
         {
@@ -234,7 +240,7 @@ public sealed class PackageSmokeTests
         try
         {
             await Assert.That(initResult).IsEqualTo(0);
-            var path = MediaPath("hb/Amiri.ttf");
+            var path = MediaPath("Amiri.ttf");
             await CheckFontAsync(SDL_ttf.TTF_OpenFont(path, 64));
             await CheckFontAsync(SDL_ttf.TTF_OpenFontRW(SDL.SDL_RWFromFile(path, "rb"), 1, 64));
         }

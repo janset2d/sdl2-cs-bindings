@@ -12,15 +12,15 @@ The [headless checks](main.c) use dummy video and audio drivers.
 | --- | --- | --- |
 | Core | Audio, timer and video initialization | Physical devices |
 | Image | Codec flags, dimensions and pixels against BMP or reference points for PNG, JPEG, TIFF, WebP and AVIF | Animation playback |
-| Mixer | Decoder registration, exact lossless output after conversion, lossy frame counts, energy, channel tones and tracker playback | Speakers and system MIDI output |
+| Mixer | Decoder registration, exact lossless PCM (24-bit FLAC as 16-bit), lossy frame counts, energy, channel tones, tracker metadata and MOD/S3M playback | Speakers and system MIDI output |
 | Ttf | Amiri ink and gaps for three Arabic letters with and without joining | Other scripts |
 | Gfx | Hidden software renderer, visible and clipped circles, box, line, triangle, text, rotation and pixel inversion | Hardware rendering |
 | Net | UDP loopback payload | External networks |
 
 The [shared fixtures](../../fixtures/media/) include source revisions, sizes, hashes and licenses.
 The headless program loads pictures, audio and the font by path and stream. Linux synthesizes
-one MIDI note with two patches. Windows and macOS check MIDI loading and type only.
-The [package tests](../package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs) exercise PNG,
+one MIDI note with the FluidR3 whistle. Windows and macOS check MIDI loading and type only.
+The [package tests](../package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs) exercise PNG, TIFF, WebP, AVIF,
 WAV, FLAC, Arabic rendering, circle pixels and TCP loopback through the installed bindings.
 
 ## Two Modes
@@ -276,4 +276,4 @@ run alone does not identify the file the loader chose or test the files of a NuG
 
 ### Interactive mode: no audio
 
-- Interactive mode opens the device and checks codec registration. The sample comparisons and tracker playback use the headless dummy driver.
+- Interactive mode opens the device and checks codec registration. The sample comparisons and MOD and S3M playback use the headless dummy driver.
