@@ -102,6 +102,9 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
    each pinned image. The task reports a failed container by image, RID and exit code.
    The [local command](../engineering/developing.md#run-the-linux-packages-in-docker)
    runs separately from `ci-sim` because it needs Docker on the host.
+   **PublishCrossPlatformConsumer** uses the same project isolation and private restore cache per run
+   to publish framework-dependent programs on Windows. **RunPublishedConsumer** starts the transferred
+   programs directly with `dotnet` on each destination.
 6. **PublishStaging** pushes managed/native pairs to GitHub Packages with NuGet.Protocol.
 7. **PublishPublic** checks the versions against nuget.org and uploads the packages and their symbols into one private
    staging group there. [Publishing to nuget.org](packaging-and-release.md#publishing-to-nugetorg) owns the steps around it.

@@ -1,13 +1,10 @@
 using System.Globalization;
 using Build.Data.Versions;
 using Build.Host;
+using Build.Targets.PackageConsumerSmoke.Services;
 using Build.Tools.Docker;
 using Build.Validation.Conventions;
 using Cake.Common.Diagnostics;
-using Cake.Common.IO;
-using Cake.Common.Tools.DotNet;
-using Cake.Common.Tools.DotNet.MSBuild;
-using Cake.Common.Tools.DotNet.Publish;
 using Cake.Core;
 using Cake.Core.IO;
 using Cake.Frosting;
@@ -32,38 +29,9 @@ public sealed class LinuxRuntimeSmokeTask(IVersionFileRepository versions, Docke
         var wave = versions.Load(context.VersionsFilePath ?? throw new CakeException("LinuxRuntimeSmoke requires --versions-file <path>."));
         var root = context.Paths.ArtifactsDir.Combine("linux-runtime-smoke").Combine(rid);
         var output = root.Combine("publish");
-        var source = context.Paths.SmokeTestsRoot.Combine("package-smoke");
-        var project = root.CombineWithFilePath("consumer/Consumer.csproj");
-        context.CleanDirectory(root);
-        context.EnsureDirectoryExists(project.GetDirectory());
-        context.CopyFile(source.CombineWithFilePath("Consumer.csproj.in"), project);
-
-        // Restore the run's packages even if the same version is already in the user's cache.
-        var properties = new DotNetMSBuildSettings()
-            .WithProperty("ImportDirectoryBuildProps", "false")
-            .WithProperty("ImportDirectoryBuildTargets", "false")
-            .WithProperty("ImportDirectoryPackagesProps", "false")
-            .WithProperty("ConsumerFramework", "net10.0")
-            .WithProperty("ConsumerSource", source.FullPath)
-            .WithProperty("ConsumerFeed", context.Paths.PackagesOutput.FullPath)
-            .WithProperty("RestorePackagesPath", root.Combine("cache").FullPath);
-        var packages = new List<string>();
-
-        foreach (var (family, version) in wave)
-        {
-            var number = version.ToNormalizedString();
-            properties.WithProperty(FamilyIdentifierConventions.VersionPropertyName(family.Value), number);
-            packages.Add($"/packages/{FamilyIdentifierConventions.NativePackageId(family.Value)}.{number}.nupkg");
-        }
-
-        context.DotNetPublish(project.FullPath, new DotNetPublishSettings
-        {
-            Configuration = context.BuildConfiguration,
-            Runtime = rid,
-            SelfContained = true,
-            OutputDirectory = output,
-            MSBuildSettings = properties,
-        });
+        var consumer = new PackageConsumerProject(context, root, wave, "net10.0");
+        consumer.Publish(output, rid, selfContained: true);
+        var packages = wave.Select(item => $"/packages/{FamilyIdentifierConventions.NativePackageId(item.Family.Value)}.{item.Version.ToNormalizedString()}.nupkg");
 
         foreach (var image in images)
         {

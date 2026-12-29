@@ -8,8 +8,9 @@ namespace Build.Tests.Integration.QualityGates;
 [GitWorkTreeOnly]
 public sealed partial class PipelineStepsGateTests
 {
-    /// <summary>They choose what a release run builds or where its packages go. A local run has no use for them.</summary>
-    private static readonly string[] ReleaseOnly = ["GenerateMatrix", "PublishPublic", "PublishStaging", "ResolveVersionsFromExplicit"];
+    /// <summary>These steps choose the release, publish it or pass a program between machines.</summary>
+    private static readonly string[] ReleaseOnly =
+        ["GenerateMatrix", "PublishPublic", "PublishStaging", "ResolveVersionsFromExplicit", "PublishCrossPlatformConsumer", "RunPublishedConsumer"];
 
     [Test]
     public async Task ReleaseSteps_Should_Run_Locally_Too()

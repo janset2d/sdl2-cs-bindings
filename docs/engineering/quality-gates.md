@@ -280,8 +280,9 @@ The ordinary host suite follows the build-host workflow's analyzer switch. CI di
 and runs them in Lint. Release retains analysis by default. The generation job installs the SDL headers on Linux,
 generates every family, compares the result with the committed files and runs the native-reader suite.
 
-For pull requests touching native files or packaging, the same job harvests the installed
-Linux x64 libraries, packs them and runs the consumer on Debian trixie (glibc 2.41).
+For pull requests touching native, build, smoke or workflow inputs, the same job runs
+`setup --source=local --no-clean` after comparison to keep the generation report.
+`LinuxRuntimeSmoke` runs the resulting Linux x64 packages on Debian trixie (glibc 2.41).
 It reuses the generation job's vcpkg install. Those libraries link against the runner's glibc.
 
 Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool run slopwatch analyze` with the exclusions above.
@@ -297,8 +298,8 @@ x64 and ARM64. The Ubuntu run must also reject a library that requires newer gli
 Each case starts a fresh process for each import order and checks decoded pixels, audio
 samples and a rendered glyph.
 
-Windows publishes a portable consumer and one for each of Linux x64, Linux ARM64 and
-macOS ARM64. Each destination starts the portable and matching specific output without
+`PublishCrossPlatformConsumer` on Windows publishes a portable program and one for each of Linux x64,
+Linux ARM64 and macOS ARM64. `RunPublishedConsumer` starts both applicable outputs without
 rebuilding. Both feeds wait for these runs, the Linux containers and the consumer matrix.
 
 Release dispatch, publishing and merge remain Deniz's actions under [workflow](workflow.md#agent-autonomy).

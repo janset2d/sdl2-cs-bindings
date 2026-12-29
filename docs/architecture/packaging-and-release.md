@@ -40,7 +40,7 @@ New executable invariants ship with tests that prove refusal at the owning bound
 | Pack | Prepare metadata, pack both family members, validate output | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs) |
 | ConsumerSmoke | Restore and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and programs published with native AOT and for .NET Framework | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
 | Linux runtimes | Run one self-contained publish on old and new glibc | [LinuxRuntimeSmoke](../../build/_build/Targets/LinuxRuntimeSmoke/) |
-| Publish on Windows | Start Windows-published portable and runtime-specific outputs on Linux and macOS | [Release workflow](../../.github/workflows/release.yml) |
+| Publish on Windows | Run Windows outputs on Linux and macOS | [PublishCrossPlatformConsumer](../../build/_build/Targets/PublishCrossPlatformConsumer/), [RunPublishedConsumer](../../build/_build/Targets/RunPublishedConsumer/) |
 | Staging | Push coherent family pairs; refuse local-suffix packages | [PublishStagingTask](../../build/_build/Targets/PublishStaging/PublishStagingTask.cs) |
 | Public | Refuse a version that may not go to nuget.org, then fill one private staging group there | [PublishPublicTask](../../build/_build/Targets/PublishPublic/PublishPublicTask.cs) |
 

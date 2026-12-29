@@ -376,13 +376,14 @@ jobs:
       - run: dotnet ./cake-host/Build.dll --target LinuxRuntimeSmoke --rid ${{ matrix.rid }} --versions-file ${{ env.VERSIONS_FILE }}
 
   publish-on-windows:
-    needs: [pack]
+    needs: [build-cake-host, pack, resolve-versions]
     runs-on: windows-2025-vs2026
     outputs:
       consumer-id: ${{ steps.consumer.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/dotnet-setup
+      - uses: ./.github/actions/cake-host
       - uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.pack.outputs.packages-id }}
@@ -391,33 +392,17 @@ jobs:
         with:
           name: resolve-versions-output
           path: artifacts/resolve-versions
-      - name: Publish a portable program and one for each destination
-        shell: pwsh
-        run: |
-          $source = "$PWD/tests/smoke-tests/package-smoke"
-          $project = "$env:RUNNER_TEMP/Consumer/Consumer.csproj"
-          New-Item -ItemType Directory -Path (Split-Path $project)
-          Copy-Item "$source/Consumer.csproj.in" $project
-          $versions = Get-Content $env:VERSIONS_FILE -Raw | ConvertFrom-Json -AsHashtable
-          $properties = foreach ($family in $versions.Keys) {
-            "-p:Janset$($family.Replace('-', ''))PackageVersion=$($versions[$family])"
-          }
-          foreach ($name in 'portable', 'linux-x64', 'linux-arm64', 'osx-arm64') {
-            $runtime = @(if ($name -ne 'portable') { '-r', $name })
-            dotnet publish $project -c Release -o "published/$name" @runtime --self-contained false @properties `
-              -p:ConsumerFramework=net11.0 "-p:ConsumerFeed=$PWD/artifacts/packages" "-p:ConsumerSource=$source"
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          }
+      - run: dotnet ./cake-host/Build.dll --target PublishCrossPlatformConsumer --versions-file ${{ env.VERSIONS_FILE }}
       - uses: actions/upload-artifact@v7
         id: consumer
         with:
           name: consumer-from-windows
-          path: published/
+          path: artifacts/cross-publish/publish/
           if-no-files-found: error
           retention-days: 7
 
   run-from-windows:
-    needs: [pack, publish-on-windows]
+    needs: [build-cake-host, pack, publish-on-windows, resolve-versions]
     strategy:
       fail-fast: false
       matrix:
@@ -429,6 +414,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/dotnet-setup
+      - uses: ./.github/actions/cake-host
       - uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.pack.outputs.packages-id }}
@@ -436,15 +422,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.publish-on-windows.outputs.consumer-id }}
-          path: published
-      - name: Start both programs exactly as published
-        shell: bash
-        run: |
-          for name in portable ${{ matrix.rid }}; do
-            for order in core satellite; do
-              dotnet "published/$name/Consumer.dll" --order "$order" --work artifacts/packages/*.Native.*.nupkg
-            done
-          done
+          path: artifacts/cross-publish/publish
+      - uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - run: dotnet ./cake-host/Build.dll --target RunPublishedConsumer --rid ${{ matrix.rid }} --versions-file ${{ env.VERSIONS_FILE }}
 
   publish-staging:
     # Pushes the packed nupkgs to the GitHub Packages internal feed.
