@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- The versions stand below. NuGet looks at them only when it believes in a Directory.Packages.props. -->
+    <CentralPackageVersionsFileImported>true</CentralPackageVersionsFileImported>
     <DebugType>none</DebugType>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <DefineConstants Condition="'$(ConsumerCase)' == 'removed'">$(DefineConstants);WITHOUT_NET</DefineConstants>
