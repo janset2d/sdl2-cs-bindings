@@ -47,6 +47,6 @@ public sealed partial class DocumentationCitationGateTests
     private static partial Regex Citation();
 
     [GeneratedRegex(
-        @"\bTask [0-9]+\b|\bdesign §|\bConstitution\b|\bADR-[0-9]{3,4}\b|\bQ[0-9]{3}\b|(?<![A-Za-z])[Aa]uto_?[Vv]erify(?![A-Za-z])", RegexOptions.None, Timeout.Infinite)]
+        @"\bTask [0-9]+\b|\bdesign §|(?<![A-Za-z])(?i:constitution)(?![A-Za-z])|\bADR-[0-9]{3,4}\b|\bQ[0-9]{3}\b|(?<![A-Za-z])[Aa]uto_?[Vv]erify(?![A-Za-z])", RegexOptions.None, Timeout.Infinite)]
     private static partial Regex Residue();
 }
