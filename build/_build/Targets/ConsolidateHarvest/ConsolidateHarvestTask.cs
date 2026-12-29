@@ -8,6 +8,7 @@ using Build.Host;
 using Build.Host.Paths;
 using Build.Targets.ConsolidateHarvest.Reporting;
 using Build.Targets.ConsolidateHarvest.Services;
+using Build.Validation.Packaging;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Frosting;
@@ -103,6 +104,7 @@ public sealed class ConsolidateHarvestTask(
                 return null;
             }
 
+            NativeFingerprintPolicy.CheckReceipts(libraryName, ridStatuses);
             _reporter.LogLoadedRidStatuses(libraryName, ridStatuses.Count);
 
             var consolidationState = await _licenseWriter.WriteUnionAsync(libraryName, ridStatuses);

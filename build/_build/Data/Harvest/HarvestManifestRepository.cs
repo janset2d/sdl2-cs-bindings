@@ -51,6 +51,12 @@ public sealed class HarvestManifestRepository(ICakeContext cakeContext, IPathSer
 
                 if (ridStatus != null)
                 {
+                    if (ridStatus.LibraryName != libraryName || statusFile.GetFilename().FullPath != $"{ridStatus.Rid}.json" ||
+                        ridStatuses.Any(other => other.Rid == ridStatus.Rid || other.Triplet == ridStatus.Triplet))
+                    {
+                        throw new CakeException($"Duplicate or contradictory receipt for {ridStatus.LibraryName}/{ridStatus.Rid} ({ridStatus.Triplet}).");
+                    }
+
                     ridStatuses.Add(ridStatus);
                 }
             }

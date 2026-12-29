@@ -96,6 +96,24 @@ public sealed class ConsolidateHarvestTaskScenarioTests
     }
 
     [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task RunAsync_Should_Refuse_Duplicate_Or_Contradictory_Rid_Receipts(bool duplicate)
+    {
+        var status = SuccessRidStatus(RidWindows, "x64-windows-hybrid");
+        var second = duplicate ? status : SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal);
+        var world = FakeCakeWorld.CreateWindows()
+            .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidWindows}.json", status)
+            .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidLinux}.json", second);
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Exception!.Message).Contains(RidWindows);
+        await Assert.That(result.Exception.Message).Contains(duplicate ? RidLinux : "version '2.32.9' from linux-x64, found '2.32.10'");
+    }
+
+    [Test]
     public async Task RunAsync_Should_Write_Manifest_With_Success_Stats_When_All_Rids_Succeed()
     {
         // Two RIDs, both successful, no divergent licenses.
@@ -115,6 +133,7 @@ public sealed class ConsolidateHarvestTaskScenarioTests
         await Assert.That(manifest.GeneratedTimestamp).IsEqualTo(ClockData.Timestamp);
         await Assert.That(manifest.Summary.TotalRids).IsEqualTo(2);
         await Assert.That(manifest.Summary.SuccessfulRids).IsEqualTo(2);
+        await Assert.That(manifest.Rids.Single(item => item.Rid == RidLinux).Fingerprint!.Triplet).IsEqualTo("x64-linux-hybrid");
         await Assert.That(manifest.Summary.FailedRids).IsEqualTo(0);
 
         // Tmp staging files should have been swapped away — final exists, tmp does not.
@@ -176,24 +195,8 @@ public sealed class ConsolidateHarvestTaskScenarioTests
 
     private static string SuccessRidStatus(string rid, string triplet)
     {
-        var status = new RidHarvestStatus
-        {
-            LibraryName = LibraryName,
-            Rid = rid,
-            Triplet = triplet,
-            Success = true,
-            ErrorMessage = null,
-            Timestamp = ClockData.Timestamp,
-            Statistics = new HarvestStatistics
-            {
-                PrimaryFilesCount = 1,
-                RuntimeFilesCount = 0,
-                LicenseFilesCount = 1,
-                DeployedPackagesCount = 1,
-                FilteredPackagesCount = 0,
-                DeploymentStrategy = "DirectCopy",
-            },
-        };
+        var receipt = ManifestFixture.CoreHarvest.Rids.Single();
+        var status = receipt with { LibraryName = LibraryName, Rid = rid, Triplet = triplet, Fingerprint = receipt.Fingerprint! with { Triplet = triplet } };
         return JsonSerializer.Serialize(status, CakeJsonExtensions.DefaultJsonOptions);
     }
 

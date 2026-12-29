@@ -32,6 +32,7 @@ public sealed class HarvestTask(
     IArtifactDeployer deployer,
     IHarvestStatusRepository statusRepo,
     HarvestReporter reporter,
+    NativeFingerprintBuilder fingerprints,
     IManifestRepository manifestRepository) : AsyncFrostingTask<BuildContext>
 {
     private readonly IHarvestPreconditionsValidator _preconditions = preconditions ?? throw new ArgumentNullException(nameof(preconditions));
@@ -169,6 +170,7 @@ public sealed class HarvestTask(
                 exception: null);
         }
 
+        statistics = statistics with { Fingerprint = await fingerprints.CaptureAsync(closure, statistics) };
         await _statusRepo.WriteSuccessAsync(library.Name, statistics);
         _reporter.FinishLibrary(library.Name, statistics);
     }
@@ -215,5 +217,5 @@ public sealed class HarvestTask(
     }
 
     private static bool IsOperationalHarvestException(Exception ex) =>
-        ex is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or JsonException;
+        ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or JsonException;
 }

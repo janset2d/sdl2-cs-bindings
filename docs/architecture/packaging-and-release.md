@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 ## Package and version contract
 
@@ -79,12 +79,12 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G27 | ID, version, authors, license and icon match project metadata | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G46 | Native pack requires an external payload source | `_GuardAgainstEmptyNativePayload` in [source targets](../../src/Directory.Build.targets) |
 | G47 | Native package contains its wrapper and common consumer targets | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
-| G48 | Each RID has exactly the plain files in its harvest receipt, including any forwarder, dated at pack time | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
+| G48 | Each RID has exactly the plain files in its harvest receipt, including any forwarder, with matching SHA-512 hashes and pack timestamps | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G50 | Harvest produces at least one primary binary for each selected library/RID | [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
 | G51 | Native package contains every license that the harvest consolidated, the library's own among them | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G52 | Pre-pack checks actual runtimes and consolidated licenses, not the parent license directory | [PackageFamilyPacker](../../build/_build/Targets/Package/Services/PackageFamilyPacker.cs) and [HarvestReadinessValidator](../../build/_build/Validation/Packaging/HarvestReadinessValidator.cs) |
-| G53 | Each receipt and license tree has its own backup during replacement. Malformed receipts and per-library failures stop consolidation. Failure to delete a backup after a successful move only warns. The next harvest removes leftover backups for that library. | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs), [StagedArtifactSwapper](../../build/_build/Targets/ConsolidateHarvest/Services/StagedArtifactSwapper.cs), [HarvestStatusRepository](../../build/_build/Data/Harvest/HarvestStatusRepository.cs), [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
-| G55 | Root native metadata parses and matches family, upstream version, triplets and build commit | [NativePackageMetadataValidator](../../build/_build/Validation/Packaging/NativePackageMetadataValidator.cs) |
+| G53 | Each receipt and license tree has its own backup during replacement. Malformed, duplicate or conflicting receipts and per-library failures stop consolidation. Failure to delete a backup after a successful move only warns. The next harvest removes leftover backups for that library. | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs), [StagedArtifactSwapper](../../build/_build/Targets/ConsolidateHarvest/Services/StagedArtifactSwapper.cs), [HarvestStatusRepository](../../build/_build/Data/Harvest/HarvestStatusRepository.cs), [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
+| G55 | Root native metadata matches the family, upstream version, build commit and the triplets and fingerprints of the harvested runtimes | [NativePackageMetadataValidator](../../build/_build/Validation/Packaging/NativePackageMetadataValidator.cs) |
 | G56 | Satellite dependency has the explicit next-upstream-major exclusive upper bound | [SatelliteUpperBoundValidator](../../build/_build/Validation/Packaging/SatelliteUpperBoundValidator.cs) |
 | G57 | README marker block matches manifest-driven generation | [ReadmeMappingTableValidator](../../build/_build/Validation/Packaging/ReadmeMappingTableValidator.cs) |
 | G63 | Every harvest leg checks stamps against the installed header tree of its RID and refuses unavailable header evidence | Required-header check after vcpkg setup and Cake host download in [release.yml](../../.github/workflows/release.yml), using [GeneratedStampValidator](../../build/_build/Validation/BindingGeneration/GeneratedStampValidator.cs) |
@@ -95,6 +95,10 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 
 Native payload-only projects do not generate symbol packages; G25 covers the managed member.
 The native metadata file preserves exact upstream patch and port-version separately from D-3seg.
+For each packaged RID it records the source commit, vcpkg package ABI, features, each direct dependency with its triplet and ABI,
+compiler and file inventory. Harvest requires a compiler detection log matching the compiler hash in
+the installed port's ABI record. The package ABI identifies build inputs. SHA-512 identifies the delivered
+bytes, including any forwarder. Each installed symbolic link names its immediate relative target.
 Its schema is owned by [NativePackageMetadataDocument](../../build/_build/Data/NativePackageMetadata/NativePackageMetadataDocument.cs).
 
 `AllowEmptyNativePayload=true` is the explicit, loudly reported opt-in for deliberate empty native

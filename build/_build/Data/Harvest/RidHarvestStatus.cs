@@ -26,6 +26,9 @@ public sealed record RidHarvestStatus
     [JsonPropertyName("timestamp")]
     public required DateTimeOffset Timestamp { get; init; }
 
+    [JsonPropertyName("fingerprint")]
+    public NativeFingerprint? Fingerprint { get; init; }
+
     [JsonPropertyName("statistics")]
     public HarvestStatistics? Statistics { get; init; }
 }

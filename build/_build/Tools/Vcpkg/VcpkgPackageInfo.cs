@@ -9,4 +9,7 @@ public sealed record VcpkgPackageInfo(
     string PackageName,
     string Triplet,
     IReadOnlyList<string> OwnedFiles,
-    IReadOnlyList<string> DeclaredDependencies);
+    IReadOnlyList<string> DeclaredDependencies,
+    string Version,
+    int PortVersion,
+    string? Abi);

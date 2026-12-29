@@ -46,7 +46,10 @@ public static class VcpkgPackageInfoParser
                     PackageName: packageName,
                     Triplet: triplet,
                     OwnedFiles: ownedFiles,
-                    DeclaredDependencies: packageResult.Dependencies ?? ImmutableList<string>.Empty));
+                    DeclaredDependencies: packageResult.Dependencies ?? ImmutableList<string>.Empty,
+                    Version: packageResult.VersionString,
+                    PortVersion: packageResult.PortVersion,
+                    Abi: packageResult.Abi));
         }
         catch (JsonException ex)
         {

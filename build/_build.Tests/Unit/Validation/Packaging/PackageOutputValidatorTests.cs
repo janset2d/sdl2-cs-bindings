@@ -1,4 +1,6 @@
 using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
@@ -41,22 +43,33 @@ public sealed class PackageOutputValidatorTests
             world.CakeContext.FileSystem,
             world.CreateBuildContext().Paths,
             new HarvestManifestRepository(world.CakeContext, world.CreateBuildContext().Paths),
-            new NativePackageMetadataValidator(new NativePackageMetadataRepository(world.CakeContext)),
+            new NativePackageMetadataValidator(new NativePackageMetadataRepository(world.CakeContext), world.CakeContext),
             new ReadmeMappingTableValidator(world.FileSystem),
             new SatelliteUpperBoundValidator());
 
     [Test]
-    public async Task Validate_Should_Pass_When_Artifacts_Conform_For_Satellite_Family()
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task Validate_Should_Require_Fingerprints_Regardless_Of_Runtime_Order(bool missing)
     {
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
         var artifacts = CreateArtifacts(world, family, "1.2.3");
         var validator = CreateValidator(world);
+        var harvest = SatelliteHarvest();
+        var rids = missing ? harvest.Rids.Select(status => status with { Fingerprint = null }) : harvest.Rids.Reverse();
+        world.WithTextFile("artifacts/harvest_output/SDL2_image/harvest-manifest.json", world.CakeContext.SerializeJson(harvest with { Rids = [.. rids] }));
 
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
-        await Assert.That(report.IsValid).IsTrue();
-        await Assert.That(report.Errors.Count).IsEqualTo(0);
+        if (missing)
+        {
+            await Assert.That(report.Errors).Contains(error => error.Code == "G48" && error.Message.Contains("fingerprint", StringComparison.Ordinal));
+            await Assert.That(report.Errors).Contains(error => error.Code == "G55" && error.Message.Contains("fingerprint", StringComparison.Ordinal));
+            return;
+        }
+
+        await Assert.That(report.Errors).IsEmpty();
     }
 
     [Test]
@@ -366,6 +379,7 @@ public sealed class PackageOutputValidatorTests
     }
 
     [Test]
+    [Arguments("bytes")]
     [Arguments("time")]
     [Arguments("link")]
     [Arguments("extra")]
@@ -390,6 +404,13 @@ public sealed class PackageOutputValidatorTests
 
             switch (change)
             {
+                case "bytes":
+                    await using (var stream = await file.OpenAsync())
+                    {
+                        stream.WriteByte(0);
+                    }
+
+                    break;
                 case "time":
                     file.LastWriteTime = ClockData.Timestamp.AddDays(-1);
                     break;
@@ -462,7 +483,7 @@ public sealed class PackageOutputValidatorTests
         string expectedVersion,
         EvaluatedProjectMetadata metadata)
     {
-        var manifest = ManifestFixture.CreateTestManifestConfig();
+        var manifest = ManifestFixture.CreateTestManifestConfig() with { Runtimes = ManifestFixture.RealManifest.Runtimes };
         var readmePath = EnsureReadme(world, manifest);
 
         return await validator.ValidateAsync(
@@ -554,9 +575,12 @@ public sealed class PackageOutputValidatorTests
             nativeEntries.Add(($"licenses/{port}/copyright", "zlib license text"));
         }
 
+        var harvest = SatelliteHarvest();
+        world.WithTextFile($"artifacts/harvest_output/{family.LibraryRef}/harvest-manifest.json", world.CakeContext.SerializeJson(harvest));
+
         if (nativeIncludeMetadataFile)
         {
-            nativeEntries.Add(("janset-native-metadata.json", CreateNativeMetadataJson(family, version, commit ?? ExpectedCommit)));
+            nativeEntries.Add(("janset-native-metadata.json", CreateNativeMetadataJson(family, version, commit ?? ExpectedCommit, harvest)));
         }
 
         nativeEntries.Add(($"runtimes/win-x64/native/{family.LibraryRef}.dll", "win-x64-dll"));
@@ -572,25 +596,32 @@ public sealed class PackageOutputValidatorTests
                 ($"lib/net10.0/{managedPackageId}.pdb", "pdb")]);
         }
 
-        SeedManifest(world, family);
         return new PackageArtifacts(managedPackagePath, symbolsPackagePath, nativePackagePath, ClockData.Timestamp, ClockData.Timestamp);
     }
 
-    private static void SeedManifest(FakeCakeWorld world, PackageFamilyConfig family)
+    private static HarvestManifest SatelliteHarvest()
     {
-        var manifest = CakeJsonExtensions.DeserializeJson<HarvestManifest>(FixtureLoader.Load("Harvest/harvest-manifest-ready.json"))!;
+        var manifest = ManifestFixture.ReadyHarvest;
+        var library = ManifestFixture.CreateTestSatelliteLibrary();
+        var fingerprint = ManifestFixture.CoreHarvest.Rids.Single().Fingerprint! with { Version = library.VcpkgVersion, PortVersion = library.VcpkgPortVersion };
         var rids = manifest.Rids.Select(status =>
         {
-            var name = status.Rid switch
+            var (name, bytes) = status.Rid switch
             {
-                "win-x64" => $"{family.LibraryRef}.dll",
-                "linux-x64" => $"lib{family.LibraryRef}.so",
-                _ => $"lib{family.LibraryRef}.dylib",
+                "win-x64" => ($"{library.Name}.dll", "win-x64-dll"),
+                "linux-x64" => ($"lib{library.Name}.so", "linux-library"),
+                _ => ($"lib{library.Name}.dylib", "osx-library"),
             };
             var files = new Dictionary<string, string>(StringComparer.Ordinal) { [name] = name };
-            return status with { Statistics = status.Statistics! with { InstalledFiles = files, RuntimeFilesCount = 0 } };
+            var digest = Convert.ToHexStringLower(SHA512.HashData(Encoding.UTF8.GetBytes(bytes)));
+            return status with
+            {
+                LibraryName = library.Name,
+                Statistics = status.Statistics! with { InstalledFiles = files, RuntimeFilesCount = 0 },
+                Fingerprint = fingerprint with { Triplet = status.Triplet, Files = [new NativeFile(name, name, "library", digest)] },
+            };
         });
-        world.WithTextFile($"artifacts/harvest_output/{family.LibraryRef}/harvest-manifest.json", world.CakeContext.SerializeJson(manifest with { Rids = [.. rids] }));
+        return manifest with { LibraryName = library.Name, Rids = [.. rids] };
     }
 
     private static Dictionary<string, string> CreateDependencyMap(PackageFamilyConfig family, string nativeVersion, string? coreVersion)
@@ -651,7 +682,7 @@ public sealed class PackageOutputValidatorTests
         return groupXml;
     }
 
-    private static string CreateNativeMetadataJson(PackageFamilyConfig family, string familyVersion, string commit)
+    private static string CreateNativeMetadataJson(PackageFamilyConfig family, string familyVersion, string commit, HarvestManifest harvest)
     {
         ArgumentNullException.ThrowIfNull(family);
         ArgumentException.ThrowIfNullOrWhiteSpace(familyVersion);
@@ -667,7 +698,8 @@ public sealed class PackageOutputValidatorTests
             UpstreamLibrary = library.VcpkgName,
             UpstreamVersion = library.VcpkgVersion,
             VcpkgPortVersion = library.VcpkgPortVersion,
-            TripletSet = [.. manifest.Runtimes
+            Runtimes = harvest.Rids.ToDictionary(item => item.Rid, item => item.Fingerprint!, StringComparer.Ordinal),
+            TripletSet = [.. harvest.Rids
                 .Select(runtime => runtime.Triplet)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(triplet => triplet, StringComparer.OrdinalIgnoreCase)],

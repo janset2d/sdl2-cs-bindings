@@ -1,0 +1,102 @@
+using Build.Data.Harvest;
+using Build.Data.Manifest.Models;
+using Cake.Core;
+
+namespace Build.Validation.Packaging;
+
+internal static class NativeFingerprintPolicy
+{
+    internal static void CheckReceipts(string library, IReadOnlyList<RidHarvestStatus> statuses)
+    {
+        RidHarvestStatus? first = null;
+
+        foreach (var status in statuses.Where(item => item.Success))
+        {
+            var fingerprint = status.Fingerprint ?? throw new CakeException($"Missing fingerprint for {library}/{status.Rid}.");
+            first ??= status;
+            var expected = first.Fingerprint!;
+
+            if (status.LibraryName != library || fingerprint.Triplet != status.Triplet ||
+                fingerprint.Version != expected.Version || fingerprint.PortVersion != expected.PortVersion)
+            {
+                throw new CakeException(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                    $"Contradictory fingerprint for {library}/{status.Rid}. Expected library '{library}', found '{status.LibraryName}', " +
+                    $"triplet '{status.Triplet}', found '{fingerprint.Triplet}', version '{expected.Version}' from {first.Rid}, found '{fingerprint.Version}', " +
+                    $"port_version '{expected.PortVersion}' from {first.Rid}, found '{fingerprint.PortVersion}'."));
+            }
+
+            CheckFiles(status, fingerprint);
+        }
+    }
+
+    internal static IReadOnlyDictionary<string, NativeFingerprint> ForPackage(HarvestManifest harvest, LibraryManifest library, ManifestConfig manifest)
+    {
+        CheckReceipts(library.Name, harvest.Rids);
+        var runtimes = new Dictionary<string, NativeFingerprint>(StringComparer.Ordinal);
+
+        foreach (var status in harvest.Rids.Where(item => item.Success))
+        {
+            var fingerprint = status.Fingerprint ?? throw new CakeException($"Missing fingerprint for {status.Rid}.");
+
+            if (harvest.LibraryName != library.Name || !manifest.Runtimes.Any(runtime => runtime.Rid == status.Rid && runtime.Triplet == status.Triplet) ||
+                fingerprint.Version != library.VcpkgVersion || fingerprint.PortVersion != library.VcpkgPortVersion ||
+                !Hex(fingerprint.PackageAbi, 64) || !Hex(fingerprint.SourceCommit, 40) || !Token(fingerprint.Compiler) || !Token(fingerprint.CompilerVersion) ||
+                fingerprint.Compiler == "unknown" || fingerprint.CompilerVersion == "unknown" ||
+                fingerprint.Features is not { Count: > 0 } || !fingerprint.Features.All(Token) || fingerprint.Dependencies is null ||
+                !fingerprint.Dependencies.All(item => Dependency(item.Key) && Hex(item.Value, 64)) || !runtimes.TryAdd(status.Rid, fingerprint))
+            {
+                throw new CakeException($"Invalid native fingerprint for {library.Name}/{status.Rid}. Check the port, ABI, compiler, features, dependencies and source commit.");
+            }
+        }
+
+        return runtimes.Count != 0 ? runtimes : throw new CakeException($"Missing native fingerprints for {library.Name}.");
+    }
+
+    private static void CheckFiles(RidHarvestStatus status, NativeFingerprint fingerprint)
+    {
+        var statistics = status.Statistics;
+        var names = new HashSet<string>(StringComparer.Ordinal);
+
+        if (statistics is not { InstalledFiles.Count: > 0 } || fingerprint.Files is null || fingerprint.Links is null ||
+            fingerprint.Files.Count(file => file.Role == "library") != statistics.PrimaryFilesCount ||
+            fingerprint.Files.Count(file => file.Role == "dependency") != statistics.RuntimeFilesCount ||
+            fingerprint.Files.Count != statistics.InstalledFiles.Count + (statistics.Forwarder is null ? 0 : 1))
+        {
+            throw new CakeException($"Incomplete file inventory for {status.LibraryName}/{status.Rid}.");
+        }
+
+        foreach (var file in fingerprint.Files)
+        {
+            if (!Token(file.PackageName) || !names.Add(file.PackageName) || !Hex(file.Sha512, 128) ||
+                (file.Role == "forwarder" ? file.InstalledName is not null || file.PackageName != statistics.Forwarder :
+                    file.Role is not ("library" or "dependency") || !Token(file.InstalledName) ||
+                    !statistics.InstalledFiles.TryGetValue(file.PackageName, out var installed) || installed != file.InstalledName))
+            {
+                throw new CakeException($"Invalid file fingerprint for {status.Rid}/{file.PackageName}.");
+            }
+        }
+
+        foreach (var (link, target) in fingerprint.Links)
+        {
+            var destination = target;
+            var remaining = fingerprint.Links.Count;
+
+            while (remaining-- > 0 && fingerprint.Links.TryGetValue(destination, out var next))
+            {
+                destination = next;
+            }
+
+            if (!Token(link) || !Token(target) || remaining < 0 || !statistics.InstalledFiles.Values.Contains(destination, StringComparer.Ordinal))
+            {
+                throw new CakeException($"Invalid link for {status.Rid}/{link}.");
+            }
+        }
+    }
+
+    private static bool Hex(string value, int length) => value?.Length == length && value.All(char.IsAsciiHexDigit);
+
+    private static bool Token(string? value) => !string.IsNullOrEmpty(value) && value is not ("." or "..") &&
+        value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or '+');
+
+    private static bool Dependency(string value) => value?.Split(':') is [var port, var triplet] && Token(port) && Token(triplet);
+}

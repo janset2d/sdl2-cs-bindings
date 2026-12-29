@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using Build.Data.BindingGeneration.Models;
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
 using Build.Data.Versions;
 using NuGet.Versioning;
@@ -9,11 +10,16 @@ namespace Build.Tests.Fixtures;
 
 public static class ManifestFixture
 {
-    private static readonly Lazy<ManifestConfig> CachedManifest = new(LoadManifestFromJson);
+    internal static HarvestManifest ReadyHarvest { get; } = Load<HarvestManifest>("Harvest/harvest-manifest-ready.json");
+    internal static HarvestManifest CoreHarvest => ReadyHarvest with
+    {
+        LibraryName = "SDL2", Rids = [ReadyHarvest.Rids.Single(item => item.Rid == "win-x64") with { LibraryName = "SDL2" }],
+        Summary = ReadyHarvest.Summary with { TotalRids = 1, SuccessfulRids = 1 },
+    };
 
-    /// <summary>
-    /// Full manifest contract fixture captured from production data.
-    /// </summary>
+    private static readonly Lazy<ManifestConfig> CachedManifest = new(() => Load<ManifestConfig>("Manifest/manifest-real.json"));
+
+    /// <summary>Full manifest contract fixture captured from production data.</summary>
     public static ManifestConfig RealManifest => CachedManifest.Value;
 
     /// <summary>
@@ -166,10 +172,6 @@ public static class ManifestFixture
             CreateTestSatelliteLibrary()),
     };
 
-    private static ManifestConfig LoadManifestFromJson()
-    {
-        var json = FixtureLoader.Load("Manifest/manifest-real.json");
-        return JsonSerializer.Deserialize<ManifestConfig>(json)
-            ?? throw new InvalidOperationException("Failed to deserialize embedded real manifest fixture.");
-    }
+    private static T Load<T>(string path) => JsonSerializer.Deserialize<T>(FixtureLoader.Load(path))
+        ?? throw new InvalidOperationException($"Failed to deserialize embedded fixture {path}.");
 }

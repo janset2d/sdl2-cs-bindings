@@ -2,6 +2,7 @@ using System.Text.Json;
 using Build.Data.Manifest.Models;
 using Build.Data.NativePackageMetadata;
 using Build.Host.Cake;
+using Build.Results;
 using Build.Tests.Fixtures;
 using Build.Tests.Fixtures.Builders;
 using Build.Validation.Packaging;
@@ -21,18 +22,17 @@ public sealed class NativePackageMetadataValidatorTests
     private const string ExpectedFamilyVersion = "2.32.0";
     private const string ExpectedCommit = "0123456789abcdef0123456789abcdef01234567";
 
+    private readonly FakeCakeWorld _world = FakeCakeWorld.CreateWindows();
+    private readonly ManifestConfig _manifest = ManifestFixture.CreateTestManifestConfig();
+    private PackageFamilyConfig Family => _manifest.PackageFamilies.Single(f => f.Name == "sdl2-core");
+    private FilePath PackagePath => _world.CreateBuildContext().Paths.GetPackageOutputFile("Janset.SDL2.Core.Native", ExpectedFamilyVersion);
+
     [Test]
     public async Task ValidateAsync_Should_Return_Null_When_Metadata_Matches_Manifest()
     {
-        var world = FakeCakeWorld.CreateWindows();
-        var manifest = ManifestFixture.CreateTestManifestConfig();
-        var family = manifest.PackageFamilies.Single(f => f.Name == "sdl2-core");
-        var packagePath = world.RepoRoot.CombineWithFilePath("artifacts/packages/Janset.SDL2.Core.Native.2.32.0.nupkg");
-        SeedNupkg(world, packagePath, ConsistentMetadata(manifest, family, ExpectedFamilyVersion, ExpectedCommit));
+        SeedNupkg(ConsistentMetadata(_manifest, Family, ExpectedFamilyVersion, ExpectedCommit));
 
-        var validator = CreateValidator(world);
-
-        var result = await validator.ValidateAsync(family, packagePath, ExpectedFamilyVersion, ExpectedCommit, manifest);
+        var result = await ValidateAsync();
 
         await Assert.That(result).IsNull();
     }
@@ -40,15 +40,9 @@ public sealed class NativePackageMetadataValidatorTests
     [Test]
     public async Task ValidateAsync_Should_Fail_When_Native_Package_Is_Missing()
     {
-        var world = FakeCakeWorld.CreateWindows();
-        var manifest = ManifestFixture.CreateTestManifestConfig();
-        var family = manifest.PackageFamilies.Single(f => f.Name == "sdl2-core");
-        var packagePath = world.RepoRoot.CombineWithFilePath("artifacts/packages/Janset.SDL2.Core.Native.2.32.0.nupkg");
         // No nupkg seeded.
 
-        var validator = CreateValidator(world);
-
-        var result = await validator.ValidateAsync(family, packagePath, ExpectedFamilyVersion, ExpectedCommit, manifest);
+        var result = await ValidateAsync();
 
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.Code).IsEqualTo("G55");
@@ -58,16 +52,10 @@ public sealed class NativePackageMetadataValidatorTests
     [Test]
     public async Task ValidateAsync_Should_Fail_When_Metadata_Entry_Missing_From_Nupkg()
     {
-        var world = FakeCakeWorld.CreateWindows();
-        var manifest = ManifestFixture.CreateTestManifestConfig();
-        var family = manifest.PackageFamilies.Single(f => f.Name == "sdl2-core");
-        var packagePath = world.RepoRoot.CombineWithFilePath("artifacts/packages/Janset.SDL2.Core.Native.2.32.0.nupkg");
-        NuspecBuilder.SeedEntries(world, packagePath, [("package.nuspec", "<package />")]);
+        NuspecBuilder.SeedEntries(_world, PackagePath, [("package.nuspec", "<package />")]);
         // No janset-native-metadata.json.
 
-        var validator = CreateValidator(world);
-
-        var result = await validator.ValidateAsync(family, packagePath, ExpectedFamilyVersion, ExpectedCommit, manifest);
+        var result = await ValidateAsync();
 
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.Code).IsEqualTo("G55");
@@ -77,15 +65,9 @@ public sealed class NativePackageMetadataValidatorTests
     [Test]
     public async Task ValidateAsync_Should_Fail_When_Metadata_Json_Is_Invalid()
     {
-        var world = FakeCakeWorld.CreateWindows();
-        var manifest = ManifestFixture.CreateTestManifestConfig();
-        var family = manifest.PackageFamilies.Single(f => f.Name == "sdl2-core");
-        var packagePath = world.RepoRoot.CombineWithFilePath("artifacts/packages/Janset.SDL2.Core.Native.2.32.0.nupkg");
-        NuspecBuilder.SeedEntries(world, packagePath, [("janset-native-metadata.json", FixtureLoader.Load("NativePackageMetadata/native-metadata-invalid.json"))]);
+        NuspecBuilder.SeedEntries(_world, PackagePath, [("janset-native-metadata.json", FixtureLoader.Load("NativePackageMetadata/native-metadata-invalid.json"))]);
 
-        var validator = CreateValidator(world);
-
-        var result = await validator.ValidateAsync(family, packagePath, ExpectedFamilyVersion, ExpectedCommit, manifest);
+        var result = await ValidateAsync();
 
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.Code).IsEqualTo("G55");
@@ -95,16 +77,10 @@ public sealed class NativePackageMetadataValidatorTests
     [Test]
     public async Task ValidateAsync_Should_Fail_When_Family_Version_Mismatches_Expected()
     {
-        var world = FakeCakeWorld.CreateWindows();
-        var manifest = ManifestFixture.CreateTestManifestConfig();
-        var family = manifest.PackageFamilies.Single(f => f.Name == "sdl2-core");
-        var packagePath = world.RepoRoot.CombineWithFilePath("artifacts/packages/Janset.SDL2.Core.Native.2.32.0.nupkg");
-        var driftedMetadata = ConsistentMetadata(manifest, family, "9.9.9", ExpectedCommit);
-        SeedNupkg(world, packagePath, driftedMetadata);
+        var driftedMetadata = ConsistentMetadata(_manifest, Family, "9.9.9", ExpectedCommit);
+        SeedNupkg(driftedMetadata);
 
-        var validator = CreateValidator(world);
-
-        var result = await validator.ValidateAsync(family, packagePath, ExpectedFamilyVersion, ExpectedCommit, manifest);
+        var result = await ValidateAsync();
 
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.Code).IsEqualTo("G55");
@@ -114,16 +90,10 @@ public sealed class NativePackageMetadataValidatorTests
     [Test]
     public async Task ValidateAsync_Should_Fail_When_Build_Commit_Mismatches_Expected()
     {
-        var world = FakeCakeWorld.CreateWindows();
-        var manifest = ManifestFixture.CreateTestManifestConfig();
-        var family = manifest.PackageFamilies.Single(f => f.Name == "sdl2-core");
-        var packagePath = world.RepoRoot.CombineWithFilePath("artifacts/packages/Janset.SDL2.Core.Native.2.32.0.nupkg");
-        var driftedMetadata = ConsistentMetadata(manifest, family, ExpectedFamilyVersion, "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef");
-        SeedNupkg(world, packagePath, driftedMetadata);
+        var driftedMetadata = ConsistentMetadata(_manifest, Family, ExpectedFamilyVersion, "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef");
+        SeedNupkg(driftedMetadata);
 
-        var validator = CreateValidator(world);
-
-        var result = await validator.ValidateAsync(family, packagePath, ExpectedFamilyVersion, ExpectedCommit, manifest);
+        var result = await ValidateAsync();
 
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.Message).Contains("build_commit expected");
@@ -132,11 +102,7 @@ public sealed class NativePackageMetadataValidatorTests
     [Test]
     public async Task ValidateAsync_Should_Aggregate_Multiple_Mismatches_In_One_Check()
     {
-        var world = FakeCakeWorld.CreateWindows();
-        var manifest = ManifestFixture.CreateTestManifestConfig();
-        var family = manifest.PackageFamilies.Single(f => f.Name == "sdl2-core");
-        var packagePath = world.RepoRoot.CombineWithFilePath("artifacts/packages/Janset.SDL2.Core.Native.2.32.0.nupkg");
-        var library = manifest.LibraryManifests.Single(l => string.Equals(l.Name, family.LibraryRef, StringComparison.OrdinalIgnoreCase));
+        var library = _manifest.CoreLibrary;
         var driftedMetadata = new NativePackageMetadataDocument
         {
             JansetFamilyVersion = "9.9.9",                       // mismatch
@@ -144,14 +110,12 @@ public sealed class NativePackageMetadataValidatorTests
             UpstreamLibrary = "wrong-vcpkg-name",                // mismatch
             UpstreamVersion = library.VcpkgVersion,
             VcpkgPortVersion = library.VcpkgPortVersion,
-            TripletSet = [.. manifest.Runtimes.Select(r => r.Triplet)],
+            TripletSet = [.. _manifest.Runtimes.Select(r => r.Triplet)],
             BuildCommit = ExpectedCommit,
         };
-        SeedNupkg(world, packagePath, driftedMetadata);
+        SeedNupkg(driftedMetadata);
 
-        var validator = CreateValidator(world);
-
-        var result = await validator.ValidateAsync(family, packagePath, ExpectedFamilyVersion, ExpectedCommit, manifest);
+        var result = await ValidateAsync();
 
         await Assert.That(result).IsNotNull();
         await Assert.That(result!.Message).Contains("janset_family_version");
@@ -159,8 +123,11 @@ public sealed class NativePackageMetadataValidatorTests
         await Assert.That(result.Message).Contains("upstream_library");
     }
 
-    private static NativePackageMetadataValidator CreateValidator(FakeCakeWorld world)
-        => new(new NativePackageMetadataRepository(world.CakeContext));
+    private Task<ValidationCheck?> ValidateAsync()
+    {
+        var validator = new NativePackageMetadataValidator(new NativePackageMetadataRepository(_world.CakeContext), _world.CakeContext);
+        return validator.ValidateAsync(Family, PackagePath, ExpectedFamilyVersion, ExpectedCommit, _manifest, ManifestFixture.CoreHarvest);
+    }
 
     private static NativePackageMetadataDocument ConsistentMetadata(
         ManifestConfig manifest,
@@ -181,13 +148,14 @@ public sealed class NativePackageMetadataValidatorTests
                 .Where(t => !string.IsNullOrWhiteSpace(t))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)],
+            Runtimes = ManifestFixture.CoreHarvest.Rids.ToDictionary(item => item.Rid, item => item.Fingerprint!, StringComparer.Ordinal),
             BuildCommit = commit,
         };
     }
 
-    private static void SeedNupkg(FakeCakeWorld world, FilePath nupkgPath, NativePackageMetadataDocument metadata)
+    private void SeedNupkg(NativePackageMetadataDocument metadata)
     {
-        NuspecBuilder.SeedEntries(world, nupkgPath,
+        NuspecBuilder.SeedEntries(_world, PackagePath,
         [
             ("janset-native-metadata.json", JsonSerializer.Serialize(metadata, CakeJsonExtensions.DefaultJsonOptions)),
             ("package.nuspec", "<package />"),
