@@ -200,7 +200,8 @@ publishes to one feed: it refuses both boxes. The internal wave that the promoti
 
 ### Each wave
 
-All families go out together, each with the next number of the wave.
+All families go out together, each with the next number of the wave. Before dispatch, finalize the
+[changelog](../../CHANGELOG.md) entry on `master` with the package versions, changes users will notice and any upgrade steps.
 
 1. Dispatch the release workflow on `master` with the versions of all families. The first preview:
 
@@ -211,8 +212,9 @@ All families go out together, each with the next number of the wave.
 
 2. When the run is green, compare the group with the list in the run's summary. Every entry must be ready.
 3. Promote the group. The packages become restorable within minutes of each other, not at the same moment.
-4. Create one tag and one GitHub release for the wave, for example `sdl2-2.32.0-preview.1`, at the commit of the run, and
-   copy the summary into it: each file with its SHA-512, the commit and who started the run. The release keeps that record.
+4. Create one tag and one GitHub release for the wave, for example `sdl2-2.32.0-preview.1`, at the commit of the run.
+   Copy that wave's changelog entry into the release description, followed by the run summary.
+   Keep each file with its SHA-512, the commit and who started the run.
 
 Stopping after step 2 is the rehearsal: delete the group and [the versions are free again](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L428-L437).
 The package names stay reserved.

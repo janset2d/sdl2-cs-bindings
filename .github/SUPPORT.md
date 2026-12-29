@@ -44,7 +44,8 @@ build too, or a function that SDL does not have, belongs to
 
 ### Security issues
 
-Never report a vulnerability in a public issue.
+Use [GitHub's private vulnerability report form](https://github.com/janset2d/sdl2-cs-bindings/security/advisories/new).
+Never report a vulnerability in a public issue. See the [security policy](../SECURITY.md) for the versions that receive fixes.
 
 ## Support policy
 

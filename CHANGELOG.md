@@ -1,0 +1,57 @@
+# Janset.SDL2 changelog
+
+## preview.2 (unreleased)
+
+### Upgrading from preview.1
+
+Update all Janset.SDL2 packages together. Use fresh build and publish folders once
+so that links and libraries left by preview.1 cannot interfere. If the project
+mixes the two package layouts, the build or publish stops with
+`JANSET_SDL_NATIVE_MIX` and names the older packages.
+
+### Linux and macOS
+
+The packages now carry the native libraries as ordinary files. The .NET SDK
+copies them on build and publish, so your build no longer needs to run `tar`.
+The C# API is unchanged.
+
+- A portable build or publish without `-r` includes SDL for the supported
+  platforms. You can use the same output on those systems.
+- Building or publishing no longer clears the native directory that other
+  packages share with SDL. In preview.1 this could remove a library such as
+  `libSkiaSharp.so` and cause a `DllNotFoundException` at startup.
+- Publishing from Windows for Linux or macOS now includes the native libraries.
+  For example, `dotnet publish -r linux-x64` on Windows used to leave SDL in
+  an archive that the program could not load.
+
+## [preview.1](https://github.com/janset2d/sdl2-cs-bindings/releases/tag/sdl2-2.32.0-preview.1)
+
+The first public preview supplies C# bindings for SDL2 and five companion
+libraries. Reference the managed package for each feature you use. NuGet
+brings in the matching native package and any required Core package.
+
+| Managed package | Package version | Bundled library |
+|---|---|---|
+| Janset.SDL2.Core | 2.32.0-preview.1 | SDL2 2.32.10 |
+| Janset.SDL2.Image | 2.8.0-preview.1 | SDL2_image 2.8.12 |
+| Janset.SDL2.Mixer | 2.8.0-preview.1 | SDL2_mixer 2.8.2 |
+| Janset.SDL2.Ttf | 2.24.0-preview.1 | SDL2_ttf 2.24.0 |
+| Janset.SDL2.Gfx | 1.1.0-preview.1 | SDL2_gfx 1.1.0 |
+| Janset.SDL2.Net | 2.2.0-preview.1 | SDL2_net 2.2.0 |
+
+The packages target .NET 10, .NET 11, .NET Framework 4.7.2 and .NET Standard 2.0.
+They include native libraries for Windows (x86, x64 and ARM64), Linux with
+glibc 2.27 or later (x64 and ARM64), and macOS 11 or later (x64 and ARM64).
+
+### Known limitations
+
+- On Linux and macOS, a build or publish without `-r` can remove native files
+  from other packages. Specify the target runtime, for example `-r linux-x64`.
+- To publish for Linux or macOS, run the publish command on Linux or macOS.
+  A Windows host leaves the libraries packed.
+- MIDI playback on Linux needs instrument patches and a TiMidity configuration.
+  The packages contain no instruments.
+- For scripts such as Arabic, set the font's script and text direction so
+  SDL_ttf joins the letters correctly.
+- In 32-bit processes on Windows, .NET 11.0.0 and 11.0.1 can return an incorrect
+  value from a native call.
