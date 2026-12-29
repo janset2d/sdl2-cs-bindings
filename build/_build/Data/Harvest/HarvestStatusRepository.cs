@@ -147,12 +147,13 @@ public sealed class HarvestStatusRepository(
         DeleteIfExists(summary);
         DeleteIfExists(_pathService.GetHarvestLibrarySummaryTempFile(libraryName));
 
-        foreach (var backup in _cakeContext.GetDirectories($"{licenses}.*.bak"))
+        foreach (var backup in _cakeContext.GetDirectories($"{licenses}.*.bak").Where(path => IsBackupOf(licenses, path)))
         {
             DeleteIfExists(backup);
         }
 
-        var backups = _cakeContext.GetFiles($"{manifest}.*.bak").Concat(_cakeContext.GetFiles($"{summary}.*.bak"));
+        FilePath[] receipts = [manifest, summary];
+        var backups = receipts.SelectMany(receipt => _cakeContext.GetFiles($"{receipt}.*.bak").Where(path => IsBackupOf(receipt, path)));
 
         foreach (var backup in backups)
         {
@@ -161,6 +162,10 @@ public sealed class HarvestStatusRepository(
             _cakeContext.DeleteFile(backup);
         }
     }
+
+    /// <summary>The swap puts a GUID between the name and <c>.bak</c>. Any other backup belongs to somebody else.</summary>
+    private static bool IsBackupOf(Cake.Core.IO.Path original, Cake.Core.IO.Path backup)
+        => Guid.TryParseExact(backup.FullPath[(original.FullPath.Length + 1)..^".bak".Length], "N", out _);
 
     private void DeleteIfExists(DirectoryPath path)
     {
