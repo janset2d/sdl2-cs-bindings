@@ -1,6 +1,6 @@
 # Repository Workflow
 
-Date: 2026-12-27
+Date: 2026-12-29
 
 Claims, temporary work, Deviation and Documentation sessions are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -58,17 +58,34 @@ earlier conversation. So the lead sends:
 
 A correction that holds for later work too goes into the canon, not only into the memory of the lead.
 
+## Where work stands
+
+Each question has one home:
+
+| Question | Home |
+|---|---|
+| What is the work, why, what has to happen first, when is it done, what was decided about it? | The GitHub issue |
+| Which release does it belong to, what comes first, is somebody on it? | The [project board](https://github.com/orgs/janset2d/projects/1): the field `When`, the order inside it, `Status` |
+| Where does the project go? | The [roadmap](../ROADMAP.md), which also names the open questions and the known gaps |
+
+An issue names its conditions and deadlines with the reason, such as "after #356, because …", and does not repeat the release
+that the board gives it. The board follows the conditions: when the two disagree, settle it before the work starts, and never by
+the board alone. A place on the board is a plan; it is no permission to start and no promise of a date. Nobody works on an issue
+under `To decide`. The board holds issues of this repository only, without drafts and private notes. Milestones are not used.
+When the board cannot be read, say that the order is unknown.
+
 ## Findings
 
 A finding that the change at hand does not fix gets a record before the work moves on.
 
 Product, test and documentation findings become GitHub issues. Capture current reality, why it
 matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
-an optional `platform:*` label, and an existing milestone; all that the next public release waits for goes into its milestone. A new issue starts at `needs-triage`;
+an optional `platform:*` label, and put the issue on the [board](#where-work-stands). When the maintainer has not decided its time, the issue says that it is a proposal.
+An issue from outside gets its place from whoever triages it. A new issue starts at `needs-triage`;
 [the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
 An issue or a pull request that waits for a decision of the maintainer has the label `ready-for-human`, and loses it with the answer.
 A review or an audit that finds two rules in conflict files the issue before it ends: a report that only mentions it is
-read once. Deferred work has an issue, and the roadmap names it in one line under the time it belongs to. Close a declined issue as not
+read once. Deferred work has an issue with its place on the board. Close a declined issue as not
 planned, with the reason. A finding about process alone, and process records such as plans, handoffs and ledgers, live in the private
 companion repository.
 
@@ -237,6 +254,6 @@ Read pins from [central package management](../../Directory.Packages.props), the
 ## Documentation sessions
 
 Research and decision sessions end with a documentation pass. Current canon or ADR updates when a decision
-changes, and operational state in the roadmap, land here as one coherent commit. The chronological research
+changes land here as one coherent commit; the issue and the board follow in the same session. The chronological research
 log (question -> finding -> decision) and topic evidence go to the private companion repository, and canon
 cites them by date and title ([documentation](documentation.md#references)).
