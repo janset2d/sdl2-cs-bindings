@@ -55,7 +55,8 @@ public static class ServiceCollectionExtensions
                 throw new InvalidOperationException("manifest.json requires a non-empty runtimes section.");
             }
 
-            var runtimeInfo = manifest.Runtimes.Single(r => string.Equals(r.Rid, rid, StringComparison.Ordinal));
+            var runtimeInfo = manifest.Runtimes.SingleOrDefault(r => string.Equals(r.Rid, rid, StringComparison.Ordinal))
+                ?? throw new InvalidOperationException($"Unknown runtime '{rid}'. Known runtimes: {string.Join(", ", manifest.Runtimes.Select(r => r.Rid))}.");
 
             return new RuntimeProfile(runtimeInfo, manifest.SystemExclusions);
         });
