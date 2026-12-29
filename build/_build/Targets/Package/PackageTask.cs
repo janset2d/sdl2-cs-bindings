@@ -93,7 +93,7 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
             throw new CakeException(
                 "Package task refused to proceed: cross-family dependency resolvability [G58] detected " +
                 $"{crossFamilyValidation.Checks.Count(check => check.IsError)} unresolved dependency/dependencies. " +
-                "Either include the missing families in --explicit-version, or (post-C feed-probe wiring) pass --feed <URL> to enable target-feed resolution.");
+                "Resolve versions with the missing families included, then pass the updated mapping to Package with --versions-file.");
         }
 
         var families = ResolveSelectedFamilies(versions, manifest);

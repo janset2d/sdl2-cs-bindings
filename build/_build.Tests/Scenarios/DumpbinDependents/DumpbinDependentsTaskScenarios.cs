@@ -1,6 +1,5 @@
 using Build.Targets.DumpbinDependents;
 using Build.Tests.Fixtures;
-using Cake.Core.Diagnostics;
 
 namespace Build.Tests.Scenarios.DumpbinDependents;
 
@@ -33,29 +32,15 @@ public sealed class DumpbinDependentsTaskScenarios
     }
 
     [Test]
-    public async Task RunAsync_Should_Throw_When_Dll_Is_Missing()
+    [Arguments(null)]
+    [Arguments("artifacts/missing.dll")]
+    public async Task RunAsync_Should_Fail_When_Input_Is_Missing(string? path)
     {
-        var world = FakeCakeWorld.CreateWindows();
+        var world = FakeCakeWorld.CreateWindows().WithDlls(path is null ? [] : [path]);
 
-        var host = new TargetTestHost<DumpbinDependentsTask>(world);
-        var result = await host.RunAsync();
+        var result = await new TargetTestHost<DumpbinDependentsTask>(world).RunAsync();
 
         await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains("--dll");
-    }
-
-    [Test]
-    public async Task RunAsync_Should_Warn_But_Not_Throw_When_Dll_File_Does_Not_Exist()
-    {
-        var world = FakeCakeWorld.CreateWindows()
-            .WithProcessResult("dumpbin.exe", exitCode: 0, stdOut: "    (no deps)\n")
-            .WithToolPath("C:/dumpbin/dumpbin.exe")
-            .WithDll("artifacts/missing.dll");
-
-        var host = new TargetTestHost<DumpbinDependentsTask>(world);
-        var result = await host.RunAsync();
-
-        await Assert.That(result.Success).IsTrue();
-        await Assert.That(world.Log.HasMessage(LogLevel.Warning, "File not found")).IsTrue();
+        await Assert.That(result.Exception!.Message).Contains(path ?? "--dll");
     }
 }

@@ -215,6 +215,6 @@ public sealed class CsprojPackContractValidator(IFileSystem fileSystem) : ICspro
     {
         var normalizedA = a.Replace('\\', '/').TrimEnd('/');
         var normalizedB = b.Replace('\\', '/').TrimEnd('/');
-        return string.Equals(normalizedA, normalizedB, StringComparison.OrdinalIgnoreCase);
+        return string.Equals(normalizedA, normalizedB, StringComparison.Ordinal);
     }
 }

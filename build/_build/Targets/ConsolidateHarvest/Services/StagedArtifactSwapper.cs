@@ -1,27 +1,19 @@
 using Cake.Common.IO;
 using Cake.Core;
+using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 
 namespace Build.Targets.ConsolidateHarvest.Services;
 
 /// <summary>
-/// Atomic swap helper for the staged-replace pattern: writers stage everything to .tmp
-/// siblings first, then the swapper deletes the old final + moves the .tmp into place.
-/// Not truly atomic — IFile/IDirectory.Move don't expose replace overloads — but a crash
-/// mid-flight preserves either the old final (delete-old hasn't happened) or the new
-/// just-moved final, never wipes both. The next consolidation run re-stages from scratch
-/// if it observes a missing final + present .tmp.
+/// Replaces one staged artifact at a time. A failed move triggers restoration of the
+/// previous artifact. A crash between renames can leave it under its backup name.
 /// </summary>
 public sealed class StagedArtifactSwapper(ICakeContext cakeContext)
 {
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
 
-    /// <summary>
-    /// Replaces <paramref name="final"/> with <paramref name="temp"/>. No-op if temp is
-    /// missing. Deletes the existing final before move so platforms without rename-replace
-    /// semantics behave consistently.
-    /// </summary>
-    public void SwapAtomic(FilePath final, FilePath temp)
+    public void Replace(FilePath final, FilePath temp)
     {
         ArgumentNullException.ThrowIfNull(final);
         ArgumentNullException.ThrowIfNull(temp);
@@ -31,19 +23,17 @@ public sealed class StagedArtifactSwapper(ICakeContext cakeContext)
             return;
         }
 
-        if (_cakeContext.FileExists(final))
+        if (!_cakeContext.FileExists(final))
         {
-            _cakeContext.DeleteFile(final);
+            _cakeContext.FileSystem.GetFile(temp).Move(final);
+            return;
         }
 
-        _cakeContext.FileSystem.GetFile(temp).Move(final);
+        var backup = new FilePath($"{final.FullPath}.{Guid.NewGuid():N}.bak");
+        MoveWithRollback(final, temp, backup, static (system, source, destination) => system.GetFile(source).Move(destination));
     }
 
-    /// <summary>
-    /// Directory variant of <see cref="SwapAtomic(FilePath, FilePath)"/>. Recursive +
-    /// force delete on the existing final so non-empty trees swap cleanly.
-    /// </summary>
-    public void SwapAtomic(DirectoryPath final, DirectoryPath temp)
+    public void Replace(DirectoryPath final, DirectoryPath temp)
     {
         ArgumentNullException.ThrowIfNull(final);
         ArgumentNullException.ThrowIfNull(temp);
@@ -53,11 +43,62 @@ public sealed class StagedArtifactSwapper(ICakeContext cakeContext)
             return;
         }
 
-        if (_cakeContext.DirectoryExists(final))
+        if (!_cakeContext.DirectoryExists(final))
         {
-            _cakeContext.DeleteDirectory(final, new DeleteDirectorySettings { Recursive = true, Force = true });
+            _cakeContext.FileSystem.GetDirectory(temp).Move(final);
+            return;
         }
 
-        _cakeContext.FileSystem.GetDirectory(temp).Move(final);
+        var backup = new DirectoryPath($"{final.FullPath}.{Guid.NewGuid():N}.bak");
+        MoveWithRollback(final, temp, backup, static (system, source, destination) => system.GetDirectory(source).Move(destination));
+    }
+
+    private void MoveWithRollback<TPath>(TPath final, TPath temp, TPath backup, Action<IFileSystem, TPath, TPath> move)
+        where TPath : Cake.Core.IO.Path
+    {
+        var system = _cakeContext.FileSystem;
+        move(system, final, backup);
+
+        try
+        {
+            move(system, temp, final);
+        }
+        catch (Exception moveError)
+        {
+            try
+            {
+                move(system, backup, final);
+            }
+            catch (Exception restoreError)
+            {
+                throw new CakeException(
+                    $"Could not replace '{final.FullPath}': {moveError.Message}. Could not restore it from '{backup.FullPath}': {restoreError.Message}. The backup remains there.",
+                    new AggregateException(moveError, restoreError));
+            }
+
+            throw;
+        }
+
+        DeleteBackup(backup);
+    }
+
+    private void DeleteBackup(Cake.Core.IO.Path backup)
+    {
+        try
+        {
+            if (backup is FilePath file)
+            {
+                _cakeContext.FileSystem.GetFile(file).Attributes &= ~FileAttributes.ReadOnly;
+                _cakeContext.DeleteFile(file);
+            }
+            else if (backup is DirectoryPath directory)
+            {
+                _cakeContext.DeleteDirectory(directory, new DeleteDirectorySettings { Recursive = true, Force = true });
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            _cakeContext.Log.Warning("Could not delete backup '{0}': {1}", backup.FullPath, error.Message);
+        }
     }
 }

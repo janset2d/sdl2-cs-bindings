@@ -2,10 +2,7 @@ namespace Build.Validation.Models;
 
 /// <summary>
 /// Outcome of a single cross-family dependency resolvability check (release-guardrails [G58]).
-/// Each satellite family's <c>depends_on</c> entry produces one check; the satellite is
-/// "resolvable" iff its declared dependency can be satisfied either from within the current
-/// scope (the in-flight <c>PackageFamilyVersionSet</c>) or — Pack stage only with
-/// <c>--feed</c> — from a target feed.
+/// Each satellite family's <c>depends_on</c> entry must be in the resolved version set.
 /// </summary>
 /// <remarks>
 /// The current validator returns <see cref="InScope"/> and <see cref="Missing"/> only.

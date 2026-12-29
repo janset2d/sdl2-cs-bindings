@@ -1,3 +1,4 @@
+using Build.Data;
 using Build.Targets.OtoolAnalyze;
 using Build.Tests.Fixtures;
 
@@ -5,6 +6,28 @@ namespace Build.Tests.Scenarios.OtoolAnalyze;
 
 public sealed class OtoolAnalyzeTaskScenarios
 {
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RunAsync_Should_Name_All_Missing_Libraries_Before_Analysis(bool includeExisting)
+    {
+        var world = FakeCakeWorld.CreateOsx();
+
+        if (includeExisting)
+        {
+            world.WithOtoolLibrary();
+        }
+
+        world.WithDll("first.dylib").WithDll("second.dylib");
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Exception!.Message).Contains("first.dylib");
+        await Assert.That(result.Exception.Message).Contains("second.dylib");
+        await Assert.That(world.ProcessInvocations).IsEmpty();
+    }
+
     [Test]
     public async Task RunAsync_Should_Render_Analysis_Section_When_Dll_Is_Provided()
     {
@@ -36,9 +59,9 @@ public sealed class OtoolAnalyzeTaskScenarios
     {
         var world = FakeCakeWorld.CreateOsx()
             .WithProcessResult("otool", exitCode: 0,
-                stdOut: "vcpkg_installed/x64-osx-dynamic/lib/libfoo.dylib:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1319.100.3)\n")
+                stdOut: "vcpkg_installed/x64-osx-hybrid/lib/libfoo.dylib:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1319.100.3)\n")
             .WithToolPath("/usr/bin/otool")
-            .WithTextFile("vcpkg_installed/x64-osx-dynamic/lib/libfoo.dylib", "binary");
+            .WithTextFile("vcpkg_installed/x64-osx-hybrid/lib/libfoo.dylib", "binary");
 
         var host = CreateHost(world);
         var result = await host.RunAsync();
@@ -49,22 +72,22 @@ public sealed class OtoolAnalyzeTaskScenarios
     }
 
     [Test]
-    public async Task RunAsync_Should_Warn_When_No_Vcpkg_Triplet_Exists()
+    public async Task RunAsync_Should_Fail_When_No_Vcpkg_Triplet_Exists()
     {
         var world = FakeCakeWorld.CreateOsx();
 
         var host = CreateHost(world);
         var result = await host.RunAsync();
 
-        await Assert.That(result.Success).IsTrue();
-        await Assert.That(world.AnsiConsole.Output).Contains("Vcpkg lib directory not found");
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Exception!.Message).Contains("x64-osx-hybrid/lib");
     }
 
     [Test]
     public async Task RunAsync_Should_Warn_When_Vcpkg_Triplet_Has_No_Dylibs()
     {
         var world = FakeCakeWorld.CreateOsx()
-            .WithTextFile("vcpkg_installed/x64-osx-dynamic/lib/.placeholder", "");
+            .WithTextFile("vcpkg_installed/x64-osx-hybrid/lib/.placeholder", "");
 
         var host = CreateHost(world);
         var result = await host.RunAsync();
@@ -76,6 +99,6 @@ public sealed class OtoolAnalyzeTaskScenarios
     private static TargetTestHost<OtoolAnalyzeTask> CreateHost(FakeCakeWorld world)
     {
         return new TargetTestHost<OtoolAnalyzeTask>(world)
-            .WithServices(services => services.AddOtoolAnalyzeTarget());
+            .WithServices(services => services.AddData().AddOtoolAnalyzeTarget());
     }
 }

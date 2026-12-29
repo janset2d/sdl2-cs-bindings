@@ -1,8 +1,10 @@
+using Build.Data.Manifest;
 using Build.Host;
 using Build.Targets.OtoolAnalyze.Reporting;
 using Build.Targets.OtoolAnalyze.Services;
 using Build.Tools.Otool;
 using Cake.Common.IO;
+using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using Cake.Frosting;
@@ -10,10 +12,9 @@ using Cake.Frosting;
 namespace Build.Targets.OtoolAnalyze;
 
 [TaskName("Otool-Analyze")]
-public sealed class OtoolAnalyzeTask(OtoolReporter reporter) : AsyncFrostingTask<BuildContext>
+public sealed class OtoolAnalyzeTask(OtoolReporter reporter, IManifestRepository manifestRepository) : AsyncFrostingTask<BuildContext>
 {
-    private static readonly string[] OsxTriplets = ["x64-osx-dynamic", "arm64-osx-dynamic"];
-
+    private readonly IManifestRepository _manifestRepository = manifestRepository ?? throw new ArgumentNullException(nameof(manifestRepository));
     private readonly OtoolReporter _reporter = reporter ?? throw new ArgumentNullException(nameof(reporter));
 
     public override async Task RunAsync(BuildContext context)
@@ -36,42 +37,36 @@ public sealed class OtoolAnalyzeTask(OtoolReporter reporter) : AsyncFrostingTask
 
     private async Task AnalyzeSpecificLibrariesAsync(BuildContext context)
     {
+        var missing = context.Dlls.Where(path => !context.FileExists(path)).ToArray();
+
+        if (missing.Length > 0)
+        {
+            throw new CakeException($"Libraries not found: {string.Join(", ", missing)}");
+        }
+
         foreach (var libraryPath in context.Dlls)
         {
-            var file = context.File(libraryPath);
-
-            if (!context.FileExists(file))
-            {
-                context.Log.Warning("File not found: {0}", file.Path);
-                continue;
-            }
-
-            await AnalyzeOneAsync(context, file);
+            await AnalyzeOneAsync(context, context.File(libraryPath));
         }
     }
 
     private async Task AnalyzeVcpkgLibrariesAsync(BuildContext context)
     {
-        DirectoryPath? vcpkgLibDir = null;
+        var manifest = _manifestRepository.Load();
+        var directories = manifest.Runtimes
+            .Where(runtime => runtime.Rid.StartsWith("osx-", StringComparison.Ordinal))
+            .Select(runtime => new { runtime.Triplet, Path = context.Paths.GetVcpkgInstalledLibDir(runtime.Triplet) })
+            .ToArray();
+        var installed = directories.FirstOrDefault(directory => context.DirectoryExists(directory.Path));
 
-        foreach (var triplet in OsxTriplets)
+        if (installed is null)
         {
-            var testDir = context.Paths.GetVcpkgInstalledLibDir(triplet);
-
-            if (context.DirectoryExists(testDir))
-            {
-                vcpkgLibDir = testDir;
-                _reporter.WriteVcpkgFoundForTriplet(triplet);
-                break;
-            }
+            var attempted = directories.Length == 0 ? "no macOS runtimes in the manifest" : string.Join(", ", directories.Select(dir => dir.Path.FullPath));
+            throw new CakeException($"Vcpkg lib directory not found: {attempted}");
         }
 
-        if (vcpkgLibDir is null)
-        {
-            _reporter.WriteVcpkgNotFoundWarning(OsxTriplets);
-            return;
-        }
-
+        _reporter.WriteVcpkgFoundForTriplet(installed.Triplet);
+        var vcpkgLibDir = installed.Path;
         var dylibFiles = context.GetFiles($"{vcpkgLibDir}/*.dylib").ToList();
 
         if (dylibFiles.Count == 0)
