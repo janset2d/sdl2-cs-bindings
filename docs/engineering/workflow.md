@@ -53,11 +53,33 @@ earlier conversation. So the lead sends:
 - **With the brief:** the pages from [Task Routing](../../AGENTS.md#task-routing) for the part, and [build/AGENTS.md](../../build/AGENTS.md)
   for work under [build](../../build/), because workers started at the repository root may not load those scoped rules; the
   maintainer's decisions about the part in his own words, as far as the canon does not have them; the approved price.
+  For each part, name the maintainer's words or the recorded decision that authorizes it, the supported user or contributor who would
+  notice its absence, and the one-time and recurring costs. An issue or a plan alone grants no authority.
 - **While the work runs:** every new rule or decision of the maintainer, and every change on `master` that touches the part.
   They go to each running agent, reviewers included, when they arrive and not with the next question. After each merge
   the lead looks whom it touches.
 
 A correction that holds for later work too goes into the canon, not only into the memory of the lead.
+
+Before the first edit, each writer, and before the first finding, each reviewer:
+
+1. **reads in full** every `AGENTS.md` of the repository, every page of [docs/engineering](./), and the architecture pages and
+   decision records that Task Routing names for the part. The context that this takes is no reason to read less, to read a
+   summary or to skip a page;
+2. **knows the whole project that the part belongs to.** For the build host that is all of [build/_build](../../build/_build/): host, paths
+   and runtime, targets, tools and aliases, data, validation, the [manifest](../../build/manifest.json), its tests and whoever calls it.
+   Work outside the generator may leave out `GenerateBindings`;
+3. **answers with a list:** what the part needs, and for each need the code, file or upstream feature that already gives it, with path
+   and line. What is new says where the writer looked and found nothing. Before adding a mechanism to fix a reported problem, show a
+   failing run or a minimal reproduction and the specific gap in the existing tool or repository output. If that output already meets
+   the need, remove the duplicate.
+
+The lead reads that list before the edit starts. An agent that cannot read this much gets no work, and a part whose existing code the
+lead cannot name is not ready to hand over.
+
+The lead does the same reading, and does it again at the start of a session, after its context was compacted and when these pages or that
+project changed on `master`; a summary does not carry it over. The lead reads each final diff line by line before calling it ready: a
+green CI and a review do not replace that.
 
 ## Where work stands
 
