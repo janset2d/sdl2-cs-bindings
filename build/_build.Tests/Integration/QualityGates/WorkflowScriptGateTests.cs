@@ -16,6 +16,8 @@ public sealed partial class WorkflowScriptGateTests
         var found = WorkflowFiles.Paths
             .SelectMany(path => Find(path, RepositoryFiles.ReadText(path)!))
             .Concat(RepositoryFiles.Tracked.Where(path => !path.StartsWith("external/", StringComparison.Ordinal) && Script().IsMatch(path)).Select(path => $"script {path}"))
+            .GroupBy(entry => entry, StringComparer.Ordinal)
+            .Select(same => same.Count() == 1 ? same.Key : $"{same.Key} ({same.Count()} times)")
             .ToHashSet(StringComparer.Ordinal);
         string[] changes = [.. found.Except(allowed, StringComparer.Ordinal), .. allowed.Except(found, StringComparer.Ordinal).Select(entry => $"gone, remove the entry: {entry}")];
 
@@ -107,6 +109,8 @@ public sealed partial class WorkflowScriptGateTests
         RegexOptions.ExplicitCapture | RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, Timeout.Infinite)]
     private static partial Regex Logic();
 
-    [GeneratedRegex(@"(^[ ]*|[;&|(][ ]*)(python[0-9.]*|node|perl|ruby)(?![-\w])", RegexOptions.ExplicitCapture | RegexOptions.Multiline, Timeout.Infinite)]
+    [GeneratedRegex(
+        @"(^[ ]*|[;&|(][ ]*)(python[0-9.]*|node|perl|ruby)(?![-\w])",
+        RegexOptions.ExplicitCapture | RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, Timeout.Infinite)]
     private static partial Regex Interpreter();
 }

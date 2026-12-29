@@ -56,6 +56,14 @@ public sealed partial class WorkflowRunnerGateTests
     }
 
     [Test]
+    [Arguments("dotnet-version: 8.0.x")]
+    [Arguments("dotnet-version: |\n  8.0.400\n")]
+    [Arguments("for channel in 8.0; do")]
+    [Arguments("./dotnet-install.ps1 -Channel 8.0 -Runtime dotnet")]
+    public async Task An_Installed_DotNet_Should_Be_Found(string text) =>
+        await Assert.That(InstalledDotNet().Matches(text).Select(match => match.Groups["version"].Value)).IsEquivalentTo(["8.0"], CollectionOrdering.Matching);
+
+    [Test]
     public async Task RunnerLabels_Should_Be_Manifest_Runners()
     {
         var runners = WorkflowFiles.ManifestRunners;
@@ -90,7 +98,7 @@ public sealed partial class WorkflowRunnerGateTests
 
     /// <summary>Each version on a line of setup-dotnet or dotnet-install, and each one in a list below it.</summary>
     [GeneratedRegex(
-        @"(?<=(dotnet-version:|dotnet-install|channel)[^\n]*[^\n.0-9])\b(?<version>[0-9]+\.[0-9]+)|^[ -]*(?<version>[0-9]+\.[0-9]+)\.x[ ]*\r?$",
+        @"(?<=(dotnet-version:|dotnet-install|channel)[^\n]*[^\n.0-9])\b(?<version>[0-9]+\.[0-9]+)|^[ -]*(?<version>[0-9]+\.[0-9]+)(\.[0-9x]+)?[ ]*\r?$",
         RegexOptions.ExplicitCapture | RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, Timeout.Infinite)]
     private static partial Regex InstalledDotNet();
 }
