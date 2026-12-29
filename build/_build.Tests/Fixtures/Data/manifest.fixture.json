@@ -427,21 +427,21 @@
             {
               "name": "SDL_RWops",
               "header": "SDL_rwops.h",
-              "reason": "Header declares full struct body with function-pointer fields (size/seek/read/write/close) plus subclass state (FileRWops, MemoryRWops, custom user implementations). Field offsets are unsafe to expose because the actual layout depends on the runtime subclass. Constitution L293-302 mandates opaque emit.",
+              "reason": "Header declares full struct body with function-pointer fields (size/seek/read/write/close) plus subclass state (FileRWops, MemoryRWops, custom user implementations). Field offsets are unsafe to expose because the actual layout depends on the runtime subclass.",
               "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_RWops",
               "wiki_evidence": "This is the read/write operation structure -- very basic."
             },
             {
               "name": "SDL_SysWMinfo",
               "header": "SDL_syswm.h",
-              "reason": "Platform-dependent union (X11, Wayland, Cocoa, Win32, KMSDRM, ...). The union layout varies by build platform via #if defined(SDL_VIDEO_DRIVER_*) and is unsafe to expose in a cross-platform binding because the active member depends on runtime platform, not on the .NET caller's compile-time selection. Constitution L293-302 mandates opaque emit.",
+              "reason": "Platform-dependent union (X11, Wayland, Cocoa, Win32, KMSDRM, ...). The union layout varies by build platform via #if defined(SDL_VIDEO_DRIVER_*) and is unsafe to expose in a cross-platform binding because the active member depends on runtime platform, not on the .NET caller's compile-time selection.",
               "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMinfo",
               "wiki_evidence": "The custom window manager information structure."
             },
             {
               "name": "SDL_SysWMmsg",
               "header": "SDL_syswm.h",
-              "reason": "Platform-dependent union mirroring SDL_SysWMinfo (same #if defined(SDL_VIDEO_DRIVER_*) layout variance). Same opaque rationale: cross-platform binding cannot safely expose platform-conditional union members. Constitution L293-302 mandates opaque emit.",
+              "reason": "Platform-dependent union mirroring SDL_SysWMinfo (same #if defined(SDL_VIDEO_DRIVER_*) layout variance). Same opaque rationale: cross-platform binding cannot safely expose platform-conditional union members.",
               "wiki_url": "https://wiki.libsdl.org/SDL2/SDL_SysWMmsg",
               "wiki_evidence": "The custom event structure."
             }
@@ -449,11 +449,11 @@
           "excluded_candidates": [
             {
               "name": "SDL_BlitMap",
-              "reason": "Field-scope only (SDL_Surface.map private field), no public API consumes or returns it. Header tags it as opaque + Private. SDL3 removed it entirely (replaced with `void* reserved`). Peer convention: SDL2-CS, Chroma-2D, flibit-SDL3 all use `IntPtr map` at the field. Per Constitution §\"Opaque Handles\" Implementation mechanism: field-scope-only opaques drop to nint via RSP --remap instead of Pattern B. See rsp/per-header/SDL_surface.rsp."
+              "reason": "Field-scope only (SDL_Surface.map private field), no public API consumes or returns it. Header tags it as opaque + Private. SDL3 removed it entirely (replaced with `void* reserved`). Peer convention: SDL2-CS, Chroma-2D, flibit-SDL3 all use `IntPtr map` at the field. Handles used only in fields drop to nint via RSP --remap instead of Pattern B. See rsp/per-header/SDL_surface.rsp."
             },
             {
               "name": "SDL_iconv_t",
-              "reason": "BCL-Replaceable Helper Exclusion Policy (Constitution §\"BCL-Replaceable Helper Exclusion Policy\"): SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
+              "reason": "SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
             },
             {
               "name": "SDL_GLContext",
