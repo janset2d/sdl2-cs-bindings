@@ -122,7 +122,7 @@ preview.1 link left in the old folder. Both portable and runtime-specific output
 
 On those Unix hosts a fresh build and publish with Core's native assets excluded must contain
 neither Core file. The fixture supplies the earlier Core with [one link](native-build.md#supplying-core).
-Each import order starts a new process and checks the resolved path and hash of that Core,
+Each import order starts a new process and checks the resolved path of that Core,
 the packaged satellites and their shared error state.
 
 A portable application and a test run by `dotnet test` reach Image through a class library
