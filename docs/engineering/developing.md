@@ -152,6 +152,20 @@ dotnet run --file tools.cs -- setup --source=local --no-clean
 On Linux, setup would replace the libraries of the host's own RID with ones that need the host's glibc. Run the targets ResolveVersionsFromManifest,
 ConsolidateHarvest and Package of the [manual pipeline](#manual-pipeline-for-diagnosis) there instead.
 
+### Run the Linux packages in Docker
+
+From a checkout with the Linux packages in `artifacts/packages` and their matching versions
+file, run this on the Docker host, outside the builder container.
+
+```pwsh
+dotnet run --file tools.cs -- build --target LinuxRuntimeSmoke --rid linux-x64 --versions-file artifacts/resolve-versions/versions.json
+```
+
+Use `linux-arm64` on an ARM64 Docker host. Run each architecture natively. The containers
+need network access for the images, Ubuntu packages and scout archive. A host build that
+links to a newer glibc can fail on Ubuntu 18.04. Use packages from the Linux builder to
+test the release floor. See [the checks for each architecture](quality-gates.md#ci).
+
 ## Manual pipeline for diagnosis
 
 Prefer setup or ci-sim. For a specific stage investigation, bootstrap

@@ -13,6 +13,7 @@ using Build.Targets.Package;
 using Build.Targets.PackageConsumerSmoke;
 using Build.Targets.PreFlightCheck;
 using Build.Targets.VerifyClones;
+using Build.Tools.Docker;
 using Build.Validation;
 using Cake.Core.IO;
 using Microsoft.Extensions.DependencyInjection;
@@ -64,6 +65,7 @@ internal static class EntryPoint
             .AddConsolidateHarvest()
             .AddPackage()
             .AddPackageConsumerSmoke()
+            .AddSingleton<DockerRunTool>()
             .AddVerifyClones();
     }
 

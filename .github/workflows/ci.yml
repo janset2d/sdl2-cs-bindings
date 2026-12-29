@@ -46,6 +46,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+          fetch-depth: 2
       - uses: ./.github/actions/dotnet-setup
       - name: Install what the SDL libraries need to build
         run: |
@@ -69,6 +70,25 @@ jobs:
         run: |
           git add --intent-to-add src
           git diff --exit-code --stat -p HEAD -- src
+      - name: Run changed native packages on current glibc
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- src/native 'src/**/*.csproj' 'src/Directory.Build.*' \
+            build/_build/Targets/{Harvest,ConsolidateHarvest,Package,PackageConsumerSmoke,LinuxRuntimeSmoke,VerifyGlibcFloor,NativeSmoke} \
+            build/_build/Data/{Harvest,Manifest,NativePackageMetadata,ProjectMetadata,Versions} \
+            build/_build/Tools/{Docker,Dumpbin,ForwardingLibrary,Ldd,NativeSmoke,Otool,Readelf,Tar,Vcpkg} \
+            build/_build/Validation/{Conventions,Harvesting,Manifest,NativeSmoke,Packaging,Vcpkg,Versioning} \
+            build/manifest.json build/msbuild tests/smoke-tests tests/abi-tests/TestAssets 'vcpkg*' external/vcpkg \
+            docker/linux-builder.Dockerfile 'Directory.*' global.json tools.cs .github/actions/vcpkg-setup .github/workflows/{ci,release}.yml)
+          if [[ -z "$changed" ]]; then exit 0; fi
+          versions=artifacts/resolve-versions/versions.json
+          cake=(dotnet run --file tools.cs -- build --target)
+          "${cake[@]}" ResolveVersionsFromManifest --suffix="ci.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" --versions-file "$versions"
+          "${cake[@]}" Harvest --rid linux-x64
+          "${cake[@]}" ConsolidateHarvest
+          "${cake[@]}" Package --versions-file "$versions"
+          "${cake[@]}" LinuxRuntimeSmoke --rid linux-x64 --versions-file "$versions"
       - name: Test the ClangSharp native reader
         if: ${{ !cancelled() }}
         timeout-minutes: 15

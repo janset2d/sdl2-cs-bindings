@@ -53,6 +53,7 @@ The native build matrix covers seven desktop RIDs:
 **Linux requires glibc 2.27 or newer**, as .NET itself does: for example Ubuntu 18.04, Debian 10 or RHEL 8. musl-based systems such as Alpine are not covered by these
 Linux assets. The host must also provide the normal OS libraries required by SDL; bundled codecs
 do not remove all operating-system dependencies.
+For a Linux game on Steam, see [Choosing the Steam runtime and SDL2 library](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/guides/steam.md).
 
 **macOS requires 11.0 or newer.** .NET 10 and 11 themselves need a newer one.
 

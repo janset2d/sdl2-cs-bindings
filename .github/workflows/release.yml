@@ -14,6 +14,7 @@
 # - consolidate-harvest merges the per-RID harvest artifacts.
 # - pack creates the nupkg set from consolidated harvest output and versions.json.
 # - consumer-smoke re-enters the same RID matrix to install and test the packed artifacts.
+# - linux-runtimes runs the consumer in Docker. run-from-windows starts the outputs published on Windows.
 #
 # Staging publish runs for explicit workflow_dispatch with publish-staging checkbox.
 # Public publish runs for explicit workflow_dispatch with publish-public checkbox. It fills a private
@@ -351,6 +352,99 @@ jobs:
           --rid ${{ matrix.rid }}
           --versions-file ${{ env.VERSIONS_FILE }}
 
+  linux-runtimes:
+    needs: [pack]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, runner: ubuntu-24.04 }
+          - { rid: linux-arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/dotnet-setup
+      - uses: ./.github/actions/cake-host
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
+          path: artifacts/packages
+      - uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - run: dotnet ./cake-host/Build.dll --target LinuxRuntimeSmoke --rid ${{ matrix.rid }} --versions-file ${{ env.VERSIONS_FILE }}
+
+  publish-on-windows:
+    needs: [pack]
+    runs-on: windows-2025-vs2026
+    outputs:
+      consumer-id: ${{ steps.consumer.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/dotnet-setup
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
+          path: artifacts/packages
+      - uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - name: Publish a portable program and one for each destination
+        shell: pwsh
+        run: |
+          $source = "$PWD/tests/smoke-tests/package-smoke"
+          $project = "$env:RUNNER_TEMP/Consumer/Consumer.csproj"
+          New-Item -ItemType Directory -Path (Split-Path $project)
+          Copy-Item "$source/Consumer.csproj.in" $project
+          $versions = Get-Content $env:VERSIONS_FILE -Raw | ConvertFrom-Json -AsHashtable
+          $properties = foreach ($family in $versions.Keys) {
+            "-p:Janset$($family.Replace('-', ''))PackageVersion=$($versions[$family])"
+          }
+          foreach ($name in 'portable', 'linux-x64', 'linux-arm64', 'osx-arm64') {
+            $runtime = @(if ($name -ne 'portable') { '-r', $name })
+            dotnet publish $project -c Release -o "published/$name" @runtime --self-contained false @properties `
+              -p:ConsumerFramework=net11.0 "-p:ConsumerFeed=$PWD/artifacts/packages" "-p:ConsumerSource=$source"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@v7
+        id: consumer
+        with:
+          name: consumer-from-windows
+          path: published/
+          if-no-files-found: error
+
+  run-from-windows:
+    needs: [pack, publish-on-windows]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, runner: ubuntu-24.04 }
+          - { rid: linux-arm64, runner: ubuntu-24.04-arm }
+          - { rid: osx-arm64, runner: macos-26 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/dotnet-setup
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
+          path: artifacts/packages
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.publish-on-windows.outputs.consumer-id }}
+          path: published
+      - name: Start both programs exactly as published
+        shell: bash
+        run: |
+          for name in portable ${{ matrix.rid }}; do
+            for order in core satellite; do
+              dotnet "published/$name/Consumer.dll" --order "$order" --work artifacts/packages/*.Native.*.nupkg
+            done
+          done
+
   publish-staging:
     # Pushes the packed nupkgs to the GitHub Packages internal feed.
     # Dispatch stays checkbox-gated; scheduled runs never publish.
@@ -358,7 +452,7 @@ jobs:
     # 'packages: read' default. PublishTaskRunner refuses to push 'local.*' prerelease
     # versions so a stray operator dispatch can never leak a local-pack into staging.
     name: Publish (Staging)
-    needs: [consumer-smoke]
+    needs: [pack, consumer-smoke, linux-runtimes, run-from-windows]
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-staging == true }}
     runs-on: ubuntu-24.04
     permissions:
@@ -373,7 +467,7 @@ jobs:
       - name: Download nupkg artifacts
         uses: actions/download-artifact@v8
         with:
-          name: nupkg-output
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
           path: artifacts/packages
       - name: Download versions.json
         uses: actions/download-artifact@v8
@@ -392,7 +486,7 @@ jobs:
     # Uploads the packages that consumer-smoke tested, by the same artifact ID, into a private staging
     # group on nuget.org. The key comes from Trusted Publishing, lives one hour and may only stage.
     name: Publish (Public)
-    needs: [pack, consumer-smoke]
+    needs: [pack, consumer-smoke, linux-runtimes, run-from-windows]
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}
     runs-on: ubuntu-24.04
     environment: nuget-org

@@ -279,6 +279,11 @@ release consumer smoke passes for .NET Framework, so a project reference that in
 The ordinary host suite follows the build-host workflow's analyzer switch. CI disables analyzers for that suite
 and runs them in Lint. Release retains analysis by default. The generation job installs the SDL headers on Linux,
 generates every family, compares the result with the committed files and runs the native-reader suite.
+
+For pull requests touching native files or packaging, the same job harvests the installed
+Linux x64 libraries, packs them and runs the consumer on Debian trixie (glibc 2.41).
+It reuses the generation job's vcpkg install. Those libraries link against the runner's glibc.
+
 Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool run slopwatch analyze` with the exclusions above.
 [release.yml](../../.github/workflows/release.yml) owns the heavy native and package matrix. It runs
 by manual dispatch or the explicitly enabled schedule and reuses the same build-host workflow.
@@ -286,4 +291,15 @@ It checks committed generation stamps before the matrix, requires the installed 
 compares the generated bindings with each RID's native layout after NativeSmoke,
 and repeats freshness validation at Package; [generation canon](../architecture/binding-generation.md#generation-stamp-contract)
 owns the check contract.
+
+After pack, plain Linux runners run that Debian check and Ubuntu 18.04 (glibc 2.27) on
+x64 and ARM64. The Ubuntu run must also reject a library that requires newer glibc.
+On x64, Steam Runtime 3 and 4 use the packaged Core. Scout must use Steam's Core and then
+the packaged one when the game folder comes first. Each case starts a fresh process for
+each import order and checks decoded pixels, audio samples and a rendered glyph.
+
+Windows publishes a portable consumer and one for each of Linux x64, Linux ARM64 and
+macOS ARM64. Each destination starts the portable and matching specific output without
+rebuilding. Both feeds wait for these runs, the Linux containers and the consumer matrix.
+
 Release dispatch, publishing and merge remain Deniz's actions under [workflow](workflow.md#agent-autonomy).

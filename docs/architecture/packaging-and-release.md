@@ -39,6 +39,8 @@ New executable invariants ship with tests that prove refusal at the owning bound
 | Consolidation | Replace cross-RID receipts and license union atomically | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs) |
 | Pack | Prepare metadata, pack both family members, validate output | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs) |
 | ConsumerSmoke | Restore and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and programs published with native AOT and for .NET Framework | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
+| Linux runtimes | Run one self-contained publish on old and new glibc and in the Steam runtimes | [LinuxRuntimeSmoke](../../build/_build/Targets/LinuxRuntimeSmoke/) |
+| Publish on Windows | Start Windows-published portable and runtime-specific outputs on Linux and macOS | [Release workflow](../../.github/workflows/release.yml) |
 | Staging | Push coherent family pairs; refuse local-suffix packages | [PublishStagingTask](../../build/_build/Targets/PublishStaging/PublishStagingTask.cs) |
 | Public | Refuse a version that may not go to nuget.org, then fill one private staging group there | [PublishPublicTask](../../build/_build/Targets/PublishPublic/PublishPublicTask.cs) |
 
@@ -91,7 +93,7 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G64 | Package refuses stale/missing generation stamps before README updates, output creation, metadata generation or pack | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs), using [GeneratedStampValidator](../../build/_build/Validation/BindingGeneration/GeneratedStampValidator.cs) |
 | G65 | A version for nuget.org has the label `preview.N`, `rc.N` or none | [PublicVersionPolicy](../../build/_build/Targets/PublishPublic/Services/PublicVersionPolicy.cs) |
 | G66 | nuget.org holds neither the version nor a higher one of its major/minor line, unlisted versions included | [PublicVersionPolicy](../../build/_build/Targets/PublishPublic/Services/PublicVersionPolicy.cs) |
-| G67 | The packages for nuget.org are the artifact that the consumer smoke test of the same run downloaded, by its ID | [release.yml](../../.github/workflows/release.yml), held by [PipelineStepsGateTests](../../build/_build.Tests/Integration/QualityGates/PipelineStepsGateTests.cs) |
+| G67 | Public publication waits for consumer smoke, Linux runtimes and the Windows outputs on their destinations, all using the same package artifact ID | [release.yml](../../.github/workflows/release.yml), held by [PipelineStepsGateTests](../../build/_build.Tests/Integration/QualityGates/PipelineStepsGateTests.cs) |
 
 Native payload-only projects do not generate symbol packages; G25 covers the managed member.
 The native metadata file preserves exact upstream patch and port-version separately from D-3seg.

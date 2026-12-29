@@ -18,8 +18,12 @@ public sealed partial class PipelineStepsGateTests
         var ciSim = CiSimCommand().Match(RepositoryFiles.ReadText("tools.cs")!).Value;
         var local = Targets(ciSim).Concat(Targets(RepositoryFiles.ReadText("docker/harvest-linux.sh")!));
 
-        var missing = release.Except([.. local, .. ReleaseOnly], StringComparer.Ordinal);
+        // Docker runs on the host, outside the builder that runs ci-sim.
+        const string dockerTarget = "LinuxRuntimeSmoke";
+        var missing = release.Except([.. local, .. ReleaseOnly, dockerTarget], StringComparer.Ordinal);
 
+        var guide = RepositoryFiles.Tracked.Single(path => Path.GetFileName(path) == "developing.md");
+        await Assert.That(RepositoryFiles.ReadText(guide)).Contains($"--target {dockerTarget} --rid linux-x64 --versions-file");
         await Assert.That(missing)
             .IsEmpty()
             .Because("a step of release.yml belongs into ci-sim (tools.cs) as well, or into docker/harvest-linux.sh when only the builder image can pass it");
@@ -50,8 +54,12 @@ public sealed partial class PipelineStepsGateTests
         var publish = Job(release, "publish-public");
         const string testedPackages = "artifact-ids: ${{ needs.pack.outputs.packages-id }}";
 
-        await Assert.That(Job(release, "consumer-smoke")).Contains(testedPackages);
-        await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke]");
+        foreach (var job in new[] { "consumer-smoke", "linux-runtimes", "publish-on-windows", "run-from-windows" })
+        {
+            await Assert.That(Job(release, job)).Contains(testedPackages);
+        }
+
+        await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke, linux-runtimes, run-from-windows]");
         await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}");
     }
 
