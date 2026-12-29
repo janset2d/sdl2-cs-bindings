@@ -97,11 +97,12 @@ public sealed class NativeSmokeTask(
 
         if (publish)
         {
-            await Task.WhenAll(libraries.Select(async library =>
+            // Each vcpkg package query takes the same lock on the install directory.
+            foreach (var library in libraries)
             {
                 var statistics = await _statusRepo.LoadSuccessfulAsync(library.Name, context.CancellationToken);
                 await NativeLayoutReceipt.VerifyInstalledPackageAsync(context, library, statistics);
-            }));
+            }
         }
 
         await BuildAsync(request.Rid);

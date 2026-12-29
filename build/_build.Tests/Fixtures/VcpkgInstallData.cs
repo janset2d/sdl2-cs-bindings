@@ -7,10 +7,10 @@ internal static class VcpkgInstallData
 {
     public const string ExpectedArguments =
         "install --triplet x64-windows-hybrid --host-triplet arm64-windows-hybrid " +
-        "--downloads-root C:/repo/downloads --classic --overlay-ports C:/repo/ports " +
-        "--overlay-triplets C:/repo/triplets --binarysource clear --feature-flags manifests,versions " +
-        "--x-buildtrees-root C:/repo/buildtrees --x-install-root C:/repo/installed " +
-        "--x-manifest-root C:/repo/manifest --x-packages-root C:/repo/packages --x-asset-sources clear " +
+        "--downloads-root \"C:/repo dir/downloads\" --classic --overlay-ports \"C:/repo dir/ports\" " +
+        "--overlay-triplets \"C:/repo dir/triplets\" --binarysource clear --feature-flags manifests,versions " +
+        "--x-buildtrees-root \"C:/repo dir/buildtrees\" --x-install-root \"C:/repo dir/installed\" " +
+        "--x-manifest-root \"C:/repo dir/manifest\" --x-packages-root \"C:/repo dir/packages\" --x-asset-sources clear " +
         "sdl2 sdl2-image --allow-unsupported --clean-after-build --clean-buildtrees-after-build " +
         "--clean-downloads-after-build --clean-packages-after-build --dry-run --editable --enforce-port-checks " +
         "--x-feature image --x-feature mixer --head --keep-going --x-no-default-features --no-downloads " +
@@ -33,16 +33,16 @@ internal static class VcpkgInstallData
     {
         Triplet = "x64-windows-hybrid",
         HostTriplet = "arm64-windows-hybrid",
-        DownloadsRoot = new DirectoryPath("C:/repo/downloads"),
+        DownloadsRoot = new DirectoryPath("C:/repo dir/downloads"),
         ClassicMode = true,
-        OverlayPorts = [new DirectoryPath("C:/repo/ports")],
-        OverlayTriplets = [new DirectoryPath("C:/repo/triplets")],
+        OverlayPorts = [new DirectoryPath("C:/repo dir/ports")],
+        OverlayTriplets = [new DirectoryPath("C:/repo dir/triplets")],
         BinarySources = ["clear"],
         FeatureFlags = ["manifests", "versions"],
-        BuildTreesRoot = new DirectoryPath("C:/repo/buildtrees"),
-        InstallRoot = new DirectoryPath("C:/repo/installed"),
-        ManifestRoot = new DirectoryPath("C:/repo/manifest"),
-        PackagesRoot = new DirectoryPath("C:/repo/packages"),
+        BuildTreesRoot = new DirectoryPath("C:/repo dir/buildtrees"),
+        InstallRoot = new DirectoryPath("C:/repo dir/installed"),
+        ManifestRoot = new DirectoryPath("C:/repo dir/manifest"),
+        PackagesRoot = new DirectoryPath("C:/repo dir/packages"),
         AssetSources = "clear",
         AllowUnsupported = true,
         CleanAfterBuild = true,

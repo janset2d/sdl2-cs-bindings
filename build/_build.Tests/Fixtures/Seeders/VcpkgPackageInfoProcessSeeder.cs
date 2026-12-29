@@ -70,6 +70,6 @@ public static class VcpkgPackageInfoProcessSeeder
     {
         var transitiveArgument = transitive ? " --x-transitive" : "";
         var installRoot = world.CreateBuildContext().Paths.GetVcpkgInstalledDir.FullPath;
-        return $"x-package-info \"{packageKey}\" --x-install-root {installRoot} --x-installed{transitiveArgument} --x-json";
+        return $"x-package-info \"{packageKey}\" --x-install-root \"{installRoot}\" --x-installed{transitiveArgument} --x-json";
     }
 }
