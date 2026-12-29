@@ -232,5 +232,5 @@ Native and consumer smoke catch loading and packaging regressions. Semantic API 
 occasional real play-test passes at the maintainer's discretion.
 
 When adding a guardrail, identify the failure mode, choose the earliest boundary with its inputs,
-implement the check and its refusal test, then add its real owner to this registry. Planned checks
-and unresolved release questions belong in the operational-state document until implemented.
+implement the check and its refusal test, then add its real owner to this registry. Track planned checks
+and open release questions in [issues](../engineering/workflow.md#where-work-stands).

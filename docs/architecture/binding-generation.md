@@ -1,6 +1,6 @@
 # Binding Generation
 
-Date: 2026-12-28
+Date: 2026-12-29
 
 [ABI policy](binding-abi-policy.md) owns translation and public shape. This document owns generator
 inputs, isolation, configuration, mechanism and promotion evidence.
@@ -272,15 +272,16 @@ RSP composition is base, family, then per-header. ClangSharp keys are additive, 
 duplicate key is an error. Literal spaces in remap tokens matter. The
 [RSP directory](../../build/binding-generation/rsp/) owns exact parser options and rationale.
 
-The internal [postprocess collaborators](../../build/_build/Targets/GenerateBindings/PostProcess/)
-run in-process in the build host; they have no command-line entry point. Orchestration owns their order.
-The normalization sequence is:
+The [postprocessors](../../build/_build/Targets/GenerateBindings/PostProcess/) run inside the build host
+with no command-line entry point. [BindingPostProcess](../../build/_build/Targets/GenerateBindings/BindingPostProcess.cs)
+runs them in this order:
 
 | Mode | Effect |
 |---|---|
 | platform-delta | Subtract neutral/earlier declarations and add guarded platform attribution |
 | fixed-buffer | Modern only. Replace InlineArray buffers with C# fixed buffers for primitive elements and explicit element wrappers otherwise |
 | strip-varargs | Map each variadic in the family's preformatted roster to a public preformatted UTF-8 method over a private fixed-prefix import; refuse any other variadic |
+| enum-comparison | In translated macros, cast both operands of `==` to `int` when the right operand is an identifier other than a parameter or local variable |
 | libraryimport | Modern-only DllImport to LibraryImport plus Cdecl call-convention attributes |
 | flags-detect | Apply the ABI policy's name/allow-list rule, not value heuristics |
 | guid-substitute | Replace SDL_GUID declarations/references with the proven Guid representation |
@@ -299,18 +300,14 @@ The normalization sequence is:
 | record-types | First give every other record its [texts and indexers](binding-abi-policy.md#texts-and-arrays-in-records-of-the-caller) by the C type of each field. Then emit `<Record>Ptr` behind each record of the roster and put it in the place of the pointer in the functions, for a satellite also with the records of Core. Refuse a field that it cannot read without an entry |
 | friendly-forms | Add the forms without text and data pointers over the pointer form, and rename that to `<CName>Ptr` where a `null` would fit both. Refuse a text or a pointer without an entry, an entry that matches nothing, a kind that the header rules out and a pointer form with the name of a function. Write string keys as UTF-8 literals on every backend. Then add the [forms that take a delegate](binding-abi-policy.md#callbacks-that-take-a-delegate): refuse a callback without an entry, and one that differs from the header |
 
-Fixed-buffer normalization follows platform subtraction. Varargs normalization precedes Modern
-import promotion. C-long rewrite precedes handle substitution, then callback typing and callback
-field replacement. Audio conversion consumes the normalized filter array on both backends.
-It rejects missing or changed record shapes and by-value uses before publication.
-Struct-layout runs after those passes and adds sequential layout to the boolean
-and callback structs. Enum typing follows constant filtering on both backends, with the complete
-staged family available for cross-header lookup. Explicit enum bases runs next for every active
-family, including families with an empty enum-typing roster. Text forms runs last, over the final types.
-Keep syntax changes at Roslyn-node level so attributes,
-trivia and parameter shapes compose. Each transform owns one concept and has host tests for the shapes
-it can meet: empty input, matching and nonmatching shapes, trivia and config wiring. New transforms
-document placement and dependency; do not bolt unrelated rules onto another rewriter.
+On both backends, `audio-cvt` consumes the normalized filter array and rejects missing or changed
+record shapes and by-value uses before publication. `struct-layout` gives boolean and callback structs
+sequential layout. After `constant-filter`, `enum-typing` uses the whole staged family for cross-header
+lookup. `explicit-enum-bases` runs even with an empty typing roster. `friendly-forms` uses the final types.
+
+Give each transform one purpose. Document its position and dependencies. Rewrite Roslyn nodes to preserve
+attributes, trivia and parameter shapes. In the build host, test the cases each transform can encounter:
+empty input, matching and nonmatching shapes, trivia and configuration wiring.
 
 The passes run once, on raw generator output; some cannot be repeated. A pass whose roster names slots
 refuses a slot that is already converted, because that means a header has changed and the roster is stale.

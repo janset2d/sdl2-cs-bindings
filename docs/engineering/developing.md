@@ -55,12 +55,10 @@ iterating on setup. It does not establish that an old package matches new source
 dotnet run --file tools.cs -- setup --source=remote-github
 ```
 
-This downloads the latest published managed/native pair for every concrete manifest family from
-GitHub Packages, without vcpkg, harvest or local packing. It prepares the same local feed and version
-outputs as local setup. A managed/native version mismatch is refused, not accepted as a partial wave.
-The sandbox and the smoke consumers in the tree need packages with the generated bindings, so use the local source for them
-until such a wave is published. Use this route to test the published package as a consumer. For the
-public packages of nuget.org see [#370](https://github.com/janset2d/sdl2-cs-bindings/issues/370).
+Use `remote-github` to test published packages. It downloads the latest managed/native pair for each
+concrete manifest family from GitHub Packages, rejects mismatched versions and prepares the same local
+feed and version files as `local` without vcpkg, harvest or packing. Use `local` when a sandbox or smoke
+consumer needs a change absent from the published packages. For nuget.org setup, see [#370](https://github.com/janset2d/sdl2-cs-bindings/issues/370).
 
 ### Authentication
 
