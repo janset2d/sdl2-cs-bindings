@@ -8,7 +8,7 @@ Janset2D, not a game engine or a high-level game-object wrapper.
 
 **Public preview.** The packages are prereleases on [nuget.org](https://www.nuget.org/profiles/janset2d). They are meant to work, but the
 API may still change before the stable release. The bindings are generated from the headers of the SDL versions that the packages carry. SDL3 and convenience metapackages are planned, not available packages.
-See the [roadmap](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/ROADMAP.md) for what comes next.
+The [project board](https://github.com/orgs/janset2d/projects/1) shows what comes next, and the [roadmap](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/ROADMAP.md) where the project goes.
 
 ## Why these bindings?
 

@@ -1,8 +1,12 @@
 # Agent Instructions
 
 Harness-neutral entry point for coding agents in this repository. It holds the rules that apply
-before task context is known; everything else is reached through Task Routing. Current status,
-open questions and known gaps live in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+before task context is known; everything else is reached through Task Routing.
+
+Read the [project board](https://github.com/orgs/janset2d/projects/1) for current priorities and scheduling, then the
+linked issue for scope, prerequisites and acceptance criteria; neither grants permission to start work, and
+nobody works on an issue under `To decide`.
+[`docs/ROADMAP.md`](docs/ROADMAP.md) holds the direction, open questions and known gaps.
 
 ## Purpose
 
@@ -102,7 +106,8 @@ exists; dated research is evidence and may hold superseded positions.
 | Documentation, ADRs, repository workflow | [`documentation.md`](docs/engineering/documentation.md), [`workflow.md`](docs/engineering/workflow.md), [Decision records](docs/adr/README.md) |
 | Consumer documentation, [`README.md`](README.md) | [`documentation.md`](docs/engineering/documentation.md) (Consumer documentation) |
 | Domain terms | [`GLOSSARY.md`](GLOSSARY.md) |
-| Status, next work, open questions, known gaps | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
+| What comes next, and where each fact about work belongs | The [project board](https://github.com/orgs/janset2d/projects/1), then the issue; [Where work stands](docs/engineering/workflow.md#where-work-stands) |
+| Direction, open questions, known gaps | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
 | Research, design history, session pickup | Companion Repository, below |
 
 ## Companion Repository
@@ -118,7 +123,7 @@ without it.
 - Code wins over documentation for what the software does today.
 - [`docs/architecture/`](docs/architecture/) and [`docs/engineering/`](docs/engineering/) own current normative rules;
   [decision records](docs/adr/) explain why each decision was taken; [GLOSSARY.md](GLOSSARY.md)
-  owns domain terms; [`docs/ROADMAP.md`](docs/ROADMAP.md) is operational and shrinks as work lands.
+  owns domain terms; issues and the project board own the work and its order; [`docs/ROADMAP.md`](docs/ROADMAP.md) owns the direction.
 - `docs/superpowers/` holds temporary per-slice specs and plans; they are deleted when their slice
   ships, after preservation under the [documentation lifecycle](docs/engineering/documentation.md#lifecycle).
 - Repository files and current canon beat memory, plans, dated research and handoffs, including

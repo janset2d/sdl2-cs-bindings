@@ -1,6 +1,6 @@
 # Documentation
 
-Date: 2026-12-26
+Date: 2026-12-29
 
 The general rules here are the text of [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the
 names of this repository. The companion repository, the moves, the repository gates and the packed README are its own.
@@ -16,7 +16,8 @@ Current rules for documentation ownership, authority, references and lossless ma
 | Engineering | [Engineering](./) | Current authoring, quality and workflow rules |
 | Decision rationale | [Decision records](../adr/) | Context, trade-offs and consequences |
 | Domain vocabulary | [GLOSSARY.md](../../GLOSSARY.md) | Current terms and explicitly avoided synonyms |
-| Operational state | [Roadmap](../ROADMAP.md) | Now, next, open questions and known gaps |
+| Work and its order | [Issues and the project board](workflow.md#where-work-stands) | What is to do, when, and who is on it |
+| Direction | [Roadmap](../ROADMAP.md) | Where the project goes, open questions and known gaps |
 | Consumer documentation | [README](../../README.md) | How to use the shipped packages |
 | Contributor entry point | [CONTRIBUTING.md](../../CONTRIBUTING.md) | How a person outside the project changes something |
 | Research and session operations | Private companion repository | Non-normative evidence and handoffs |
@@ -67,7 +68,7 @@ Per-slice specs and plans live temporarily in `docs/superpowers/specs/` and `doc
 When the slice ships, move durable insight to canon or an ADR, copy the temporary files
 byte-identically to `docs/archive/superpowers/` in the companion repository, then delete the public copies.
 
-A sentence that must change when a task completes belongs in the [roadmap](../ROADMAP.md) or a temporary
+A sentence that must change when a task completes belongs in its issue, on the project board or in a temporary
 handoff, not in evergreen architecture or engineering canon. Keep affected documentation current in the same
 change as code; documentation is not follow-up work.
 
@@ -86,7 +87,7 @@ Code, project and workflow comments explain local logic, without doc paths, plan
 An empty-at-rest output directory is named as a code span; every other path is a checked Markdown link.
 Use section names rather than line-number ranges for references to prose.
 Canon cites private evidence inline as `internal research, YYYY-MM-DD, "Title"`, never by path
-or internal numbering. Canon never cites roadmap content; naming the roadmap as the home of operational state
+or internal numbering. Canon never cites roadmap content; naming the roadmap or the project board as the home of a fact
 is routing and is allowed.
 
 ## Moves

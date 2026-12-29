@@ -39,7 +39,8 @@ time. Issues with the
 when there are any, are small, self-contained, and do not require reading the generator to start.
 
 The issue list holds work that a person outside the project can act on or follow. The
-[roadmap](docs/ROADMAP.md) says what comes next.
+[project board](https://github.com/orgs/janset2d/projects/1) says what comes next; it is a plan, not a promise. The
+[roadmap](docs/ROADMAP.md) says where the project goes.
 
 To ask a question, report a bug or propose a feature, see [SUPPORT.md](.github/SUPPORT.md). Never open a
 public issue for a vulnerability.
