@@ -53,7 +53,7 @@ Out of scope for D-3seg. If a binding-only API break is required (e.g., a CppAst
 - Package-first is the only supported consumer model.
 - `tools setup --source=local` is the canonical fresh-clone bootstrap path (vcpkg → harvest → consolidate → package → write `Janset.Local.props`).
 - `tools setup --source=remote-github` exercises the same consumer surface against the latest GitHub Packages internal-feed wave. Requires a Classic PAT with `read:packages` (fine-grained PATs are unsupported by GH Packages NuGet).
-- `tools setup --source=remote-nuget` is stubbed pending public-feed promotion (Phase 2b PD-7).
+- `tools setup --source=remote-nuget` does the same with a public wave from nuget.org, without a token.
 
 ### Out of scope (tracked elsewhere)
 

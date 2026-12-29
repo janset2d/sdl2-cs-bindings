@@ -101,7 +101,7 @@ dotnet test --project build/_build.Tests/Build.Tests.csproj -c Release
 dotnet build src/SDL2.Core/SDL2.Core.csproj
 ```
 
-`setup` selects its feed with `--source=local|remote-github`.
+`setup` selects its feed with `--source=local|remote-github|remote-nuget`. See [published waves](developing.md#validate-a-published-wave).
 `harvest-linux` runs `ci-sim` in the builder image and brings the [Linux libraries](developing.md#linux-libraries-on-any-machine).
 `build-binding-generator-image` builds the Linux x64 ABI-test image only.
 `generate-bindings` plans by default; [maintenance](binding-generator-maintenance.md) owns its
