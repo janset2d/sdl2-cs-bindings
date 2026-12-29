@@ -5,6 +5,7 @@
   "success": true,
   "timestamp": "2026-05-09T09:55:00+00:00",
   "statistics": {
+    "installed_files": { "SDL2.dll": "SDL2.dll" },
     "primary_files_count": 1,
     "runtime_files_count": 0,
     "license_files_count": 1,

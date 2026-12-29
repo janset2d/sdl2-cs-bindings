@@ -14,7 +14,7 @@ internal static class Program
 {
     private static readonly string[] Libraries = ["SDL2.dll", "SDL2_image.dll", "SDL2_mixer.dll", "SDL2_ttf.dll", "SDL2_gfx.dll", "SDL2_net.dll"];
 
-    public static int Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         try
         {
@@ -24,10 +24,11 @@ internal static class Program
             SDL_ttf.TTF_Quit();
             SDL2_gfx.SDL_imageFilterMMXoff();
             SDL_net.SDLNet_Quit();
+            await NativeProof.VerifyAsync();
         }
         catch (Exception missing) when (missing is BadImageFormatException or DllNotFoundException)
         {
-            Console.Error.WriteLine(missing);
+            await Console.Error.WriteLineAsync(missing.ToString());
             return 1;
         }
 

@@ -37,6 +37,9 @@ public sealed class ArtifactDeployer(ICakeContext ctx) : IArtifactDeployer
                     case FileCopyAction fileCopy:
                         ExecuteFileCopyAction(fileCopy);
                         break;
+                    case ForwardingLibraryAction forwarder:
+                        forwarder.Create(_ctx);
+                        break;
                     case ArchiveCreationAction archiveCreation:
                         await ExecuteArchiveCreationActionAsync(archiveCreation, ct);
                         break;

@@ -145,7 +145,8 @@ public sealed class PackageFamilyPackerTests
             packageOutputValidator,
             harvestReadinessValidator,
             normalizer,
-            reporter);
+            reporter,
+            world.Clock);
 
         return (packer, log, world);
     }

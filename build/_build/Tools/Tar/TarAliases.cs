@@ -19,7 +19,7 @@ public static class TarAliases
 
     /// <summary>
     /// Extracts a gzip-compressed tar archive into the destination directory using the platform <c>tar</c> binary.
-    /// Preserves Unix symlinks / permissions / xattrs natively — matches MSBuild production extraction semantics.
+    /// Preserves Unix symlinks / permissions / xattrs.
     /// </summary>
     [CakeMethodAlias]
     public static void TarExtract(this ICakeContext context, FilePath archivePath, DirectoryPath destinationDirectory)

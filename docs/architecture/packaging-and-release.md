@@ -12,8 +12,11 @@ Use the [manifest](../../build/manifest.json) for concrete families, library met
 Read TFMs and package metadata from [build properties](../../Directory.Build.props).
 
 Native payloads come from [the native pipeline](native-build.md), not source-tree fallback files.
-Windows packages carry DLLs. Unix packages carry a package-named tar.gz preserving symlinks, with
-the shared [consumer targets](../../src/native/_shared/Janset.SDL2.Native.Common.targets).
+Every platform uses plain files under `runtimes/<rid>/native/`. Pack stamps the files at pack
+time so an update can replace older files even when vcpkg reused cached builds. The package
+validator checks the ZIP entries against the pack interval, allowing for ZIP's two-second precision.
+The [shared targets](../../src/native/_shared/Janset.SDL2.Native.Common.targets) select DLLs for
+.NET Framework on Windows and refuse a mix with preview.1 on every platform.
 Both the package wrapper and shared targets must ship. Build assets must remain visible through
 the managed-to-native dependency, including for .NET Framework consumers.
 
@@ -35,7 +38,7 @@ New executable invariants ship with tests that prove refusal at the owning bound
 | Binding layouts | Compare the generated bindings with the native layout measured in the same job | [ValidateBindingLayoutsTask](../../build/_build/Targets/ValidateBindingLayouts/ValidateBindingLayoutsTask.cs) |
 | Consolidation | Replace cross-RID receipts and license union atomically | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs) |
 | Pack | Prepare metadata, pack both family members, validate output | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs) |
-| ConsumerSmoke | Restore, extract and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and programs published with native AOT and for .NET Framework | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
+| ConsumerSmoke | Restore and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and programs published with native AOT and for .NET Framework | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
 | Staging | Push coherent family pairs; refuse local-suffix packages | [PublishStagingTask](../../build/_build/Targets/PublishStaging/PublishStagingTask.cs) |
 | Public | Refuse a version that may not go to nuget.org, then fill one private staging group there | [PublishPublicTask](../../build/_build/Targets/PublishPublic/PublishPublicTask.cs) |
 
@@ -76,7 +79,7 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G27 | ID, version, authors, license and icon match project metadata | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G46 | Native pack requires an external payload source | `_GuardAgainstEmptyNativePayload` in [source targets](../../src/Directory.Build.targets) |
 | G47 | Native package contains its wrapper and common consumer targets | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
-| G48 | Windows RID has DLLs and no tarball; Unix RID has exactly one package-named tarball | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
+| G48 | Each RID has exactly the plain files in its harvest receipt, including any forwarder, dated at pack time | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G50 | Harvest produces at least one primary binary for each selected library/RID | [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
 | G51 | Native package contains every license that the harvest consolidated, the library's own among them | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G52 | Pre-pack checks actual runtimes and consolidated licenses, not the parent license directory | [PackageFamilyPacker](../../build/_build/Targets/Package/Services/PackageFamilyPacker.cs) and [HarvestReadinessValidator](../../build/_build/Validation/Packaging/HarvestReadinessValidator.cs) |
@@ -97,6 +100,26 @@ Its schema is owned by [NativePackageMetadataDocument](../../build/_build/Data/N
 `AllowEmptyNativePayload=true` is the explicit, loudly reported opt-in for deliberate empty native
 shape checks. It is not a production pack path. Normal packs pass `NativePayloadSource` from harvest.
 Do not add another bypass to make an invalid payload pass.
+
+### Consumer checks
+
+The [package programs](../../tests/smoke-tests/package-smoke/) compare SHA-256 hashes of loaded
+files with native entries in the packages of the run. They read the module list on Windows,
+`/proc/self/maps` on Linux and dyld's image list on macOS before opening handles to probe paths.
+An extra Core fails the comparison. Each satellite causes an error that Core must see on the same
+thread after clearing the error. Net also reads an error set by Core.
+
+A private earlier version has different native bytes and older timestamps. Publishing the current
+version into its folder must load the current files. Comparing the earlier run with the current
+Core must fail. A file from another package must keep its bytes through build and publish, with
+and without a runtime identifier.
+
+The preview.1 targets can delete a whole native directory. The new guard detects their
+`_JansetSdlNativePayload` items and names the older packages before either cleanup can run.
+New items and targets have separate names so a later import cannot replace them. The test mixes
+preview.1 from nuget.org with this run in both directions. Build, publish and publish without
+build must all fail with `JANSET_SDL_NATIVE_MIX` and leave the other package's file intact.
+See [the upgrade instructions](../../README.md#platform-support) for the one-time change of output folders.
 
 ### Generated-project package validation
 

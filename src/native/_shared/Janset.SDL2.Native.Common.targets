@@ -1,234 +1,10 @@
 <Project>
-  <!--
-    Shared consumer-side logic for every Janset.SDL2.*.Native package.
-
-    This file is packed by src/native/Directory.Build.props into every
-    Janset.SDL2.*.Native.nupkg at path 'buildTransitive/Janset.SDL2.Native.Common.targets'.
-    Each per-family wrapper ('buildTransitive/$(PackageId).targets' in each .nupkg)
-    contributes ONE entry to the @(_JansetSdlNativePayload) item list and then <Import />s
-    this file. Keeping the logic in one place means a cross-platform fix (tar extract,
-    symlink preservation, Framework AnyCPU copy) lands once for all five satellites.
-
-    Why items instead of properties:
-      MSBuild imports from PackageReferences merge into a single project graph. If each
-      wrapper set a property like $(_JansetSdlNativePackageId), the last-imported
-      wrapper's value would overwrite the earlier ones — only ONE satellite's payload
-      would extract per build, and the one that "wins" depends on the transitive
-      dependency order (seen in practice: when PackageConsumer.Smoke references both
-      Core and Image, Image's wrapper imports first, Core's last, so Core wins and
-      Image's libSDL2_image.* files never land in the consumer's bin/).
-      Items with metadata survive multi-import correctly because ItemGroup Include
-      accumulates rather than overwriting, and MSBuild task-batching (%(Identity)) runs
-      the target once per item with the item's specific metadata.
-
-    Contributing a package to this pipeline (from the per-family wrapper):
-
-        <ItemGroup>
-          <_JansetSdlNativePayload Include="Janset.SDL2.Core.Native">
-            <PackageRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../'))</PackageRoot>
-          </_JansetSdlNativePayload>
-        </ItemGroup>
-
-      The Include value is the $(PackageId), used both to locate $(PackageId).tar.gz in
-      the package's runtimes/<rid>/native/ subtree and to clean the staged archive out of
-      the consumer $(OutDir) after extract. PackageRoot must resolve at import time in
-      the wrapper (not here) because $(MSBuildThisFileDirectory) inside this file would
-      refer to the common.targets location, not the per-package root.
-
-    Consumer paths supported:
-      - .NETCoreApp / .NETStandard on Windows: the .NET SDK auto-copies
-        runtimes/<rid>/native/*.dll into $(OutDir) when a RID is known. No extra work.
-      - .NETCoreApp / .NETStandard on Linux and macOS: the harvest pipeline emits a
-        native.tar.gz per library (the only way NuGet can ship symlink chains like
-        libSDL2.so -> libSDL2-2.0.so.0 -> libSDL2-2.0.so.0.xx.y). Pack renames it to
-        $(PackageId).tar.gz to avoid filename collisions when multiple .Native packages
-        land in the same output folder. This file locates each archive via its item
-        metadata and extracts with shell `tar -xzf`, which preserves symlinks on POSIX
-        by default, then removes the staged archive.
-      - .NETFramework on Windows, SDK-style and old-style projects: one folder holds the DLLs of
-        one architecture, so this file selects those of the process; MSBuild copies, publishes and
-        cleans them like any other reference.
-
-    Intentionally NOT supported by this file:
-      - .NETFramework + runtime tar extraction (Mono on Linux/macOS). Rare path; if it
-        becomes load-bearing, add a second target keyed on $(OS) != 'Windows_NT' AND
-        $(TargetFrameworkIdentifier) == '.NETFramework'.
-      - pack-time asset selection (that is the Packaging module's responsibility, not
-        a consumer-side .targets file).
-  -->
-
-  <PropertyGroup>
-    <!--
-      RID resolution priority:
-        1. $(RuntimeIdentifier) — set by explicit `-r <rid>` or by <RuntimeIdentifier> in csproj.
-        2. Probe System.Runtime.InteropServices.RuntimeInformation at build time
-           to derive OS+arch for the current machine (framework-dependent consumers).
-    -->
-    <_JansetSdlEffectiveRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_JansetSdlEffectiveRid>
-    <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and $([MSBuild]::IsOSPlatform('Linux')) and $([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()) == 'X64'">linux-x64</_JansetSdlEffectiveRid>
-    <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and $([MSBuild]::IsOSPlatform('Linux')) and $([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()) == 'Arm64'">linux-arm64</_JansetSdlEffectiveRid>
-    <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and $([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()) == 'X64'">osx-x64</_JansetSdlEffectiveRid>
-    <_JansetSdlEffectiveRid Condition="'$(_JansetSdlEffectiveRid)' == '' and $([MSBuild]::IsOSPlatform('OSX')) and $([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()) == 'Arm64'">osx-arm64</_JansetSdlEffectiveRid>
-
-    <!--
-      Unix = anywhere except Windows. $(OS) is set by MSBuild to 'Windows_NT' on Windows
-      and 'Unix' on every POSIX host (Linux + macOS). Using $(OS) here rather than
-      IsOSPlatform keeps the condition evaluable during both Build and Publish phases.
-    -->
-    <_JansetSdlIsUnixExtractCandidate Condition="'$(OS)' != 'Windows_NT' and ('$(_JansetSdlEffectiveRid.StartsWith(`linux-`))' == 'true' or '$(_JansetSdlEffectiveRid.StartsWith(`osx-`))' == 'true')">true</_JansetSdlIsUnixExtractCandidate>
-  </PropertyGroup>
-
-  <!--
-    Unix pre-extract cleanup (portable builds only): wipe
-    $(OutDir)runtimes/<rid>/native/ before the batched extract runs, so stale
-    versioned library files from prior package versions (e.g.
-    libSDL2-2.0.so.0.3200.10 lingering after updating to SDL2 2.32.12 which
-    ships libSDL2-2.0.so.0.3200.12) do not ship alongside the fresh payload.
-    Source tarballs in the NuGet package cache are untouched — this only
-    clears the OutDir-side staging area.
-
-    Conditioned on '$(RuntimeIdentifier)' == '': in RID-specific builds the
-    SDK flattens runtimes/<rid>/native/* into $(OutDir) root, where our .so /
-    .dylib files mix with the consumer's own output, so a wholesale wipe is
-    unsafe. Stale-update mitigation for RID-specific builds is a separate
-    concern, deferred to a future refinement.
-
-    Not batched: runs once regardless of how many .Native wrappers import
-    this common.targets. The batched extract target below depends on it via
-    DependsOnTargets, so the wipe fires exactly once before any payload is
-    extracted.
-  -->
-  <Target Name="_JansetSdlNativeCleanOutDirRidFolder"
-          Condition="'$(_JansetSdlIsUnixExtractCandidate)' == 'true' and '$(RuntimeIdentifier)' == '' and '@(_JansetSdlNativePayload)' != ''">
-    <RemoveDir Directories="$(OutDir)runtimes/$(_JansetSdlEffectiveRid)/native"
-               Condition="Exists('$(OutDir)runtimes/$(_JansetSdlEffectiveRid)/native')" />
-  </Target>
-
-  <!--
-    Unix build: extract each family's tarball into the destination that mirrors
-    the SDK's single-file native asset placement convention (reference:
-    ppy.SDL3-CS, SkiaSharp.NativeAssets.Linux — packages that ship a single
-    libSDL3.so / libSkiaSharp.so via runtimes/<rid>/native/ and rely on default
-    SDK handling). Task batching on %(_JansetSdlNativePayload.Identity) runs
-    the Exec once per item, so Core and Image (and Mixer, Ttf, Gfx) each get
-    their payload extracted independently.
-
-    Destination — branched by build mode (see _JansetSdlNativeExtractDir below):
-      - Portable build ($(RuntimeIdentifier) empty): extract into
-        $(OutDir)runtimes/<rid>/native/. SDK keeps that subdirectory and
-        deps.json runtimeTargets entries direct the runtime probing path there.
-        P/Invoke probes both AppContext.BaseDirectory AND
-        AppContext.BaseDirectory/runtimes/{RID}/native, so nested layout works
-        AND keeps the output tree tidy (mirrors Windows DLL placement).
-      - RID-specific build ($(RuntimeIdentifier) set; e.g. `dotnet test -r linux-x64`,
-        self-contained publish): extract flat into $(OutDir). SDK normally
-        flattens runtimes/<rid>/native/* into the output root after
-        CopyFilesToOutputDirectory; AppContext.BaseDirectory becomes that flat
-        directory and the runtime does NOT subprobe runtimes/{RID}/native —
-        flat is the only layout that works in this mode.
-
-    Microsoft documentation that defines this duality (the canonical
-    "RID-specific publish flattens; portable nested" rule):
-    https://learn.microsoft.com/en-us/nuget/create-packages/native-files-in-net-packages
-
-    Why tar:
-      - tar on POSIX preserves symlinks by default; -f names the archive,
-        -z gunzips inline, -x extracts. No extra flags needed for symlink
-        preservation.
-      - Source is the NuGet package cache
-        (%(_JansetSdlNativePayload.PackageRoot)), not $(OutDir). Extraction
-        does not depend on the SDK copying the .tar.gz into the output tree;
-        even if SDK's incremental check skipped that copy, the extract still
-        succeeds from the package cache.
-  -->
-  <Target Name="_JansetSdlNativeExtractTarballToOutDir"
-          AfterTargets="CopyFilesToOutputDirectory"
-          DependsOnTargets="_JansetSdlNativeCleanOutDirRidFolder"
-          Condition="'$(_JansetSdlIsUnixExtractCandidate)' == 'true' and '@(_JansetSdlNativePayload)' != ''"
-          Outputs="%(_JansetSdlNativePayload.Identity).extracted">
-
-    <PropertyGroup>
-      <_JansetSdlTarball>%(_JansetSdlNativePayload.PackageRoot)runtimes/$(_JansetSdlEffectiveRid)/native/%(_JansetSdlNativePayload.Identity).tar.gz</_JansetSdlTarball>
-      <_JansetSdlNativeExtractDir Condition="'$(RuntimeIdentifier)' != ''">$(OutDir.TrimEnd('/').TrimEnd('\\'))</_JansetSdlNativeExtractDir>
-      <_JansetSdlNativeExtractDir Condition="'$(_JansetSdlNativeExtractDir)' == ''">$(OutDir)runtimes/$(_JansetSdlEffectiveRid)/native</_JansetSdlNativeExtractDir>
-    </PropertyGroup>
-
-    <Message Importance="normal"
-             Condition="Exists('$(_JansetSdlTarball)')"
-             Text="[%(_JansetSdlNativePayload.Identity)] extracting $(_JansetSdlEffectiveRid) payload from '$(_JansetSdlTarball)' into '$(_JansetSdlNativeExtractDir)'." />
-
-    <Warning Code="JANSET_SDL_EXTRACT_MISSING"
-             Condition="!Exists('$(_JansetSdlTarball)')"
-             Text="[%(_JansetSdlNativePayload.Identity)] expected $(_JansetSdlEffectiveRid) tarball at '$(_JansetSdlTarball)' but it was not found. Consumer output will be missing native payload — P/Invoke will fail at runtime." />
-
-    <MakeDir Directories="$(_JansetSdlNativeExtractDir)"
-             Condition="Exists('$(_JansetSdlTarball)')" />
-
-    <Exec Command="tar -xzf &quot;$(_JansetSdlTarball)&quot; -C &quot;$(_JansetSdlNativeExtractDir.TrimEnd('/').TrimEnd('\\'))&quot;"
-          Condition="Exists('$(_JansetSdlTarball)')" />
-
-    <!--
-      Remove the staged .tar.gz from two possible consumer output locations:
-        (1) $(OutDir)runtimes/<rid>/native/ — portable builds where the SDK
-            kept the runtimes tree nested.
-        (2) $(OutDir) root — RID-specific / self-contained publish flows
-            where the SDK flattened runtimes/*/native/* into the output root.
-      Both paths are best-effort (Exists-guarded); on a given build only one
-      actually has the .tar.gz.
-    -->
-    <Delete Files="$(_JansetSdlNativeExtractDir)/%(_JansetSdlNativePayload.Identity).tar.gz"
-            Condition="Exists('$(_JansetSdlNativeExtractDir)/%(_JansetSdlNativePayload.Identity).tar.gz')" />
-    <Delete Files="$(OutDir)%(_JansetSdlNativePayload.Identity).tar.gz"
-            Condition="Exists('$(OutDir)%(_JansetSdlNativePayload.Identity).tar.gz')" />
-  </Target>
-
-  <!--
-    Unix publish pre-extract cleanup (portable publish only; same rationale as
-    _JansetSdlNativeCleanOutDirRidFolder above): wipe
-    $(PublishDir)runtimes/<rid>/native/ before the batched publish extract.
-    Conditioned on '$(RuntimeIdentifier)' == '' — RID-specific publishes
-    flatten the runtimes tree into the publish root, where wholesale wipe
-    would remove the consumer's own output too.
-  -->
-  <Target Name="_JansetSdlNativeCleanPublishDirRidFolder"
-          Condition="'$(_JansetSdlIsUnixExtractCandidate)' == 'true' and '$(RuntimeIdentifier)' == '' and '@(_JansetSdlNativePayload)' != ''">
-    <RemoveDir Directories="$(PublishDir)runtimes/$(_JansetSdlEffectiveRid)/native"
-               Condition="Exists('$(PublishDir)runtimes/$(_JansetSdlEffectiveRid)/native')" />
-  </Target>
-
-  <!--
-    Unix publish: same extraction as the build target, but into $(PublishDir).
-    Same RuntimeIdentifier-aware destination branching applies — see the build
-    target comment above for the canonical layout rationale (portable nested,
-    RID-specific flat, mirroring SDK single-file convention).
-
-    Needed for `dotnet publish`, `dotnet publish -r <rid>`, and self-contained
-    scenarios where $(PublishDir) != $(OutDir). Batched over
-    @(_JansetSdlNativePayload) for the same reason as the build target.
-  -->
-  <Target Name="_JansetSdlNativeExtractTarballToPublishDir"
-          AfterTargets="CopyFilesToPublishDirectory"
-          DependsOnTargets="_JansetSdlNativeCleanPublishDirRidFolder"
-          Condition="'$(_JansetSdlIsUnixExtractCandidate)' == 'true' and '@(_JansetSdlNativePayload)' != ''"
-          Outputs="%(_JansetSdlNativePayload.Identity).published">
-
-    <PropertyGroup>
-      <_JansetSdlTarballForPublish>%(_JansetSdlNativePayload.PackageRoot)runtimes/$(_JansetSdlEffectiveRid)/native/%(_JansetSdlNativePayload.Identity).tar.gz</_JansetSdlTarballForPublish>
-      <_JansetSdlNativePublishExtractDir Condition="'$(RuntimeIdentifier)' != ''">$(PublishDir.TrimEnd('/').TrimEnd('\\'))</_JansetSdlNativePublishExtractDir>
-      <_JansetSdlNativePublishExtractDir Condition="'$(_JansetSdlNativePublishExtractDir)' == ''">$(PublishDir)runtimes/$(_JansetSdlEffectiveRid)/native</_JansetSdlNativePublishExtractDir>
-    </PropertyGroup>
-
-    <MakeDir Directories="$(_JansetSdlNativePublishExtractDir)"
-             Condition="Exists('$(_JansetSdlTarballForPublish)')" />
-
-    <Exec Command="tar -xzf &quot;$(_JansetSdlTarballForPublish)&quot; -C &quot;$(_JansetSdlNativePublishExtractDir.TrimEnd('/').TrimEnd('\\'))&quot;"
-          Condition="Exists('$(_JansetSdlTarballForPublish)')" />
-
-    <!-- Clean up .tar.gz from both possible locations (nested + flattened). -->
-    <Delete Files="$(_JansetSdlNativePublishExtractDir)/%(_JansetSdlNativePayload.Identity).tar.gz"
-            Condition="Exists('$(_JansetSdlNativePublishExtractDir)/%(_JansetSdlNativePayload.Identity).tar.gz')" />
-    <Delete Files="$(PublishDir)%(_JansetSdlNativePayload.Identity).tar.gz"
-            Condition="Exists('$(PublishDir)%(_JansetSdlNativePayload.Identity).tar.gz')" />
+  <!-- Older packages remove the entire runtime folder. Stop before either cleanup, including publish without build. -->
+  <Target Name="_JansetSdl2RejectArchivePackages"
+          BeforeTargets="PrepareForBuild;PrepareForPublish;_JansetSdlNativeCleanOutDirRidFolder;_JansetSdlNativeCleanPublishDirRidFolder;_JansetSdlNativeSelectDllsForFrameworkWindows;_JansetSdl2PlainNativeSelectDllsForFrameworkWindows"
+          Condition="'@(_JansetSdlNativePayload)' != ''">
+    <Error Code="JANSET_SDL_NATIVE_MIX"
+           Text="These older packages extract archives and can delete other native files: @(_JansetSdlNativePayload, ', '). Update all Janset.SDL2 packages together and use fresh build and publish folders." />
   </Target>
 
   <!--
@@ -238,34 +14,34 @@
     its dependencies. An old-style project has only the second hook. An AnyCPU program runs as x64, on Windows
     ARM64 too, unless it prefers something else.
   -->
-  <Target Name="_JansetSdlNativeSelectDllsForFrameworkWindows"
+  <Target Name="_JansetSdl2PlainNativeSelectDllsForFrameworkWindows"
           BeforeTargets="ResolveLockFileCopyLocalFiles;ResolveAssemblyReferences"
-          Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and '@(_JansetSdlNativePayload)' != ''">
+          Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework' and '$(OS)' == 'Windows_NT' and '@(_JansetSdl2PlainNativePayload)' != ''">
 
     <PropertyGroup>
-      <_JansetSdlOsArch>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</_JansetSdlOsArch>
-      <_JansetSdlProcessArch Condition="'$(PlatformTarget)' != 'AnyCPU' and '$(PlatformTarget)' != 'anycpu32bitpreferred'">$(PlatformTarget.ToLowerInvariant())</_JansetSdlProcessArch>
-      <_JansetSdlProcessArch Condition="'$(_JansetSdlProcessArch)' == '' and ('$(Prefer32Bit)' == 'true' or '$(PlatformTarget)' == 'anycpu32bitpreferred' or '$(_JansetSdlOsArch)' == 'X86')">x86</_JansetSdlProcessArch>
-      <_JansetSdlArchDependsOnMachine Condition="'$(_JansetSdlProcessArch)' == '' and '$(PreferNativeArm64)' == 'true'">true</_JansetSdlArchDependsOnMachine>
-      <_JansetSdlProcessArch Condition="'$(_JansetSdlArchDependsOnMachine)' == 'true' and '$(_JansetSdlOsArch)' == 'Arm64'">arm64</_JansetSdlProcessArch>
-      <_JansetSdlProcessArch Condition="'$(_JansetSdlProcessArch)' == ''">x64</_JansetSdlProcessArch>
+      <_JansetSdl2PlainOsArch>$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)</_JansetSdl2PlainOsArch>
+      <_JansetSdl2PlainProcessArch Condition="'$(PlatformTarget)' != 'AnyCPU' and '$(PlatformTarget)' != 'anycpu32bitpreferred'">$(PlatformTarget.ToLowerInvariant())</_JansetSdl2PlainProcessArch>
+      <_JansetSdl2PlainProcessArch Condition="'$(_JansetSdl2PlainProcessArch)' == '' and ('$(Prefer32Bit)' == 'true' or '$(PlatformTarget)' == 'anycpu32bitpreferred' or '$(_JansetSdl2PlainOsArch)' == 'X86')">x86</_JansetSdl2PlainProcessArch>
+      <_JansetSdl2PlainArchDependsOnMachine Condition="'$(_JansetSdl2PlainProcessArch)' == '' and '$(PreferNativeArm64)' == 'true'">true</_JansetSdl2PlainArchDependsOnMachine>
+      <_JansetSdl2PlainProcessArch Condition="'$(_JansetSdl2PlainArchDependsOnMachine)' == 'true' and '$(_JansetSdl2PlainOsArch)' == 'Arm64'">arm64</_JansetSdl2PlainProcessArch>
+      <_JansetSdl2PlainProcessArch Condition="'$(_JansetSdl2PlainProcessArch)' == ''">x64</_JansetSdl2PlainProcessArch>
     </PropertyGroup>
 
     <ItemGroup>
       <!-- A project that brings its own library excludes ours. -->
-      <_JansetSdlNativePayload Remove="@(PackageReference)" Condition="$([System.String]::Copy('%(PackageReference.ExcludeAssets)').ToLowerInvariant().Contains('native'))" />
-      <_JansetSdlNativeDll Include="%(_JansetSdlNativePayload.PackageRoot)runtimes/win-*/native/*.dll" />
-      <NativeCopyLocalItems Remove="@(_JansetSdlNativeDll)" />
-      <_JansetSdlSelectedNativeDll Include="%(_JansetSdlNativePayload.PackageRoot)runtimes/win-$(_JansetSdlProcessArch)/native/*.dll" />
-      <ReferenceCopyLocalPaths Include="@(_JansetSdlSelectedNativeDll)" />
+      <_JansetSdl2PlainNativePayload Remove="@(PackageReference)" Condition="$([System.String]::Copy('%(PackageReference.ExcludeAssets)').ToLowerInvariant().Contains('native'))" />
+      <_JansetSdl2PlainNativeDll Include="%(_JansetSdl2PlainNativePayload.PackageRoot)runtimes/win-*/native/*.dll" />
+      <NativeCopyLocalItems Remove="@(_JansetSdl2PlainNativeDll)" />
+      <_JansetSdl2PlainSelectedNativeDll Include="%(_JansetSdl2PlainNativePayload.PackageRoot)runtimes/win-$(_JansetSdl2PlainProcessArch)/native/*.dll" />
+      <ReferenceCopyLocalPaths Include="@(_JansetSdl2PlainSelectedNativeDll)" />
     </ItemGroup>
 
     <Error Code="JANSET_SDL_NATIVE_ARCH_UNSUPPORTED"
-           Condition="'@(_JansetSdlNativePayload)' != '' and '@(_JansetSdlSelectedNativeDll)' == ''"
-           Text="The Janset.SDL2 packages hold no native libraries for win-$(_JansetSdlProcessArch). Set PlatformTarget to x64, x86 or ARM64." />
+           Condition="'@(_JansetSdl2PlainNativePayload)' != '' and '@(_JansetSdl2PlainSelectedNativeDll)' == ''"
+           Text="The Janset.SDL2 packages hold no native libraries for win-$(_JansetSdl2PlainProcessArch). Set PlatformTarget to x64, x86 or ARM64." />
 
     <Warning Code="JANSET_SDL_NATIVE_ARCH_DEPENDS_ON_MACHINE"
-             Condition="'$(_JansetSdlArchDependsOnMachine)' == 'true'"
-             Text="With PreferNativeArm64 this program runs as ARM64 on ARM64 Windows and as x64 elsewhere, and its folder holds the native SDL libraries of one of them, here win-$(_JansetSdlProcessArch). Set PlatformTarget to ARM64 or x64 instead, and build once for each." />
+             Condition="'$(_JansetSdl2PlainArchDependsOnMachine)' == 'true'"
+             Text="With PreferNativeArm64 this program runs as ARM64 on ARM64 Windows and as x64 elsewhere, and its folder holds the native SDL libraries of one of them, here win-$(_JansetSdl2PlainProcessArch). Set PlatformTarget to ARM64 or x64 instead, and build once for each." />
   </Target>
 </Project>

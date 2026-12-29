@@ -245,7 +245,7 @@ resolved for the invocation.
 [Harvest](../../../docs/architecture/native-build.md#hybrid-static-model) checks the binary
 dependency closure. The [CMake project](CMakeLists.txt) links against the vcpkg installation
 and on Windows copies `SDL2*.dll` from that installation beside the executable. A successful
-run alone does not identify the file the loader chose or test extraction from a NuGet package.
+run alone does not identify the file the loader chose or test the files of a NuGet package.
 
 ## Troubleshooting
 

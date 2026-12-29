@@ -56,6 +56,8 @@ public sealed class ForwardingLibraryTool(ICakeContext context)
             .AppendQuoted(settings.Output.FullPath)
             .Append("-Wl,--no-as-needed")
             .AppendQuoted(settings.RealLibrary.FullPath)
+            // Without this some linkers write an RPATH, which outranks LD_LIBRARY_PATH.
+            .Append("-Wl,--enable-new-dtags")
             .Append("-Wl,-rpath,$ORIGIN")
             .Append("-Wl,--allow-shlib-undefined")
             .AppendQuoted($"-Wl,-soname,{settings.ForwardedName}")

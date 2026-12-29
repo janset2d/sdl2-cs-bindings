@@ -79,12 +79,9 @@ public sealed class HarvestTask(
 
         _reporter.LogStarting([.. libraries.Select(l => l.Name)]);
 
-        var corePackageName = manifest.CoreLibrary.VcpkgName;
-        var validationMode = manifest.PackagingConfig.ValidationMode;
-
         foreach (var library in libraries)
         {
-            await ProcessLibraryAsync(library, outputBase, corePackageName, validationMode);
+            await ProcessLibraryAsync(library, outputBase, manifest);
         }
 
         _reporter.LogCompleted();
@@ -93,8 +90,7 @@ public sealed class HarvestTask(
     private async Task ProcessLibraryAsync(
         LibraryManifest library,
         DirectoryPath outputBase,
-        string corePackageName,
-        ValidationMode validationMode)
+        ManifestConfig manifest)
     {
         _reporter.StartLibrary(library.Name);
 
@@ -104,7 +100,7 @@ public sealed class HarvestTask(
 
             var closure = await BuildClosureOrFailHarvestAsync(library);
 
-            var leakReport = _leakValidator.Validate(closure, library, corePackageName, validationMode);
+            var leakReport = _leakValidator.Validate(closure, library, manifest.CoreLibrary.VcpkgName, manifest.PackagingConfig.ValidationMode);
 
             if (!leakReport.IsValid)
             {
@@ -121,7 +117,7 @@ public sealed class HarvestTask(
                 _reporter.ReportLeakReport(library.Name, leakReport);
             }
 
-            await DeployLibraryAsync(library, closure, outputBase, corePackageName);
+            await DeployLibraryAsync(library, closure, outputBase, manifest);
         }
         catch (OperationCanceledException)
         {
@@ -143,9 +139,9 @@ public sealed class HarvestTask(
         }
     }
 
-    private async Task DeployLibraryAsync(LibraryManifest library, BinaryClosure closure, DirectoryPath outputBase, string corePackageName)
+    private async Task DeployLibraryAsync(LibraryManifest library, BinaryClosure closure, DirectoryPath outputBase, ManifestConfig manifest)
     {
-        var plannerResult = await _planner.CreatePlanAsync(library, closure, outputBase, corePackageName);
+        var plannerResult = await _planner.CreatePlanAsync(library, closure, outputBase, manifest, DeploymentStrategy.DirectCopy);
 
         if (plannerResult.IsFailure)
         {

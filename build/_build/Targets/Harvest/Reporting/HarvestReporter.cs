@@ -112,6 +112,12 @@ public sealed class HarvestReporter(IAnsiConsole console, ICakeLog log)
         grid.AddRow("[bold]Library[/]", $"[white]{stats.LibraryName}[/]");
         grid.AddRow("[bold]Deployment Strategy[/]", $"[cyan]{DescribeDeploymentStrategy(stats.DeploymentStrategy)}[/]");
         grid.AddRow("[bold]Primary Files[/]", $"[lime]{stats.PrimaryFiles.Count}[/]");
+
+        if (stats.Forwarder is { } forwarder)
+        {
+            grid.AddRow("[bold]Forwarding library[/]", Markup.Escape(forwarder));
+        }
+
         grid.AddRow("[bold]Runtime Dependencies[/]", $"[deepskyblue1]{stats.RuntimeFiles.Count}[/]");
         grid.AddRow("[bold]License Files[/]", $"[grey54]{stats.LicenseFiles.Count}[/]");
         grid.AddRow("[bold]Deployed Packages[/]", $"[white]{stats.DeployedPackages.Count}[/]");
@@ -207,7 +213,7 @@ public sealed class HarvestReporter(IAnsiConsole console, ICakeLog log)
 
     private static string DescribeDeploymentStrategy(DeploymentStrategy strategy) => strategy switch
     {
-        DeploymentStrategy.DirectCopy => "Direct copy: All files -> filesystem",
+        DeploymentStrategy.DirectCopy => "Plain files",
         DeploymentStrategy.Archive => "Mixed: Binaries -> archive, licenses -> filesystem",
         _ => "Unknown",
     };

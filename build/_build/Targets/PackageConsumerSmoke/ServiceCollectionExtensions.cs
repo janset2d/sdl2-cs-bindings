@@ -11,6 +11,7 @@ public static class ServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddSingleton<DotNetSmokeRunner>();
+        services.AddSingleton<IPublishedConsumer, PublishedConsumer>();
         services.AddSingleton<MonoAvailabilityProbe>();
         services.AddSingleton<PackageConsumerSmokeReporter>();
 

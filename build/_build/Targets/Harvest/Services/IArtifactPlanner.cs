@@ -11,6 +11,7 @@ public interface IArtifactPlanner
         LibraryManifest current,
         BinaryClosure closure,
         DirectoryPath outRoot,
-        string corePackageName,
+        ManifestConfig manifest,
+        DeploymentStrategy strategy,
         CancellationToken ct = default);
 }

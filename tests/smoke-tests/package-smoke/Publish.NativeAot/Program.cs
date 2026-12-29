@@ -20,18 +20,19 @@ internal static class Program
 
     private static int _seenByFilter;
 
-    public static int Main()
+    public static async Task<int> Main()
     {
         try
         {
             Expect(false, RuntimeFeature.IsDynamicCodeSupported);
             CallCore();
             CallSatellites();
+            await NativeProof.VerifyAsync();
             CheckLibraries();
         }
         catch (InvalidOperationException wrongAnswer)
         {
-            Console.Error.WriteLine(wrongAnswer.Message);
+            await Console.Error.WriteLineAsync(wrongAnswer.Message);
             return 1;
         }
         finally

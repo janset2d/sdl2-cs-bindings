@@ -19,4 +19,5 @@
     <_RootedFamily Include="$(JansetSmokeSdl2Families)" />
     <TrimmerRootAssembly Include="@(_RootedFamily->'Janset.SDL2.%(Identity)')" />
   </ItemGroup>
+  <Import Project="../NativeProof.targets" />
 </Project>

@@ -134,13 +134,14 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
             };
     }
 
-    private void Execute(
+    internal void Execute(
         string command,
         string description,
         ProcessArgumentBuilder arguments,
         DirectoryPath workingDirectory,
         bool echoStdout,
-        IReadOnlyDictionary<string, string>? environmentVariables)
+        IReadOnlyDictionary<string, string>? environmentVariables,
+        IReadOnlyList<string>? expectedError = null)
     {
         _log.Information("Running {0} {1}", command, description);
         _log.Verbose("  {0} {1}", command, arguments.Render());
@@ -178,6 +179,17 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
         }
 
         var exitCode = process.GetExitCode();
+
+        if (expectedError is not null)
+        {
+            if (exitCode != 0 && standardOutput.Concat(standardError).Any(line => expectedError.All(word => line.Contains(word, StringComparison.OrdinalIgnoreCase))))
+            {
+                return;
+            }
+
+            throw new CakeException(
+                $"{command} {description} exited with {exitCode.ToString(CultureInfo.InvariantCulture)}, expected an error containing {string.Join(", ", expectedError)}.");
+        }
 
         if (exitCode != 0)
         {

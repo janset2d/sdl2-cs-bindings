@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.Json;
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
 using Build.Data.NativePackageMetadata;
 using Build.Data.ProjectMetadata;
@@ -39,6 +40,7 @@ public sealed class PackageOutputValidatorTests
         => new(
             world.CakeContext.FileSystem,
             world.CreateBuildContext().Paths,
+            new HarvestManifestRepository(world.CakeContext, world.CreateBuildContext().Paths),
             new NativePackageMetadataValidator(new NativePackageMetadataRepository(world.CakeContext)),
             new ReadmeMappingTableValidator(world.FileSystem),
             new SatelliteUpperBoundValidator());
@@ -351,19 +353,67 @@ public sealed class PackageOutputValidatorTests
     }
 
     [Test]
-    public async Task Validate_Should_Fail_When_Native_Package_Linux_Tarball_Has_Wrong_Name()
+    public async Task Validate_Should_Fail_When_Native_Package_Contains_An_Archive()
     {
-        // A generic archive name would collide with sibling .Native packages on the
-        // consumer side. Validator must catch any drift away from $(PackageId).tar.gz naming.
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
-        var artifacts = CreateArtifacts(world, family, "1.2.3", nativeLinuxTarballFileName: "native.tar.gz");
-        var validator = CreateValidator(world);
+        var artifacts = CreateArtifacts(world, family, "1.2.3", nativeLinuxFileName: "native.tar.gz");
 
-        var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
+        var report = await ValidateAsync(CreateValidator(world), world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G48");
+        await Assert.That(report.Errors).Contains(error => error.Code == "G48" && error.Message.Contains("native.tar.gz", StringComparison.Ordinal));
+    }
+
+    [Test]
+    [Arguments("time")]
+    [Arguments("link")]
+    [Arguments("extra")]
+    [Arguments("missing")]
+    public async Task Validate_Should_Reject_Changes_To_The_Packed_Native_Files(string change)
+    {
+        var world = FakeCakeWorld.CreateWindows();
+        var family = GetFamily("sdl2-image");
+        var artifacts = CreateArtifacts(world, family, "1.2.3");
+
+        var package = world.FileSystem.GetFile(artifacts.NativePackage);
+        await using var bytes = new MemoryStream();
+
+        await using (var input = package.OpenRead())
+        {
+            await input.CopyToAsync(bytes);
+        }
+
+        await using (var archive = new ZipArchive(bytes, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            var file = archive.GetEntry("runtimes/linux-x64/native/libSDL2_image.so")!;
+
+            switch (change)
+            {
+                case "time":
+                    file.LastWriteTime = ClockData.Timestamp.AddDays(-1);
+                    break;
+                case "link":
+                    file.ExternalAttributes = unchecked((int)0xA1FF0000);
+                    break;
+                case "extra":
+                    archive.CreateEntry("runtimes/linux-x64/native/libother.so").LastWriteTime = ClockData.Timestamp;
+                    break;
+                case "missing":
+                    file.Delete();
+                    break;
+            }
+        }
+
+        await using (var output = package.Open(FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            bytes.Position = 0;
+            await bytes.CopyToAsync(output);
+        }
+
+        var report = await ValidateAsync(CreateValidator(world), world, family, artifacts, "1.2.3", DefaultMetadata());
+
+        await Assert.That(report.Errors.Single(error => error.Code == "G48").Message).Contains("libSDL2_image.so");
     }
 
     [Test]
@@ -447,7 +497,7 @@ public sealed class PackageOutputValidatorTests
         bool nativeIncludeSharedCommonTargets = true,
         bool harvestHasLicenses = true,
         bool nativeIncludeMetadataFile = true,
-        string? nativeLinuxTarballFileName = null)
+        string? nativeLinuxFileName = null)
     {
         var managedPackageId = FamilyIdentifierConventions.ManagedPackageId(family.Name);
         var nativePackageId = FamilyIdentifierConventions.NativePackageId(family.Name);
@@ -481,8 +531,8 @@ public sealed class PackageOutputValidatorTests
                 nativePackageVersion ?? version,
                 commit ?? ExpectedCommit,
                 authors ?? ExpectedAuthors)),
-            ($"runtimes/linux-x64/native/{nativeLinuxTarballFileName ?? $"{nativePackageId}.tar.gz"}", "linux-tarball"),
-            ($"runtimes/osx-x64/native/{nativePackageId}.tar.gz", "osx-tarball"),
+            ($"runtimes/linux-x64/native/{nativeLinuxFileName ?? $"lib{family.LibraryRef}.so"}", "linux-library"),
+            ($"runtimes/osx-x64/native/lib{family.LibraryRef}.dylib", "osx-library"),
         };
 
         if (nativeIncludeBuildTransitiveWrapper)
@@ -509,7 +559,7 @@ public sealed class PackageOutputValidatorTests
             nativeEntries.Add(("janset-native-metadata.json", CreateNativeMetadataJson(family, version, commit ?? ExpectedCommit)));
         }
 
-        nativeEntries.Add(("runtimes/win-x64/native/SDL2.dll", "win-x64-dll"));
+        nativeEntries.Add(($"runtimes/win-x64/native/{family.LibraryRef}.dll", "win-x64-dll"));
 
         NuspecBuilder.SeedEntries(world, nativePackagePath, nativeEntries);
 
@@ -522,7 +572,25 @@ public sealed class PackageOutputValidatorTests
                 ($"lib/net10.0/{managedPackageId}.pdb", "pdb")]);
         }
 
-        return new PackageArtifacts(managedPackagePath, symbolsPackagePath, nativePackagePath);
+        SeedManifest(world, family);
+        return new PackageArtifacts(managedPackagePath, symbolsPackagePath, nativePackagePath, ClockData.Timestamp, ClockData.Timestamp);
+    }
+
+    private static void SeedManifest(FakeCakeWorld world, PackageFamilyConfig family)
+    {
+        var manifest = CakeJsonExtensions.DeserializeJson<HarvestManifest>(FixtureLoader.Load("Harvest/harvest-manifest-ready.json"))!;
+        var rids = manifest.Rids.Select(status =>
+        {
+            var name = status.Rid switch
+            {
+                "win-x64" => $"{family.LibraryRef}.dll",
+                "linux-x64" => $"lib{family.LibraryRef}.so",
+                _ => $"lib{family.LibraryRef}.dylib",
+            };
+            var files = new Dictionary<string, string>(StringComparer.Ordinal) { [name] = name };
+            return status with { Statistics = status.Statistics! with { InstalledFiles = files, RuntimeFilesCount = 0 } };
+        });
+        world.WithTextFile($"artifacts/harvest_output/{family.LibraryRef}/harvest-manifest.json", world.CakeContext.SerializeJson(manifest with { Rids = [.. rids] }));
     }
 
     private static Dictionary<string, string> CreateDependencyMap(PackageFamilyConfig family, string nativeVersion, string? coreVersion)

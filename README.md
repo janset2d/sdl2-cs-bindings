@@ -16,8 +16,8 @@ The [project board](https://github.com/orgs/janset2d/projects/1) shows what come
   supplies the corresponding native binaries. You do not need to find a separate SDL binary bundle.
 - **Source-built native stack.** Pinned vcpkg inputs and explicit features make native builds auditable.
   SDL libraries stay dynamic; non-system dependencies are incorporated statically into satellites.
-- **Unix identity preserved.** Package-specific tar.gz archives and consumer build targets preserve
-  Linux/macOS symlink identities instead of losing them in NuGet's ZIP format.
+- **Ordinary native files on every platform.** The .NET SDK copies the files on build and publish.
+  You can run the same portable build on the supported systems without choosing a runtime identifier.
 - **SDL's documentation in the editor.** The tooltip of a function, a type or a constant shows what SDL's header says about it,
   adapted where the C# form differs from C. SDL2_gfx documents its functions outside its headers, so they have no text.
 - **Choose the capabilities you need.** Core, image, mixer, font, graphics and network packages are separate
@@ -56,8 +56,9 @@ do not remove all operating-system dependencies.
 
 **macOS requires 11.0 or newer.** .NET 10 and 11 themselves need a newer one.
 
-**Build and publish for Linux and macOS on Linux or macOS.** The packages keep those libraries in an archive that the build unpacks with
-`tar`, and a build on Windows does not: `dotnet publish -r linux-x64` there gives a program without SDL.
+**Upgrading from preview.1?** Update all Janset.SDL2 packages together. Use fresh build and publish
+folders once so the old links and extracted libraries cannot interfere. Delete an old folder only if
+everything in it is build output. If you have other files there, choose a new folder instead.
 
 **.NET Framework** needs `PackageReference`; `packages.config` is not supported. On Windows a program gets the native libraries that fit
 its process, normally x64 when it names no `PlatformTarget`. For a library or a test that another program loads, set `PlatformTarget` to

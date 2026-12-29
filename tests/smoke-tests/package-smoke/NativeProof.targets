@@ -1,0 +1,21 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)NativeProof.cs" Link="NativeProof.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="Polyfill" PrivateAssets="all" IncludeAssets="runtime;build;native;contentfiles;analyzers;buildtransitive" />
+    <Reference Include="System.IO.Compression;System.IO.Compression.FileSystem" />
+  </ItemGroup>
+  <Target Name="RecordNativePackages" BeforeTargets="PrepareForBuild">
+    <ItemGroup>
+      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Core.Native.$(JansetSdl2CorePackageVersion).nupkg" />
+      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Image.Native.$(JansetSdl2ImagePackageVersion).nupkg" />
+      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Ttf.Native.$(JansetSdl2TtfPackageVersion).nupkg" />
+      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Mixer.Native.$(JansetSdl2MixerPackageVersion).nupkg" />
+      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Gfx.Native.$(JansetSdl2GfxPackageVersion).nupkg" />
+      <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Net.Native.$(JansetSdl2NetPackageVersion).nupkg" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)packages.txt" LogicalName="NativePackages" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)packages.txt" Lines="@(_NativePackage)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+</Project>

@@ -113,7 +113,7 @@ A port that only needs other CMake options needs no overlay: the shared fragment
    SDL port needs dynamic linkage.
 3. Create managed and native projects following existing siblings under [src](../../src/) and
    [native](../../src/native/). Use the shared native packaging properties and consumer targets.
-   The extraction/copy targets are required package assets, not an optional .NET Framework feature.
+   Both the package wrapper and the common targets must reach consumers on every platform.
 4. Add header/config coverage and **run the generator** through
    [binding maintenance](binding-generator-maintenance.md). Do not source declarations from an
    unrelated community file or write P/Invokes by hand. Review all output against ABI policy.
@@ -132,7 +132,7 @@ required public API from unintended dependency symbols; a successful compile is 
 
 | Check | Windows | Linux | macOS |
 |---|---|---|---|
-| Payload | SDL-family DLLs only | SDL-family SOs and identity symlinks | SDL-family dylibs and identity symlinks |
+| Payload | SDL-family DLLs only | Plain SOs including any forwarder | Plain dylibs including any forwarder |
 | Dynamic closure | `dumpbin /dependents` | `ldd` | `otool -L` |
 | Public exports | `dumpbin /exports` | `nm -D` or `readelf -Ws` | `nm -gU` |
 
@@ -153,7 +153,8 @@ nm -gU vcpkg_installed/x64-osx-hybrid/lib/libSDL2_image.dylib
 Verify public satellite entry points remain visible, particularly gfx after a new version. Inspect
 unexpected `deflate`, `png_read`, `FT_`, `WebP_` and `op_` exports separately from closure leaks.
 [Native build](../architecture/native-build.md#unix-identity-and-visibility) owns the platform risk
-distinction. Preserve Unix symlink chains and core install-name/rpath references through packaging.
+distinction. Check the installed links against the real file and compare its bytes with the packaged
+copy. Check any forwarding library separately against the naming rule there.
 
 For review, record upstream byte comparisons, pristine-source patch checks, preflight results,
 install/harvest evidence, payload/closure/export results, generated-output review and the affected

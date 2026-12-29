@@ -62,6 +62,10 @@ public sealed class HarvestStatusRepository(
                 LicenseFilesCount = statistics.LicenseFiles.Count,
                 DeployedPackagesCount = statistics.DeployedPackages.Count,
                 FilteredPackagesCount = statistics.FilteredPackages.Count,
+                Forwarder = statistics.Forwarder,
+                InstalledFiles = statistics.PrimaryFiles
+                    .Concat(statistics.RuntimeFiles)
+                    .ToDictionary(file => file.FilePath.GetFilename().FullPath, file => file.InstalledName ?? file.FilePath.GetFilename().FullPath, StringComparer.Ordinal),
                 DeploymentStrategy = statistics.DeploymentStrategy.ToString(),
             },
         };

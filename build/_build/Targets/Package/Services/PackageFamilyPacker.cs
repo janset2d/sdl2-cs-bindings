@@ -33,6 +33,7 @@ public sealed class PackageFamilyPacker
     private readonly IHarvestReadinessValidator _harvestReadinessValidator;
     private readonly DependencyRangeNormalizer _dependencyRangeNormalizer;
     private readonly PackageReporter _reporter;
+    private readonly TimeProvider _clock;
 
     public PackageFamilyPacker(
         ICakeContext cakeContext,
@@ -43,7 +44,8 @@ public sealed class PackageFamilyPacker
         IPackageOutputValidator packageOutputValidator,
         IHarvestReadinessValidator harvestReadinessValidator,
         DependencyRangeNormalizer dependencyRangeNormalizer,
-        PackageReporter reporter)
+        PackageReporter reporter,
+        TimeProvider clock)
     {
         _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
         _log = log ?? throw new ArgumentNullException(nameof(log));
@@ -53,6 +55,7 @@ public sealed class PackageFamilyPacker
         _packageOutputValidator = packageOutputValidator ?? throw new ArgumentNullException(nameof(packageOutputValidator));
         _harvestReadinessValidator = harvestReadinessValidator ?? throw new ArgumentNullException(nameof(harvestReadinessValidator));
         _dependencyRangeNormalizer = dependencyRangeNormalizer ?? throw new ArgumentNullException(nameof(dependencyRangeNormalizer));
+        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _reporter = reporter ?? throw new ArgumentNullException(nameof(reporter));
     }
 
@@ -91,9 +94,13 @@ public sealed class PackageFamilyPacker
         // as a standard `>=` dependency in the nuspec. Drift protection is orchestration-time:
         // both packs carry identical `version` and the post-pack validator asserts the emitted
         // <version> elements match (G23).
+        var started = _clock.GetUtcNow();
+        DateTimeOffset finished;
+
         try
         {
             PackProject(nativeProjectPath, buildConfiguration, version, nativePayloadSource, noRestore: false, noBuild: false);
+            finished = _clock.GetUtcNow();
             PackProject(managedProjectPath, buildConfiguration, version, nativePayloadSource: null, noRestore: false, noBuild: false);
         }
         catch (CakeException ex)
@@ -102,7 +109,7 @@ public sealed class PackageFamilyPacker
             throw new CakeException($"dotnet pack failed for family '{family.Name}'. See log.", ex);
         }
 
-        var artifacts = CreateArtifacts(family, version);
+        var artifacts = CreateArtifacts(family, version, started, finished);
         await _dependencyRangeNormalizer.NormalizeAsync(manifestConfig, family, artifacts.ManagedPackage, versions, ct);
 
         var metadataResult = _projectMetadataReader.Read(managedProjectPath);
@@ -185,7 +192,7 @@ public sealed class PackageFamilyPacker
         return settings;
     }
 
-    private PackageArtifacts CreateArtifacts(PackageFamilyConfig family, string version)
+    private PackageArtifacts CreateArtifacts(PackageFamilyConfig family, string version, DateTimeOffset started, DateTimeOffset finished)
     {
         var managedPackageId = FamilyIdentifierConventions.ManagedPackageId(family.Name);
         var nativePackageId = FamilyIdentifierConventions.NativePackageId(family.Name);
@@ -193,6 +200,8 @@ public sealed class PackageFamilyPacker
         return new PackageArtifacts(
             ManagedPackage: _pathService.PackagesOutput.CombineWithFilePath($"{managedPackageId}.{version}.nupkg"),
             ManagedSymbolsPackage: _pathService.PackagesOutput.CombineWithFilePath($"{managedPackageId}.{version}.snupkg"),
-            NativePackage: _pathService.PackagesOutput.CombineWithFilePath($"{nativePackageId}.{version}.nupkg"));
+            NativePackage: _pathService.PackagesOutput.CombineWithFilePath($"{nativePackageId}.{version}.nupkg"),
+            NativePackStarted: started,
+            NativePackFinished: finished);
     }
 }

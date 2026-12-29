@@ -79,17 +79,23 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
 1. **Harvest**, per RID: `BinaryClosureWalker` resolves primary binaries and transitive dependencies
    through dumpbin, ldd or otool, applies manifest system exclusions and checks hybrid-static leak-freeness.
    A library that the tool cannot read and a dependency that does not exist fail the harvest.
-   It stages the native payload and license attribution. **NativeSmoke** then runs the C harness against the
+   `ArtifactPlanner` plans copies and forwarding libraries for packages under the
+   [Unix naming rule](native-build.md#unix-identity-and-visibility). A separate archive choice retains
+   the original links for native downloads. Harvest selects plain files and records each installed source
+   name beside its output name, with the forwarder separate. Dependency inspection reads the real file.
+   **NativeSmoke** runs the C harness against the
    vcpkg installation that the payload came from; a full run also compares the installed files with the
-   harvested ones. It does not load the harvested copy. **ValidateBindingLayouts** compares the generated
+   harvested ones, checks vcpkg SPDX hashes where present and verifies the forwarder separately. **ValidateBindingLayouts** compares the generated
    bindings with the native layout that this run measured.
 2. **ConsolidateHarvest** merges runtime outputs into the harvest manifest, summary and consolidated licenses
    using stage-replace.
 3. **Package** packs each family at its resolved version and validates nuspec shape, payload, licenses and
    cross-family resolvability.
-4. **PackageConsumerSmoke** restores the packages from a local folder feed and proves P/Invoke loading,
-   dyld and Unix symlink extraction. Executable TFMs come from `$(ExecutableTargetFrameworks)` in
-   [build properties](../../Directory.Build.props).
+4. **PackageConsumerSmoke** restores the local packages. It builds and publishes a portable program first,
+   then runs a runtime-specific build and publish and a single-file program. It also runs the ABI suite,
+   Native AOT and .NET Framework where supported. Executable TFMs come from `$(ExecutableTargetFrameworks)`
+   in [build properties](../../Directory.Build.props). [Packaging](packaging-and-release.md#consumer-checks)
+   describes what those runs prove.
 5. **PublishStaging** pushes managed/native pairs to GitHub Packages with NuGet.Protocol.
 6. **PublishPublic** checks the versions against nuget.org and uploads the packages and their symbols into one private
    staging group there. [Publishing to nuget.org](packaging-and-release.md#publishing-to-nugetorg) owns the steps around it.

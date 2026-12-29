@@ -18,7 +18,7 @@ public sealed class ForwardingLibraryToolTests
         var invocation = world.ProcessInvocations.Single();
         await Assert.That(invocation.Command.FullPath).IsEqualTo("/opt/bin/gcc-14");
         await Assert.That(invocation.Arguments).IsEqualTo("-shared -nostdlib -s -o \"/out dir/alias.so\" -Wl,--no-as-needed \"/lib dir/real.so.1\" " +
-            "-Wl,-rpath,$ORIGIN -Wl,--allow-shlib-undefined \"-Wl,-soname,alias.so\" -Wl,-z,noexecstack");
+            "-Wl,--enable-new-dtags -Wl,-rpath,$ORIGIN -Wl,--allow-shlib-undefined \"-Wl,-soname,alias.so\" -Wl,-z,noexecstack");
     }
 
     [Test]
