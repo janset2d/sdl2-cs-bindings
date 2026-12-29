@@ -1,11 +1,14 @@
 using System.Globalization;
+using System.Text.Json;
 using Build.Host;
+using Build.Host.Cake;
 using Build.Host.Paths;
 using Build.Host.Processes;
 using Build.Host.Runtime;
 using Cake.Common.Diagnostics;
 using Cake.Common.IO;
 using Cake.Common.Tools.DotNet;
+using Cake.Common.Tools.DotNet.Build;
 using Cake.Common.Tools.DotNet.MSBuild;
 using Cake.Common.Tools.DotNet.Test;
 using Cake.Core;
@@ -30,27 +33,35 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
         }
 
         var frameworks = SupportedFrameworks.Read(context).Where(framework => CanRun(framework, context.Runtime.Family)).ToArray();
-        var environment = await runtimeEnvironment.ResolveAsync(rid, frameworks, context.CancellationToken);
-        var failures = new List<string>();
+        var results = new Dictionary<string, FilePath>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var framework in frameworks)
         {
             var result = receipt.GetDirectory().CombineWithFilePath($"{framework}.json");
 
+            if (!results.TryAdd(framework, result))
+            {
+                throw new CakeException($"{rid}: duplicate layout asset {framework}.");
+            }
+
             if (context.FileExists(result))
             {
                 context.DeleteFile(result);
             }
+        }
 
+        var environment = await runtimeEnvironment.ResolveAsync(rid, frameworks, context.CancellationToken);
+        BuildAssets(context, frameworks, environment);
+        var failures = new List<string>();
+
+        foreach (var (framework, result) in results)
+        {
             var exitCode = Compare(context, receipt, framework, environment);
+            var failure = await CheckResultAsync(context, result, framework, exitCode);
 
-            if (exitCode != 0)
+            if (failure is not null)
             {
-                failures.Add(string.Create(CultureInfo.InvariantCulture, $"{rid} {framework}: the layout comparison exited with code {exitCode}."));
-            }
-            else if (!context.FileExists(result))
-            {
-                failures.Add($"{rid} {framework}: the layout comparison wrote no result to {context.Paths.GetRepoRelativePath(result)}.");
+                failures.Add($"{rid} {framework}: {failure}");
             }
         }
 
@@ -62,6 +73,39 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
         context.Information("{0}: native layouts match in {1}.", rid, string.Join(", ", frameworks));
     }
 
+    private static async Task<string?> CheckResultAsync(BuildContext context, FilePath result, string framework, int exitCode)
+    {
+        if (exitCode != 0)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"the layout comparison exited with code {exitCode}.");
+        }
+
+        if (!context.FileExists(result))
+        {
+            return $"the layout comparison wrote no result to {context.Paths.GetRepoRelativePath(result)}.";
+        }
+
+        var report = await context.ToJsonAsync<JsonElement>(result);
+        var asset = report.TryGetProperty("assetFramework", out var value) ? value.GetString() : null;
+        return asset == framework ? null : $"the layout result identifies {asset ?? "no asset"}.";
+    }
+
+    private static void BuildAssets(BuildContext context, string[] frameworks, IReadOnlyDictionary<string, string> environment)
+    {
+        var rid = context.Runtime.Rid;
+        var project = context.Paths.LayoutProofProject.GetDirectory().CombineWithFilePath("LayoutAssets.proj");
+        context.DotNetBuild(project.FullPath, new DotNetBuildSettings
+        {
+            Configuration = context.BuildConfiguration,
+            Runtime = rid,
+            EnvironmentVariables = environment.ToDictionary(StringComparer.OrdinalIgnoreCase),
+            MSBuildSettings = new DotNetMSBuildSettings()
+                .WithProperty("LayoutAssets", string.Join('+', frameworks))
+                .WithProperty("LayoutRoot", context.Paths.ArtifactsDir.Combine("binding-layout-build").Combine(rid).FullPath)
+                .WithProperty("UseSharedCompilation", "false")
+        });
+    }
+
     private static int Compare(BuildContext context, FilePath receipt, string framework, IReadOnlyDictionary<string, string> environment)
     {
         var rid = context.Runtime.Rid;
@@ -69,6 +113,7 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
         var settings = new DotNetTestSettings
         {
             PathType = DotNetTestPathType.Project,
+            NoBuild = true,
             Configuration = context.BuildConfiguration,
             Runtime = rid,
             EnvironmentVariables = environment.ToDictionary(StringComparer.OrdinalIgnoreCase),

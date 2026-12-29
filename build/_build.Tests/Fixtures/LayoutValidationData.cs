@@ -10,7 +10,7 @@ internal static class LayoutValidationData
     private const string Project = "C:/repo/tests/layout-proof/LayoutProof.csproj";
 
     /// <summary>A world whose comparisons succeed and write their result, except for the <paramref name="silent"/> framework.</summary>
-    public static FakeCakeWorld World(string rid, string silent = "") => FakeCakeWorld
+    public static FakeCakeWorld World(string rid, string silent = "", string? standardAsset = null) => FakeCakeWorld
         .CreateWindows()
         .WithRid(rid)
         .WithToolPath(new FilePath("C:/tools/dotnet.exe"))
@@ -23,13 +23,14 @@ internal static class LayoutValidationData
             {
                 if (world.ProcessInvocations[^1].Arguments.Contains($"LayoutAssetFramework={framework} ", StringComparison.Ordinal))
                 {
-                    world.WithTextFile($"artifacts/binding-layout/{rid}/{framework}.json", "{}");
+                    var asset = framework == "netstandard2.0" ? standardAsset ?? framework : framework;
+                    world.WithTextFile($"artifacts/binding-layout/{rid}/{framework}.json", $$"""{"assetFramework":"{{asset}}"}""");
                 }
             }
         });
 
     public static string Invocation(string rid, string framework, string architecture) =>
-        $"test --project \"{Project}\" --configuration Release --runtime {rid} /property:LayoutAssetFramework={framework} " +
+        $"test --project \"{Project}\" --configuration Release --no-build --runtime {rid} /property:LayoutAssetFramework={framework} " +
         $"/property:ArtifactsPath=C:/repo/artifacts/binding-layout-build/{rid}/{framework} /property:UseSharedCompilation=false " +
         $"--test-parameter \"native-receipt=C:/repo/artifacts/binding-layout/{rid}/native.json\" " +
         $"--test-parameter expected-architecture={architecture}";

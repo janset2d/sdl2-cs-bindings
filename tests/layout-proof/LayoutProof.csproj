@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\src\SDL2.Core\SDL2.Core.csproj;..\..\src\SDL2.Gfx\SDL2.Gfx.csproj;..\..\src\SDL2.Image\SDL2.Image.csproj;..\..\src\SDL2.Mixer\SDL2.Mixer.csproj;..\..\src\SDL2.Net\SDL2.Net.csproj;..\..\src\SDL2.Ttf\SDL2.Ttf.csproj"
                       SetTargetFramework="TargetFramework=$(LayoutAssetFramework)" GlobalPropertiesToRemove="$(_LayoutPlatformProperties)" />
     <AssemblyMetadata Include="LayoutAssetFramework" Value="$(LayoutAssetFramework)" />
+    <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
     <PackageReference Include="TUnit" />
   </ItemGroup>
 
