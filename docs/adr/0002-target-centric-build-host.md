@@ -1,9 +1,9 @@
 # ADR-002: Target-Centric Cake Build Host Architecture
 
-Date: 2026-05-05
+Date: 2026-12-29
 
 Status: accepted
-- **Revised:** 2026-05-12
+- **Accepted:** 2026-05-05. **Revised:** 2026-05-12 and 2026-12-29.
 - **Notes:** This cleaned-up version preserves the normative decisions still active in code. Migration sequencing, slice-by-slice execution notes, and review history were deliberately removed from the ADR and belong in historical records or git history.
 
 ## 1. Context
@@ -118,13 +118,9 @@ Pure policies, algorithms, and value objects should stay Cake-free when practica
 
 The build-host test project is first-class infrastructure.
 
-The architectural testing taxonomy is:
-
-- **Unit** for pure collaborators, policies, validators, and small algorithms;
-- **Scenario** for in-process task orchestration with a fake Cake world;
-- **Integration** for mission-critical external boundaries only.
-
-Cake `FakeFileSystem` is the default fake filesystem. Canonical test infrastructure is the default. Operational details live in the testing guidelines knowledge-base document, not in this ADR.
+Follow the [build-host test taxonomy](../engineering/testing-style.md#build-host-tests) for unit, scenario
+and integration tests. Repository gates belong with integration tests because they inspect the actual
+checkout. Use the repository's test infrastructure and Cake `FakeFileSystem` by default.
 
 ### 2.8 Retired abstractions
 

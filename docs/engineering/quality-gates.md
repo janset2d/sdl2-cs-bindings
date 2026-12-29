@@ -1,6 +1,6 @@
 # Quality Gates
 
-Date: 2026-12-28
+Date: 2026-12-29
 
 Assurance posture, Analyzer policy, Clone gate and Performance are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -37,10 +37,9 @@ narrowly scoped per-rule arbitration comment that names the winning rule or cont
 back the policy globally. [.editorconfig](../../.editorconfig) contains the established pattern. A suppression of any
 kind follows the suppression policy in [slop review](slop-review.md#suppression-policy).
 
-- A rule that cannot fire here but still costs build time is switched off compilation-wide in the
-  repository-root `.globalconfig`, with the same winner-naming reason and a removal trigger. A file-scoped
-  `.editorconfig` severity hides the diagnostic, but the analyzer still runs: Roslyn skips an analyzer only
-  when all its diagnostics are off for the whole compilation.
+- If a rule cannot fire here but still costs build time, disable it compilation-wide in a repository-root
+  `.globalconfig`. Name the winning rule or contract and the removal trigger. A file-scoped `.editorconfig`
+  severity only hides the diagnostic: Roslyn skips an analyzer only when all its diagnostics are off for the whole compilation.
 - `LangVersion=15.0` and `AnalysisLevel=11.0` are deliberate numeric pins. Never replace either with `latest`.
 - C# 15 on net472 is unsupported by the platform documentation but deliberate repository practice, enabled in
   the tests by source polyfills. Future language changes move the numeric pin intentionally.

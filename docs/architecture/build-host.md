@@ -1,6 +1,6 @@
 # Build Host Architecture
 
-Date: 2026-12-28
+Date: 2026-12-29
 
 The [Cake host](../../build/_build/) is target-centric with a contract-centric data layer.
 [The target-centric decision](../adr/0002-target-centric-build-host.md) and
@@ -57,7 +57,8 @@ the Cake wrapper, runs postprocess in-process and validates before transactional
 - Warning suppressions follow [slop review](../engineering/slop-review.md#suppression-policy).
 - Expected failures use `Result<T, TError>`. Multi-check validation uses `ValidationReport` and `ValidationCheck`.
   Avoid OneOf-style result hierarchies.
-- Enforce design through review and current canon, not architecture-police tests.
+- Review design against current canon. Do not use [architecture dependency tests](../adr/0002-target-centric-build-host.md#28-retired-abstractions)
+  to enforce design preferences. A [guard](../engineering/slop-review.md#gardening) must catch a concrete mistake.
 
 [Coding style](../engineering/coding-style.md) owns private-method, collaborator and
 interface decisions. [Testing style](../engineering/testing-style.md) owns fixture data,
