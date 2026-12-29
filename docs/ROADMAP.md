@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 Where the project goes, and in which order. It lists no single jobs: an [issue](https://github.com/janset2d/sdl2-cs-bindings/issues)
 says what a job is and what is missing, and the [project board](https://github.com/orgs/janset2d/projects/1) says which release it belongs to.
@@ -15,8 +15,7 @@ versions of the packages.
 ## The order
 
 1. **SDL2 as public previews**, until the second one. It makes the packages dependable: a publish from Windows for Linux or macOS
-   brings SDL along or stops with an error that says what to do, more tests run with the installed packages, and people who come
-   from SDL2-CS get a guide.
+   brings SDL along or stops with an error that says what to do, and more tests run with the installed packages.
 2. **Room for two generations.** The repository gets a name for both, then each generation its own native dependencies and its own
    release, and a check refuses a native library that shows more than its own functions.
 3. **SDL3 beside SDL2**, on the same generator, native build and package pipeline. SDL3 keeps the older frameworks.
