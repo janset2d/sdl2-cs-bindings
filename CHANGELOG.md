@@ -9,11 +9,40 @@ so that links and libraries left by preview.1 cannot interfere. If the project
 mixes the two package layouts, the build or publish stops with
 `JANSET_SDL_NATIVE_MIX` and names the older packages.
 
+Rebuild your program: six groups of constants have a type now, see below.
+
+### C# API: constants with a type
+
+A mouse mask passed to `SDL_Init` used to compile. These constants, and the functions
+and fields that take them, have an enum now, with the name that SDL3 uses. Names and
+values of the constants stay.
+
+| Type | Constants |
+|---|---|
+| `SDL_InitFlags` | `SDL_INIT_*` |
+| `SDL_MouseButtonFlags` | `SDL_BUTTON_LMASK` and the other masks |
+| `SDL_HapticDirectionType` | `SDL_HAPTIC_POLAR`, `CARTESIAN`, `SPHERICAL`, `STEERING_AXIS` |
+| `TTF_FontStyleFlags` | `TTF_STYLE_*` |
+| `TTF_HintingFlags` | `TTF_HINTING_*` |
+| `TTF_HorizontalAlignment` | `TTF_WRAPPED_ALIGN_*` |
+
+Calls such as `SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)` compile as before. Where you
+keep a value as a number, use the enum or a cast:
+
+```csharp
+SDL_InitFlags flags = SDL_INIT_VIDEO;          // was: uint flags
+if ((int)TTF_GetFontStyle(font) == -1) { }     // was: without the cast
+```
+
+[All cases with their replacement](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/adr/0015-sdl3-names-for-sdl2-constants.md#moving-from-preview1).
+
+A handle such as `SDL_Window` prints its address, for example `0x1F0A2C40`, and
+`SDL_bool` prints `SDL_TRUE` or `SDL_FALSE`.
+
 ### Linux and macOS
 
 The packages now carry the native libraries as ordinary files. The .NET SDK
 copies them on build and publish, so your build no longer needs to run `tar`.
-The C# API is unchanged.
 
 - A portable build or publish without `-r` includes SDL for the supported
   platforms. You can use the same output on those systems.
