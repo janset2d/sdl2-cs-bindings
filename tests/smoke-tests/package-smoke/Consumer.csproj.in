@@ -4,18 +4,50 @@
     <TargetFramework>$(ConsumerFramework)</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <DebugType>none</DebugType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants Condition="'$(ConsumerCase)' == 'removed'">$(DefineConstants);WITHOUT_NET</DefineConstants>
+    <ThroughLibrary Condition="'$(ConsumerCase)' == 'app' or '$(ConsumerCase)' == 'test'">true</ThroughLibrary>
     <RestoreSources>$(ConsumerFeed);https://api.nuget.org/v3/index.json</RestoreSources>
   </PropertyGroup>
-  <ItemGroup>
+  <!-- dotnet test identifies the runner before restore replaces the application's assets. -->
+  <PropertyGroup Condition="'$(ConsumerCase)' == 'test'">
+    <IsTestProject>true</IsTestProject>
+    <IsTestingPlatformApplication>true</IsTestingPlatformApplication>
+  </PropertyGroup>
+  <Import Project="$(ConsumerSource)/../../../Directory.Packages.props" Condition="'$(ConsumerCase)' == 'test'" />
+  <ItemGroup Condition="'$(ThroughLibrary)' == 'true'">
+    <ProjectReference Include="Cases/Library/Library.csproj" />
+    <Compile Include="$(ConsumerSource)/ImageApp.cs" Condition="'$(ConsumerCase)' == 'app'" />
+    <Compile Include="$(ConsumerSource)/PictureTests.cs" Condition="'$(ConsumerCase)' == 'test'" />
+    <PackageReference Include="TUnit" Condition="'$(ConsumerCase)' == 'test'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ThroughLibrary)' != 'true'">
     <Compile Include="$(ConsumerSource)/Consumer.cs;$(ConsumerSource)/NativeProof.cs;$(ConsumerSource)/Media.cs" />
     <None Include="$(ConsumerSource)/../../abi-tests/TestAssets/sdl2-upstream/icon.bmp;$(ConsumerSource)/../../abi-tests/TestAssets/sdl2-upstream/sample.wav;$(ConsumerSource)/../../abi-tests/TestAssets/fonts/TTC.ttc"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="'$(PublishSingleFile)' != 'true'" />
-    <PackageReference Include="Janset.SDL2.Core" Version="[$(JansetSdl2CorePackageVersion)]" />
-    <PackageReference Include="Janset.SDL2.Image" Version="[$(JansetSdl2ImagePackageVersion)]" />
-    <PackageReference Include="Janset.SDL2.Ttf" Version="[$(JansetSdl2TtfPackageVersion)]" />
-    <PackageReference Include="Janset.SDL2.Mixer" Version="[$(JansetSdl2MixerPackageVersion)]" />
-    <PackageReference Include="Janset.SDL2.Gfx" Version="[$(JansetSdl2GfxPackageVersion)]" />
-    <PackageReference Include="Janset.SDL2.Net" Version="[$(JansetSdl2NetPackageVersion)]" />
+    <PackageVersion Include="Janset.SDL2.Core" Version="[$(JansetSdl2CorePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Core" />
+    <PackageVersion Include="Janset.SDL2.Image" Version="[$(JansetSdl2ImagePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Image" />
+    <PackageVersion Include="Janset.SDL2.Ttf" Version="[$(JansetSdl2TtfPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Ttf" />
+    <PackageVersion Include="Janset.SDL2.Mixer" Version="[$(JansetSdl2MixerPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Mixer" />
+    <PackageVersion Include="Janset.SDL2.Gfx" Version="[$(JansetSdl2GfxPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Gfx" />
+    <PackageVersion Include="Janset.SDL2.Net" Version="[$(JansetSdl2NetPackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Net" Condition="'$(ConsumerCase)' != 'removed'" />
   </ItemGroup>
+  <Import Project="$(ConsumerSource)/ExternalCore.props" Condition="'$(ConsumerCase)' == 'external'" />
+  <Target Name="CheckStandardAssets" AfterTargets="ResolveReferences" Condition="'$(TargetFramework)' == 'net8.0'">
+    <ItemGroup>
+      <_Binding Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.AssetType)' == 'runtime' and $([System.String]::Copy('%(ReferenceCopyLocalPaths.NuGetPackageId)').StartsWith('Janset.SDL'))" />
+    </ItemGroup>
+    <Error Condition="'@(_Binding)' == ''" Text="No binding assemblies restored for net8.0." />
+    <Error Condition="'%(_Binding.PathInPackage)' != 'lib/netstandard2.0/%(_Binding.Filename)%(_Binding.Extension)'"
+           Text="Expected the .NET Standard asset for %(_Binding.NuGetPackageId), got %(_Binding.PathInPackage)." />
+    <Message Importance="high" Text="net8.0 uses %(_Binding.PathInPackage)" />
+  </Target>
 </Project>

@@ -56,12 +56,22 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
         var currentFiles = Packages(current, paths.PackagesOutput);
         var wrongCore = new Dictionary<string, string>(priorFiles, StringComparer.Ordinal) { [Core] = currentFiles[Core] };
 
-        foreach (var tfm in frameworks.Where(tfm => !tfm.StartsWith("net4", StringComparison.Ordinal)))
+        foreach (var tfm in frameworks.Where(tfm => !tfm.StartsWith("net4", StringComparison.Ordinal)).Append("net8.0"))
         {
             var options = $"-p:ConsumerSource=\"{source}\" -p:ConsumerFramework={tfm} -p:RestorePackagesPath=\"{root}/packages-cache\" " +
-                $"-p:Configuration={configuration} -p:UseSharedCompilation=false";
+                $"-p:Configuration={configuration} -p:UseSharedCompilation=false -p:Nullable=enable";
             var build = project.Combine($"bin/{configuration}/{tfm}");
             var publish = root.Combine($"publish/{tfm}");
+
+            if (tfm == "net10.0" && runtime.Rid is "win-x64" or "linux-x64" or "osx-arm64")
+            {
+                context.CopyDirectory(source.Combine("Cases"), project.Combine("Cases"));
+                Execute(project, $"build Cases/Files {options} -o fixture");
+                Execute(project, $"build {options} {wave} -p:ConsumerCase=app -o app");
+                Execute(project, "app/Consumer.dll");
+                Execute(project, $"test --project Consumer.csproj {options} {wave} -p:ConsumerCase=test --zero-tests-policy strict");
+                CheckChanges(project, options, new(prior, priorFiles), new(wave, currentFiles));
+            }
 
             await CheckOutputAsync(project, publish, $"publish {options} {prior} -o \"{publish}\"", RuntimeFolder);
             Run(publish, environment, priorFiles);
@@ -71,6 +81,12 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
             Run(build, environment, currentFiles);
             await CheckOutputAsync(project, publish, $"publish {options} {wave} -o \"{publish}\"", RuntimeFolder);
             Run(publish, environment, currentFiles);
+
+            if (tfm == "net8.0")
+            {
+                continue;
+            }
+
             await CheckMixAsync(project, build, publish, current, options);
 
             var specific = $"{options} {wave} -r {runtime.Rid} --self-contained false";
@@ -86,6 +102,47 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
             Execute(project, $"publish {options} {wave} -r {runtime.Rid} {bundle} -o \"{single}\"");
             var program = context.GetFiles($"{single}/*").Single();
             runner.Execute(program.FullPath, "single file", PackageArguments(currentFiles), single, true, environment);
+        }
+    }
+
+    private sealed record Wave(string Options, IReadOnlyDictionary<string, string> Files);
+
+    private void CheckChanges(DirectoryPath project, string options, Wave previous, Wave current)
+    {
+        string[] changes = ["initial", "update", "repeat", "removed", "back"];
+        var steps = runtime.Family == RuntimeFamily.Windows ? changes : [.. changes, "external"];
+
+        foreach (var portable in new[] { true, false })
+        {
+            var target = portable ? string.Empty : $"-r {runtime.Rid} --self-contained false";
+
+            foreach (var step in steps)
+            {
+                var wave = step is "initial" or "back" ? previous : current;
+                var name = step is "back" or "external" ? step : "upgrade";
+                var root = project.Combine($"outputs/{(portable ? "portable" : runtime.Rid)}/{name}");
+                var args = $"{options} {target} {wave.Options} -p:ConsumerCase={step} -p:BaseIntermediateOutputPath=\"{root}/obj/\"";
+                var omit = step switch { "removed" => "sdl2-net", "external" => Core, _ => null };
+                var files = wave.Files.Where(pair => pair.Key != omit).ToDictionary(StringComparer.Ordinal);
+
+                foreach (var verb in new[] { "build", "publish" })
+                {
+                    var folder = root.Combine(verb);
+                    Execute(project, $"{verb} {args} -p:OutputPath=\"{root}/build/\" -p:PublishDir=\"{root}/publish/\"");
+                    var native = portable ? folder.Combine(RuntimeFolder) : folder;
+                    Execute(project, $"fixture/Files.dll {step} \"{native}\" \"{previous.Files[Core]}\" \"{current.Files["sdl2-net"]}\"");
+                    var command = new ProcessArgumentBuilder().Append("Consumer.dll");
+
+                    if (step == "external")
+                    {
+                        var identity = runtime.Family == RuntimeFamily.OSX ? "libSDL2-2.0.0.dylib" : "libSDL2-2.0.so.0";
+                        command.Append("--core").AppendQuoted($"{native}/{identity}");
+                        Execute(folder, $"{command.Render()} --order core {PackageArguments(files).Render()}");
+                    }
+
+                    Execute(folder, PackageArguments(files, command).Render());
+                }
+            }
         }
     }
 

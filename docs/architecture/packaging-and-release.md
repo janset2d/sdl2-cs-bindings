@@ -114,6 +114,21 @@ version into its folder must load the current files. Comparing the earlier run w
 Core must fail. A file from another package must keep its bytes through build and publish, with
 and without a runtime identifier.
 
+On Windows x64, Linux x64 and macOS arm64 the .NET 10 consumer also builds and publishes
+twice at the new version, removes Net from the references and calls, then returns to the
+earlier version in fresh folders. The removed family's files must disappear from disk.
+A planted file whose name starts like ours keeps its bytes. On Unix the check reports the
+preview.1 link left in the old folder. Both portable and runtime-specific outputs run.
+
+On those Unix hosts a fresh build and publish with Core's native assets excluded must contain
+neither Core file. The fixture supplies the earlier Core with [one link](native-build.md#supplying-core).
+Each import order starts a new process and checks the resolved path and hash of that Core,
+the packaged satellites and their shared error state.
+
+A portable application and a test run by `dotnet test` reach Image through a class library
+that alone references its package. A separate portable .NET 8 consumer checks that the SDK
+selected the .NET Standard 2.0 assemblies and runs them. This adds no package target.
+
 The preview.1 targets can delete a whole native directory. The new guard detects their
 `_JansetSdlNativePayload` items and names the older packages before either cleanup can run.
 New items and targets have separate names so a later import cannot replace them. The test mixes

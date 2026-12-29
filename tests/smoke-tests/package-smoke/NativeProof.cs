@@ -2,11 +2,15 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
+#if !IMAGE_ONLY
+using Janset.SDL2.Gfx;
 using Janset.SDL2.Mixer;
+#if !WITHOUT_NET
 using Janset.SDL2.Net;
+#endif
 using Janset.SDL2.Ttf;
+#endif
 
 namespace Janset.SDL2;
 
@@ -42,16 +46,15 @@ internal static class NativeProof
             static string RealPath(string file) => File.ResolveLinkTarget(file, true)?.FullName ?? Path.GetFullPath(file);
 
             var expected = RealPath(core);
-            var actual = paths.SingleOrDefault(path => RealPath(path) == expected);
-            if (actual is null)
-            {
-                throw new InvalidOperationException($"Expected Core {expected} among [{string.Join(", ", paths)}].");
-            }
+            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            var actual = paths.SingleOrDefault(path => string.Equals(RealPath(path), expected, comparison))
+                ?? throw new InvalidOperationException($"Expected Core {expected} among [{string.Join(", ", paths)}].");
 
             await using var source = File.OpenRead(core);
             await using var image = File.OpenRead(actual);
             var hash = await SHA256.HashDataAsync(source);
             var actualHash = await SHA256.HashDataAsync(image);
+
             if (!hash.SequenceEqual(actualHash))
             {
                 throw new InvalidOperationException($"Wrong native bytes for {actual}, expected {core}.");
@@ -60,6 +63,7 @@ internal static class NativeProof
             loaded.Remove(Path.GetFileName(actual));
         }
 #endif
+
         foreach (var package in packages)
         {
             await CheckPackageAsync(package, prefix, loaded, core is not null);
@@ -75,7 +79,9 @@ internal static class NativeProof
 
     private static async Task CheckPackageAsync(string package, string prefix, Dictionary<string, string> loaded, bool externalCore)
     {
-#if NETFRAMEWORK
+#if NET8_0
+        using var archive = ZipFile.OpenRead(package);
+#elif NETFRAMEWORK
         using var archive = await ZipFile.OpenReadAsync(package);
 #else
         await using var archive = await ZipFile.OpenReadAsync(package);
@@ -118,7 +124,11 @@ internal static class NativeProof
         var actual = await File.ReadAllBytesAsync(path);
         return hash.ComputeHash(expected).SequenceEqual(hash.ComputeHash(actual));
 #else
+#if NET8_0
+        await using var expected = entry.Open();
+#else
         await using var expected = await entry.OpenAsync();
+#endif
         await using var actual = File.OpenRead(path);
         var bytes = await SHA256.HashDataAsync(actual);
         return (await SHA256.HashDataAsync(expected)).SequenceEqual(bytes);
@@ -132,9 +142,11 @@ internal static class NativeProof
         // In a program that has called nothing before, this satellite brings Core in. Core's own import must then find the same copy.
         SDL_image.IMG_Load(missing);
         CheckError("Image", () => SDL_image.IMG_Load(missing));
+#if !IMAGE_ONLY
         CheckError("Mixer", () => SDL_mixer.Mix_LoadWAV(missing));
         CheckError("Ttf", () => SDL_ttf.TTF_OpenFont(missing, 12));
         CheckError("Gfx", () => SDL2_gfx.rotateSurface90Degrees(default, 1));
+#if !WITHOUT_NET
         SDL.SDL_ClearError();
         SDL_net.SDLNet_SetError("from Net");
 
@@ -150,6 +162,8 @@ internal static class NativeProof
         {
             throw new InvalidOperationException("Net did not see the error from Core.");
         }
+#endif
+#endif
 
         SDL.SDL_ClearError();
     }
