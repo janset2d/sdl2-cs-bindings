@@ -48,7 +48,9 @@ public sealed partial class WorkflowRunnerGateTests
 
         await Assert.That(older).IsNotEmpty();
         await Assert.That(owners).IsEquivalentTo([setup], CollectionOrdering.Matching);
-        await Assert.That(installed).Contains($"{setup}: {older}");
+        var inputs = files[setup].Split('\n').Select(line => line.Trim()).ToArray();
+        await Assert.That(inputs).Contains("global-json-file: global.json");
+        await Assert.That(inputs).Contains($"dotnet-version: {older}.x");
         var others = installed.Where(entry => !entry.EndsWith($": {older}", StringComparison.Ordinal));
         await Assert.That(others).IsEmpty().Because($"beside the SDK of global.json only .NET {older} is installed, the DefaultTargetFramework of Directory.Build.props");
     }
