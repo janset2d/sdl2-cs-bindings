@@ -10,6 +10,20 @@ namespace Build.Tools.Otool;
 [CakeAliasCategory("Otool")]
 public static class OtoolAliases
 {
+    [CakeMethodAlias]
+    public static MachOLibrary ReadMachOLibrary(this ICakeContext context, FilePath filePath)
+    {
+        var settings = new OtoolSettings(filePath)
+        {
+            ShowLibraries = false,
+            ShowLoadCommands = true,
+            HandleExitCode = code => code == 0 ? true : throw new CakeException(code, $"otool could not read {filePath}."),
+        };
+
+        var output = context.Otool(settings);
+        return MachOLibrary.Parse(filePath, output);
+    }
+
     /// <summary>
     /// Runs otool on a file to determine its shared library dependencies.
     /// </summary>

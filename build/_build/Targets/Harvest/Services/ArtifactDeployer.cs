@@ -1,7 +1,6 @@
-using System.Globalization;
 using Build.Results;
 using Build.Targets.Harvest.Models;
-using Cake.Common;
+using Build.Tools.Tar;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -91,29 +90,7 @@ public sealed class ArtifactDeployer(ICakeContext ctx) : IArtifactDeployer
 
         try
         {
-            var processSettings = new ProcessSettings
-            {
-                Arguments = new ProcessArgumentBuilder()
-                    .Append("-czf")
-                    .AppendQuoted(action.ArchivePath.FullPath)
-                    .Append("-T")
-                    .AppendQuoted(fileListPath.FullPath),
-                WorkingDirectory = action.BaseDirectory,
-            };
-
-            _log.Debug("Running tar process for archive {0}...", action.ArchiveName);
-            _log.Verbose("  Command: tar");
-            _log.Verbose("  Arguments: {0}", processSettings.Arguments.Render());
-            _log.Verbose("  Working Directory: {0}", processSettings.WorkingDirectory.FullPath);
-
-            var exitCode = _ctx.StartProcess("tar", processSettings);
-
-            if (exitCode != 0)
-            {
-                var errorMessage = string.Create(CultureInfo.CurrentCulture, $"tar command failed with exit code {exitCode} while creating archive {action.ArchivePath.FullPath}.");
-                _log.Error(errorMessage);
-                throw new CakeException(errorMessage);
-            }
+            _ctx.TarCreate(new TarCreateSettings(action.ArchivePath, action.BaseDirectory, fileListPath));
 
             _log.Verbose("Successfully created archive: {0} ({1} items)", action.ArchiveName, action.ItemsToArchive.Count);
         }
