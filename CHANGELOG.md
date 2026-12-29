@@ -14,7 +14,7 @@ Rebuild your program: six groups of constants have a type now, see below.
 ### C# API: constants with a type
 
 A mouse mask passed to `SDL_Init` used to compile. These constants, and the functions
-and fields that take them, have an enum now, with the name that SDL3 uses. Names and
+and fields that take or return them, have an enum now, with the name that SDL3 uses. Names and
 values of the constants stay.
 
 | Type | Constants |
@@ -33,6 +33,9 @@ keep a value as a number, use the enum or a cast:
 SDL_InitFlags flags = SDL_INIT_VIDEO;          // was: uint flags
 if ((int)TTF_GetFontStyle(font) == -1) { }     // was: without the cast
 ```
+
+As text such a value prints its name now, `SDL_INIT_VIDEO` and not `32`. The compiler does
+not tell you, so look where you log or save one. A cast to the number brings the old text back.
 
 [All cases with their replacement](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/adr/0015-sdl3-names-for-sdl2-constants.md#moving-from-preview1).
 
