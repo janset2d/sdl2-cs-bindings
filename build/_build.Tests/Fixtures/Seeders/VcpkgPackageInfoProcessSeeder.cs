@@ -69,7 +69,7 @@ public static class VcpkgPackageInfoProcessSeeder
     private static string BuildPackageInfoArguments(FakeCakeWorld world, string packageKey, bool transitive)
     {
         var transitiveArgument = transitive ? " --x-transitive" : "";
-        var installRoot = world.RepoRoot.Combine("vcpkg_installed").FullPath;
+        var installRoot = world.CreateBuildContext().Paths.GetVcpkgInstalledDir.FullPath;
         return $"x-package-info \"{packageKey}\" --x-install-root {installRoot} --x-installed{transitiveArgument} --x-json";
     }
 }

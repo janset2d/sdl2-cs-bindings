@@ -1,3 +1,4 @@
+using Build.Targets.Harvest.Models;
 using Build.Tests.Fixtures;
 using Build.Tools.ForwardingLibrary;
 using Cake.Core;
@@ -51,6 +52,17 @@ public sealed class ForwardingLibraryToolTests
 
         await Assert.That(world.ProcessInvocations.Single().Arguments).IsEqualTo($"-arch {architecture} -mmacosx-version-min=11.0 -dynamiclib -o \"/out/alias.dylib\" " +
             "-install_name \"@rpath/alias.dylib\" -Wl,-rpath,@loader_path -Xlinker -reexport_library -Xlinker \"/lib dir/real.dylib\"");
+    }
+
+    [Test]
+    public async Task Create_Should_Reject_An_Unknown_MacOS_Target_Before_Invoking_The_Compiler()
+    {
+        var world = FakeCakeWorld.CreateOsx();
+        world.Environment.ChangeOperatingSystemFamily(PlatformFamily.OSX);
+        var action = new ForwardingLibraryAction("real.dylib", "alias.dylib", "osx-unknown");
+
+        await Assert.That(() => action.Create(world.CakeContext)).Throws<PlatformNotSupportedException>().WithMessageContaining("osx-unknown", StringComparison.Ordinal);
+        await Assert.That(world.ProcessInvocations).IsEmpty();
     }
 
     [Test]

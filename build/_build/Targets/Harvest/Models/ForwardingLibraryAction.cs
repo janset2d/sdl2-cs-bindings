@@ -10,17 +10,23 @@ public sealed record ForwardingLibraryAction(FilePath RealLibrary, FilePath Outp
 {
     private string Name => Output.GetFilename().FullPath;
     private string Target => RealLibrary.GetFilename().FullPath;
-    private string Architecture => Rid == "osx-arm64" ? "arm64" : "x86_64";
+    private string? MacOSArchitecture => Rid switch
+    {
+        Rids.OsxArm64 => "arm64",
+        Rids.OsxX64 => "x86_64",
+        Rids.LinuxX64 or Rids.LinuxArm64 => null,
+        _ => throw new PlatformNotSupportedException($"Unsupported forwarding library target '{Rid}'."),
+    };
 
     internal void Create(ICakeContext context)
     {
-        context.CreateForwardingLibrary(new ForwardingLibrarySettings(RealLibrary, Name, Output) { MacOSArchitecture = Architecture });
+        context.CreateForwardingLibrary(new ForwardingLibrarySettings(RealLibrary, Name, Output) { MacOSArchitecture = MacOSArchitecture });
         Verify(context);
     }
 
     internal void Verify(ICakeContext context)
     {
-        if (Rid.StartsWith("linux-", StringComparison.Ordinal))
+        if (MacOSArchitecture is not { } architecture)
         {
             var elf = context.ReadElfLibrary(Output);
 
@@ -39,10 +45,11 @@ public sealed record ForwardingLibraryAction(FilePath RealLibrary, FilePath Outp
         var header = context.Otool(new OtoolSettings(Output) { ShowLibraries = false, ShowHeader = true, Verbose = true });
 
         if (dylib.InstallName != $"@rpath/{Name}" || dylib.ReexportedLibraries is not [var link] || link != target.InstallName ||
-            dylib.RPaths is not ["@loader_path"] || dylib.MinimumVersion != new Version(11, 0) ||
-            !header.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Contains(Architecture, StringComparer.OrdinalIgnoreCase))
+            dylib.RPaths is not ["@loader_path"] || dylib.MinimumVersion != ForwardingLibraryTool.MinimumMacOSVersion ||
+            !header.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Contains(architecture, StringComparer.OrdinalIgnoreCase))
         {
-            throw new InvalidDataException($"{Output} must re-export {target.InstallName} through @loader_path for {Architecture} on macOS 11.0. Read {dylib}.");
+            throw new InvalidDataException($"{Output} must re-export {target.InstallName} through @loader_path for {architecture} " +
+                $"on macOS {ForwardingLibraryTool.MinimumMacOSVersion}. Read {dylib}.");
         }
     }
 }

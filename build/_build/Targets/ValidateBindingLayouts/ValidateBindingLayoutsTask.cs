@@ -90,18 +90,19 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
         return asset == framework ? null : $"the layout result identifies {asset ?? "no asset"}.";
     }
 
+    private static DirectoryPath LayoutRoot(BuildContext context) => context.Paths.ArtifactsDir.Combine("binding-layout-build").Combine(context.Runtime.Rid);
+
     private static void BuildAssets(BuildContext context, string[] frameworks, IReadOnlyDictionary<string, string> environment)
     {
-        var rid = context.Runtime.Rid;
         var project = context.Paths.LayoutProofProject.GetDirectory().CombineWithFilePath("LayoutAssets.proj");
         context.DotNetBuild(project.FullPath, new DotNetBuildSettings
         {
             Configuration = context.BuildConfiguration,
-            Runtime = rid,
+            Runtime = context.Runtime.Rid,
             EnvironmentVariables = environment.ToDictionary(StringComparer.OrdinalIgnoreCase),
             MSBuildSettings = new DotNetMSBuildSettings()
                 .WithProperty("LayoutAssets", string.Join('+', frameworks))
-                .WithProperty("LayoutRoot", context.Paths.ArtifactsDir.Combine("binding-layout-build").Combine(rid).FullPath)
+                .WithProperty("LayoutRoot", LayoutRoot(context).FullPath)
                 .WithProperty("UseSharedCompilation", "false")
         });
     }
@@ -120,7 +121,7 @@ public sealed class ValidateBindingLayoutsTask(IDotNetRuntimeEnvironment runtime
             // Each asset framework gets its own outputs: netstandard2.0 and the latest framework share one executable framework.
             MSBuildSettings = new DotNetMSBuildSettings()
                 .WithProperty("LayoutAssetFramework", framework)
-                .WithProperty("ArtifactsPath", context.Paths.ArtifactsDir.Combine("binding-layout-build").Combine(rid).Combine(framework).FullPath)
+                .WithProperty("ArtifactsPath", LayoutRoot(context).Combine(framework).FullPath)
                 .WithProperty("UseSharedCompilation", "false"),
             ArgumentCustomization = arguments => arguments
                 .Append("--test-parameter")

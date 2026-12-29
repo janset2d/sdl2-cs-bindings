@@ -5,6 +5,7 @@ using Build.Data.Manifest.Models;
 using Build.Targets.NativeSmoke;
 using Build.Targets.NativeSmoke.Services;
 using Build.Tests.Fixtures;
+using Build.Tests.Fixtures.Seeders;
 using Build.Validation;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -262,14 +263,30 @@ public sealed class NativeSmokeTaskScenarioTests
     }
 
     [Test]
+    public async Task RunAsync_Should_Refuse_A_Receipt_When_No_Header_Belongs_To_The_Configured_Folder()
+    {
+        using var root = new TempDirectory();
+        var world = SeedReceiptRun(root);
+        var manifest = CreateSingleLibraryManifest();
+        var library = manifest.CoreLibrary;
+        var binding = library.BindingGeneration;
+        var headers = binding.HeaderSet! with { IncludeDir = "include/other" };
+        var changed = library with { BindingGeneration = binding with { HeaderSet = headers } };
+
+        var result = await CreateHost(world, manifest with { LibraryManifests = [changed] }).RunAsync();
+
+        await Assert.That(result.Exception?.Message).Contains("include/other");
+        await Assert.That(world.FileExists(Receipt)).IsFalse();
+    }
+
+    [Test]
     [Arguments("SDL.h", "1e0584a25d9f43bf5cbd0aec01eb1af2220ed085b4e7f1837b0d89958cae353a")]
     [Arguments("unlisted.h", "missing")]
     public async Task RunAsync_Should_Refuse_A_Header_That_Differs_From_The_Installed_Record(string header, string expectedHash)
     {
-        const string list = $"vcpkg_installed/vcpkg/info/sdl2_2.32.10_{Triplet}.list";
         using var root = new TempDirectory();
         var world = SeedReceiptRun(root).WithTextFile($"vcpkg_installed/{Triplet}/include/SDL2/{header}", "different");
-        world.WithTextFile(list, $"{Triplet}/include/SDL2/{header}\n{Triplet}/bin/SDL2.dll\n");
+        world.WithVcpkgPackageInfo("sdl2", Triplet, [$"include/SDL2/{header}", "bin/SDL2.dll"], []);
 
         var result = await CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
 
@@ -310,7 +327,9 @@ public sealed class NativeSmokeTaskScenarioTests
         // Cake.CMake creates the source directory on disk even with a fake process runner.
         // The globber and DirectoryInfo need the host's path syntax, independent of the target RID.
         var world = SeedReadyWorld(root.Path);
+        var vcpkg = world.Environment.Platform.Family == PlatformFamily.Windows ? "vcpkg.exe" : "vcpkg";
         world
+            .WithToolPath(vcpkg, world.RepoRoot.CombineWithFilePath($"external/vcpkg/{vcpkg}"))
             .WithTextFile(PresetOutput + "/native-smoke.exe", "fake smoke")
             .WithTextFile(PresetOutput + "/binding-layout-profile.txt", CompilerProfile)
             .WithTextFile(PresetOutput + "/compile_commands.json", CompileCommands)
@@ -341,7 +360,7 @@ public sealed class NativeSmokeTaskScenarioTests
         world
             .WithTextFile($"{triplet}/bin/SDL2.dll", payload)
             .WithTextFile($"{triplet}/include/SDL2/SDL.h", "header")
-            .WithTextFile($"{root}/vcpkg/info/sdl2_2.32.10_{Triplet}.list", $"{Triplet}/include/SDL2/SDL.h\n{Triplet}/bin/SDL2.dll\n")
+            .WithVcpkgPackageInfo("sdl2", Triplet, ["include/SDL2/SDL.h", "bin/SDL2.dll"], [])
             .WithTextFile($"{triplet}/share/sdl2/vcpkg.spdx.json", $$"""
                 {"packages":[{"name":"sdl2","versionInfo":"2.32.10"}],"files":[
                   {"fileName":"./bin/SDL2.dll","checksums":[{"algorithm":"SHA256","checksumValue":"{{payloadHash}}"}]},

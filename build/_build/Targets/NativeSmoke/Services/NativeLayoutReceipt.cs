@@ -7,6 +7,7 @@ using Build.Host.Cake;
 using Build.Host.Runtime;
 using Build.Targets.Harvest.Models;
 using Build.Targets.Harvest.Services;
+using Build.Tools.Vcpkg;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.IO;
@@ -54,10 +55,15 @@ internal static class NativeLayoutReceipt
         var rid = context.Runtime.Rid;
         var triplet = context.Runtime.Triplet;
         var root = context.Paths.GetVcpkgInstalledTripletDir(triplet);
-        var infoDir = context.Paths.GetVcpkgInstalledDir.Combine("vcpkg/info");
-        var list = context.GetFiles($"{infoDir.FullPath}/{library.VcpkgName}_*_{triplet}.list").Single();
-        var owned = (await context.ReadAllTextAsync(list)).Split('\n', StringSplitOptions.TrimEntries);
-        var bin = context.Runtime.Family == RuntimeFamily.Windows ? "bin" : "lib";
+        var info = context.VcpkgPackageInfo(library.VcpkgName, triplet, context.Paths, context.CancellationToken);
+
+        if (info.TryGetError(out var error))
+        {
+            throw new CakeException(error.Message);
+        }
+
+        var owned = info.Value.OwnedFiles;
+        var bin = context.Runtime.Family == RuntimeFamily.Windows ? context.Paths.GetVcpkgInstalledBinDir(triplet) : context.Paths.GetVcpkgInstalledLibDir(triplet);
         var status = await context.ToJsonAsync<RidHarvestStatus>(context.Paths.GetHarvestLibraryRidStatusFile(library.Name, rid));
         var directory = context.Paths.GetHarvestLibraryRidRuntimesDir(library.Name, rid).Combine("native");
         var entries = context.GetFiles($"{directory.FullPath}/**/*");
@@ -68,7 +74,7 @@ internal static class NativeLayoutReceipt
             statistics.InstalledFiles.Count != statistics.PrimaryFilesCount + statistics.RuntimeFilesCount ||
             entries.Count != statistics.InstalledFiles.Count + (statistics.Forwarder is null ? 0 : 1) ||
             entries.Any(path => context.FileSystem.GetFile(path).Attributes.HasFlag(FileAttributes.ReparsePoint)) ||
-            statistics.InstalledFiles.Values.Any(name => !owned.Contains($"{triplet}/{bin}/{name}", StringComparer.Ordinal)) ||
+            statistics.InstalledFiles.Values.Any(name => !owned.Contains(bin.CombineWithFilePath(name).FullPath, StringComparer.Ordinal)) ||
             !statistics.InstalledFiles.Values.Any(name => patterns.Any(pattern => BinaryClosureWalker.MatchesPattern(name, pattern))))
         {
             throw new CakeException($"Incomplete harvest closure for '{library.Name}' on '{rid}'.");
@@ -99,21 +105,30 @@ internal static class NativeLayoutReceipt
         foreach (var (output, name) in statistics.InstalledFiles)
         {
             var sha256 = await HashFileAsync(context, directory.CombineWithFilePath(output));
-            var relative = $"{bin}/{name}";
-            var installedHash = await HashFileAsync(context, root.CombineWithFilePath(relative));
+            var installed = bin.CombineWithFilePath(name);
+            var installedHash = await HashFileAsync(context, installed);
 
             if (installedHash != sha256)
             {
                 throw new CakeException($"{name}: harvested SHA-256 {sha256}, installed SHA-256 {installedHash}.");
             }
 
-            CheckSpdx(hashes, relative, installedHash);
+            CheckSpdx(hashes, root.GetRelativePath(installed).FullPath, installedHash);
         }
 
-        foreach (var entry in owned.Where(entry => entry.StartsWith($"{triplet}/include/SDL2/", StringComparison.Ordinal) && entry.EndsWith(".h", StringComparison.Ordinal)))
+        var include = library.BindingGeneration.HeaderSet?.IncludeDir ?? throw new CakeException($"Missing include_dir for {library.Name}.");
+        var prefix = root.Combine(include).FullPath + "/";
+        var headers = owned.Where(path => path.StartsWith(prefix, StringComparison.Ordinal) && path.EndsWith(".h", StringComparison.Ordinal)).ToArray();
+
+        if (headers.Length == 0)
         {
-            var relative = entry[(triplet.Length + 1)..];
-            CheckSpdx(hashes, relative, await HashFileAsync(context, root.CombineWithFilePath(relative)));
+            throw new CakeException($"No headers from {library.VcpkgName}:{triplet} under {prefix}.");
+        }
+
+        foreach (var header in headers)
+        {
+            var path = new FilePath(header);
+            CheckSpdx(hashes, root.GetRelativePath(path).FullPath, await HashFileAsync(context, path));
         }
     }
 

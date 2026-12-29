@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Build.Host;
+using Build.Host.Runtime;
 using Cake.Common.Diagnostics;
 using Cake.Common.IO;
 using Cake.Core;
@@ -27,7 +28,7 @@ public sealed partial class VerifyGlibcFloorTask : AsyncFrostingTask<BuildContex
 
         var libraries = context.GetFiles($"{context.Paths.HarvestOutput}/*/runtimes/{context.Runtime.Rid}/native/*.so*");
 
-        if (!context.Runtime.Rid.StartsWith("linux-", StringComparison.Ordinal) || libraries.Count == 0)
+        if (context.Runtime.Family != RuntimeFamily.Linux || libraries.Count == 0)
         {
             throw new CakeException($"VerifyGlibcFloor needs --rid <linux rid> and its harvest output; '{context.Runtime.Rid}' has no library.");
         }

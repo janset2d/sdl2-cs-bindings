@@ -70,12 +70,22 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
     }
 
     [Test]
-    public async Task RunAsync_Should_Throw_When_Only_The_Forwarder_Remains()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RunAsync_Should_Refuse_A_Forwarder_Or_Unrecorded_File_In_Place_Of_The_Real_Library(bool stale)
     {
         var world = FakeCakeWorld.CreateLinux()
             .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
             .WithLibraries("SDL2")
+            .WithToolPath("ldd", "/usr/bin/ldd")
+            .WithProcessResult("ldd", 0, "    libc.so.6 => /lib/libc.so.6 (0x1234)\n")
             .WithTextFile("artifacts/harvest_output/SDL2/runtimes/linux-x64/native/libSDL2.so", "forwarder");
+
+        if (stale)
+        {
+            world.WithTextFile("artifacts/harvest_output/SDL2/runtimes/linux-x64/native/libSDL2-2.0.so", "stale");
+        }
+
         WriteStatus(world, "linux-x64", "libSDL2-2.0.so.0", "libSDL2.so");
 
         await CheckMissingPrimaryAsync(world);
@@ -156,7 +166,8 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
     {
         var status = CakeJsonExtensions.DeserializeJson<RidHarvestStatus>(FixtureLoader.Load("Harvest/rid-status-success-linux-x64.json"))!;
         var statistics = status.Statistics! with { InstalledFiles = new Dictionary<string, string>(StringComparer.Ordinal) { [name] = name }, Forwarder = alias };
-        world.WithTextFile($"artifacts/harvest_output/SDL2/rid-status/{rid}.json", world.CakeContext.SerializeJson(status with { Rid = rid, Statistics = statistics }));
+        var receipt = status with { LibraryName = "SDL2", Rid = rid, Triplet = world.CreateBuildContext().Runtime.Triplet, Statistics = statistics };
+        world.WithTextFile($"artifacts/harvest_output/SDL2/rid-status/{rid}.json", world.CakeContext.SerializeJson(receipt));
     }
 
     private static TargetTestHost<InspectHarvestedDependenciesTask> CreateHost(FakeCakeWorld world)
