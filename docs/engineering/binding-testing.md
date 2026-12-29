@@ -173,8 +173,10 @@ After `NativeSmoke`, one command compares every asset the RID can run:
 dotnet run --file tools.cs -- build --target ValidateBindingLayouts --rid win-x64
 ```
 
-The target builds each asset framework in its own output tree, provisions the x86 runtimes for
-win-x86, and fails when a comparison fails or writes no result. It runs every framework before
+One build gives each asset its own runner, references and intermediate files. The target provisions
+the x86 runtimes for win-x86 and runs each runner without rebuilding. A failed comparison, a missing
+result or a result for a different asset fails the target. Pull requests run `LayoutComparisonTests`
+without a native receipt. The target runs every framework before
 reporting. The harvest job of the [release workflow](../../.github/workflows/release.yml) runs it
 right after `NativeSmoke`, so the measurements and the managed assets come from one checkout and
 run. The job keeps the receipt and the results as `binding-layout-<rid>`. A local run compares

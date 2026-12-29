@@ -23,7 +23,11 @@ public sealed class ValidateBindingLayoutsTaskTests
         var result = await CreateHost(world).RunAsync();
 
         await Assert.That(result.Exception).IsNull();
-        await Assert.That(world.ProcessInvocations.Skip(1).Select(invocation => invocation.Arguments))
+        await Assert.That(world.ProcessInvocations[1].Arguments).IsEqualTo(
+            $"build \"C:/repo/tests/layout-proof/LayoutAssets.proj\" --runtime {rid} --configuration Release " +
+            $"/property:LayoutAssets={string.Join('+', frameworks)} /property:LayoutRoot=C:/repo/artifacts/binding-layout-build/{rid} " +
+            "/property:UseSharedCompilation=false");
+        await Assert.That(world.ProcessInvocations.Skip(2).Select(invocation => invocation.Arguments))
             .IsEquivalentTo(frameworks.Select(framework => LayoutValidationData.Invocation(rid, framework, architecture)), CollectionOrdering.Matching);
     }
 
@@ -70,7 +74,7 @@ public sealed class ValidateBindingLayoutsTaskTests
         await Assert.That(result.Exception).IsTypeOf<CakeException>();
         await Assert.That(result.Exception!.Message).IsEqualTo(
             "win-x64 net472: the layout comparison exited with code 2.\nwin-x64 net11.0: the layout comparison exited with code 2.");
-        await Assert.That(world.ProcessInvocations.Count).IsEqualTo(5);
+        await Assert.That(world.ProcessInvocations.Count).IsEqualTo(6);
     }
 
     [Test]
@@ -84,6 +88,17 @@ public sealed class ValidateBindingLayoutsTaskTests
         await Assert.That(result.Exception!.Message)
             .IsEqualTo("win-x64 net10.0: the layout comparison wrote no result to artifacts/binding-layout/win-x64/net10.0.json.");
         await Assert.That(world.FileExists("artifacts/binding-layout/win-x64/net10.0.json")).IsFalse();
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Reject_The_Host_Asset_In_The_Standard_Result()
+    {
+        var world = LayoutValidationData.World("win-x64", standardAsset: "net11.0");
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message).IsEqualTo("win-x64 netstandard2.0: the layout result identifies net11.0.");
     }
 
     private static TargetTestHost<ValidateBindingLayoutsTask> CreateHost(FakeCakeWorld world)

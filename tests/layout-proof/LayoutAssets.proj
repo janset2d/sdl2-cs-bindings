@@ -1,0 +1,17 @@
+<Project DefaultTargets="Build">
+  <!-- Key the entire project graph by asset. The standard and latest runners share an executable framework. -->
+  <ItemGroup>
+    <Asset Include="$([MSBuild]::Unescape($(LayoutAssets.Replace('+', ';'))))">
+      <AdditionalProperties>LayoutAssetFramework=%(Identity);ArtifactsPath=$(LayoutRoot)/%(Identity)</AdditionalProperties>
+    </Asset>
+    <Runner Include="@(Asset->'LayoutProof.csproj')" />
+  </ItemGroup>
+
+  <Target Name="Restore">
+    <MSBuild Projects="@(Runner)" Targets="Restore" BuildInParallel="true" />
+  </Target>
+
+  <Target Name="Build">
+    <MSBuild Projects="@(Runner)" Targets="Build" BuildInParallel="true" />
+  </Target>
+</Project>
