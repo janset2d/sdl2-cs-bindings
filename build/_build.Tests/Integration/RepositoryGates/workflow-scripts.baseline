@@ -1,6 +1,6 @@
 # Shrinks only. Each group says why it is here and when it goes.
 
-# Prepares a machine, before anything of ours can run. Goes when one install command does the same.
+# Prepares the Mac for vcpkg. Goes when one install command does the same.
 logic .github/actions/platform-build-prereqs/action.yml Homebrew prereqs (macOS)
 
 # Asks the registry for the digest of the image, for the key of the vcpkg cache. Goes when the manifest names the image by digest.

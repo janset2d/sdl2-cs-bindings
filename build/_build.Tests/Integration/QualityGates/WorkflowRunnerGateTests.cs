@@ -36,14 +36,17 @@ public sealed partial class WorkflowRunnerGateTests
     {
         const string setup = ".github/actions/dotnet-setup/action.yml";
         var older = DefaultFramework().Match(RepositoryFiles.ReadText("Directory.Build.props")!).Groups["version"].Value;
-        var files = RepositoryFiles.Tracked
-            .Where(path => path.StartsWith(".github/", StringComparison.Ordinal) || path.StartsWith("docker/", StringComparison.Ordinal))
-            .ToDictionary(path => path, path => RepositoryFiles.ReadText(path) ?? string.Empty, StringComparer.Ordinal);
+        var files = WorkflowFiles.Paths
+            .Concat(RepositoryFiles.Tracked.Where(path => path.StartsWith("docker/", StringComparison.Ordinal)))
+            .ToDictionary(path => path, path => RepositoryFiles.ReadText(path)!, StringComparer.Ordinal);
         var installed = files
             .SelectMany(file => InstalledDotNet().Matches(file.Value).Select(match => $"{file.Key}: {match.Groups["version"].Value}"))
             .ToArray();
-        var owners = files.Where(file => file.Value.Contains("actions/setup-dotnet@", StringComparison.Ordinal)).Select(file => file.Key);
+        var owners = files
+            .Where(file => WorkflowFiles.FindActionReferences(file.Value).Any(action => action.Value.StartsWith("actions/setup-dotnet@", StringComparison.Ordinal)))
+            .Select(file => file.Key);
 
+        await Assert.That(older).IsNotEmpty();
         await Assert.That(owners).IsEquivalentTo([setup], CollectionOrdering.Matching);
         await Assert.That(installed).Contains($"{setup}: {older}");
         var others = installed.Where(entry => !entry.EndsWith($": {older}", StringComparison.Ordinal));
@@ -80,12 +83,12 @@ public sealed partial class WorkflowRunnerGateTests
         await Assert.That(violations).IsEmpty();
     }
 
-    [GeneratedRegex("<DefaultTargetFramework>net(?<version>[0-9.]+)<", RegexOptions.ExplicitCapture, 1000)]
+    [GeneratedRegex("<DefaultTargetFramework>net(?<version>[0-9.]+)<", RegexOptions.ExplicitCapture, Timeout.Infinite)]
     private static partial Regex DefaultFramework();
 
     /// <summary>Each version on a line of setup-dotnet or dotnet-install, and each one in a list below it.</summary>
     [GeneratedRegex(
-        @"(?<=(dotnet-version|channel)[^\n]*)\b(?<version>[0-9]+\.[0-9]+)|^[ -]*(?<version>[0-9]+\.[0-9]+)\.x[ ]*\r?$",
-        RegexOptions.ExplicitCapture | RegexOptions.Multiline, 1000)]
+        @"(?<=(dotnet-version:|dotnet-install|channel)[^\n]*[^\n.0-9])\b(?<version>[0-9]+\.[0-9]+)|^[ -]*(?<version>[0-9]+\.[0-9]+)\.x[ ]*\r?$",
+        RegexOptions.ExplicitCapture | RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, Timeout.Infinite)]
     private static partial Regex InstalledDotNet();
 }

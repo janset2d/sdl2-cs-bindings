@@ -81,9 +81,10 @@ build\win-x64\native-smoke.exe
 
 ### Windows — any other shell
 
-From the repository root. The target finds Visual Studio by itself, then configures, builds and runs:
+From the repository root. Both targets find Visual Studio by themselves. The second one builds and runs the program and checks the harvest too:
 
 ```bash
+dotnet run --file tools.cs -- build --target Harvest --rid win-x64
 dotnet run --file tools.cs -- build --target NativeSmoke --rid win-x64
 ```
 
