@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <DebugType>none</DebugType>
-    <RestoreSources>$(ConsumerFeed);https://api.nuget.org/v3/index.json</RestoreSources>
+    <RestoreSources>$(LocalPackageFeed);https://api.nuget.org/v3/index.json</RestoreSources>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(ConsumerSource)/Consumer.cs;$(ConsumerSource)/NativeProof.cs;$(ConsumerSource)/NativeProof.Satellites.cs" />
