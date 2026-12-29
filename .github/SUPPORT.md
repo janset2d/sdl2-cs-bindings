@@ -26,12 +26,11 @@ Blank issues are disabled. Use the form that fits:
 
 Before you file a bug:
 
-1. Search the [existing issues](https://github.com/janset2d/sdl2-cs-bindings/issues).
-2. Look at the [known gaps](../docs/ROADMAP.md#known-gaps).
-3. Check which SDL library the process loaded. Each package is built and tested against one SDL version, its
+1. Search the [existing issues](https://github.com/janset2d/sdl2-cs-bindings/issues). They hold the known gaps too.
+2. Check which SDL library the process loaded. Each package is built and tested against one SDL version, its
    pin. The `janset-native-metadata.json` in the native package names it. Another SDL library on the machine
    is worth ruling out first.
-4. Please try the latest release and tell us whether it still happens.
+3. Please try the latest release and tell us whether it still happens.
 
 The bug form asks for the package version and where the package came from, the SDL library that was loaded,
 the target framework, the operating system and process architecture, and a minimal reproduction. Remove

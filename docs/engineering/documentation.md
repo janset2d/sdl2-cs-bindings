@@ -17,7 +17,7 @@ Current rules for documentation ownership, authority, references and lossless ma
 | Decision rationale | [Decision records](../adr/) | Context, trade-offs and consequences |
 | Domain vocabulary | [GLOSSARY.md](../../GLOSSARY.md) | Current terms and explicitly avoided synonyms |
 | Work and its order | [Issues and the project board](workflow.md#where-work-stands) | What is to do, when, and who is on it |
-| Direction | [Roadmap](../ROADMAP.md) | Where the project goes, open questions and known gaps |
+| Direction | [Roadmap](../ROADMAP.md) | Where the project goes and in which order |
 | Consumer documentation | [README](../../README.md) | How to use the shipped packages |
 | Contributor entry point | [CONTRIBUTING.md](../../CONTRIBUTING.md) | How a person outside the project changes something |
 | Research and session operations | Private companion repository | Non-normative evidence and handoffs |

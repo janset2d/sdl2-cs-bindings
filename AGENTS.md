@@ -6,7 +6,7 @@ before task context is known; everything else is reached through Task Routing.
 Read the [project board](https://github.com/orgs/janset2d/projects/1) for current priorities and scheduling, then the
 linked issue for scope, prerequisites and acceptance criteria; neither grants permission to start work, and
 nobody works on an issue under `To decide`.
-[`docs/ROADMAP.md`](docs/ROADMAP.md) holds the direction, open questions and known gaps.
+[`docs/ROADMAP.md`](docs/ROADMAP.md) holds the direction.
 
 ## Purpose
 
@@ -107,7 +107,7 @@ exists; dated research is evidence and may hold superseded positions.
 | Consumer documentation, [`README.md`](README.md) | [`documentation.md`](docs/engineering/documentation.md) (Consumer documentation) |
 | Domain terms | [`GLOSSARY.md`](GLOSSARY.md) |
 | What comes next, and where each fact about work belongs | The [project board](https://github.com/orgs/janset2d/projects/1), then the issue; [Where work stands](docs/engineering/workflow.md#where-work-stands) |
-| Direction, open questions, known gaps | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
+| Direction | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
 | Research, design history, session pickup | Companion Repository, below |
 
 ## Companion Repository

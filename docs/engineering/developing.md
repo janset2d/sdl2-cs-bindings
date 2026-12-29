@@ -1,6 +1,6 @@
 # Developing and Local Validation
 
-Date: 2026-12-27
+Date: 2026-12-29
 
 [tools.cs](../../tools.cs) owns local orchestration. [Quality gates](quality-gates.md) owns build/test
 commands and completion evidence; [workflow](workflow.md#isolated-checkouts) owns checkout restrictions.
@@ -59,8 +59,8 @@ This downloads the latest published managed/native pair for every concrete manif
 GitHub Packages, without vcpkg, harvest or local packing. It prepares the same local feed and version
 outputs as local setup. A managed/native version mismatch is refused, not accepted as a partial wave.
 The sandbox and the smoke consumers in the tree need packages with the generated bindings, so use the local source for them
-until such a wave is published. Use this route to test the published package as a consumer. Public-source availability is tracked in
-the [roadmap](../ROADMAP.md), which owns current setup limitations.
+until such a wave is published. Use this route to test the published package as a consumer. For the
+public packages of nuget.org see [#370](https://github.com/janset2d/sdl2-cs-bindings/issues/370).
 
 ### Authentication
 

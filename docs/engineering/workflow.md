@@ -64,9 +64,9 @@ Each question has one home:
 
 | Question | Home |
 |---|---|
-| What is the work, why, what has to happen first, when is it done, what was decided about it? | The GitHub issue |
+| What is the work or the gap, why, what has to happen first, when is it done, what was decided about it? | The GitHub issue |
 | Which release does it belong to, what comes first, is somebody on it? | The [project board](https://github.com/orgs/janset2d/projects/1): the field `When`, the order inside it, `Status` |
-| Where does the project go? | The [roadmap](../ROADMAP.md), which also names the open questions and the known gaps |
+| Where does the project go? | The [roadmap](../ROADMAP.md), which lists no single jobs |
 
 An issue names its conditions and deadlines with the reason, such as "after #356, because …", and does not repeat the release
 that the board gives it. The board follows the conditions: when the two disagree, settle it before the work starts, and never by

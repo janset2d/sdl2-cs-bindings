@@ -3,7 +3,7 @@
 Date: 2026-12-26
 
 Mandatory authorship style for every test in this repository. [Quality gates](quality-gates.md) owns the current assurance
-posture and completion gates; operational build-out state belongs in the [roadmap](../ROADMAP.md). This document governs
+posture and completion gates; a test that is still missing belongs in an [issue](workflow.md#where-work-stands). This document governs
 how tests are written inside that architecture and applies [coding style](coding-style.md) to test code - test
 infrastructure is code and follows every rule there. For the statics rule, a fake world, client, process
 runner or other seam that a test helper receives as an argument counts as an injected seam, so a helper

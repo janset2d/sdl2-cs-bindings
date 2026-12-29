@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-12-28
+Date: 2026-12-29
 
 ## Package and version contract
 
@@ -132,8 +132,8 @@ G58 requires dependencies in the same invocation; it does not query a feed to sa
 [PackageConsumerSmokeTask](../../build/_build/Targets/PackageConsumerSmoke/PackageConsumerSmokeTask.cs)
 requires all concrete manifest families or no family selection. A structurally valid partial pack
 does not establish that partial-scope consumer smoke is supported.
-Current release limitations and proposed relaxations have one operational owner: the
-[roadmap](../ROADMAP.md). The registries above describe implemented checks only.
+A limitation of the release and a proposal to relax one belong in an
+[issue](../engineering/workflow.md#where-work-stands). The registries above describe implemented checks only.
 
 ## Versioning and labels
 
@@ -220,7 +220,7 @@ GitHub Packages keeps its versions too: a failed internal wave gets a new run, a
 | Preview to release candidate | Every in-scope family has a public preview; every public function has a safe form or a written reason; no consumer-reported preview defect remains open for two weeks; one upstream-bump regeneration validated |
 | Release candidate to stable | Brand launch artifacts ready (blog, documentation site, samples); real downstream production-scenario validation; explicit maintainer commitment to maintenance |
 
-Each public wave has at least two weeks of consumer dwell time. Wave counts do not replace evidence.
+Each public wave has at least two weeks of consumer dwell time; reconsider this minimum only with feedback from real users. Wave counts do not replace evidence.
 [Workflow](../engineering/workflow.md#agent-autonomy) reserves dispatch and publication for Deniz.
 
 ## Maintenance
