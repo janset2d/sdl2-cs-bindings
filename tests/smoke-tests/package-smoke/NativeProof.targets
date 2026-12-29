@@ -1,4 +1,7 @@
 <Project>
+  <PropertyGroup Condition="'$(ImageOnly)' == 'true'">
+    <DefineConstants>$(DefineConstants);IMAGE_ONLY</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)NativeProof.cs" Link="NativeProof.cs" />
   </ItemGroup>
@@ -10,10 +13,14 @@
     <ItemGroup>
       <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Core.Native.$(JansetSdl2CorePackageVersion).nupkg" />
       <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Image.Native.$(JansetSdl2ImagePackageVersion).nupkg" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(ImageOnly)' != 'true'">
       <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Ttf.Native.$(JansetSdl2TtfPackageVersion).nupkg" />
       <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Mixer.Native.$(JansetSdl2MixerPackageVersion).nupkg" />
       <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Gfx.Native.$(JansetSdl2GfxPackageVersion).nupkg" />
       <_NativePackage Include="$(LocalPackageFeed)/Janset.SDL2.Net.Native.$(JansetSdl2NetPackageVersion).nupkg" />
+    </ItemGroup>
+    <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)packages.txt" LogicalName="NativePackages" />
     </ItemGroup>
     <WriteLinesToFile File="$(IntermediateOutputPath)packages.txt" Lines="@(_NativePackage)" Overwrite="true" WriteOnlyWhenDifferent="true" />

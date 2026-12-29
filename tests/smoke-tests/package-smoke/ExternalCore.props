@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <PackageVersion Include="Janset.SDL2.Core.Native" Version="[$(JansetSdl2CorePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Core.Native" ExcludeAssets="all" />
+  </ItemGroup>
+</Project>
