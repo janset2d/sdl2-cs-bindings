@@ -27,9 +27,9 @@ public sealed class CakeHostCommandLineTests
     [Arguments("--vcpkg-dir", true)]
     public async Task Parse_Should_Reject_A_Missing_Or_Unrelated_Directory(string option, bool exists)
     {
-        using var directory = new TempDirectory();
-        var path = exists ? directory.Path : System.IO.Path.Combine(directory.Path, "missing");
-        var root = CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(0));
+        var world = FakeCakeWorld.CreateWindows(CakeHostCommandLineData.RepoRoot).WithTextFile("other/file.txt", string.Empty);
+        var path = System.IO.Path.Combine(CakeHostCommandLineData.RepoRoot, exists ? "other" : "missing");
+        var root = CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(0), world.FileSystem);
 
         var error = root.Parse([option, path]).Errors.Single();
 
@@ -38,21 +38,38 @@ public sealed class CakeHostCommandLineTests
     }
 
     [Test]
+    [Arguments("--repo-root", false)]
+    [Arguments("--repo-root", true)]
+    [Arguments("--vcpkg-dir", false)]
+    [Arguments("--vcpkg-dir", true)]
+    public async Task Parse_Should_Report_A_Command_Line_Error_For_A_Missing_Or_Empty_Path(string option, bool empty)
+    {
+        var root = CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(0));
+        string[] args = empty ? [option, string.Empty] : [option];
+
+        var error = root.Parse(args).Errors.Single();
+
+        await Assert.That(error.Message).Contains(option);
+    }
+
+    [Test]
     public async Task BindParsedArguments_Should_Map_Every_Option_When_All_Are_Given()
     {
-        using var repo = new TempDirectory();
-        using var vcpkg = new TempDirectory();
-        await File.Create(System.IO.Path.Combine(vcpkg.Path, ".vcpkg-root")).DisposeAsync();
-        var arguments = CakeHostCommandLineData.AllArguments(repo.Path, vcpkg.Path);
-        var parseResult = await ProgramCompositionRootFixture.CreateHostParseResultAsync(repo.Path, arguments);
+        var repo = CakeHostCommandLineData.RepoRoot;
+        var vcpkg = System.IO.Path.Combine(repo, "vcpkg");
+        var world = FakeCakeWorld.CreateWindows(repo)
+            .WithTextFile("build/_build/Build.csproj", "<Project />")
+            .WithTextFile("vcpkg/.vcpkg-root", string.Empty);
+        var root = CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(0), world.FileSystem);
+        var parseResult = root.Parse(CakeHostCommandLineData.AllArguments(repo, vcpkg));
 
         await Assert.That(parseResult.Errors).IsEmpty();
 
         var result = CakeHostCommandLine.BindParsedArguments(parseResult);
 
-        await Assert.That(result.RepoRoot?.FullName).IsEqualTo(repo.Path);
+        await Assert.That(result.RepoRoot?.FullName).IsEqualTo(repo);
         await Assert.That(result.Config).IsEqualTo(CakeHostCommandLineData.Config);
-        await Assert.That(result.VcpkgDir?.FullName).IsEqualTo(vcpkg.Path);
+        await Assert.That(result.VcpkgDir?.FullName).IsEqualTo(vcpkg);
         await Assert.That(result.VcpkgInstalledDir?.FullName).IsEqualTo(CakeHostCommandLineData.VcpkgInstalledDir);
         await Assert.That(result.Library.ToArray()).IsEquivalentTo(CakeHostCommandLineData.Libraries, CollectionOrdering.Matching);
         await Assert.That(result.Rid).IsEqualTo(CakeHostCommandLineData.Rid);

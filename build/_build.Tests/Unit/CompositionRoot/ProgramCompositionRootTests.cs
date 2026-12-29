@@ -95,7 +95,7 @@ public sealed class ProgramCompositionRootTests
     public async Task RunCakeHostAsync_Should_Forward_The_User_Tokens_And_The_Working_Path()
     {
         using var directory = new TempDirectory(ProgramCompositionRootData.RepoRootPrefix);
-        var parseResult = await ProgramCompositionRootFixture.CreateHostParseResultAsync(directory.Path);
+        var parseResult = ProgramCompositionRootFixture.CreateHostParseResult(directory.Path);
         var probe = new CakeHostRunProbe();
 
         var exitCode = await ProgramCompositionRootFixture.RunWithActionsRunnerDebugAsync(
@@ -111,7 +111,7 @@ public sealed class ProgramCompositionRootTests
     public async Task RunCakeHostAsync_Should_Register_The_Action_Token()
     {
         using var directory = new TempDirectory(ProgramCompositionRootData.RepoRootPrefix);
-        var parseResult = await ProgramCompositionRootFixture.CreateHostParseResultAsync(directory.Path);
+        var parseResult = ProgramCompositionRootFixture.CreateHostParseResult(directory.Path);
         var probe = new CakeHostRunProbe();
         using var cancellation = new CancellationTokenSource();
 
@@ -133,7 +133,7 @@ public sealed class ProgramCompositionRootTests
     public async Task RunCakeHostAsync_Should_Not_Start_Cake_When_The_Token_Is_Already_Cancelled()
     {
         using var directory = new TempDirectory(ProgramCompositionRootData.RepoRootPrefix);
-        var parseResult = await ProgramCompositionRootFixture.CreateHostParseResultAsync(directory.Path);
+        var parseResult = ProgramCompositionRootFixture.CreateHostParseResult(directory.Path);
         var probe = new CakeHostRunProbe();
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
