@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Xml.Linq;
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
 using Build.Data.ProjectMetadata;
 using Build.Data.Versions;
@@ -18,12 +19,14 @@ namespace Build.Validation.Packaging;
 public sealed class PackageOutputValidator(
     IFileSystem fileSystem,
     IPathService pathService,
+    IHarvestManifestRepository harvest,
     INativePackageMetadataValidator nativePackageMetadataValidator,
     IReadmeMappingTableValidator readmeMappingTableValidator,
     ISatelliteUpperBoundValidator satelliteUpperBoundValidator) : IPackageOutputValidator
 {
     private static readonly string[] SpanPackages = ["System.Memory", "System.Runtime.CompilerServices.Unsafe"];
 
+    private readonly IHarvestManifestRepository _harvest = harvest ?? throw new ArgumentNullException(nameof(harvest));
     private readonly IFileSystem _fileSystem = fileSystem ?? throw new ArgumentNullException(nameof(fileSystem));
     private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
     private readonly INativePackageMetadataValidator _nativePackageMetadataValidator = nativePackageMetadataValidator
@@ -101,7 +104,7 @@ public sealed class PackageOutputValidator(
         }
 
         await EvaluateManagedSymbolsAsync(checks, artifacts.ManagedSymbolsPackage);
-        await EvaluateNativePackageLayoutAsync(checks, family, artifacts.NativePackage, manifestConfig);
+        await EvaluateNativePackageLayoutAsync(checks, family, artifacts, manifestConfig);
         AddIfPresent(checks, await _nativePackageMetadataValidator.ValidateAsync(family, artifacts.NativePackage, expectedVersion, expectedCommitSha, manifestConfig));
         AddIfPresent(checks, _readmeMappingTableValidator.Validate(family, readmePath, manifestConfig));
 
@@ -677,9 +680,10 @@ public sealed class PackageOutputValidator(
     private async Task EvaluateNativePackageLayoutAsync(
         List<ValidationCheck> checks,
         PackageFamilyConfig family,
-        FilePath nativePackagePath,
+        PackageArtifacts artifacts,
         ManifestConfig manifestConfig)
     {
+        var nativePackagePath = artifacts.NativePackage;
         var file = _fileSystem.GetFile(nativePackagePath);
 
         if (!file.Exists)
@@ -689,11 +693,13 @@ public sealed class PackageOutputValidator(
         }
 
         HashSet<string> entries;
+        var manifest = await _harvest.LoadManifestAsync(family.LibraryRef);
 
         try
         {
             await using var stream = file.OpenRead();
             await using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
+            EvaluateNativePayloadShapePerRid(checks, artifacts, manifest, archive);
             entries = archive.Entries
                 .Select(entry => entry.FullName.Replace('\\', '/'))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -705,7 +711,6 @@ public sealed class PackageOutputValidator(
         }
 
         EvaluateBuildTransitiveContract(checks, family, nativePackagePath, entries);
-        EvaluateNativePayloadShapePerRid(checks, family, nativePackagePath, entries);
         var library = manifestConfig.LibraryManifests.Single(item => item.Name == family.LibraryRef);
         EvaluateLicensePayload(checks, library, nativePackagePath, entries);
     }
@@ -771,74 +776,45 @@ public sealed class PackageOutputValidator(
         var valid = missing.Count == 0;
         AddCheck(checks, isValid: valid, code: "G47", name: "BuildTransitive contract",
             message: $"G47: native package '{nativePackagePath.GetFilename().FullPath}' is missing required buildTransitive entry/entries: " +
-            $"{string.Join(", ", missing)}. Consumers on Linux/macOS will not extract native.tar.gz; .NETFramework AnyCPU consumers will not receive " +
-            "the per-RID DLL copy.");
+            $"{string.Join(", ", missing)}. Consumers need the version check and .NET Framework DLL selection.");
     }
 
-    private static void EvaluateNativePayloadShapePerRid(
-        List<ValidationCheck> checks,
-        PackageFamilyConfig family,
-        FilePath nativePackagePath,
-        HashSet<string> entries)
+    private static void EvaluateNativePayloadShapePerRid(List<ValidationCheck> checks, PackageArtifacts artifacts, HarvestManifest manifest, ZipArchive archive)
     {
-        // Discover the RID subtrees actually shipped under runtimes/<rid>/native/.
-        // Using ordinal comparison is correct here — NuGet paths are always lowercase-invariant
-        // and forward-slashed after the Replace we applied during hydration.
-        var ridRoots = entries
-            .Where(entry => entry.StartsWith("runtimes/", StringComparison.Ordinal))
-            .Select(entry => entry["runtimes/".Length..])
-            .Where(entry => entry.Contains("/native/", StringComparison.Ordinal))
-            .Select(entry => entry[..entry.IndexOf("/native/", StringComparison.Ordinal)])
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var expected = new HashSet<string>(StringComparer.Ordinal);
 
-        if (ridRoots.Count == 0)
+        foreach (var status in manifest.Rids.Where(item => item.Success))
         {
-            AddCheck(checks, isValid: false, code: "G48", name: "Native payload shape",
-                message: $"G48: native package '{nativePackagePath.GetFilename().FullPath}' ships no runtimes/<rid>/native/ subtree. Consumer restore " +
-                "will have nothing to resolve.");
-            return;
-        }
+            var prefix = $"runtimes/{status.Rid}/native/";
 
-        var nativePackageId = FamilyIdentifierConventions.NativePackageId(family.Name);
-        var expectedTarballName = $"{nativePackageId}.tar.gz";
-
-        foreach (var rid in ridRoots.OrderBy(rid => rid, StringComparer.OrdinalIgnoreCase))
-        {
-            var ridPrefix = $"runtimes/{rid}/native/";
-            var payloadEntries = entries
-                .Where(entry => entry.StartsWith(ridPrefix, StringComparison.OrdinalIgnoreCase))
-                .Select(entry => entry[ridPrefix.Length..])
-                .Where(entry => !string.IsNullOrWhiteSpace(entry) && !entry.Contains('/', StringComparison.Ordinal))
-                .ToList();
-
-            var dlls = payloadEntries
-                .Where(entry => entry.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
-                .ToList();
-            var tarballs = payloadEntries
-                .Where(entry => entry.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase))
-                .ToList();
-
-            var isWindowsRid = rid.StartsWith("win-", StringComparison.OrdinalIgnoreCase);
-
-            if (isWindowsRid)
+            if (status.Statistics is not { InstalledFiles.Count: > 0 } statistics)
             {
-                // Windows RIDs: expect at least one DLL, no tarballs.
-                var windowsValid = dlls.Count > 0 && tarballs.Count == 0;
-                AddCheck(checks, isValid: windowsValid, code: "G48", name: "Native payload shape",
-                    message: $"G48: native package '{nativePackagePath.GetFilename().FullPath}' runtimes/{rid}/native/ layout is invalid. Expected " +
-                    $"one or more *.dll files, found dlls={dlls.Count} tarballs={tarballs.Count}.");
+                AddCheck(checks, false, "G48", "Native payload shape", $"G48: no installed files recorded for {manifest.LibraryName} on {status.Rid}.");
                 continue;
             }
 
-            // Unix RIDs (linux-*, osx-*): expect exactly one {PackageId}.tar.gz archive.
-            // Filename must match $(PackageId).tar.gz so siblings do not collide when the
-            // SDK flattens runtimes/<rid>/native/ into $(OutDir) on the consumer side.
-            var unixValid = tarballs.Count == 1 &&
-                            string.Equals(tarballs[0], expectedTarballName, StringComparison.Ordinal);
-            var actualLabel = tarballs.Count == 0 ? "<none>" : string.Join(", ", tarballs);
-            AddCheck(checks, isValid: unixValid, code: "G48", name: "Native payload shape",
-                message: $"G48: native package '{nativePackagePath.GetFilename().FullPath}' runtimes/{rid}/native/ must contain exactly one " +
-                $"'{expectedTarballName}'. Actual: {actualLabel}. Rename drift would cause consumer-side collision with sibling satellites.");
+            expected.UnionWith(statistics.InstalledFiles.Keys.Select(name => prefix + name));
+
+            if (statistics.Forwarder is { } forwarder)
+            {
+                expected.Add(prefix + forwarder);
+            }
+        }
+
+        var actual = archive.Entries.Where(entry => entry.FullName.StartsWith("runtimes/", StringComparison.OrdinalIgnoreCase)).ToList();
+        var paths = actual.Select(entry => entry.FullName).ToArray();
+        var valid = expected.Count > 0 && expected.Count == paths.Length && expected.SetEquals(paths);
+        AddCheck(checks, valid, "G48", "Native payload shape",
+            $"G48: {artifacts.NativePackage} must contain [{string.Join(", ", expected)}], found [{string.Join(", ", paths)}].");
+
+        foreach (var entry in actual)
+        {
+            // NuGet writes source UTC as wall time in ZIP, with two-second resolution and no offset.
+            var time = entry.LastWriteTime.Ticks;
+            var current = time > artifacts.NativePackStarted.UtcTicks - (2 * TimeSpan.TicksPerSecond) && time <= artifacts.NativePackFinished.UtcTicks;
+            var plain = ((entry.ExternalAttributes >> 16) & 0xF000) != 0xA000 && (entry.ExternalAttributes & (int)FileAttributes.ReparsePoint) == 0 &&
+                !entry.Name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase);
+            AddCheck(checks, current && plain, "G48", "Native payload file", $"G48: {entry.FullName} must be a plain file dated at pack time, got {entry.LastWriteTime:O}.");
         }
     }
 

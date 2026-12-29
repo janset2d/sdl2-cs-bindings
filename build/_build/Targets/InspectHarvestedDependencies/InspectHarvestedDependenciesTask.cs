@@ -10,7 +10,7 @@ using Cake.Frosting;
 namespace Build.Targets.InspectHarvestedDependencies;
 
 [TaskName("Inspect-HarvestedDependencies")]
-[TaskDescription("Per-RID dep-scan of harvest payload; extracts Unix tarballs, reads Windows native/ directly, then runs Dumpbin/Ldd/Otool")]
+[TaskDescription("Scans the harvested real libraries for a RID with dumpbin, ldd or otool")]
 public sealed class InspectHarvestedDependenciesTask(IManifestRepository manifestRepository, HarvestPayloadInspector inspector) : AsyncFrostingTask<BuildContext>
 {
     private readonly IManifestRepository _manifestRepository = manifestRepository ?? throw new ArgumentNullException(nameof(manifestRepository));

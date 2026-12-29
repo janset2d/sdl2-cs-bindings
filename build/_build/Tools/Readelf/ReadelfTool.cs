@@ -15,11 +15,27 @@ public sealed class ReadelfTool(ICakeContext context)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        var arguments = new ProcessArgumentBuilder().Append("-d -lW").AppendQuoted(settings.FilePath.FullPath);
+        return ElfLibrary.Parse(settings.FilePath, Inspect(settings, "-d -lW"));
+    }
+
+    internal void VerifyNoCode(ReadelfSettings settings)
+    {
+        var symbols = Inspect(settings, "-WsV");
+
+        if (!symbols.Any(line => line.Contains("Symbol table '.dynsym'", StringComparison.Ordinal)) ||
+            symbols.Any(line => line.Contains("GLIBC_", StringComparison.Ordinal) || line.Split(' ', StringSplitOptions.RemoveEmptyEntries) is [_, _, _, "FUNC" or "IFUNC", ..]))
+        {
+            throw new InvalidDataException($"Expected a function-free forwarding library without glibc versions: {settings.FilePath}.");
+        }
+    }
+
+    private string[] Inspect(ReadelfSettings settings, string options)
+    {
+        var arguments = new ProcessArgumentBuilder().Append(options).AppendQuoted(settings.FilePath.FullPath);
         var capture = new ProcessSettings { RedirectStandardOutput = true };
         string[] output = [];
         Run(settings, arguments, capture, process => output = [.. process.GetStandardOutput()]);
 
-        return ElfLibrary.Parse(settings.FilePath, output);
+        return output;
     }
 }

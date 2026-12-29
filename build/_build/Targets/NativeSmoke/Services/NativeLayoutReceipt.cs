@@ -1,5 +1,3 @@
-using System.Formats.Tar;
-using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Build.Data.Harvest;
@@ -7,6 +5,7 @@ using Build.Data.Manifest.Models;
 using Build.Host;
 using Build.Host.Cake;
 using Build.Host.Runtime;
+using Build.Targets.Harvest.Models;
 using Build.Targets.Harvest.Services;
 using Cake.Common.IO;
 using Cake.Core;
@@ -60,17 +59,25 @@ internal static class NativeLayoutReceipt
         var owned = (await context.ReadAllTextAsync(list)).Split('\n', StringSplitOptions.TrimEntries);
         var bin = context.Runtime.Family == RuntimeFamily.Windows ? "bin" : "lib";
         var status = await context.ToJsonAsync<RidHarvestStatus>(context.Paths.GetHarvestLibraryRidStatusFile(library.Name, rid));
-        var entries = new HashSet<string>(StringComparer.Ordinal);
-        var files = await HashPayloadAsync(context, library.Name, rid, entries);
+        var directory = context.Paths.GetHarvestLibraryRidRuntimesDir(library.Name, rid).Combine("native");
+        var entries = context.GetFiles($"{directory.FullPath}/**/*");
         var patterns = library.PrimaryBinaries.Single(item => item.Os.Equals(context.Runtime.Family.ToString(), StringComparison.OrdinalIgnoreCase)).Patterns;
 
         if (!status.Success || status.LibraryName != library.Name || status.Rid != rid || status.Triplet != triplet ||
             status.Statistics is not { PrimaryFilesCount: > 0 } statistics ||
-            entries.Count != statistics.PrimaryFilesCount + statistics.RuntimeFilesCount ||
-            entries.Any(name => !owned.Contains($"{triplet}/{bin}/{name}", StringComparer.Ordinal)) ||
-            !files.Any(file => patterns.Any(pattern => BinaryClosureWalker.MatchesPattern(file.Name, pattern))))
+            statistics.InstalledFiles.Count != statistics.PrimaryFilesCount + statistics.RuntimeFilesCount ||
+            entries.Count != statistics.InstalledFiles.Count + (statistics.Forwarder is null ? 0 : 1) ||
+            entries.Any(path => context.FileSystem.GetFile(path).Attributes.HasFlag(FileAttributes.ReparsePoint)) ||
+            statistics.InstalledFiles.Values.Any(name => !owned.Contains($"{triplet}/{bin}/{name}", StringComparer.Ordinal)) ||
+            !statistics.InstalledFiles.Values.Any(name => patterns.Any(pattern => BinaryClosureWalker.MatchesPattern(name, pattern))))
         {
             throw new CakeException($"Incomplete harvest closure for '{library.Name}' on '{rid}'.");
+        }
+
+        if (statistics.Forwarder is { } forwarder)
+        {
+            var real = directory.CombineWithFilePath(statistics.InstalledFiles.Keys.Single());
+            new ForwardingLibraryAction(real, directory.CombineWithFilePath(forwarder), rid).Verify(context);
         }
 
         var spdxPath = context.Paths.GetVcpkgPackageShareDir(triplet, library.VcpkgName).CombineWithFilePath("vcpkg.spdx.json");
@@ -89,8 +96,9 @@ internal static class NativeLayoutReceipt
                 }, StringComparer.Ordinal);
         }
 
-        foreach (var (name, sha256) in files)
+        foreach (var (output, name) in statistics.InstalledFiles)
         {
+            var sha256 = await HashFileAsync(context, directory.CombineWithFilePath(output));
             var relative = $"{bin}/{name}";
             var installedHash = await HashFileAsync(context, root.CombineWithFilePath(relative));
 
@@ -127,42 +135,5 @@ internal static class NativeLayoutReceipt
 
         await using var stream = context.FileSystem.GetFile(path).OpenRead();
         return Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, context.CancellationToken));
-    }
-
-    private static async Task<List<(string Name, string Sha256)>> HashPayloadAsync(
-        BuildContext context, string family, string rid, HashSet<string> entries)
-    {
-        var directory = context.Paths.GetHarvestLibraryRidRuntimesDir(family, rid).Combine("native");
-        var files = new List<(string Name, string Sha256)>();
-        var ct = context.CancellationToken;
-
-        foreach (var path in context.GetFiles($"{directory.FullPath}/**/*"))
-        {
-            await using var payload = context.FileSystem.GetFile(path).OpenRead();
-
-            if (path.GetFilename().FullPath != "native.tar.gz")
-            {
-                entries.Add(directory.GetRelativePath(path).FullPath);
-                files.Add((directory.GetRelativePath(path).FullPath, Convert.ToHexStringLower(await SHA256.HashDataAsync(payload, ct))));
-                continue;
-            }
-
-            await using var archive = new TarReader(new GZipStream(payload, CompressionMode.Decompress, leaveOpen: true));
-
-            while (await archive.GetNextEntryAsync(cancellationToken: ct) is { } entry)
-            {
-                if (!entries.Add(entry.Name))
-                {
-                    throw new CakeException($"Duplicate harvest closure entry '{entry.Name}' for '{family}'.");
-                }
-
-                if (entry.DataStream is { } data)
-                {
-                    files.Add((entry.Name, Convert.ToHexStringLower(await SHA256.HashDataAsync(data, ct))));
-                }
-            }
-        }
-
-        return files;
     }
 }

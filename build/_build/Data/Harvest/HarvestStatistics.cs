@@ -22,6 +22,12 @@ public sealed record HarvestStatistics
     [JsonPropertyName("filtered_packages_count")]
     public required int FilteredPackagesCount { get; init; }
 
+    [JsonPropertyName("installed_files")]
+    public IReadOnlyDictionary<string, string> InstalledFiles { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    [JsonPropertyName("forwarder")]
+    public string? Forwarder { get; init; }
+
     [JsonPropertyName("deployment_strategy")]
     public required string DeploymentStrategy { get; init; }
 }

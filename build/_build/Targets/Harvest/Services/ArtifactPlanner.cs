@@ -18,17 +18,21 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
     private readonly ICakeContext _context = context ?? throw new ArgumentNullException(nameof(context));
     private readonly ICakeLog _log = (context ?? throw new ArgumentNullException(nameof(context))).Log;
 
+    private UnixLibraryLayout? _layout;
+
     public Task<Result<DeploymentPlan, ArtifactPlannerError>> CreatePlanAsync(
         LibraryManifest current,
         BinaryClosure closure,
         DirectoryPath outRoot,
-        string corePackageName,
+        ManifestConfig manifest,
+        DeploymentStrategy strategy,
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(closure);
         ArgumentNullException.ThrowIfNull(outRoot);
-        ArgumentException.ThrowIfNullOrWhiteSpace(corePackageName);
+        ArgumentNullException.ThrowIfNull(manifest);
+        var corePackageName = manifest.CoreLibrary.VcpkgName;
 
         try
         {
@@ -46,6 +50,15 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             // licenses/_consolidated/ which is what PackageTask consumes at pack time.
             var licenseOutput = outRoot.Combine(currentLibraryName).Combine("licenses").Combine(_profile.Rid);
 
+            var unixFiles = strategy == DeploymentStrategy.DirectCopy && _profile.Family != RuntimeFamily.Windows;
+
+            if (unixFiles)
+            {
+                _layout ??= ReadLayout(manifest, ct);
+                actions.AddRange(_layout.Plan(current, nativeOutput, closure));
+                copiedPackages.Add(current.VcpkgName);
+            }
+
             foreach (var node in closure.Nodes)
             {
                 ct.ThrowIfCancellationRequested();
@@ -62,7 +75,12 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
                 var filePath = new FilePath(node.Path);
                 var origin = closure.IsPrimaryFile(node.Path) ? ArtifactOrigin.Primary : ArtifactOrigin.Runtime;
 
-                if (_profile.Family == RuntimeFamily.Windows)
+                if (unixFiles && origin == ArtifactOrigin.Primary)
+                {
+                    continue;
+                }
+
+                if (strategy == DeploymentStrategy.DirectCopy)
                 {
                     var targetPath = nativeOutput.CombineWithFilePath(filePath.GetFilename().FullPath);
                     actions.Add(new FileCopyAction(filePath, targetPath, ownerPackageName, origin));
@@ -77,7 +95,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
 
             actions.AddRange(PlanLicenses(copiedPackages, isCore ? null : corePackageName, licenseOutput, ct));
 
-            if (_profile.Family != RuntimeFamily.Windows && itemsForUnixArchive.Count != 0)
+            if (itemsForUnixArchive.Count != 0)
             {
                 const string archiveName = "native.tar.gz";
                 _log.Verbose("Archive target directory for {0}: {1}", currentLibraryName, nativeOutput.FullPath);
@@ -102,18 +120,21 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
                 switch (action)
                 {
                     case FileCopyAction fileCopy:
+                        var installed = fileCopy.SourcePath.GetFilename().FullPath;
+                        var info = new FileDeploymentInfo(fileCopy.TargetPath, fileCopy.PackageName, DeploymentLocation.FileSystem, installed);
+
                         switch (fileCopy.Origin)
                         {
                             case ArtifactOrigin.Primary:
-                                primaryFiles.Add(new FileDeploymentInfo(fileCopy.SourcePath, fileCopy.PackageName, DeploymentLocation.FileSystem));
+                                primaryFiles.Add(info);
                                 deployedPackages.Add(fileCopy.PackageName);
                                 break;
                             case ArtifactOrigin.Runtime:
-                                runtimeFiles.Add(new FileDeploymentInfo(fileCopy.SourcePath, fileCopy.PackageName, DeploymentLocation.FileSystem));
+                                runtimeFiles.Add(info);
                                 deployedPackages.Add(fileCopy.PackageName);
                                 break;
                             case ArtifactOrigin.License:
-                                licenseFiles.Add(new FileDeploymentInfo(fileCopy.SourcePath, fileCopy.PackageName, DeploymentLocation.FileSystem));
+                                licenseFiles.Add(info);
                                 break;
                         }
 
@@ -141,10 +162,6 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             filteredPackages.UnionWith(closure.Packages);
             filteredPackages.ExceptWith(deployedPackages);
 
-            var strategy = _profile.Family == RuntimeFamily.Windows
-                ? DeploymentStrategy.DirectCopy
-                : DeploymentStrategy.Archive;
-
             var statistics = new DeploymentStatistics(
                 currentLibraryName,
                 primaryFiles,
@@ -152,7 +169,10 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
                 licenseFiles,
                 deployedPackages,
                 filteredPackages,
-                strategy);
+                strategy)
+            {
+                Forwarder = actions.OfType<ForwardingLibraryAction>().SingleOrDefault()?.Output.GetFilename().FullPath,
+            };
 
             _log.Information("Created deployment plan for {0}: {1} primary, {2} runtime, {3} license files via {4}.",
                 currentLibraryName, primaryFiles.Count, runtimeFiles.Count, licenseFiles.Count, strategy);
@@ -171,6 +191,26 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
 
             return Task.FromResult(Result<DeploymentPlan, ArtifactPlannerError>.Failure(new ArtifactPlannerError(message)));
         }
+    }
+
+    private UnixLibraryLayout ReadLayout(ManifestConfig manifest, CancellationToken ct)
+    {
+        var layout = new UnixLibraryLayout(_context, _profile);
+
+        foreach (var library in manifest.LibraryManifests)
+        {
+            var info = GetPackageInfo(library.VcpkgName, ct);
+
+            if (info.TryGetError(out var error))
+            {
+                throw new InvalidDataException($"Cannot find {library.Name} in {library.VcpkgName}: {error.Message}");
+            }
+
+            layout.Add(library, info.Value.OwnedFiles, _pathService.GetVcpkgInstalledLibDir(_profile.Triplet));
+        }
+
+        layout.CheckDependencies();
+        return layout;
     }
 
     /// <summary>

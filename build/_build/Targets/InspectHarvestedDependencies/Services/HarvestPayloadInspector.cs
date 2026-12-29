@@ -1,10 +1,11 @@
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
+using Build.Host.Cake;
 using Build.Host.Paths;
 using Build.Host.Runtime;
 using Build.Tools.Dumpbin;
 using Build.Tools.Ldd;
 using Build.Tools.Otool;
-using Build.Tools.Tar;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -18,7 +19,7 @@ public sealed class HarvestPayloadInspector(ICakeContext cakeContext, ICakeLog l
     private readonly ICakeLog _log = log ?? throw new ArgumentNullException(nameof(log));
     private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
 
-    public Task InspectAsync(LibraryManifest library, RuntimeFamily platform, string rid, string osKey)
+    public async Task InspectAsync(LibraryManifest library, RuntimeFamily platform, string rid, string osKey)
     {
         ArgumentNullException.ThrowIfNull(library);
         ArgumentException.ThrowIfNullOrWhiteSpace(rid);
@@ -35,44 +36,13 @@ public sealed class HarvestPayloadInspector(ICakeContext cakeContext, ICakeLog l
                 $"Run '--target Harvest --rid {rid}' first.");
         }
 
-        var inspectedDir = PrepareInspectionDirectory(library, rid, platform, harvestNativeDir);
         var patterns = ResolvePatterns(library, osKey);
-        var primary = ResolvePrimaryBinary(inspectedDir, patterns, library.Name);
+        var forwarder = platform == RuntimeFamily.Windows ? null
+            : (await _cakeContext.ToJsonAsync<RidHarvestStatus>(_pathService.GetHarvestLibraryRidStatusFile(library.Name, rid))).Statistics?.Forwarder;
+        var primary = ResolvePrimaryBinary(harvestNativeDir, patterns, library.Name, forwarder);
 
         _log.Information("[{0}] Primary binary resolved: {1}", library.Name, primary.FullPath);
         InvokePlatformScanner(library.Name, platform, primary);
-        return Task.CompletedTask;
-    }
-
-    private DirectoryPath PrepareInspectionDirectory(LibraryManifest library, string rid, RuntimeFamily platform, DirectoryPath harvestNativeDir)
-    {
-        if (platform == RuntimeFamily.Windows)
-        {
-            return harvestNativeDir;
-        }
-
-        var destination = _pathService.GetInspectOutputLibraryDir(rid, library.Name);
-
-        if (_cakeContext.DirectoryExists(destination))
-        {
-            _cakeContext.DeleteDirectory(destination, new DeleteDirectorySettings { Recursive = true, Force = true });
-        }
-
-        _cakeContext.CreateDirectory(destination);
-
-        var archive = harvestNativeDir.CombineWithFilePath("native.tar.gz");
-
-        if (!_cakeContext.FileExists(archive))
-        {
-            throw new CakeException(
-                $"Inspect precondition failed: Unix harvest tarball missing at '{archive.FullPath}' for library '{library.Name}'. " +
-                "Harvest on Unix must produce native.tar.gz — see ArtifactPlanner.");
-        }
-
-        _log.Information("[{0}] Extracting '{1}' -> '{2}'", library.Name, archive.FullPath, destination.FullPath);
-        _cakeContext.TarExtract(new TarExtractSettings(archive, destination));
-
-        return destination;
     }
 
     private static List<string> ResolvePatterns(LibraryManifest library, string osKey)
@@ -83,12 +53,12 @@ public sealed class HarvestPayloadInspector(ICakeContext cakeContext, ICakeLog l
         return [.. entry.Patterns];
     }
 
-    private FilePath ResolvePrimaryBinary(DirectoryPath inspectedDir, List<string> patterns, string libraryName)
+    private FilePath ResolvePrimaryBinary(DirectoryPath inspectedDir, List<string> patterns, string libraryName, string? forwarder)
     {
         foreach (var pattern in patterns)
         {
             var globExpr = $"{inspectedDir.FullPath}/**/{pattern}";
-            var matches = _cakeContext.GetFiles(globExpr);
+            var matches = _cakeContext.GetFiles(globExpr).Where(path => path.GetFilename().FullPath != forwarder).ToList();
 
             if (matches.Count > 0)
             {

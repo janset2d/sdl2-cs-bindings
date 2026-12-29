@@ -5,11 +5,7 @@ using Cake.Core.IO;
 
 namespace Build.Tests.Fixtures.Builders;
 
-/// <summary>
-/// Test helper for constructing minimal nuspec XML payloads and packaging them as
-/// .nupkg ZIP archives. Mirrors the shape <c>dotnet pack</c> emits — root nuspec
-/// entry plus dependency groups — without the full package contents.
-/// </summary>
+/// <summary>Builds in-memory packages at the fixture clock's time for post-pack validation.</summary>
 internal static class NuspecBuilder
 {
     private static readonly XNamespace NuspecNs = "http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd";
@@ -89,6 +85,7 @@ internal static class NuspecBuilder
         foreach (var (name, content) in entries)
         {
             var entry = archive.CreateEntry(name);
+            entry.LastWriteTime = ClockData.Timestamp;
             using var writer = new StreamWriter(entry.Open());
             writer.Write(content);
         }

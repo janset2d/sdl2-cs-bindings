@@ -1,3 +1,4 @@
+using Build.Data.Manifest.Models;
 using Build.Host.Runtime;
 using Build.Results;
 using Build.Targets.Harvest.Models;
@@ -11,8 +12,7 @@ namespace Build.Tests.Unit.Targets.Harvest.Services;
 
 public sealed class ArtifactPlannerTests
 {
-    private const string CorePackageName = "sdl2";
-
+    private readonly ManifestConfig _manifest = ManifestFixture.CreateTestManifestConfig();
     private readonly RuntimeProfile _windowsProfile;
     private readonly RuntimeProfile _linuxProfile;
 
@@ -36,6 +36,41 @@ public sealed class ArtifactPlannerTests
     }
 
     [Test]
+    [Arguments("libSDL2_image.so.1", "libSDL2.so.0", "")]
+    [Arguments("libSDL2_image.so.1", "libSDL2.so", "libSDL2.so.0")]
+    [Arguments("libSDL2.so.0", "libSDL2.so.0", "SDL2_image")]
+    public async Task CreatePlanAsync_Should_Check_The_Whole_Generation_For_A_Core_Only_Harvest(string image, string needed, string error)
+    {
+        var world = CreateLinuxWorld().WithToolPath("readelf", "/usr/bin/readelf");
+        const string root = "/repo/vcpkg_installed/x64-linux-hybrid/lib";
+        var elf = FixtureLoader.Load("NativeTools/readelf.txt");
+        const string source = "libSDL2.so.0.123";
+        SeedPackageInfo(world, "sdl2", _linuxProfile.Triplet, [$"lib/{source}"], []);
+        SeedPackageInfo(world, "sdl2-image", _linuxProfile.Triplet, ["lib/libSDL2_image.so.1.2"], []);
+        world
+            .WithTextFile($"{root}/{source}", "core")
+            .WithTextFile($"{root}/libSDL2_image.so.1.2", "satellite")
+            .WithProcessResult("readelf", $"-d -lW \"{root}/{source}\"", 0, elf.Replace("libforward.so", "libSDL2.so.0", StringComparison.Ordinal))
+            .WithProcessResult("readelf", $"-d -lW \"{root}/libSDL2_image.so.1.2\"", 0,
+                elf.Replace("libforward.so", image, StringComparison.Ordinal).Replace("libreal.so.1", needed, StringComparison.Ordinal));
+        var closure = new BinaryClosureBuilder().AddPrimaryFile($"{root}/{source}", "sdl2").Build();
+        var planner = CreatePlanner(world, _linuxProfile);
+
+        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestCoreLibrary(), closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
+
+        if (!string.IsNullOrEmpty(error))
+        {
+            await Assert.That(result.Error.Message).Contains(error);
+            return;
+        }
+
+        var copy = result.Value.Actions.OfType<FileCopyAction>().Single(action => action.Origin == ArtifactOrigin.Primary);
+        await Assert.That(result.Value.Actions.OfType<ForwardingLibraryAction>().Single().Output.GetFilename().FullPath).IsEqualTo("libSDL2.so");
+        await Assert.That(copy.SourcePath.GetFilename().FullPath).IsEqualTo(source);
+        await Assert.That(copy.TargetPath.GetFilename().FullPath).IsEqualTo("libSDL2.so.0");
+    }
+
+    [Test]
     public async Task CreatePlanAsync_Should_Create_ArchiveAction_On_Linux()
     {
         var manifest = ManifestFixture.CreateTestSatelliteLibrary();
@@ -48,7 +83,7 @@ public sealed class ArtifactPlannerTests
 
         SeedPackageInfo(world, "sdl2-image", "x64-linux-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), CorePackageName);
+        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.Archive);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -75,7 +110,7 @@ public sealed class ArtifactPlannerTests
         SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], []);
         SeedPackageInfo(world, "zlib", "x64-windows-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), CorePackageName);
+        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -104,7 +139,7 @@ public sealed class ArtifactPlannerTests
 
         SeedPackageInfo(world, "sdl2", "x64-windows-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), CorePackageName);
+        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -134,7 +169,7 @@ public sealed class ArtifactPlannerTests
         SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], []);
         SeedPackageInfo(world, "zlib", "x64-windows-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), CorePackageName);
+        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -179,7 +214,8 @@ public sealed class ArtifactPlannerTests
         var closure = new BinaryClosureBuilder()
             .AddPrimaryFile("C:/vcpkg/bin/SDL2_image.dll", "sdl2-image")
             .Build();
-        return CreatePlanner(world, _windowsProfile).CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), CorePackageName);
+        var planner = CreatePlanner(world, _windowsProfile);
+        return planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
     }
 
     private static FakeCakeWorld CreateWindowsWorld()

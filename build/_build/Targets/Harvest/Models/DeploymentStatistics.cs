@@ -17,4 +17,7 @@ public sealed record DeploymentStatistics(
     IReadOnlyList<FileDeploymentInfo> LicenseFiles,
     IReadOnlySet<string> DeployedPackages,
     IReadOnlySet<string> FilteredPackages,
-    DeploymentStrategy DeploymentStrategy);
+    DeploymentStrategy DeploymentStrategy)
+{
+    public string? Forwarder { get; init; }
+}
