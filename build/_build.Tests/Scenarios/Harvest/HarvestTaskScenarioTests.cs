@@ -98,7 +98,8 @@ public sealed class HarvestTaskScenarioTests
         const string abi = "512f734b6c1bb7b21b4f17fab05e1463f6fec6a2e6d9648be5036fa51ddbca04";
         var dependencyAbi = new string('a', 64);
         var record = $"libsamplerate {dependencyAbi}\nfeatures core;vulkan\ntriplet_abi x-y-" + new string('c', 40);
-        world.WithToolPath("vcpkg.exe", world.CreateBuildContext().Paths.VcpkgWindowsExecutableFile)
+        world
+            .WithToolPath("vcpkg.exe", world.CreateBuildContext().Paths.VcpkgWindowsExecutableFile)
             .WithVcpkgPackageInfo("sdl2", triplet, ["bin/SDL2.dll", "share/sdl2/copyright"], [$"libsamplerate:{triplet}"], abi: abi)
             .WithVcpkgPackageInfo("libsamplerate", triplet, ["share/libsamplerate/copyright"], [])
             .WithTextFile($"vcpkg_installed/{triplet}/share/sdl2/vcpkg_abi_info.txt", record)

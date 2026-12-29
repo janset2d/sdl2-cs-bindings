@@ -13,7 +13,8 @@ public static class ManifestFixture
     internal static HarvestManifest ReadyHarvest { get; } = Load<HarvestManifest>("Harvest/harvest-manifest-ready.json");
     internal static HarvestManifest CoreHarvest => ReadyHarvest with
     {
-        LibraryName = "SDL2", Rids = [ReadyHarvest.Rids.Single(item => item.Rid == "win-x64") with { LibraryName = "SDL2" }],
+        LibraryName = "SDL2",
+        Rids = [ReadyHarvest.Rids.Single(item => item.Rid == "win-x64") with { LibraryName = "SDL2" }],
         Summary = ReadyHarvest.Summary with { TotalRids = 1, SuccessfulRids = 1 },
     };
 

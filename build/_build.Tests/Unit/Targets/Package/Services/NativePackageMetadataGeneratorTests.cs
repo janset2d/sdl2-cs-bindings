@@ -21,7 +21,8 @@ public sealed class NativePackageMetadataGeneratorTests
         var receiptPath = paths.GetHarvestLibraryManifestFile(family.LibraryRef);
         var linux = status with
         {
-            Rid = "linux-x64", Triplet = "x64-linux-hybrid",
+            Rid = "linux-x64",
+            Triplet = "x64-linux-hybrid",
             Fingerprint = status.Fingerprint! with { Triplet = "x64-linux-hybrid", SourceCommit = new string('c', 40) },
         };
         world.WithTextFile(receiptPath, world.CakeContext.SerializeJson(receipt with { Rids = [status, linux] }));
@@ -38,7 +39,7 @@ public sealed class NativePackageMetadataGeneratorTests
         await Assert.That(metadata.UpstreamLibrary).IsEqualTo("sdl2");
         await Assert.That(metadata.BuildCommit).IsEqualTo("0123456789abcdef0123456789abcdef01234567");
         await Assert.That(metadata.TripletSet).IsEquivalentTo(["x64-linux-hybrid", "x64-windows-hybrid"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
-        await Assert.That(metadata.Runtimes!["win-x64"].SourceCommit).IsEqualTo(status.Fingerprint!.SourceCommit);
+        await Assert.That(metadata.Runtimes!["win-x64"].SourceCommit).IsEqualTo(status.Fingerprint.SourceCommit);
         await Assert.That(metadata.Runtimes["linux-x64"].SourceCommit).IsEqualTo(linux.Fingerprint.SourceCommit);
         await Assert.That(metadata.Runtimes["win-x64"].PackageAbi).IsEqualTo(status.Fingerprint.PackageAbi);
 

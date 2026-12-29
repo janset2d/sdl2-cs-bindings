@@ -121,11 +121,9 @@ public sealed class NativePackageMetadataValidatorTests
         await Assert.That(result.Message).Contains("upstream_library");
     }
 
-    private Task<ValidationCheck?> ValidateAsync()
-    {
-        var validator = new NativePackageMetadataValidator(new NativePackageMetadataRepository(_world.CakeContext), _world.CakeContext);
-        return validator.ValidateAsync(Family, PackagePath, ExpectedFamilyVersion, ExpectedCommit, _manifest, ManifestFixture.CoreHarvest);
-    }
+    private Task<ValidationCheck?> ValidateAsync() =>
+        new NativePackageMetadataValidator(new NativePackageMetadataRepository(_world.CakeContext), _world.CakeContext)
+            .ValidateAsync(Family, PackagePath, ExpectedFamilyVersion, ExpectedCommit, _manifest, ManifestFixture.CoreHarvest);
 
     private static NativePackageMetadataDocument ConsistentMetadata(
         ManifestConfig manifest,

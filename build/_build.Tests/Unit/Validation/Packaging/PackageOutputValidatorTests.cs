@@ -48,10 +48,10 @@ public sealed class PackageOutputValidatorTests
             new SatelliteUpperBoundValidator());
 
     [Test]
-    [Arguments("reordered", "")]
-    [Arguments("missing", "G48,G55")]
-    [Arguments("changed", "G55")]
-    public async Task Validate_Should_Require_Matching_Fingerprints_Regardless_Of_Runtime_Order(string change, string expectedErrors)
+    [Arguments("reordered", new string[0])]
+    [Arguments("missing", new[] { "G48", "G55" })]
+    [Arguments("changed", new[] { "G55" })]
+    public async Task Validate_Should_Require_Matching_Fingerprints_Regardless_Of_Runtime_Order(string change, string?[] expectedCodes)
     {
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
@@ -66,8 +66,7 @@ public sealed class PackageOutputValidatorTests
 
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
-        var codes = expectedErrors.Split(',', StringSplitOptions.RemoveEmptyEntries);
-        await Assert.That(report.Errors.Select(error => error.Code)).IsEquivalentTo(codes, CollectionOrdering.Matching);
+        await Assert.That(report.Errors.Select(error => error.Code)).IsEquivalentTo(expectedCodes, CollectionOrdering.Matching);
 
         foreach (var error in report.Errors)
         {
