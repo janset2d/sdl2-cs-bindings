@@ -1,5 +1,9 @@
 using System.Globalization;
+using Build.Data.Versions;
+using Build.Host.Paths;
+using Build.Validation.Conventions;
 using Cake.Common;
+using Cake.Common.Tools.DotNet.MSBuild;
 using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
@@ -16,10 +20,28 @@ namespace Build.Targets.PackageConsumerSmoke.Services;
 ///   <item><description>Combined output capture with caller-chosen verbosity. Failure throws <c>CakeException</c> with full stdout/stderr in the message so operators see the actual error.</description></item>
 /// </list>
 /// </summary>
-public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log)
+public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IPathService paths)
 {
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
     private readonly ICakeLog _log = log ?? throw new ArgumentNullException(nameof(log));
+
+    internal DirectoryPath PackagesCache { get; } = (paths ?? throw new ArgumentNullException(nameof(paths))).PackageConsumerSmokeOutput.Combine("packages-cache");
+
+    internal ProcessArgumentBuilder RestoreArguments(DirectoryPath feed, IEnumerable<PackageFamilyVersion> versions)
+    {
+        var settings = new DotNetMSBuildSettings()
+            .WithProperty("LocalPackageFeed", feed.FullPath)
+            .WithProperty("RestorePackagesPath", PackagesCache.FullPath);
+
+        foreach (var (family, version) in versions)
+        {
+            settings.WithProperty(FamilyIdentifierConventions.VersionPropertyName(family.Value), version.ToNormalizedString());
+        }
+
+        var arguments = new ProcessArgumentBuilder();
+        arguments.AppendMSBuildSettings(settings, _cakeContext.Environment);
+        return arguments;
+    }
 
     public void RunCompileSanity(
         string description,

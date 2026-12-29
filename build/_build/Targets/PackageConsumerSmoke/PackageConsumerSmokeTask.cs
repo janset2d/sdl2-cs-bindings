@@ -66,7 +66,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
     private FilePath NetFrameworkProject =>
         _pathService.SmokeTestsRoot.CombineWithFilePath("package-smoke/Publish.NetFramework/Publish.NetFramework.csproj");
 
-    private sealed record SmokePackage(string FamilyName, string ManagedPackageId, string NativePackageId, string VersionPropertyName)
+    private sealed record SmokePackage(string FamilyName, string ManagedPackageId, string NativePackageId)
     {
         public static SmokePackage FromFamily(PackageFamilyConfig family)
         {
@@ -74,8 +74,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             return new SmokePackage(
                 FamilyName: family.Name,
                 ManagedPackageId: FamilyIdentifierConventions.ManagedPackageId(family.Name),
-                NativePackageId: FamilyIdentifierConventions.NativePackageId(family.Name),
-                VersionPropertyName: FamilyIdentifierConventions.VersionPropertyName(family.Name));
+                NativePackageId: FamilyIdentifierConventions.NativePackageId(family.Name));
         }
     }
 
@@ -133,7 +132,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         _runner.ShutdownBuildServers(_pathService.RepoRoot);
 
         var workingRoot = _pathService.PackageConsumerSmokeOutput;
-        var packagesCache = workingRoot.Combine("packages-cache");
+        var packagesCache = _runner.PackagesCache;
 
         DeleteDirectoryIfExists(context, workingRoot);
 
@@ -159,7 +158,9 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         // Compile-only sanity for the netstandard2.0 consumer slice. netstandard2.0 is a
         // contract, not a runtime — if this library compiles against our package, the
         // netstandard2.0 consumer surface is validated.
-        RunCompileSanity(compileSanityProject, smokePackages, familyVersions, packagesCache, feedPath, context.BuildConfiguration);
+        var selected = smokePackages.Select(package => package.FamilyName).ToHashSet(StringComparer.Ordinal);
+        var restore = _runner.RestoreArguments(feedPath, familyVersions.Where(item => selected.Contains(item.Family.Value)));
+        RunCompileSanity(compileSanityProject, restore, context.BuildConfiguration);
 
         var runtimeEnvironmentDelta = await _dotNetRuntimeEnvironment.ResolveAsync(
             _runtimeProfile.Rid,
@@ -202,16 +203,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
 
             foreach (var testProject in testProjects)
             {
-                RunSmokeForTfm(
-                    testProject,
-                    smokePackages,
-                    familyVersions,
-                    packagesCache,
-                    feedPath,
-                    _runtimeProfile.Rid,
-                    tfm,
-                    runtimeEnvironmentDelta,
-                    context.BuildConfiguration);
+                RunSmokeForTfm(testProject, restore, _runtimeProfile.Rid, tfm, runtimeEnvironmentDelta, context.BuildConfiguration);
             }
 
             if (WhyNativeAotStaysOut(_runtimeProfile.Rid, tfm) is { } nativeAotSkipReason)
@@ -223,7 +215,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
                 var publishPath = workingRoot.Combine("native-aot").Combine(tfm);
                 PublishAndRun(
                     NativeAotProject, $"-r {_runtimeProfile.Rid} -o \"{publishPath}\"", [publishPath], programArgument: string.Empty,
-                    smokePackages, familyVersions, packagesCache, feedPath, tfm, context.BuildConfiguration);
+                    restore, tfm, context.BuildConfiguration);
             }
 
             if (_runtimeProfile.Family == RuntimeFamily.Windows && tfm.StartsWith("net4", StringComparison.OrdinalIgnoreCase))
@@ -241,7 +233,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
                         $"{platform} --artifacts-path \"{artifacts}\"",
                         [artifacts.Combine($"bin/{output}"), artifacts.Combine($"publish/{output}")],
                         architecture,
-                        smokePackages, familyVersions, packagesCache, feedPath, tfm, context.BuildConfiguration);
+                        restore, tfm, context.BuildConfiguration);
                 }
             }
 
@@ -361,13 +353,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         }
     }
 
-    private void RunCompileSanity(
-        FilePath projectPath,
-        IReadOnlyList<SmokePackage> smokePackages,
-        PackageFamilyVersionSet familyVersions,
-        DirectoryPath packagesCache,
-        DirectoryPath feedPath,
-        string buildConfiguration)
+    private void RunCompileSanity(FilePath projectPath, ProcessArgumentBuilder restore, string buildConfiguration)
     {
         var arguments = new ProcessArgumentBuilder()
             .Append("build")
@@ -375,18 +361,14 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             .Append("-c")
             .Append(buildConfiguration);
 
-        AppendFeedArguments(arguments, packagesCache, feedPath);
-        AppendSmokePackageVersionProperties(arguments, smokePackages, familyVersions);
+        arguments.AppendRange(restore);
 
         _runner.RunCompileSanity("compile-sanity netstandard2.0 consumer", arguments, _pathService.RepoRoot);
     }
 
     private void RunSmokeForTfm(
         FilePath projectPath,
-        IReadOnlyList<SmokePackage> smokePackages,
-        PackageFamilyVersionSet familyVersions,
-        DirectoryPath packagesCache,
-        DirectoryPath feedPath,
+        ProcessArgumentBuilder restore,
         string rid,
         string tfm,
         IReadOnlyDictionary<string, string> runtimeEnvironment,
@@ -412,8 +394,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         // makes the smoke runner's intent explicit. Only applies on Windows + net4x.
         AppendNet4xPlatformArgument(arguments, rid, tfm);
 
-        AppendFeedArguments(arguments, packagesCache, feedPath);
-        AppendSmokePackageVersionProperties(arguments, smokePackages, familyVersions);
+        arguments.AppendRange(restore);
 
         _runner.RunSmokeForTfm($"test {projectPath.GetFilenameWithoutExtension()} ({tfm})", arguments, _pathService.RepoRoot, runtimeEnvironment);
     }
@@ -436,10 +417,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         string projectArguments,
         IReadOnlyList<DirectoryPath> startFrom,
         string programArgument,
-        IReadOnlyList<SmokePackage> smokePackages,
-        PackageFamilyVersionSet familyVersions,
-        DirectoryPath packagesCache,
-        DirectoryPath feedPath,
+        ProcessArgumentBuilder restore,
         string tfm,
         string buildConfiguration)
     {
@@ -455,8 +433,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             .Append(tfm)
             .Append(projectArguments);
 
-        AppendFeedArguments(arguments, packagesCache, feedPath);
-        AppendSmokePackageVersionProperties(arguments, smokePackages, familyVersions);
+        arguments.AppendRange(restore);
 
         var programs = startFrom.Select(folder => folder.CombineWithFilePath(file)).ToList();
         _runner.PublishAndRun($"publish {name} ({tfm}) {programArgument}", arguments, programs, programArgument, _pathService.RepoRoot);
@@ -483,27 +460,6 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         }
 
         arguments.Append($"-p:Platform={platform}");
-    }
-
-    private static void AppendFeedArguments(ProcessArgumentBuilder arguments, DirectoryPath packagesCache, DirectoryPath feedPath)
-    {
-        arguments
-            .AppendQuoted($"-p:LocalPackageFeed={feedPath.FullPath}")
-            .AppendQuoted($"-p:RestorePackagesPath={packagesCache.FullPath}");
-    }
-
-    private static void AppendSmokePackageVersionProperties(
-        ProcessArgumentBuilder arguments,
-        IReadOnlyList<SmokePackage> smokePackages,
-        PackageFamilyVersionSet familyVersions)
-    {
-        foreach (var pkg in smokePackages)
-        {
-            if (familyVersions.TryGetVersion(new PackageFamilyId(pkg.FamilyName), out var version))
-            {
-                arguments.Append($"-p:{pkg.VersionPropertyName}={version.ToNormalizedString()}");
-            }
-        }
     }
 
     private bool ShouldSkipTfm(string tfm, out string reason)
