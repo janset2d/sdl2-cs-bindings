@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-12-28
+Date: 2026-12-29
 
 Operational summary. Remove completed work; rules belong in architecture, engineering and ADRs.
 Read native versions and runtime coverage from [the manifest](../build/manifest.json), and framework
@@ -12,21 +12,22 @@ The native harvest, family packaging, internal GitHub Packages staging and the u
 managed CI runs separately from the reserved full release matrix. The six libraries under [src](../src/) compile
 the generated bindings, and their packages carry them. The generator is a target of the build host, reached through
 `tools.cs generate-bindings`. Deterministic family stamps are committed, and release and pack validate freshness
-without regenerating. No published package carries the generated bindings yet.
+without regenerating. The first preview of all six libraries is public on [nuget.org](https://www.nuget.org/profiles/janset2d).
 
 ## Next
 
-The milestone [First SDL2 preview](https://github.com/janset2d/sdl2-cs-bindings/milestone/16) shows how far it is. In this order:
+In this order:
 
-1. **First public SDL2 preview** ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)): Core, Image, Mixer, Ttf and Gfx with generated bindings, green on every supported
-   platform. It does not wait for the last friendly form or for Net ([#58](https://github.com/janset2d/sdl2-cs-bindings/issues/58)).
-2. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) starts when that preview is out, on the same generator, native build and package pipeline. It
-   keeps the older frameworks.
-3. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, Net, samples
-   ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), a text in the editor for the functions of SDL2_gfx ([#307](https://github.com/janset2d/sdl2-cs-bindings/issues/307)), a message box with
-   own buttons ([#324](https://github.com/janset2d/sdl2-cs-bindings/issues/324)), duplicate Core-type diagnostics and pack symbol checks.
+1. **Second public SDL2 preview:** a publish for Linux and macOS from Windows brings SDL along, or stops with an error that says what to do ([#337](https://github.com/janset2d/sdl2-cs-bindings/issues/337)), more tests with
+   the installed packages ([#359](https://github.com/janset2d/sdl2-cs-bindings/issues/359), [#362](https://github.com/janset2d/sdl2-cs-bindings/issues/362), [#364](https://github.com/janset2d/sdl2-cs-bindings/issues/364)), and a guide for people who come from SDL2-CS ([#339](https://github.com/janset2d/sdl2-cs-bindings/issues/339)).
+2. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) follows that preview, on the same generator, native build and package pipeline. First the repository gets a
+   name for both generations ([#382](https://github.com/janset2d/sdl2-cs-bindings/issues/382)), and each generation its own native dependencies ([#356](https://github.com/janset2d/sdl2-cs-bindings/issues/356)). SDL3 keeps the older frameworks.
+3. **Before the SDL2 release candidate:** a safe form or a written reason for every public function, sample programs
+   ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), a documentation site ([#396](https://github.com/janset2d/sdl2-cs-bindings/issues/396)), a text in the editor for the functions of SDL2_gfx ([#307](https://github.com/janset2d/sdl2-cs-bindings/issues/307)), a message box with
+   own buttons ([#324](https://github.com/janset2d/sdl2-cs-bindings/issues/324)), duplicate Core-type diagnostics ([#398](https://github.com/janset2d/sdl2-cs-bindings/issues/398)) and native libraries that show only their own functions ([#288](https://github.com/janset2d/sdl2-cs-bindings/issues/288), [#286](https://github.com/janset2d/sdl2-cs-bindings/issues/286)).
 
-New platforms follow with SDL3. Android serves a game library first; Alpine's musl ([#82](https://github.com/janset2d/sdl2-cs-bindings/issues/82)) comes after it.
+Two platforms follow with SDL3. Each begins with a trial, and support follows only when the trial works. Android: the trial before the shape of the SDL3 packages
+is fixed, support after the first SDL3 preview ([#395](https://github.com/janset2d/sdl2-cs-bindings/issues/395)). musl, the C library of Alpine Linux: for SDL3 and SDL2 ([#82](https://github.com/janset2d/sdl2-cs-bindings/issues/82)).
 
 [Generation gates](architecture/binding-generation.md#promotion-evidence-gates) own the evidence for a new family.
 
@@ -60,14 +61,9 @@ research, 2026-05-12, "Package Topology Refactor Research - DEFERRED".
 
 The issue holds the facts, this list says when.
 
-Before the first public preview:
-
-- **Publishing:** the upload to nuget.org has not run yet, and setup cannot read from it ([#63](https://github.com/janset2d/sdl2-cs-bindings/issues/63)). The newest packages on GitHub Packages
-  still carry the SDL2-CS API, so the sandbox and the consumer tests need `setup --source=local` until the first wave with generated bindings.
-- **Recovery:** the [written way out](architecture/packaging-and-release.md#when-something-fails) has not been rehearsed ([#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)).
-
-Later:
-
+- **Setup from nuget.org:** `setup` reads GitHub Packages or builds here, and cannot fetch a public set ([#370](https://github.com/janset2d/sdl2-cs-bindings/issues/370)).
+- **Recovery:** an upload that stops half way and the hiding of a public version have not been tried
+  ([the written way out](architecture/packaging-and-release.md#when-something-fails), [#119](https://github.com/janset2d/sdl2-cs-bindings/issues/119)).
 - **Platform attributes:** only the modern assets carry `SupportedOSPlatform`, and no check compares them ([#211](https://github.com/janset2d/sdl2-cs-bindings/issues/211)).
 - **win-x86 on .NET 11:** the ABI suite cannot pass until the first runtime with the upstream fix ([#229](https://github.com/janset2d/sdl2-cs-bindings/issues/229)).
 - **Packed libraries:** nothing compares their exports with the imports of the bindings ([#286](https://github.com/janset2d/sdl2-cs-bindings/issues/286)).
