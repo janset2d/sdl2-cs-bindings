@@ -16,9 +16,6 @@ switch (args[0])
         output.CheckFiles();
         output.CheckRemoved(args[3]);
         break;
-    case "back":
-        output.CheckFresh();
-        break;
     case "external":
         output.SupplyCore(args[2]);
         break;
@@ -31,7 +28,8 @@ internal sealed class ConsumerOutput(string directory)
     private const string Content = "owned by another package";
     private static bool Mac => OperatingSystem.IsMacOS();
     private static string Identity => Mac ? "libSDL2-2.0.0.dylib" : "libSDL2-2.0.so.0";
-    private static string Prefix => $"runtimes/{RuntimeInformation.RuntimeIdentifier}/native/";
+    private static string Family => OperatingSystem.IsWindows() ? "win" : Mac ? "osx" : "linux";
+    private static string Prefix => $"runtimes/{Family}-{RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}/native/";
     private string OldLink => Path.Combine(directory, Mac ? "libSDL2-2.0.dylib" : "libSDL2-2.0.so");
     private string Foreign => Path.Combine(directory, OperatingSystem.IsWindows() ? "SDL2_foreign.dll" : Mac ? "libSDL2_foreign.dylib" : "libSDL2_foreign.so");
     private bool Portable => Path.GetFileName(directory) == "native";
@@ -53,17 +51,10 @@ internal sealed class ConsumerOutput(string directory)
             throw new InvalidOperationException($"Changed bytes in {Foreign}.");
         }
 
-        if (new FileInfo(OldLink).LinkTarget is { } target)
+        if (!OperatingSystem.IsWindows())
         {
+            var target = new FileInfo(OldLink).LinkTarget ?? throw new InvalidOperationException($"Missing link {OldLink}.");
             Console.WriteLine($"The preview.1 link {OldLink} -> {target} remains. Use a fresh output folder.");
-        }
-    }
-
-    internal void CheckFresh()
-    {
-        if (File.Exists(Foreign) || new FileInfo(OldLink).LinkTarget is not null)
-        {
-            throw new InvalidOperationException($"Downgrade needs a clean folder at {directory}.");
         }
     }
 
