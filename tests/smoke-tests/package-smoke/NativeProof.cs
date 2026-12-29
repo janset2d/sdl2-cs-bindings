@@ -18,9 +18,10 @@ internal static class NativeProof
         return await VerifyAsync((await packages.ReadToEndAsync()).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
     }
 
-    internal static async Task<string[]> VerifyAsync(string[] packages)
+    internal static async Task<string[]> VerifyAsync(string[] packages, string? core = null, Action? work = null)
     {
         CheckErrors();
+        work?.Invoke();
 
         // Take the snapshot before opening any library by path. A probe could itself load a missing file.
         var paths = Images().Where(IsSdl).ToArray();
@@ -35,9 +36,33 @@ internal static class NativeProof
 
         var loaded = paths.ToDictionary(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase);
 
+#if !NETFRAMEWORK
+        if (core is not null)
+        {
+            static string RealPath(string file) => File.ResolveLinkTarget(file, true)?.FullName ?? Path.GetFullPath(file);
+
+            var expected = RealPath(core);
+            var actual = paths.SingleOrDefault(path => RealPath(path) == expected);
+            if (actual is null)
+            {
+                throw new InvalidOperationException($"Expected Core {expected} among [{string.Join(", ", paths)}].");
+            }
+
+            await using var source = File.OpenRead(core);
+            await using var image = File.OpenRead(actual);
+            var hash = await SHA256.HashDataAsync(source);
+            var actualHash = await SHA256.HashDataAsync(image);
+            if (!hash.SequenceEqual(actualHash))
+            {
+                throw new InvalidOperationException($"Wrong native bytes for {actual}, expected {core}.");
+            }
+
+            loaded.Remove(Path.GetFileName(actual));
+        }
+#endif
         foreach (var package in packages)
         {
-            await CheckPackageAsync(package, prefix, loaded);
+            await CheckPackageAsync(package, prefix, loaded, core is not null);
         }
 
         if (loaded.Count != 0)
@@ -48,7 +73,7 @@ internal static class NativeProof
         return paths;
     }
 
-    private static async Task CheckPackageAsync(string package, string prefix, Dictionary<string, string> loaded)
+    private static async Task CheckPackageAsync(string package, string prefix, Dictionary<string, string> loaded, bool externalCore)
     {
 #if NETFRAMEWORK
         using var archive = await ZipFile.OpenReadAsync(package);
@@ -64,6 +89,13 @@ internal static class NativeProof
 
         foreach (var entry in files)
         {
+            // A replacement supplies the real Core. A forwarding library still comes from the package.
+            if (externalCore && Path.GetFileName(package).StartsWith("Janset.SDL2.Core.Native.", StringComparison.OrdinalIgnoreCase)
+                && entry.Name is not ("libSDL2.so" or "libSDL2.dylib"))
+            {
+                continue;
+            }
+
             if (!loaded.TryGetValue(entry.Name, out var path))
             {
                 throw new InvalidOperationException($"Missing {entry.Name} among loaded images [{string.Join(", ", loaded.Values)}].");
