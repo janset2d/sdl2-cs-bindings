@@ -19,16 +19,15 @@ internal static class CakeHostCommandLineData
     public const string VersionsFile = "artifacts/probe-versions.json";
     public const string InvalidVerbosity = "not-a-verbosity";
     public static string RepoRoot => System.IO.Path.GetFullPath("repo-root");
-    public static string VcpkgDir => System.IO.Path.GetFullPath("vcpkg-root");
     public static string VcpkgInstalledDir => System.IO.Path.GetFullPath("vcpkg-installed");
     public static string[] Libraries => ["SDL2_image", "SDL2"];
     public static string[] Dlls => ["SDL2_image.dll", "SDL2.dll"];
     public static string[] Scope => ["sdl2-image", "sdl2-core"];
     public static string[] ExplicitVersion => ["sdl2-image=2.8.0", "sdl2-core=2.32.0"];
 
-    public static string[] AllArguments =>
+    public static string[] AllArguments(string repoRoot, string vcpkgDir) =>
     [
-        RepoRootOptionName, RepoRoot, "--config", Config, "--vcpkg-dir", VcpkgDir, "--vcpkg-installed-dir", VcpkgInstalledDir,
+        RepoRootOptionName, repoRoot, "--config", Config, "--vcpkg-dir", vcpkgDir, "--vcpkg-installed-dir", VcpkgInstalledDir,
         "--library", Libraries[0], "--library", Libraries[1], "--rid", Rid,
         "--dll", Dlls[0], "--dll", Dlls[1], "--suffix", Suffix,
         "--scope", Scope[0], "--scope", Scope[1], "--explicit-version", ExplicitVersion[0], "--explicit-version", ExplicitVersion[1],

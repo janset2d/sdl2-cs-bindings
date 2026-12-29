@@ -14,9 +14,13 @@ internal static class ProgramCompositionRootFixture
     private static readonly SemaphoreSlim AsyncEnvironmentVariableLock = new(1, 1);
     private static readonly RootCommand ParsingRoot = CreateParsingRoot();
 
-    public static ParseResult CreateHostParseResult(string repoRoot) => CakeHostCommandLine
-        .CreateRootCommand((_, _) => Task.FromResult(0))
-        .Parse(ProgramCompositionRootData.UserArguments(repoRoot));
+    public static async Task<ParseResult> CreateHostParseResultAsync(string repoRoot, string[]? arguments = null)
+    {
+        Directory.CreateDirectory(System.IO.Path.Combine(repoRoot, "build", "_build"));
+        await File.Create(System.IO.Path.Combine(repoRoot, "build", "manifest.json")).DisposeAsync();
+        await File.Create(System.IO.Path.Combine(repoRoot, "build", "_build", "Build.csproj")).DisposeAsync();
+        return CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(0)).Parse(arguments ?? ProgramCompositionRootData.UserArguments(repoRoot));
+    }
 
     public static ParseResult CreateParseResult(params string[] args)
     {

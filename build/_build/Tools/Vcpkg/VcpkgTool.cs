@@ -31,18 +31,24 @@ public abstract class VcpkgTool<TSettings> : Tool<TSettings> where TSettings : V
     /// <returns>The name of the tool ("vcpkg").</returns>
     protected sealed override string GetToolName() => "vcpkg";
 
-    /// <summary>
-    /// Gets the possible names of the tool executable.
-    /// </summary>
-    /// <returns>The tool executable names ("vcpkg.exe", "vcpkg").</returns>
-    protected sealed override IEnumerable<string> GetToolExecutableNames()
+    private string ExecutableName => _environment.Platform.Family == PlatformFamily.Windows ? "vcpkg.exe" : "vcpkg";
+
+    protected sealed override IEnumerable<string> GetToolExecutableNames() => [ExecutableName];
+
+    /// <summary>Check the shared checkout before Cake can resolve a tool from PATH.</summary>
+    protected sealed override IEnumerable<string> GetToolExecutableNames(TSettings settings)
     {
-        if (_environment.Platform.Family == PlatformFamily.Windows)
+        ArgumentNullException.ThrowIfNull(settings);
+        var windows = _environment.Platform.Family == PlatformFamily.Windows;
+        var foreign = settings.VcpkgRoot.CombineWithFilePath(windows ? "vcpkg" : "vcpkg.exe");
+
+        if (!_fileSystem.Exist(settings.VcpkgRoot.CombineWithFilePath(ExecutableName)) && _fileSystem.Exist(foreign))
         {
-            return ["vcpkg.exe", "vcpkg"];
+            var bootstrap = windows ? "bootstrap-vcpkg.bat" : "bootstrap-vcpkg.sh";
+            throw new CakeException($"'{foreign.FullPath}' is for another system. Run {bootstrap} in '{settings.VcpkgRoot.FullPath}' to create {ExecutableName}.");
         }
 
-        return ["vcpkg", "vcpkg.exe"];
+        return GetToolExecutableNames();
     }
 
     /// <summary>
@@ -62,7 +68,7 @@ public abstract class VcpkgTool<TSettings> : Tool<TSettings> where TSettings : V
                 "ensure vcpkg submodule exists.");
         }
 
-        var exePath = vcpkgRoot.CombineWithFilePath(_environment.Platform.Family == PlatformFamily.Windows ? "vcpkg.exe" : "vcpkg");
+        var exePath = vcpkgRoot.CombineWithFilePath(ExecutableName);
 
         return _fileSystem.Exist(exePath) ? [exePath] : base.GetAlternativeToolPaths(settings);
     }

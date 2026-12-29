@@ -19,7 +19,7 @@ public sealed class PathService : IPathService
         _repoRoot = repoRoot;
 
         // Determine Vcpkg Root Path
-        if (parsedArguments.VcpkgDir?.Exists == true)
+        if (parsedArguments.VcpkgDir is not null)
         {
             _vcpkgRoot = new DirectoryPath(parsedArguments.VcpkgDir.FullName);
             log.Information($"Using Vcpkg directory from settings/argument: {_vcpkgRoot.FullPath}");

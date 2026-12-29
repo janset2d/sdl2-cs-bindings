@@ -21,17 +21,38 @@ public sealed class CakeHostCommandLineTests
     }
 
     [Test]
+    [Arguments("--repo-root", false)]
+    [Arguments("--repo-root", true)]
+    [Arguments("--vcpkg-dir", false)]
+    [Arguments("--vcpkg-dir", true)]
+    public async Task Parse_Should_Reject_A_Missing_Or_Unrelated_Directory(string option, bool exists)
+    {
+        using var directory = new TempDirectory();
+        var path = exists ? directory.Path : System.IO.Path.Combine(directory.Path, "missing");
+        var root = CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(0));
+
+        var error = root.Parse([option, path]).Errors.Single();
+
+        await Assert.That(error.Message).Contains(option);
+        await Assert.That(error.Message).Contains(path);
+    }
+
+    [Test]
     public async Task BindParsedArguments_Should_Map_Every_Option_When_All_Are_Given()
     {
-        var root = CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(CakeHostCommandLineData.SuccessExitCode));
-        var parseResult = root.Parse(CakeHostCommandLineData.AllArguments);
+        using var repo = new TempDirectory();
+        using var vcpkg = new TempDirectory();
+        await File.Create(System.IO.Path.Combine(vcpkg.Path, ".vcpkg-root")).DisposeAsync();
+        var arguments = CakeHostCommandLineData.AllArguments(repo.Path, vcpkg.Path);
+        var parseResult = await ProgramCompositionRootFixture.CreateHostParseResultAsync(repo.Path, arguments);
+
         await Assert.That(parseResult.Errors).IsEmpty();
 
         var result = CakeHostCommandLine.BindParsedArguments(parseResult);
 
-        await Assert.That(result.RepoRoot?.FullName).IsEqualTo(CakeHostCommandLineData.RepoRoot);
+        await Assert.That(result.RepoRoot?.FullName).IsEqualTo(repo.Path);
         await Assert.That(result.Config).IsEqualTo(CakeHostCommandLineData.Config);
-        await Assert.That(result.VcpkgDir?.FullName).IsEqualTo(CakeHostCommandLineData.VcpkgDir);
+        await Assert.That(result.VcpkgDir?.FullName).IsEqualTo(vcpkg.Path);
         await Assert.That(result.VcpkgInstalledDir?.FullName).IsEqualTo(CakeHostCommandLineData.VcpkgInstalledDir);
         await Assert.That(result.Library.ToArray()).IsEquivalentTo(CakeHostCommandLineData.Libraries, CollectionOrdering.Matching);
         await Assert.That(result.Rid).IsEqualTo(CakeHostCommandLineData.Rid);

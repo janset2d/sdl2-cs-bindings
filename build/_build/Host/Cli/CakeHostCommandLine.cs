@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.CommandLine.Help;
 using Build.Host.Cli.Options;
+using Cake.Core.IO;
 
 namespace Build.Host.Cli;
 
@@ -42,6 +43,25 @@ internal static class CakeHostCommandLine
         root.Options.Add(GenerateBindingsOptions.ExecuteOption);
         root.Options.Add(versionOption);
         root.Options.Add(helpOption);
+        root.Validators.Add(result =>
+        {
+            var files = new FileSystem();
+
+            if (result.GetValue(RepositoryOptions.RepoRootOption) is { } repo)
+            {
+                var rootPath = new DirectoryPath(repo.FullName);
+
+                if (!files.Exist(rootPath.CombineWithFilePath("build/manifest.json")) || !files.Exist(rootPath.CombineWithFilePath("build/_build/Build.csproj")))
+                {
+                    result.AddError($"--repo-root '{repo.FullName}' must point to a checkout containing build/manifest.json and build/_build/Build.csproj.");
+                }
+            }
+
+            if (result.GetValue(VcpkgOptions.VcpkgDirOption) is { } vcpkg && !files.Exist(new DirectoryPath(vcpkg.FullName).CombineWithFilePath(".vcpkg-root")))
+            {
+                result.AddError($"--vcpkg-dir '{vcpkg.FullName}' must point to a vcpkg checkout containing .vcpkg-root.");
+            }
+        });
         root.SetAction(action);
         return root;
     }
