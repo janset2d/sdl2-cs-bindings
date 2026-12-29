@@ -1,6 +1,5 @@
 using Build.Targets.LddDependents;
 using Build.Tests.Fixtures;
-using Cake.Core.Diagnostics;
 
 namespace Build.Tests.Scenarios.LddDependents;
 
@@ -33,30 +32,15 @@ public sealed class LddDependentsTaskScenarios
     }
 
     [Test]
-    public async Task RunAsync_Should_Throw_When_Dll_Is_Missing()
+    [Arguments(null)]
+    [Arguments("artifacts/missing.so")]
+    public async Task RunAsync_Should_Fail_When_Input_Is_Missing(string? path)
     {
-        var world = FakeCakeWorld.CreateLinux();
+        var world = FakeCakeWorld.CreateLinux().WithDlls(path is null ? [] : [path]);
 
-        var host = new TargetTestHost<LddDependentsTask>(world);
-        var result = await host.RunAsync();
+        var result = await new TargetTestHost<LddDependentsTask>(world).RunAsync();
 
         await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains("--dll");
-    }
-
-    [Test]
-    public async Task RunAsync_Should_Warn_But_Not_Throw_When_Dll_File_Does_Not_Exist()
-    {
-        var world = FakeCakeWorld.CreateLinux()
-            .WithProcessResult("ldd", exitCode: 0,
-                stdOut: "    libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f1234560000)\n")
-            .WithToolPath("/usr/bin/ldd")
-            .WithDll("artifacts/missing.so");
-
-        var host = new TargetTestHost<LddDependentsTask>(world);
-        var result = await host.RunAsync();
-
-        await Assert.That(result.Success).IsTrue();
-        await Assert.That(world.Log.HasMessage(LogLevel.Warning, "File not found")).IsTrue();
+        await Assert.That(result.Exception!.Message).Contains(path ?? "--dll");
     }
 }

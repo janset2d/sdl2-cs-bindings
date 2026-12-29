@@ -18,7 +18,7 @@ namespace Build.Targets.ConsolidateHarvest;
 /// Cake target that merges the per-RID harvest receipts produced by Harvest into a single
 /// per-library <c>harvest-manifest.json</c> + <c>licenses/_consolidated/</c> tree. Owns the
 /// staged-replace orchestration directly: precondition gate (harvest output present), then
-/// per-library walk through status load → license union → manifest write → atomic swap. Failures
+/// per-library walk through status load → license union → manifest write → staged replacement. Failures
 /// aggregate across libraries so the operator sees the full picture in one report. Direct
 /// successor to the retired pre-migration ConsolidateHarvestPipeline.
 /// </summary>
@@ -82,7 +82,7 @@ public sealed class ConsolidateHarvestTask(
         {
             var summary = string.Join("; ", failures.Select(failure => $"{failure.Library}: {failure.Message}"));
             throw new CakeException(
-                $"ConsolidateHarvest failed for {failures.Count} library/libraries — {summary}. Stale receipts (if any) were not overwritten; re-run " +
+                $"ConsolidateHarvest failed for {failures.Count} library/libraries — {summary}. Re-run " +
                 "Harvest + ConsolidateHarvest after resolving the underlying errors.");
         }
 
@@ -105,15 +105,11 @@ public sealed class ConsolidateHarvestTask(
 
             _reporter.LogLoadedRidStatuses(libraryName, ridStatuses.Count);
 
-            // Phase 1 of the staged replace: write everything to .tmp siblings so the old
-            // _consolidated/ + harvest-manifest + harvest-summary survive any mid-flight crash.
             var consolidationState = await _licenseWriter.WriteUnionAsync(libraryName, ridStatuses);
             var manifest = BuildManifest(libraryName, ridStatuses, consolidationState);
             await _harvestManifestRepository.WriteManifestTempAsync(libraryName, manifest);
 
-            // Phase 2: atomic swap each .tmp into its final location. Crash between operations
-            // leaves the workspace in a recoverable state — the next Consolidate run sees the
-            // missing final + present .tmp, treats the library as fresh, and re-stages.
+            // A failure restores only the artifact being replaced. Earlier replacements stand.
             _swapper.SwapAtomic(
                 _pathService.GetHarvestLibraryConsolidatedLicensesDir(libraryName),
                 _pathService.GetHarvestLibraryConsolidatedLicensesTempDir(libraryName));
