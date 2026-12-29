@@ -5,10 +5,10 @@
  * are functional at runtime. Runs in two modes:
  *
  *   Headless (default):  No display, no audio device. Uses SDL dummy drivers.
- *                        Validates codec initialization via IMG_Init/Mix_Init bitmasks.
+ *                        Decodes fixtures by path and stream, then checks pixels and samples.
  *                        Suitable for CI and automated validation.
  *
- *   Interactive:         Real display + audio. Opens a window, loads assets, plays audio.
+ *   Interactive:         Real display + audio. Opens a window and draws shapes and text.
  *                        Build with -DSMOKE_INTERACTIVE=ON or use the *-interactive preset.
  *                        Suitable for local debugging (F5 in IDE).
  *
@@ -17,6 +17,8 @@
 
 #include <SDL.h>
 #include <SDL2_gfxPrimitives.h>
+#include <SDL2_imageFilter.h>
+#include <SDL2_rotozoom.h>
 #include <SDL_image.h>
 #include <SDL_mixer.h>
 #include <SDL_ttf.h>
@@ -128,27 +130,6 @@ static int has_music_decoder(const char *expected_fragment)
     return 0;
 }
 
-static SDL_Surface *load_fixture_surface(const char *file_name)
-{
-    SDL_Surface *surface = NULL;
-    char *base_path = SDL_GetBasePath();
-
-    if (base_path != NULL)
-    {
-        char fixture_path[1024];
-        SDL_snprintf(fixture_path, sizeof(fixture_path), "%s%s", base_path, file_name);
-        surface = IMG_Load(fixture_path);
-        SDL_free(base_path);
-
-        if (surface != NULL)
-        {
-            return surface;
-        }
-    }
-
-    return IMG_Load(file_name);
-}
-
 /* ------------------------------------------------------------------ */
 /* SDL2 Core                                                           */
 /* ------------------------------------------------------------------ */
@@ -172,8 +153,109 @@ static void test_sdl2_core(void)
 }
 
 /* ------------------------------------------------------------------ */
-/* SDL2_image — codec bitmask validation                               */
+/* SDL2_image — codecs and pixels                                      */
 /* ------------------------------------------------------------------ */
+
+static char *base_path;
+
+static const char *media_path(const char *file)
+{
+    static char path[2048];
+    SDL_snprintf(path, sizeof(path), "%smedia/%s", base_path, file);
+    return path;
+}
+
+static SDL_Surface *picture(const char *name, int stream)
+{
+    const char *path = media_path(name);
+    SDL_Surface *loaded = stream ? IMG_Load_RW(SDL_RWFromFile(path, "rb"), 1) : IMG_Load(path);
+    if (!loaded)
+        return NULL;
+
+    SDL_Surface *surface = SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_RGBA8888, 0);
+    SDL_FreeSurface(loaded);
+    return surface;
+}
+
+static Uint32 pixel(SDL_Surface *surface, int x, int y)
+{
+    return ((Uint32 *)((Uint8 *)surface->pixels + y * surface->pitch))[x];
+}
+
+static int matches(Uint32 actual, Uint32 expected, int tolerance)
+{
+    for (int shift = 0; shift < 32; shift += 8)
+    {
+        int delta = (int)((actual >> shift) & 255) - (int)((expected >> shift) & 255);
+        if (SDL_abs(delta) > (shift ? tolerance : 0))
+            return 0;
+    }
+    return 1;
+}
+
+typedef struct {
+    const char *file;
+    int tolerance, width, height, x, y;
+    Uint32 first, center;
+} Picture;
+
+static int check_picture(SDL_Surface *surface, SDL_Surface *bmp, const Picture *item)
+{
+    if (item->width)
+        return surface->w == item->width && surface->h == item->height &&
+               matches(pixel(surface, item->x, item->y), item->first, item->tolerance) &&
+               matches(pixel(surface, surface->w / 2, surface->h / 2), item->center, item->tolerance);
+
+    if (surface->w != bmp->w || surface->h != bmp->h)
+        return 0;
+    for (int y = 0; y < bmp->h; ++y)
+        for (int x = 0; x < bmp->w; ++x)
+            if (!matches(pixel(surface, x, y), pixel(bmp, x, y), item->tolerance))
+                return 0;
+    return 1;
+}
+
+static void test_pictures(void)
+{
+    /* Maximum channel error against the BMP on Windows and Linux x64.
+       The other lossy files allow one rounding step at the two reference points. */
+    static const Picture cases[] = {
+        /* ışık.png as UTF-8, independent of the compiler code page. */
+        {"sdl/\xc4\xb1\xc5\x9f\xc4\xb1k.png", 0},
+        {"sdl/sample.tif", 0},
+        {"sdl/sample.webp", 0},
+        {"sdl/sample.jpg", 7},
+        {"sdl/sample.avif", 10},
+        {"png/basn3p04.png", 0, 32, 32, 10, 10, 0x77ff00ff, 0x00ffffff},
+        {"png/ibasn6a08.png", 0, 32, 32, 10, 10, 0xc0ff0652, 0x04ff0083},
+        {"png/basn2c16.png", 0, 32, 32, 21, 21, 0x52525aff, 0x7b7b08ff},
+        {"go/video-001.q50.420.progressive.jpeg", 1, 150, 103, 50, 34, 0x953600ff, 0xa15001ff},
+        {"go/video-005.gray.q50.jpeg", 1, 150, 103, 50, 34, 0x7f7f7fff, 0x3b3b3bff},
+        {"go/blue-purple-pink.lossy.webp", 1, 150, 100, 50, 33, 0x344576ff, 0xada2adff},
+        {"go/gopher-doc.with-alpha.lossless.webp", 0, 75, 100, 25, 33, 0x000000cf, 0x00000001},
+        {"go/bw-deflate.tiff", 0, 153, 55, 121, 0, 0x000000ff, 0xffffffff},
+        {"go/bw-packbits.tiff", 0, 153, 55, 121, 0, 0x000000ff, 0xffffffff},
+        {"tiff/quad-tile.jpg.tiff", 1, 512, 384, 128, 96, 0xc32838ff, 0x7aeccaff},
+        {"avif/abc_color_irot_alpha_irot.avif", 1, 512, 256, 128, 64, 0xffffff80, 0x000000ff},
+        {"avif/colors-animated-12bpc-keyframes-0-2-3.avif", 1, 64, 64, 21, 21, 0xff78ffff, 0xff78ffff},
+    };
+    for (int stream = 0; stream <= 1; ++stream)
+    {
+        printf("  Pictures by %s\n", stream ? "stream" : "file");
+        SDL_Surface *bmp = picture("sdl/sample.bmp", stream);
+        CHECK("BMP reference", bmp && bmp->w == 23 && bmp->h == 42 && pixel(bmp, 11, 21) == 0x964f1aff);
+        if (!bmp)
+            continue;
+        for (size_t i = 0; i < SDL_arraysize(cases); ++i)
+        {
+            SDL_Surface *surface = picture(cases[i].file, stream);
+            CHECK_REASON(cases[i].file, surface && check_picture(surface, bmp, &cases[i]),
+                         surface ? "Unexpected dimensions or pixels" : IMG_GetError());
+            SDL_FreeSurface(surface);
+        }
+        SDL_FreeSurface(bmp);
+    }
+}
 
 static void test_sdl2_image(void)
 {
@@ -191,22 +273,11 @@ static void test_sdl2_image(void)
     const SDL_version *img_ver = IMG_Linked_Version();
     printf("  SDL_image version: %d.%d.%d\n", img_ver->major, img_ver->minor, img_ver->patch);
 
-    {
-        SDL_Surface *png_surface = load_fixture_surface("janset2d-sdl-min.png");
-        CHECK("IMG_Load PNG fixture", png_surface != NULL);
-        SDL_FreeSurface(png_surface);
-    }
-
-    {
-        /* IMG_Init accepts AVIF even when libavif was built without a decoder. */
-        SDL_Surface *avif_surface = load_fixture_surface("sample.avif");
-        CHECK("IMG_Load AVIF fixture", avif_surface != NULL);
-        SDL_FreeSurface(avif_surface);
-    }
+    test_pictures();
 }
 
 /* ------------------------------------------------------------------ */
-/* SDL2_mixer — codec bitmask validation                               */
+/* SDL2_mixer — codecs and samples                                     */
 /* ------------------------------------------------------------------ */
 
 static int dummy_audio_driver_present(void)
@@ -223,6 +294,205 @@ static int dummy_audio_driver_present(void)
     }
 
     return 0;
+}
+
+typedef struct {
+    int hz, rms, amplitude;
+} Tone;
+
+typedef struct {
+    const char *file;
+    int rate, channels, frames;
+    SDL_AudioFormat format;
+    Uint32 checksum;
+    int start;
+    Tone tones[6];
+    const char *instrument;
+} Sound;
+
+/* Measure the component at the expected frequency with the Goertzel recurrence. */
+static int check_tone(const Sound *item, const Sint16 *samples, int channel)
+{
+    Tone tone = item->tones[channel];
+    int count = item->rate / 10 * (item->instrument ? 3 : 1);
+    if (item->start + count > item->frames)
+        return 0;
+    double k = 2 * SDL_cos(2 * M_PI * tone.hz / item->rate);
+    double energy = 0, a = 0, b = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        double x = samples[(item->start + i) * item->channels + channel];
+        double next = x + k * a - b;
+        energy += x * x;
+        b = a;
+        a = next;
+    }
+    double rms = SDL_sqrt(energy / count);
+    double amplitude = 2 * SDL_sqrt(a * a + b * b - k * a * b) / count;
+    if (SDL_fabs(rms - tone.rms) <= 2 && SDL_fabs(amplitude - tone.amplitude) <= 2)
+        return 1;
+
+    printf("  channel %d: RMS %.3f, %d Hz amplitude %.3f\n", channel, rms, tone.hz, amplitude);
+    return 0;
+}
+
+static int check_sound(const Sound *item, const Mix_Chunk *chunk)
+{
+    Uint32 bytes = item->frames * item->channels * (SDL_AUDIO_BITSIZE(item->format) / 8);
+    if (chunk->alen != bytes)
+    {
+        printf("  got %u bytes, expected %u\n", chunk->alen, bytes);
+        return 0;
+    }
+    if (item->checksum)
+    {
+        /* FNV-1a over the complete little-endian PCM from an independent FFmpeg decode. */
+        Uint32 hash = 2166136261u;
+        for (Uint32 i = 0; i < bytes; ++i)
+            hash = (hash ^ chunk->abuf[i]) * 16777619u;
+        if (hash != item->checksum)
+        {
+            printf("  PCM checksum %08x, expected %08x\n", hash, item->checksum);
+            return 0;
+        }
+    }
+    if (item->tones[0].hz)
+    {
+        for (int c = 0; c < item->channels; ++c)
+            if (!check_tone(item, (const Sint16 *)chunk->abuf, c))
+                return 0;
+    }
+    return 1;
+}
+
+static void test_sounds(void)
+{
+    /* Exact frame counts include decoder padding. Windows/Linux x64 agreed to <0.01
+       for RMS and amplitude. Allow two PCM units for rounding in the 100 ms window. */
+    static const Sound cases[] = {
+        {"chrome/sfx_u8.wav", 44100, 1, 12719, AUDIO_U8, 0x578a5fe1},
+        {"chrome/sfx_s16le.wav", 44100, 1, 12719, AUDIO_S16LSB, 0x38101d43},
+        {"chrome/sfx_f32le.wav", 44100, 1, 12719, AUDIO_F32LSB, 0x8f3bcf87},
+        /* music_drflac.c:299 reads both 24-bit inputs as signed 16-bit samples. */
+        {"chrome/sfx.flac", 44100, 1, 12719, AUDIO_S16LSB, 0x38101d43},
+        {"audiojs/codes24.flac", 8000, 1, 7, AUDIO_S16LSB, 0x091c4519},
+        {"wavpack/mono8.wv", 48000, 1, 24000, AUDIO_U8, 0x7e3461c9},
+        {"wavpack/stereo16.wv", 48000, 2, 24000, AUDIO_S16LSB, 0x12984d36, 0, {{440,2896,4095},{880,2896,4095}}},
+        /* ID3v2.3 before the first frame, then an untagged constant-rate tone. */
+        {"chrome/sfx.mp3", 44100, 1, 11025, AUDIO_S16LSB, 0, 0, {{220,17348,24530}}},
+        {"wpt/sine440.mp3", 44100, 1, 222336, AUDIO_S16LSB, 0, 22050, {{440,16012,22643}}},
+        {"chrome/sfx.ogg", 44100, 1, 15435, AUDIO_S16LSB, 0, 0, {{220,17471,24706}}},
+        {"ray/target.ogg", 22050, 2, 44100, AUDIO_S16LSB, 0, 13230, {{494,11528,13859},{494,11528,13859}}},
+        {"chrome/sfx-opus.ogg", 48000, 1, 13844, AUDIO_S16LSB, 0, 0, {{220,17355,24535}}},
+        /* The low-pass LFE channel has a weak residual peak at 352 Hz. */
+        {"audiojs/surround.opus", 48000, 6, 9600, AUDIO_S16LSB, 0, 0,
+            {{220,2294,3240},{330,2300,3249},{440,2301,3252},{352,70,38},{660,2326,3289},{770,2322,3281}}},
+#ifdef __linux__
+        /* Linux x64, middle 300 ms of the half-second note. */
+        {"midi/a4.mid", 44100, 1, 22050, AUDIO_S16LSB, 0, 4410, {{440,4418,6243}}, "midi/sine.cfg"},
+        {"midi/a4.mid", 44100, 1, 22050, AUDIO_S16LSB, 0, 4410, {{442,2721,2923}}, "midi/Whistle.cfg"},
+#endif
+    };
+    for (size_t i = 0; i < SDL_arraysize(cases); ++i)
+    {
+        const Sound *item = &cases[i];
+        const char *label = item->instrument ? item->instrument : item->file;
+        if (item->instrument && !Mix_SetTimidityCfg(media_path(item->instrument)))
+        {
+            test_fail(label, Mix_GetError());
+            continue;
+        }
+        if (Mix_OpenAudioDevice(item->rate, item->format, item->channels, 1024, NULL, 0))
+        {
+            test_fail(label, Mix_GetError());
+            continue;
+        }
+        const char *path = media_path(item->file);
+        for (int stream = 0; stream <= 1; ++stream)
+        {
+            Mix_Chunk *chunk = stream ? Mix_LoadWAV_RW(SDL_RWFromFile(path, "rb"), 1) : Mix_LoadWAV(path);
+            CHECK_REASON(label, chunk && check_sound(item, chunk),
+                         !chunk ? Mix_GetError() : stream ? "Wrong stream samples" : "Wrong file samples");
+            Mix_FreeChunk(chunk);
+        }
+        Mix_CloseAudio();
+    }
+}
+
+/* ModPlug loops. Inspect a bounded prefix instead of decoding into an unbounded chunk. */
+typedef struct {
+    SDL_sem *ready;
+    int blocks, peak;
+} Recording;
+
+static void SDLCALL record_peak(void *data, Uint8 *bytes, int length)
+{
+    Recording *recording = data;
+    if (recording->blocks >= 24)
+        return;
+    for (int i = 0; i < length / 2; ++i)
+    {
+        int value = SDL_abs(((Sint16 *)bytes)[i]);
+        if (value > recording->peak)
+            recording->peak = value;
+    }
+    if (++recording->blocks == 24)
+        SDL_SemPost(recording->ready);
+}
+
+static int tracker_peak(Mix_Music *music, int peak)
+{
+    Recording recording = {SDL_CreateSemaphore(0), 0, 0};
+    if (!recording.ready)
+        return 0;
+    Mix_PauseAudio(1);
+    Mix_SetPostMix(record_peak, &recording);
+    int ok = Mix_PlayMusic(music, 0) == 0;
+    Mix_PauseAudio(0);
+    ok = ok && SDL_SemWaitTimeout(recording.ready, 5000) == 0;
+    Mix_SetPostMix(NULL, NULL);
+    Mix_HaltMusic();
+    SDL_DestroySemaphore(recording.ready);
+    if (recording.peak != peak)
+        printf("  tracker peak %d, expected %d\n", recording.peak, peak);
+    return ok && recording.peak == peak;
+}
+
+static void test_music(void)
+{
+    static const struct {
+        const char *file, *title;
+        int seconds, peak;
+    } cases[] = {
+        /* ModPlug reports whole seconds. Compare the largest magnitude over 24 blocks. */
+        {"mpt/test.mod", "MOD_Test___________X", 0, 11624},
+        {"mpt/test.s3m", "S3M_Test__________________X", 2, 3446},
+        /* OpenMPT's XM parser fixture is silent by design. */
+        {"mpt/test.xm", "Test Module", 9, 0},
+#ifndef __linux__
+        {"midi/a4.mid", NULL, 0, 0},
+#endif
+    };
+    if (Mix_OpenAudioDevice(44100, AUDIO_S16SYS, 2, 1024, NULL, 0))
+    {
+        test_fail("Open tracker audio", Mix_GetError());
+        return;
+    }
+    for (size_t i = 0; i < SDL_arraysize(cases); ++i)
+    {
+        const char *path = media_path(cases[i].file);
+        for (int stream = 0; stream <= 1; ++stream)
+        {
+            Mix_Music *music = stream ? Mix_LoadMUS_RW(SDL_RWFromFile(path, "rb"), 1) : Mix_LoadMUS(path);
+            int valid = music && Mix_GetMusicType(music) == (cases[i].title ? MUS_MOD : MUS_MID);
+            if (valid && cases[i].title)
+                valid = !SDL_strcmp(Mix_GetMusicTitleTag(music), cases[i].title) &&
+                        Mix_MusicDuration(music) == cases[i].seconds && tracker_peak(music, cases[i].peak);
+            CHECK_REASON(cases[i].file, valid, music ? "Wrong music type, title, duration or peak" : Mix_GetError());
+            Mix_FreeMusic(music);
+        }
+    }
+    Mix_CloseAudio();
 }
 
 static void test_sdl2_mixer(void)
@@ -280,11 +550,46 @@ static void test_sdl2_mixer(void)
     }
 
     Mix_CloseAudio();
+#ifndef SMOKE_INTERACTIVE
+    test_sounds();
+    test_music();
+#endif
 }
 
 /* ------------------------------------------------------------------ */
 /* SDL2_ttf                                                            */
 /* ------------------------------------------------------------------ */
+
+static void test_joining(int stream)
+{
+    const char *path = media_path("hb/Amiri.ttf");
+    TTF_Font *font = stream ? TTF_OpenFontRW(SDL_RWFromFile(path, "rb"), 1, 64) : TTF_OpenFont(path, 64);
+    if (!font || TTF_SetFontScriptName(font, "Arab") || TTF_SetFontDirection(font, TTF_DIRECTION_RTL))
+    {
+        test_fail("Open Arabic font", TTF_GetError());
+        if (font)
+            TTF_CloseFont(font);
+        return;
+    }
+
+    /* Three meems. The connecting stroke crosses two gaps on the same scanline. */
+    const SDL_Color white = {255, 255, 255, 255};
+    const char *texts[] = {"\xd9\x85\xd9\x85\xd9\x85", "\xd9\x85\xe2\x80\x8c\xd9\x85\xe2\x80\x8c\xd9\x85"};
+    for (int separated = 0; separated <= 1; ++separated)
+    {
+        SDL_Surface *glyphs = TTF_RenderUTF8_Solid(font, texts[separated], white);
+        int valid = glyphs && glyphs->w > 50 && glyphs->h > 68;
+        if (valid)
+        {
+            Uint8 *row = (Uint8 *)glyphs->pixels + 68 * glyphs->pitch;
+            valid = !row[0] && row[7] && row[35] && row[20] == !separated && row[50] == !separated;
+        }
+        CHECK_REASON(separated ? "Separate meems" : "Joined meems", valid,
+                     glyphs ? "Unexpected ink or gap" : TTF_GetError());
+        SDL_FreeSurface(glyphs);
+    }
+    TTF_CloseFont(font);
+}
 
 static void test_sdl2_ttf(void)
 {
@@ -292,6 +597,11 @@ static void test_sdl2_ttf(void)
 
     int rc = TTF_Init();
     CHECK("TTF_Init (FreeType + HarfBuzz)", rc == 0);
+    if (rc == 0)
+    {
+        test_joining(0);
+        test_joining(1);
+    }
 
     const SDL_version *ttf_ver = TTF_Linked_Version();
     printf("  SDL_ttf version: %d.%d.%d\n", ttf_ver->major, ttf_ver->minor, ttf_ver->patch);
@@ -350,6 +660,43 @@ static void check_gfx_circle(SDL_Renderer *renderer, Sint16 center_x, SDL_bool v
     test_ok("SDL2_gfx off-screen circle");
 }
 
+static void test_gfx_pixels(SDL_Renderer *renderer)
+{
+    const SDL_Rect area = {0, 0, 64, 64};
+    SDL_Surface *surface = SDL_CreateRGBSurfaceWithFormat(0, 64, 64, 32, SDL_PIXELFORMAT_RGBA8888);
+    if (!surface)
+    {
+        test_fail("Create gfx surface", SDL_GetError());
+        return;
+    }
+
+    if (SDL_SetRenderDrawColor(renderer, 0x11, 0x22, 0x33, 255) || SDL_RenderClear(renderer) ||
+        boxRGBA(renderer, 3, 20, 9, 36, 0x12, 0x45, 0x78, 255) ||
+        lineRGBA(renderer, 13, 4, 23, 14, 0x23, 0x56, 0x89, 255) ||
+        filledTrigonRGBA(renderer, 32, 8, 48, 8, 40, 24, 0x34, 0x67, 0x9a, 255) ||
+        stringRGBA(renderer, 4, 45, "A", 0x45, 0x78, 0xab, 255) ||
+        SDL_RenderReadPixels(renderer, &area, SDL_PIXELFORMAT_RGBA8888, surface->pixels, surface->pitch))
+    {
+        test_fail("Draw and read gfx pixels", SDL_GetError());
+        SDL_FreeSurface(surface);
+        return;
+    }
+    CHECK("Box", pixel(surface, 6, 25) == 0x124578ff && pixel(surface, 25, 6) == 0x112233ff);
+    CHECK("Line", pixel(surface, 18, 9) == 0x235689ff && pixel(surface, 18, 10) == 0x112233ff);
+    CHECK("Triangle", pixel(surface, 40, 15) == 0x34679aff && pixel(surface, 33, 20) == 0x112233ff);
+    CHECK("Text", pixel(surface, 7, 45) == 0x4578abff && pixel(surface, 4, 45) == 0x112233ff);
+
+    SDL_Surface *turned = rotateSurface90Degrees(surface, 1);
+    CHECK("Clockwise rotation", turned && pixel(turned, 38, 6) == 0x124578ff && pixel(turned, 6, 25) == 0x112233ff);
+    SDL_FreeSurface(turned);
+
+    Uint32 inverted = 0;
+    Uint32 source = pixel(surface, 6, 25);
+    CHECK("Invert pixel", !SDL_imageFilterBitNegation((Uint8 *)&source, (Uint8 *)&inverted, sizeof(source)) &&
+                          inverted == 0xedba8700);
+    SDL_FreeSurface(surface);
+}
+
 static void test_sdl2_gfx(void)
 {
     printf("\n=== SDL2_gfx ===\n");
@@ -375,6 +722,7 @@ static void test_sdl2_gfx(void)
     {
         check_gfx_circle(renderer, 32, SDL_TRUE);
         check_gfx_circle(renderer, -32, SDL_FALSE);
+        test_gfx_pixels(renderer);
         SDL_RenderPresent(renderer);
         SDL_DestroyRenderer(renderer);
     }
@@ -386,12 +734,41 @@ static void test_sdl2_gfx(void)
 /* SDL2_net                                                            */
 /* ------------------------------------------------------------------ */
 
+static int loopback(void)
+{
+    UDPsocket socket = SDLNet_UDP_Open(0);
+    UDPpacket *packet = SDLNet_AllocPacket(4);
+    SDLNet_SocketSet set = SDLNet_AllocSocketSet(1);
+    int ok = 0;
+    IPaddress *local = socket ? SDLNet_UDP_GetPeerAddress(socket, -1) : NULL;
+    if (local && packet && set && SDLNet_UDP_AddSocket(set, socket) == 1 &&
+        !SDLNet_ResolveHost(&packet->address, "127.0.0.1", 0))
+    {
+        packet->address.port = local->port;
+        SDL_memcpy(packet->data, "Jnet", 4);
+        packet->len = 4;
+        if (SDLNet_UDP_Send(socket, -1, packet) == 1 && SDLNet_CheckSockets(set, 5000) == 1)
+        {
+            SDL_memset(packet->data, 0, 4);
+            ok = SDLNet_UDP_Recv(socket, packet) == 1 && packet->len == 4 && !SDL_memcmp(packet->data, "Jnet", 4);
+        }
+    }
+    if (set)
+        SDLNet_FreeSocketSet(set);
+    if (packet)
+        SDLNet_FreePacket(packet);
+    SDLNet_UDP_Close(socket);
+    return ok;
+}
+
 static void test_sdl2_net(void)
 {
     printf("\n=== SDL2_net ===\n");
 
     int rc = SDLNet_Init();
     CHECK("SDLNet_Init", rc == 0);
+    if (rc == 0)
+        CHECK("UDP loopback", loopback());
 
     const SDL_version *net_ver = SDLNet_Linked_Version();
     printf("  SDL_net version: %d.%d.%d\n", net_ver->major, net_ver->minor, net_ver->patch);
@@ -459,6 +836,13 @@ int main(int argc, char *argv[])
 
     /* Core + all satellites. */
     test_sdl2_core();
+    base_path = SDL_GetBasePath();
+    if (!base_path)
+    {
+        test_fail("Locate media", SDL_GetError());
+        SDL_Quit();
+        return 1;
+    }
     test_sdl2_image();
     test_sdl2_mixer();
     test_sdl2_ttf();
@@ -470,6 +854,7 @@ int main(int argc, char *argv[])
 #endif
 
     /* Cleanup */
+    SDL_free(base_path);
     SDLNet_Quit();
     TTF_Quit();
     Mix_Quit();

@@ -11,11 +11,17 @@ The [headless checks](main.c) use dummy video and audio drivers.
 | Library | What the harness checks | What it leaves untested |
 | --- | --- | --- |
 | Core | Audio, timer and video initialization | Physical devices |
-| Image | Requested codec flags and a non-null surface from loading a PNG and an AVIF file | Pixel values and decoding the other formats |
-| Mixer | Requested codec flags, dummy driver registration, audio open and music decoder names | Decoded samples and playback |
-| Ttf | Font library initialization | Font loading, shaping and glyph rendering |
-| Gfx | Hidden window and software renderer: `filledCircleRGBA` changes interior pixels, preserves exterior pixels and leaves a cleared target unchanged when drawn off-screen | Exact edge rasterization and hardware rendering |
-| Net | Network library initialization | Sending or receiving data |
+| Image | Codec flags, dimensions and pixels against BMP or reference points for PNG, JPEG, TIFF, WebP and AVIF | Animation playback |
+| Mixer | Decoder registration, exact lossless output after conversion, lossy frame counts, energy, channel tones and tracker playback | Speakers and system MIDI output |
+| Ttf | Amiri ink and gaps for three Arabic letters with and without joining | Other scripts |
+| Gfx | Hidden software renderer, visible and clipped circles, box, line, triangle, text, rotation and pixel inversion | Hardware rendering |
+| Net | UDP loopback payload | External networks |
+
+The [shared fixtures](../../fixtures/media/) include source revisions, sizes, hashes and licenses.
+The headless program loads pictures, audio and the font by path and stream. Linux synthesizes
+one MIDI note with two patches. Windows and macOS check MIDI loading and type only.
+The [package tests](../package-smoke/PackageConsumer.Smoke/PackageSmokeTests.cs) exercise PNG,
+WAV, FLAC, Arabic rendering, circle pixels and TCP loopback through the installed bindings.
 
 ## Two Modes
 
@@ -270,4 +276,4 @@ run alone does not identify the file the loader chose or test the files of a NuG
 
 ### Interactive mode: no audio
 
-- Expected in current version. Interactive mode validates video (window + rendering) and codec initialization. Actual audio playback testing requires loading audio files, which is planned for future iterations.
+- Interactive mode opens the device and checks codec registration. The sample comparisons and tracker playback use the headless dummy driver.

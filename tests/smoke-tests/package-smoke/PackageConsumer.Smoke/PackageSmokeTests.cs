@@ -93,19 +93,87 @@ public sealed class PackageSmokeTests
 
     [Test]
     [Category("PackageSmoke")]
-    public async Task Image_Png_Fixture_Loads_Successfully()
+    [Arguments("sdl/ışık.png", 23, 42, 0x964F1AFFu)]
+    [Arguments("png/basn3p04.png", 32, 32, 0x00FFFFFFu)]
+    [Arguments("png/ibasn6a08.png", 32, 32, 0x04FF0083u)]
+    [Arguments("png/basn2c16.png", 32, 32, 0x7B7B08FFu)]
+    public async Task Image_Decodes_The_Center_Pixel(string file, int width, int height, uint pixel)
     {
+        var path = MediaPath(file);
         var imageResult = SDL_image.IMG_Init(IMG_InitFlags.IMG_INIT_PNG);
 
         try
         {
             await Assert.That(imageResult & IMG_InitFlags.IMG_INIT_PNG).IsEqualTo(IMG_InitFlags.IMG_INIT_PNG);
-            await Assert.That(LoadsImage(GetPngFixturePath())).IsTrue();
+            await CheckPictureAsync(SDL_image.IMG_Load(path), width, height, pixel);
+            await CheckPictureAsync(SDL_image.IMG_Load_RW(SDL.SDL_RWFromFile(path, "rb"), 1), width, height, pixel);
         }
         finally
         {
             SDL_image.IMG_Quit();
         }
+    }
+
+    private static async Task CheckPictureAsync(SDL_SurfacePtr image, int width, int height, uint pixel)
+    {
+        SDL_SurfacePtr converted = default;
+
+        try
+        {
+            await Assert.That(image.IsNotNull).IsTrue();
+            converted = SDL.SDL_ConvertSurfaceFormat(image, SDL_PixelFormatEnum.SDL_PIXELFORMAT_RGBA8888, 0);
+            await Assert.That(converted.IsNotNull).IsTrue();
+            await Assert.That(converted.w).IsEqualTo(width);
+            await Assert.That(converted.h).IsEqualTo(height);
+            var center = (height / 2 * converted.pitch) + (width / 2 * sizeof(uint));
+            await Assert.That(unchecked((uint)Marshal.ReadInt32(converted.pixels, center))).IsEqualTo(pixel);
+        }
+        finally
+        {
+            SDL.SDL_FreeSurface(converted);
+            SDL.SDL_FreeSurface(image);
+        }
+    }
+
+    [Test]
+    [Category("PackageSmoke")]
+    [Arguments("sfx_s16le.wav")]
+    [Arguments("sfx.flac")]
+    public async Task Mixer_Decodes_The_Same_Signed_Samples(string file)
+    {
+        ConfigureHeadlessDrivers();
+        var path = MediaPath("chrome/" + file);
+
+        try
+        {
+            await Assert.That(SDL_mixer.Mix_OpenAudioDevice(44100, SDL.AUDIO_S16LSB, 1, 1024, null, 0)).IsEqualTo(0);
+            await CheckSoundAsync(SDL_mixer.Mix_LoadWAV(path));
+            await CheckSoundAsync(SDL_mixer.Mix_LoadWAV_RW(SDL.SDL_RWFromFile(path, "rb"), 1));
+        }
+        finally
+        {
+            SDL_mixer.Mix_CloseAudio();
+            SDL_mixer.Mix_Quit();
+            SDL.SDL_Quit();
+        }
+    }
+
+    private static async Task CheckSoundAsync(Mix_ChunkPtr sound)
+    {
+        try
+        {
+            await Assert.That(sound.IsNotNull).IsTrue();
+            await Assert.That(sound.alen).IsEqualTo(12719u * sizeof(short));
+            await Assert.That(Sample(sound, 0)).IsEqualTo((short)3544);
+            await Assert.That(Sample(sound, 1000)).IsEqualTo((short)-1762);
+            await Assert.That(Sample(sound, 9999)).IsEqualTo((short)-16645);
+        }
+        finally
+        {
+            SDL_mixer.Mix_FreeChunk(sound);
+        }
+
+        static short Sample(Mix_ChunkPtr chunk, int index) => MemoryMarshal.Cast<byte, short>(chunk.abuf)[index];
     }
 
     [Test]
@@ -159,13 +227,16 @@ public sealed class PackageSmokeTests
 
     [Test]
     [Category("PackageSmoke")]
-    public async Task Ttf_Init_Succeeds()
+    public async Task Ttf_Joins_Arabic_Letters()
     {
         var initResult = SDL_ttf.TTF_Init();
 
         try
         {
             await Assert.That(initResult).IsEqualTo(0);
+            var path = MediaPath("hb/Amiri.ttf");
+            await CheckFontAsync(SDL_ttf.TTF_OpenFont(path, 64));
+            await CheckFontAsync(SDL_ttf.TTF_OpenFontRW(SDL.SDL_RWFromFile(path, "rb"), 1, 64));
         }
         finally
         {
@@ -419,17 +490,42 @@ public sealed class PackageSmokeTests
             : ContainsSharedObjectMarker(fileName);
     }
 
-    private static string GetPngFixturePath()
+    private static string MediaPath(string file) => Path.Combine(AppContext.BaseDirectory, "media", file);
+
+    private static async Task CheckFontAsync(TTF_Font font)
     {
-        return Path.Combine(AppContext.BaseDirectory, "TestAssets", "janset2d-sdl-min.png");
+        try
+        {
+            await Assert.That(font.IsNotNull).IsTrue();
+            await Assert.That(SDL_ttf.TTF_SetFontScriptName(font, "Arab")).IsEqualTo(0);
+            await Assert.That(SDL_ttf.TTF_SetFontDirection(font, TTF_Direction.TTF_DIRECTION_RTL)).IsEqualTo(0);
+            await Assert.That(Scanline(font, "ممم")).IsEquivalentTo(new byte[] { 0, 1, 1, 1, 1 }, CollectionOrdering.Matching);
+            await Assert.That(Scanline(font, "م\u200Cم\u200Cم")).IsEquivalentTo(new byte[] { 0, 1, 0, 1, 0 }, CollectionOrdering.Matching);
+        }
+        finally
+        {
+            SDL_ttf.TTF_CloseFont(font);
+        }
     }
 
-    private static bool LoadsImage(string path)
+    private static byte[] Scanline(TTF_Font font, string text)
     {
-        var surface = SDL_image.IMG_Load(path);
-        var loaded = surface.IsNotNull;
-        SDL.SDL_FreeSurface(surface);
-        return loaded;
+        var glyphs = SDL_ttf.TTF_RenderUTF8_Solid(font, text, new SDL_Color { r = 255, a = 255 });
+
+        try
+        {
+            if (glyphs.IsNull || glyphs.w <= 50 || glyphs.h <= 68)
+            {
+                throw new InvalidOperationException($"Missing Arabic text. {SDL.SDL_GetError()}");
+            }
+
+            var row = glyphs.pixels + (68 * glyphs.pitch);
+            return [Marshal.ReadByte(row), Marshal.ReadByte(row, 7), Marshal.ReadByte(row, 20), Marshal.ReadByte(row, 35), Marshal.ReadByte(row, 50)];
+        }
+        finally
+        {
+            SDL.SDL_FreeSurface(glyphs);
+        }
     }
 
     private static List<string> EnumerateMusicDecoders()

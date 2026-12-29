@@ -35,8 +35,8 @@
 
   <ItemGroup>
     <Compile Include="..\..\..\abi-tests\Infrastructure\Sdl\NetLoopback.cs" Link="NetLoopback.cs" />
-    <None Include="..\..\..\..\assets\janset2d-sdl-min.png"
-          Link="TestAssets\janset2d-sdl-min.png"
+    <None Include="..\..\..\fixtures\media\**\*"
+          Link="media\%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="../NativeProof.targets" />
