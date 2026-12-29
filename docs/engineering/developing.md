@@ -232,6 +232,6 @@ Classify failures before changing code:
   exact error and log path. Check filename case, system exclusions, tar/DLL differences, glibc symbol
   versions and macOS Mono availability where relevant.
 
-For DllNotFoundException, inspect package restore, the selected RID, extraction/copy targets and
+For DllNotFoundException, inspect package restore, the selected RID, the native files in the output and
 the loaded payload. Refresh setup if local package versions are stale; do not mask it by copying a DLL.
 For build-host failures, confirm the pinned SDK and inspect diagnostic verbosity before cleaning.

@@ -20,7 +20,7 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | Native build and smoke | Harvest checks dependency closure; the C harness exercises the installed libraries without C# interop | [Stage responsibilities](../architecture/packaging-and-release.md#stage-routing), [native harness](../../tests/smoke-tests/native-smoke/) |
 | Native layout | Compiler sizes, alignments, offsets and enum values from the installed C headers | [Native layout receipt](../../tests/smoke-tests/native-smoke/README.md#native-layout-receipt) |
 | Managed layout | Physical storage, union byte images and the results of the translated macros from the six compiled binding assets compared with a native compiler receipt | [LayoutProof](../../tests/layout-proof/) |
-| Package consumer smoke | PackageReference restore, runtime landing/extraction, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
+| Package consumer smoke | PackageReference restore, native files in the output, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
 | Native AOT | The same stage publishes a small program for .NET 10 and .NET 11 and runs it. The compiler reads every member of the six packages, and a trim or AOT warning fails the publish. win-x86 leaves out .NET 11 for the reason in the ABI row | [Native AOT program](../../tests/smoke-tests/package-smoke/Publish.NativeAot/) |
 | .NET Framework publish | On Windows the same stage publishes a program that names `PlatformTarget` or nothing, and starts it from the build output and from the publish folder. win-arm64 takes both forms when the packages hold x64 | [.NET Framework program](../../tests/smoke-tests/package-smoke/Publish.NetFramework/) |
 | Manual diagnostics | Visible display/audio/input/backend behavior | Explicit non-CI apps with documented observations |
@@ -242,7 +242,7 @@ commands. [Quality gates](quality-gates.md) owns the static checks.
 Keep both checks headless. Use the [C harness](../../tests/smoke-tests/native-smoke/README.md#what-it-tests)
 to isolate native build failures. To claim that a particular payload ran, identify the libraries
 the process loaded. Matching files on disk alone cannot establish that. Exercise the shipping path
-through package restore, extraction or copy, and calls from a consumer.
+through package restore, build or publish, and calls from a consumer.
 
 Reuse small, licensed fixtures across these checks where they exercise the same behavior.
 Assert observable results: decoder registration does not prove decoding, and a successful

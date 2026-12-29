@@ -7,8 +7,7 @@ namespace Build.Tools.Tar;
 /// Settings for extracting a gzip-compressed tar archive via the platform <c>tar</c> binary.
 /// </summary>
 /// <remarks>
-/// The wrapper exists for <c>Inspect-HarvestedDependencies</c> to preserve the exact semantics
-/// MSBuild production extraction relies on (Unix symlinks, file modes, xattrs). A NuGet library
+/// The platform tool keeps Unix symlinks, file modes and xattrs. A NuGet library
 /// alternative (SharpCompress) was evaluated and rejected because its default symbolic-link
 /// handling discarded SONAME symlinks during extraction.
 /// </remarks>

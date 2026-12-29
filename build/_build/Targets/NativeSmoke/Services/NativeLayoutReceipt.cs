@@ -76,8 +76,8 @@ internal static class NativeLayoutReceipt
 
         if (statistics.Forwarder is { } forwarder)
         {
-            var real = directory.CombineWithFilePath(statistics.InstalledFiles.Keys.Single());
-            new ForwardingLibraryAction(real, directory.CombineWithFilePath(forwarder), rid).Verify(context);
+            var (real, _) = statistics.InstalledFiles.Single(file => patterns.Any(pattern => BinaryClosureWalker.MatchesPattern(file.Value, pattern)));
+            new ForwardingLibraryAction(directory.CombineWithFilePath(real), directory.CombineWithFilePath(forwarder), rid).Verify(context);
         }
 
         var spdxPath = context.Paths.GetVcpkgPackageShareDir(triplet, library.VcpkgName).CombineWithFilePath("vcpkg.spdx.json");
