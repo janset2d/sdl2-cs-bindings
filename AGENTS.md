@@ -102,7 +102,7 @@ exists; dated research is evidence and may hold superseded positions.
 | Code structure and test design | [Coding style](docs/engineering/coding-style.md), [testing style](docs/engineering/testing-style.md) |
 | Reviewing a change, recognizing slop, suppressions | [`slop-review.md`](docs/engineering/slop-review.md) |
 | Analyzer, formatting and performance questions; refresh of packages, SDK, tools or pins | [`quality-gates.md`](docs/engineering/quality-gates.md), [workflow](docs/engineering/workflow.md#dependency-refresh) |
-| Leading several agents, briefing one | [Delegated work](docs/engineering/workflow.md#delegated-work) |
+| Leading several agents, briefing one, working or reviewing as one | [Delegated work](docs/engineering/workflow.md#delegated-work) |
 | Documentation, ADRs, repository workflow | [`documentation.md`](docs/engineering/documentation.md), [`workflow.md`](docs/engineering/workflow.md), [Decision records](docs/adr/README.md) |
 | Consumer documentation, [`README.md`](README.md) | [`documentation.md`](docs/engineering/documentation.md) (Consumer documentation) |
 | Domain terms | [`GLOSSARY.md`](GLOSSARY.md) |
