@@ -45,7 +45,8 @@ jobs:
           dotnet build tests/api-snapshot/ApiSnapshot.csproj -c Release
           dotnet build tests/layout-proof/LayoutProof.csproj -c Release
       - name: Layout comparison tests
-        run: dotnet test --project tests/layout-proof/LayoutProof.csproj -c Release --no-build --treenode-filter "/*/*/LayoutComparisonTests/*"
+        timeout-minutes: 10
+        run: dotnet test --project tests/layout-proof/LayoutProof.csproj -c Release --no-build --treenode-filter "/*/*/LayoutComparisonTests/*" --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
       - name: API snapshot tests
         timeout-minutes: 10
         run: dotnet test --project tests/api-snapshot/ApiSnapshot.csproj -c Release --no-build --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
