@@ -37,7 +37,9 @@ mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE" "$VCPKG_DOWNLOADS"
 
 curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
 bash /tmp/dotnet-install.sh --jsonfile global.json --install-dir "$DOTNET_ROOT"
-bash /tmp/dotnet-install.sh --channel 10.0 --runtime dotnet --install-dir "$DOTNET_ROOT"
+for channel in 8.0 10.0; do
+  bash /tmp/dotnet-install.sh --channel "$channel" --runtime dotnet --install-dir "$DOTNET_ROOT"
+done
 
 # The logs of the steps stay in the container, so the steps print. ci-sim leaves the glibc check out, because a developer's own
 # Linux is newer than the oldest one we support.
