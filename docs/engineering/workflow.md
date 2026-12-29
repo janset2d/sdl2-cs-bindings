@@ -26,8 +26,9 @@ this exception does not permit rewriting `master`.
 Use Conventional Commits. When a change relates to an issue, reference it with `refs #N` or `closes #N`.
 Use `wip:` for checkpoints. `perf` is distinct from `refactor` because performance work requires before/after benchmark
   evidence.
-A PR says what changed and why, and names its proposed squash title and message, the linked issue, and
-the verification commands with results. A new suppression and a new exception of a gate each get a line there.
+A PR says what goes wrong today and for whom, what is different then and what it needs from now on, and names its proposed squash
+title and message, the linked issue, and the verification commands with results. Whoever asks the maintainer for the merge repeats
+what it needs from now on, because he decides on that too. A new suppression and a new exception of a gate each get a line there.
 Never put `[skip ci]` in a pull request's commits: the checks would not report.
 Commit messages, tag messages and PR descriptions carry no AI-tool co-author trailer, session link
 or generated-with footer, regardless of harness defaults.
