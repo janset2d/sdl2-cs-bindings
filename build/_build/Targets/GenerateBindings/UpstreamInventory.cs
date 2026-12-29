@@ -56,7 +56,9 @@ internal sealed partial class UpstreamInventory(
 
     public static IEnumerable<string> CheckNamedGroups(string headers, IReadOnlyDictionary<string, NamedGroupConfig> groups)
     {
-        var constants = ConstantDefinition().Matches(Comment().Replace(headers, " ")).Select(match => match.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
+        // C splices physical lines before it recognizes comments or preprocessing directives.
+        var source = headers.ReplaceLineEndings("\n").Replace("\\\n", string.Empty, StringComparison.Ordinal);
+        var constants = ConstantDefinition().Matches(Comment().Replace(source, " ")).Select(match => match.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
 
         foreach (var (name, group) in groups.OrderBy(entry => entry.Key, StringComparer.Ordinal))
@@ -67,7 +69,14 @@ internal sealed partial class UpstreamInventory(
             }
 
             var declared = constants.Where(member => EnumSlotEdits.Fits(group.Pattern, member)).ToHashSet(StringComparer.Ordinal);
-            var decided = group.Members.Concat(group.LeftOut.Values.SelectMany(names => names)).ToHashSet(StringComparer.Ordinal);
+            var decided = group.Members.ToHashSet(StringComparer.Ordinal);
+
+            var exclusions = group.LeftOut.Values.SelectMany(names => names);
+
+            foreach (var member in exclusions.Where(member => !decided.Add(member)).Order(StringComparer.Ordinal))
+            {
+                yield return $"{name}: duplicate decision for '{member}'.";
+            }
 
             foreach (var member in declared.Except(decided, StringComparer.Ordinal).Order(StringComparer.Ordinal))
             {

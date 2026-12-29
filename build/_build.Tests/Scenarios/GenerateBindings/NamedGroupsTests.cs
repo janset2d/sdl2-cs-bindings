@@ -74,6 +74,27 @@ public sealed class NamedGroupsTests
     }
 
     [Test]
+    public async Task CheckNamedGroups_Should_Reject_An_Exclusion_That_Already_Has_A_Decision()
+    {
+        var group = Buttons with { LeftOut = Buttons.LeftOut.Add("Other buttons.", ["SDL_BUTTON_LMASK", "SDL_BUTTON_LEFT"]) };
+        var groups = Profile.NamedGroups.SetItem("SDL_MouseButtonFlags", group);
+
+        await Assert.That(UpstreamInventory.CheckNamedGroups(Header, groups)).IsEquivalentTo(
+            ["SDL_MouseButtonFlags: duplicate decision for 'SDL_BUTTON_LEFT'.", "SDL_MouseButtonFlags: duplicate decision for 'SDL_BUTTON_LMASK'."],
+            CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task CheckNamedGroups_Should_Join_Continued_Lines_Before_Reading_Comments_And_Definitions()
+    {
+        const string changed = "// removed \\\r\n" + Header + "\n#define \\\nSDL_BUTTON_EXTRA 32";
+
+        await Assert.That(UpstreamInventory.CheckNamedGroups(changed, Profile.NamedGroups)).IsEquivalentTo(
+            ["SDL_MouseButtonFlags: add 'SDL_BUTTON_EXTRA' to members or leave it out with the reason.",
+             "SDL_MouseButtonFlags: no matching definition for 'SDL_BUTTON_LEFT' in the headers."], CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task CheckNamedGroups_Should_Refuse_Two_Owners()
     {
         var groups = Profile.NamedGroups.Add("SDL_Other", Buttons);

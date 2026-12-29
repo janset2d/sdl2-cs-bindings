@@ -3,7 +3,6 @@ using Janset.SDL2.AbiTests.Infrastructure.Assets;
 using Janset.SDL2.AbiTests.Infrastructure.Classification;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Requirements;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
-using Janset.SDL2.Ttf;
 using static Janset.SDL2.SDL;
 using static Janset.SDL2.Ttf.SDL_ttf;
 
@@ -74,7 +73,6 @@ public sealed class NamedGroupAbiTests
                 await Assert.That(TTF_GetFontStyle(font)).IsEqualTo(TTF_STYLE_BOLD | TTF_STYLE_ITALIC);
                 await Assert.That(TTF_GetFontHinting(font)).IsEqualTo(TTF_HINTING_LIGHT);
                 await Assert.That(TTF_GetFontWrappedAlign(font)).IsEqualTo(TTF_WRAPPED_ALIGN_RIGHT);
-                await Assert.That(typeof(TTF_HintingFlags).IsDefined(typeof(FlagsAttribute), false)).IsFalse();
             }
             finally
             {

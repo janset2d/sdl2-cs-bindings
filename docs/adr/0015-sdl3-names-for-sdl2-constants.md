@@ -50,6 +50,9 @@ setting or the unnamed error result of a font query.
 | `TTF_GetFontStyle(font) == -1` | `(int)TTF_GetFontStyle(font) == -1` |
 | `Func<uint, int> init = SDL_Init;` | `Func<SDL_InitFlags, int> init = SDL_Init;` |
 
+Change function pointer signatures and pointers to affected fields to use the enum in place of the old integer type.
+Formatting a named value now prints its enum name, so cast to the underlying integer to keep numeric text output.
+
 A second overload taking a number would make `SDL_Init(0)` ambiguous, and C# cannot overload on the result alone.
 Zero still works with the enum. Use `value => SDL_Init((SDL_InitFlags)value)` if an external delegate requires a number.
 
