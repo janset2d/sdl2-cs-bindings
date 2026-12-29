@@ -79,7 +79,7 @@ public sealed class PackageSmokeTests
     [Category("PackageSmoke")]
     public async Task SDL_Init_Cycle_Succeeds()
     {
-        var initResult = SDL.SDL_Init(0);
+        var initResult = SDL.SDL_Init(default);
 
         try
         {
@@ -115,7 +115,7 @@ public sealed class PackageSmokeTests
         ConfigureHeadlessDrivers();
 
         // Core load is enough here; Mix_OpenAudio below exercises the packaged audio path.
-        var initResult = SDL.SDL_Init(0);
+        var initResult = SDL.SDL_Init(default);
 
         try
         {
