@@ -53,6 +53,8 @@ earlier conversation. So the lead sends:
 - **With the brief:** the pages from [Task Routing](../../AGENTS.md#task-routing) for the part, and [build/AGENTS.md](../../build/AGENTS.md)
   for work under [build](../../build/), because workers started at the repository root may not load those scoped rules; the
   maintainer's decisions about the part in his own words, as far as the canon does not have them; the approved price.
+  For each part, name the maintainer's words or the recorded decision that authorizes it, the supported user or contributor who would
+  notice its absence, and the one-time and recurring costs. An issue or a plan alone grants no authority.
 - **While the work runs:** every new rule or decision of the maintainer, and every change on `master` that touches the part.
   They go to each running agent, reviewers included, when they arrive and not with the next question. After each merge
   the lead looks whom it touches.
