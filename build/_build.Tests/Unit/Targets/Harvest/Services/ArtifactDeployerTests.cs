@@ -24,7 +24,7 @@ public sealed class ArtifactDeployerTests
     public async Task DeployArtifactsAsync_Should_Write_The_Ordered_Tar_List_Through_Cake_And_Remove_It()
     {
         var contents = string.Empty;
-        _world.WithProcessResult("tar", 0, "").WithProcessSideEffect("tar", world => contents = ArchiveDeploymentData.ReadFileList(world));
+        _world.WithToolPath("tar", "tar").WithProcessResult("tar", 0, "").WithProcessSideEffect("tar", world => contents = ArchiveDeploymentData.ReadFileList(world));
         var plan = new DeploymentPlan([ArchiveDeploymentData.Action], CreateStatistics("SDL2"));
 
         var result = await new ArtifactDeployer(_ctx).DeployArtifactsAsync(plan);

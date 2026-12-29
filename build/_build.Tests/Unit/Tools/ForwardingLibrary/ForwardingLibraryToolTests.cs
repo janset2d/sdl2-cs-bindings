@@ -1,0 +1,49 @@
+using Build.Tests.Fixtures;
+using Build.Tools.ForwardingLibrary;
+using Cake.Core;
+
+namespace Build.Tests.Unit.Tools.ForwardingLibrary;
+
+public sealed class ForwardingLibraryToolTests
+{
+    [Test]
+    public async Task Create_Should_Use_CC_And_Pass_Literal_Origin_And_Nonexecutable_Stack()
+    {
+        var world = FakeCakeWorld.CreateLinux().WithToolPath("gcc", "/usr/bin/gcc").WithToolPath("gcc-14", "/opt/bin/gcc-14").WithProcessResult("gcc-14", 0, "");
+        world.Environment.SetEnvironmentVariable("CC", "/opt/bin/gcc-14");
+
+        world.CakeContext.CreateForwardingLibrary(new ForwardingLibrarySettings("/lib dir/real.so.1", "alias.so", "/out dir/alias.so"));
+
+        var invocation = world.ProcessInvocations.Single();
+        await Assert.That(invocation.Command.FullPath).IsEqualTo("/opt/bin/gcc-14");
+        await Assert.That(invocation.Arguments).IsEqualTo("-shared -nostdlib -s -o \"/out dir/alias.so\" -Wl,--no-as-needed \"/lib dir/real.so.1\" " +
+            "-Wl,-rpath,$ORIGIN -Wl,--allow-shlib-undefined \"-Wl,-soname,alias.so\" -Wl,-z,noexecstack");
+    }
+
+    [Test]
+    [Arguments("arm64")]
+    [Arguments("x86_64")]
+    public async Task Create_Should_Reexport_For_The_Requested_MacOS_Architecture(string architecture)
+    {
+        var world = FakeCakeWorld.CreateOsx().WithToolPath("clang", "/usr/bin/clang").WithProcessResult("clang", 0, "");
+        world.Environment.ChangeOperatingSystemFamily(PlatformFamily.OSX);
+        var settings = new ForwardingLibrarySettings("/lib dir/real.dylib", "alias.dylib", "/out/alias.dylib") { MacOSArchitecture = architecture };
+
+        world.CakeContext.CreateForwardingLibrary(settings);
+
+        await Assert.That(world.ProcessInvocations.Single().Arguments).IsEqualTo($"-arch {architecture} -mmacosx-version-min=11.0 -dynamiclib -o \"/out/alias.dylib\" " +
+            "-install_name \"@rpath/alias.dylib\" -Wl,-rpath,@loader_path \"-Wl,-reexport_library,/lib dir/real.dylib\"");
+    }
+
+    [Test]
+    public async Task Create_Should_Refuse_Windows_And_Missing_MacOS_Architecture()
+    {
+        var settings = new ForwardingLibrarySettings("real", "alias", "out");
+        var world = FakeCakeWorld.CreateWindows();
+        var error = Assert.Throws<PlatformNotSupportedException>(() => world.CakeContext.CreateForwardingLibrary(settings));
+        await Assert.That(error.Message).Contains("Linux or macOS");
+
+        world.Environment.ChangeOperatingSystemFamily(PlatformFamily.OSX);
+        await Assert.That(() => world.CakeContext.CreateForwardingLibrary(settings)).Throws<ArgumentException>();
+    }
+}

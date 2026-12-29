@@ -29,6 +29,8 @@ public sealed class OtoolSettings : ToolSettings
     /// </summary>
     public bool ShowLibraries { get; set; } = true;
 
+    public bool ShowInstallName { get; init; }
+
     /// <summary>
     /// Gets or sets a value indicating whether to display the load commands (-l flag).
     /// </summary>

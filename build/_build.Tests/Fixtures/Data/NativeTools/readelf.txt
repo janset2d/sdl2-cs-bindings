@@ -1,0 +1,20 @@
+There are 6 program headers, starting at offset 64
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x001000 0x001000 R   0x1000
+  LOAD           0x001f20 0x0000000000001f20 0x0000000000001f20 0x0000e0 0x0000e0 RW  0x1000
+  DYNAMIC        0x001f20 0x0000000000001f20 0x0000000000001f20 0x0000e0 0x0000e0 RW  0x8
+  NOTE           0x000190 0x0000000000000190 0x0000000000000190 0x000024 0x000024 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x001f20 0x0000000000001f20 0x0000000000001f20 0x0000e0 0x0000e0 R   0x1
+Dynamic section at offset 0x1f20 contains 9 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libreal.so.1]
+ 0x000000000000000e (SONAME)             Library soname: [libforward.so]
+ 0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN]
+ 0x000000006ffffef5 (GNU_HASH)           0x1b8
+ 0x0000000000000005 (STRTAB)             0x1f0
+ 0x0000000000000006 (SYMTAB)             0x1d8
+ 0x000000000000000a (STRSZ)              36 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000000 (NULL)               0x0
