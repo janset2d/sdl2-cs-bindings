@@ -1,7 +1,6 @@
 using System.CommandLine;
 using Build.Data.Manifest.Models;
 using Build.Host.Cli;
-using Build.Host.Cli.Options;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,21 +9,16 @@ namespace Build.Tests.Fixtures;
 
 internal static class ProgramCompositionRootFixture
 {
-    private static readonly Lock ParseRootLock = new();
     private static readonly SemaphoreSlim AsyncEnvironmentVariableLock = new(1, 1);
-    private static readonly RootCommand ParsingRoot = CreateParsingRoot();
 
-    public static ParseResult CreateHostParseResult(string repoRoot) => CakeHostCommandLine
-        .CreateRootCommand((_, _) => Task.FromResult(0))
-        .Parse(ProgramCompositionRootData.UserArguments(repoRoot));
-
-    public static ParseResult CreateParseResult(params string[] args)
+    public static ParseResult CreateHostParseResult(string repoRoot)
     {
-        lock (ParseRootLock)
-        {
-            return ParsingRoot.Parse(args);
-        }
+        var world = FakeCakeWorld.CreateWindows(repoRoot).WithTextFile("build/_build/Build.csproj", "<Project />");
+        return CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(0), world.FileSystem).Parse(ProgramCompositionRootData.UserArguments(repoRoot));
     }
+
+    public static ParseResult CreateParseResult(params string[] args) =>
+        CakeHostCommandLine.CreateRootCommand((_, _) => Task.FromResult(0)).Parse(args);
 
     public static async Task<T> RunWithActionsRunnerDebugAsync<T>(string? value, Func<T> callback)
     {
@@ -107,13 +101,5 @@ internal static class ProgramCompositionRootFixture
             PackageFamilies = [manifest.PackageFamilies.Single(family => string.Equals(family.Name, "sdl2-core", StringComparison.OrdinalIgnoreCase))],
             LibraryManifests = [ManifestFixture.CreateTestCoreLibrary()],
         };
-    }
-
-    private static RootCommand CreateParsingRoot()
-    {
-        var root = new RootCommand("Program helper parse root for tests");
-        root.Options.Add(CakeOptions.VerbosityOption);
-        root.Options.Add(CakeOptions.WorkingPathOption);
-        return root;
     }
 }
