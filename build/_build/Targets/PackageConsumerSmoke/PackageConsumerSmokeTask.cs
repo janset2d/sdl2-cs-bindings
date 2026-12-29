@@ -301,6 +301,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             (_pathService.CompileSanityProject, "Compile.NetStandard"),
             (NativeAotProject, "Publish.NativeAot"),
             (NetFrameworkProject, "Publish.NetFramework"),
+            (_pathService.SmokeTestsRoot.CombineWithFilePath("package-smoke/Consumer.csproj.in"), "Consumer"),
         };
 
         foreach (var (projectPath, description) in consumerProjects)

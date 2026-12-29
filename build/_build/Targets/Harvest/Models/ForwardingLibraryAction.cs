@@ -30,7 +30,7 @@ public sealed record ForwardingLibraryAction(FilePath RealLibrary, FilePath Outp
                 throw new InvalidDataException($"{Output} must name only {Target}, use $ORIGIN and have a non-executable GNU_STACK. Read {elf}.");
             }
 
-            new ReadelfTool(context).VerifyNoCode(new ReadelfSettings(Output));
+            context.VerifyElfHasNoCode(Output);
             return;
         }
 

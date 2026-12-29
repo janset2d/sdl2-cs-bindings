@@ -26,6 +26,13 @@ internal static class NativeProof
         var paths = Images().Where(IsSdl).ToArray();
         var system = SystemName;
         var prefix = $"runtimes/{system}-{RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()}/native/";
+        var twice = paths.GroupBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase).FirstOrDefault(copies => copies.Count() > 1);
+
+        if (twice is not null)
+        {
+            throw new InvalidOperationException($"Two copies of {twice.Key} are loaded: {string.Join(", ", twice)}.");
+        }
+
         var loaded = paths.ToDictionary(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase);
 
         foreach (var package in packages)
@@ -89,6 +96,9 @@ internal static class NativeProof
     private static void CheckErrors()
     {
         const string missing = "janset-missing/input";
+
+        // In a program that has called nothing before, this satellite brings Core in. Core's own import must then find the same copy.
+        SDL_image.IMG_Load(missing);
         CheckError("Image", () => SDL_image.IMG_Load(missing));
         CheckError("Mixer", () => SDL_mixer.Mix_LoadWAV(missing));
         CheckError("Ttf", () => SDL_ttf.TTF_OpenFont(missing, 12));

@@ -1,7 +1,7 @@
 <Project>
   <!-- Older packages remove the entire runtime folder. Stop before either cleanup, including publish without build. -->
   <Target Name="_JansetSdl2RejectArchivePackages"
-          BeforeTargets="PrepareForBuild;PrepareForPublish;_JansetSdlNativeCleanOutDirRidFolder;_JansetSdlNativeCleanPublishDirRidFolder"
+          BeforeTargets="PrepareForBuild;PrepareForPublish;_JansetSdlNativeCleanOutDirRidFolder;_JansetSdlNativeCleanPublishDirRidFolder;_JansetSdlNativeSelectDllsForFrameworkWindows;_JansetSdl2PlainNativeSelectDllsForFrameworkWindows"
           Condition="'@(_JansetSdlNativePayload)' != ''">
     <Error Code="JANSET_SDL_NATIVE_MIX"
            Text="These older packages extract archives and can delete other native files: @(_JansetSdlNativePayload, ', '). Update all Janset.SDL2 packages together and use fresh build and publish folders." />

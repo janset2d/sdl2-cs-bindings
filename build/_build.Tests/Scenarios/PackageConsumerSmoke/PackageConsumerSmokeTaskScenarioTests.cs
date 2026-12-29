@@ -254,6 +254,7 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
         world.WithTextFile("tests/smoke-tests/package-smoke/Compile.NetStandard/Compile.NetStandard.csproj", csproj);
         world.WithTextFile("tests/smoke-tests/package-smoke/Publish.NativeAot/Publish.NativeAot.csproj", csproj);
         world.WithTextFile("tests/smoke-tests/package-smoke/Publish.NetFramework/Publish.NetFramework.csproj", csproj);
+        world.WithTextFile("tests/smoke-tests/package-smoke/Consumer.csproj.in", csproj);
     }
 
     private static void SeedFeedNupkgs(FakeCakeWorld world, params (string Family, string Version)[] entries)

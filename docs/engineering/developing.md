@@ -229,7 +229,7 @@ Classify failures before changing code:
 - **Revision mismatch:** compare the actual commit with the expected one. Update safely; do not
   assume another checkout's uncommitted work is disposable.
 - **Regression:** reproduce at the same commit with a correct environment. Report platform, stage,
-  exact error and log path. Check filename case, system exclusions, tar/DLL differences, glibc symbol
+  exact error and log path. Check filename case, system exclusions, native file names, glibc symbol
   versions and macOS Mono availability where relevant.
 
 For DllNotFoundException, inspect package restore, the selected RID, the native files in the output and

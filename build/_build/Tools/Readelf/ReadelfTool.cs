@@ -18,8 +18,9 @@ public sealed class ReadelfTool(ICakeContext context)
         return ElfLibrary.Parse(settings.FilePath, Inspect(settings, "-d -lW"));
     }
 
-    internal void VerifyNoCode(ReadelfSettings settings)
+    public void VerifyNoCode(ReadelfSettings settings)
     {
+        ArgumentNullException.ThrowIfNull(settings);
         var symbols = Inspect(settings, "-WsV");
 
         if (!symbols.Any(line => line.Contains("Symbol table '.dynsym'", StringComparison.Ordinal)) ||

@@ -34,13 +34,11 @@ public sealed class ForwardingLibraryToolTests
         var output = Path.Combine(directory.Path, alias);
         await File.WriteAllTextAsync(source, Source);
         new FixtureCompiler(context).Compile(source, realName, real);
-        var settings = new ForwardingLibrarySettings(real, alias, output)
-        {
-            MacOSArchitecture = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x86_64",
-        };
+        var arm = RuntimeInformation.ProcessArchitecture == Architecture.Arm64;
+        var settings = new ForwardingLibrarySettings(real, alias, output) { MacOSArchitecture = arm ? "arm64" : "x86_64" };
 
         context.CreateForwardingLibrary(settings);
-        new ForwardingLibraryAction(real, output, RuntimeInformation.RuntimeIdentifier).Verify(context);
+        new ForwardingLibraryAction(real, output, $"{(mac ? "osx" : "linux")}-{(arm ? "arm64" : "x64")}").Verify(context);
 
         if (mac)
         {

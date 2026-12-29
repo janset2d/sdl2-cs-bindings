@@ -814,7 +814,8 @@ public sealed class PackageOutputValidator(
             var current = time > artifacts.NativePackStarted.UtcTicks - (2 * TimeSpan.TicksPerSecond) && time <= artifacts.NativePackFinished.UtcTicks;
             var plain = ((entry.ExternalAttributes >> 16) & 0xF000) != 0xA000 && (entry.ExternalAttributes & (int)FileAttributes.ReparsePoint) == 0 &&
                 !entry.Name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase);
-            AddCheck(checks, current && plain, "G48", "Native payload file", $"G48: {entry.FullName} must be a plain file dated at pack time, got {entry.LastWriteTime:O}.");
+            AddCheck(checks, current && plain, "G48", "Native payload file",
+                $"G48: {entry.FullName} must be a plain file dated at pack time, got {new DateTime(time, DateTimeKind.Utc):u}.");
         }
     }
 

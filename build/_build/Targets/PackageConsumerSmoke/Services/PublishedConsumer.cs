@@ -46,7 +46,7 @@ internal sealed class PublishedConsumer(ICakeContext context, IPathService paths
             await context.WriteAllTextAsync(project.CombineWithFilePath(file), "<Project />");
         }
 
-        var current = Preview.Keys.ToDictionary(key => key, key => versions.RequireVersion(new PackageFamilyId(key)).ToNormalizedString(), StringComparer.Ordinal);
+        var current = versions.Families.ToDictionary(family => family.Value, family => versions.RequireVersion(family).ToNormalizedString(), StringComparer.Ordinal);
         var previous = root.Combine("previous");
         await new PreviousWave(context, runtime).CreateAsync(paths.PackagesOutput, previous, current);
         var older = current.ToDictionary(item => item.Key, _ => PreviousWave.Version, StringComparer.Ordinal);
