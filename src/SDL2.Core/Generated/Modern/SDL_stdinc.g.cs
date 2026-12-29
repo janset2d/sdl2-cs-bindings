@@ -14,6 +14,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_bool other) => (_value != 0) == (other._value != 0);
         public override bool Equals(object obj) => obj is SDL_bool other && Equals(other);
         public override int GetHashCode() => _value != 0 ? 1 : 0;
+        public override string ToString() => _value != 0 ? nameof(SDL_TRUE) : nameof(SDL_FALSE);
         public static bool operator ==(SDL_bool left, SDL_bool right) => left.Equals(right);
         public static bool operator !=(SDL_bool left, SDL_bool right) => !left.Equals(right);
         public static implicit operator bool(SDL_bool value) => value._value != 0;

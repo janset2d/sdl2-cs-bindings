@@ -194,20 +194,6 @@ public sealed class PathService : IPathService
         return GetNativeSmokeBuildPresetDir(preset).CombineWithFilePath(executableName);
     }
 
-    public DirectoryPath InspectOutputRoot => ArtifactsDir.Combine("temp").Combine("inspect");
-
-    public DirectoryPath GetInspectOutputRidDir(string rid)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(rid);
-        return InspectOutputRoot.Combine(rid);
-    }
-
-    public DirectoryPath GetInspectOutputLibraryDir(string rid, string libraryName)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(libraryName);
-        return GetInspectOutputRidDir(rid).Combine(libraryName);
-    }
-
     public DirectoryPath MatrixOutputRoot => ArtifactsDir.Combine("matrix");
 
     public FilePath GetMatrixOutputFile()

@@ -22,6 +22,7 @@ namespace Janset.SDL2.Mixer
         public bool Equals(Mix_Music other) => Value == other.Value;
         public override bool Equals(object obj) => obj is Mix_Music other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(Mix_Music left, Mix_Music right) => left.Equals(right);
         public static bool operator !=(Mix_Music left, Mix_Music right) => !left.Equals(right);
         public static explicit operator nint(Mix_Music value) => value.Value;

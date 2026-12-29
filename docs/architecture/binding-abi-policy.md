@@ -1,6 +1,6 @@
 # Binding ABI and API Policy
 
-Date: 2026-12-28
+Date: 2026-12-29
 
 This document owns native-to-managed translation and public API shape.
 [Generation](binding-generation.md) owns input authority, determinism, configuration and promotion
@@ -194,6 +194,7 @@ true. `SDL_FALSE` and `SDL_TRUE` remain static members. Equality and hashing com
 meaning, not the stored integer. A public constructor takes the raw native int; a bool converts to 0
 or 1. Functions that take or return SDL_bool get no extra bool overloads. Use the ABI-exact struct
 rather than an enum. Apply this meaning only to native SDL_bool, never to an arbitrary integer return.
+`ToString()` prints `SDL_FALSE` for zero and `SDL_TRUE` for every other value.
 SDL3's native bool is one byte and needs a separate exact representation.
 
 ### wchar_t
@@ -209,6 +210,7 @@ and UTF-32 on POSIX with tests; it does not repair a falsely typed ABI. The
 An SDL-owned opaque handle is a public readonly partial value type over one nint field, with
 sequential layout, Value, IsNull/IsNotNull/Null, DangerousGetHandle, full equality and explicit
 conversions to/from nint. No implicit handle conversion weakens its type safety.
+`ToString()` prints the unsigned address in hexadecimal with a `0x` prefix and no leading zeros, independent of culture. A null handle prints `0x0`.
 Pass a single-pointer handle by value at parameter, return and field positions; retain double
 pointers and out positions where required. The one-pointer storage must remain ABI-equivalent.
 
@@ -414,9 +416,17 @@ See [ADR-0012](../adr/0012-borrow-audio-conversion-records.md) for the aliasing 
 
 Use explicit enum underlying types, normally int for C enums unless header evidence proves otherwise.
 Preserve aliases and composed values. SDL_bool is the struct exception above.
-Apply Flags when the name ends with case-sensitive `Flags` or appears in the family's explicit
-allow-list. Powers-of-two values alone are not evidence of flags. Preserve KMOD_CTRL-style aliases;
-do not invent a flag enum from loose TTF_STYLE constants.
+For an enum declared in C, apply `[Flags]` when the name ends with case-sensitive `Flags` or appears in the family's explicit
+allow-list. Powers-of-two values alone are insufficient evidence of flags. Preserve KMOD_CTRL-style aliases.
+
+A group of SDL2 constants may take a type name that SDL3 gives the same concept. A maintainer approves each group.
+Only the name comes from SDL3. Keep SDL2's members, values and meanings, including aliases and combinations.
+The enum base must match the width **and** sign of every field, parameter and result that uses it.
+The group explicitly says whether values combine. In particular, `TTF_HintingFlags` is a choice and has no `[Flags]`.
+
+The family class keeps each original constant as a typed alias for the enum member. The signature changes in place,
+including overloads with `out`. There is no numeric overload or implicit conversion. See the
+[migration examples](../adr/0015-sdl3-names-for-sdl2-constants.md#moving-from-preview1).
 
 C keeps an enumerator in a plain integer in many places. A closed roster gives such import
 parameters, returns, struct fields and pointers to one value the enum of the header. Each substitution preserves the native width and bit pattern,

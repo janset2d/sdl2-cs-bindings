@@ -95,21 +95,6 @@ public interface IPathService
     public FilePath GetNativeSmokeExecutableFile(string preset);
 
     /// <summary>
-    /// artifacts/temp/inspect
-    /// </summary>
-    public DirectoryPath InspectOutputRoot { get; }
-
-    /// <summary>
-    /// artifacts/temp/inspect/{rid}
-    /// </summary>
-    public DirectoryPath GetInspectOutputRidDir(string rid);
-
-    /// <summary>
-    /// artifacts/temp/inspect/{rid}/{library}
-    /// </summary>
-    public DirectoryPath GetInspectOutputLibraryDir(string rid, string libraryName);
-
-    /// <summary>
     /// artifacts/matrix/
     /// </summary>
     public DirectoryPath MatrixOutputRoot { get; }

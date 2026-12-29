@@ -135,6 +135,7 @@ public sealed class GenerateBindingsTask(
         RefuseMissingHeaders(context, plan);
         var inventory = new UpstreamInventory(context, plan, configurations, dynapiRepository);
         inventory.RefuseUndecidedHeaders();
+        await inventory.RefuseUndecidedConstantsAsync();
         var staging = new DirectoryPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "janset-binding-generation", Guid.NewGuid().ToString("N")));
         var reader = nativeReader ?? new ClangSharpNativeReader(context, processRunner);
         var clangSharp = new ClangSharpHeaderGeneration(context, diagnostics, reader);

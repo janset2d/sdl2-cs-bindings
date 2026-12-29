@@ -521,7 +521,7 @@
             "return_type": "int",
             "parameters": [
               {
-                "type": "uint",
+                "type": "SDL_InitFlags",
                 "name": "flags"
               }
             ],
@@ -532,7 +532,7 @@
             "return_type": "int",
             "parameters": [
               {
-                "type": "uint",
+                "type": "SDL_InitFlags",
                 "name": "flags"
               }
             ],
@@ -543,7 +543,7 @@
             "return_type": "void",
             "parameters": [
               {
-                "type": "uint",
+                "type": "SDL_InitFlags",
                 "name": "flags"
               }
             ],
@@ -551,10 +551,10 @@
           },
           {
             "name": "SDL_WasInit",
-            "return_type": "uint",
+            "return_type": "SDL_InitFlags",
             "parameters": [
               {
-                "type": "uint",
+                "type": "SDL_InitFlags",
                 "name": "flags"
               }
             ],
@@ -644,7 +644,38 @@
         },
         "dynapi": {},
         "generation_project": "src/SDL2.Core/SDL2.Core.csproj",
+        "named_groups": {
+          "SDL_InitFlags": {
+            "sdl3_version": "3.4.22", "base_type": "uint", "flags": true, "pattern": "SDL_INIT_*",
+            "members": [
+              "SDL_INIT_TIMER", "SDL_INIT_AUDIO", "SDL_INIT_VIDEO", "SDL_INIT_JOYSTICK", "SDL_INIT_HAPTIC",
+              "SDL_INIT_GAMECONTROLLER", "SDL_INIT_EVENTS", "SDL_INIT_SENSOR", "SDL_INIT_NOPARACHUTE", "SDL_INIT_EVERYTHING"
+            ]
+          },
+          "SDL_MouseButtonFlags": {
+            "sdl3_version": "3.4.22", "base_type": "uint", "flags": true, "pattern": "SDL_BUTTON_*",
+            "members": ["SDL_BUTTON_LMASK", "SDL_BUTTON_MMASK", "SDL_BUTTON_RMASK", "SDL_BUTTON_X1MASK", "SDL_BUTTON_X2MASK"],
+            "left_out": {
+              "Button numbers are inputs to SDL_BUTTON.": ["SDL_BUTTON_LEFT", "SDL_BUTTON_MIDDLE", "SDL_BUTTON_RIGHT", "SDL_BUTTON_X1", "SDL_BUTTON_X2"]
+            }
+          },
+          "SDL_HapticDirectionType": {
+            "sdl3_version": "3.4.22", "base_type": "byte", "flags": false, "pattern": "SDL_HAPTIC_*",
+            "members": ["SDL_HAPTIC_POLAR", "SDL_HAPTIC_CARTESIAN", "SDL_HAPTIC_SPHERICAL", "SDL_HAPTIC_STEERING_AXIS"],
+            "left_out": {
+              "Effects and capabilities are bits in SDL_HapticQuery.": [
+                "SDL_HAPTIC_CONSTANT", "SDL_HAPTIC_SINE", "SDL_HAPTIC_LEFTRIGHT", "SDL_HAPTIC_TRIANGLE", "SDL_HAPTIC_SAWTOOTHUP", "SDL_HAPTIC_SAWTOOTHDOWN",
+                "SDL_HAPTIC_RAMP", "SDL_HAPTIC_SPRING", "SDL_HAPTIC_DAMPER", "SDL_HAPTIC_INERTIA", "SDL_HAPTIC_FRICTION", "SDL_HAPTIC_CUSTOM",
+                "SDL_HAPTIC_GAIN", "SDL_HAPTIC_AUTOCENTER", "SDL_HAPTIC_STATUS", "SDL_HAPTIC_PAUSE"
+              ],
+              "A duration or repeat count.": ["SDL_HAPTIC_INFINITY"]
+            }
+          }
+        },
         "enum_typing": {
+          "SDL_InitFlags": ["SDL_Init.flags", "SDL_InitSubSystem.flags", "SDL_QuitSubSystem.flags", "SDL_WasInit.flags", "SDL_WasInit.return"],
+          "SDL_MouseButtonFlags": ["SDL_GetMouseState.return", "SDL_GetGlobalMouseState.return", "SDL_GetRelativeMouseState.return", "SDL_MouseMotionEvent.state", "SDL_BUTTON.return"],
+          "SDL_HapticDirectionType": ["SDL_HapticDirection.type"],
           "SDL_DisplayEventID": ["SDL_DisplayEvent.event"],
           "SDL_EventType": ["SDL_*Event.type", "SDL_*EventState.type", "SDL_*Events.minType", "SDL_*Events.maxType", "SDL_RegisterEvents.return"],
           "SDL_GameControllerAxis": ["SDL_ControllerAxisEvent.axis"],
@@ -1929,6 +1960,25 @@
         "flags_enums": {
           "last_audited": "2026-05-26",
           "allow_list": []
+        },
+        "named_groups": {
+          "TTF_FontStyleFlags": {
+            "sdl3_version": "3.2.2", "base_type": "int", "flags": true, "pattern": "TTF_STYLE_*",
+            "members": ["TTF_STYLE_NORMAL", "TTF_STYLE_BOLD", "TTF_STYLE_ITALIC", "TTF_STYLE_UNDERLINE", "TTF_STYLE_STRIKETHROUGH"]
+          },
+          "TTF_HintingFlags": {
+            "sdl3_version": "3.2.2", "base_type": "int", "flags": false, "pattern": "TTF_HINTING_*",
+            "members": ["TTF_HINTING_NORMAL", "TTF_HINTING_LIGHT", "TTF_HINTING_MONO", "TTF_HINTING_NONE", "TTF_HINTING_LIGHT_SUBPIXEL"]
+          },
+          "TTF_HorizontalAlignment": {
+            "sdl3_version": "3.2.2", "base_type": "int", "flags": false, "pattern": "TTF_WRAPPED_ALIGN_*",
+            "members": ["TTF_WRAPPED_ALIGN_LEFT", "TTF_WRAPPED_ALIGN_CENTER", "TTF_WRAPPED_ALIGN_RIGHT"]
+          }
+        },
+        "enum_typing": {
+          "TTF_FontStyleFlags": ["TTF_GetFontStyle.return", "TTF_SetFontStyle.style"],
+          "TTF_HintingFlags": ["TTF_GetFontHinting.return", "TTF_SetFontHinting.hinting"],
+          "TTF_HorizontalAlignment": ["TTF_GetFontWrappedAlign.return", "TTF_SetFontWrappedAlign.align"]
         },
         "clong_methods": [
           "TTF_OpenFontIndex",

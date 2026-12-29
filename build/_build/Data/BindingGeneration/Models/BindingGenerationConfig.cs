@@ -32,6 +32,8 @@ public sealed record BindingGenerationConfig
     [JsonPropertyName("opaque_handles")] public OpaqueHandlesConfig OpaqueHandles { get; init; } = new();
     [JsonPropertyName("flags_enums")] public FlagsEnumsConfig FlagsEnums { get; init; } = new();
 
+    [JsonPropertyName("named_groups")] public ImmutableDictionary<string, NamedGroupConfig> NamedGroups { get; init; } = [];
+
     /// <summary>
     /// An enum, then the numbers that have it in C: the parameter or the field behind its function or record, or <c>return</c>, as in
     /// <c>SDL_Keysym.mod</c>. A <c>*</c> stands for any part of a name.

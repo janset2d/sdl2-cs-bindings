@@ -238,12 +238,12 @@ namespace Janset.SDL2.Ttf
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_GetFontStyle"]/*'/>
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int TTF_GetFontStyle([NativeTypeName("const TTF_Font *")] TTF_Font font);
+        public static partial TTF_FontStyleFlags TTF_GetFontStyle([NativeTypeName("const TTF_Font *")] TTF_Font font);
 
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_SetFontStyle"]/*'/>
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void TTF_SetFontStyle(TTF_Font font, int style);
+        public static partial void TTF_SetFontStyle(TTF_Font font, TTF_FontStyleFlags style);
 
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_GetFontOutline"]/*'/>
         [LibraryImport("SDL2_ttf")]
@@ -258,22 +258,22 @@ namespace Janset.SDL2.Ttf
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_GetFontHinting"]/*'/>
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int TTF_GetFontHinting([NativeTypeName("const TTF_Font *")] TTF_Font font);
+        public static partial TTF_HintingFlags TTF_GetFontHinting([NativeTypeName("const TTF_Font *")] TTF_Font font);
 
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_SetFontHinting"]/*'/>
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void TTF_SetFontHinting(TTF_Font font, int hinting);
+        public static partial void TTF_SetFontHinting(TTF_Font font, TTF_HintingFlags hinting);
 
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_GetFontWrappedAlign"]/*'/>
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial int TTF_GetFontWrappedAlign([NativeTypeName("const TTF_Font *")] TTF_Font font);
+        public static partial TTF_HorizontalAlignment TTF_GetFontWrappedAlign([NativeTypeName("const TTF_Font *")] TTF_Font font);
 
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_SetFontWrappedAlign"]/*'/>
         [LibraryImport("SDL2_ttf")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-        public static partial void TTF_SetFontWrappedAlign(TTF_Font font, int align);
+        public static partial void TTF_SetFontWrappedAlign(TTF_Font font, TTF_HorizontalAlignment align);
 
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_FontHeight"]/*'/>
         [LibraryImport("SDL2_ttf")]
@@ -1136,45 +1136,71 @@ namespace Janset.SDL2.Ttf
 
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_STYLE_NORMAL"]/*'/>
         [NativeTypeName("#define TTF_STYLE_NORMAL 0x00")]
-        public const int TTF_STYLE_NORMAL = 0x00;
+        public const TTF_FontStyleFlags TTF_STYLE_NORMAL = TTF_FontStyleFlags.TTF_STYLE_NORMAL;
 
         [NativeTypeName("#define TTF_STYLE_BOLD 0x01")]
-        public const int TTF_STYLE_BOLD = 0x01;
+        public const TTF_FontStyleFlags TTF_STYLE_BOLD = TTF_FontStyleFlags.TTF_STYLE_BOLD;
 
         [NativeTypeName("#define TTF_STYLE_ITALIC 0x02")]
-        public const int TTF_STYLE_ITALIC = 0x02;
+        public const TTF_FontStyleFlags TTF_STYLE_ITALIC = TTF_FontStyleFlags.TTF_STYLE_ITALIC;
 
         [NativeTypeName("#define TTF_STYLE_UNDERLINE 0x04")]
-        public const int TTF_STYLE_UNDERLINE = 0x04;
+        public const TTF_FontStyleFlags TTF_STYLE_UNDERLINE = TTF_FontStyleFlags.TTF_STYLE_UNDERLINE;
 
         [NativeTypeName("#define TTF_STYLE_STRIKETHROUGH 0x08")]
-        public const int TTF_STYLE_STRIKETHROUGH = 0x08;
+        public const TTF_FontStyleFlags TTF_STYLE_STRIKETHROUGH = TTF_FontStyleFlags.TTF_STYLE_STRIKETHROUGH;
 
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_HINTING_NORMAL"]/*'/>
         [NativeTypeName("#define TTF_HINTING_NORMAL 0")]
-        public const int TTF_HINTING_NORMAL = 0;
+        public const TTF_HintingFlags TTF_HINTING_NORMAL = TTF_HintingFlags.TTF_HINTING_NORMAL;
 
         [NativeTypeName("#define TTF_HINTING_LIGHT 1")]
-        public const int TTF_HINTING_LIGHT = 1;
+        public const TTF_HintingFlags TTF_HINTING_LIGHT = TTF_HintingFlags.TTF_HINTING_LIGHT;
 
         [NativeTypeName("#define TTF_HINTING_MONO 2")]
-        public const int TTF_HINTING_MONO = 2;
+        public const TTF_HintingFlags TTF_HINTING_MONO = TTF_HintingFlags.TTF_HINTING_MONO;
 
         [NativeTypeName("#define TTF_HINTING_NONE 3")]
-        public const int TTF_HINTING_NONE = 3;
+        public const TTF_HintingFlags TTF_HINTING_NONE = TTF_HintingFlags.TTF_HINTING_NONE;
 
         [NativeTypeName("#define TTF_HINTING_LIGHT_SUBPIXEL 4")]
-        public const int TTF_HINTING_LIGHT_SUBPIXEL = 4;
+        public const TTF_HintingFlags TTF_HINTING_LIGHT_SUBPIXEL = TTF_HintingFlags.TTF_HINTING_LIGHT_SUBPIXEL;
 
         /// <include file='../Documentation/SDL_ttf.xml' path='doc/member[@name="TTF_WRAPPED_ALIGN_LEFT"]/*'/>
         [NativeTypeName("#define TTF_WRAPPED_ALIGN_LEFT 0")]
-        public const int TTF_WRAPPED_ALIGN_LEFT = 0;
+        public const TTF_HorizontalAlignment TTF_WRAPPED_ALIGN_LEFT = TTF_HorizontalAlignment.TTF_WRAPPED_ALIGN_LEFT;
 
         [NativeTypeName("#define TTF_WRAPPED_ALIGN_CENTER 1")]
-        public const int TTF_WRAPPED_ALIGN_CENTER = 1;
+        public const TTF_HorizontalAlignment TTF_WRAPPED_ALIGN_CENTER = TTF_HorizontalAlignment.TTF_WRAPPED_ALIGN_CENTER;
 
         [NativeTypeName("#define TTF_WRAPPED_ALIGN_RIGHT 2")]
-        public const int TTF_WRAPPED_ALIGN_RIGHT = 2;
+        public const TTF_HorizontalAlignment TTF_WRAPPED_ALIGN_RIGHT = TTF_HorizontalAlignment.TTF_WRAPPED_ALIGN_RIGHT;
     }
     #nullable restore
+
+    [System.Flags]
+    public enum TTF_FontStyleFlags : int
+    {
+        TTF_STYLE_NORMAL = 0x00,
+        TTF_STYLE_BOLD = 0x01,
+        TTF_STYLE_ITALIC = 0x02,
+        TTF_STYLE_UNDERLINE = 0x04,
+        TTF_STYLE_STRIKETHROUGH = 0x08,
+    }
+
+    public enum TTF_HintingFlags : int
+    {
+        TTF_HINTING_NORMAL = 0,
+        TTF_HINTING_LIGHT = 1,
+        TTF_HINTING_MONO = 2,
+        TTF_HINTING_NONE = 3,
+        TTF_HINTING_LIGHT_SUBPIXEL = 4,
+    }
+
+    public enum TTF_HorizontalAlignment : int
+    {
+        TTF_WRAPPED_ALIGN_LEFT = 0,
+        TTF_WRAPPED_ALIGN_CENTER = 1,
+        TTF_WRAPPED_ALIGN_RIGHT = 2,
+    }
 }
