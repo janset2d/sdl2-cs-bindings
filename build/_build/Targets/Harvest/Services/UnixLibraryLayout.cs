@@ -21,7 +21,7 @@ internal sealed class UnixLibraryLayout(ICakeContext context, IRuntimeProfile pr
         var import = $"lib{manifest.Name}.{(mac ? "dylib" : "so")}";
         var files = owned
             .Select(path => new FilePath(path))
-            .Where(file => file.GetDirectory().Equals(root) && (mac ? file.GetExtension() == ".dylib" : file.GetFilename().FullPath.Contains(".so", StringComparison.Ordinal)))
+            .Where(file => file.GetDirectory().Equals(root) && BinaryClosureWalker.IsBinary(file, profile.Family))
             .ToArray();
         var real = files.Select(Resolve).Distinct().ToArray();
 

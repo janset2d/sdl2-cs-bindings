@@ -1,12 +1,13 @@
 using System.CommandLine;
 using System.CommandLine.Help;
 using Build.Host.Cli.Options;
+using Cake.Core.IO;
 
 namespace Build.Host.Cli;
 
 internal static class CakeHostCommandLine
 {
-    public static RootCommand CreateRootCommand(Func<ParseResult, CancellationToken, Task<int>> action)
+    public static RootCommand CreateRootCommand(Func<ParseResult, CancellationToken, Task<int>> action, IFileSystem? fileSystem = null)
     {
         var root = new RootCommand("Cake build for janset2d/sdl2-cs-bindings");
         var helpOption = root.Options.OfType<HelpOption>().Single();
@@ -42,6 +43,29 @@ internal static class CakeHostCommandLine
         root.Options.Add(GenerateBindingsOptions.ExecuteOption);
         root.Options.Add(versionOption);
         root.Options.Add(helpOption);
+        root.Validators.Add(result =>
+        {
+            var files = fileSystem ?? new FileSystem();
+
+            // Command validators run before option conversion reports a missing or empty argument.
+            DirectoryInfo? SuppliedPath(Option<DirectoryInfo?> option) =>
+                result.GetResult(option)?.Tokens is [{ Value.Length: > 0 }] ? result.GetValue(option) : null;
+
+            if (SuppliedPath(RepositoryOptions.RepoRootOption) is { } repo)
+            {
+                var rootPath = new DirectoryPath(repo.FullName);
+
+                if (!files.Exist(rootPath.CombineWithFilePath("build/manifest.json")) || !files.Exist(rootPath.CombineWithFilePath("build/_build/Build.csproj")))
+                {
+                    result.AddError($"--repo-root '{repo.FullName}' must point to a checkout containing build/manifest.json and build/_build/Build.csproj.");
+                }
+            }
+
+            if (SuppliedPath(VcpkgOptions.VcpkgDirOption) is { } vcpkg && !files.Exist(new DirectoryPath(vcpkg.FullName).CombineWithFilePath(".vcpkg-root")))
+            {
+                result.AddError($"--vcpkg-dir '{vcpkg.FullName}' must point to a vcpkg checkout containing .vcpkg-root.");
+            }
+        });
         root.SetAction(action);
         return root;
     }

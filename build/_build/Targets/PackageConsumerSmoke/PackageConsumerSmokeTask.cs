@@ -120,7 +120,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         var smokePackages = ResolveSmokePackages(manifest);
         EnsureSelectionSupportsCurrentSmokeScope(smokePackages, familyVersions);
         await EnsureSmokeCsprojsMatchManifestScopeAsync(context, smokePackages, ct);
-        EnsurePackageArtifactsExist(context, smokePackages, familyVersions, feedPath);
+        EnsurePackageArtifactsExist(context, smokePackages, familyVersions);
 
         _reporter.LogStarting(_runtimeProfile.Rid, [.. smokePackages.Select(p => p.FamilyName)]);
 
@@ -132,7 +132,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         // usage in check.
         _runner.ShutdownBuildServers(_pathService.RepoRoot);
 
-        var workingRoot = _pathService.ArtifactsDir.Combine("package-consumer-smoke");
+        var workingRoot = _pathService.PackageConsumerSmokeOutput;
         var packagesCache = workingRoot.Combine("packages-cache");
 
         DeleteDirectoryIfExists(context, workingRoot);
@@ -342,25 +342,22 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         }
     }
 
-    private static void EnsurePackageArtifactsExist(BuildContext context, IReadOnlyList<SmokePackage> smokePackages, PackageFamilyVersionSet familyVersions, DirectoryPath feedPath)
+    private static void EnsurePackageArtifactsExist(BuildContext context, IReadOnlyList<SmokePackage> smokePackages, PackageFamilyVersionSet familyVersions)
     {
         foreach (var pkg in smokePackages)
         {
             var version = familyVersions.RequireVersion(new PackageFamilyId(pkg.FamilyName)).ToNormalizedString();
-            EnsurePackageExists(context, pkg.ManagedPackageId, version, feedPath);
-            EnsurePackageExists(context, pkg.NativePackageId, version, feedPath);
-        }
-    }
 
-    private static void EnsurePackageExists(BuildContext context, string packageId, string version, DirectoryPath feedPath)
-    {
-        var packagePath = feedPath.CombineWithFilePath($"{packageId}.{version}.nupkg");
+            foreach (var id in new[] { pkg.ManagedPackageId, pkg.NativePackageId })
+            {
+                var path = context.Paths.GetPackageOutputFile(id, version);
 
-        if (!context.FileExists(packagePath))
-        {
-            throw new CakeException(
-                $"PackageConsumerSmoke expected local feed package '{packagePath.GetFilename().FullPath}' in '{feedPath.FullPath}', but it was not " +
-                "found. Run Package first or use a matching --explicit-version entry.");
+                if (!context.FileExists(path))
+                {
+                    throw new CakeException($"PackageConsumerSmoke expected local feed package '{path.GetFilename()}' in '{path.GetDirectory()}', " +
+                        "but it was not found. Run Package first or use a matching --explicit-version entry.");
+                }
+            }
         }
     }
 

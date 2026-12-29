@@ -42,7 +42,7 @@ internal sealed class PublishedConsumer(
         var current = versions.Families.ToDictionary(family => family.Value, family => versions.RequireVersion(family).ToNormalizedString(), StringComparer.Ordinal);
         var archive = versionFiles.Load(source.CombineWithFilePath("archive-versions.json"));
         var previous = root.Combine("previous");
-        await new PreviousWave(context, runtime).CreateAsync(paths.PackagesOutput, previous, current);
+        await new PreviousWave(context, runtime).CreateAsync(paths, previous, current);
         var older = current.ToDictionary(item => item.Key, _ => PreviousWave.Version, StringComparer.Ordinal);
         var prior = Arguments(older, previous);
         var wave = Arguments(current, paths.PackagesOutput);

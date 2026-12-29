@@ -64,10 +64,11 @@ if(SMOKE_INTERACTIVE)
     target_compile_definitions(native-smoke PRIVATE SMOKE_INTERACTIVE=1)
 endif()
 
-set(SMOKE_PNG_ASSET "${CMAKE_CURRENT_SOURCE_DIR}/../../../assets/janset2d-sdl-min.png")
-configure_file("${SMOKE_PNG_ASSET}" "${CMAKE_CURRENT_BINARY_DIR}/janset2d-sdl-min.png" COPYONLY)
-# From the tests of SDL_image.
-configure_file(sample.avif sample.avif COPYONLY)
+set(media "${CMAKE_CURRENT_SOURCE_DIR}/../../fixtures/media")
+file(GLOB_RECURSE samples CONFIGURE_DEPENDS RELATIVE "${media}" "${media}/*")
+foreach(sample IN LISTS samples)
+    configure_file("${media}/${sample}" "media/${sample}" COPYONLY)
+endforeach()
 
 # ---------------------------------------------------------------------------
 # Copy SDL2 DLLs next to the executable (Windows only)
