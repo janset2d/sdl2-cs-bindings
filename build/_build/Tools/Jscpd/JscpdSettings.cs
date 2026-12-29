@@ -16,4 +16,7 @@ public sealed class JscpdSettings(FilePath script, FilePath config, DirectoryPat
 
     /// <summary>Rewrites the baseline that the configuration names, in place of failing on a new clone.</summary>
     public bool UpdateBaseline { get; init; }
+
+    /// <summary>During verification, rewrite only this copy to obtain the current fingerprint counts.</summary>
+    public FilePath? BaselineCopy { get; init; }
 }

@@ -18,8 +18,10 @@ public sealed class VerifyClonesTaskTests
         await Assert.That(Commands(world)).IsEquivalentTo(
         [
             "\"build/jscpd/check-patterns.mjs\"",
-            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/product.json\" --reporters json,sarif --output \"artifacts/clones/product\"",
-            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/tests.json\" --reporters json,sarif --output \"artifacts/clones/tests\"",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/product.json\" --reporters json,sarif --output \"artifacts/clones/product\" " +
+            "--baseline \"artifacts/clones/product/baseline.json\" --update-baseline",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/tests.json\" --reporters json,sarif --output \"artifacts/clones/tests\" " +
+            "--baseline \"artifacts/clones/tests/baseline.json\" --update-baseline",
             "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/generated.json\" --reporters json,sarif --output \"artifacts/clones/generated\"",
         ], CollectionOrdering.Matching);
         await Assert.That(Messages(world)).Contains("generated: 4 clones, 1.25% of the lines, reported only");
@@ -42,11 +44,13 @@ public sealed class VerifyClonesTaskTests
     public async Task RunAsync_Should_Fail_On_A_Baseline_Entry_Whose_Clone_Is_Gone(string fingerprint, string count)
     {
         var world = CloneGateWorld.Create(baselineEntry: fingerprint, baselineCount: count);
+        var original = world.ReadAllText("build/jscpd/tests.baseline.json");
 
         var result = await RunAsync<VerifyClonesTask>(world);
 
         await Assert.That(result.Exception?.Message).IsEqualTo("The clone gate failed for: tests.");
         await Assert.That(Messages(world)).Contains($"the clone of baseline entry {fingerprint} is gone");
+        await Assert.That(world.ReadAllText("build/jscpd/tests.baseline.json")).IsEqualTo(original);
     }
 
     [Test]
@@ -54,10 +58,35 @@ public sealed class VerifyClonesTaskTests
     {
         var world = CloneGateWorld.Create(writesReport: false);
         CloneGateWorld.WriteReports(world, newClone: false);
+        world.WithTextFile("artifacts/clones/product/baseline.json", "earlier run");
 
         var result = await RunAsync<VerifyClonesTask>(world);
 
         await Assert.That(result.Exception?.Message).IsEqualTo("jscpd wrote no report for 'product' (exit code 0).");
+        await Assert.That(world.ReadAllText("artifacts/clones/product/baseline.json")).IsEqualTo(world.ReadAllText("build/jscpd/product.baseline.json"));
+    }
+
+    [Test]
+    [Arguments(true, "File not found at: /repo/build/jscpd/product.baseline.json")]
+    [Arguments(false, "Expected a version 2 clone baseline at /repo/build/jscpd/product.baseline.json.")]
+    public async Task RunAsync_Should_Require_A_Committed_Token_Baseline_Before_Scanning(bool missing, string expected)
+    {
+        const string path = "build/jscpd/product.baseline.json";
+        var world = CloneGateWorld.Create();
+
+        if (missing)
+        {
+            world.FileSystem.GetFile(world.RepoRoot.CombineWithFilePath(path)).Delete();
+        }
+        else
+        {
+            world.WithTextFile(path, world.ReadAllText(path).Replace("\"version\": 2", "\"version\": 1", StringComparison.Ordinal));
+        }
+
+        var result = await RunAsync<VerifyClonesTask>(world);
+
+        await Assert.That(result.Exception?.Message).IsEqualTo(expected);
+        await Assert.That(Commands(world)).IsEquivalentTo(["\"build/jscpd/check-patterns.mjs\""], CollectionOrdering.Matching);
     }
 
     [Test]

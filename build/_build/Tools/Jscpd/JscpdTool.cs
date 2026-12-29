@@ -12,7 +12,7 @@ public sealed class JscpdTool(IFileSystem fileSystem, ICakeEnvironment environme
 
     protected override IEnumerable<string> GetToolExecutableNames() => ["node", "node.exe"];
 
-    /// <summary>Returns the exit code: jscpd ends with an error when it finds a new clone or passes a ceiling, and its report says which.</summary>
+    /// <summary>Returns the exit code for the ceiling and tool failures. The report marks new clones even when updating a baseline.</summary>
     public int Detect(JscpdSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -24,7 +24,12 @@ public sealed class JscpdTool(IFileSystem fileSystem, ICakeEnvironment environme
             .Append("--reporters json,sarif --output")
             .AppendQuoted(settings.Output.FullPath);
 
-        if (settings.UpdateBaseline)
+        if (settings.BaselineCopy is { } copy)
+        {
+            arguments.AppendSwitchQuoted("--baseline", copy.FullPath);
+        }
+
+        if (settings.UpdateBaseline || settings.BaselineCopy is not null)
         {
             arguments.Append("--update-baseline");
         }
