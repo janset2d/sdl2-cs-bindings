@@ -85,6 +85,7 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
    [Unix naming rule](native-build.md#unix-identity-and-visibility). A separate archive choice retains
    the original links for native downloads. Harvest selects plain files and records each installed source
    name beside its output name, with the forwarder separate. Dependency inspection reads the real file.
+   On every platform it requires a successful harvest receipt for the selected library, RID and triplet.
    **NativeSmoke** runs the C harness against the
    vcpkg installation that the payload came from; a full run also compares the installed files with the
    harvested ones, checks vcpkg SPDX hashes where present and verifies the forwarder separately. **ValidateBindingLayouts** compares the generated

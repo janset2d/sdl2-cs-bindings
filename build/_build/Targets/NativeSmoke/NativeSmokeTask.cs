@@ -1,9 +1,9 @@
 using System.Globalization;
+using Build.Data.Harvest;
 using Build.Data.Manifest;
 using Build.Data.Manifest.Models;
 using Build.Host;
 using Build.Host.Paths;
-using Build.Host.Runtime;
 using Build.Targets.NativeSmoke.Requests;
 using Build.Targets.NativeSmoke.Services;
 using Build.Tools.NativeSmoke;
@@ -35,14 +35,14 @@ public sealed class NativeSmokeTask(
     IMsvcDevEnvironment msvcDevEnvironment,
     ICakeContext cakeContext,
     IPathService pathService,
-    IRuntimeProfile runtimeProfile,
+    IHarvestStatusRepository statusRepo,
     IManifestRepository manifestRepository) : AsyncFrostingTask<BuildContext>
 {
     private readonly INativeSmokePreconditionsValidator _preconditions = preconditions ?? throw new ArgumentNullException(nameof(preconditions));
     private readonly IMsvcDevEnvironment _msvcDevEnvironment = msvcDevEnvironment ?? throw new ArgumentNullException(nameof(msvcDevEnvironment));
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
     private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
-    private readonly IRuntimeProfile _runtimeProfile = runtimeProfile ?? throw new ArgumentNullException(nameof(runtimeProfile));
+    private readonly IHarvestStatusRepository _statusRepo = statusRepo ?? throw new ArgumentNullException(nameof(statusRepo));
     private readonly IManifestRepository _manifestRepository = manifestRepository ?? throw new ArgumentNullException(nameof(manifestRepository));
 
     public override async Task RunAsync(BuildContext context)
@@ -93,15 +93,15 @@ public sealed class NativeSmokeTask(
 
         var request = new NativeSmokeRequest(context.Runtime.Rid);
 
-        // Configure → Build → Execute: MSVC probe (Windows-only) is triggered inside
-        // ConfigureAsync's ApplyMsvcEnvironmentAsync before _cakeContext.CMake(settings)
-        // runs, so a toolchain failure surfaces as CakeException before cmake.exe is
-        // invoked. Subsequent BuildAsync hits the per-arch cache.
         await ConfigureAsync(request.Rid);
 
         if (publish)
         {
-            await NativeLayoutReceipt.VerifyLibrariesAsync(context, libraries);
+            await Task.WhenAll(libraries.Select(async library =>
+            {
+                var statistics = await _statusRepo.LoadSuccessfulAsync(library.Name, context.CancellationToken);
+                await NativeLayoutReceipt.VerifyInstalledPackageAsync(context, library, statistics);
+            }));
         }
 
         await BuildAsync(request.Rid);
@@ -279,15 +279,13 @@ public sealed class NativeSmokeTask(
     {
         foreach (var libraryName in libraries.Select(l => l.Name))
         {
-            var nativeDir = _pathService
-                .GetHarvestLibraryRidRuntimesDir(libraryName, _runtimeProfile.Rid)
-                .Combine("native");
+            var nativeDir = _pathService.GetHarvestLibraryRidRuntimesDir(libraryName, context.Runtime.Rid).Combine("native");
 
             if (!context.DirectoryExists(nativeDir))
             {
                 throw new CakeException(
                     $"NativeSmoke precondition failed: '{nativeDir.FullPath}' is missing for library '{libraryName}'. " +
-                    $"Run '--target Harvest --rid {_runtimeProfile.Rid}' first.");
+                    $"Run '--target Harvest --rid {context.Runtime.Rid}' first.");
             }
 
             var hasPayload = context.GetFiles($"{nativeDir.FullPath}/**/*").Count > 0;
@@ -296,7 +294,7 @@ public sealed class NativeSmokeTask(
             {
                 throw new CakeException(
                     $"NativeSmoke precondition failed: '{nativeDir.FullPath}' is empty for library '{libraryName}'. " +
-                    $"Run '--target Harvest --rid {_runtimeProfile.Rid}' first.");
+                    $"Run '--target Harvest --rid {context.Runtime.Rid}' first.");
             }
         }
     }

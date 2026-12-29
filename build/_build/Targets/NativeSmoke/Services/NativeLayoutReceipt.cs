@@ -16,13 +16,6 @@ namespace Build.Targets.NativeSmoke.Services;
 
 internal static class NativeLayoutReceipt
 {
-    /// <summary>
-    /// The harness links the installed libraries and headers. They must be the ones that vcpkg recorded, and the
-    /// harvested copy must be complete and have the same bytes; otherwise the package would ship something else.
-    /// </summary>
-    internal static Task VerifyLibrariesAsync(BuildContext context, IReadOnlyList<LibraryManifest> libraries) =>
-        Task.WhenAll(libraries.Select(library => VerifyInstalledPackageAsync(context, library)));
-
     internal static async Task WriteAsync(BuildContext context, string rid, FilePath measurements)
     {
         var native = await context.ToJsonAsync<JsonElement>(measurements);
@@ -50,7 +43,8 @@ internal static class NativeLayoutReceipt
         await context.WriteJsonAsync(measurements, receipt);
     }
 
-    private static async Task VerifyInstalledPackageAsync(BuildContext context, LibraryManifest library)
+    /// <summary>The harness links the installed files, so the harvested copy must match what vcpkg installed.</summary>
+    internal static async Task VerifyInstalledPackageAsync(BuildContext context, LibraryManifest library, HarvestStatistics statistics)
     {
         var rid = context.Runtime.Rid;
         var triplet = context.Runtime.Triplet;
@@ -64,13 +58,11 @@ internal static class NativeLayoutReceipt
 
         var owned = info.Value.OwnedFiles;
         var bin = context.Runtime.Family == RuntimeFamily.Windows ? context.Paths.GetVcpkgInstalledBinDir(triplet) : context.Paths.GetVcpkgInstalledLibDir(triplet);
-        var status = await context.ToJsonAsync<RidHarvestStatus>(context.Paths.GetHarvestLibraryRidStatusFile(library.Name, rid));
         var directory = context.Paths.GetHarvestLibraryRidRuntimesDir(library.Name, rid).Combine("native");
         var entries = context.GetFiles($"{directory.FullPath}/**/*");
         var patterns = library.PrimaryBinaries.Single(item => item.Os.Equals(context.Runtime.Family.ToString(), StringComparison.OrdinalIgnoreCase)).Patterns;
 
-        if (!status.Success || status.LibraryName != library.Name || status.Rid != rid || status.Triplet != triplet ||
-            status.Statistics is not { PrimaryFilesCount: > 0 } statistics ||
+        if (statistics.PrimaryFilesCount <= 0 ||
             statistics.InstalledFiles.Count != statistics.PrimaryFilesCount + statistics.RuntimeFilesCount ||
             entries.Count != statistics.InstalledFiles.Count + (statistics.Forwarder is null ? 0 : 1) ||
             entries.Any(path => context.FileSystem.GetFile(path).Attributes.HasFlag(FileAttributes.ReparsePoint)) ||

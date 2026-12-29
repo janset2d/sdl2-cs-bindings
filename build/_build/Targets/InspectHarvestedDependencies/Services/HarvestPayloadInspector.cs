@@ -1,6 +1,5 @@
 using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
-using Build.Host.Cake;
 using Build.Host.Paths;
 using Build.Host.Runtime;
 using Build.Targets.Harvest.Services;
@@ -14,13 +13,14 @@ using Cake.Core.IO;
 
 namespace Build.Targets.InspectHarvestedDependencies.Services;
 
-public sealed class HarvestPayloadInspector(ICakeContext cakeContext, ICakeLog log, IPathService pathService)
+public sealed class HarvestPayloadInspector(ICakeContext cakeContext, ICakeLog log, IPathService pathService, IHarvestStatusRepository statusRepo)
 {
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
     private readonly ICakeLog _log = log ?? throw new ArgumentNullException(nameof(log));
     private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
+    private readonly IHarvestStatusRepository _statusRepo = statusRepo ?? throw new ArgumentNullException(nameof(statusRepo));
 
-    public async Task InspectAsync(LibraryManifest library, IRuntimeProfile runtime)
+    public async Task InspectAsync(LibraryManifest library, IRuntimeProfile runtime, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(library);
         ArgumentNullException.ThrowIfNull(runtime);
@@ -37,26 +37,12 @@ public sealed class HarvestPayloadInspector(ICakeContext cakeContext, ICakeLog l
 
         var patterns = library.PrimaryBinaries.SingleOrDefault(p => p.Os.Equals(runtime.Family.ToString(), StringComparison.OrdinalIgnoreCase))?.Patterns
             ?? throw new CakeException($"Library '{library.Name}' has no primary_binaries entry for OS '{runtime.Family}'.");
-        IReadOnlyDictionary<string, string>? installedFiles = null;
-
-        if (runtime.Family != RuntimeFamily.Windows)
-        {
-            var status = await _cakeContext.ToJsonAsync<RidHarvestStatus>(_pathService.GetHarvestLibraryRidStatusFile(library.Name, rid));
-
-            if (!status.Success || status.LibraryName != library.Name || status.Rid != rid || status.Triplet != runtime.Triplet ||
-                status.Statistics?.InstalledFiles is not { } files)
-            {
-                throw new CakeException($"Invalid harvest receipt for '{library.Name}' on '{rid}'.");
-            }
-
-            // Unix may rename a library. Its installed name matches the manifest; the forwarder has no installed file.
-            installedFiles = files;
-        }
+        var statistics = await _statusRepo.LoadSuccessfulAsync(library.Name, ct);
 
         bool IsPrimary(FilePath file)
         {
-            var name = file.GetFilename().FullPath;
-            var installed = installedFiles is null ? name : installedFiles.GetValueOrDefault(name);
+            // Unix may rename a library. Its installed name matches the manifest; the forwarder has no installed file.
+            var installed = statistics.InstalledFiles.GetValueOrDefault(file.GetFilename().FullPath);
             return installed is not null && patterns.Any(pattern => BinaryClosureWalker.MatchesPattern(installed, pattern));
         }
 

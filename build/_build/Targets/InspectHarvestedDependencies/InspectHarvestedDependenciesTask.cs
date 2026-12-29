@@ -24,7 +24,7 @@ public sealed class InspectHarvestedDependenciesTask(IManifestRepository manifes
 
         foreach (var library in libraries)
         {
-            await _inspector.InspectAsync(library, context.Runtime);
+            await _inspector.InspectAsync(library, context.Runtime, context.CancellationToken);
         }
 
         context.Log.Information("Inspect-HarvestedDependencies completed for RID '{0}' ({1} libraries).", context.Runtime.Rid, libraries.Count);

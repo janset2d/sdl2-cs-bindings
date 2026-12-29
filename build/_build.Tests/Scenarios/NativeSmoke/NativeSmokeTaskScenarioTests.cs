@@ -296,17 +296,19 @@ public sealed class NativeSmokeTaskScenarioTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Refuse_A_Closure_That_Differs_From_The_Harvest_Status()
+    [Arguments("\"runtime_files_count\": 0", "\"runtime_files_count\": 1", "Incomplete harvest closure for 'sdl2-core' on 'win-x64'.")]
+    [Arguments(Triplet, "x86-windows-hybrid", "Invalid harvest receipt for 'sdl2-core' on 'win-x64'.")]
+    public async Task RunAsync_Should_Refuse_A_Closure_That_Differs_From_The_Harvest_Status(string original, string replacement, string expected)
     {
         using var root = new TempDirectory();
         var world = SeedReceiptRun(root);
         const string status = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
-        world.WithTextFile(status, world.ReadAllText(status).Replace("\"runtime_files_count\": 0", "\"runtime_files_count\": 1", StringComparison.Ordinal));
+        world.WithTextFile(status, world.ReadAllText(status).Replace(original, replacement, StringComparison.Ordinal));
 
         var result = await CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
 
-        await Assert.That(result.Exception?.Message).IsEqualTo("Incomplete harvest closure for 'sdl2-core' on 'win-x64'.");
         await Assert.That(world.FileExists(Receipt)).IsFalse();
+        await Assert.That(result.Exception?.Message).IsEqualTo(expected);
     }
 
     [Test]
