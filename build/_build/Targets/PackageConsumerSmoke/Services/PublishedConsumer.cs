@@ -120,8 +120,8 @@ internal sealed class PublishedConsumer(
             .Append("-p:ImplicitUsings=enable -p:Nullable=enable -p:ManagePackageVersionsCentrally=true")
             .AppendQuoted($"-p:RestoreAdditionalProjectSources={paths.PackagesOutput}")
             .Append($"--zero-tests-policy strict --test-parameter expected-architecture={runtime.Rid.Split('-')[^1]}")
-            .Append("--test-parameter").AppendQuoted($"core={coreFile}")
-            .Append("--test-parameter").AppendQuoted($"satellite={files[satellite]}");
+            .AppendSwitchQuoted("--test-parameter", $"core={coreFile}")
+            .AppendSwitchQuoted("--test-parameter", $"satellite={files[satellite]}");
         runner.RunSmokeForTfm($"transitive {package} through a class library", test, cases, environment);
     }
 
@@ -138,7 +138,7 @@ internal sealed class PublishedConsumer(
                 mixed[key] = archive.RequireVersion(key).ToNormalizedString();
             }
 
-            // Only a downgrade of Core needs the exception in this throwaway project.
+            // Local and CI versions sort below preview.1, release versions above it. Only a direct Core pin below the satellite's minimum triggers NU1605.
             var downgrade = NuGetVersion.Parse(mixed[core]) < (oldCore ? NuGetVersion.Parse(current[core]) : archive.RequireVersion(core));
             var args = $"{options} {Arguments(mixed, paths.PackagesOutput)}" + (downgrade ? " -p:NoWarn=NU1605" : string.Empty);
             string[] guard = ["JANSET_SDL_NATIVE_MIX", .. old.Select(id => FamilyIdentifierConventions.NativePackageId(id))];

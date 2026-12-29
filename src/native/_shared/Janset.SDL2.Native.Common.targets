@@ -28,6 +28,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <!-- .NET Framework selects DLLs directly from the package, so this step must honor ExcludeAssets="native" itself. -->
       <_JansetSdl2PlainNativePayload Remove="@(PackageReference)" Condition="$([System.String]::Copy('%(PackageReference.ExcludeAssets)').ToLowerInvariant().Contains('native'))" />
       <_JansetSdl2PlainNativeDll Include="%(_JansetSdl2PlainNativePayload.PackageRoot)runtimes/win-*/native/*.dll" />
       <NativeCopyLocalItems Remove="@(_JansetSdl2PlainNativeDll)" />
