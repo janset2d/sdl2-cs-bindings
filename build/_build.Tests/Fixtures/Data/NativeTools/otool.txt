@@ -20,4 +20,3 @@ Load command 11
           cmd LC_RPATH
       cmdsize 32
          path @loader_path (offset 12)
-@rpath/libforward.dylib

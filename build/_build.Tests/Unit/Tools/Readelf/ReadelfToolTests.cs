@@ -1,6 +1,8 @@
 using Build.Tests.Fixtures;
 using Build.Tools.Readelf;
 using Cake.Core;
+using Cake.Core.IO;
+using NSubstitute;
 using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Tools.Readelf;
@@ -21,6 +23,7 @@ public sealed class ReadelfToolTests
         await Assert.That(library.Needed).IsEquivalentTo(["libreal.so.1"], CollectionOrdering.Matching);
         await Assert.That(library.RunPath).IsEqualTo("$ORIGIN");
         await Assert.That(library.GnuStackFlags).IsEqualTo("RW");
+        world.CakeContext.ProcessRunner.Received().Start(Arg.Any<FilePath>(), Arg.Is<ProcessSettings>(s => s.EnvironmentVariables["LC_ALL"] == "C"));
     }
 
     [Test]

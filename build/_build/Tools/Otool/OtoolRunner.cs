@@ -91,11 +91,6 @@ public sealed partial class OtoolRunner : Tool<OtoolSettings>
     {
         var builder = new ProcessArgumentBuilder();
 
-        if (settings.ShowInstallName)
-        {
-            builder.Append("-D");
-        }
-
         if (settings.ShowLibraries)
         {
             builder.Append("-L");

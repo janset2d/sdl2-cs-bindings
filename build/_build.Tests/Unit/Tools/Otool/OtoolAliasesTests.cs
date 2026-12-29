@@ -13,7 +13,7 @@ public sealed class OtoolAliasesTests
         var output = FixtureLoader.Load("NativeTools/otool.txt");
         var world = FakeCakeWorld.CreateOsx()
             .WithToolPath("otool", "/usr/bin/otool")
-            .WithProcessResult("otool", "-D -l \"libforward.dylib\"", 0, output);
+            .WithProcessResult("otool", "-l \"libforward.dylib\"", 0, output);
 
         var library = world.CakeContext.ReadMachOLibrary("libforward.dylib");
 
@@ -30,6 +30,11 @@ public sealed class OtoolAliasesTests
         var world = FakeCakeWorld.CreateOsx().WithToolPath("/usr/bin/otool").WithProcessResult("otool", 0, "invalid");
         var error = Assert.Throws<InvalidDataException>(() => world.CakeContext.ReadMachOLibrary("broken.dylib"));
         await Assert.That(error.Message).Contains("broken.dylib");
+
+        var slice = FixtureLoader.Load("NativeTools/otool.txt");
+        world.WithProcessResult("otool", 0, slice + slice);
+        var universal = Assert.Throws<InvalidDataException>(() => world.CakeContext.ReadMachOLibrary("universal.dylib"));
+        await Assert.That(universal.Message).Contains("universal.dylib holds more than one architecture");
 
         world.WithProcessResult("otool", 1, "");
         var failure = Assert.Throws<CakeException>(() => world.CakeContext.ReadMachOLibrary("missing.dylib"));

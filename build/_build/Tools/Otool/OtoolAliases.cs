@@ -16,7 +16,6 @@ public static class OtoolAliases
         var settings = new OtoolSettings(filePath)
         {
             ShowLibraries = false,
-            ShowInstallName = true,
             ShowLoadCommands = true,
             HandleExitCode = code => code == 0 ? true : throw new CakeException(code, $"otool could not read {filePath}."),
         };

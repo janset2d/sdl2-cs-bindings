@@ -29,6 +29,8 @@ public sealed record MachOLibrary(
 
             switch (lines[1])
             {
+                case "cmd LC_ID_DYLIB" when installName is not null:
+                    throw new InvalidDataException($"{file} holds more than one architecture.");
                 case "cmd LC_ID_DYLIB":
                     installName = PathValue(file, lines, "name ");
                     break;
@@ -55,7 +57,7 @@ public sealed record MachOLibrary(
             }
         }
 
-        if (installName is null || minimum is null || !output.Split('\n', StringSplitOptions.TrimEntries).Contains(installName, StringComparer.Ordinal))
+        if (installName is null || minimum is null)
         {
             throw new InvalidDataException($"Incomplete otool install name or minimum version for {file}.");
         }
