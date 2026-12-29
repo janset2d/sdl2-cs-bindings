@@ -21,7 +21,7 @@ public sealed class JscpdTool(IFileSystem fileSystem, ICakeEnvironment environme
             .AppendQuoted(settings.Script.FullPath)
             .Append("--config")
             .AppendQuoted(settings.Config.FullPath)
-            .Append("--reporters json,sarif --output")
+            .Append("--reporters json --output")
             .AppendQuoted(settings.Output.FullPath);
 
         if (settings.BaselineCopy is { } copy)

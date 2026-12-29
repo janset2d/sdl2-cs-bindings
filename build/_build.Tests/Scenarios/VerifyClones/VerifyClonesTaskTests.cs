@@ -1,6 +1,8 @@
 using Build.Targets.VerifyClones;
 using Build.Tests.Fixtures;
+using Cake.Core.IO;
 using Cake.Frosting;
+using NSubstitute;
 using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Scenarios.VerifyClones;
@@ -18,11 +20,11 @@ public sealed class VerifyClonesTaskTests
         await Assert.That(Commands(world)).IsEquivalentTo(
         [
             "\"build/jscpd/check-patterns.mjs\"",
-            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/product.json\" --reporters json,sarif --output \"artifacts/clones/product\" " +
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/product.json\" --reporters json --output \"artifacts/clones/product\" " +
             "--baseline \"artifacts/clones/product/baseline.json\" --update-baseline",
-            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/tests.json\" --reporters json,sarif --output \"artifacts/clones/tests\" " +
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/tests.json\" --reporters json --output \"artifacts/clones/tests\" " +
             "--baseline \"artifacts/clones/tests/baseline.json\" --update-baseline",
-            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/generated.json\" --reporters json,sarif --output \"artifacts/clones/generated\"",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/generated.json\" --reporters json --output \"artifacts/clones/generated\"",
         ], CollectionOrdering.Matching);
         await Assert.That(Messages(world)).Contains("generated: 4 clones, 1.25% of the lines, reported only");
     }
@@ -64,6 +66,31 @@ public sealed class VerifyClonesTaskTests
 
         await Assert.That(result.Exception?.Message).IsEqualTo("jscpd wrote no report for 'product' (exit code 0).");
         await Assert.That(world.ReadAllText("artifacts/clones/product/baseline.json")).IsEqualTo(world.ReadAllText("build/jscpd/product.baseline.json"));
+    }
+
+    [Test]
+    [Arguments("/repo/artifacts")]
+    [Arguments("/repo/artifacts/clones")]
+    [Arguments("/repo/artifacts/clones/product")]
+    public async Task RunAsync_Should_Refuse_A_Linked_Directory_Before_Changing_Any_Output(string directory)
+    {
+        const string report = "artifacts/clones/product/jscpd-report.json";
+        const string copy = "artifacts/clones/product/baseline.json";
+        var world = CloneGateWorld.Create(writesReport: false).WithTextFile(report, "keep report").WithTextFile(copy, "keep baseline");
+        // Cake's fake creates a fresh file view for a directory each time. Keep the link flag visible on this path.
+        var linked = world.FileSystem.GetFile(directory);
+        linked.Attributes = FileAttributes.Directory | FileAttributes.ReparsePoint;
+        var files = Substitute.For<IFileSystem>();
+        files.GetDirectory(Arg.Any<DirectoryPath>()).Returns(call => world.FileSystem.GetDirectory(call.Arg<DirectoryPath>()));
+        files.GetFile(Arg.Any<FilePath>()).Returns(call => linked.Path.Equals(call.Arg<FilePath>()) ? linked : world.FileSystem.GetFile(call.Arg<FilePath>()));
+        world.CakeContext.FileSystem.Returns(files);
+
+        var result = await RunAsync<VerifyClonesTask>(world);
+
+        await Assert.That(result.Exception?.Message).IsEqualTo($"Refusing to write clone reports through linked directory '{directory}'.");
+        await Assert.That(world.ReadAllText(report)).IsEqualTo("keep report");
+        await Assert.That(world.ReadAllText(copy)).IsEqualTo("keep baseline");
+        await Assert.That(Commands(world)).IsEquivalentTo(["\"build/jscpd/check-patterns.mjs\""], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -116,8 +143,8 @@ public sealed class VerifyClonesTaskTests
         await Assert.That(Commands(world)).IsEquivalentTo(
         [
             "\"build/jscpd/check-patterns.mjs\"",
-            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/product.json\" --reporters json,sarif --output \"artifacts/clones/product\" --update-baseline",
-            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/tests.json\" --reporters json,sarif --output \"artifacts/clones/tests\" --update-baseline",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/product.json\" --reporters json --output \"artifacts/clones/product\" --update-baseline",
+            "\"build/jscpd/node_modules/jscpd/run-jscpd.js\" --config \"build/jscpd/tests.json\" --reporters json --output \"artifacts/clones/tests\" --update-baseline",
         ], CollectionOrdering.Matching);
     }
 

@@ -11,7 +11,7 @@ using Cake.Core.IO;
 
 namespace Build.Targets.VerifyClones.Services;
 
-/// <summary>Runs the pinned jscpd over one scope and reads its reports.</summary>
+/// <summary>Runs the pinned jscpd over one scope and reads its JSON report.</summary>
 public sealed class CloneDetector(ICakeContext cakeContext, IPathService pathService)
 {
     private static readonly TimeSpan ScopeTimeout = TimeSpan.FromMinutes(10);
@@ -51,7 +51,6 @@ public sealed class CloneDetector(ICakeContext cakeContext, IPathService pathSer
             BaselineCopy = copy,
         };
         var reportFile = output.CombineWithFilePath("jscpd-report.json");
-        var sarifFile = output.CombineWithFilePath("jscpd-report.sarif");
 
         // A linked directory redirects both cleanup and the baseline copy. Cake exposes attributes through IFile even for a directory path.
         var linked = new[] { _reports.GetParent(), _reports, output }
@@ -63,7 +62,7 @@ public sealed class CloneDetector(ICakeContext cakeContext, IPathService pathSer
         }
 
         // Reports of an earlier run must not speak for this one.
-        foreach (var earlier in new[] { reportFile, sarifFile, copy }.OfType<FilePath>().Where(_cakeContext.FileExists))
+        foreach (var earlier in new[] { reportFile, copy }.OfType<FilePath>().Where(_cakeContext.FileExists))
         {
             _cakeContext.DeleteFile(earlier);
         }
@@ -80,7 +79,7 @@ public sealed class CloneDetector(ICakeContext cakeContext, IPathService pathSer
 
         var exitCode = Detect(scope, settings);
 
-        if (!_cakeContext.FileExists(reportFile) || !_cakeContext.FileExists(sarifFile))
+        if (!_cakeContext.FileExists(reportFile))
         {
             throw new CakeException(string.Create(CultureInfo.InvariantCulture, $"jscpd wrote no report for '{scope.Name}' (exit code {exitCode})."));
         }
@@ -121,7 +120,6 @@ public sealed class CloneDetector(ICakeContext cakeContext, IPathService pathSer
             : throw new CakeException($"Expected a version 2 clone baseline at {path.FullPath}.");
     }
 
-    /// <summary>jscpd writes token fingerprints to the baseline copy. SARIF still identifies whole lines.</summary>
     private async Task<IReadOnlyList<string>> FindStaleFingerprintsAsync(JsonObject baseline, FilePath copy)
     {
         var found = await ReadBaselineAsync(copy);

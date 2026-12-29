@@ -233,7 +233,8 @@ above runs it: `dotnet run --file tools.cs -- build --target VerifyClones`.
 `VerifyClones` requires a version 2 baseline for each gated scope. In one scan, jscpd marks new clones against a
 copy under `artifacts/clones/` and rewrites that copy with the current token fingerprints and counts. The target
 names each committed fingerprint with fewer copies than recorded. Only `UpdateCloneBaselines` rewrites the
-committed baselines. A pull request whose baseline gains a
+committed baselines. Before cleaning up or writing each scope's JSON report, both targets
+refuse linked directories from `artifacts/` through the scope folder. A pull request whose baseline gains a
 fingerprint or a higher count accounts for each gain in its body, the same way a new suppression is called
 out. A duplicate that existed before and that the change only moved, renamed or re-tokened maps to the old
 fingerprint it replaces, with the fragments' locations before and after. Any other gain is a new clone: the

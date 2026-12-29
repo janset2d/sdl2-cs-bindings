@@ -24,7 +24,6 @@ internal static class CloneGateWorld
         {
             var folder = "artifacts/clones/" + scope;
             world.WithTextFile(folder + "/jscpd-report.json", Report(newClone && scope == "tests"));
-            world.WithTextFile(folder + "/jscpd-report.sarif", """{ "runs": [{ "results": [{ "partialFingerprints": { "jscpdCloneHash/v1": "e94dfa86e80549d2" } }] }] }""");
         }
 
         world.WithTextFile("artifacts/clones/product/baseline.json", Baseline(Known, "1"));
