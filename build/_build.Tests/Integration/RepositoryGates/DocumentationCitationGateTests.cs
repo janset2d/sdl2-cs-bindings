@@ -48,6 +48,6 @@ public sealed partial class DocumentationCitationGateTests
 
     [GeneratedRegex(
         @"\bTask [0-9]+\b|\bdesign §|\bADR-[0-9]{3,4}\b|\bQ[0-9]{3}\b|(?<![A-Za-z])(?:(?i:constitution)|[Aa]uto_?[Vv]erify)(?![A-Za-z])",
-        RegexOptions.None, Timeout.Infinite)]
+        RegexOptions.CultureInvariant, Timeout.Infinite)]
     private static partial Regex Residue();
 }
