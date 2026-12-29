@@ -75,7 +75,8 @@ jobs:
         shell: bash
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD -- src/native 'src/**/*.csproj' 'src/Directory.Build.*' \
-            build/_build/Targets/{Harvest,ConsolidateHarvest,Package,PackageConsumerSmoke,LinuxRuntimeSmoke,VerifyGlibcFloor,NativeSmoke} \
+            build/_build/EntryPoint.cs build/_build/Build.csproj build/_build/Host \
+            build/_build/Targets/{ResolveVersionsFromManifest,Harvest,ConsolidateHarvest,Package,PackageConsumerSmoke,LinuxRuntimeSmoke,VerifyGlibcFloor,NativeSmoke} \
             build/_build/Data/{Harvest,Manifest,NativePackageMetadata,ProjectMetadata,Versions} \
             build/_build/Tools/{Docker,Dumpbin,ForwardingLibrary,Ldd,NativeSmoke,Otool,Readelf,Tar,Vcpkg} \
             build/_build/Validation/{Conventions,Harvesting,Manifest,NativeSmoke,Packaging,Vcpkg,Versioning} \
