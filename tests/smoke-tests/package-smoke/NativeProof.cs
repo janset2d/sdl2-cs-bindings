@@ -56,7 +56,7 @@ internal static class NativeProof
 
         foreach (var package in packages)
         {
-            await CheckPackageAsync(package, prefix, loaded, core is not null);
+            await CheckPackageAsync(package, prefix, loaded);
         }
 
         if (loaded.Count != 0)
@@ -67,11 +67,9 @@ internal static class NativeProof
         return paths;
     }
 
-    private static async Task CheckPackageAsync(string package, string prefix, Dictionary<string, string> loaded, bool externalCore)
+    private static async Task CheckPackageAsync(string package, string prefix, Dictionary<string, string> loaded)
     {
-#if NET8_0
-        using var archive = ZipFile.OpenRead(package);
-#elif NETFRAMEWORK
+#if NETFRAMEWORK
         using var archive = await ZipFile.OpenReadAsync(package);
 #else
         await using var archive = await ZipFile.OpenReadAsync(package);
@@ -85,13 +83,6 @@ internal static class NativeProof
 
         foreach (var entry in files)
         {
-            // A replacement supplies the real Core. A forwarding library still comes from the package.
-            if (externalCore && Path.GetFileName(package).StartsWith("Janset.SDL2.Core.Native.", StringComparison.OrdinalIgnoreCase)
-                && entry.Name is not ("libSDL2.so" or "libSDL2.dylib"))
-            {
-                continue;
-            }
-
             if (!loaded.TryGetValue(entry.Name, out var path))
             {
                 throw new InvalidOperationException($"Missing {entry.Name} among loaded images [{string.Join(", ", loaded.Values)}].");
@@ -114,11 +105,7 @@ internal static class NativeProof
         var actual = await File.ReadAllBytesAsync(path);
         return hash.ComputeHash(expected).SequenceEqual(hash.ComputeHash(actual));
 #else
-#if NET8_0
-        await using var expected = entry.Open();
-#else
         await using var expected = await entry.OpenAsync();
-#endif
         await using var actual = File.OpenRead(path);
         var bytes = await SHA256.HashDataAsync(actual);
         return (await SHA256.HashDataAsync(expected)).SequenceEqual(bytes);

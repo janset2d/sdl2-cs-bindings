@@ -43,13 +43,4 @@
     <PackageReference Include="Janset.SDL2.Net" Condition="'$(ConsumerCase)' != 'removed'" />
   </ItemGroup>
   <Import Project="$(ConsumerSource)/ExternalCore.props" Condition="'$(ConsumerCase)' == 'external'" />
-  <Target Name="CheckStandardAssets" AfterTargets="ResolveReferences" Condition="'$(TargetFramework)' == 'net8.0'">
-    <ItemGroup>
-      <_Binding Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.AssetType)' == 'runtime' and $([System.String]::Copy('%(ReferenceCopyLocalPaths.NuGetPackageId)').StartsWith('Janset.SDL'))" />
-    </ItemGroup>
-    <Error Condition="'@(_Binding)' == ''" Text="No binding assemblies restored for net8.0." />
-    <Error Condition="'%(_Binding.PathInPackage)' != 'lib/netstandard2.0/%(_Binding.Filename)%(_Binding.Extension)'"
-           Text="Expected the .NET Standard asset for %(_Binding.NuGetPackageId), got %(_Binding.PathInPackage)." />
-    <Message Importance="high" Text="net8.0 uses %(_Binding.PathInPackage)" />
-  </Target>
 </Project>
