@@ -57,7 +57,8 @@ dotnet run --file tools.cs -- setup --source=remote-nuget --wave 2.32.0-preview.
 dotnet run --file tools.cs -- setup --source=remote-github
 ```
 
-Both feeds take the exact Core version with `--wave`. Without it, setup selects the newest Core.
+Both feeds take the exact Core version with `--wave`. Without it, setup selects the newest listed Core;
+an unlisted one needs its exact version.
 Each family needs one managed and native pair at the same version, with Core's repository commit
 and prerelease label. Each managed satellite dependency on Core must start at that Core version.
 An incomplete or ambiguous wave fails and lists the candidates. Setup never falls back to an older wave.

@@ -329,11 +329,19 @@ namespace Tools
             string directory, string logPath, CancellationToken cancellationToken)
         {
             var packages = Directory.CreateDirectory(Path.Combine(directory, "packages")).FullName;
-            var resource = await Shared.GetPackageSourceAsync(feed, token, cancellationToken);
+            var repository = Shared.GetPackageSource(feed, token);
+            var resource = await repository.GetResourceAsync<FindPackageByIdResource>(cancellationToken);
+            var listed = await repository.GetResourceAsync<PackageMetadataResource>(cancellationToken);
+
+            if (resource is null || listed is null)
+            {
+                throw new InvalidOperationException($"The source '{feed}' does not provide package lookup.");
+            }
+
             await using var log = new StreamWriter(logPath);
             await log.WriteLineAsync($"# feed={feed} wave={wave ?? "latest"}".AsMemory(), cancellationToken);
             using var cache = new SourceCacheContext { NoCache = true };
-            var resolver = new PublishedWave(resource, cache, packages, log, cancellationToken);
+            var resolver = new PublishedWave(resource, listed, cache, packages, log, cancellationToken);
             var versions = await resolver.ResolveAsync(families, wave);
 
             var packageVersions = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -380,8 +388,8 @@ namespace Tools
 
     }
 
-    internal sealed class PublishedWave(FindPackageByIdResource resource, SourceCacheContext cache, string packages,
-        TextWriter log, CancellationToken cancellationToken)
+    internal sealed class PublishedWave(FindPackageByIdResource resource, PackageMetadataResource listed, SourceCacheContext cache,
+        string packages, TextWriter log, CancellationToken cancellationToken)
     {
         private sealed record CorePackage(string Id, NuGetVersion Version, string Commit);
 
@@ -408,7 +416,7 @@ namespace Tools
             var id = Shared.ManagedPackageId(family);
             var nativeId = Shared.NativePackageId(family);
             var versions = await VersionsAsync(id);
-            var version = (wave is null ? versions.FirstOrDefault() : versions.SingleOrDefault(v => v.ToNormalizedString() == wave))
+            var version = (wave is null ? await NewestListedAsync(id) : versions.SingleOrDefault(v => v.ToNormalizedString() == wave))
                 ?? throw new InvalidDataException($"Missing {id} {wave ?? "latest"}. Candidates: {Candidates(versions)}.");
 
             var natives = await VersionsAsync(nativeId);
@@ -508,6 +516,13 @@ namespace Tools
             await log.WriteLineAsync($"discover {id}");
             var versions = await resource.GetAllVersionsAsync(id, cache, NullLogger.Instance, cancellationToken);
             return [.. versions.OrderDescending<NuGetVersion>(VersionComparer.Default)];
+        }
+
+        /// <summary>A bad wave is unlisted, never deleted. Only its exact version still selects it.</summary>
+        private async Task<NuGetVersion?> NewestListedAsync(string id)
+        {
+            var found = await listed.GetMetadataAsync(id, includePrerelease: true, includeUnlisted: false, cache, NullLogger.Instance, cancellationToken);
+            return found.Select(package => package.Identity.Version).OrderDescending<NuGetVersion>(VersionComparer.Default).FirstOrDefault();
         }
 
         private string PackagePath(string id, NuGetVersion version) => Path.Combine(packages, $"{id}.{version.ToNormalizedString()}.nupkg");
@@ -1214,13 +1229,7 @@ namespace Tools
         {
             var platform = ResolvePlatformTag();
             var runId = DateTimeOffset.UtcNow.ToString("yyyyMMddTHHmmssZ", CultureInfo.InvariantCulture);
-            var logDir = Path.Combine(repoRoot, ".logs", "tools", $"{platform}-{subcommandTag}-{runId}");
-
-            if (Directory.Exists(logDir))
-            {
-                Directory.Delete(logDir, recursive: true);
-            }
-
+            var logDir = Path.Combine(repoRoot, ".logs", "tools", $"{platform}-{subcommandTag}-{runId}-{Guid.NewGuid().ToString("N")[..8]}");
             Directory.CreateDirectory(logDir);
             return logDir;
         }
@@ -1538,7 +1547,7 @@ namespace Tools
             return null;
         }
 
-        public static async Task<FindPackageByIdResource> GetPackageSourceAsync(string feedUrl, string? authToken, CancellationToken cancellationToken)
+        public static SourceRepository GetPackageSource(string feedUrl, string? authToken)
         {
             var packageSource = new PackageSource(feedUrl);
 
@@ -1552,9 +1561,7 @@ namespace Tools
                     validAuthenticationTypesText: null);
             }
 
-            var repository = Repository.Factory.GetCoreV3(packageSource);
-            return await repository.GetResourceAsync<FindPackageByIdResource>(cancellationToken)
-                ?? throw new InvalidOperationException($"The source '{feedUrl}' does not provide package lookup.");
+            return Repository.Factory.GetCoreV3(packageSource);
         }
 
         public static string DescribeNuGetFailure(Exception exception, string feed)
