@@ -109,12 +109,31 @@ A program that brings its own library, on any framework, keeps ours out with
 
 ## Unix identity and visibility
 
-Unix native payloads travel as per-package tar.gz archives. ZIP-based NuGet packages cannot preserve
-the symlink chains that SONAME and dylib identities need. The shared
-[consumer targets](../../src/native/_shared/Janset.SDL2.Native.Common.targets) extract the archive at
-consumer build time. A package-specific tarball name prevents collisions when NuGet flattens native assets.
-macOS install names use `@rpath`; Linux symlink chains retain the versioned identity.
-Evidence: internal research, 2026-04-22, "Unix Native Identity Strategy — vcpkg, SDL2 Family, Overlay Ports, and the Single-File Question".
+Harvest resolves the links that vcpkg installed to find the one real file of each library. Even for
+`--library`, it reads the dependencies of the whole generation first. This gives a Core-only harvest
+the same names as a complete one. The manifest's `name` supplies the import name used by the generator.
+For example, an import of `SDL2` looks for `libSDL2.so` on Linux and `libSDL2.dylib` on macOS.
+
+- If another library in the generation links to this library, or the manifest marks it as
+  `core_lib`, keep the SONAME on Linux or the file name from the install name on macOS.
+  When the import asks for a different name, build a forwarding library beside it under that name.
+- Otherwise copy the real file once under the name the import asks for.
+
+The rule has no library-specific code. Every real file keeps the installed bytes. Harvest refuses
+missing libraries, conflicting names and references to an installed alias in place of the identity.
+On macOS both the identity and references within the generation must start with `@rpath/` or
+`@loader_path/`. The independent rule that a satellite may link only Core and permitted system
+libraries still applies.
+
+On Linux the forwarder's SONAME is the import file name. Its only NEEDED entry is the real file,
+its RUNPATH is `$ORIGIN`, and its GNU_STACK is present and non-executable. It defines no functions
+and requires no glibc version. On macOS it identifies itself under `@rpath`, re-exports the real
+library, searches `@loader_path` and targets the selected architecture with minimum macOS 11.0.
+Harvest reads these properties back from the linker output.
+
+These names let the imports and satellites reach one Core in a normal installation. The system
+loader still controls the process. A preloaded Core, a search path such as `LD_LIBRARY_PATH` or
+a missing package file can lead it to another copy. See [the package decision](../adr/0014-plain-native-files.md).
 
 `-fvisibility=hidden` reduces exports from static dependencies. Explicit default-visibility annotations
 can still expose them. Windows PE exports are opt-in; macOS two-level namespaces isolate symbol lookup;
@@ -129,6 +148,6 @@ Linux static dependencies linked into shared objects require position-independen
 
 The [C smoke harness](../../tests/smoke-tests/native-smoke/) uses CMake and vcpkg to prove
 OS-level loading and initialization without managed interop. It remains IDE-debuggable.
-Package consumer smoke then checks the actual NuGet restore, native extraction and P/Invoke path.
+Package consumer smoke then checks the actual NuGet restore, loaded files and P/Invoke path.
 [Maintenance](../engineering/native-dependency-maintenance.md) owns update procedures and platform checks;
 [quality gates](../engineering/quality-gates.md) owns completion evidence.
