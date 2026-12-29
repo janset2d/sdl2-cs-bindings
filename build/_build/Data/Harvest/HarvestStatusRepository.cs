@@ -21,6 +21,23 @@ public sealed partial class HarvestStatusRepository(
     private readonly IRuntimeProfile _runtimeProfile = runtimeProfile ?? throw new ArgumentNullException(nameof(runtimeProfile));
     private readonly TimeProvider _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
 
+    public async Task<HarvestStatistics> LoadSuccessfulAsync(string libraryName, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(libraryName);
+        ct.ThrowIfCancellationRequested();
+        var path = _pathService.GetHarvestLibraryRidStatusFile(libraryName, _runtimeProfile.Rid);
+        var status = await _cakeContext.ToJsonAsync<RidHarvestStatus>(path);
+        ct.ThrowIfCancellationRequested();
+
+        if (!status.Success || status.LibraryName != libraryName || status.Rid != _runtimeProfile.Rid ||
+            status.Triplet != _runtimeProfile.Triplet || status.Statistics?.InstalledFiles is null)
+        {
+            throw new CakeException($"Invalid harvest receipt for '{libraryName}' on '{_runtimeProfile.Rid}'.");
+        }
+
+        return status.Statistics;
+    }
+
     /// <summary>
     /// Cleans the current RID's payload (runtime tree + status file + RID-scoped license tree)
     /// and the cross-RID consolidated receipts (consolidated license dir + harvest-manifest +

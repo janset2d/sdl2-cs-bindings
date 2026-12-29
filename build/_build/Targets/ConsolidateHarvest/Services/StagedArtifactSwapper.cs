@@ -29,7 +29,7 @@ public sealed class StagedArtifactSwapper(ICakeContext cakeContext)
             return;
         }
 
-        var backup = new FilePath($"{final.FullPath}.{Guid.NewGuid():N}.bak");
+        var backup = new FilePath(BackupName(final));
         MoveWithRollback(final, temp, backup, static (system, source, destination) => system.GetFile(source).Move(destination));
     }
 
@@ -49,9 +49,11 @@ public sealed class StagedArtifactSwapper(ICakeContext cakeContext)
             return;
         }
 
-        var backup = new DirectoryPath($"{final.FullPath}.{Guid.NewGuid():N}.bak");
+        var backup = new DirectoryPath(BackupName(final));
         MoveWithRollback(final, temp, backup, static (system, source, destination) => system.GetDirectory(source).Move(destination));
     }
+
+    private static string BackupName(Cake.Core.IO.Path final) => $"{final.FullPath}.{Guid.NewGuid():N}.bak";
 
     private void MoveWithRollback<TPath>(TPath final, TPath temp, TPath backup, Action<IFileSystem, TPath, TPath> move)
         where TPath : Cake.Core.IO.Path

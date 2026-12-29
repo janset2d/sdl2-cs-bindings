@@ -1,4 +1,3 @@
-using Build.Data;
 using Build.Targets.OtoolAnalyze;
 using Build.Tests.Fixtures;
 
@@ -55,9 +54,12 @@ public sealed class OtoolAnalyzeTaskScenarios
     }
 
     [Test]
-    public async Task RunAsync_Should_Walk_Vcpkg_When_Dll_Is_Empty_And_Triplet_Exists()
+    public async Task RunAsync_Should_Analyze_The_Selected_Triplet_When_Both_Architectures_Are_Installed()
     {
+        var manifest = ManifestFixture.RealManifest;
         var world = FakeCakeWorld.CreateOsx()
+            .WithManifestObject(manifest with { Runtimes = [.. manifest.Runtimes.OrderBy(r => r.Rid, StringComparer.Ordinal)] })
+            .WithTextFile("vcpkg_installed/arm64-osx-hybrid/lib/other.dylib", "other architecture")
             .WithProcessResult("otool", exitCode: 0,
                 stdOut: "vcpkg_installed/x64-osx-hybrid/lib/libfoo.dylib:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1319.100.3)\n")
             .WithToolPath("/usr/bin/otool")
@@ -69,6 +71,7 @@ public sealed class OtoolAnalyzeTaskScenarios
         await Assert.That(result.Success).IsTrue();
         await Assert.That(world.AnsiConsole.Output).Contains("Analyzing Vcpkg Libraries");
         await Assert.That(world.AnsiConsole.Output).Contains("Found vcpkg libraries for triplet");
+        await Assert.That(world.ProcessInvocations.Single().Arguments).Contains("x64-osx-hybrid/lib/libfoo.dylib");
     }
 
     [Test]
@@ -99,6 +102,6 @@ public sealed class OtoolAnalyzeTaskScenarios
     private static TargetTestHost<OtoolAnalyzeTask> CreateHost(FakeCakeWorld world)
     {
         return new TargetTestHost<OtoolAnalyzeTask>(world)
-            .WithServices(services => services.AddData().AddOtoolAnalyzeTarget());
+            .WithServices(services => services.AddOtoolAnalyzeTarget());
     }
 }

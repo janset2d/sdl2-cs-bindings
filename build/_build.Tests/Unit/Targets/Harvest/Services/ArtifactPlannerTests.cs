@@ -45,10 +45,11 @@ public sealed class ArtifactPlannerTests
         const string root = "/repo/vcpkg_installed/x64-linux-hybrid/lib";
         var elf = FixtureLoader.Load("NativeTools/readelf.txt");
         const string source = "libSDL2.so.0.123";
-        SeedPackageInfo(world, "sdl2", _linuxProfile.Triplet, [$"lib/{source}"], []);
+        SeedPackageInfo(world, "sdl2", _linuxProfile.Triplet, [$"lib/{source}", "lib/libSDL2.source"], []);
         SeedPackageInfo(world, "sdl2-image", _linuxProfile.Triplet, ["lib/libSDL2_image.so.1.2"], []);
         world
             .WithTextFile($"{root}/{source}", "core")
+            .WithTextFile($"{root}/libSDL2.source", "not a library")
             .WithTextFile($"{root}/libSDL2_image.so.1.2", "satellite")
             .WithProcessResult("readelf", $"-d -lW \"{root}/{source}\"", 0, elf.Replace("libforward.so", "libSDL2.so.0", StringComparison.Ordinal))
             .WithProcessResult("readelf", $"-d -lW \"{root}/libSDL2_image.so.1.2\"", 0,

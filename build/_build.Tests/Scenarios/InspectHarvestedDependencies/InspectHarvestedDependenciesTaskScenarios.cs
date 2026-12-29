@@ -24,7 +24,11 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
     }
 
     [Test]
-    public async Task RunAsync_Should_Run_Dumpbin_Against_Native_Dir_On_Windows_Without_Extraction()
+    [Arguments(true, "SDL2", "win-x64", "dumpbin.exe")]
+    [Arguments(false, "SDL2", "win-x64", null)]
+    [Arguments(true, "SDL2_image", "win-x64", null)]
+    [Arguments(true, "SDL2", "win-x86", null)]
+    public async Task RunAsync_Should_Run_Dumpbin_Only_For_A_Matching_Successful_Harvest(bool success, string library, string rid, string? scanner)
     {
         var world = FakeCakeWorld.CreateWindows()
             .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
@@ -33,12 +37,13 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
             .WithToolPath("C:/dumpbin/dumpbin.exe")
             .WithTextFile("artifacts/harvest_output/SDL2/runtimes/win-x64/native/SDL2.dll", "fake binary");
 
+        var receipt = WindowsStatus with { LibraryName = library, Rid = rid, Success = success };
+        world.WithTextFile("artifacts/harvest_output/SDL2/rid-status/win-x64.json", world.CakeContext.SerializeJson(receipt));
         var host = CreateHost(world);
         var result = await host.RunAsync();
 
-        await Assert.That(result.Success).IsTrue();
-        await Assert.That(world.ProcessInvocations).Contains(p => p.Command.FullPath.Contains("dumpbin", StringComparison.Ordinal));
-        await Assert.That(world.ProcessInvocations).DoesNotContain(p => p.Command.FullPath.Contains("tar", StringComparison.Ordinal));
+        await Assert.That(world.ProcessInvocations.SingleOrDefault()?.Command.GetFilename().FullPath).IsEqualTo(scanner);
+        await Assert.That(result.Exception?.Message).IsEqualTo(scanner is null ? "Invalid harvest receipt for 'SDL2' on 'win-x64'." : null);
     }
 
     [Test]
@@ -70,12 +75,22 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
     }
 
     [Test]
-    public async Task RunAsync_Should_Throw_When_Only_The_Forwarder_Remains()
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RunAsync_Should_Refuse_A_Forwarder_Or_Unrecorded_File_In_Place_Of_The_Real_Library(bool stale)
     {
         var world = FakeCakeWorld.CreateLinux()
             .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
             .WithLibraries("SDL2")
+            .WithToolPath("ldd", "/usr/bin/ldd")
+            .WithProcessResult("ldd", 0, "    libc.so.6 => /lib/libc.so.6 (0x1234)\n")
             .WithTextFile("artifacts/harvest_output/SDL2/runtimes/linux-x64/native/libSDL2.so", "forwarder");
+
+        if (stale)
+        {
+            world.WithTextFile("artifacts/harvest_output/SDL2/runtimes/linux-x64/native/libSDL2-2.0.so", "stale");
+        }
+
         WriteStatus(world, "linux-x64", "libSDL2-2.0.so.0", "libSDL2.so");
 
         await CheckMissingPrimaryAsync(world);
@@ -102,6 +117,7 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
             .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
             .WithLibraries("SDL2")
             .WithTextFile("artifacts/harvest_output/SDL2/runtimes/win-x64/native/README.txt", "no primary here");
+        WriteStatus(world, "win-x64", "SDL2.dll", null);
 
         await CheckMissingPrimaryAsync(world);
     }
@@ -152,11 +168,15 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
         await Assert.That(world.ProcessInvocations.Single(p => p.Command.FullPath.Contains(tool, StringComparison.Ordinal)).Arguments).Contains(real);
     }
 
-    private static void WriteStatus(FakeCakeWorld world, string rid, string name, string alias)
+    private static RidHarvestStatus WindowsStatus => CakeJsonExtensions.DeserializeJson<RidHarvestStatus>(FixtureLoader.Load("Harvest/rid-status-success-win-x64.json"))
+        ?? throw new InvalidDataException("Missing Windows harvest status.");
+
+    private static void WriteStatus(FakeCakeWorld world, string rid, string name, string? alias)
     {
-        var status = CakeJsonExtensions.DeserializeJson<RidHarvestStatus>(FixtureLoader.Load("Harvest/rid-status-success-linux-x64.json"))!;
+        var status = WindowsStatus;
         var statistics = status.Statistics! with { InstalledFiles = new Dictionary<string, string>(StringComparer.Ordinal) { [name] = name }, Forwarder = alias };
-        world.WithTextFile($"artifacts/harvest_output/SDL2/rid-status/{rid}.json", world.CakeContext.SerializeJson(status with { Rid = rid, Statistics = statistics }));
+        var receipt = status with { LibraryName = "SDL2", Rid = rid, Triplet = world.CreateBuildContext().Runtime.Triplet, Statistics = statistics };
+        world.WithTextFile($"artifacts/harvest_output/SDL2/rid-status/{rid}.json", world.CakeContext.SerializeJson(receipt));
     }
 
     private static TargetTestHost<InspectHarvestedDependenciesTask> CreateHost(FakeCakeWorld world)

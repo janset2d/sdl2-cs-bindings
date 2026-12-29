@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Xml.Linq;
+using Build.Host.Paths;
 using Build.Host.Runtime;
 using Build.Validation.Conventions;
 using Cake.Common.IO;
@@ -15,9 +16,10 @@ internal sealed class PreviousWave(ICakeContext context, IRuntimeProfile runtime
 {
     internal const string Version = "0.0.0-prior";
 
-    internal async Task CreateAsync(DirectoryPath feed, DirectoryPath previous, Dictionary<string, string> current)
+    internal async Task CreateAsync(IPathService paths, DirectoryPath previous, IReadOnlyDictionary<string, string> current)
     {
         context.EnsureDirectoryExists(previous);
+        var packages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var (key, version) in current)
         {
@@ -26,16 +28,19 @@ internal sealed class PreviousWave(ICakeContext context, IRuntimeProfile runtime
                 throw new CakeException($"{key} version {version} must follow {Version}.");
             }
 
-            foreach (var id in new[] { FamilyIdentifierConventions.ManagedPackageId(key), FamilyIdentifierConventions.NativePackageId(key) })
-            {
-                var copy = previous.CombineWithFilePath($"{id}.{Version}.nupkg");
-                context.CopyFile(feed.CombineWithFilePath($"{id}.{version}.nupkg"), copy);
-                await ChangeAsync(copy);
-            }
+            packages.Add(FamilyIdentifierConventions.ManagedPackageId(key), version);
+            packages.Add(FamilyIdentifierConventions.NativePackageId(key), version);
+        }
+
+        foreach (var (id, version) in packages)
+        {
+            var copy = previous.CombineWithFilePath($"{id}.{Version}.nupkg");
+            context.CopyFile(paths.GetPackageOutputFile(id, version), copy);
+            await ChangeAsync(copy, packages);
         }
     }
 
-    private async Task ChangeAsync(FilePath copy)
+    private async Task ChangeAsync(FilePath copy, Dictionary<string, string> packages)
     {
         await using var stream = context.FileSystem.GetFile(copy).Open(FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         await using var archive = new ZipArchive(stream, ZipArchiveMode.Update);
@@ -47,11 +52,14 @@ internal sealed class PreviousWave(ICakeContext context, IRuntimeProfile runtime
             var ns = document.Root!.Name.Namespace;
             document.Descendants(ns + "version").Single().Value = Version;
 
-            var dependencies = document.Descendants(ns + "dependency").Where(item => item.Attribute("id")!.Value.StartsWith("Janset.", StringComparison.Ordinal));
-
-            foreach (var dependency in dependencies)
+            foreach (var dependency in document.Descendants(ns + "dependency"))
             {
-                dependency.SetAttributeValue("version", $"[{Version}]");
+                var id = dependency.Attribute("id")?.Value ?? throw new InvalidDataException($"Missing dependency ID in {copy}.");
+
+                if (packages.ContainsKey(id))
+                {
+                    dependency.SetAttributeValue("version", $"[{Version}]");
+                }
             }
 
             xml.SetLength(0);

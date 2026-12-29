@@ -89,7 +89,7 @@ public abstract class VcpkgTool<TSettings> : Tool<TSettings> where TSettings : V
 
         if (settings.DownloadsRoot != null)
         {
-            builder.AppendSwitch("--downloads-root", settings.DownloadsRoot.MakeAbsolute(_environment).FullPath);
+            builder.AppendSwitchQuoted("--downloads-root", settings.DownloadsRoot.MakeAbsolute(_environment).FullPath);
         }
 
         if (settings.ClassicMode == true)
@@ -99,12 +99,12 @@ public abstract class VcpkgTool<TSettings> : Tool<TSettings> where TSettings : V
 
         foreach (var overlayPort in settings.OverlayPorts)
         {
-            builder.AppendSwitch("--overlay-ports", overlayPort.MakeAbsolute(_environment).FullPath);
+            builder.AppendSwitchQuoted("--overlay-ports", overlayPort.MakeAbsolute(_environment).FullPath);
         }
 
         foreach (var overlayTriplet in settings.OverlayTriplets)
         {
-            builder.AppendSwitch("--overlay-triplets", overlayTriplet.MakeAbsolute(_environment).FullPath);
+            builder.AppendSwitchQuoted("--overlay-triplets", overlayTriplet.MakeAbsolute(_environment).FullPath);
         }
 
         foreach (var binarySource in settings.BinarySources)
@@ -120,22 +120,22 @@ public abstract class VcpkgTool<TSettings> : Tool<TSettings> where TSettings : V
 
         if (settings.BuildTreesRoot != null)
         {
-            builder.AppendSwitch("--x-buildtrees-root", settings.BuildTreesRoot.MakeAbsolute(_environment).FullPath);
+            builder.AppendSwitchQuoted("--x-buildtrees-root", settings.BuildTreesRoot.MakeAbsolute(_environment).FullPath);
         }
 
         if (settings.InstallRoot != null)
         {
-            builder.AppendSwitch("--x-install-root", settings.InstallRoot.MakeAbsolute(_environment).FullPath);
+            builder.AppendSwitchQuoted("--x-install-root", settings.InstallRoot.MakeAbsolute(_environment).FullPath);
         }
 
         if (settings.ManifestRoot != null)
         {
-            builder.AppendSwitch("--x-manifest-root", settings.ManifestRoot.MakeAbsolute(_environment).FullPath);
+            builder.AppendSwitchQuoted("--x-manifest-root", settings.ManifestRoot.MakeAbsolute(_environment).FullPath);
         }
 
         if (settings.PackagesRoot != null)
         {
-            builder.AppendSwitch("--x-packages-root", settings.PackagesRoot.MakeAbsolute(_environment).FullPath);
+            builder.AppendSwitchQuoted("--x-packages-root", settings.PackagesRoot.MakeAbsolute(_environment).FullPath);
         }
 
         if (!string.IsNullOrWhiteSpace(settings.AssetSources))

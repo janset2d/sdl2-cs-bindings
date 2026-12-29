@@ -7,6 +7,8 @@ namespace Build.Tools.ForwardingLibrary;
 public sealed class ForwardingLibraryTool(ICakeContext context)
     : Tool<ForwardingLibrarySettings>(context.FileSystem, context.Environment, context.ProcessRunner, context.Tools)
 {
+    internal static readonly Version MinimumMacOSVersion = new(11, 0);
+
     private readonly PlatformFamily _platform = context.Environment.Platform.Family;
     private readonly string _compiler = Compiler(context.Environment);
 
@@ -74,7 +76,7 @@ public sealed class ForwardingLibraryTool(ICakeContext context)
         return new ProcessArgumentBuilder()
             .Append("-arch")
             .Append(settings.MacOSArchitecture)
-            .Append("-mmacosx-version-min=11.0 -dynamiclib -o")
+            .Append($"-mmacosx-version-min={MinimumMacOSVersion} -dynamiclib -o")
             .AppendQuoted(settings.Output.FullPath)
             .Append("-install_name")
             .AppendQuoted($"@rpath/{settings.ForwardedName}")

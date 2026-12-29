@@ -4,7 +4,6 @@ using Build.Host.Runtime;
 using Build.Results;
 using Build.Targets.Harvest.Models;
 using Build.Tools.Vcpkg;
-using Build.Tools.Vcpkg.Settings;
 using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
@@ -199,7 +198,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
 
         foreach (var library in manifest.LibraryManifests)
         {
-            var info = GetPackageInfo(library.VcpkgName, ct);
+            var info = _context.VcpkgPackageInfo(library.VcpkgName, _profile.Triplet, _pathService, ct);
 
             if (info.TryGetError(out var error))
             {
@@ -229,7 +228,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
                 continue;
             }
 
-            var info = GetPackageInfo(package, ct);
+            var info = _context.VcpkgPackageInfo(package, _profile.Triplet, _pathService, ct);
 
             if (info.TryGetError(out var error))
             {
@@ -262,19 +261,4 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
     private static bool IsLicense(FilePath f) =>
         f.Segments.Contains("share", StringComparer.OrdinalIgnoreCase) &&
         f.GetFilename().FullPath.Equals("copyright", StringComparison.OrdinalIgnoreCase);
-
-    private Result<VcpkgPackageInfo, VcpkgPackageInfoError> GetPackageInfo(string packageName, CancellationToken ct)
-    {
-        ct.ThrowIfCancellationRequested();
-        return _context.VcpkgPackageInfo(
-            packageName,
-            _profile.Triplet,
-            _pathService.GetVcpkgInstalledDir,
-            new VcpkgPackageInfoSettings(_pathService.VcpkgRoot)
-            {
-                InstallRoot = _pathService.GetVcpkgInstalledDir,
-                Installed = true,
-                JsonOutput = true,
-            });
-    }
 }
