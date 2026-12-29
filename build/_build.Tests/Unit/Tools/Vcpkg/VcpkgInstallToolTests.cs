@@ -1,5 +1,6 @@
 using Build.Tests.Fixtures;
 using Build.Tools.Vcpkg;
+using Build.Tools.Vcpkg.Settings;
 
 namespace Build.Tests.Unit.Tools.Vcpkg;
 
@@ -16,6 +17,21 @@ public sealed class VcpkgInstallToolTests
             .ThrowsExactly<ArgumentException>();
 
         await Assert.That(exception!.ParamName).IsEqualTo("packages");
+    }
+
+    [Test]
+    public async Task Install_Should_Use_The_Repository_Before_Path()
+    {
+        const string own = "/repo/external/vcpkg/vcpkg";
+        var world = FakeCakeWorld.CreateLinux("/repo")
+            .WithTextFile(own, string.Empty)
+            .WithTextFile("/usr/local/bin/vcpkg", string.Empty)
+            .WithToolPath("/usr/local/bin/vcpkg")
+            .WithProcessResult("vcpkg", exitCode: 0, stdOut: "");
+
+        new VcpkgInstallTool(world.CakeContext).Install(new VcpkgInstallSettings("/repo/external/vcpkg"));
+
+        await Assert.That(world.ProcessInvocations.Single().Command.FullPath).IsEqualTo(own);
     }
 
     [Test]

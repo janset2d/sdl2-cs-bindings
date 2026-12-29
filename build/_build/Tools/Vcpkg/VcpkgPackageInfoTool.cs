@@ -36,7 +36,7 @@ public sealed class VcpkgPackageInfoTool(ICakeContext cakeContext) : VcpkgTool<V
 
         try
         {
-            Run(settings, builder, processSettings, process =>
+            RunFromRoot(settings, builder, processSettings, process =>
             {
                 packageInfoOutputLinesError = [.. process.GetStandardError()];
                 packageInfoOutputLines = [.. process.GetStandardOutput()];
