@@ -260,6 +260,9 @@ Markdown-only changes. It calls the reusable [build-host workflow](../../.github
 and [binding checks](../../.github/workflows/binding-checks.yml); workflow lint runs alongside them.
 The binding checks refuse stale generation stamps and pack each family with package validation.
 The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
+Every job installs the same .NET: the SDK of `global.json` and the older one that we support.
+An `if` or a loop in a `run` block, another language than bash and PowerShell, and a new script file fail the build-host suite; the
+[baseline](../../build/_build.Tests/Integration/RepositoryGates/workflow-scripts.baseline) names what is left, with the reason, and only shrinks.
 Every job in these workflows has a time limit. A test run that executes no test fails by itself. Checks that do not
 depend on each other also run after another one failed, so one run shows every failure.
 

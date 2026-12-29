@@ -8,8 +8,10 @@ The [Cake host](../../build/_build/) is target-centric with a contract-centric d
 
 ## Cake host and local orchestration
 
-The Cake host is the CI production pipeline for native harvesting, packaging and validation.
-Day-to-day orchestration lives in [tools.cs](../../tools.cs): setup, `ci-sim`, `harvest-linux` and Cake passthrough.
+Build, test, packaging and release logic lives in Cake targets or [tools.cs](../../tools.cs). A workflow, an action or a script
+prepares a machine, moves artifacts, passes values to GitHub and calls a command. A script file is for the place where .NET
+cannot run yet. [A gate](../engineering/quality-gates.md#ci) refuses the rest: there it is untyped, untested and runs only on a runner.
+Day-to-day orchestration lives in `tools.cs`: setup, `ci-sim`, `harvest-linux` and Cake passthrough.
 Direct Cake calls are for CI debugging and target discovery. [Quality gates](../engineering/quality-gates.md)
 owns commands; [workflow](../engineering/workflow.md#isolated-checkouts) owns checkout restrictions.
 
