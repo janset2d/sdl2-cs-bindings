@@ -8,26 +8,16 @@ namespace Build.Tests.Integration.RepositoryGates;
 public sealed partial class RoadmapGateTests
 {
     [Test]
-    [Arguments("Known gaps")]
-    [Arguments("Backlog")]
-    public async Task Entries_Should_Name_Their_Issue(string section)
+    public async Task Roadmap_Should_Link_The_Board_And_Name_No_Single_Issue()
     {
-        var roadmap = RepositoryFiles.ReadText("docs/ROADMAP.md")!.ReplaceLineEndings("\n") + "\n";
-        var text = Section().Split(roadmap).Single(part => part.Split('\n')[0].Trim() == section);
-        var entries = Entry().Matches(text).Select(entry => entry.Value).ToArray();
+        var roadmap = RepositoryFiles.ReadText("docs/ROADMAP.md")!;
 
-        await Assert.That(entries).IsNotEmpty();
-        await Assert.That(entries.Where(entry => !Issue().IsMatch(entry)))
+        await Assert.That(roadmap).Contains("](https://github.com/orgs/janset2d/projects/1)");
+        await Assert.That(SingleIssue().Matches(roadmap).Select(match => match.Value))
             .IsEmpty()
-            .Because("a gap without an issue never gets its turn: file one, put the facts there and link it here");
+            .Because("the issue says what is missing and the project board when it comes; a list here would be a second copy");
     }
 
-    [GeneratedRegex("^## ", RegexOptions.Multiline, 1000)]
-    private static partial Regex Section();
-
-    [GeneratedRegex(@"^[-*] .*\n([ \t]+\S.*\n)*", RegexOptions.Multiline | RegexOptions.ExplicitCapture, 1000)]
-    private static partial Regex Entry();
-
-    [GeneratedRegex(@"\]\(https://github\.com/janset2d/sdl2-cs-bindings/issues/[1-9]\d*\)", RegexOptions.None, 1000)]
-    private static partial Regex Issue();
+    [GeneratedRegex(@"(/issues/|#)[1-9]\d*", RegexOptions.ExplicitCapture, 1000)]
+    private static partial Regex SingleIssue();
 }

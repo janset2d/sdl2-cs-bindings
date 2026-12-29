@@ -258,8 +258,8 @@ pixels, then draw off-screen on a cleared target and verify it stays clear.
 | Gfx | Primitive call plus actual software-target pixel mutation |
 | Net | TCP and UDP over the loopback address; no external network dependency |
 
-These are test-design targets, not a claim that every case is implemented. The
-[roadmap](../ROADMAP.md) owns depth/fixture gaps and capability work. Package scope is governed by
+These are test-design targets, not a claim that every case is implemented. A missing
+case belongs in an [issue](workflow.md#where-work-stands). Package scope is governed by
 [packaging canon](../architecture/packaging-and-release.md#release-scope-requirements),
 not by creating private smoke arrangements for individual changes.
 

@@ -18,8 +18,7 @@ The generator is build infrastructure. Generation must produce committed `.g.cs`
 deterministic per-family stamp. It never runs in a consumer build or release pack; release validates
 the stamp and never regenerates. The local `generate-bindings` command in [tools.cs](../../tools.cs)
 forwards to the `GenerateBindings` Cake target without owning a second option schema. Keep contracts
-in the host data layer, and expose cross-cutting validation to release preflight and pack. The [roadmap](../ROADMAP.md)'s
-Tooling gap owns the current implementation state.
+in the host data layer, and expose cross-cutting validation to release preflight and pack.
 
 Separate ABI mechanics from named SDL family policy without creating a general generator product.
 Keep concepts target-local until another real consumer exists. Use actual installed satellite headers

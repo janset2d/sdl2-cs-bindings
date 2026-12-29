@@ -1,6 +1,6 @@
 # Native Build
 
-Date: 2026-12-27
+Date: 2026-12-29
 
 ## Sources and package boundary
 
@@ -17,6 +17,8 @@ Evidence: internal research, 2026-04-11, "Research: Native Library Packaging Pat
 Each SDL library remains dynamic. Its non-system transitive dependencies are linked statically into it.
 Satellites may depend dynamically on SDL core and permitted OS libraries, not separate codec DLLs or SOs.
 This keeps the native payload small without embedding a separate SDL core in every satellite.
+It also leaves no dependency file that two packages would both bring. Only a return to dynamic dependencies opens that question again
+([#75](https://github.com/janset2d/sdl2-cs-bindings/issues/75)).
 
 On Linux SDL opens the desktop libraries of the user's system at run time: X11, Wayland, PulseAudio, ALSA and D-Bus.
 Their headers come from the builder image. A static copy is wrong for ALSA above all: it is LGPL, and it loads plugins
