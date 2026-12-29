@@ -116,15 +116,17 @@ public sealed class PublishPublicTask(
             {
                 await _feedClient.StageAsync(FeedUrl, apiKey, groupId, packages[index].File, context.CancellationToken);
             }
-            catch (Exception ex) when (!context.CancellationToken.IsCancellationRequested)
+            catch (Exception ex)
             {
                 var staged = index == 0 ? "none" : string.Join(", ", packages.Take(index).Select(package => package.File.GetFilename().FullPath));
-
-                throw new CakeException(
+                var message =
                     $"nuget.org did not confirm '{name}': {ex.Message} " +
                     $"Confirmed uploads to staging group '{groupId}': {staged}. Nothing is public. Do not promote the group; look whether " +
-                    "the last file arrived, then re-run the failed job, or fix the cause and dispatch again with the same versions.",
-                    ex);
+                    "the last file arrived, then re-run the failed job, or fix the cause and dispatch again with the same versions.";
+
+                throw ex is OperationCanceledException && context.CancellationToken.IsCancellationRequested
+                    ? new OperationCanceledException(message, ex, context.CancellationToken)
+                    : new CakeException(message, ex);
             }
 
             context.Information("Staged '{0}' ({1} of {2}).", name, index + 1, packages.Count);

@@ -50,7 +50,7 @@ public sealed class PublishPublicTaskScenarioTests
 
     private readonly INuGetFeedClient _feed = Substitute.For<INuGetFeedClient>();
     private readonly List<string> _staged = [];
-    private readonly HashSet<string> _failOnce = [with(StringComparer.Ordinal)];
+    private readonly Queue<Func<Task>> _interruptions = new();
     private readonly FakeCakeWorld _world = FakeCakeWorld.CreateWindows()
         .WithVersionsFile(VersionsFile)
         .WithTextFile(VersionsFile, FixtureLoader.Load("Versions/versions-public-preview.json"));
@@ -83,6 +83,7 @@ public sealed class PublishPublicTaskScenarioTests
 
         await Assert.That(result.Exception).IsNull();
         await Assert.That(_staged).IsEquivalentTo(UploadOrder, CollectionOrdering.Matching);
+        await _feed.Received(UploadOrder.Length).StageAsync(NuGetOrg, ApiKey, GroupId, Arg.Any<FilePath>(), Arg.Any<CancellationToken>());
         var summary = await ReadSummaryAsync();
         await Assert.That(summary).Contains($"`{GroupId}`").And.Contains("Commit 4d733c44, started by maintainer.");
         await Assert.That(summary).Contains($"| {UploadOrder[1]} | 2.32.0-preview.1 | `{CorePackageHash}` |");
@@ -121,30 +122,59 @@ public sealed class PublishPublicTaskScenarioTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Name_The_Group_Content_When_The_Third_Upload_Fails_And_Succeed_When_Repeated()
+    [Arguments("503", false)]
+    [Arguments("Lost reply", true)]
+    [Arguments("Cancelled", false)]
+    [Arguments("Timeout", true)]
+    public async Task RunAsync_Should_Report_Unconfirmed_File_And_Refill_The_Same_Group(string failure, bool arrived, CancellationToken ct)
     {
-        _failOnce.Add(UploadOrder[2]);
+        using var cancellation = new CancellationTokenSource();
+        _world.WithCancellationToken(cancellation.Token);
+        _interruptions.Enqueue(async () =>
+        {
+            if (arrived)
+            {
+                _staged.Add(UploadOrder[2]);
+            }
+
+            if (failure == "Cancelled")
+            {
+                await cancellation.CancelAsync();
+                throw new OperationCanceledException(failure, cancellation.Token);
+            }
+
+            throw failure == "Timeout" ? new TimeoutException(failure) : new HttpRequestException(failure);
+        });
 
         var failed = await RunAsync();
 
-        await Assert.That(failed.Exception).IsTypeOf<CakeException>();
+        if (failure == "Cancelled")
+        {
+            await TargetCancellationAssertions.AssertCancelledAsync(failed, _world, cancellation.Token);
+        }
+        else
+        {
+            await Assert.That(failed.Exception).IsTypeOf<CakeException>();
+        }
+
         await Assert.That(failed.Exception!.Message)
-            .Contains($"did not confirm '{UploadOrder[2]}': 503")
+            .Contains($"did not confirm '{UploadOrder[2]}': {failure}")
             .And
             .Contains($"Confirmed uploads to staging group '{GroupId}': {UploadOrder[0]}, {UploadOrder[1]}. Nothing is public.");
-        await Assert.That(_staged).IsEquivalentTo(UploadOrder[..2], CollectionOrdering.Matching);
+        await Assert.That(_staged).IsEquivalentTo(UploadOrder[..(arrived ? 3 : 2)], CollectionOrdering.Matching);
 
-        _staged.Clear();
+        _world.WithCancellationToken(ct);
         var repeated = await RunAsync();
 
         await Assert.That(repeated.Exception).IsNull();
         await Assert.That(_staged).IsEquivalentTo(UploadOrder, CollectionOrdering.Matching);
+        await _feed.Received(UploadOrder.Length).StageAsync(NuGetOrg, ApiKey, GroupId, Arg.Any<FilePath>(), ct);
     }
 
     [Test]
     public async Task RunAsync_Should_Never_Write_The_Key()
     {
-        _failOnce.Add(UploadOrder[2]);
+        _interruptions.Enqueue(() => Task.FromException(new HttpRequestException("503 (Service Unavailable)")));
 
         var failed = await RunAsync();
         var repeated = await RunAsync();
@@ -169,12 +199,16 @@ public sealed class PublishPublicTaskScenarioTests
 
     private Task TakeUpload(string file)
     {
-        if (_failOnce.Remove(file))
+        if (file == UploadOrder[2] && _interruptions.TryDequeue(out var interrupt))
         {
-            return Task.FromException(new HttpRequestException("503 (Service Unavailable)"));
+            return interrupt();
         }
 
-        _staged.Add(file);
+        if (!_staged.Contains(file, StringComparer.Ordinal))
+        {
+            _staged.Add(file);
+        }
+
         return Task.CompletedTask;
     }
 

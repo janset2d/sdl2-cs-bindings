@@ -1,10 +1,13 @@
+using System.Text.Json;
 using Build.Data;
 using Build.Data.PackageFeed;
 using Build.Targets.PublishStaging;
 using Build.Tests.Fixtures;
+using Cake.Core;
 using Cake.Core.IO;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
+using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Scenarios.PublishStaging;
 
@@ -36,6 +39,77 @@ public sealed class PublishStagingTaskScenarioTests
             Arg.Is<string>(token => token == "test-token"),
             Arg.Any<FilePath>(),
             Arg.Is<CancellationToken>(ct => ct == cts.Token));
+    }
+
+    [Test]
+    [Arguments("Connection broken", false)]
+    [Arguments("Lost reply", true)]
+    [Arguments("Cancelled", false)]
+    [Arguments("Timeout", true)]
+    public async Task RunAsync_Should_Keep_Partial_Wave_And_Push_New_Versions_In_Dependency_Order(string failure, bool arrived, CancellationToken ct)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var feed = Substitute.For<INuGetFeedClient>();
+        var world = NewWorld(feed).WithCancellationToken(cancellation.Token);
+        world.Environment.SetEnvironmentVariable("GH_TOKEN", "test-token");
+        var host = CreateHost(world, feed);
+        var first = SeedWave(world, "ci.42.1");
+        var pushed = new List<string>();
+        feed.PushAsync("https://nuget.pkg.github.com/janset2d/index.json", "test-token", Arg.Any<FilePath>(), Arg.Any<CancellationToken>()).Returns(async call =>
+        {
+            var file = call.Arg<FilePath>().GetFilename().FullPath;
+
+            if (pushed.Contains(file, StringComparer.Ordinal))
+            {
+                throw new HttpRequestException("Version already exists");
+            }
+
+            if (file != first[2] || arrived)
+            {
+                pushed.Add(file);
+            }
+
+            if (file == first[2])
+            {
+                switch (failure)
+                {
+                    case "Cancelled":
+                        await cancellation.CancelAsync();
+                        throw new OperationCanceledException(failure, call.Arg<CancellationToken>());
+                    case "Timeout":
+                        throw new TaskCanceledException(failure);
+                    default:
+                        throw new HttpRequestException(failure);
+                }
+            }
+        });
+
+        var failed = await host.RunAsync();
+
+        var partial = first[..(arrived ? 3 : 2)];
+        await Assert.That(pushed).IsEquivalentTo(partial, CollectionOrdering.Matching);
+
+        if (failure == "Cancelled")
+        {
+            await TargetCancellationAssertions.AssertCancelledAsync(failed, world, cancellation.Token);
+        }
+        else
+        {
+            await Assert.That(failed.Exception).IsTypeOf<CakeException>();
+        }
+
+        await Assert.That(failed.Exception!.Message)
+            .Contains($"GitHub Packages did not confirm '{first[2]}': {failure}")
+            .And
+            .Contains($"Confirmed uploads: {first[0]}, {first[1]}.")
+            .And
+            .Contains("new suffix");
+
+        var second = SeedWave(world.WithCancellationToken(ct), "ci.43.1");
+        var recovered = await host.RunAsync();
+
+        await Assert.That(recovered.Exception).IsNull();
+        await Assert.That(pushed).IsEquivalentTo(partial.Concat(second), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -96,11 +170,26 @@ public sealed class PublishStagingTaskScenarioTests
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("not found", StringComparison.Ordinal);
+        await feedClient.DidNotReceiveWithAnyArgs().PushAsync(default!, default!, default!, default);
     }
 
     // ── helpers ────────────────────────────────────────────────────────────────
 
     private const string VersionsFilePath = "artifacts/resolve-versions/versions.json";
+
+    private static string[] SeedWave(FakeCakeWorld world, string suffix)
+    {
+        var versions = ManifestFixture.CreateTestVersions().ToDictionary(entry => entry.Family.Value, entry => $"{entry.Version}-{suffix}", StringComparer.Ordinal);
+        world.WithTextFile(VersionsFilePath, JsonSerializer.Serialize(versions));
+        SeedFeedNupkgs(world, ("sdl2-core", versions["sdl2-core"]), ("sdl2-image", versions["sdl2-image"]));
+        return
+        [
+            $"Janset.SDL2.Core.Native.2.32.0-{suffix}.nupkg",
+            $"Janset.SDL2.Core.2.32.0-{suffix}.nupkg",
+            $"Janset.SDL2.Image.Native.2.8.0-{suffix}.nupkg",
+            $"Janset.SDL2.Image.2.8.0-{suffix}.nupkg",
+        ];
+    }
 
     private static FakeCakeWorld NewWorld(INuGetFeedClient feedClient)
     {

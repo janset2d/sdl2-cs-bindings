@@ -227,15 +227,14 @@ group, so a group never mixes two sets.
 | What happened | What to do |
 |---|---|
 | A check refused the versions | Nothing was uploaded. Dispatch again with other versions |
-| An upload failed | Nothing is public; do not promote. The message names the confirmed uploads. The last file may have arrived too, so look at the group. Then re-run the failed job, within seven days: [an identical file changes nothing](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L467-L498) |
+| A nuget.org upload failed, timed out or was cancelled | Nothing is public. Do not promote. Check the group against the confirmed uploads in the message. The last file may have arrived too. Re-run the failed job within seven days with the same versions to fill the same group. [An identical file changes nothing](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L467-L498) |
+| A GitHub Packages upload failed, timed out or was cancelled | Check the confirmed versions and the last file on GitHub Packages. A push in progress can finish after cancellation. Leave those versions in place. Start a new run that packs the whole wave with a new `-ci.<run-id>.<attempt>` suffix. Repeating the push with the old versions fails on duplicates |
 | The packages themselves are wrong | Fix them and dispatch again with the same versions. nuget.org replaces the staged files |
 | The next run has other versions | It fills a new group. A package whose version did not change [moves there](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L815) from the old group, which keeps the rest. Delete the old group; never promote it |
 | A group expired | nuget.org deletes a group that nobody promotes. Until then it [refuses new files](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/StagingExpirationPolicy.cs) for it: delete the group and re-run |
 | nuget.org answers 409 | Look at the group and at the package page. The version is public or belongs to another owner, the name or its prefix is taken, [the group expired, or a limit for files or groups is reached](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L154-L168), or the group is being promoted or changed at that moment. For a limit, delete old groups |
 | Promotion left some packages behind | They stay in the group with the reason. Promote it again |
 | A public version is bad | Unlist every package of the wave on nuget.org and publish the next number |
-
-GitHub Packages keeps its versions too: a failed internal wave gets a new run, and its suffix makes the version new.
 
 ## Promotion gates
 

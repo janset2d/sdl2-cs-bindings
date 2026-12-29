@@ -6,6 +6,7 @@ using Build.Validation.Conventions;
 using Cake.Common;
 using Cake.Core;
 using Cake.Core.Diagnostics;
+using Cake.Core.IO;
 using Cake.Frosting;
 using NuGet.Versioning;
 
@@ -76,31 +77,48 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
         var authToken = ResolveAuthToken();
         var manifest = _manifestRepository.Load();
         var concreteFamilies = PackedPackageLocator.ResolveFamilies(manifest, familyVersions);
-        var ct = context.CancellationToken;
+        var packages = new List<FilePath>();
 
-        foreach (var familyName in concreteFamilies.Select(family => family.Name))
+        foreach (var familyName in concreteFamilies.OrderBy(family => family.DependsOn.Count).Select(family => family.Name))
         {
             var version = familyVersions.RequireVersion(new PackageFamilyId(familyName));
             EnsureNotLocalSuffix(familyName, version);
 
-            var managedPackageId = FamilyIdentifierConventions.ManagedPackageId(familyName);
-            var nativePackageId = FamilyIdentifierConventions.NativePackageId(familyName);
-
-            var managedNupkg = _locator.Require(managedPackageId, version);
-            var nativeNupkg = _locator.Require(nativePackageId, version);
-
-            _log.Information(
-                "PublishStaging pushing '{0}' = {1} ({2} + {3}).",
-                familyName,
-                version.ToNormalizedString(),
-                managedPackageId,
-                nativePackageId);
-
-            await _feedClient.PushAsync(GitHubPackagesFeedUrl, authToken, managedNupkg, ct);
-            await _feedClient.PushAsync(GitHubPackagesFeedUrl, authToken, nativeNupkg, ct);
+            packages.Add(_locator.Require(FamilyIdentifierConventions.NativePackageId(familyName), version));
+            packages.Add(_locator.Require(FamilyIdentifierConventions.ManagedPackageId(familyName), version));
         }
 
+        await PushAsync(packages, authToken, context.CancellationToken);
+
         _log.Information("PublishStaging pushed {0} family/families to '{1}'.", concreteFamilies.Count, GitHubPackagesFeedUrl);
+    }
+
+    private async Task PushAsync(List<FilePath> packages, string authToken, CancellationToken ct)
+    {
+        var confirmed = new List<string>();
+
+        foreach (var package in packages)
+        {
+            var name = package.GetFilename().FullPath;
+            _log.Information("PublishStaging pushing '{0}'.", name);
+
+            try
+            {
+                await _feedClient.PushAsync(GitHubPackagesFeedUrl, authToken, package, ct);
+            }
+            catch (Exception ex)
+            {
+                var uploaded = confirmed.Count == 0 ? "none" : string.Join(", ", confirmed);
+                var message = $"GitHub Packages did not confirm '{name}': {ex.Message} Confirmed uploads: {uploaded}. " +
+                    "Check whether the last file arrived. Start a new run with a new suffix for the whole wave.";
+
+                throw ex is OperationCanceledException && ct.IsCancellationRequested
+                    ? new OperationCanceledException(message, ex, ct)
+                    : new CakeException(message, ex);
+            }
+
+            confirmed.Add(name);
+        }
     }
 
     private string ResolveAuthToken()
