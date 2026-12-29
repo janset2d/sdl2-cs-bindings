@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Build.Host.Cake;
 using Build.Host.Paths;
 using Build.Host.Runtime;
@@ -9,7 +10,7 @@ using Cake.Core.IO;
 namespace Build.Data.Harvest;
 
 /// <inheritdoc />
-public sealed class HarvestStatusRepository(
+public sealed partial class HarvestStatusRepository(
     ICakeContext cakeContext,
     IPathService pathService,
     IRuntimeProfile runtimeProfile,
@@ -163,9 +164,12 @@ public sealed class HarvestStatusRepository(
         }
     }
 
-    /// <summary>The swap puts a GUID between the name and <c>.bak</c>. Any other backup belongs to somebody else.</summary>
+    /// <summary>The swap puts a GUID in lower case between the name and <c>.bak</c>. Any other backup belongs to somebody else.</summary>
     private static bool IsBackupOf(Cake.Core.IO.Path original, Cake.Core.IO.Path backup)
-        => Guid.TryParseExact(backup.FullPath[(original.FullPath.Length + 1)..^".bak".Length], "N", out _);
+        => BackupName().Match(backup.Segments[^1]) is { Success: true } match && match.Groups["original"].Value == original.Segments[^1];
+
+    [GeneratedRegex(@"\A(?<original>.+)\.[0-9a-f]{32}\.bak\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
+    private static partial Regex BackupName();
 
     private void DeleteIfExists(DirectoryPath path)
     {

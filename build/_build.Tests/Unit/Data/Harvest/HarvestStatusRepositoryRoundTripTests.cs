@@ -79,6 +79,8 @@ public sealed class HarvestStatusRepositoryRoundTripTests
             .WithTextFile($"{root}/licenses/_consolidated.old.bak/copyright", "keep")
             .WithTextFile($"{root}/harvest-manifest.json.old.bak", "keep")
             .WithTextFile($"{root}/harvest-summary.json.old.bak", "keep")
+            .WithTextFile($"{root}/harvest-summary.json..bak", "keep")
+            .WithTextFile($"{root}/harvest-summary.json.mine.{swap}.bak", "keep")
             .WithTextFile($"{root}/other.json.{swap}.bak", "keep")
             .WithTextFile($"{root}/licenses/other.{swap}.bak/copyright", "keep")
             .WithTextFile($"artifacts/harvest_output/other/harvest-summary.json.{swap}.bak", "keep")
@@ -105,6 +107,8 @@ public sealed class HarvestStatusRepositoryRoundTripTests
         await Assert.That(world.FileExists($"{root}/licenses/_consolidated.old.bak/copyright")).IsTrue();
         await Assert.That(world.FileExists($"{root}/harvest-manifest.json.old.bak")).IsTrue();
         await Assert.That(world.FileExists($"{root}/harvest-summary.json.old.bak")).IsTrue();
+        await Assert.That(world.FileExists($"{root}/harvest-summary.json..bak")).IsTrue();
+        await Assert.That(world.FileExists($"{root}/harvest-summary.json.mine.{swap}.bak")).IsTrue();
         await Assert.That(world.FileExists($"{root}/other.json.{swap}.bak")).IsTrue();
         await Assert.That(world.FileExists($"{root}/licenses/other.{swap}.bak/copyright")).IsTrue();
         await Assert.That(world.FileExists($"artifacts/harvest_output/other/harvest-summary.json.{swap}.bak")).IsTrue();
