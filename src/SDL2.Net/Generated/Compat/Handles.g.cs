@@ -22,6 +22,7 @@ namespace Janset.SDL2.Net
         public bool Equals(SDLNet_SocketSet other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDLNet_SocketSet other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDLNet_SocketSet left, SDLNet_SocketSet right) => left.Equals(right);
         public static bool operator !=(SDLNet_SocketSet left, SDLNet_SocketSet right) => !left.Equals(right);
         public static explicit operator nint(SDLNet_SocketSet value) => value.Value;
@@ -40,6 +41,7 @@ namespace Janset.SDL2.Net
         public bool Equals(TCPsocket other) => Value == other.Value;
         public override bool Equals(object obj) => obj is TCPsocket other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(TCPsocket left, TCPsocket right) => left.Equals(right);
         public static bool operator !=(TCPsocket left, TCPsocket right) => !left.Equals(right);
         public static explicit operator nint(TCPsocket value) => value.Value;
@@ -58,6 +60,7 @@ namespace Janset.SDL2.Net
         public bool Equals(UDPsocket other) => Value == other.Value;
         public override bool Equals(object obj) => obj is UDPsocket other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(UDPsocket left, UDPsocket right) => left.Equals(right);
         public static bool operator !=(UDPsocket left, UDPsocket right) => !left.Equals(right);
         public static explicit operator nint(UDPsocket value) => value.Value;

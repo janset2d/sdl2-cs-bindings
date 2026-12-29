@@ -38,6 +38,57 @@ internal sealed partial class UpstreamInventory(
         }
     }
 
+    /// <summary>Read the headers before the response files or the constant filter can hide a new member.</summary>
+    public async Task RefuseUndecidedConstantsAsync()
+    {
+        foreach (var family in plan.Families.Where(family => family.NamedGroups.Count != 0))
+        {
+            var headers = family.HeaderSet!.Headers.Select(header => header.Name).Append(family.RequiredSurfaceHeader).OfType<string>();
+            var source = await ReadAsync(headers.Select(header => plan.HeaderFile(family, header)));
+            var errors = CheckNamedGroups(source, family.NamedGroups).ToArray();
+
+            if (errors.Length != 0)
+            {
+                throw new CakeException($"{family.FamilyId}: named_groups:\n{string.Join('\n', errors)}");
+            }
+        }
+    }
+
+    public static IEnumerable<string> CheckNamedGroups(string headers, IReadOnlyDictionary<string, NamedGroupConfig> groups)
+    {
+        var constants = ConstantDefinition().Matches(Comment().Replace(headers, " ")).Select(match => match.Groups["name"].Value).ToHashSet(StringComparer.Ordinal);
+        var owners = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var (name, group) in groups.OrderBy(entry => entry.Key, StringComparer.Ordinal))
+        {
+            if (group.Members.Count == 0 || string.IsNullOrWhiteSpace(group.Sdl3Version) || group.LeftOut.Keys.Any(string.IsNullOrWhiteSpace))
+            {
+                yield return $"{name}: supply members, the SDL3 version and a reason for each exclusion.";
+            }
+
+            var declared = constants.Where(member => EnumSlotEdits.Fits(group.Pattern, member)).ToHashSet(StringComparer.Ordinal);
+            var decided = group.Members.Concat(group.LeftOut.Values.SelectMany(names => names)).ToHashSet(StringComparer.Ordinal);
+
+            foreach (var member in declared.Except(decided, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+            {
+                yield return $"{name}: add '{member}' to members or leave it out with the reason.";
+            }
+
+            foreach (var member in decided.Except(declared, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+            {
+                yield return $"{name}: no matching definition for '{member}' in the headers.";
+            }
+
+            foreach (var member in group.Members.Where(member => !owners.TryAdd(member, name)))
+            {
+                yield return $"'{member}' belongs to both {owners[member]} and {name}.";
+            }
+        }
+    }
+
+    [GeneratedRegex(@"^[ \t]*#[ \t]*define[ \t]+(?<name>\w+)\b(?!\()", RegexOptions.ExplicitCapture | RegexOptions.Multiline, Timeout.Infinite)]
+    private static partial Regex ConstantDefinition();
+
     /// <param name="family">The family whose code stands in <paramref name="generated"/>.</param>
     /// <param name="imported">The native names that the generated code imports.</param>
     /// <param name="generated">The folder with the generated code of all backends.</param>

@@ -11,7 +11,7 @@ namespace Janset.SDL2
     {
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HapticDirection.type"]/*'/>
         [NativeTypeName("Uint8")]
-        public byte type;
+        public SDL_HapticDirectionType type;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HapticDirection.dir"]/*'/>
         [NativeTypeName("Sint32[3]")]
@@ -785,23 +785,31 @@ namespace Janset.SDL2
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_POLAR"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_POLAR 0")]
-        public const int SDL_HAPTIC_POLAR = 0;
+        public const SDL_HapticDirectionType SDL_HAPTIC_POLAR = SDL_HapticDirectionType.SDL_HAPTIC_POLAR;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_CARTESIAN"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_CARTESIAN 1")]
-        public const int SDL_HAPTIC_CARTESIAN = 1;
+        public const SDL_HapticDirectionType SDL_HAPTIC_CARTESIAN = SDL_HapticDirectionType.SDL_HAPTIC_CARTESIAN;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_SPHERICAL"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_SPHERICAL 2")]
-        public const int SDL_HAPTIC_SPHERICAL = 2;
+        public const SDL_HapticDirectionType SDL_HAPTIC_SPHERICAL = SDL_HapticDirectionType.SDL_HAPTIC_SPHERICAL;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_STEERING_AXIS"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_STEERING_AXIS 3")]
-        public const int SDL_HAPTIC_STEERING_AXIS = 3;
+        public const SDL_HapticDirectionType SDL_HAPTIC_STEERING_AXIS = SDL_HapticDirectionType.SDL_HAPTIC_STEERING_AXIS;
 
         /// <include file='../Documentation/SDL_haptic.xml' path='doc/member[@name="SDL_HAPTIC_INFINITY"]/*'/>
         [NativeTypeName("#define SDL_HAPTIC_INFINITY 4294967295U")]
         public const uint SDL_HAPTIC_INFINITY = 4294967295U;
     }
     #nullable restore
+
+    public enum SDL_HapticDirectionType : byte
+    {
+        SDL_HAPTIC_POLAR = 0,
+        SDL_HAPTIC_CARTESIAN = 1,
+        SDL_HAPTIC_SPHERICAL = 2,
+        SDL_HAPTIC_STEERING_AXIS = 3,
+    }
 }

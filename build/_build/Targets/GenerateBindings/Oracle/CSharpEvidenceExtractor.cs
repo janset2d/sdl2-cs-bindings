@@ -107,11 +107,27 @@ internal static class CSharpEvidenceExtractor
                 GetNamespaceName(field),
                 field.SyntaxTree.FilePath)
             {
-                Initializer = variable.Initializer?.Value.ToString(),
+                Initializer = ConstantValue(field, variable),
                 ManagedType = field.Declaration.Type.ToString(),
                 NativeTypeName = GetNativeTypeName(field.AttributeLists)
             };
         }
+    }
+
+    /// <summary>Follow a named group's alias to the SDL expression, so the audit still checks the value and its kind.</summary>
+    private static string? ConstantValue(FieldDeclarationSyntax field, VariableDeclaratorSyntax variable)
+    {
+        var value = variable.Initializer?.Value;
+
+        if (value is MemberAccessExpressionSyntax access && access.Name.Identifier.ValueText == variable.Identifier.ValueText &&
+            access.Expression.ToString() == field.Declaration.Type.ToString() && field.Parent?.Parent is BaseNamespaceDeclarationSyntax scope)
+        {
+            var group = scope.Members.OfType<EnumDeclarationSyntax>().SingleOrDefault(type => type.Identifier.ValueText == access.Expression.ToString());
+            var member = group?.Members.SingleOrDefault(item => item.Identifier.ValueText == variable.Identifier.ValueText);
+            return member?.EqualsValue?.Value.ToString() ?? value.ToString();
+        }
+
+        return value?.ToString();
     }
 
     private static TypeEvidence CreateTypeEvidence(SyntaxNode type)

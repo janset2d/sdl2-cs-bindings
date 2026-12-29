@@ -10,22 +10,22 @@ namespace Janset.SDL2.Ttf
         public const int SDL_TTF_MAJOR_VERSION = 2;
         public const int SDL_TTF_MINOR_VERSION = 24;
         public const int SDL_TTF_PATCHLEVEL = 0;
-        public const int TTF_HINTING_LIGHT = 1;
-        public const int TTF_HINTING_LIGHT_SUBPIXEL = 4;
-        public const int TTF_HINTING_MONO = 2;
-        public const int TTF_HINTING_NONE = 3;
-        public const int TTF_HINTING_NORMAL = 0;
+        public const Janset.SDL2.Ttf.TTF_HintingFlags TTF_HINTING_LIGHT = 1;
+        public const Janset.SDL2.Ttf.TTF_HintingFlags TTF_HINTING_LIGHT_SUBPIXEL = 4;
+        public const Janset.SDL2.Ttf.TTF_HintingFlags TTF_HINTING_MONO = 2;
+        public const Janset.SDL2.Ttf.TTF_HintingFlags TTF_HINTING_NONE = 3;
+        public const Janset.SDL2.Ttf.TTF_HintingFlags TTF_HINTING_NORMAL = 0;
         public const int TTF_MAJOR_VERSION = 2;
         public const int TTF_MINOR_VERSION = 24;
         public const int TTF_PATCHLEVEL = 0;
-        public const int TTF_STYLE_BOLD = 1;
-        public const int TTF_STYLE_ITALIC = 2;
-        public const int TTF_STYLE_NORMAL = 0;
-        public const int TTF_STYLE_STRIKETHROUGH = 8;
-        public const int TTF_STYLE_UNDERLINE = 4;
-        public const int TTF_WRAPPED_ALIGN_CENTER = 1;
-        public const int TTF_WRAPPED_ALIGN_LEFT = 0;
-        public const int TTF_WRAPPED_ALIGN_RIGHT = 2;
+        public const Janset.SDL2.Ttf.TTF_FontStyleFlags TTF_STYLE_BOLD = 1;
+        public const Janset.SDL2.Ttf.TTF_FontStyleFlags TTF_STYLE_ITALIC = 2;
+        public const Janset.SDL2.Ttf.TTF_FontStyleFlags TTF_STYLE_NORMAL = 0;
+        public const Janset.SDL2.Ttf.TTF_FontStyleFlags TTF_STYLE_STRIKETHROUGH = 8;
+        public const Janset.SDL2.Ttf.TTF_FontStyleFlags TTF_STYLE_UNDERLINE = 4;
+        public const Janset.SDL2.Ttf.TTF_HorizontalAlignment TTF_WRAPPED_ALIGN_CENTER = 1;
+        public const Janset.SDL2.Ttf.TTF_HorizontalAlignment TTF_WRAPPED_ALIGN_LEFT = 0;
+        public const Janset.SDL2.Ttf.TTF_HorizontalAlignment TTF_WRAPPED_ALIGN_RIGHT = 2;
         public const int UNICODE_BOM_NATIVE = 65279;
         public const int UNICODE_BOM_SWAPPED = 65534;
         public static void SDL_TTF_VERSION(out Janset.SDL2.SDL_version X) { }
@@ -44,14 +44,14 @@ namespace Janset.SDL2.Ttf
         public static int TTF_FontHeight(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_FontLineSkip(Janset.SDL2.Ttf.TTF_Font font) { }
         public static string TTF_GetError() { }
-        public static int TTF_GetFontHinting(Janset.SDL2.Ttf.TTF_Font font) { }
+        public static Janset.SDL2.Ttf.TTF_HintingFlags TTF_GetFontHinting(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_GetFontKerning(Janset.SDL2.Ttf.TTF_Font font) { }
         public static int TTF_GetFontKerningSizeGlyphs(Janset.SDL2.Ttf.TTF_Font font, ushort previous_ch, ushort ch) { }
         public static int TTF_GetFontKerningSizeGlyphs32(Janset.SDL2.Ttf.TTF_Font font, uint previous_ch, uint ch) { }
         public static int TTF_GetFontOutline(Janset.SDL2.Ttf.TTF_Font font) { }
         public static Janset.SDL2.SDL_bool TTF_GetFontSDF(Janset.SDL2.Ttf.TTF_Font font) { }
-        public static int TTF_GetFontStyle(Janset.SDL2.Ttf.TTF_Font font) { }
-        public static int TTF_GetFontWrappedAlign(Janset.SDL2.Ttf.TTF_Font font) { }
+        public static Janset.SDL2.Ttf.TTF_FontStyleFlags TTF_GetFontStyle(Janset.SDL2.Ttf.TTF_Font font) { }
+        public static Janset.SDL2.Ttf.TTF_HorizontalAlignment TTF_GetFontWrappedAlign(Janset.SDL2.Ttf.TTF_Font font) { }
         public static void TTF_GetFreeTypeVersion(out int major, out int minor, out int patch) { }
         public static unsafe void TTF_GetFreeTypeVersion(int* major, int* minor, int* patch) { }
         public static void TTF_GetHarfBuzzVersion(out int major, out int minor, out int patch) { }
@@ -168,7 +168,7 @@ namespace Janset.SDL2.Ttf
         public static unsafe Janset.SDL2.SDL_SurfacePtr TTF_RenderUTF8_Solid_WrappedPtr(Janset.SDL2.Ttf.TTF_Font font, byte* text, Janset.SDL2.SDL_Color fg, uint wrapLength) { }
         public static int TTF_SetError(string message) { }
         public static int TTF_SetFontDirection(Janset.SDL2.Ttf.TTF_Font font, Janset.SDL2.Ttf.TTF_Direction direction) { }
-        public static void TTF_SetFontHinting(Janset.SDL2.Ttf.TTF_Font font, int hinting) { }
+        public static void TTF_SetFontHinting(Janset.SDL2.Ttf.TTF_Font font, Janset.SDL2.Ttf.TTF_HintingFlags hinting) { }
         public static void TTF_SetFontKerning(Janset.SDL2.Ttf.TTF_Font font, int allowed) { }
         public static void TTF_SetFontLineSkip(Janset.SDL2.Ttf.TTF_Font font, int lineskip) { }
         public static void TTF_SetFontOutline(Janset.SDL2.Ttf.TTF_Font font, int outline) { }
@@ -179,8 +179,8 @@ namespace Janset.SDL2.Ttf
         public static unsafe int TTF_SetFontScriptNamePtr(Janset.SDL2.Ttf.TTF_Font font, byte* script) { }
         public static int TTF_SetFontSize(Janset.SDL2.Ttf.TTF_Font font, int ptsize) { }
         public static int TTF_SetFontSizeDPI(Janset.SDL2.Ttf.TTF_Font font, int ptsize, uint hdpi, uint vdpi) { }
-        public static void TTF_SetFontStyle(Janset.SDL2.Ttf.TTF_Font font, int style) { }
-        public static void TTF_SetFontWrappedAlign(Janset.SDL2.Ttf.TTF_Font font, int align) { }
+        public static void TTF_SetFontStyle(Janset.SDL2.Ttf.TTF_Font font, Janset.SDL2.Ttf.TTF_FontStyleFlags style) { }
+        public static void TTF_SetFontWrappedAlign(Janset.SDL2.Ttf.TTF_Font font, Janset.SDL2.Ttf.TTF_HorizontalAlignment align) { }
         public static int TTF_SizeText(Janset.SDL2.Ttf.TTF_Font font, string text, out int w, out int h) { }
         public static unsafe int TTF_SizeTextPtr(Janset.SDL2.Ttf.TTF_Font font, byte* text, int* w, int* h) { }
         public static int TTF_SizeUNICODE(Janset.SDL2.Ttf.TTF_Font font, string text, out int w, out int h) { }
@@ -209,10 +209,34 @@ namespace Janset.SDL2.Ttf
         public bool Equals(Janset.SDL2.Ttf.TTF_Font other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.Ttf.TTF_Font value) { }
         public static Janset.SDL2.Ttf.TTF_Font op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.Ttf.TTF_Font left, Janset.SDL2.Ttf.TTF_Font right) { }
         public static bool operator ==(Janset.SDL2.Ttf.TTF_Font left, Janset.SDL2.Ttf.TTF_Font right) { }
+    }
+    [System.Flags]
+    public enum TTF_FontStyleFlags
+    {
+        TTF_STYLE_NORMAL = 0,
+        TTF_STYLE_BOLD = 1,
+        TTF_STYLE_ITALIC = 2,
+        TTF_STYLE_UNDERLINE = 4,
+        TTF_STYLE_STRIKETHROUGH = 8,
+    }
+    public enum TTF_HintingFlags
+    {
+        TTF_HINTING_NORMAL = 0,
+        TTF_HINTING_LIGHT = 1,
+        TTF_HINTING_MONO = 2,
+        TTF_HINTING_NONE = 3,
+        TTF_HINTING_LIGHT_SUBPIXEL = 4,
+    }
+    public enum TTF_HorizontalAlignment
+    {
+        TTF_WRAPPED_ALIGN_LEFT = 0,
+        TTF_WRAPPED_ALIGN_CENTER = 1,
+        TTF_WRAPPED_ALIGN_RIGHT = 2,
     }
 }
 

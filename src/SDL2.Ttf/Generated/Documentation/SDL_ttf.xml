@@ -399,11 +399,11 @@ zero for the index.</para>
 <remarks>
 <para>The font styles are a set of bit flags, OR'd together:</para>
 <list type="bullet">
-<item><description><see cref="SDL_ttf.TTF_STYLE_NORMAL">TTF_STYLE_NORMAL</see> (is zero)</description></item>
-<item><description><see cref="SDL_ttf.TTF_STYLE_BOLD">TTF_STYLE_BOLD</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_STYLE_ITALIC">TTF_STYLE_ITALIC</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_STYLE_UNDERLINE">TTF_STYLE_UNDERLINE</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_STYLE_STRIKETHROUGH">TTF_STYLE_STRIKETHROUGH</see></description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_NORMAL">TTF_STYLE_NORMAL</see> (is zero)</description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_BOLD">TTF_STYLE_BOLD</see></description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_ITALIC">TTF_STYLE_ITALIC</see></description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_UNDERLINE">TTF_STYLE_UNDERLINE</see></description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_STRIKETHROUGH">TTF_STYLE_STRIKETHROUGH</see></description></item>
 </list>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
@@ -417,11 +417,11 @@ zero for the index.</para>
 <para>Setting the style clears already-generated glyphs, if any, from the cache.</para>
 <para>The font styles are a set of bit flags, OR'd together:</para>
 <list type="bullet">
-<item><description><see cref="SDL_ttf.TTF_STYLE_NORMAL">TTF_STYLE_NORMAL</see> (is zero)</description></item>
-<item><description><see cref="SDL_ttf.TTF_STYLE_BOLD">TTF_STYLE_BOLD</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_STYLE_ITALIC">TTF_STYLE_ITALIC</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_STYLE_UNDERLINE">TTF_STYLE_UNDERLINE</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_STYLE_STRIKETHROUGH">TTF_STYLE_STRIKETHROUGH</see></description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_NORMAL">TTF_STYLE_NORMAL</see> (is zero)</description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_BOLD">TTF_STYLE_BOLD</see></description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_ITALIC">TTF_STYLE_ITALIC</see></description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_UNDERLINE">TTF_STYLE_UNDERLINE</see></description></item>
+<item><description><see cref="TTF_FontStyleFlags.TTF_STYLE_STRIKETHROUGH">TTF_STYLE_STRIKETHROUGH</see></description></item>
 </list>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
@@ -451,11 +451,11 @@ zero for the index.</para>
 <remarks>
 <para>The hinter setting is a single value:</para>
 <list type="bullet">
-<item><description><see cref="SDL_ttf.TTF_HINTING_NORMAL">TTF_HINTING_NORMAL</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_HINTING_LIGHT">TTF_HINTING_LIGHT</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_HINTING_MONO">TTF_HINTING_MONO</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_HINTING_NONE">TTF_HINTING_NONE</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_HINTING_LIGHT_SUBPIXEL">TTF_HINTING_LIGHT_SUBPIXEL</see> (available in SDL_ttf 2.0.18 and later)</description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_NORMAL">TTF_HINTING_NORMAL</see></description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_LIGHT">TTF_HINTING_LIGHT</see></description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_MONO">TTF_HINTING_MONO</see></description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_NONE">TTF_HINTING_NONE</see></description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_LIGHT_SUBPIXEL">TTF_HINTING_LIGHT_SUBPIXEL</see> (available in SDL_ttf 2.0.18 and later)</description></item>
 </list>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
@@ -469,11 +469,11 @@ zero for the index.</para>
 <para>Setting it clears already-generated glyphs, if any, from the cache.</para>
 <para>The hinter setting is a single value:</para>
 <list type="bullet">
-<item><description><see cref="SDL_ttf.TTF_HINTING_NORMAL">TTF_HINTING_NORMAL</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_HINTING_LIGHT">TTF_HINTING_LIGHT</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_HINTING_MONO">TTF_HINTING_MONO</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_HINTING_NONE">TTF_HINTING_NONE</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_HINTING_LIGHT_SUBPIXEL">TTF_HINTING_LIGHT_SUBPIXEL</see> (available in SDL_ttf 2.0.18 and later)</description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_NORMAL">TTF_HINTING_NORMAL</see></description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_LIGHT">TTF_HINTING_LIGHT</see></description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_MONO">TTF_HINTING_MONO</see></description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_NONE">TTF_HINTING_NONE</see></description></item>
+<item><description><see cref="TTF_HintingFlags.TTF_HINTING_LIGHT_SUBPIXEL">TTF_HINTING_LIGHT_SUBPIXEL</see> (available in SDL_ttf 2.0.18 and later)</description></item>
 </list>
 <para>This function is available since SDL_ttf 2.0.12.</para>
 </remarks>
@@ -489,9 +489,9 @@ zero for the index.</para>
 <remarks>
 <para>The wrap alignment option can be one of the following:</para>
 <list type="bullet">
-<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_LEFT">TTF_WRAPPED_ALIGN_LEFT</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_CENTER">TTF_WRAPPED_ALIGN_CENTER</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_RIGHT">TTF_WRAPPED_ALIGN_RIGHT</see></description></item>
+<item><description><see cref="TTF_HorizontalAlignment.TTF_WRAPPED_ALIGN_LEFT">TTF_WRAPPED_ALIGN_LEFT</see></description></item>
+<item><description><see cref="TTF_HorizontalAlignment.TTF_WRAPPED_ALIGN_CENTER">TTF_WRAPPED_ALIGN_CENTER</see></description></item>
+<item><description><see cref="TTF_HorizontalAlignment.TTF_WRAPPED_ALIGN_RIGHT">TTF_WRAPPED_ALIGN_RIGHT</see></description></item>
 </list>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>
@@ -504,9 +504,9 @@ zero for the index.</para>
 <remarks>
 <para>The wrap alignment option can be one of the following:</para>
 <list type="bullet">
-<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_LEFT">TTF_WRAPPED_ALIGN_LEFT</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_CENTER">TTF_WRAPPED_ALIGN_CENTER</see></description></item>
-<item><description><see cref="SDL_ttf.TTF_WRAPPED_ALIGN_RIGHT">TTF_WRAPPED_ALIGN_RIGHT</see></description></item>
+<item><description><see cref="TTF_HorizontalAlignment.TTF_WRAPPED_ALIGN_LEFT">TTF_WRAPPED_ALIGN_LEFT</see></description></item>
+<item><description><see cref="TTF_HorizontalAlignment.TTF_WRAPPED_ALIGN_CENTER">TTF_WRAPPED_ALIGN_CENTER</see></description></item>
+<item><description><see cref="TTF_HorizontalAlignment.TTF_WRAPPED_ALIGN_RIGHT">TTF_WRAPPED_ALIGN_RIGHT</see></description></item>
 </list>
 <para>This function is available since SDL_ttf 2.20.0.</para>
 </remarks>

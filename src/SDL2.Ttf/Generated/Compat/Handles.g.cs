@@ -22,6 +22,7 @@ namespace Janset.SDL2.Ttf
         public bool Equals(TTF_Font other) => Value == other.Value;
         public override bool Equals(object obj) => obj is TTF_Font other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(TTF_Font left, TTF_Font right) => left.Equals(right);
         public static bool operator !=(TTF_Font left, TTF_Font right) => !left.Equals(right);
         public static explicit operator nint(TTF_Font value) => value.Value;

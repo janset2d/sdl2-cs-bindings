@@ -415,7 +415,7 @@ namespace Janset.SDL2
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MouseMotionEvent.state"]/*'/>
         [NativeTypeName("Uint32")]
-        public uint state;
+        public SDL_MouseButtonFlags state;
 
         /// <include file='../Documentation/SDL_events.xml' path='doc/member[@name="SDL_MouseMotionEvent.x"]/*'/>
         [NativeTypeName("Sint32")]

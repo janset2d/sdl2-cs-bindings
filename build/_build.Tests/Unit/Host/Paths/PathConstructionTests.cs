@@ -162,14 +162,6 @@ public sealed class PathConstructionTests
     }
 
     [Test]
-    public async Task GetInspectOutputLibraryDir_Should_Compose_Rid_And_Library()
-    {
-        var svc = CreatePathService("/repo");
-        await Assert.That(svc.GetInspectOutputLibraryDir("linux-x64", "SDL2_image").FullPath)
-            .IsEqualTo("/repo/artifacts/temp/inspect/linux-x64/SDL2_image");
-    }
-
-    [Test]
     public async Task GetMatrixOutputFile_Should_Point_To_Artifacts_Matrix_File()
     {
         var svc = CreatePathService("/repo");

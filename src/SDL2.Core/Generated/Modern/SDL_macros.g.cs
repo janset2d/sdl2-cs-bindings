@@ -99,9 +99,9 @@ namespace Janset.SDL2
 
         /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_BUTTON"]/*'/>
         [return: NativeTypeName("Uint32")]
-        public static uint SDL_BUTTON(int X)
+        public static SDL_MouseButtonFlags SDL_BUTTON(int X)
         {
-            return (uint)(1 << ((X) - 1));
+            return (SDL_MouseButtonFlags)((uint)(1 << ((X) - 1)));
         }
 
         public static SDL_PixelFormatEnum SDL_DEFINE_PIXELFOURCC([NativeTypeName("Uint8")] byte A, [NativeTypeName("Uint8")] byte B, [NativeTypeName("Uint8")] byte C, [NativeTypeName("Uint8")] byte D)

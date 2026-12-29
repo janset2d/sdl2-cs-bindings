@@ -99,7 +99,11 @@ internal sealed class EnumSlotEdits
         var field = type.Parent?.Parent as FieldDeclarationSyntax;
         var isArray = field is not null && field.Modifiers.Any(SyntaxKind.FixedKeyword);
 
-        if (Width(stored) is not int width || width > Width(basis) || (width < Width(basis) && (field is null || isArray)))
+        if (_profile.NamedGroups.ContainsKey(token.ValueText) && stored != basis)
+        {
+            _errors.Add($"{name}: '{stored}' must match the width and sign of '{token.ValueText}' ({basis}).");
+        }
+        else if (Width(stored) is not int width || width > Width(basis) || (width < Width(basis) && (field is null || isArray)))
         {
             _errors.Add($"{name}: '{stored}' and enum '{token.ValueText}' with underlying type '{basis}' do not have the same ABI width.");
         }
