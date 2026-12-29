@@ -72,9 +72,9 @@ _Avoid_: Separate raw layer, blanket forwarding projection.
 The agreement that consumer validation exercises packaged bindings and natives, regardless of where those packages were prepared.
 _Avoid_: Source mode, native project injection.
 
-**Linux-canonical output**:
-Generated binding output derived from the agreed Linux header environment and used as the common cross-platform artifact.
-_Avoid_: Host-shaped output, Windows-canonical output.
+**Generated bindings**:
+Committed binding sources, [byte-identical](docs/architecture/binding-generation.md#generation-determinism-contract) on every supported generation host.
+_Avoid_: Linux-canonical output, Windows-canonical output, host-shaped output.
 
 **Canonical header bundle**:
 The pinned native header set that defines the common input for reproducible binding generation.

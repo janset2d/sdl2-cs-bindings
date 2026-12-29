@@ -1,6 +1,6 @@
 # Native Dependency Maintenance
 
-Date: 2026-12-28
+Date: 2026-12-29
 
 [Native build](../architecture/native-build.md) owns linkage, codecs, Unix identity and builder policy.
 This guide owns dependency and overlay procedures. Run native work in a provisioned checkout under
@@ -121,7 +121,8 @@ A port that only needs other CMake options needs no overlay: the shared fragment
    version resolution, preflight and the package-first loop, including mapping-block regeneration.
 6. Install using hybrid triplets and both overlays. Harvest the library on each supported target,
    check the receipt, add native and package consumer smoke coverage, and validate dependency bounds.
-7. Update consumer installation guidance and current coverage in the operational-state document.
+7. Update the [README](../../README.md) package list, status and installation guidance.
+   [File an issue](workflow.md#findings) for each remaining gap.
    If a convenience metapackage exists, update its dependencies too.
 
 ## Platform checks
