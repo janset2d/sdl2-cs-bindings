@@ -37,25 +37,16 @@ public sealed class OtoolAnalyzeTask(OtoolReporter reporter, IManifestRepository
 
     private async Task AnalyzeSpecificLibrariesAsync(BuildContext context)
     {
-        var found = false;
+        var missing = context.Dlls.Where(path => !context.FileExists(path)).ToArray();
+
+        if (missing.Length > 0)
+        {
+            throw new CakeException($"Libraries not found: {string.Join(", ", missing)}");
+        }
 
         foreach (var libraryPath in context.Dlls)
         {
-            var file = context.File(libraryPath);
-
-            if (!context.FileExists(file))
-            {
-                context.Log.Warning("File not found: {0}", file.Path);
-                continue;
-            }
-
-            found = true;
-            await AnalyzeOneAsync(context, file);
-        }
-
-        if (!found)
-        {
-            throw new CakeException($"No library found at the supplied paths: {string.Join(", ", context.Dlls)}");
+            await AnalyzeOneAsync(context, context.File(libraryPath));
         }
     }
 

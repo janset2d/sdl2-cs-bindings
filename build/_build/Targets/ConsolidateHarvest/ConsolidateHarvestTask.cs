@@ -110,13 +110,13 @@ public sealed class ConsolidateHarvestTask(
             await _harvestManifestRepository.WriteManifestTempAsync(libraryName, manifest);
 
             // A failure restores only the artifact being replaced. Earlier replacements stand.
-            _swapper.SwapAtomic(
+            _swapper.Replace(
                 _pathService.GetHarvestLibraryConsolidatedLicensesDir(libraryName),
                 _pathService.GetHarvestLibraryConsolidatedLicensesTempDir(libraryName));
-            _swapper.SwapAtomic(
+            _swapper.Replace(
                 _pathService.GetHarvestLibraryManifestFile(libraryName),
                 _pathService.GetHarvestLibraryManifestTempFile(libraryName));
-            _swapper.SwapAtomic(
+            _swapper.Replace(
                 _pathService.GetHarvestLibrarySummaryFile(libraryName),
                 _pathService.GetHarvestLibrarySummaryTempFile(libraryName));
 

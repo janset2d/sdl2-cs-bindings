@@ -23,7 +23,7 @@ public sealed class HarvestStatusRepository(
     /// <summary>
     /// Cleans the current RID's payload (runtime tree + status file + RID-scoped license tree)
     /// and the cross-RID consolidated receipts (consolidated license dir + harvest-manifest +
-    /// harvest-summary, plus their *.tmp staging siblings). Sibling RIDs' payloads are left
+    /// harvest-summary, plus their staging and backup siblings). Sibling RIDs' payloads are left
     /// intact so multi-RID harvests preserve each RID's evidence independently.
     /// </summary>
     public void Invalidate(string libraryName, CancellationToken ct = default)
@@ -137,12 +137,29 @@ public sealed class HarvestStatusRepository(
 
     private void InvalidateCrossRidReceipts(string libraryName)
     {
-        DeleteIfExists(_pathService.GetHarvestLibraryConsolidatedLicensesDir(libraryName));
+        var licenses = _pathService.GetHarvestLibraryConsolidatedLicensesDir(libraryName);
+        var manifest = _pathService.GetHarvestLibraryManifestFile(libraryName);
+        var summary = _pathService.GetHarvestLibrarySummaryFile(libraryName);
+        DeleteIfExists(licenses);
         DeleteIfExists(_pathService.GetHarvestLibraryConsolidatedLicensesTempDir(libraryName));
-        DeleteIfExists(_pathService.GetHarvestLibraryManifestFile(libraryName));
+        DeleteIfExists(manifest);
         DeleteIfExists(_pathService.GetHarvestLibraryManifestTempFile(libraryName));
-        DeleteIfExists(_pathService.GetHarvestLibrarySummaryFile(libraryName));
+        DeleteIfExists(summary);
         DeleteIfExists(_pathService.GetHarvestLibrarySummaryTempFile(libraryName));
+
+        foreach (var backup in _cakeContext.GetDirectories($"{licenses}.*.bak"))
+        {
+            DeleteIfExists(backup);
+        }
+
+        var backups = _cakeContext.GetFiles($"{manifest}.*.bak").Concat(_cakeContext.GetFiles($"{summary}.*.bak"));
+
+        foreach (var backup in backups)
+        {
+            EnsureWithinHarvestOutput(backup.FullPath);
+            _cakeContext.FileSystem.GetFile(backup).Attributes &= ~FileAttributes.ReadOnly;
+            _cakeContext.DeleteFile(backup);
+        }
     }
 
     private void DeleteIfExists(DirectoryPath path)

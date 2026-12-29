@@ -7,6 +7,28 @@ namespace Build.Tests.Scenarios.OtoolAnalyze;
 public sealed class OtoolAnalyzeTaskScenarios
 {
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RunAsync_Should_Name_All_Missing_Libraries_Before_Analysis(bool includeExisting)
+    {
+        var world = FakeCakeWorld.CreateOsx();
+
+        if (includeExisting)
+        {
+            world.WithOtoolLibrary();
+        }
+
+        world.WithDll("first.dylib").WithDll("second.dylib");
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Exception!.Message).Contains("first.dylib");
+        await Assert.That(result.Exception.Message).Contains("second.dylib");
+        await Assert.That(world.ProcessInvocations).IsEmpty();
+    }
+
+    [Test]
     public async Task RunAsync_Should_Render_Analysis_Section_When_Dll_Is_Provided()
     {
         var world = FakeCakeWorld.CreateOsx().WithOtoolLibrary();

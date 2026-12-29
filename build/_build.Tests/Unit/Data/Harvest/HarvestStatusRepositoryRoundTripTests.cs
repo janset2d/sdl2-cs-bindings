@@ -69,8 +69,15 @@ public sealed class HarvestStatusRepositoryRoundTripTests
     [Test]
     public async Task Invalidate_Should_Delete_Cross_Rid_Consolidated_Artifacts()
     {
+        const string root = $"artifacts/harvest_output/{LibraryName}";
         var world = FakeCakeWorld.CreateWindows()
             .WithRid(Rid)
+            .WithTextFile($"{root}/licenses/_consolidated.old.bak/zlib/copyright", "MIT")
+            .WithTextFile($"{root}/harvest-manifest.json.old.bak", "{}")
+            .WithTextFile($"{root}/harvest-summary.json.old.bak", "{}")
+            .WithTextFile($"{root}/other.json.old.bak", "keep")
+            .WithTextFile($"{root}/licenses/other.old.bak/copyright", "keep")
+            .WithTextFile("artifacts/harvest_output/other/harvest-summary.json.old.bak", "keep")
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/licenses/_consolidated/zlib/copyright", "MIT")
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/licenses/_consolidated.tmp/zlib/copyright", "MIT")
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/harvest-manifest.json", "{}")
@@ -88,6 +95,12 @@ public sealed class HarvestStatusRepositoryRoundTripTests
         await Assert.That(world.CakeContext.FileExists(ctx.Paths.GetHarvestLibraryManifestTempFile(LibraryName))).IsFalse();
         await Assert.That(world.CakeContext.FileExists(ctx.Paths.GetHarvestLibrarySummaryFile(LibraryName))).IsFalse();
         await Assert.That(world.CakeContext.FileExists(ctx.Paths.GetHarvestLibrarySummaryTempFile(LibraryName))).IsFalse();
+        await Assert.That(world.FileExists($"{root}/licenses/_consolidated.old.bak/zlib/copyright")).IsFalse();
+        await Assert.That(world.FileExists($"{root}/harvest-manifest.json.old.bak")).IsFalse();
+        await Assert.That(world.FileExists($"{root}/harvest-summary.json.old.bak")).IsFalse();
+        await Assert.That(world.FileExists($"{root}/other.json.old.bak")).IsTrue();
+        await Assert.That(world.FileExists($"{root}/licenses/other.old.bak/copyright")).IsTrue();
+        await Assert.That(world.FileExists("artifacts/harvest_output/other/harvest-summary.json.old.bak")).IsTrue();
     }
 
     [Test]

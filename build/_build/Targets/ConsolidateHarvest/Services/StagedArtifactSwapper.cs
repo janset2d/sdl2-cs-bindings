@@ -1,5 +1,6 @@
 using Cake.Common.IO;
 using Cake.Core;
+using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 
 namespace Build.Targets.ConsolidateHarvest.Services;
@@ -12,7 +13,7 @@ public sealed class StagedArtifactSwapper(ICakeContext cakeContext)
 {
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
 
-    public void SwapAtomic(FilePath final, FilePath temp)
+    public void Replace(FilePath final, FilePath temp)
     {
         ArgumentNullException.ThrowIfNull(final);
         ArgumentNullException.ThrowIfNull(temp);
@@ -29,11 +30,10 @@ public sealed class StagedArtifactSwapper(ICakeContext cakeContext)
         }
 
         var backup = new FilePath($"{final.FullPath}.{Guid.NewGuid():N}.bak");
-        Replace(final, temp, backup, static (system, source, destination) => system.GetFile(source).Move(destination));
-        _cakeContext.DeleteFile(backup);
+        MoveWithRollback(final, temp, backup, static (system, source, destination) => system.GetFile(source).Move(destination));
     }
 
-    public void SwapAtomic(DirectoryPath final, DirectoryPath temp)
+    public void Replace(DirectoryPath final, DirectoryPath temp)
     {
         ArgumentNullException.ThrowIfNull(final);
         ArgumentNullException.ThrowIfNull(temp);
@@ -50,11 +50,10 @@ public sealed class StagedArtifactSwapper(ICakeContext cakeContext)
         }
 
         var backup = new DirectoryPath($"{final.FullPath}.{Guid.NewGuid():N}.bak");
-        Replace(final, temp, backup, static (system, source, destination) => system.GetDirectory(source).Move(destination));
-        _cakeContext.DeleteDirectory(backup, new DeleteDirectorySettings { Recursive = true, Force = true });
+        MoveWithRollback(final, temp, backup, static (system, source, destination) => system.GetDirectory(source).Move(destination));
     }
 
-    private void Replace<TPath>(TPath final, TPath temp, TPath backup, Action<IFileSystem, TPath, TPath> move)
+    private void MoveWithRollback<TPath>(TPath final, TPath temp, TPath backup, Action<IFileSystem, TPath, TPath> move)
         where TPath : Cake.Core.IO.Path
     {
         var system = _cakeContext.FileSystem;
@@ -78,6 +77,28 @@ public sealed class StagedArtifactSwapper(ICakeContext cakeContext)
             }
 
             throw;
+        }
+
+        DeleteBackup(backup);
+    }
+
+    private void DeleteBackup(Cake.Core.IO.Path backup)
+    {
+        try
+        {
+            if (backup is FilePath file)
+            {
+                _cakeContext.FileSystem.GetFile(file).Attributes &= ~FileAttributes.ReadOnly;
+                _cakeContext.DeleteFile(file);
+            }
+            else if (backup is DirectoryPath directory)
+            {
+                _cakeContext.DeleteDirectory(directory, new DeleteDirectorySettings { Recursive = true, Force = true });
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            _cakeContext.Log.Warning("Could not delete backup '{0}': {1}", backup.FullPath, error.Message);
         }
     }
 }
