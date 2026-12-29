@@ -13,10 +13,10 @@ using Cake.Core.IO;
 
 namespace Build.Targets.InspectHarvestedDependencies.Services;
 
-public sealed class HarvestPayloadInspector(ICakeContext cakeContext, ICakeLog log, IPathService pathService, IHarvestStatusRepository statusRepo)
+public sealed class HarvestPayloadInspector(ICakeContext cakeContext, IPathService pathService, IHarvestStatusRepository statusRepo)
 {
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
-    private readonly ICakeLog _log = log ?? throw new ArgumentNullException(nameof(log));
+    private readonly ICakeLog _log = cakeContext.Log;
     private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
     private readonly IHarvestStatusRepository _statusRepo = statusRepo ?? throw new ArgumentNullException(nameof(statusRepo));
 
