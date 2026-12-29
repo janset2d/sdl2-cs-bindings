@@ -26,7 +26,7 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
 - Repository artifacts are written in English. Scratch work lives under the gitignored `/temp/`, and
   nothing permanent refers to it; validated outcomes move into code or canonical documentation.
 - Every change is correct on Windows, Linux and macOS. vcpkg and Cake Frosting are the build
-  backbone; proposals work inside them.
+  backbone; proposals work inside them, and [no logic goes into a workflow or a script](docs/architecture/build-host.md#cake-host-and-local-orchestration).
 - The Linux libraries load on glibc 2.27, the oldest that .NET itself supports; our builder image on
   AlmaLinux 8 makes that possible. This is a constitutional floor: it is never
   raised and raising it is never proposed. Going lower is welcome when it needs no bad toolchain

@@ -79,16 +79,14 @@ cmake --build build\win-x64
 build\win-x64\native-smoke.exe
 ```
 
-### Windows — Git Bash
+### Windows — any other shell
 
-From the repository root, use the [batch file](build.bat) to set up the Visual Studio environment:
+From the repository root. Both targets find Visual Studio by themselves. The second one builds and runs the program and checks the harvest too:
 
 ```bash
-cd tests/smoke-tests/native-smoke
-cmd.exe //c build.bat
+dotnet run --file tools.cs -- build --target Harvest --rid win-x64
+dotnet run --file tools.cs -- build --target NativeSmoke --rid win-x64
 ```
-
-`build.bat` loads VS environment via `VsDevCmd.bat` automatically, then configures + builds + runs.
 
 ### Linux
 
