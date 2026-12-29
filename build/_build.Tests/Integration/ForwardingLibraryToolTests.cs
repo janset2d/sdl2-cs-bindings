@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Build.Targets.Harvest.Models;
 using Build.Tests.Fixtures;
 using Build.Tools.ForwardingLibrary;
 using Build.Tools.Otool;
@@ -39,6 +40,7 @@ public sealed class ForwardingLibraryToolTests
         };
 
         context.CreateForwardingLibrary(settings);
+        new ForwardingLibraryAction(real, output, RuntimeInformation.RuntimeIdentifier).Verify(context);
 
         if (mac)
         {

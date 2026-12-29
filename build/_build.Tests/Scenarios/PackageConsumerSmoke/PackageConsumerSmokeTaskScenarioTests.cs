@@ -3,6 +3,7 @@ using Build.Data.ProjectMetadata;
 using Build.Host.Processes;
 using Build.Results;
 using Build.Targets.PackageConsumerSmoke;
+using Build.Targets.PackageConsumerSmoke.Services;
 using Build.Tests.Fixtures;
 using Build.Validation;
 using Cake.Core.Diagnostics;
@@ -308,6 +309,7 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
                     services.AddData();
                     services.AddValidators();
                     services.AddPackageConsumerSmoke();
+                    services.AddSingleton(Substitute.For<IPublishedConsumer>());
 
                     services.AddSingleton(metadataReader);
                     services.AddSingleton(rte);

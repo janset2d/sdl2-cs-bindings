@@ -12,4 +12,5 @@
     <IsPackable>false</IsPackable>
     <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx;Net</JansetSmokeSdl2Families>
   </PropertyGroup>
+  <Import Project="../NativeProof.targets" />
 </Project>

@@ -358,12 +358,62 @@ public sealed class PackageOutputValidatorTests
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
         var artifacts = CreateArtifacts(world, family, "1.2.3", nativeLinuxFileName: "native.tar.gz");
-        var validator = CreateValidator(world);
 
-        var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
+        var report = await ValidateAsync(CreateValidator(world), world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.IsValid).IsFalse();
-        await Assert.That(string.Join('\n', report.Errors.Select(check => check.Code))).Contains("G48");
+        await Assert.That(report.Errors).Contains(error => error.Code == "G48" && error.Message.Contains("native.tar.gz", StringComparison.Ordinal));
+    }
+
+    [Test]
+    [Arguments("time")]
+    [Arguments("link")]
+    [Arguments("extra")]
+    [Arguments("missing")]
+    public async Task Validate_Should_Reject_Changes_To_The_Packed_Native_Files(string change)
+    {
+        var world = FakeCakeWorld.CreateWindows();
+        var family = GetFamily("sdl2-image");
+        var artifacts = CreateArtifacts(world, family, "1.2.3");
+
+        var package = world.FileSystem.GetFile(artifacts.NativePackage);
+        await using var bytes = new MemoryStream();
+
+        await using (var input = package.OpenRead())
+        {
+            await input.CopyToAsync(bytes);
+        }
+
+        await using (var archive = new ZipArchive(bytes, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            var file = archive.GetEntry("runtimes/linux-x64/native/libSDL2_image.so")!;
+
+            switch (change)
+            {
+                case "time":
+                    file.LastWriteTime = ClockData.Timestamp.AddDays(-1);
+                    break;
+                case "link":
+                    file.ExternalAttributes = unchecked((int)0xA1FF0000);
+                    break;
+                case "extra":
+                    archive.CreateEntry("runtimes/linux-x64/native/libother.so").LastWriteTime = ClockData.Timestamp;
+                    break;
+                case "missing":
+                    file.Delete();
+                    break;
+            }
+        }
+
+        await using (var output = package.Open(FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            bytes.Position = 0;
+            await bytes.CopyToAsync(output);
+        }
+
+        var report = await ValidateAsync(CreateValidator(world), world, family, artifacts, "1.2.3", DefaultMetadata());
+
+        await Assert.That(report.Errors.Single(error => error.Code == "G48").Message).Contains("libSDL2_image.so");
     }
 
     [Test]

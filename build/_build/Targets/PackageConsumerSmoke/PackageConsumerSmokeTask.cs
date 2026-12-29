@@ -24,6 +24,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
 {
     private readonly IPackageConsumerSmokePreconditionsValidator _preconditionsValidator;
     private readonly DotNetSmokeRunner _runner;
+    private readonly IPublishedConsumer _consumer;
     private readonly MonoAvailabilityProbe _monoProbe;
     private readonly PackageConsumerSmokeReporter _reporter;
     private readonly IProjectMetadataReader _projectMetadataReader;
@@ -36,6 +37,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
     public PackageConsumerSmokeTask(
         IPackageConsumerSmokePreconditionsValidator preconditionsValidator,
         DotNetSmokeRunner runner,
+        IPublishedConsumer consumer,
         MonoAvailabilityProbe monoProbe,
         PackageConsumerSmokeReporter reporter,
         IProjectMetadataReader projectMetadataReader,
@@ -46,6 +48,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         IPathService pathService)
     {
         _preconditionsValidator = preconditionsValidator ?? throw new ArgumentNullException(nameof(preconditionsValidator));
+        _consumer = consumer ?? throw new ArgumentNullException(nameof(consumer));
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
         _monoProbe = monoProbe ?? throw new ArgumentNullException(nameof(monoProbe));
         _reporter = reporter ?? throw new ArgumentNullException(nameof(reporter));
@@ -162,6 +165,8 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
             _runtimeProfile.Rid,
             projectMetadata.TargetFrameworks,
             ct);
+
+        await _consumer.RunAsync(workingRoot, projectMetadata.TargetFrameworks, familyVersions, runtimeEnvironmentDelta, context.BuildConfiguration);
 
         var ranCount = 0;
         var skippedCount = 0;

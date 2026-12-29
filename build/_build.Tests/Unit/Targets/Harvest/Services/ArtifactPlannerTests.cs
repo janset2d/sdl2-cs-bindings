@@ -71,6 +71,43 @@ public sealed class ArtifactPlannerTests
     }
 
     [Test]
+    [Arguments("@loader_path/libSDL2.1.dylib", "libSDL2_image.dylib", "libSDL2_image.dylib", 0)]
+    [Arguments("@rpath/libSDL2.1.dylib", "libSDL2_image.1.dylib", "libSDL2_image.1.dylib", 1)]
+    [Arguments("@rpath/libSDL2.1.dylib", "libSDL2_image.1.dylib", "libexternal.dylib", 0)]
+    [Arguments("/tmp/libSDL2.1.dylib", "libSDL2_image.dylib", "libexternal.dylib", -1)]
+    public async Task CreatePlanAsync_Should_Keep_The_Identity_Only_When_Referenced(string link, string identity, string reference, int forwarders)
+    {
+        var world = FakeCakeWorld.CreateOsx().WithToolPath("/usr/bin/otool").WithToolPath("vcpkg", "/repo/external/vcpkg/vcpkg");
+        var profile = RuntimeProfileFixture.CreateMacOS();
+        const string root = "/repo/vcpkg_installed/x64-osx-hybrid/lib";
+        const string real = "libSDL2_image.1.2.dylib";
+        var input = FixtureLoader.Load("NativeTools/otool.txt");
+        SeedPackageInfo(world, "sdl2", profile.Triplet, ["lib/libSDL2.1.dylib"], []);
+        SeedPackageInfo(world, "sdl2-image", profile.Triplet, [$"lib/{real}"], []);
+        world
+            .WithTextFile($"{root}/libSDL2.1.dylib", "core")
+            .WithTextFile($"{root}/{real}", "satellite")
+            .WithProcessResult("otool", $"-l \"{root}/libSDL2.1.dylib\"", 0,
+                input.Replace("libforward.dylib", "libSDL2.1.dylib", StringComparison.Ordinal).Replace("libreal.1.dylib", reference, StringComparison.Ordinal))
+            .WithProcessResult("otool", $"-l \"{root}/{real}\"", 0,
+                input.Replace("libforward.dylib", identity, StringComparison.Ordinal).Replace("@rpath/libreal.1.dylib", link, StringComparison.Ordinal));
+        var closure = new BinaryClosureBuilder().AddPrimaryFile($"{root}/{real}", "sdl2-image").Build();
+        var planner = CreatePlanner(world, profile);
+
+        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
+
+        if (forwarders < 0)
+        {
+            await Assert.That(result.Error.Message).Contains(link);
+            return;
+        }
+
+        var copy = result.Value.Actions.OfType<FileCopyAction>().Single(action => action.Origin == ArtifactOrigin.Primary);
+        await Assert.That(copy.TargetPath.GetFilename().FullPath).IsEqualTo(forwarders == 0 ? "libSDL2_image.dylib" : identity);
+        await Assert.That(result.Value.Actions.OfType<ForwardingLibraryAction>().Count()).IsEqualTo(forwarders);
+    }
+
+    [Test]
     public async Task CreatePlanAsync_Should_Create_ArchiveAction_On_Linux()
     {
         var manifest = ManifestFixture.CreateTestSatelliteLibrary();
@@ -96,30 +133,15 @@ public sealed class ArtifactPlannerTests
     [Test]
     public async Task CreatePlanAsync_Should_Exclude_Core_Deps_From_Satellite_Plans()
     {
-        var manifest = ManifestFixture.CreateTestSatelliteLibrary();
-
         var closure = new BinaryClosureBuilder()
             .AddPrimaryFile("C:/vcpkg/bin/SDL2_image.dll", "sdl2-image")
             .AddRuntimeDependency("C:/vcpkg/bin/SDL2.dll", "sdl2", "sdl2-image")
             .AddRuntimeDependency("C:/vcpkg/bin/zlib1.dll", "zlib", "sdl2-image")
             .Build();
 
-        var world = CreateWindowsWorld();
-        var planner = CreatePlanner(world, _windowsProfile);
+        var plan = await PlanWithZlibAsync(closure);
 
-        SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], []);
-        SeedPackageInfo(world, "zlib", "x64-windows-hybrid", [], []);
-
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-
-        var plan = result.Value;
-        var deployedFiles = plan.Actions
-            .OfType<FileCopyAction>()
-            .Where(a => a.Origin != ArtifactOrigin.License)
-            .Select(a => a.SourcePath.GetFilename().FullPath)
-            .ToList();
+        var deployedFiles = DeployedFiles(plan);
 
         await Assert.That(deployedFiles).DoesNotContain("SDL2.dll");
         await Assert.That(deployedFiles).Contains("SDL2_image.dll");
@@ -143,12 +165,7 @@ public sealed class ArtifactPlannerTests
 
         await Assert.That(result.IsSuccess).IsTrue();
 
-        var plan = result.Value;
-        var deployedFiles = plan.Actions
-            .OfType<FileCopyAction>()
-            .Where(a => a.Origin != ArtifactOrigin.License)
-            .Select(a => a.SourcePath.GetFilename().FullPath)
-            .ToList();
+        var deployedFiles = DeployedFiles(result.Value);
 
         await Assert.That(deployedFiles).Contains("SDL2.dll");
     }
@@ -156,24 +173,14 @@ public sealed class ArtifactPlannerTests
     [Test]
     public async Task CreatePlanAsync_Should_Calculate_Correct_Statistics()
     {
-        var manifest = ManifestFixture.CreateTestSatelliteLibrary();
-
         var closure = new BinaryClosureBuilder()
             .AddPrimaryFile("C:/vcpkg/bin/SDL2_image.dll", "sdl2-image")
             .AddRuntimeDependency("C:/vcpkg/bin/zlib1.dll", "zlib", "sdl2-image")
             .Build();
 
-        var world = CreateWindowsWorld();
-        var planner = CreatePlanner(world, _windowsProfile);
+        var plan = await PlanWithZlibAsync(closure);
 
-        SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], []);
-        SeedPackageInfo(world, "zlib", "x64-windows-hybrid", [], []);
-
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-
-        var stats = result.Value.Statistics;
+        var stats = plan.Statistics;
         await Assert.That(stats.LibraryName).IsEqualTo("SDL2_image");
         await Assert.That(stats.PrimaryFiles.Count).IsEqualTo(1);
         await Assert.That(stats.RuntimeFiles.Count).IsEqualTo(1);
@@ -207,6 +214,24 @@ public sealed class ArtifactPlannerTests
         var result = await PlanImageAsync(world);
 
         await Assert.That(result.Error.Message).Contains("no copyright file for 'libpng'");
+    }
+
+    private static List<string> DeployedFiles(DeploymentPlan plan) =>
+        [.. plan.Actions.OfType<FileCopyAction>().Where(action => action.Origin != ArtifactOrigin.License).Select(action => action.SourcePath.GetFilename().FullPath)];
+
+    private async Task<DeploymentPlan> PlanWithZlibAsync(BinaryClosure closure)
+    {
+        var manifest = ManifestFixture.CreateTestSatelliteLibrary();
+        var world = CreateWindowsWorld();
+        var planner = CreatePlanner(world, _windowsProfile);
+
+        SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], []);
+        SeedPackageInfo(world, "zlib", "x64-windows-hybrid", [], []);
+
+        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        return result.Value;
     }
 
     private Task<Result<DeploymentPlan, ArtifactPlannerError>> PlanImageAsync(FakeCakeWorld world)

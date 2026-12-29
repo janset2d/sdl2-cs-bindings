@@ -1,8 +1,8 @@
-using Build.Data.Harvest;
-using Build.Host.Cake;
 using System.Collections.Immutable;
 using Build.Data;
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
+using Build.Host.Cake;
 using Build.Targets.InspectHarvestedDependencies;
 using Build.Tests.Fixtures;
 
@@ -18,16 +18,9 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
             .WithLibraries("SDL2")
             .WithProcessResult("ldd", exitCode: 0,
                 stdOut: "    libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x...)\n")
-            .WithToolPath("ldd", "/usr/bin/ldd")
-            .WithTextFile("artifacts/harvest_output/SDL2/runtimes/linux-x64/native/libSDL2-2.0.so.0", "real")
-            .WithTextFile("artifacts/harvest_output/SDL2/runtimes/linux-x64/native/libSDL2.so", "forwarder");
-        WriteStatus(world, "linux-x64", "libSDL2-2.0.so.0", "libSDL2.so");
+            .WithToolPath("ldd", "/usr/bin/ldd");
 
-        var host = CreateHost(world);
-        var result = await host.RunAsync();
-
-        await Assert.That(result.Success).IsTrue();
-        await Assert.That(world.ProcessInvocations.Single(p => p.Command.FullPath.Contains("ldd", StringComparison.Ordinal)).Arguments).Contains("libSDL2-2.0.so.0");
+        await CheckScanAsync(world, "linux-x64", "ldd", "libSDL2-2.0.so.0", "libSDL2.so");
     }
 
     [Test]
@@ -56,16 +49,9 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
             .WithLibraries("SDL2")
             .WithProcessResult("otool", exitCode: 0,
                 stdOut: "/path/libSDL2.dylib:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\n")
-            .WithToolPath("otool", "/usr/bin/otool")
-            .WithTextFile("artifacts/harvest_output/SDL2/runtimes/osx-x64/native/libSDL2-2.0.0.dylib", "real")
-            .WithTextFile("artifacts/harvest_output/SDL2/runtimes/osx-x64/native/libSDL2.dylib", "forwarder");
-        WriteStatus(world, "osx-x64", "libSDL2-2.0.0.dylib", "libSDL2.dylib");
+            .WithToolPath("otool", "/usr/bin/otool");
 
-        var host = CreateHost(world);
-        var result = await host.RunAsync();
-
-        await Assert.That(result.Success).IsTrue();
-        await Assert.That(world.ProcessInvocations.Single(p => p.Command.FullPath.Contains("otool", StringComparison.Ordinal)).Arguments).Contains("libSDL2-2.0.0.dylib");
+        await CheckScanAsync(world, "osx-x64", "otool", "libSDL2-2.0.0.dylib", "libSDL2.dylib");
     }
 
     [Test]
@@ -92,11 +78,7 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
             .WithTextFile("artifacts/harvest_output/SDL2/runtimes/linux-x64/native/libSDL2.so", "forwarder");
         WriteStatus(world, "linux-x64", "libSDL2-2.0.so.0", "libSDL2.so");
 
-        var host = CreateHost(world);
-        var result = await host.RunAsync();
-
-        await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains("no primary binary matched");
+        await CheckMissingPrimaryAsync(world);
     }
 
     [Test]
@@ -114,18 +96,14 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
     }
 
     [Test]
-    public async Task RunAsync_Should_Throw_When_Primary_Binary_Missing_From_Extracted_Payload()
+    public async Task RunAsync_Should_Throw_When_Primary_Binary_Missing_From_Native_Directory()
     {
         var world = FakeCakeWorld.CreateWindows()
             .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
             .WithLibraries("SDL2")
             .WithTextFile("artifacts/harvest_output/SDL2/runtimes/win-x64/native/README.txt", "no primary here");
 
-        var host = CreateHost(world);
-        var result = await host.RunAsync();
-
-        await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains("no primary binary matched");
+        await CheckMissingPrimaryAsync(world);
     }
 
     [Test]
@@ -151,6 +129,27 @@ public sealed class InspectHarvestedDependenciesTaskScenarios
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("no primary_binaries entry for OS 'Windows'");
+    }
+
+    private static async Task CheckMissingPrimaryAsync(FakeCakeWorld world)
+    {
+        var host = CreateHost(world);
+        var result = await host.RunAsync();
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Exception!.Message).Contains("no primary binary matched");
+    }
+
+    private static async Task CheckScanAsync(FakeCakeWorld world, string rid, string tool, string real, string alias)
+    {
+        var directory = $"artifacts/harvest_output/SDL2/runtimes/{rid}/native";
+        world.WithTextFile($"{directory}/{real}", "real").WithTextFile($"{directory}/{alias}", "forwarder");
+        WriteStatus(world, rid, real, alias);
+
+        var result = await CreateHost(world).RunAsync();
+
+        await Assert.That(result.Success).IsTrue();
+        await Assert.That(world.ProcessInvocations.Single(p => p.Command.FullPath.Contains(tool, StringComparison.Ordinal)).Arguments).Contains(real);
     }
 
     private static void WriteStatus(FakeCakeWorld world, string rid, string name, string alias)
