@@ -18,7 +18,7 @@ without regenerating. The first preview of all six libraries is public on [nuget
 
 In this order:
 
-1. **Second public SDL2 preview:** a publish for Linux and macOS from Windows that brings SDL along ([#337](https://github.com/janset2d/sdl2-cs-bindings/issues/337)), more tests with
+1. **Second public SDL2 preview:** a publish for Linux and macOS from Windows brings SDL along, or stops with an error that says what to do ([#337](https://github.com/janset2d/sdl2-cs-bindings/issues/337)), more tests with
    the installed packages ([#359](https://github.com/janset2d/sdl2-cs-bindings/issues/359), [#362](https://github.com/janset2d/sdl2-cs-bindings/issues/362), [#364](https://github.com/janset2d/sdl2-cs-bindings/issues/364)), and a guide for people who come from SDL2-CS ([#339](https://github.com/janset2d/sdl2-cs-bindings/issues/339)).
 2. **SDL3** ([#71](https://github.com/janset2d/sdl2-cs-bindings/issues/71), [#72](https://github.com/janset2d/sdl2-cs-bindings/issues/72)) follows that preview, on the same generator, native build and package pipeline. First the repository gets a
    name for both generations ([#382](https://github.com/janset2d/sdl2-cs-bindings/issues/382)), and each generation its own native dependencies ([#356](https://github.com/janset2d/sdl2-cs-bindings/issues/356)). SDL3 keeps the older frameworks.
@@ -26,8 +26,8 @@ In this order:
    ([#60](https://github.com/janset2d/sdl2-cs-bindings/issues/60)), a documentation site ([#396](https://github.com/janset2d/sdl2-cs-bindings/issues/396)), a text in the editor for the functions of SDL2_gfx ([#307](https://github.com/janset2d/sdl2-cs-bindings/issues/307)), a message box with
    own buttons ([#324](https://github.com/janset2d/sdl2-cs-bindings/issues/324)), duplicate Core-type diagnostics ([#398](https://github.com/janset2d/sdl2-cs-bindings/issues/398)) and native libraries that show only their own functions ([#288](https://github.com/janset2d/sdl2-cs-bindings/issues/288), [#286](https://github.com/janset2d/sdl2-cs-bindings/issues/286)).
 
-Two platforms follow with SDL3. Android is tried before the shape of the SDL3 packages is fixed, and supported after the first SDL3
-preview ([#395](https://github.com/janset2d/sdl2-cs-bindings/issues/395)). musl, the C library of Alpine Linux, comes for SDL3 and SDL2 ([#82](https://github.com/janset2d/sdl2-cs-bindings/issues/82)).
+Two platforms follow with SDL3. Each begins with a trial, and support follows only when the trial works. Android: the trial before the shape of the SDL3 packages
+is fixed, support after the first SDL3 preview ([#395](https://github.com/janset2d/sdl2-cs-bindings/issues/395)). musl, the C library of Alpine Linux: for SDL3 and SDL2 ([#82](https://github.com/janset2d/sdl2-cs-bindings/issues/82)).
 
 [Generation gates](architecture/binding-generation.md#promotion-evidence-gates) own the evidence for a new family.
 
