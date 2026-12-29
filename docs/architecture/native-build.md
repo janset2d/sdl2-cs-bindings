@@ -108,7 +108,8 @@ The packages have `buildTransitive` targets only, which `packages.config` does n
 
 To keep the packaged Core library out on any framework, reference `Janset.SDL2.Core.Native`
 directly at the managed Core version with `ExcludeAssets="all"`. The managed bindings stay.
-On Windows the replacement is `SDL2.dll` for the process architecture.
+On Windows the replacement is `SDL2.dll` for the process architecture. In a portable .NET program put it beside
+the satellites too, in `runtimes/<rid>/native`: beside the executable, a satellite called first does not find it.
 
 For a .NET program on Unix, supply one compatible file under its native identity, with a
 relative symbolic link for the managed import. Put both beside the satellites, in
