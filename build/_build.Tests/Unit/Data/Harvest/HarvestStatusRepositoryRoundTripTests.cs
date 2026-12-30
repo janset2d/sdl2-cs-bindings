@@ -69,8 +69,21 @@ public sealed class HarvestStatusRepositoryRoundTripTests
     [Test]
     public async Task Invalidate_Should_Delete_Cross_Rid_Consolidated_Artifacts()
     {
+        const string root = $"artifacts/harvest_output/{LibraryName}";
+        const string swap = "0123456789abcdef0123456789abcdef";
         var world = FakeCakeWorld.CreateWindows()
             .WithRid(Rid)
+            .WithTextFile($"{root}/licenses/_consolidated.{swap}.bak/zlib/copyright", "MIT")
+            .WithTextFile($"{root}/harvest-manifest.json.{swap}.bak", "{}")
+            .WithTextFile($"{root}/harvest-summary.json.{swap}.bak", "{}")
+            .WithTextFile($"{root}/licenses/_consolidated.old.bak/copyright", "keep")
+            .WithTextFile($"{root}/harvest-manifest.json.old.bak", "keep")
+            .WithTextFile($"{root}/harvest-summary.json.old.bak", "keep")
+            .WithTextFile($"{root}/harvest-summary.json..bak", "keep")
+            .WithTextFile($"{root}/harvest-summary.json.mine.{swap}.bak", "keep")
+            .WithTextFile($"{root}/other.json.{swap}.bak", "keep")
+            .WithTextFile($"{root}/licenses/other.{swap}.bak/copyright", "keep")
+            .WithTextFile($"artifacts/harvest_output/other/harvest-summary.json.{swap}.bak", "keep")
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/licenses/_consolidated/zlib/copyright", "MIT")
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/licenses/_consolidated.tmp/zlib/copyright", "MIT")
             .WithTextFile($"artifacts/harvest_output/{LibraryName}/harvest-manifest.json", "{}")
@@ -88,6 +101,17 @@ public sealed class HarvestStatusRepositoryRoundTripTests
         await Assert.That(world.CakeContext.FileExists(ctx.Paths.GetHarvestLibraryManifestTempFile(LibraryName))).IsFalse();
         await Assert.That(world.CakeContext.FileExists(ctx.Paths.GetHarvestLibrarySummaryFile(LibraryName))).IsFalse();
         await Assert.That(world.CakeContext.FileExists(ctx.Paths.GetHarvestLibrarySummaryTempFile(LibraryName))).IsFalse();
+        await Assert.That(world.FileExists($"{root}/licenses/_consolidated.{swap}.bak/zlib/copyright")).IsFalse();
+        await Assert.That(world.FileExists($"{root}/harvest-manifest.json.{swap}.bak")).IsFalse();
+        await Assert.That(world.FileExists($"{root}/harvest-summary.json.{swap}.bak")).IsFalse();
+        await Assert.That(world.FileExists($"{root}/licenses/_consolidated.old.bak/copyright")).IsTrue();
+        await Assert.That(world.FileExists($"{root}/harvest-manifest.json.old.bak")).IsTrue();
+        await Assert.That(world.FileExists($"{root}/harvest-summary.json.old.bak")).IsTrue();
+        await Assert.That(world.FileExists($"{root}/harvest-summary.json..bak")).IsTrue();
+        await Assert.That(world.FileExists($"{root}/harvest-summary.json.mine.{swap}.bak")).IsTrue();
+        await Assert.That(world.FileExists($"{root}/other.json.{swap}.bak")).IsTrue();
+        await Assert.That(world.FileExists($"{root}/licenses/other.{swap}.bak/copyright")).IsTrue();
+        await Assert.That(world.FileExists($"artifacts/harvest_output/other/harvest-summary.json.{swap}.bak")).IsTrue();
     }
 
     [Test]

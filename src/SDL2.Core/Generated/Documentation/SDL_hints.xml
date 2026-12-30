@@ -420,7 +420,7 @@ acceleration or not.</para>
 <remarks>
 <para>The variable should be newline delimited rows of gamecontroller config
 data, see SDL_gamecontroller.h</para>
-<para>This hint must be set before calling <see cref="SDL.SDL_Init">SDL_Init</see>(<see cref="SDL.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>) You
+<para>This hint must be set before calling <see cref="SDL.SDL_Init">SDL_Init</see>(<see cref="SDL_InitFlags.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>) You
 can update mappings after the system is initialized with
 <see cref="SDL.SDL_GameControllerMappingForGUID">SDL_GameControllerMappingForGUID()</see> and <see cref="SDL.SDL_GameControllerAddMapping(string)">SDL_GameControllerAddMapping()</see></para>
 </remarks>
@@ -433,7 +433,7 @@ entries.
 <remarks>
 <para>The file should contain lines of gamecontroller config data, see
 SDL_gamecontroller.h</para>
-<para>This hint must be set before calling <see cref="SDL.SDL_Init">SDL_Init</see>(<see cref="SDL.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>) You
+<para>This hint must be set before calling <see cref="SDL.SDL_Init">SDL_Init</see>(<see cref="SDL_InitFlags.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>) You
 can update mappings after the system is initialized with
 <see cref="SDL.SDL_GameControllerMappingForGUID">SDL_GameControllerMappingForGUID()</see> and <see cref="SDL.SDL_GameControllerAddMapping(string)">SDL_GameControllerAddMapping()</see></para>
 </remarks>
@@ -445,7 +445,7 @@ can update mappings after the system is initialized with
 <para>The VID and PID should be hexadecimal with exactly 4 digits, e.g. 0x00fd</para>
 <para>The type should be one of: Xbox360 XboxOne PS3 PS4 PS5 SwitchPro</para>
 <para>This hint affects what driver is used, and must be set before calling
-<see cref="SDL.SDL_Init">SDL_Init</see>(<see cref="SDL.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>)</para>
+<see cref="SDL.SDL_Init">SDL_Init</see>(<see cref="SDL_InitFlags.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>)</para>
 </remarks>
 </member>
 <member name="SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES">
@@ -803,7 +803,7 @@ in vertical mode when using the HIDAPI driver
 default)</description></item>
 <item><description>"1": Left and right Joy-Con controllers will be in vertical mode</description></item>
 </list>
-<para>This hint must be set before calling <see cref="SDL.SDL_Init">SDL_Init</see>(<see cref="SDL.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>)</para>
+<para>This hint must be set before calling <see cref="SDL.SDL_Init">SDL_Init</see>(<see cref="SDL_InitFlags.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>)</para>
 </remarks>
 </member>
 <member name="SDL_HINT_JOYSTICK_HIDAPI_LUNA">

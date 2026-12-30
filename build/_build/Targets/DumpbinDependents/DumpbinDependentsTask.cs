@@ -23,7 +23,7 @@ public sealed class DumpbinDependentsTask : AsyncFrostingTask<BuildContext>
 
         if (!context.FileExists(file))
         {
-            context.Warning("File not found: {0}", file.Path);
+            throw new CakeException($"File not found: {file.Path}");
         }
 
         var settings = new DumpbinDependentsSettings(file)

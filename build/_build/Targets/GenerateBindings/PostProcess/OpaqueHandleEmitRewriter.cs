@@ -365,6 +365,7 @@ internal sealed class OpaqueHandleEmitRewriter : GeneratedCodeRewriter
         public bool Equals({name} other) => Value == other.Value;
         public override bool Equals(object obj) => obj is {name} other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => ""0x"" + unchecked((ulong)(nuint)Value).ToString(""X"", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==({name} left, {name} right) => left.Equals(right);
         public static bool operator !=({name} left, {name} right) => !left.Equals(right);
         public static explicit operator nint({name} value) => value.Value;

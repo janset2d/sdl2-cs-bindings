@@ -42,6 +42,7 @@ namespace Janset.SDL2.Net
         public bool Equals(Janset.SDL2.Net.SDLNet_SocketSet other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.Net.SDLNet_SocketSet value) { }
         public static Janset.SDL2.Net.SDLNet_SocketSet op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.Net.SDLNet_SocketSet left, Janset.SDL2.Net.SDLNet_SocketSet right) { }
@@ -127,6 +128,7 @@ namespace Janset.SDL2.Net
         public bool Equals(Janset.SDL2.Net.TCPsocket other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.Net.TCPsocket value) { }
         public static Janset.SDL2.Net.TCPsocket op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.Net.TCPsocket left, Janset.SDL2.Net.TCPsocket right) { }
@@ -175,6 +177,7 @@ namespace Janset.SDL2.Net
         public bool Equals(Janset.SDL2.Net.UDPsocket other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.Net.UDPsocket value) { }
         public static Janset.SDL2.Net.UDPsocket op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.Net.UDPsocket left, Janset.SDL2.Net.UDPsocket right) { }

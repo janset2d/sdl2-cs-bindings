@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Build.Host.Cake;
 using Build.Host.Paths;
 using Build.Host.Runtime;
@@ -9,7 +10,7 @@ using Cake.Core.IO;
 namespace Build.Data.Harvest;
 
 /// <inheritdoc />
-public sealed class HarvestStatusRepository(
+public sealed partial class HarvestStatusRepository(
     ICakeContext cakeContext,
     IPathService pathService,
     IRuntimeProfile runtimeProfile,
@@ -20,10 +21,27 @@ public sealed class HarvestStatusRepository(
     private readonly IRuntimeProfile _runtimeProfile = runtimeProfile ?? throw new ArgumentNullException(nameof(runtimeProfile));
     private readonly TimeProvider _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
 
+    public async Task<HarvestStatistics> LoadSuccessfulAsync(string libraryName, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(libraryName);
+        ct.ThrowIfCancellationRequested();
+        var path = _pathService.GetHarvestLibraryRidStatusFile(libraryName, _runtimeProfile.Rid);
+        var status = await _cakeContext.ToJsonAsync<RidHarvestStatus>(path);
+        ct.ThrowIfCancellationRequested();
+
+        if (!status.Success || status.LibraryName != libraryName || status.Rid != _runtimeProfile.Rid ||
+            status.Triplet != _runtimeProfile.Triplet || status.Statistics?.InstalledFiles is null)
+        {
+            throw new CakeException($"Invalid harvest receipt for '{libraryName}' on '{_runtimeProfile.Rid}'.");
+        }
+
+        return status.Statistics;
+    }
+
     /// <summary>
     /// Cleans the current RID's payload (runtime tree + status file + RID-scoped license tree)
     /// and the cross-RID consolidated receipts (consolidated license dir + harvest-manifest +
-    /// harvest-summary, plus their *.tmp staging siblings). Sibling RIDs' payloads are left
+    /// harvest-summary, plus their staging and backup siblings). Sibling RIDs' payloads are left
     /// intact so multi-RID harvests preserve each RID's evidence independently.
     /// </summary>
     public void Invalidate(string libraryName, CancellationToken ct = default)
@@ -137,13 +155,38 @@ public sealed class HarvestStatusRepository(
 
     private void InvalidateCrossRidReceipts(string libraryName)
     {
-        DeleteIfExists(_pathService.GetHarvestLibraryConsolidatedLicensesDir(libraryName));
+        var licenses = _pathService.GetHarvestLibraryConsolidatedLicensesDir(libraryName);
+        var manifest = _pathService.GetHarvestLibraryManifestFile(libraryName);
+        var summary = _pathService.GetHarvestLibrarySummaryFile(libraryName);
+        DeleteIfExists(licenses);
         DeleteIfExists(_pathService.GetHarvestLibraryConsolidatedLicensesTempDir(libraryName));
-        DeleteIfExists(_pathService.GetHarvestLibraryManifestFile(libraryName));
+        DeleteIfExists(manifest);
         DeleteIfExists(_pathService.GetHarvestLibraryManifestTempFile(libraryName));
-        DeleteIfExists(_pathService.GetHarvestLibrarySummaryFile(libraryName));
+        DeleteIfExists(summary);
         DeleteIfExists(_pathService.GetHarvestLibrarySummaryTempFile(libraryName));
+
+        foreach (var backup in _cakeContext.GetDirectories($"{licenses}.*.bak").Where(path => IsBackupOf(licenses, path)))
+        {
+            DeleteIfExists(backup);
+        }
+
+        FilePath[] receipts = [manifest, summary];
+        var backups = receipts.SelectMany(receipt => _cakeContext.GetFiles($"{receipt}.*.bak").Where(path => IsBackupOf(receipt, path)));
+
+        foreach (var backup in backups)
+        {
+            EnsureWithinHarvestOutput(backup.FullPath);
+            _cakeContext.FileSystem.GetFile(backup).Attributes &= ~FileAttributes.ReadOnly;
+            _cakeContext.DeleteFile(backup);
+        }
     }
+
+    /// <summary>The swap puts a GUID in lower case between the name and <c>.bak</c>. Any other backup belongs to somebody else.</summary>
+    private static bool IsBackupOf(Cake.Core.IO.Path original, Cake.Core.IO.Path backup)
+        => BackupName().Match(backup.Segments[^1]) is { Success: true } match && match.Groups["original"].Value == original.Segments[^1];
+
+    [GeneratedRegex(@"\A(?<original>.+)\.[0-9a-f]{32}\.bak\z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
+    private static partial Regex BackupName();
 
     private void DeleteIfExists(DirectoryPath path)
     {

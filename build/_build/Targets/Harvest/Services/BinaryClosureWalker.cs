@@ -10,7 +10,6 @@ using Build.Host.Runtime;
 using Build.Results;
 using Build.Targets.Harvest.Models;
 using Build.Tools.Vcpkg;
-using Build.Tools.Vcpkg.Settings;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -32,7 +31,7 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
         {
             ArgumentNullException.ThrowIfNull(manifest);
 
-            var rootPkgInfoResult = await Task.FromResult(GetPackageInfo(manifest.VcpkgName, ct));
+            var rootPkgInfoResult = _ctx.VcpkgPackageInfo(manifest.VcpkgName, _profile.Triplet, _pathService, ct);
 
             if (rootPkgInfoResult.IsFailure)
             {
@@ -66,7 +65,7 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
 
                 ct.ThrowIfCancellationRequested();
 
-                var ownerPkgInfoResult = await Task.FromResult(GetPackageInfo(ownerPackage, ct));
+                var ownerPkgInfoResult = ownerPackage == rootPkgInfo.PackageName ? rootPkgInfoResult : _ctx.VcpkgPackageInfo(ownerPackage, _profile.Triplet, _pathService, ct);
 
                 if (ownerPkgInfoResult.IsFailure)
                 {
@@ -77,7 +76,7 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
                 var ownerPkgInfo = ownerPkgInfoResult.Value;
                 var ownedBinaries = ownerPkgInfo.OwnedFiles
                     .Select(s => new FilePath(s))
-                    .Where(path => IsBinary(path) && !_profile.IsSystemFile(path.GetFilename().FullPath))
+                    .Where(path => IsBinary(path, _profile.Family) && !_profile.IsSystemFile(path.GetFilename().FullPath))
                     .ToList();
 
                 foreach (var bin in ownedBinaries)
@@ -153,12 +152,12 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
 
         var primaryFiles = new HashSet<FilePath>();
 
+        var binaryFiles = pkgInfo.OwnedFiles.Select(s => new FilePath(s)).Where(file => IsBinary(file, _profile.Family)).ToList();
+        _log.Debug("Found {0} binary files in package", binaryFiles.Count);
+
         foreach (var pattern in platformBinaries.Patterns)
         {
             _log.Debug("Checking pattern '{0}' against {1} owned files", pattern, pkgInfo.OwnedFiles.Count);
-
-            var binaryFiles = pkgInfo.OwnedFiles.Select(s => new FilePath(s)).Where(IsBinary).ToList();
-            _log.Debug("Found {0} binary files in package", binaryFiles.Count);
 
             var matchingFiles = binaryFiles
                 .Where(f => MatchesPattern(f.GetFilename().FullPath, pattern) && _ctx.FileExists(f))
@@ -222,36 +221,20 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
         return segments[vcpkgIndex + 3];
     }
 
-    private bool IsBinary(FilePath f)
+    internal static bool IsBinary(FilePath file, RuntimeFamily family)
     {
-        var ext = f.GetExtension();
-        return _profile.Family switch
+        var directory = file.GetDirectory();
+        var extension = file.GetExtension();
+        bool IsReleaseLib() => directory.GetDirectoryName() == "lib" && directory.GetParent().GetDirectoryName() != "debug";
+
+        return family switch
         {
-            RuntimeFamily.Windows => string.Equals(ext, ".dll", StringComparison.OrdinalIgnoreCase)
-                                      && string.Equals(f.GetDirectory().GetDirectoryName(), "bin", StringComparison.OrdinalIgnoreCase),
-            RuntimeFamily.Linux => (string.Equals(ext, ".so", StringComparison.OrdinalIgnoreCase)
-                                     || f.GetFilename().FullPath.Contains(".so.", StringComparison.Ordinal))
-                                    && string.Equals(f.GetDirectory().GetDirectoryName(), "lib", StringComparison.Ordinal)
-                                    && !string.Equals(f.GetDirectory().GetParent().GetDirectoryName(), "debug", StringComparison.Ordinal),
-            RuntimeFamily.OSX => string.Equals(ext, ".dylib", StringComparison.Ordinal)
-                                  && string.Equals(f.GetDirectory().GetDirectoryName(), "lib", StringComparison.Ordinal)
-                                  && !string.Equals(f.GetDirectory().GetParent().GetDirectoryName(), "debug", StringComparison.Ordinal),
+            RuntimeFamily.Windows => string.Equals(extension, ".dll", StringComparison.OrdinalIgnoreCase)
+                && directory.GetDirectoryName().Equals("bin", StringComparison.OrdinalIgnoreCase),
+            RuntimeFamily.Linux => IsReleaseLib() && (string.Equals(extension, ".so", StringComparison.OrdinalIgnoreCase) ||
+                file.GetFilename().FullPath.Contains(".so.", StringComparison.Ordinal)),
+            RuntimeFamily.OSX => IsReleaseLib() && extension == ".dylib",
             _ => false,
         };
-    }
-
-    private Result<VcpkgPackageInfo, VcpkgPackageInfoError> GetPackageInfo(string packageName, CancellationToken ct)
-    {
-        ct.ThrowIfCancellationRequested();
-        return _ctx.VcpkgPackageInfo(
-            packageName,
-            _profile.Triplet,
-            _pathService.GetVcpkgInstalledDir,
-            new VcpkgPackageInfoSettings(_pathService.VcpkgRoot)
-            {
-                InstallRoot = _pathService.GetVcpkgInstalledDir,
-                Installed = true,
-                JsonOutput = true,
-            });
     }
 }

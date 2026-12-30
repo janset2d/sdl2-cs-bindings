@@ -155,6 +155,7 @@ IDs against production registrations. It never resolves installed headers or run
 | Friendly forms | `friendly_forms`: function, then parameter or `return`, then its kind; `raw_forms`: functions by the reason why they only have a pointer form | Every public function with a text or a data pointer needs an entry in one of the two; the header decides which kinds fit |
 | Callbacks | `callback_forms`: function, then how long SDL keeps the callback; `callback_types`: the delegate for each callback type of C; `raw_callbacks`: functions and fields by the reason why they only have the function pointer | Every public function and every field with a function pointer needs an entry, or one in `raw_forms`; the header decides whether the delegate and the lifetime fit |
 | Documentation | `documentation`: `mistakes` in a comment of SDL, `added_parameters` that SDL does not describe, `friendly_sentences` for what no rule can adapt | Comment translation, rules for the friendly forms, a stop at what they leave |
+| Named groups | `named_groups` gives the SDL3 name and version, base, flags, pattern, members and exclusions by reason | Compare definitions in the headers, then check the SDL2 expressions against the base on both backends |
 | Enum typing | `enum_typing`: an enum, then the numbers that have it in C | Staged declaration lookup, ABI width validation and type substitution, or a property over a smaller number |
 | C long | Affected functions | Native-type discriminator, exact-width dispatch and input range checking |
 | Platforms | Views, defines, complete undefine inventory and OS attribution tokens | View merge, neutral subtraction and incompatible-signature refusal |
@@ -205,9 +206,9 @@ SDL adds headers, functions, types and macros. Each one is generated or stands i
 | A plain integer whose comment names an enum, as in `Uint8 event; /**< SDL_WindowEventID */`, and an entry that gives it another enum | `enum_typing` |
 | A command in a comment, a parameter without a description, a sentence that is wrong for a friendly form | The translation in code, or `documentation` |
 
-A decision about something that SDL no longer has stops the generation as well. The headers are checked before the parse, the rest after it.
+A decision about something that SDL no longer has stops the generation as well. Header names and the object-like macros matching `named_groups` are checked before the parse, the rest after it.
 The check reads the text of the headers, so it also sees what stands behind the condition of another platform. It does not see a new
-constant, a new inline function or an integer whose comment only names enumerators: those are in the parser's output, and a review finds them.
+constant outside these patterns, a new inline function or an integer whose comment only names enumerators: those are in the parser's output, and a review finds them.
 For an integer it reads the comment behind a field of a struct, on the same line, and the comment above a function that is declared with `DECLSPEC`.
 It does not see a comment before the field or on the next line, a field of a union, or a function behind another macro, such as the `SDL_DECLSPEC` of SDL3.
 A text is asked for from the other side: each generated method that frees one needs its comment, so a declaration that the check cannot read stops the run.
@@ -302,8 +303,10 @@ runs them in this order:
 
 On both backends, `audio-cvt` consumes the normalized filter array and rejects missing or changed
 record shapes and by-value uses before publication. `struct-layout` gives boolean and callback structs
-sequential layout. After `constant-filter`, `enum-typing` uses the whole staged family for cross-header
-lookup. `explicit-enum-bases` runs even with an empty typing roster. `friendly-forms` uses the final types.
+sequential layout. After `constant-filter`, `enum-typing` first moves each named group's expressions into its enum
+and leaves typed aliases in the family class. The explicit flags decision applies because suffix detection has already run.
+The pass then looks up slots across the staged family. A named group requires an exact width and sign match, even for a field.
+A translated macro casts its return expression to the new type. `explicit-enum-bases` runs even with an empty typing roster. `friendly-forms` uses the final types.
 
 Give each transform one purpose. Document its position and dependencies. Rewrite Roslyn nodes to preserve
 attributes, trivia and parameter shapes. In the build host, test the cases each transform can encounter:

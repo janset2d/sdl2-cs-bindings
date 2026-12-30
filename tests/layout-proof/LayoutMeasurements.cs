@@ -49,7 +49,7 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                 "record" => ["size", "alignment", "stride"],
                 "enum" or "handle" or "pointer-only" => ["size", "alignment"],
                 "member" or "array" => ["offset", "extent", "naturalAlignment", "effectiveAlignment"],
-                "enumerator" or "excluded" or "not-declared" or "macro" => [],
+                "enumerator" or "constant" or "excluded" or "not-declared" or "macro" => [],
                 _ => throw new InvalidDataException($"Unknown native kind {kind} for {key}.")
             };
             result.AddRange(metrics.Select(metric => new KeyValuePair<string, long>($"{key}.{metric}", row.GetProperty(metric).GetInt64())));
@@ -65,6 +65,7 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
                     var extent = row.GetProperty("elementExtent").GetInt32();
                     AddElements(result, key, [.. Enumerable.Range(0, row.GetProperty("count").GetInt32()).Select(index => (start + (index * stride), extent))]);
                     break;
+                case "constant":
                 case "enumerator":
                     result.Add(new($"{key}.{row.GetProperty("name").GetString()}.bits", unchecked((long)row.GetProperty("unsignedBits").GetUInt64())));
                     break;
@@ -82,6 +83,14 @@ internal sealed class LayoutMeasurements(Dictionary<Type, LayoutMappings.Storage
 
     internal async Task MeasureAssetsAsync(IEnumerable<(string Family, Assembly Assembly)> assets)
     {
+        // These types name groups of SDL2 constants. C measures each group with the integer that its declarations use.
+        LayoutMappings.Add<SDL_InitFlags>(types);
+        LayoutMappings.Add<SDL_MouseButtonFlags>(types);
+        LayoutMappings.Add<SDL_HapticDirectionType>(types);
+        LayoutMappings.Add<Ttf.TTF_FontStyleFlags>(types);
+        LayoutMappings.Add<Ttf.TTF_HintingFlags>(types);
+        LayoutMappings.Add<Ttf.TTF_HorizontalAlignment>(types);
+
         foreach (var (family, assembly) in assets)
         {
             var mapped = types.Keys.Where(type => type.Assembly == assembly).ToDictionary(type => type.MetadataToken);

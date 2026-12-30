@@ -3,14 +3,13 @@ using Build.Targets.Harvest.Models;
 namespace Build.Data.Harvest;
 
 /// <summary>
-/// File-backed repository for the per-RID rid-status JSON contract written by HarvestTask
-/// and read by ConsolidateHarvestTask. Owns invalidation of stale per-RID payload + cross-RID
-/// consolidated receipts before a fresh harvest run, and persistence of the
-/// <see cref="RidHarvestStatus"/> success/error record. The schema stays byte-identical to
-/// the established rid-status contract so consolidation and Pack consume the same bytes.
+/// Invalidates stale payloads and consolidated receipts, records each harvest outcome and
+/// reads the successful harvest for the selected runtime.
 /// </summary>
 public interface IHarvestStatusRepository
 {
+    public Task<HarvestStatistics> LoadSuccessfulAsync(string libraryName, CancellationToken ct = default);
+
     public void Invalidate(string libraryName, CancellationToken ct = default);
 
     public Task WriteSuccessAsync(string libraryName, DeploymentStatistics statistics, CancellationToken ct = default);

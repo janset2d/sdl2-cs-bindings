@@ -109,7 +109,7 @@ information.
 </returns>
 <remarks>
 <para>An exception must not leave the callback: on Windows it ends the call of SDL halfway and leaves the lock of SDL held.</para>
-<para>If you use this function, you must pass <see cref="SDL.SDL_INIT_TIMER">SDL_INIT_TIMER</see> to <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
+<para>If you use this function, you must pass <see cref="SDL_InitFlags.SDL_INIT_TIMER">SDL_INIT_TIMER</see> to <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
 <para>The callback function is passed the current timer interval and the user
 supplied parameter from the SDL_AddTimer() call and should return the next
 timer interval. If the value returned from the callback is 0, the timer is
@@ -140,7 +140,7 @@ information.
 <remarks>
 <para>Takes a method or a lambda and keeps it alive until it returns zero or <c>SDL_RemoveTimer</c> ends it.
 An exception that leaves it ends the process.</para>
-<para>If you use this function, you must pass <see cref="SDL.SDL_INIT_TIMER">SDL_INIT_TIMER</see> to <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
+<para>If you use this function, you must pass <see cref="SDL_InitFlags.SDL_INIT_TIMER">SDL_INIT_TIMER</see> to <see cref="SDL.SDL_Init">SDL_Init()</see>.</para>
 <para>The callback function is passed the current timer interval and should return the next timer interval. If the value returned from the callback is 0, the timer is
 canceled.</para>
 <para>The callback is run on a separate thread.</para>

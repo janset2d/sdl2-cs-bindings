@@ -1,8 +1,8 @@
 using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
-using Build.Host.Cake;
 using Build.Host.Paths;
 using Build.Host.Runtime;
+using Build.Targets.Harvest.Services;
 using Build.Tools.Dumpbin;
 using Build.Tools.Ldd;
 using Build.Tools.Otool;
@@ -13,21 +13,20 @@ using Cake.Core.IO;
 
 namespace Build.Targets.InspectHarvestedDependencies.Services;
 
-public sealed class HarvestPayloadInspector(ICakeContext cakeContext, ICakeLog log, IPathService pathService)
+public sealed class HarvestPayloadInspector(ICakeContext cakeContext, IPathService pathService, IHarvestStatusRepository statusRepo)
 {
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
-    private readonly ICakeLog _log = log ?? throw new ArgumentNullException(nameof(log));
+    private readonly ICakeLog _log = cakeContext.Log;
     private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
+    private readonly IHarvestStatusRepository _statusRepo = statusRepo ?? throw new ArgumentNullException(nameof(statusRepo));
 
-    public async Task InspectAsync(LibraryManifest library, RuntimeFamily platform, string rid, string osKey)
+    public async Task InspectAsync(LibraryManifest library, IRuntimeProfile runtime, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(library);
-        ArgumentException.ThrowIfNullOrWhiteSpace(rid);
-        ArgumentException.ThrowIfNullOrWhiteSpace(osKey);
+        ArgumentNullException.ThrowIfNull(runtime);
+        var rid = runtime.Rid;
 
-        var harvestNativeDir = _pathService
-            .GetHarvestLibraryRidRuntimesDir(library.Name, rid)
-            .Combine("native");
+        var harvestNativeDir = _pathService.GetHarvestLibraryRidRuntimesDir(library.Name, rid).Combine("native");
 
         if (!_cakeContext.DirectoryExists(harvestNativeDir))
         {
@@ -36,38 +35,28 @@ public sealed class HarvestPayloadInspector(ICakeContext cakeContext, ICakeLog l
                 $"Run '--target Harvest --rid {rid}' first.");
         }
 
-        var patterns = ResolvePatterns(library, osKey);
-        var forwarder = platform == RuntimeFamily.Windows ? null
-            : (await _cakeContext.ToJsonAsync<RidHarvestStatus>(_pathService.GetHarvestLibraryRidStatusFile(library.Name, rid))).Statistics?.Forwarder;
-        var primary = ResolvePrimaryBinary(harvestNativeDir, patterns, library.Name, forwarder);
+        var patterns = library.PrimaryBinaries.SingleOrDefault(p => p.Os.Equals(runtime.Family.ToString(), StringComparison.OrdinalIgnoreCase))?.Patterns
+            ?? throw new CakeException($"Library '{library.Name}' has no primary_binaries entry for OS '{runtime.Family}'.");
+        var statistics = await _statusRepo.LoadSuccessfulAsync(library.Name, ct);
 
-        _log.Information("[{0}] Primary binary resolved: {1}", library.Name, primary.FullPath);
-        InvokePlatformScanner(library.Name, platform, primary);
-    }
-
-    private static List<string> ResolvePatterns(LibraryManifest library, string osKey)
-    {
-        var entry = library.PrimaryBinaries.SingleOrDefault(p => string.Equals(p.Os, osKey, StringComparison.OrdinalIgnoreCase))
-                    ?? throw new CakeException($"Library '{library.Name}' has no primary_binaries entry for OS '{osKey}'.");
-
-        return [.. entry.Patterns];
-    }
-
-    private FilePath ResolvePrimaryBinary(DirectoryPath inspectedDir, List<string> patterns, string libraryName, string? forwarder)
-    {
-        foreach (var pattern in patterns)
+        bool IsPrimary(FilePath file)
         {
-            var globExpr = $"{inspectedDir.FullPath}/**/{pattern}";
-            var matches = _cakeContext.GetFiles(globExpr).Where(path => path.GetFilename().FullPath != forwarder).ToList();
-
-            if (matches.Count > 0)
-            {
-                return matches.OrderBy(f => f.FullPath.Length).First();
-            }
+            // Unix may rename a library. Its installed name matches the manifest; the forwarder has no installed file.
+            var installed = statistics.InstalledFiles.GetValueOrDefault(file.GetFilename().FullPath);
+            return installed is not null && patterns.Any(pattern => BinaryClosureWalker.MatchesPattern(installed, pattern));
         }
 
-        throw new CakeException(
-            $"Inspect failed: no primary binary matched patterns [{string.Join(", ", patterns)}] under '{inspectedDir.FullPath}' for library '{libraryName}'.");
+        var candidates = _cakeContext.GetFiles($"{harvestNativeDir}/*").Where(IsPrimary).ToArray();
+
+        if (candidates.Length != 1)
+        {
+            var reason = candidates.Length == 0 ? "no primary binary matched" : "multiple primary binaries matched";
+            throw new CakeException($"Inspect failed: {reason} [{string.Join(", ", patterns)}] under '{harvestNativeDir}'.");
+        }
+
+        var primary = candidates[0];
+        _log.Information("[{0}] Primary binary resolved: {1}", library.Name, primary.FullPath);
+        InvokePlatformScanner(library.Name, runtime.Family, primary);
     }
 
     private void InvokePlatformScanner(string libraryName, RuntimeFamily platform, FilePath primary)

@@ -1,13 +1,13 @@
 <!-- Adapted from the comments of SDL.h. THIRD-PARTY-NOTICES.txt has its license. -->
 <doc>
 <member name="SDL_INIT_VIDEO">
-<summary>SDL_INIT_VIDEO implies <see cref="SDL.SDL_INIT_EVENTS">SDL_INIT_EVENTS</see></summary>
+<summary>SDL_INIT_VIDEO implies <see cref="SDL_InitFlags.SDL_INIT_EVENTS">SDL_INIT_EVENTS</see></summary>
 </member>
 <member name="SDL_INIT_JOYSTICK">
-<summary>SDL_INIT_JOYSTICK implies <see cref="SDL.SDL_INIT_EVENTS">SDL_INIT_EVENTS</see></summary>
+<summary>SDL_INIT_JOYSTICK implies <see cref="SDL_InitFlags.SDL_INIT_EVENTS">SDL_INIT_EVENTS</see></summary>
 </member>
 <member name="SDL_INIT_GAMECONTROLLER">
-<summary>SDL_INIT_GAMECONTROLLER implies <see cref="SDL.SDL_INIT_JOYSTICK">SDL_INIT_JOYSTICK</see></summary>
+<summary>SDL_INIT_GAMECONTROLLER implies <see cref="SDL_InitFlags.SDL_INIT_JOYSTICK">SDL_INIT_JOYSTICK</see></summary>
 </member>
 <member name="SDL_INIT_NOPARACHUTE">
 <summary>compatibility; this flag is ignored.</summary>
@@ -32,18 +32,18 @@ use them in your application.</para>
 <para>Logging (such as <see cref="SDL.SDL_Log">SDL_Log</see>) works without initialization, too.</para>
 <para><c>flags</c> may be any of the following OR'd together:</para>
 <list type="bullet">
-<item><description><see cref="SDL.SDL_INIT_TIMER">SDL_INIT_TIMER</see>: timer subsystem</description></item>
-<item><description><see cref="SDL.SDL_INIT_AUDIO">SDL_INIT_AUDIO</see>: audio subsystem</description></item>
-<item><description><see cref="SDL.SDL_INIT_VIDEO">SDL_INIT_VIDEO</see>: video subsystem; automatically initializes the events
+<item><description><see cref="SDL_InitFlags.SDL_INIT_TIMER">SDL_INIT_TIMER</see>: timer subsystem</description></item>
+<item><description><see cref="SDL_InitFlags.SDL_INIT_AUDIO">SDL_INIT_AUDIO</see>: audio subsystem</description></item>
+<item><description><see cref="SDL_InitFlags.SDL_INIT_VIDEO">SDL_INIT_VIDEO</see>: video subsystem; automatically initializes the events
 subsystem</description></item>
-<item><description><see cref="SDL.SDL_INIT_JOYSTICK">SDL_INIT_JOYSTICK</see>: joystick subsystem; automatically initializes the
+<item><description><see cref="SDL_InitFlags.SDL_INIT_JOYSTICK">SDL_INIT_JOYSTICK</see>: joystick subsystem; automatically initializes the
 events subsystem</description></item>
-<item><description><see cref="SDL.SDL_INIT_HAPTIC">SDL_INIT_HAPTIC</see>: haptic (force feedback) subsystem</description></item>
-<item><description><see cref="SDL.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>: controller subsystem; automatically
+<item><description><see cref="SDL_InitFlags.SDL_INIT_HAPTIC">SDL_INIT_HAPTIC</see>: haptic (force feedback) subsystem</description></item>
+<item><description><see cref="SDL_InitFlags.SDL_INIT_GAMECONTROLLER">SDL_INIT_GAMECONTROLLER</see>: controller subsystem; automatically
 initializes the joystick subsystem</description></item>
-<item><description><see cref="SDL.SDL_INIT_EVENTS">SDL_INIT_EVENTS</see>: events subsystem</description></item>
-<item><description><see cref="SDL.SDL_INIT_EVERYTHING">SDL_INIT_EVERYTHING</see>: all of the above subsystems</description></item>
-<item><description><see cref="SDL.SDL_INIT_NOPARACHUTE">SDL_INIT_NOPARACHUTE</see>: compatibility; this flag is ignored</description></item>
+<item><description><see cref="SDL_InitFlags.SDL_INIT_EVENTS">SDL_INIT_EVENTS</see>: events subsystem</description></item>
+<item><description><see cref="SDL_InitFlags.SDL_INIT_EVERYTHING">SDL_INIT_EVERYTHING</see>: all of the above subsystems</description></item>
+<item><description><see cref="SDL_InitFlags.SDL_INIT_NOPARACHUTE">SDL_INIT_NOPARACHUTE</see>: compatibility; this flag is ignored</description></item>
 </list>
 <para>Subsystem initialization is ref-counted, you must call <see cref="SDL.SDL_QuitSubSystem">SDL_QuitSubSystem()</see>
 for each <see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see> to correctly shutdown a subsystem manually (or
@@ -94,7 +94,7 @@ with SDL_QuitSubSystem().</para>
 <returns>
 <para>a mask of all initialized subsystems if <c>flags</c> is 0, otherwise it
 returns the initialization status of the specified subsystems.</para>
-<para>The return value does not include <see cref="SDL.SDL_INIT_NOPARACHUTE">SDL_INIT_NOPARACHUTE</see>.</para>
+<para>The return value does not include <see cref="SDL_InitFlags.SDL_INIT_NOPARACHUTE">SDL_INIT_NOPARACHUTE</see>.</para>
 </returns>
 <remarks><para>This function is available since SDL 2.0.0.</para></remarks>
 <seealso cref="SDL.SDL_Init"/>

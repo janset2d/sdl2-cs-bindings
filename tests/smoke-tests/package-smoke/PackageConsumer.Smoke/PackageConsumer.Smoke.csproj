@@ -35,8 +35,10 @@
 
   <ItemGroup>
     <Compile Include="..\..\..\abi-tests\Infrastructure\Sdl\NetLoopback.cs" Link="NetLoopback.cs" />
-    <None Include="..\..\..\..\assets\janset2d-sdl-min.png"
-          Link="TestAssets\janset2d-sdl-min.png"
+    <Compile Include="..\..\..\abi-tests\Infrastructure\Assets\AbiTempDirectory.cs" Link="AbiTempDirectory.cs" />
+    <SmokeMedia Include="sdl\sample.png;sdl\sample.tif;sdl\sample.webp;sdl\sample.avif;chrome\sfx_s16le.wav;chrome\sfx.flac;hb\Amiri.ttf" />
+    <None Include="@(SmokeMedia->'..\..\..\fixtures\media\%(Identity)')"
+          Link="media\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="../NativeProof.targets" />

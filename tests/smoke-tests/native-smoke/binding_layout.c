@@ -86,6 +86,9 @@ static const struct {
     sizeof(FIELD(T, M)[0]), offsetof(T, M[0]), offsetof(T, M[1]) },
 #define ENUM(F, H, T) { "enum", #F, #T, #H, "", sizeof(T), ALIGN(T), 0, 0, 0, 0, 0, 0, 0, IS_SIGNED(T) },
 #define VALUE(F, T, V) { "enumerator", #F, #T, #V, "", sizeof(T), 0, 0, 0, 0, 0, 0, 0, (uint64_t)(T)(V) & BIT_MASK(T) },
+/* SDL2 has no typedef for these groups. A is the storage of the native field or function. */
+#define GROUP(F, H, T, A) { "enum", #F, #T, #H, "", sizeof(A), ALIGN(A), 0, 0, 0, 0, 0, 0, 0, IS_SIGNED(A) },
+#define CONSTANT(F, T, V) { "constant", #F, #T, #V, "", sizeof(V), 0, 0, 0, 0, 0, 0, 0, (uint64_t)(V) },
 #define CONDITIONAL_ENUM(F, H, T, G, V) { "not-declared", #F, #T, #G, #V },
 #define CONDITIONAL_VALUE(F, T, V)
 #define ABSENT(F, T, M, G) { "not-declared", #F, #T "." #M, #G, "" },
@@ -102,6 +105,8 @@ static const struct {
 #undef ARRAY
 #undef ENUM
 #undef VALUE
+#undef GROUP
+#undef CONSTANT
 #undef CONDITIONAL_ENUM
 #undef CONDITIONAL_VALUE
 #undef ABSENT
@@ -152,7 +157,7 @@ int write_binding_layout(const char *path)
             ok = ok && write_text(file, ",\"guard\":\"%s\",\"view\":\"%s\"", layout[i].name, layout[i].detail);
         } else if (SDL_strcmp(kind, "excluded") == 0) {
             ok = ok && write_text(file, ",\"header\":\"%s\",\"reason\":\"%s\"", layout[i].name, layout[i].detail);
-        } else if (SDL_strcmp(kind, "enumerator") == 0) {
+        } else if (SDL_strcmp(kind, "enumerator") == 0 || SDL_strcmp(kind, "constant") == 0) {
             ok = ok && write_text(file, ",\"name\":\"%s\",\"signedBits\":%" PRId64 ",\"unsignedBits\":%" PRIu64,
                 layout[i].name, signed_bits(layout[i].bits, layout[i].extent), layout[i].bits);
         } else if (SDL_strcmp(kind, "macro") == 0) {

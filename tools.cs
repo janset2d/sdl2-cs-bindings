@@ -292,7 +292,7 @@ namespace Tools
             PrintHeader($"setup --source={source}", repoRoot, Shared.ResolveHostRid(), logDir);
             var label = github ? "RemoteGitHubFeed" : "RemoteNuGetFeed";
             var logPath = Shared.BuildStepLogPath(logDir, 1, label);
-            var feed = github ? Shared.GitHubPackagesFeedUrl : "https://api.nuget.org/v3/index.json";
+            var feed = github ? Shared.GitHubPackagesFeedUrl : NuGetConstants.V3FeedUrl;
             var directory = Path.Combine(repoRoot, "artifacts", "published", Guid.NewGuid().ToString("N"));
             var timer = Stopwatch.StartNew();
             var exitCode = 0;
@@ -395,7 +395,7 @@ namespace Tools
 
         public async Task<Dictionary<string, string>> ResolveAsync(List<Shared.PackageFamilyConfig> families, string? wave)
         {
-            var coreFamily = families.Single(family => family.Name.EndsWith("-core", StringComparison.OrdinalIgnoreCase));
+            var coreFamily = families.Single(family => family.IsCore);
             var core = await ResolveCoreAsync(coreFamily.Name, wave);
             var versions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -416,12 +416,13 @@ namespace Tools
             var id = Shared.ManagedPackageId(family);
             var nativeId = Shared.NativePackageId(family);
             var versions = await VersionsAsync(id);
-            var version = (wave is null ? await NewestListedAsync(id) : versions.SingleOrDefault(v => v.ToNormalizedString() == wave))
+            var requested = wave is null ? null : NuGetVersion.Parse(wave);
+            var version = (requested is null ? await NewestListedAsync(id) : versions.SingleOrDefault(v => v == requested))
                 ?? throw new InvalidDataException($"Missing {id} {wave ?? "latest"}. Candidates: {Candidates(versions)}.");
 
             var natives = await VersionsAsync(nativeId);
 
-            if (!natives.Any(candidate => SameVersion(candidate, version)))
+            if (!natives.Contains(version))
             {
                 throw new InvalidDataException($"Missing {nativeId} {version}. Candidates: {Candidates(natives)}.");
             }
@@ -453,9 +454,9 @@ namespace Tools
             var matches = new List<NuGetVersion>();
             var refusals = new List<string>();
 
-            foreach (var version in managed.Where(version => version.Release == core.Version.Release))
+            foreach (var version in managed.Where(version => version.Release.Equals(core.Version.Release, StringComparison.OrdinalIgnoreCase)))
             {
-                if (!native.Any(candidate => SameVersion(candidate, version)))
+                if (!native.Contains(version))
                 {
                     refusals.Add($"Missing {nativeId} {version}.");
                     continue;
@@ -500,13 +501,9 @@ namespace Tools
             return groups.Length != 0 && groups.All(group =>
             {
                 var dependencies = group.Packages.Where(package => package.Id.Equals(core.Id, StringComparison.OrdinalIgnoreCase)).ToArray();
-                return dependencies is [{ VersionRange: { IsMinInclusive: true, MinVersion: { } floor } }] &&
-                    SameVersion(floor, core.Version);
+                return dependencies is [{ VersionRange: { IsMinInclusive: true, MinVersion: { } floor } }] && floor == core.Version;
             });
         }
-
-        private static bool SameVersion(NuGetVersion left, NuGetVersion right) =>
-            left.ToNormalizedString() == right.ToNormalizedString();
 
         private static string Candidates(IEnumerable<NuGetVersion> versions) =>
             string.Join(", ", versions.Select(version => version.ToNormalizedString()).DefaultIfEmpty("none"));
@@ -543,7 +540,7 @@ namespace Tools
             using var archive = new PackageArchiveReader(path);
             var spec = await archive.GetNuspecReaderAsync(cancellationToken);
 
-            if (!string.Equals(spec.GetId(), id, StringComparison.OrdinalIgnoreCase) || !SameVersion(spec.GetVersion(), version))
+            if (!string.Equals(spec.GetId(), id, StringComparison.OrdinalIgnoreCase) || spec.GetVersion() != version)
             {
                 throw new InvalidDataException($"Expected {id} {version}, downloaded {spec.GetId()} {spec.GetVersion()}.");
             }
@@ -1240,10 +1237,14 @@ namespace Tools
             [property: JsonPropertyName("name")] string Name,
             [property: JsonPropertyName("managed_project")] string? ManagedProject,
             [property: JsonPropertyName("native_project")] string? NativeProject,
-            [property: JsonPropertyName("library_ref")] string LibraryRef);
+            [property: JsonPropertyName("library_ref")] string LibraryRef,
+            [property: JsonIgnore] bool IsCore = false);
+
+        public sealed record Library([property: JsonPropertyName("name")] string Name, [property: JsonPropertyName("core_lib")] bool IsCore);
 
         public sealed record ManifestConfig(
-            [property: JsonPropertyName("package_families")] List<PackageFamilyConfig> PackageFamilies);
+            [property: JsonPropertyName("package_families")] List<PackageFamilyConfig> PackageFamilies,
+            [property: JsonPropertyName("library_manifests")] List<Library> Libraries);
 
         public static async Task<List<PackageFamilyConfig>> GetConcreteFamiliesAsync(string repoRoot)
         {
@@ -1258,8 +1259,10 @@ namespace Tools
             var manifest = JsonSerializer.Deserialize<ManifestConfig>(json, ManifestJsonOptions)
                 ?? throw new InvalidOperationException("Failed to deserialize manifest.json.");
 
+            var core = manifest.Libraries.Single(library => library.IsCore);
             var families = manifest.PackageFamilies
                 .Where(f => !string.IsNullOrWhiteSpace(f.ManagedProject) && !string.IsNullOrWhiteSpace(f.NativeProject))
+                .Select(f => f with { IsCore = string.Equals(f.LibraryRef, core.Name, StringComparison.OrdinalIgnoreCase) })
                 .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 

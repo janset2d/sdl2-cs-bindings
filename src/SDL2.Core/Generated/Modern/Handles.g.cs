@@ -21,6 +21,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_AudioStream other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_AudioStream other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_AudioStream left, SDL_AudioStream right) => left.Equals(right);
         public static bool operator !=(SDL_AudioStream left, SDL_AudioStream right) => !left.Equals(right);
         public static explicit operator nint(SDL_AudioStream value) => value.Value;
@@ -39,6 +40,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_Cursor other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_Cursor other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_Cursor left, SDL_Cursor right) => left.Equals(right);
         public static bool operator !=(SDL_Cursor left, SDL_Cursor right) => !left.Equals(right);
         public static explicit operator nint(SDL_Cursor value) => value.Value;
@@ -58,6 +60,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_GLContext other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_GLContext other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_GLContext left, SDL_GLContext right) => left.Equals(right);
         public static bool operator !=(SDL_GLContext left, SDL_GLContext right) => !left.Equals(right);
         public static explicit operator nint(SDL_GLContext value) => value.Value;
@@ -77,6 +80,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_GameController other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_GameController other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_GameController left, SDL_GameController right) => left.Equals(right);
         public static bool operator !=(SDL_GameController left, SDL_GameController right) => !left.Equals(right);
         public static explicit operator nint(SDL_GameController value) => value.Value;
@@ -96,6 +100,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_Haptic other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_Haptic other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_Haptic left, SDL_Haptic right) => left.Equals(right);
         public static bool operator !=(SDL_Haptic left, SDL_Haptic right) => !left.Equals(right);
         public static explicit operator nint(SDL_Haptic value) => value.Value;
@@ -114,6 +119,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_Joystick other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_Joystick other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_Joystick left, SDL_Joystick right) => left.Equals(right);
         public static bool operator !=(SDL_Joystick left, SDL_Joystick right) => !left.Equals(right);
         public static explicit operator nint(SDL_Joystick value) => value.Value;
@@ -133,6 +139,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_MetalView other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_MetalView other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_MetalView left, SDL_MetalView right) => left.Equals(right);
         public static bool operator !=(SDL_MetalView left, SDL_MetalView right) => !left.Equals(right);
         public static explicit operator nint(SDL_MetalView value) => value.Value;
@@ -152,6 +159,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_RWops other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_RWops other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_RWops left, SDL_RWops right) => left.Equals(right);
         public static bool operator !=(SDL_RWops left, SDL_RWops right) => !left.Equals(right);
         public static explicit operator nint(SDL_RWops value) => value.Value;
@@ -171,6 +179,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_Renderer other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_Renderer other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_Renderer left, SDL_Renderer right) => left.Equals(right);
         public static bool operator !=(SDL_Renderer left, SDL_Renderer right) => !left.Equals(right);
         public static explicit operator nint(SDL_Renderer value) => value.Value;
@@ -190,6 +199,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_Sensor other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_Sensor other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_Sensor left, SDL_Sensor right) => left.Equals(right);
         public static bool operator !=(SDL_Sensor left, SDL_Sensor right) => !left.Equals(right);
         public static explicit operator nint(SDL_Sensor value) => value.Value;
@@ -209,6 +219,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_SysWMmsg other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_SysWMmsg other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_SysWMmsg left, SDL_SysWMmsg right) => left.Equals(right);
         public static bool operator !=(SDL_SysWMmsg left, SDL_SysWMmsg right) => !left.Equals(right);
         public static explicit operator nint(SDL_SysWMmsg value) => value.Value;
@@ -228,6 +239,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_Texture other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_Texture other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_Texture left, SDL_Texture right) => left.Equals(right);
         public static bool operator !=(SDL_Texture left, SDL_Texture right) => !left.Equals(right);
         public static explicit operator nint(SDL_Texture value) => value.Value;
@@ -246,6 +258,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_Thread other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_Thread other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_Thread left, SDL_Thread right) => left.Equals(right);
         public static bool operator !=(SDL_Thread left, SDL_Thread right) => !left.Equals(right);
         public static explicit operator nint(SDL_Thread value) => value.Value;
@@ -265,6 +278,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_Window other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_Window other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_Window left, SDL_Window right) => left.Equals(right);
         public static bool operator !=(SDL_Window left, SDL_Window right) => !left.Equals(right);
         public static explicit operator nint(SDL_Window value) => value.Value;
@@ -283,6 +297,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_cond other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_cond other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_cond left, SDL_cond right) => left.Equals(right);
         public static bool operator !=(SDL_cond left, SDL_cond right) => !left.Equals(right);
         public static explicit operator nint(SDL_cond value) => value.Value;
@@ -302,6 +317,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_hid_device other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_hid_device other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_hid_device left, SDL_hid_device right) => left.Equals(right);
         public static bool operator !=(SDL_hid_device left, SDL_hid_device right) => !left.Equals(right);
         public static explicit operator nint(SDL_hid_device value) => value.Value;
@@ -320,6 +336,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_mutex other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_mutex other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_mutex left, SDL_mutex right) => left.Equals(right);
         public static bool operator !=(SDL_mutex left, SDL_mutex right) => !left.Equals(right);
         public static explicit operator nint(SDL_mutex value) => value.Value;
@@ -338,6 +355,7 @@ namespace Janset.SDL2
         public bool Equals(SDL_sem other) => Value == other.Value;
         public override bool Equals(object obj) => obj is SDL_sem other && Equals(other);
         public override int GetHashCode() => Value.GetHashCode();
+        public override string ToString() => "0x" + unchecked((ulong)(nuint)Value).ToString("X", System.Globalization.CultureInfo.InvariantCulture);
         public static bool operator ==(SDL_sem left, SDL_sem right) => left.Equals(right);
         public static bool operator !=(SDL_sem left, SDL_sem right) => !left.Equals(right);
         public static explicit operator nint(SDL_sem value) => value.Value;

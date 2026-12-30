@@ -414,7 +414,7 @@ the default driver.
 <para>This function initializes the video subsystem, setting up a connection to
 the window manager, etc, and determines the available display modes and
 pixel formats, but does not initialize a window or graphics mode.</para>
-<para>If you use this function and you haven't used the <see cref="SDL.SDL_INIT_VIDEO">SDL_INIT_VIDEO</see> flag with
+<para>If you use this function and you haven't used the <see cref="SDL_InitFlags.SDL_INIT_VIDEO">SDL_INIT_VIDEO</see> flag with
 either <see cref="SDL.SDL_Init">SDL_Init()</see> or <see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see>, you should call <see cref="SDL.SDL_VideoQuit">SDL_VideoQuit()</see>
 before calling <see cref="SDL.SDL_Quit">SDL_Quit()</see>.</para>
 <para>It is safe to call this function multiple times. SDL_VideoInit() will call
@@ -442,7 +442,7 @@ the default driver.
 <para>This function initializes the video subsystem, setting up a connection to
 the window manager, etc, and determines the available display modes and
 pixel formats, but does not initialize a window or graphics mode.</para>
-<para>If you use this function and you haven't used the <see cref="SDL.SDL_INIT_VIDEO">SDL_INIT_VIDEO</see> flag with
+<para>If you use this function and you haven't used the <see cref="SDL_InitFlags.SDL_INIT_VIDEO">SDL_INIT_VIDEO</see> flag with
 either <see cref="SDL.SDL_Init">SDL_Init()</see> or <see cref="SDL.SDL_InitSubSystem">SDL_InitSubSystem()</see>, you should call <see cref="SDL.SDL_VideoQuit">SDL_VideoQuit()</see>
 before calling <see cref="SDL.SDL_Quit">SDL_Quit()</see>.</para>
 <para>It is safe to call this function multiple times. SDL_VideoInit() will call

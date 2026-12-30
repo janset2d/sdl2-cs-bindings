@@ -1,7 +1,6 @@
 using Build.Data.Manifest;
 using Build.Data.Manifest.Models;
 using Build.Host;
-using Build.Host.Runtime;
 using Build.Targets.InspectHarvestedDependencies.Services;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -22,16 +21,13 @@ public sealed class InspectHarvestedDependenciesTask(IManifestRepository manifes
 
         var manifest = _manifestRepository.Load();
         var libraries = ResolveLibraries(manifest, context.Libraries);
-        var rid = context.RuntimeIdentifier;
-        var platform = context.Runtime.Family;
-        var osKey = ResolveOsKey(platform, rid);
 
         foreach (var library in libraries)
         {
-            await _inspector.InspectAsync(library, platform, rid, osKey);
+            await _inspector.InspectAsync(library, context.Runtime, context.CancellationToken);
         }
 
-        context.Log.Information("Inspect-HarvestedDependencies completed for RID '{0}' ({1} libraries).", rid, libraries.Count);
+        context.Log.Information("Inspect-HarvestedDependencies completed for RID '{0}' ({1} libraries).", context.Runtime.Rid, libraries.Count);
     }
 
     private static List<LibraryManifest> ResolveLibraries(ManifestConfig manifest, IReadOnlyList<string> requested)
@@ -53,16 +49,5 @@ public sealed class InspectHarvestedDependenciesTask(IManifestRepository manifes
         }
 
         return result;
-    }
-
-    private static string ResolveOsKey(RuntimeFamily platform, string rid)
-    {
-        return platform switch
-        {
-            RuntimeFamily.Windows => "Windows",
-            RuntimeFamily.Linux => "Linux",
-            RuntimeFamily.OSX => "OSX",
-            _ => throw new CakeException($"Inspect-HarvestedDependencies cannot derive OS key from platform '{platform}' (RID='{rid}')."),
-        };
     }
 }

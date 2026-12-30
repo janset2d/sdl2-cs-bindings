@@ -2,9 +2,9 @@ namespace Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 
 internal sealed class SdlSubsystemScope : IDisposable
 {
-    private readonly uint _flags;
+    private readonly SDL_InitFlags _flags;
 
-    public SdlSubsystemScope(uint flags)
+    public SdlSubsystemScope(SDL_InitFlags flags)
     {
         _flags = flags;
 
