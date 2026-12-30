@@ -39,26 +39,14 @@ public sealed class HarvestManifestRepositoryRoundTripTests
     }
 
     [Test]
-    public async Task LoadRidStatusesAsync_Should_Return_Null_When_All_Rid_Status_Files_Parse_To_Null()
+    [Arguments("invalid")]
+    [Arguments("null")]
+    public async Task LoadRidStatusesAsync_Should_Name_The_Invalid_Or_Null_Receipt(string input)
     {
         var world = FakeCakeWorld.CreateWindows()
             .WithTextFile(
                 $"artifacts/harvest_output/{LibraryName}/rid-status/win-x64.json",
-                FixtureLoader.Load("Harvest/rid-status-null.json"));
-        var (repository, _) = CreateRepository(world);
-
-        var statuses = await repository.LoadRidStatusesAsync(LibraryName);
-
-        await Assert.That(statuses).IsNull();
-    }
-
-    [Test]
-    public async Task LoadRidStatusesAsync_Should_Throw_CakeException_When_Rid_Status_File_Is_Invalid_Json()
-    {
-        var world = FakeCakeWorld.CreateWindows()
-            .WithTextFile(
-                $"artifacts/harvest_output/{LibraryName}/rid-status/win-x64.json",
-                FixtureLoader.Load("Harvest/rid-status-invalid.json"));
+                FixtureLoader.Load($"Harvest/rid-status-{input}.json"));
         var (repository, _) = CreateRepository(world);
 
         var exception = await Assert.That(() => repository.LoadRidStatusesAsync(LibraryName)).Throws<CakeException>();

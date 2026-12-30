@@ -38,14 +38,23 @@ internal static class NativeFingerprintPolicy
         {
             var fingerprint = status.Fingerprint ?? throw new CakeException($"Missing fingerprint for {status.Rid}.");
 
+            if (!Token(fingerprint.Compiler) || !Token(fingerprint.CompilerVersion) || fingerprint.Compiler == "unknown" || fingerprint.CompilerVersion == "unknown")
+            {
+                throw new CakeException($"Invalid compiler for {library.Name}/{status.Rid}.");
+            }
+
+            if (fingerprint.Dependencies is null)
+            {
+                throw new CakeException($"Missing dependencies for {library.Name}/{status.Rid}.");
+            }
+
             if (harvest.LibraryName != library.Name || !manifest.Runtimes.Any(runtime => runtime.Rid == status.Rid && runtime.Triplet == status.Triplet) ||
                 fingerprint.Version != library.VcpkgVersion || fingerprint.PortVersion != library.VcpkgPortVersion ||
-                !Hex(fingerprint.PackageAbi, 64) || !Hex(fingerprint.SourceCommit, 40) || !Token(fingerprint.Compiler) || !Token(fingerprint.CompilerVersion) ||
-                fingerprint.Compiler == "unknown" || fingerprint.CompilerVersion == "unknown" ||
-                fingerprint.Features is not { Count: > 0 } || !fingerprint.Features.All(Token) || fingerprint.Dependencies is null ||
+                !Hex(fingerprint.PackageAbi, 64) || !Hex(fingerprint.SourceCommit, 40) ||
+                fingerprint.Features is not { Count: > 0 } || !fingerprint.Features.All(Token) ||
                 !fingerprint.Dependencies.All(item => Dependency(item.Key) && Hex(item.Value, 64)) || !runtimes.TryAdd(status.Rid, fingerprint))
             {
-                throw new CakeException($"Invalid native fingerprint for {library.Name}/{status.Rid}. Check the port, ABI, compiler, features, dependencies and source commit.");
+                throw new CakeException($"Invalid native fingerprint for {library.Name}/{status.Rid}. Check the port, ABI, features, dependencies and source commit.");
             }
         }
 
@@ -86,7 +95,12 @@ internal static class NativeFingerprintPolicy
                 destination = next;
             }
 
-            if (!Token(link) || !Token(target) || remaining < 0 || !statistics.InstalledFiles.Values.Contains(destination, StringComparer.Ordinal))
+            if (remaining < 0)
+            {
+                throw new CakeException($"Link cycle for {status.LibraryName}/{status.Rid}.");
+            }
+
+            if (!Token(link) || !Token(target) || !statistics.InstalledFiles.Values.Contains(destination, StringComparer.Ordinal))
             {
                 throw new CakeException($"Invalid link for {status.Rid}/{link}.");
             }

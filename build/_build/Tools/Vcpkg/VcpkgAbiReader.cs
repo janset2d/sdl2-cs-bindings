@@ -11,11 +11,12 @@ public sealed class VcpkgAbiReader(ICakeContext context, IPathService paths)
 {
     internal sealed record Inputs(string Abi, string[] Features, Dictionary<string, string> Dependencies, string Compiler, string CompilerVersion);
 
-    internal async Task<Inputs> ReadAsync(VcpkgPackageInfo port)
+    internal async Task<Inputs> ReadAsync(VcpkgPackageInfo port, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         var path = paths.GetVcpkgPackageShareDir(port.Triplet, port.PackageName).CombineWithFilePath("vcpkg_abi_info.txt");
         await using var stream = context.FileSystem.GetFile(path).OpenRead();
-        var abi = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream));
+        var abi = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, ct));
 
         if (abi != port.Abi)
         {
@@ -24,7 +25,7 @@ public sealed class VcpkgAbiReader(ICakeContext context, IPathService paths)
 
         stream.Position = 0;
         using var reader = new StreamReader(stream);
-        var lines = (await reader.ReadToEndAsync()).Split('\n', StringSplitOptions.TrimEntries);
+        var lines = (await reader.ReadToEndAsync(ct)).Split('\n', StringSplitOptions.TrimEntries);
         string Field(string key) => lines.SingleOrDefault(line => line.StartsWith(key + " ", StringComparison.Ordinal))?[(key.Length + 1)..]
             ?? throw new InvalidDataException($"Missing {key} in the ABI record for {port.PackageName}:{port.Triplet}.");
 
@@ -34,9 +35,12 @@ public sealed class VcpkgAbiReader(ICakeContext context, IPathService paths)
         var tripletAbi = Field("triplet_abi");
         DirectoryPath[] roots = [paths.VcpkgRoot.Combine("buildtrees"), paths.GetVcpkgInstalledDir.Combine("vcpkg/blds")];
 
+        ct.ThrowIfCancellationRequested();
+
         foreach (var file in roots.Select(root => root.CombineWithFilePath($"detect_compiler/stdout-{port.Triplet}.log")).Where(context.FileExists))
         {
             var log = (await context.ReadAllTextAsync(file)).Split('\n', StringSplitOptions.TrimEntries);
+            ct.ThrowIfCancellationRequested();
             string? Marker(string key) => log.SingleOrDefault(line => line.StartsWith(key, StringComparison.Ordinal))?[key.Length..];
 
             if (Marker("#COMPILER_HASH#") is { Length: 40 } hash && tripletAbi.EndsWith("-" + hash, StringComparison.Ordinal) &&

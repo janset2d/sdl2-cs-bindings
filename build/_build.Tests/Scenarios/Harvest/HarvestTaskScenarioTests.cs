@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Build.Data;
 using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
@@ -29,6 +30,7 @@ public sealed class HarvestTaskScenarioTests
 {
     private const string LibraryName = "sdl2-core";
     private const string Rid = "win-x64";
+    private const string ReceiptPath = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
 
     [Test]
     public async Task RunAsync_Should_Throw_When_Rid_Is_Missing()
@@ -81,10 +83,27 @@ public sealed class HarvestTaskScenarioTests
     }
 
     [Test]
-    [Arguments("matching")]
-    [Arguments("missing")]
-    [Arguments("stale")]
-    public async Task RunAsync_Should_Require_Compiler_Evidence_For_The_Installed_Port(string compiler)
+    public async Task RunAsync_Should_Name_The_Port_And_Null_Dependencies_In_The_Failed_Receipt()
+    {
+        const string key = "sdl2:x64-windows-hybrid";
+        var port = JsonNode.Parse(VcpkgPackageInfoFixture.OtherPackageWindows)?["results"]?["other-package:x64-windows-hybrid"] ?? throw new InvalidDataException(key);
+        port["dependencies"] = null;
+        var output = new JsonObject { ["results"] = new JsonObject { [key] = port.DeepClone() } };
+        var world = SeedVcpkgInstall();
+        world.WithToolPath("vcpkg.exe", world.CreateBuildContext().Paths.VcpkgWindowsExecutableFile).WithProcessResult("vcpkg.exe", 0, output.ToJsonString());
+
+        var result = await CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
+
+        await Assert.That(result.Success).IsFalse();
+        await AssertFailedReceiptAsync(world, $"null dependencies for {key}");
+    }
+
+    [Test]
+    [Arguments("matching", false)]
+    [Arguments("missing", false)]
+    [Arguments("stale", false)]
+    [Arguments("matching", true)]
+    public async Task RunAsync_Should_Require_Compiler_Evidence_For_The_Installed_Port(string compiler, bool cancelAfterAbiRead)
     {
         var manifest = CreateSingleLibraryManifest();
         var world = SeedVcpkgInstall();
@@ -108,8 +127,29 @@ public sealed class HarvestTaskScenarioTests
                 "#COMPILER_HASH#" + new string(compiler == "matching" ? 'c' : 'd', 40) + "\n#COMPILER_C_ID#MSVC\n#COMPILER_C_VERSION#19.52");
         }
 
-        var result = await CreateHost(world, manifest).RunAsync();
+        var host = CreateHost(world, manifest);
 
+        if (cancelAfterAbiRead)
+        {
+            using var cancellation = new CancellationTokenSource();
+            world.WithCancellationToken(cancellation.Token);
+            var callbacks = Task.CompletedTask;
+            host.WithServices(services => services.AddSingleton(() =>
+            {
+                callbacks = cancellation.CancelAsync();
+                return new string('b', 40);
+            }));
+
+            var cancelled = await host.RunAsync();
+            await callbacks;
+
+            await Assert.That((cancelled.Exception as OperationCanceledException)?.CancellationToken).IsEqualTo(cancellation.Token);
+            await Assert.That(world.FileExists(ReceiptPath)).IsFalse();
+            await Assert.That(world.AnsiConsole.Output).Contains("Canceled Harvest");
+            return;
+        }
+
+        var result = await host.RunAsync();
         var status = await ReadReceiptAsync(world);
 
         if (compiler != "matching")
@@ -135,25 +175,27 @@ public sealed class HarvestTaskScenarioTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Not_Persist_Rid_Status_When_Cancellation_Requested()
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task RunAsync_Should_Preserve_Previous_Receipt_Only_When_Canceled_Before_Invalidation(bool cancelBeforeHarvest)
     {
-        // OperationCanceledException must NOT write an error rid-status — cancellation is not
-        // a harvest failure. Reporter renders a cancel rule; the task re-throws so Cake host
-        // surfaces the cancellation.
         var manifest = CreateSingleLibraryManifest();
-        var world = SeedVcpkgInstall();
+        var token = new CancellationToken(cancelBeforeHarvest);
+        var previous = FixtureLoader.Load("Harvest/rid-status-success-win-x64.json");
+        var world = SeedVcpkgInstall().WithTextFile(ReceiptPath, previous).WithCancellationToken(token);
 
         var walkerStub = Substitute.For<IBinaryClosureWalker>();
         walkerStub
             .BuildClosureAsync(Arg.Any<LibraryManifest>(), Arg.Any<CancellationToken>())
             .Returns<Task<Result<BinaryClosure, ClosureError>>>(_ => throw new OperationCanceledException());
 
-        var result = await CreateHost(world, manifest, walkerOverride: walkerStub).RunAsync();
+        var result = await CreateHost(world, manifest, walkerOverride: cancelBeforeHarvest ? null : walkerStub).RunAsync();
 
-        await Assert.That(result.Success).IsFalse();
+        await TargetCancellationAssertions.AssertCancelledAsync(result, world, token);
+        await Assert.That(world.HostProcessInvocations).IsEmpty();
         await Assert.That(result.Exception).IsTypeOf<OperationCanceledException>();
-        var statusFileRelative = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
-        await Assert.That(world.FileExists(statusFileRelative)).IsFalse();
+        var receipt = world.FileExists(ReceiptPath) ? world.ReadAllText(ReceiptPath) : null;
+        await Assert.That(receipt).IsEqualTo(cancelBeforeHarvest ? previous : null);
         await Assert.That(world.AnsiConsole.Output).Contains("Canceled Harvest", StringComparison.Ordinal);
     }
 
@@ -235,9 +277,8 @@ public sealed class HarvestTaskScenarioTests
 
     private static async Task<RidHarvestStatus> ReadReceiptAsync(FakeCakeWorld world)
     {
-        var statusFileRelative = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
-        await Assert.That(world.FileExists(statusFileRelative)).IsTrue();
-        return await world.CakeContext.ToJsonAsync<RidHarvestStatus>(world.RepoRoot.CombineWithFilePath(statusFileRelative));
+        await Assert.That(world.FileExists(ReceiptPath)).IsTrue();
+        return await world.CakeContext.ToJsonAsync<RidHarvestStatus>(world.RepoRoot.CombineWithFilePath(ReceiptPath));
     }
 
     private static FakeCakeWorld SeedVcpkgInstall() =>

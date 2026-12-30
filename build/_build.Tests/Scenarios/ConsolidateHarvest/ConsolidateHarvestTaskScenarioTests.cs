@@ -82,23 +82,41 @@ public sealed class ConsolidateHarvestTaskScenarioTests
     }
 
     [Test]
-    [Arguments("invalid", "unreadable or invalid")]
-    [Arguments("duplicate", "Duplicate or contradictory receipt")]
-    [Arguments("conflict", "version '2.32.9' from linux-x64, found '2.32.10'")]
-    public async Task RunAsync_Should_Aggregate_Failure_When_Rid_Receipt_Is_Invalid(string change, string reason)
+    [Arguments("invalid", "unreadable or invalid", "linux-x64.json")]
+    [Arguments("filename", "expected 'win-x64.json'", "linux-x64.json")]
+    [Arguments("triplet", "Duplicate triplet 'x64-windows-hybrid'", RidWindows)]
+    [Arguments("conflict", "version '2.32.9' from linux-x64, found '2.32.10'", RidWindows)]
+    [Arguments("mixed", "'null'", "linux-x64.json")]
+    [Arguments("multiple", "linux-x64.json", "win-x64.json")]
+    public async Task RunAsync_Should_Aggregate_Failure_When_Rid_Receipt_Is_Invalid(string change, string reason, string other)
     {
-        var status = SuccessRidStatus(RidWindows, "x64-windows-hybrid");
-        var second = change == "conflict" ? SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal) : status;
+        const string root = $"artifacts/harvest_output/{LibraryName}";
+        var windows = change == "multiple" ? FixtureLoader.Load("Harvest/rid-status-null.json") : SuccessRidStatus(RidWindows, "x64-windows-hybrid");
+        var linux = change switch
+        {
+            "invalid" or "multiple" => FixtureLoader.Load("Harvest/rid-status-invalid.json"),
+            "filename" => windows,
+            "triplet" => SuccessRidStatus(RidLinux, "x64-windows-hybrid"),
+            "conflict" => SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal),
+            "mixed" => FixtureLoader.Load("Harvest/rid-status-null.json"),
+            _ => throw new ArgumentOutOfRangeException(nameof(change)),
+        };
         var world = FakeCakeWorld.CreateWindows()
-            .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidWindows}.json", status)
-            .WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidLinux}.json", change == "invalid" ? "{ not valid json" : second);
+            .WithTextFile($"{root}/rid-status/{RidWindows}.json", windows)
+            .WithTextFile($"{root}/rid-status/{RidLinux}.json", linux)
+            .WithTextFile($"{root}/licenses/{RidWindows}/zlib/copyright", "new license")
+            .WithTextFile($"{root}/licenses/_consolidated/zlib/copyright", "previous license")
+            .WithTextFile($"{root}/harvest-manifest.json", "previous manifest");
 
         var result = await CreateHost(world).RunAsync();
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("ConsolidateHarvest failed for 1", StringComparison.Ordinal);
-        await Assert.That(result.Exception.Message).Contains(RidLinux).And.Contains(reason).And.Contains(change == "invalid" ? "linux-x64.json" : RidWindows);
+        await Assert.That(result.Exception.Message).Contains(RidLinux).And.Contains(reason).And.Contains(other);
         await Assert.That(result.Log.HasMessage(LogLevel.Error, "Failed to consolidate harvest for library")).IsTrue();
+        await Assert.That(result.Log.HasMessage(LogLevel.Information, "unique license entries")).IsFalse();
+        await Assert.That(world.ReadAllText($"{root}/harvest-manifest.json")).IsEqualTo("previous manifest");
+        await Assert.That(world.ReadAllText($"{root}/licenses/_consolidated/zlib/copyright")).IsEqualTo("previous license");
     }
 
     [Test]

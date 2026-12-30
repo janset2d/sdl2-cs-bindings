@@ -43,16 +43,17 @@ public sealed class NativePackageMetadataGeneratorTests
         await Assert.That(metadata.Runtimes["linux-x64"].SourceCommit).IsEqualTo(linux.Fingerprint.SourceCommit);
         await Assert.That(metadata.Runtimes["win-x64"].PackageAbi).IsEqualTo(status.Fingerprint.PackageAbi);
 
-        foreach (var fingerprint in new[]
+        foreach (var (fingerprint, reason) in new[]
         {
-            status.Fingerprint with { Compiler = "C:/Users/private-user/cl.exe" },
-            status.Fingerprint with { Links = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "b", ["b"] = "a" } },
-            status.Fingerprint with { Dependencies = null! },
+            (status.Fingerprint with { Compiler = "C:/Users/private-user/cl.exe" }, "Invalid compiler"),
+            (status.Fingerprint with { Links = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "b", ["b"] = "a" } }, "Link cycle"),
+            (status.Fingerprint with { Dependencies = null! }, "Missing dependencies"), // An explicit JSON null in the receipt.
         })
         {
             var rejected = status with { Fingerprint = fingerprint };
             world.WithTextFile(receiptPath, world.CakeContext.SerializeJson(receipt with { Rids = [rejected] }));
-            await Assert.That(() => generator.GenerateAsync(manifest, family, "2.32.0", metadata.BuildCommit)).Throws<CakeException>();
+            var error = await Assert.That(() => generator.GenerateAsync(manifest, family, "2.32.0", metadata.BuildCommit)).Throws<CakeException>();
+            await Assert.That(error?.Message).IsEqualTo($"{reason} for SDL2/win-x64.").And.DoesNotContain("private-user");
         }
     }
 }

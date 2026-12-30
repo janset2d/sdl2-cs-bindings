@@ -63,6 +63,31 @@ public sealed class NativePackageMetadataValidatorTests
     }
 
     [Test]
+    [Arguments("janset_family_version", "C:/Users/private-key/root")]
+    [Arguments("compiler", "compiler_path")]
+    [Arguments("sha512", "file_path")]
+    [Arguments("compiler", "compiler")]
+    [Arguments("win-x64", "win-x64")]
+    public async Task ValidateAsync_Should_Reject_Extra_Or_Repeated_Members_Without_Disclosing_Paths(string before, string member)
+    {
+        var metadata = ConsistentMetadata(_manifest, Family, ExpectedFamilyVersion, ExpectedCommit);
+        var json = JsonSerializer.Serialize(metadata);
+        var runtime = metadata.Runtimes?["win-x64"];
+        var text = member == "compiler" ? runtime?.Compiler : "C:/Users/private-value/cl.exe";
+        var value = member == "win-x64" ? JsonSerializer.Serialize(runtime) : JsonSerializer.Serialize(text);
+        // Insert in the text so both copies survive. Parse before packing to rule out a syntax error.
+        var offset = json.IndexOf($"\"{before}\":", StringComparison.Ordinal);
+        using var input = JsonDocument.Parse(json.Insert(offset, $"\"{member}\":{value},"));
+        NuspecBuilder.SeedEntries(_world, PackagePath, [("janset-native-metadata.json", input.RootElement.GetRawText())]);
+
+        var result = await ValidateAsync();
+
+        await Assert.That(result?.Code).IsEqualTo("G55");
+        await Assert.That(result?.Message).Contains(PackagePath.GetFilename().FullPath).And.Contains("janset-native-metadata.json").And.Contains("schema");
+        await Assert.That(result?.Message).DoesNotContain("private-").And.DoesNotContain("C:/Users/");
+    }
+
+    [Test]
     public async Task ValidateAsync_Should_Fail_When_Family_Version_Mismatches_Expected()
     {
         SeedNupkg(ConsistentMetadata(_manifest, Family, "9.9.9", ExpectedCommit));

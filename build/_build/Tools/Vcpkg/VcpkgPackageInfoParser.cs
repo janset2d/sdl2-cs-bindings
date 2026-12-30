@@ -37,6 +37,12 @@ public static class VcpkgPackageInfoParser
                     new VcpkgPackageInfoError($"Failed to deserialize or find package info for {packageKey} in vcpkg output."));
             }
 
+            if (packageResult.Dependencies is null)
+            {
+                return Result<VcpkgPackageInfo, VcpkgPackageInfoError>.Failure(
+                    new VcpkgPackageInfoError($"Vcpkg x-package-info returned null dependencies for {packageKey}."));
+            }
+
             var ownedFiles = packageResult.Owns
                 .Select(relativeChildPath => installedRoot.CombineWithFilePath(relativeChildPath).FullPath)
                 .ToImmutableList();
@@ -46,7 +52,7 @@ public static class VcpkgPackageInfoParser
                     PackageName: packageName,
                     Triplet: triplet,
                     OwnedFiles: ownedFiles,
-                    DeclaredDependencies: packageResult.Dependencies ?? ImmutableList<string>.Empty,
+                    DeclaredDependencies: packageResult.Dependencies,
                     Version: packageResult.VersionString,
                     PortVersion: packageResult.PortVersion,
                     Abi: packageResult.Abi));

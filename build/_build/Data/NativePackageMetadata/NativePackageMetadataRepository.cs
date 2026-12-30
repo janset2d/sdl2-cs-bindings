@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Build.Host.Cake;
 using Build.Results;
 using Cake.Core;
@@ -10,6 +11,11 @@ namespace Build.Data.NativePackageMetadata;
 public sealed class NativePackageMetadataRepository(ICakeContext cakeContext) : INativePackageMetadataRepository
 {
     private const string MetadataEntryName = "janset-native-metadata.json";
+    private static readonly JsonSerializerOptions PackageJsonOptions = new(CakeJsonExtensions.DefaultJsonOptions)
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        AllowDuplicateProperties = false,
+    };
 
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
 
@@ -54,7 +60,7 @@ public sealed class NativePackageMetadataRepository(ICakeContext cakeContext) : 
             ct.ThrowIfCancellationRequested();
 
             var metadataContent = await ReadEntryContentAsync(metadataEntry, ct);
-            var metadata = CakeJsonExtensions.DeserializeJson<NativePackageMetadataDocument>(metadataContent);
+            var metadata = CakeJsonExtensions.DeserializeJson<NativePackageMetadataDocument>(metadataContent, PackageJsonOptions);
 
             if (metadata is null)
             {
@@ -64,11 +70,10 @@ public sealed class NativePackageMetadataRepository(ICakeContext cakeContext) : 
 
             return Result<NativePackageMetadataDocument, NativePackageMetadataError>.Success(metadata);
         }
-        catch (JsonException ex)
+        catch (JsonException)
         {
-            return Failure(
-                $"Metadata file in '{nativePackagePath.GetFilename().FullPath}' is not valid JSON: {ex.Message}",
-                ex);
+            // A parser diagnostic can include private paths even in property names.
+            return Failure($"'{MetadataEntryName}' in '{nativePackagePath.GetFilename().FullPath}' is not valid JSON for the native metadata schema.");
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException)
         {

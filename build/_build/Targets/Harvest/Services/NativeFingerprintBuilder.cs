@@ -11,16 +11,17 @@ namespace Build.Targets.Harvest.Services;
 
 public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService paths, VcpkgAbiReader reader, Func<string>? resolveCommit = null)
 {
-    internal async Task<NativeFingerprint> CaptureAsync(BinaryClosure closure, DeploymentStatistics statistics)
+    internal async Task<NativeFingerprint> CaptureAsync(BinaryClosure closure, DeploymentStatistics statistics, CancellationToken ct)
     {
         if (closure.Port is not { Version.Length: > 0 } port)
         {
             throw new InvalidDataException($"Missing installed port or version for {statistics.LibraryName}.");
         }
 
-        var inputs = await reader.ReadAsync(port);
+        var inputs = await reader.ReadAsync(port, ct);
         var commit = (resolveCommit is null ? context.GitLogTip(paths.RepoRoot)?.Sha : resolveCommit())
             ?? throw new InvalidDataException($"Missing source commit for {port.PackageName}.");
+        ct.ThrowIfCancellationRequested();
         var files = statistics.PrimaryFiles
             .Select(file => Describe(file.FilePath, file.InstalledName, "library"))
             .Concat(statistics.RuntimeFiles.Select(file => Describe(file.FilePath, file.InstalledName, "dependency")))
@@ -32,6 +33,7 @@ public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService 
         }
 
         // LinkTarget records each hop. Resolving the final target would lose the intermediate aliases.
+        ct.ThrowIfCancellationRequested();
         var links = closure.PrimaryFiles
             .Select(path => context.FileSystem.GetFile(new FilePath(path)))
             .Where(file => file.Attributes.HasFlag(FileAttributes.ReparsePoint))
