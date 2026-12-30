@@ -32,7 +32,7 @@ public sealed class VcpkgInstallTool(ICakeContext cakeContext)
 
         _log.Verbose("Running vcpkg install with arguments: {0}", builder.RenderSafe());
 
-        RunFromRoot(settings, builder);
+        Run(settings, builder);
     }
 
     /// <summary>
@@ -46,7 +46,7 @@ public sealed class VcpkgInstallTool(ICakeContext cakeContext)
         var builder = new ProcessArgumentBuilder();
         builder.Append("install");
 
-        BuildCommonArguments(settings, builder);
+        ConfigureInvocation(settings, builder);
 
         if (packages != null)
         {

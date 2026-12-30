@@ -19,6 +19,30 @@ public sealed class PackageSmokeTests
 
     private static readonly int[] EventCodes = [7, 8, 9];
 
+    [Before(Assembly)]
+    public static void LoadFirstLibrary(AssemblyHookContext assembly)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        if (TestContext.Parameters.TryGetValue("first", out var first))
+        {
+            var order = first.Single();
+            var test = assembly.AllTests.Single(test => test.Metadata.TestName == nameof(Satellites_Use_The_Same_Core_And_Load_The_Packaged_Files));
+            Console.WriteLine($"Process: {RuntimeInformation.ProcessArchitecture}, first import: {order}");
+            test.StateBag["first"] = order switch
+            {
+                "core" => CoreVersion(),
+                "satellite" => SDL_image.IMG_Linked_Version(),
+                _ => throw new InvalidOperationException($"Unknown first import: {order}"),
+            };
+        }
+    }
+
+    private static SDL_version CoreVersion()
+    {
+        SDL.SDL_GetVersion(out var version);
+        return version;
+    }
+
     [Test]
     [Category("PackageSmoke")]
     public async Task Native_Core_Asset_Lands_In_Output()
@@ -414,7 +438,23 @@ public sealed class PackageSmokeTests
     [Category("PackageSmoke")]
     public async Task Satellites_Use_The_Same_Core_And_Load_The_Packaged_Files()
     {
-        await Assert.That(await NativeProof.VerifyAsync()).IsNotEmpty();
+        var parameters = TestContext.Parameters;
+
+        if (!parameters.Keys.Any(key => key is "feed" or "first" or "expected-architecture"))
+        {
+            await Assert.That(await NativeProof.VerifyAsync()).IsNotEmpty();
+            return;
+        }
+
+        var feed = parameters["feed"].Single();
+        await Assert.That(feed).StartsWith("/", StringComparison.Ordinal);
+        await Assert.That(RuntimeInformation.ProcessArchitecture.ToString()).IsEqualTo(parameters["expected-architecture"].Single()).IgnoringCase();
+        var expected = parameters["first"].Single() == "core" ? CoreVersion() : SDL_image.IMG_Linked_Version();
+        await Assert.That(TestContext.GetRequiredCurrent().StateBag["first"]).IsEqualTo(expected);
+        var loaded = await NativeProof.VerifyAsync(feed);
+        await Assert.That(loaded).IsNotEmpty();
+        var outside = loaded.Where(path => !path.StartsWith(AppContext.BaseDirectory, StringComparison.Ordinal));
+        await Assert.That(outside).IsEmpty();
     }
 
     private static string[] EnumerateOutputFileNames()

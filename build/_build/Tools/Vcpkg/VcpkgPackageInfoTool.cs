@@ -36,7 +36,7 @@ public sealed class VcpkgPackageInfoTool(ICakeContext cakeContext) : VcpkgTool<V
 
         try
         {
-            RunFromRoot(settings, builder, processSettings, process =>
+            Run(settings, builder, processSettings, process =>
             {
                 packageInfoOutputLinesError = [.. process.GetStandardError()];
                 packageInfoOutputLines = [.. process.GetStandardOutput()];
@@ -62,7 +62,7 @@ public sealed class VcpkgPackageInfoTool(ICakeContext cakeContext) : VcpkgTool<V
         builder.Append("x-package-info");
         builder.AppendQuoted(package);
 
-        BuildCommonArguments(settings, builder);
+        ConfigureInvocation(settings, builder);
 
         if (settings.Installed)
         {

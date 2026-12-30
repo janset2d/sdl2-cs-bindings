@@ -1,9 +1,11 @@
 using System.Collections.Immutable;
+using System.Text.Json;
 using Build.Data.Manifest;
 using Build.Host;
 using Build.Host.Cake;
 using Build.Host.Paths;
 using Build.Targets.GenerateMatrix.Models;
+using Cake.Common.Build;
 using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Frosting;
@@ -44,5 +46,13 @@ public sealed class GenerateMatrixTask(ICakeContext cakeContext, ICakeLog log, I
 
         _log.Information("GenerateMatrix: writing {0} RID entries to '{1}'.", entries.Count, outputFile.FullPath);
         await _cakeContext.WriteJsonAsync(outputFile, output);
+
+        if (context.GitHubActions().IsRunningOnGitHubActions)
+        {
+            var commands = context.GitHubActions().Commands;
+            commands.SetOutputParameter("matrix", context.SerializeJson(output, JsonSerializerOptions.Default));
+            commands.SetOutputParameter("destinations", context.SerializeJson(output.Destinations, JsonSerializerOptions.Default));
+            commands.SetOutputParameter("producer", entries.Single(entry => entry.Rid == context.RuntimeIdentifier).Runner);
+        }
     }
 }

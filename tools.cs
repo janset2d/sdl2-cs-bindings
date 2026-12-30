@@ -53,6 +53,7 @@ app.Configure(config =>
             "--evidence writes oracle evidence; repeat --scope <family> to select families; --rid <rid> selects the generation runtime; " +
             "--vcpkg-installed-dir <path> overrides the installed-tree root.");
     config.AddCommand<SetupCommand>("setup");
+    config.AddCommand<CheckNativePackagesCommand>("check-native-packages");
     config.AddCommand<CiSimCommand>("ci-sim");
     config
         .AddCommand<HarvestLinuxCommand>("harvest-linux")
@@ -82,10 +83,6 @@ namespace Tools
         [CommandOption("--no-clean")]
         [Description("Skip CleanArtifacts before local setup.")]
         public bool NoClean { get; init; }
-
-        [CommandOption("-v|--verbose")]
-        [Description("Show the output of each Cake step of a local setup, not only its log file.")]
-        public bool Verbose { get; init; }
 
         public override ValidationResult Validate()
         {
@@ -137,6 +134,24 @@ namespace Tools
     // Commands
     // ──────────────────────────────────────────────────────────────────
 
+    public sealed class CheckNativePackagesCommand : AsyncCommand<BuildSettings>
+    {
+        public override async Task<int> ExecuteAsync(CommandContext context, BuildSettings settings, CancellationToken cancellationToken)
+        {
+            var root = await Shared.ResolveRepoRootAsync();
+            var (code, _, error) = await Shared.CaptureRunAsync("git",
+                ["diff", "--quiet", "--no-renames", "HEAD^1", "HEAD", "--", "src", "build", "tests/smoke-tests", "tests/fixtures",
+                    "tests/abi-tests", "vcpkg*", "external/vcpkg", "docker", "Directory.*", "global.json", "nuget.config", "tools.cs", ".github"],
+                cancellationToken, root);
+            return code switch
+            {
+                0 => 0,
+                1 => await SetupCommand.RunLocalAsync(root, noClean: true, installedByGeneration: true),
+                _ => throw new InvalidOperationException(string.Create(CultureInfo.CurrentCulture, $"git diff exited with {code}: {error}")),
+            };
+        }
+    }
+
     public sealed class SetupCommand : AsyncCommand<SetupSettings>
     {
         public override async Task<int> ExecuteAsync(CommandContext context, SetupSettings settings, CancellationToken cancellationToken)
@@ -147,7 +162,7 @@ namespace Tools
             var source = settings.Source.Trim().ToLowerInvariant();
             return source switch
             {
-                "local" => await RunLocalAsync(settings.NoClean, settings.Verbose),
+                "local" => await RunLocalAsync(await Shared.ResolveRepoRootAsync(), settings.NoClean),
                 "remote-github" or "remote-nuget" => await RunRemoteAsync(source, settings.Wave, cancellationToken),
                 _ => FailUnknownSource(source),
             };
@@ -159,9 +174,8 @@ namespace Tools
             return 64;
         }
 
-        private static async Task<int> RunLocalAsync(bool noClean, bool verbose)
+        internal static async Task<int> RunLocalAsync(string repoRoot, bool noClean, bool installedByGeneration = false)
         {
-            var repoRoot = await Shared.ResolveRepoRootAsync();
             var hostRid = Shared.ResolveHostRid();
             var families = await Shared.GetConcreteFamiliesAsync(repoRoot);
             var suffix = Shared.LocalSuffix();
@@ -188,39 +202,46 @@ namespace Tools
             var resolveArgs = new List<string> { "--target", "ResolveVersionsFromManifest", $"--suffix={suffix}", "--versions-file", versionsPath };
             resolveArgs.AddRange(scopeArgs);
 
-            if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "ResolveVersionsFromManifest", resolveArgs, verbose))
+            if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "ResolveVersionsFromManifest", resolveArgs, verbose: installedByGeneration))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "PreFlightCheck",
-                    ["--target", "PreFlightCheck", "--versions-file", versionsPath], verbose))
+                    ["--target", "PreFlightCheck", "--versions-file", versionsPath], verbose: installedByGeneration))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
-            if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "EnsureVcpkgDependencies",
-                    ["--target", "EnsureVcpkgDependencies", "--rid", hostRid], verbose))
+            if (!installedByGeneration && !await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "EnsureVcpkgDependencies",
+                    ["--target", "EnsureVcpkgDependencies", "--rid", hostRid], verbose: false))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "Harvest",
-                    ["--target", "Harvest", "--rid", hostRid], verbose))
+                    ["--target", "Harvest", "--rid", hostRid], verbose: installedByGeneration))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "ConsolidateHarvest",
-                    ["--target", "ConsolidateHarvest"], verbose))
+                    ["--target", "ConsolidateHarvest"], verbose: installedByGeneration))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "Package",
-                    ["--target", "Package", "--versions-file", versionsPath], verbose))
+                    ["--target", "Package", "--versions-file", versionsPath], verbose: installedByGeneration))
             {
                 return FinishSetup(results, totalStopwatch, 1);
+            }
+
+            if (installedByGeneration)
+            {
+                var passed = await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "LinuxRuntimeSmoke",
+                    ["--target", "LinuxRuntimeSmoke", "--rid", hostRid, "--versions-file", versionsPath], verbose: true);
+                return FinishSetup(results, totalStopwatch, passed ? 0 : 1);
             }
 
             if (!await VerifyLocalPackagesAsync(repoRoot, families, versionsPath))

@@ -70,20 +70,9 @@ jobs:
         run: |
           git add --intent-to-add src
           git diff --exit-code --stat -p HEAD -- src
-      - name: Find the first change affecting native packages
-        id: native
+      - name: Check affected native packages on current glibc
         if: github.event_name == 'pull_request'
-        shell: bash
-        run: >-
-          git diff --name-only --no-renames HEAD^1 HEAD -- src/native 'src/**/*.csproj' 'src/Directory.*'
-          build tests/smoke-tests tests/abi-tests/TestAssets 'vcpkg*' external/vcpkg docker 'Directory.*' global.json tools.cs .github
-          | sed -n '1s/^/file=/p' >> "$GITHUB_OUTPUT"
-      - name: Pack the installed Linux libraries
-        if: steps.native.outputs.file != ''
-        run: dotnet run --file tools.cs -- setup --source=local --no-clean --verbose
-      - name: Run changed native packages on current glibc
-        if: steps.native.outputs.file != ''
-        run: dotnet run --file tools.cs -- build --target LinuxRuntimeSmoke --rid linux-x64 --versions-file artifacts/resolve-versions/versions.json
+        run: dotnet run --file tools.cs -- check-native-packages
       - name: Test the ClangSharp native reader
         if: ${{ !cancelled() }}
         timeout-minutes: 15

@@ -39,28 +39,15 @@ public sealed class VcpkgInstallToolTests
     }
 
     [Test]
-    public async Task Install_Should_Use_The_Repository_Before_Path()
-    {
-        const string own = "/repo/external/vcpkg/vcpkg";
-        var world = FakeCakeWorld.CreateLinux("/repo")
-            .WithTextFile(own, string.Empty)
-            .WithTextFile("/usr/local/bin/vcpkg", string.Empty)
-            .WithToolPath("/usr/local/bin/vcpkg")
-            .WithProcessResult("vcpkg", exitCode: 0, stdOut: "");
-
-        new VcpkgInstallTool(world.CakeContext).Install(new VcpkgInstallSettings("/repo/external/vcpkg"));
-
-        await Assert.That(world.ProcessInvocations.Single().Command.FullPath).IsEqualTo(own);
-    }
-
-    [Test]
     public async Task Install_Should_Render_All_Switches_In_Order()
     {
-        var world = VcpkgInstallData.CreateWorld();
+        var world = VcpkgInstallData.CreateWorld().WithToolPath("C:/tools/vcpkg.exe");
         var tool = new VcpkgInstallTool(world.CakeContext);
 
         tool.Install(VcpkgInstallData.AllSwitches(), ["sdl2", "sdl2-image"]);
 
-        await Assert.That(world.ProcessInvocations.Single().Arguments).IsEqualTo(VcpkgInstallData.ExpectedArguments);
+        var invocation = world.ProcessInvocations.Single();
+        await Assert.That(invocation.Command.FullPath).IsEqualTo(VcpkgInstallData.Root.CombineWithFilePath("vcpkg.exe").FullPath);
+        await Assert.That(invocation.Arguments).IsEqualTo(VcpkgInstallData.ExpectedArguments);
     }
 }

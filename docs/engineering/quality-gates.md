@@ -1,6 +1,6 @@
 # Quality Gates
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 Assurance posture, Analyzer policy, Clone gate and Performance are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -222,7 +222,7 @@ baseline entry that matches no clone fails the gate like a new clone does.
 The Lint job runs the Cake target `VerifyClones`: the pinned jscpd in [build/jscpd](../../build/jscpd/),
 installed with npm from its own lockfile, at a 50-token minimum over three scopes; a clone in tests also has at least five
 lines. Hand-written product code and tests are gated against the committed baselines there: a clone a baseline does not hold fails the job,
-product code also fails above 3% duplicated lines, and tests above 5%. The tests ceiling is the measurement
+product code also fails above 3% duplicated lines, and tests above 4.5%. The tests ceiling is the measurement
 plus 0.25 points, rounded up to the next 0.5%, and it only ever falls: a change that removes test clones
 lowers it to that value when it is lower than the current ceiling. Generated output is reported, not gated.
 The `Generated` folders decide which files are generated. A failure names each new clone with its two
@@ -283,10 +283,7 @@ The ordinary host suite follows the build-host workflow's analyzer switch. CI di
 and runs them in Lint. Release retains analysis by default. The generation job installs the SDL headers on Linux,
 generates every family, compares the result with the committed files and runs the native-reader suite.
 
-For pull requests touching native, build, smoke or workflow inputs, the same job runs
-`setup --source=local --no-clean --verbose` after comparison to keep the generation report.
-`LinuxRuntimeSmoke` runs the resulting Linux x64 packages on Debian trixie (glibc 2.41).
-It reuses the generation job's vcpkg install. Those libraries link against the runner's glibc.
+On affected pull requests, [check-native-packages](../../tools.cs) reuses that installation and runs the Linux x64 packages on current glibc only.
 
 Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool run slopwatch analyze` with the exclusions above.
 [release.yml](../../.github/workflows/release.yml) owns the heavy native and package matrix. It runs
@@ -296,13 +293,10 @@ compares the generated bindings with each RID's native layout after NativeSmoke,
 and repeats freshness validation at Package; [generation canon](../architecture/binding-generation.md#generation-stamp-contract)
 owns the check contract.
 
-After pack, plain Linux runners run that Debian check and Ubuntu 18.04 (glibc 2.27) on
-x64 and ARM64. The Ubuntu run must also reject a library that requires newer glibc.
-Each case starts a fresh process for each import order and checks decoded pixels, audio
-samples and a rendered glyph.
-
-`PublishCrossPlatformConsumer` on Windows publishes a portable program and one for each of Linux x64,
-Linux ARM64 and macOS ARM64. `RunPublishedConsumer` starts both applicable outputs without
-rebuilding. Both feeds wait for these runs, the Linux containers and the consumer matrix.
+Each release runs the portable and matching runtime-specific Windows publishes without rebuilding on every non-Windows manifest runner.
+On each Linux architecture, [LinuxRuntimeSmoke](../../build/_build/Targets/LinuxRuntimeSmoke/) also runs one self-contained publish on glibc 2.27 and 2.41 or newer.
+Each run starts fresh processes for Core first and Image first. The full suite checks architecture and loaded files against the transferred packages.
+Initially and after changes to the images, compiler, .NET, loader or execution, test a newer glibc symbol on both architectures:
+require success on current glibc and a loader failure naming the library and required version on 2.27.
 
 Release dispatch, publishing and merge remain Deniz's actions under [workflow](workflow.md#agent-autonomy).

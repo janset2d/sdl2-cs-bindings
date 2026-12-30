@@ -1,4 +1,5 @@
 using Build.Data;
+using Build.Targets.Package;
 using Build.Targets.PackageConsumerSmoke;
 using Build.Targets.RunPublishedConsumer;
 using Build.Tests.Fixtures;
@@ -8,51 +9,60 @@ namespace Build.Tests.Scenarios.RunPublishedConsumer;
 
 public sealed class RunPublishedConsumerTaskTests
 {
-    private const string Programs = "artifacts/cross-publish/publish";
-    private const string Packages = "\"/repo dir/artifacts/packages/Janset.SDL2.Core.Native.2.32.0.nupkg\" \"/repo dir/artifacts/packages/Janset.SDL2.Image.Native.2.8.0.nupkg\"";
-    private const string Portable = $"\"/repo dir/{Programs}/portable/Consumer.dll\" --work --order";
-    private const string Specific = $"\"/repo dir/{Programs}/linux-arm64/Consumer.dll\" --work --order";
+    private const string Programs = "/repo dir/artifacts/cross-publish/publish";
+    private const string Portable = $"{Programs}/portable/PackageConsumer.Smoke.dll";
+    private const string Specific = $"{Programs}/linux-arm64/PackageConsumer.Smoke.dll";
 
-    private readonly FakeCakeWorld _world = FakeCakeWorld
-        .CreateLinux("/repo dir")
+    private static FakeCakeWorld WithPortableProgram() => FakeCakeWorld.CreateLinux("/repo dir")
         .WithRid("linux-arm64")
-        .WithVersionsFile("versions.json")
-        .WithTextFile("versions.json", FixtureLoader.Load("Versions/versions-valid.json"))
-        .WithTextFile($"{Programs}/portable/Consumer.dll", "portable")
+        .WithBinaryFile(Portable, [])
         .WithProcessResult("dotnet", 0, "");
 
     [Test]
     public async Task Run_Should_Start_Only_The_Published_Programs_In_Both_Orders()
     {
-        _world.WithTextFile($"{Programs}/linux-arm64/Consumer.dll", "specific");
-
-        var result = await RunAsync();
+        var world = WithPortableProgram().WithBinaryFile(Specific, []);
+        var result = await RunAsync(world);
 
         await Assert.That(result.Exception).IsNull();
-        string[] expected = [$"{Portable} core {Packages}", $"{Portable} satellite {Packages}", $"{Specific} core {Packages}", $"{Specific} satellite {Packages}"];
-        await Assert.That(_world.ProcessInvocations.Select(call => call.Arguments)).IsEquivalentTo(expected, CollectionOrdering.Matching);
+        string[] expected = [ArgumentsFor(Portable, "core"), ArgumentsFor(Portable, "satellite"), ArgumentsFor(Specific, "core"), ArgumentsFor(Specific, "satellite")];
+        await Assert.That(world.ProcessInvocations.Select(call => call.Arguments)).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
     [Test]
     public async Task Run_Should_Name_The_Missing_Program()
     {
-        var result = await RunAsync();
+        var result = await RunAsync(WithPortableProgram());
 
-        await Assert.That(result.Exception?.Message).Contains("linux-arm64/Consumer.dll");
+        await Assert.That(result.Exception?.Message).Contains($"Missing published program {Specific}");
     }
 
     [Test]
     public async Task Run_Should_Name_The_Failed_Program_And_Import_Order()
     {
-        _world.WithProcessResult("dotnet", $"{Portable} satellite {Packages}", 17, "");
+        var world = WithPortableProgram().WithProcessResult("dotnet", ArgumentsFor(Portable, "satellite"), 17, "");
+        var result = await RunAsync(world);
 
-        var result = await RunAsync();
-
-        await Assert.That(result.Exception?.Message).Contains("portable/Consumer.dll").And.Contains("satellite").And.Contains("exit code 17");
+        await Assert.That(result.Exception?.Message).Contains($"{Portable} (satellite first)").And.Contains("exit code 17");
     }
 
-    private Task<TargetRunResult> RunAsync() =>
-        new TargetTestHost<RunPublishedConsumerTask>(_world)
-            .WithServices(services => services.AddData().AddPackageConsumerSmoke())
+    [Test]
+    public async Task Run_Should_Cancel_Before_Looking_For_The_Program()
+    {
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+        var world = FakeCakeWorld.CreateLinux().WithCancellationToken(cancellation.Token);
+        var result = await RunAsync(world);
+
+        await TargetCancellationAssertions.AssertCancelledAsync(result, world, cancellation.Token);
+    }
+
+    private static string ArgumentsFor(string program, string order) =>
+        $"\"{program}\" --zero-tests-policy strict --test-parameter \"feed=/repo dir/artifacts/packages\" " +
+        $"--test-parameter \"first={order}\" --test-parameter \"expected-architecture=arm64\"";
+
+    private static Task<TargetRunResult> RunAsync(FakeCakeWorld world) =>
+        new TargetTestHost<RunPublishedConsumerTask>(world)
+            .WithServices(services => services.AddData().AddPackage().AddPackageConsumerSmoke())
             .RunAsync();
 }

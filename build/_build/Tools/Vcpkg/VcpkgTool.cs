@@ -73,14 +73,11 @@ public abstract class VcpkgTool<TSettings> : Tool<TSettings> where TSettings : V
         return _fileSystem.Exist(exePath) ? [exePath] : base.GetAlternativeToolPaths(settings);
     }
 
-    /// <summary>
-    /// Runs the vcpkg of the settings' root. Cake asks PATH first, and a runner or a developer can have another one there.
-    /// </summary>
-    protected void RunFromRoot(TSettings settings, ProcessArgumentBuilder builder, ProcessSettings? process = null, Action<IProcess>? then = null)
+    /// <summary>Applies the common switches and prefers the checkout over PATH unless the caller specified an executable.</summary>
+    private protected void ConfigureInvocation(TSettings settings, ProcessArgumentBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(settings);
+        BuildCommonArguments(settings, builder);
         settings.ToolPath ??= GetAlternativeToolPaths(settings).FirstOrDefault();
-        Run(settings, builder, process, then);
     }
 
     /// <summary>

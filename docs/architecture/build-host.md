@@ -1,6 +1,6 @@
 # Build Host Architecture
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 The [Cake host](../../build/_build/) is target-centric with a contract-centric data layer.
 [The target-centric decision](../adr/0002-target-centric-build-host.md) and
@@ -99,17 +99,11 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
    Native AOT and .NET Framework where supported. Executable TFMs come from `$(ExecutableTargetFrameworks)`
    in [build properties](../../Directory.Build.props). [Packaging](packaging-and-release.md#consumer-checks)
    describes what those runs prove.
-5. **LinuxRuntimeSmoke** publishes the consumer once per Linux RID with .NET included.
-   [DockerRunTool](../../build/_build/Tools/Docker/) mounts that output, the packages and
-   the [runtime script](../../build/_build/Targets/LinuxRuntimeSmoke/run.sh) read-only in
-   each pinned image. The task reports a failed container by image, RID and exit code.
-   The [local command](../engineering/developing.md#run-the-linux-packages-in-docker)
-   runs separately from `ci-sim` because it needs Docker on the host.
-   **PublishCrossPlatformConsumer** uses the same project isolation and private restore cache per run
-   to publish framework-dependent programs on Windows. **RunPublishedConsumer** starts the transferred
-   programs directly with `dotnet` on each destination.
-6. **PublishStaging** pushes managed/native pairs to GitHub Packages with NuGet.Protocol.
-7. **PublishPublic** checks the versions against nuget.org and uploads the packages and their symbols into one private
+   [LinuxRuntimeSmoke](../../build/_build/Targets/LinuxRuntimeSmoke/) and [PublishCrossPlatformConsumer](../../build/_build/Targets/PublishCrossPlatformConsumer/)
+   publish that project with separate build and restore folders. [DockerRunTool](../../build/_build/Tools/Docker/) mounts the program and packages read-only.
+   [RunPublishedConsumer](../../build/_build/Targets/RunPublishedConsumer/) starts Windows outputs with `dotnet` on [each destination](../engineering/quality-gates.md#ci).
+5. **PublishStaging** pushes managed/native pairs to GitHub Packages with NuGet.Protocol.
+6. **PublishPublic** checks the versions against nuget.org and uploads the packages and their symbols into one private
    staging group there. [Publishing to nuget.org](packaging-and-release.md#publishing-to-nugetorg) owns the steps around it.
 
 `PreFlightCheck` runs before the matrix.

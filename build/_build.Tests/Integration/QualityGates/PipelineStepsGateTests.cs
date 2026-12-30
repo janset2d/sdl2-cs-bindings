@@ -49,19 +49,19 @@ public sealed partial class PipelineStepsGateTests
     }
 
     [Test]
-    public async Task PublicPackages_Should_Be_The_Tested_Ones_And_Need_The_Checkbox()
+    [Arguments("publish-public")]
+    [Arguments("publish-staging")]
+    public async Task PublishedPackages_Should_Be_The_Tested_Ones_And_Need_The_Checkbox(string feed)
     {
         var release = Commands(".github/workflows/release.yml").ReplaceLineEndings("\n");
-        var publish = Job(release, "publish-public");
+        var publish = Job(release, feed);
         const string testedPackages = "artifact-ids: ${{ needs.pack.outputs.packages-id }}";
 
-        foreach (var job in new[] { "consumer-smoke", "linux-runtimes", "publish-on-windows", "run-from-windows" })
-        {
-            await Assert.That(Job(release, job)).Contains(testedPackages);
-        }
-
-        await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke, linux-runtimes, run-from-windows]");
-        await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}");
+        await Assert.That(Job(release, "consumer-smoke")).Contains(testedPackages);
+        await Assert.That(Job(release, "publish-on-windows")).Contains(testedPackages).And.Contains("consumer-id: ${{ steps.consumer.outputs.artifact-id }}");
+        await Assert.That(Job(release, "run-from-windows")).Contains(testedPackages).And.Contains("artifact-ids: ${{ needs.publish-on-windows.outputs.consumer-id }}");
+        await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke, run-from-windows]");
+        await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs." + feed + " == true }}");
     }
 
     [Test]

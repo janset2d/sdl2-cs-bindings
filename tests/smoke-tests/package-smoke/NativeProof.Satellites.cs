@@ -8,10 +8,11 @@ namespace Janset.SDL2;
 
 internal static partial class NativeProof
 {
-    internal static async Task<string[]> VerifyAsync()
+    internal static async Task<string[]> VerifyAsync(string? feed = null)
     {
         using var packages = new StreamReader(typeof(NativeProof).Assembly.GetManifestResourceStream("NativePackages")!);
-        return await VerifyAsync((await packages.ReadToEndAsync()).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
+        var paths = (await packages.ReadToEndAsync()).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        return await VerifyAsync(feed is null ? paths : paths.Select(path => Path.Combine(feed, Path.GetFileName(path.Replace('\\', '/')))).ToArray());
     }
 
     internal static async Task<string[]> VerifyAsync(string[] packages)

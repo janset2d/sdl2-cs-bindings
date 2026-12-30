@@ -1,9 +1,14 @@
 using System.Globalization;
+using Build.Data.ProjectMetadata;
 using Build.Data.Versions;
+using Build.Host;
 using Build.Host.Paths;
 using Build.Validation.Conventions;
 using Cake.Common;
+using Cake.Common.IO;
+using Cake.Common.Tools.DotNet;
 using Cake.Common.Tools.DotNet.MSBuild;
+using Cake.Common.Tools.DotNet.Publish;
 using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
@@ -20,27 +25,72 @@ namespace Build.Targets.PackageConsumerSmoke.Services;
 ///   <item><description>Combined output capture with caller-chosen verbosity. Failure throws <c>CakeException</c> with full stdout/stderr in the message so operators see the actual error.</description></item>
 /// </list>
 /// </summary>
-public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IPathService paths)
+public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IPathService paths, IProjectMetadataReader metadata, IVersionFileRepository versionFiles)
 {
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
     private readonly ICakeLog _log = log ?? throw new ArgumentNullException(nameof(log));
 
     internal DirectoryPath PackagesCache { get; } = (paths ?? throw new ArgumentNullException(nameof(paths))).PackageConsumerSmokeOutput.Combine("packages-cache");
 
-    internal ProcessArgumentBuilder RestoreArguments(DirectoryPath feed, IEnumerable<PackageFamilyVersion> versions)
+    private static DotNetMSBuildSettings RestoreSettings(DirectoryPath feed, DirectoryPath cache, IEnumerable<PackageFamilyVersion> versions)
     {
         var settings = new DotNetMSBuildSettings()
             .WithProperty("LocalPackageFeed", feed.FullPath)
-            .WithProperty("RestorePackagesPath", PackagesCache.FullPath);
+            .WithProperty("RestorePackagesPath", cache.FullPath);
 
         foreach (var (family, version) in versions)
         {
             settings.WithProperty(FamilyIdentifierConventions.VersionPropertyName(family.Value), version.ToNormalizedString());
         }
 
+        return settings;
+    }
+
+    internal ProcessArgumentBuilder RestoreArguments(DirectoryPath feed, IEnumerable<PackageFamilyVersion> versions)
+    {
         var arguments = new ProcessArgumentBuilder();
-        arguments.AppendMSBuildSettings(settings, _cakeContext.Environment);
+        arguments.AppendMSBuildSettings(RestoreSettings(feed, PackagesCache, versions), _cakeContext.Environment);
         return arguments;
+    }
+
+    internal void PublishConsumer(BuildContext context, DirectoryPath root, IEnumerable<string?> runtimes, bool selfContained)
+    {
+        var project = context.Paths.PackageConsumerSmokeProject;
+        var wave = versionFiles.Load(context.VersionsFilePath ?? throw new CakeException("Publishing the consumer requires --versions-file <path>."));
+        var info = metadata.Read(project);
+        var frameworks = info.IsSuccess ? info.Value : throw new CakeException(info.Error.Message);
+        context.CleanDirectory(root);
+        var settings = RestoreSettings(context.Paths.PackagesOutput, root.Combine("packages-cache"), wave)
+            .WithProperty("ArtifactsPath", root.Combine("build").FullPath);
+
+        foreach (var rid in runtimes)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+            context.DotNetPublish(project.FullPath, new DotNetPublishSettings
+            {
+                Configuration = context.BuildConfiguration,
+                Framework = selfContained ? frameworks.DefaultTargetFramework : frameworks.LatestTargetFramework,
+                Runtime = rid,
+                SelfContained = selfContained,
+                OutputDirectory = root.Combine("publish").Combine(rid ?? "portable"),
+                MSBuildSettings = settings,
+            });
+        }
+    }
+
+    internal static void RunOrders(BuildContext context, string program, string feed, Action<string, ProcessArgumentBuilder> run)
+    {
+        foreach (var order in new[] { "core", "satellite" })
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+            var arguments = new ProcessArgumentBuilder()
+                .AppendQuoted(program)
+                .Append("--zero-tests-policy strict")
+                .AppendSwitchQuoted("--test-parameter", $"feed={feed}")
+                .AppendSwitchQuoted("--test-parameter", $"first={order}")
+                .AppendSwitchQuoted("--test-parameter", $"expected-architecture={context.RuntimeIdentifier.Split('-')[^1]}");
+            run(order, arguments);
+        }
     }
 
     public void RunCompileSanity(
