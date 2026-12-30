@@ -3,10 +3,9 @@ namespace Build.Tests.Fixtures;
 /// <summary>A repository with the clone detector installed. Each run of Node leaves the reports that the test asks for.</summary>
 internal static class CloneGateWorld
 {
-    public const string Known = "e94dfa86e80549d2";
+    public const string Known = "085470f27f057cdb";
 
-    public static FakeCakeWorld Create(int exitCode = 0, bool newClone = false, bool writesReport = true, string baselineEntry = Known,
-        string baselineCount = "1")
+    public static FakeCakeWorld Create(int exitCode = 0, bool newClone = false, bool writesReport = true, string baselineEntry = Known, string baselineCount = "1")
     {
         var world = FakeCakeWorld.CreateLinux()
             .WithToolPath("node", "/usr/bin/node")
@@ -25,11 +24,13 @@ internal static class CloneGateWorld
         {
             var folder = "artifacts/clones/" + scope;
             world.WithTextFile(folder + "/jscpd-report.json", Report(newClone && scope == "tests"));
-            world.WithTextFile(folder + "/jscpd-report.sarif", $$"""{ "runs": [{ "results": [{ "partialFingerprints": { "jscpdCloneHash/v1": "{{Known}}" } }] }] }""");
         }
+
+        world.WithTextFile("artifacts/clones/product/baseline.json", Baseline(Known, "1"));
+        world.WithTextFile("artifacts/clones/tests/baseline.json", Baseline(Known, newClone ? "2" : "1"));
     }
 
-    private static string Baseline(string fingerprint, string count) => $$"""{ "version": 1, "fingerprints": { "{{fingerprint}}": {{count}} } }""";
+    private static string Baseline(string fingerprint, string count) => $$"""{ "version": 2, "fingerprints": { "{{fingerprint}}": {{count}} } }""";
 
     private static string Report(bool isNew) => $$"""
         {

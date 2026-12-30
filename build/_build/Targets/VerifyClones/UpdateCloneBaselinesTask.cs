@@ -1,3 +1,4 @@
+using System.Globalization;
 using Build.Host;
 using Build.Targets.VerifyClones.Models;
 using Build.Targets.VerifyClones.Services;
@@ -26,7 +27,7 @@ public sealed class UpdateCloneBaselinesTask(CloneDetector detector) : AsyncFros
 
             if (result.ExitCode != 0)
             {
-                throw new CakeException($"jscpd did not rewrite the baseline of '{scope.Name}': it is above its ceiling.");
+                throw new CakeException(string.Create(CultureInfo.InvariantCulture, $"jscpd exited with code {result.ExitCode} for '{scope.Name}'. Inspect the baseline diff."));
             }
 
             context.Information(result.Summary);

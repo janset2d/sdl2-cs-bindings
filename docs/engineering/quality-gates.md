@@ -230,7 +230,11 @@ The `Generated` folders decide which files are generated. A failure names each n
 same command runs from the repository root once `npm ci --prefix build/jscpd` has run, and the local check
 above runs it: `dotnet run --file tools.cs -- build --target VerifyClones`.
 
-The target `UpdateCloneBaselines` rewrites the baselines, mechanically. A pull request whose baseline gains a
+`VerifyClones` requires a version 2 baseline for each gated scope. In one scan, jscpd marks new clones against a
+copy under `artifacts/clones/` and rewrites that copy with the current token fingerprints and counts. The target
+names each committed fingerprint with fewer copies than recorded. Only `UpdateCloneBaselines` rewrites the
+committed baselines. Before cleaning up or writing each scope's JSON report, both targets
+refuse linked directories from `artifacts/` through the scope folder. A pull request whose baseline gains a
 fingerprint or a higher count accounts for each gain in its body, the same way a new suppression is called
 out. A duplicate that existed before and that the change only moved, renamed or re-tokened maps to the old
 fingerprint it replaces, with the fragments' locations before and after. Any other gain is a new clone: the
