@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using Build.Host.Cake;
 using Build.Host.Paths;
 using Cake.Common.IO;
 using Cake.Core;
@@ -39,7 +38,9 @@ public sealed class VcpkgAbiReader(ICakeContext context, IPathService paths)
 
         foreach (var file in roots.Select(root => root.CombineWithFilePath($"detect_compiler/stdout-{port.Triplet}.log")).Where(context.FileExists))
         {
-            var log = (await context.ReadAllTextAsync(file)).Split('\n', StringSplitOptions.TrimEntries);
+            await using var logStream = context.FileSystem.GetFile(file).OpenRead();
+            using var logReader = new StreamReader(logStream);
+            var log = (await logReader.ReadToEndAsync(ct)).Split('\n', StringSplitOptions.TrimEntries);
             ct.ThrowIfCancellationRequested();
             string? Marker(string key) => log.SingleOrDefault(line => line.StartsWith(key, StringComparison.Ordinal))?[key.Length..];
 

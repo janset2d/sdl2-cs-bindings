@@ -13,6 +13,7 @@ using Build.Validation;
 using Build.Validation.Harvesting;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
+using Cake.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 
@@ -30,7 +31,10 @@ public sealed class HarvestTaskScenarioTests
 {
     private const string LibraryName = "sdl2-core";
     private const string Rid = "win-x64";
+    private const string Triplet = "x64-windows-hybrid";
+    private const string Abi = "512f734b6c1bb7b21b4f17fab05e1463f6fec6a2e6d9648be5036fa51ddbca04";
     private const string ReceiptPath = $"artifacts/harvest_output/{LibraryName}/rid-status/{Rid}.json";
+    private static readonly string DependencyAbi = new('a', 64);
 
     [Test]
     public async Task RunAsync_Should_Throw_When_Rid_Is_Missing()
@@ -83,11 +87,14 @@ public sealed class HarvestTaskScenarioTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Name_The_Port_And_Null_Dependencies_In_The_Failed_Receipt()
+    [Arguments(null, "null dependencies")]
+    [Arguments("Lib+png:x64-windows-hybrid", "invalid dependency key")]
+    [Arguments("libpng:X64-windows", "invalid dependency key")]
+    public async Task RunAsync_Should_Name_The_Port_And_Invalid_Dependencies_In_The_Failed_Receipt(string? dependency, string reason)
     {
-        const string key = "sdl2:x64-windows-hybrid";
+        const string key = $"sdl2:{Triplet}";
         var port = JsonNode.Parse(VcpkgPackageInfoFixture.OtherPackageWindows)?["results"]?["other-package:x64-windows-hybrid"] ?? throw new InvalidDataException(key);
-        port["dependencies"] = null;
+        port["dependencies"] = dependency is null ? null : new JsonArray(dependency);
         var output = new JsonObject { ["results"] = new JsonObject { [key] = port.DeepClone() } };
         var world = SeedVcpkgInstall();
         world.WithToolPath("vcpkg.exe", world.CreateBuildContext().Paths.VcpkgWindowsExecutableFile).WithProcessResult("vcpkg.exe", 0, output.ToJsonString());
@@ -95,39 +102,83 @@ public sealed class HarvestTaskScenarioTests
         var result = await CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
 
         await Assert.That(result.Success).IsFalse();
-        await AssertFailedReceiptAsync(world, $"null dependencies for {key}");
+        await AssertFailedReceiptAsync(world, $"{reason} for {key}");
+    }
+
+    [Test]
+    [Arguments($"external/vcpkg/buildtrees/detect_compiler/stdout-{Triplet}.log")]
+    [Arguments($"artifacts/harvest_output/{LibraryName}/runtimes/{Rid}/native/SDL2.dll")]
+    public async Task RunAsync_Should_Cancel_An_Active_Evidence_Read_Without_Writing_A_Receipt(string input)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var world = SeedCompilerEvidence("matching").WithCancellationToken(cancellation.Token);
+        var path = world.RepoRoot.CombineWithFilePath(input);
+        var reading = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var eof = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var file = Substitute.For<IFile>();
+        file.Exists.Returns(_ => world.FileSystem.GetFile(path).Exists);
+        file.Path.Returns(path);
+        file.Open(FileMode.Open, FileAccess.Read, FileShare.Read).Returns(_ => new EvidenceStream(world.FileSystem.GetFile(path).GetBinaryContent(), reading, eof));
+        var files = Substitute.For<IFileSystem>();
+        files.GetDirectory(Arg.Any<DirectoryPath>()).Returns(call => world.FileSystem.GetDirectory(call.Arg<DirectoryPath>()));
+        files.GetFile(Arg.Any<FilePath>()).Returns(call => path.Equals(call.Arg<FilePath>()) ? file : world.FileSystem.GetFile(call.Arg<FilePath>()));
+        world.CakeContext.FileSystem.Returns(files);
+
+        var run = CreateHost(world, CreateSingleLibraryManifest()).RunAsync();
+        var first = await Task.WhenAny(reading.Task, run);
+        await cancellation.CancelAsync();
+        eof.SetResult(0); // Release a read that ignored the token, too.
+        var result = await run;
+
+        await Assert.That(first).IsSameReferenceAs(reading.Task).Because(result.Exception?.ToString() ?? $"Harvest finished before reading {input} asynchronously.");
+        await Assert.That(await reading.Task).IsEqualTo(cancellation.Token);
+        await Assert.That((result.Exception as OperationCanceledException)?.CancellationToken).IsEqualTo(cancellation.Token);
+        await Assert.That(world.FileExists(ReceiptPath)).IsFalse();
+        await Assert.That(world.AnsiConsole.Output).Contains("Canceled Harvest");
+    }
+
+    private sealed class EvidenceStream(byte[] bytes, TaskCompletionSource<CancellationToken> reading, TaskCompletionSource<int> eof) : MemoryStream(bytes)
+    {
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            var pending = eof.Task.WaitAsync(cancellationToken);
+            reading.SetResult(cancellationToken);
+            return new ValueTask<int>(pending);
+        }
+    }
+
+    private static FakeCakeWorld SeedCompilerEvidence(string compiler)
+    {
+        var record = $"libsamplerate {DependencyAbi}\nfeatures core;vulkan\ntriplet_abi x-y-" + new string('c', 40);
+        var world = SeedVcpkgInstall();
+        world
+            .WithToolPath("vcpkg.exe", world.CreateBuildContext().Paths.VcpkgWindowsExecutableFile)
+            .WithVcpkgPackageInfo("sdl2", Triplet, ["bin/SDL2.dll", "share/sdl2/copyright"], [$"libsamplerate:{Triplet}"], abi: Abi)
+            .WithVcpkgPackageInfo("libsamplerate", Triplet, ["share/libsamplerate/copyright"], [])
+            .WithTextFile($"vcpkg_installed/{Triplet}/share/sdl2/vcpkg_abi_info.txt", compiler == "mismatch" ? record + "\n" : record)
+            .WithTextFile($"vcpkg_installed/{Triplet}/bin/SDL2.dll", "win-x64-dll")
+            .WithTextFile($"vcpkg_installed/{Triplet}/share/sdl2/copyright", "SDL2")
+            .WithTextFile($"vcpkg_installed/{Triplet}/share/libsamplerate/copyright", "libsamplerate");
+
+        if (compiler != "missing")
+        {
+            world.WithTextFile($"external/vcpkg/buildtrees/detect_compiler/stdout-{Triplet}.log",
+                "#COMPILER_HASH#" + new string(compiler == "stale" ? 'd' : 'c', 40) + "\n#COMPILER_C_ID#MSVC\n#COMPILER_C_VERSION#19.52");
+        }
+
+        return world;
     }
 
     [Test]
     [Arguments("matching", false)]
+    [Arguments("mismatch", false)]
     [Arguments("missing", false)]
     [Arguments("stale", false)]
     [Arguments("matching", true)]
     public async Task RunAsync_Should_Require_Compiler_Evidence_For_The_Installed_Port(string compiler, bool cancelAfterAbiRead)
     {
-        var manifest = CreateSingleLibraryManifest();
-        var world = SeedVcpkgInstall();
-
-        const string triplet = "x64-windows-hybrid";
-        const string abi = "512f734b6c1bb7b21b4f17fab05e1463f6fec6a2e6d9648be5036fa51ddbca04";
-        var dependencyAbi = new string('a', 64);
-        var record = $"libsamplerate {dependencyAbi}\nfeatures core;vulkan\ntriplet_abi x-y-" + new string('c', 40);
-        world
-            .WithToolPath("vcpkg.exe", world.CreateBuildContext().Paths.VcpkgWindowsExecutableFile)
-            .WithVcpkgPackageInfo("sdl2", triplet, ["bin/SDL2.dll", "share/sdl2/copyright"], [$"libsamplerate:{triplet}"], abi: abi)
-            .WithVcpkgPackageInfo("libsamplerate", triplet, ["share/libsamplerate/copyright"], [])
-            .WithTextFile($"vcpkg_installed/{triplet}/share/sdl2/vcpkg_abi_info.txt", record)
-            .WithTextFile($"vcpkg_installed/{triplet}/bin/SDL2.dll", "win-x64-dll")
-            .WithTextFile($"vcpkg_installed/{triplet}/share/sdl2/copyright", "SDL2")
-            .WithTextFile($"vcpkg_installed/{triplet}/share/libsamplerate/copyright", "libsamplerate");
-
-        if (compiler != "missing")
-        {
-            world.WithTextFile($"external/vcpkg/buildtrees/detect_compiler/stdout-{triplet}.log",
-                "#COMPILER_HASH#" + new string(compiler == "matching" ? 'c' : 'd', 40) + "\n#COMPILER_C_ID#MSVC\n#COMPILER_C_VERSION#19.52");
-        }
-
-        var host = CreateHost(world, manifest);
+        var world = SeedCompilerEvidence(compiler);
+        var host = CreateHost(world, CreateSingleLibraryManifest());
 
         if (cancelAfterAbiRead)
         {
@@ -156,7 +207,7 @@ public sealed class HarvestTaskScenarioTests
         {
             await Assert.That(result.Success).IsFalse();
             await Assert.That(status.Success).IsFalse();
-            await Assert.That(status.ErrorMessage).Contains("compiler").And.Contains($"sdl2:{triplet}");
+            await Assert.That(status.ErrorMessage).Contains(compiler == "mismatch" ? "Mismatched package ABI" : "compiler").And.Contains($"sdl2:{Triplet}");
             return;
         }
 
@@ -164,10 +215,10 @@ public sealed class HarvestTaskScenarioTests
         await Assert.That(result.Exception).IsNull();
         await Assert.That(status.Success).IsTrue();
         await Assert.That(status.Statistics).IsNotNull();
-        await Assert.That(status.Fingerprint!.PackageAbi).IsEqualTo(abi);
+        await Assert.That(status.Fingerprint!.PackageAbi).IsEqualTo(Abi);
         await Assert.That(status.Fingerprint.Compiler).IsEqualTo("MSVC");
         await Assert.That(status.Fingerprint.CompilerVersion).IsEqualTo("19.52");
-        await Assert.That(status.Fingerprint.Dependencies[$"libsamplerate:{triplet}"]).IsEqualTo(dependencyAbi);
+        await Assert.That(status.Fingerprint.Dependencies[$"libsamplerate:{Triplet}"]).IsEqualTo(DependencyAbi);
         await Assert.That(status.Fingerprint.Features).Contains("vulkan");
         await Assert.That(status.Fingerprint.Files.Single().Sha512).IsEqualTo(ManifestFixture.CoreHarvest.Rids.Single().Fingerprint!.Files.Single().Sha512);
         await Assert.That(status.Statistics!.PrimaryFilesCount).IsEqualTo(1);

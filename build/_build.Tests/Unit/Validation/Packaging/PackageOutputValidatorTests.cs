@@ -48,10 +48,16 @@ public sealed class PackageOutputValidatorTests
             new SatelliteUpperBoundValidator());
 
     [Test]
-    [Arguments("reordered", new string[0])]
-    [Arguments("missing", new[] { "G48", "G55" })]
-    [Arguments("changed", new[] { "G55" })]
-    public async Task Validate_Should_Require_Matching_Fingerprints_Regardless_Of_Runtime_Order(string change, string?[] expectedCodes)
+    [Arguments("reordered", new string[0], "")]
+    [Arguments("missing", new[] { "G48", "G55" }, "fingerprint")]
+    [Arguments("changed", new[] { "G55" }, "runtime fingerprints differ")]
+    [Arguments("version", new[] { "G55" }, "Invalid compiler version for SDL2_image/win-x64.")]
+    [Arguments("key", new[] { "G55" }, "Invalid dependency key for SDL2_image/win-x64.")]
+    [Arguments("abi", new[] { "G55" }, "Invalid dependency ABI for SDL2_image/win-x64.")]
+    [Arguments("null-file", new[] { "G48", "G55" }, "Null file for SDL2_image/win-x64.")]
+    [Arguments("null-link", new[] { "G55" }, "Invalid link for win-x64/a.")]
+    [Arguments("chain", new[] { "G55" }, "Invalid link for win-x64/a.")]
+    public async Task Validate_Should_Require_Matching_Fingerprints_Regardless_Of_Runtime_Order(string change, string?[] expectedCodes, string reason)
     {
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
@@ -59,7 +65,21 @@ public sealed class PackageOutputValidatorTests
         var validator = CreateValidator(world);
         var harvest = SatelliteHarvest();
         var first = harvest.Rids[0];
-        var fingerprint = change == "missing" ? null : first.Fingerprint! with { PackageAbi = new string('c', 64) };
+        var original = first.Fingerprint ?? throw new InvalidDataException(first.Rid);
+        // JSON permits null entries even when the collection element type is non-nullable.
+        var fingerprint = change switch
+        {
+            "missing" => null,
+            "version" => original with { CompilerVersion = "not-a-version" },
+            "key" => original with { Dependencies = new Dictionary<string, string>(StringComparer.Ordinal) { ["Lib+png:x64-windows-hybrid"] = new string('d', 64) } },
+            "abi" => original with { Dependencies = new Dictionary<string, string>(StringComparer.Ordinal) { ["libpng:x64-windows-hybrid"] = new string('g', 64) } },
+            "null-file" => original with { Files = [null!] },
+            "null-link" => original with { Links = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = null! } },
+            "chain" => original with { Links = new Dictionary<string, string>(StringComparer.Ordinal) { ["a"] = "b", ["b"] = null! } },
+            "changed" => original with { PackageAbi = new string('c', 64) },
+            "reordered" => original,
+            _ => throw new ArgumentOutOfRangeException(nameof(change)),
+        };
         var rids = change == "reordered" ? harvest.Rids.Reverse() : harvest.Rids.Skip(1).Prepend(first with { Fingerprint = fingerprint });
         var path = world.CreateBuildContext().Paths.GetHarvestLibraryManifestFile(family.LibraryRef);
         world.WithTextFile(path, world.CakeContext.SerializeJson(harvest with { Rids = [.. rids] }));
@@ -67,7 +87,7 @@ public sealed class PackageOutputValidatorTests
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
         await Assert.That(report.Errors.Select(error => error.Code)).IsEquivalentTo(expectedCodes, CollectionOrdering.Matching);
-        await Assert.That(report.Errors.Where(error => !error.Message.Contains("fingerprint", StringComparison.Ordinal))).IsEmpty();
+        await Assert.That(report.Errors.Where(error => !error.Message.Contains(reason, StringComparison.Ordinal))).IsEmpty();
     }
 
     [Test]
@@ -425,7 +445,8 @@ public sealed class PackageOutputValidatorTests
 
         var report = await ValidateAsync(CreateValidator(world), world, family, artifacts, "1.2.3", DefaultMetadata());
 
-        await Assert.That(report.Errors.Single(error => error.Code == "G48").Message).Contains("libSDL2_image.so");
+        var message = report.Errors.Single(error => error.Code == "G48").Message;
+        await Assert.That(message).Contains(change == "bytes" ? "SHA-512 mismatch for runtimes/linux-x64/native/libSDL2_image.so." : "libSDL2_image.so");
     }
 
     [Test]

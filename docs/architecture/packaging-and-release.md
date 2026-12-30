@@ -98,7 +98,9 @@ The native metadata file preserves exact upstream patch and port-version separat
 For each packaged RID it records the vcpkg package ABI, features, each direct dependency with its triplet and ABI,
 the C compiler name and version, and the file inventory. Even locally, Harvest requires a detection log whose
 combined C and C++ compiler hash matches the installed port's ABI record. A missing dependency list in
-vcpkg output or `[]` means no dependencies; an explicit `null` is invalid.
+vcpkg output or `[]` means no dependencies; an explicit `null` is invalid. Harvest and Pack require `port:triplet`,
+each part made of lowercase ASCII letters, digits or hyphens. A build tool can have the host triplet.
+Pack requires one to four dot-separated numbers for the compiler version and 64 hexadecimal digits for each dependency ABI.
 `source_commit` records Git HEAD at harvest for each RID; `build_commit` records HEAD at pack time.
 Neither identifies where a cached binary was built or whether the checkout had local changes.
 The package ABI identifies build inputs. SHA-512 identifies the delivered
@@ -106,7 +108,8 @@ bytes, including any forwarder. Each installed symbolic link names its immediate
 Its schema is owned by [NativePackageMetadataDocument](../../build/_build/Data/NativePackageMetadata/NativePackageMetadataDocument.cs).
 
 Consolidation skips a library if `rid-status` is missing or contains no JSON files. A JSON `null` receipt
-stops consolidation and the error names the file, even when other receipts are valid.
+stops consolidation and the error names the file, even when other receipts are valid. Before staging a library's
+licenses, consolidation checks each RID and triplet against the manifest. Pack repeats the check.
 
 `AllowEmptyNativePayload=true` is the explicit, loudly reported opt-in for deliberate empty native
 shape checks. It is not a production pack path. Normal packs pass `NativePayloadSource` from harvest.

@@ -1,17 +1,30 @@
 using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
+using Build.Tools.Vcpkg;
 using Cake.Core;
 
 namespace Build.Validation.Packaging;
 
 internal static class NativeFingerprintPolicy
 {
-    internal static void CheckReceipts(string library, IReadOnlyList<RidHarvestStatus> statuses)
+    internal static void CheckReceipts(string library, IReadOnlyList<RidHarvestStatus> statuses, ManifestConfig manifest)
     {
         RidHarvestStatus? first = null;
 
-        foreach (var status in statuses.Where(item => item.Success))
+        foreach (var status in statuses)
         {
+            var triplet = manifest.Runtimes.FirstOrDefault(runtime => runtime.Rid == status.Rid)?.Triplet;
+
+            if (triplet is null || triplet != status.Triplet)
+            {
+                throw new CakeException($"Triplet for {library}/{status.Rid}.json: expected '{triplet ?? "no such RID"}', found '{status.Triplet}'.");
+            }
+
+            if (!status.Success)
+            {
+                continue;
+            }
+
             var fingerprint = status.Fingerprint ?? throw new CakeException($"Missing fingerprint for {library}/{status.Rid}.");
             first ??= status;
             var expected = first.Fingerprint!;
@@ -31,16 +44,21 @@ internal static class NativeFingerprintPolicy
 
     internal static IReadOnlyDictionary<string, NativeFingerprint> ForPackage(HarvestManifest harvest, LibraryManifest library, ManifestConfig manifest)
     {
-        CheckReceipts(library.Name, harvest.Rids);
+        CheckReceipts(library.Name, harvest.Rids, manifest);
         var runtimes = new Dictionary<string, NativeFingerprint>(StringComparer.Ordinal);
 
         foreach (var status in harvest.Rids.Where(item => item.Success))
         {
             var fingerprint = status.Fingerprint ?? throw new CakeException($"Missing fingerprint for {status.Rid}.");
 
-            if (!Token(fingerprint.Compiler) || !Token(fingerprint.CompilerVersion) || fingerprint.Compiler == "unknown" || fingerprint.CompilerVersion == "unknown")
+            if (!Token(fingerprint.Compiler) || fingerprint.Compiler == "unknown")
             {
                 throw new CakeException($"Invalid compiler for {library.Name}/{status.Rid}.");
+            }
+
+            if (fingerprint.CompilerVersion?.Split('.') is not { Length: <= 4 } parts || !parts.All(part => part.Length > 0 && part.All(char.IsAsciiDigit)))
+            {
+                throw new CakeException($"Invalid compiler version for {library.Name}/{status.Rid}.");
             }
 
             if (fingerprint.Dependencies is null)
@@ -48,13 +66,23 @@ internal static class NativeFingerprintPolicy
                 throw new CakeException($"Missing dependencies for {library.Name}/{status.Rid}.");
             }
 
-            if (harvest.LibraryName != library.Name || !manifest.Runtimes.Any(runtime => runtime.Rid == status.Rid && runtime.Triplet == status.Triplet) ||
+            if (!fingerprint.Dependencies.Keys.All(VcpkgPackageKey.IsValid))
+            {
+                throw new CakeException($"Invalid dependency key for {library.Name}/{status.Rid}.");
+            }
+
+            if (!fingerprint.Dependencies.Values.All(abi => Hex(abi, 64)))
+            {
+                throw new CakeException($"Invalid dependency ABI for {library.Name}/{status.Rid}.");
+            }
+
+            if (harvest.LibraryName != library.Name ||
                 fingerprint.Version != library.VcpkgVersion || fingerprint.PortVersion != library.VcpkgPortVersion ||
                 !Hex(fingerprint.PackageAbi, 64) || !Hex(fingerprint.SourceCommit, 40) ||
                 fingerprint.Features is not { Count: > 0 } || !fingerprint.Features.All(Token) ||
-                !fingerprint.Dependencies.All(item => Dependency(item.Key) && Hex(item.Value, 64)) || !runtimes.TryAdd(status.Rid, fingerprint))
+                !runtimes.TryAdd(status.Rid, fingerprint))
             {
-                throw new CakeException($"Invalid native fingerprint for {library.Name}/{status.Rid}. Check the port, ABI, features, dependencies and source commit.");
+                throw new CakeException($"Invalid native fingerprint for {library.Name}/{status.Rid}. Check the port, ABI, features and source commit.");
             }
         }
 
@@ -65,6 +93,11 @@ internal static class NativeFingerprintPolicy
     {
         var statistics = status.Statistics;
         var names = new HashSet<string>(StringComparer.Ordinal);
+
+        if (fingerprint.Files?.Any(file => file is null) == true)
+        {
+            throw new CakeException($"Null file for {status.LibraryName}/{status.Rid}.");
+        }
 
         if (statistics is not { InstalledFiles.Count: > 0 } || fingerprint.Files is null || fingerprint.Links is null ||
             fingerprint.Files.Count(file => file.Role == "library") != statistics.PrimaryFilesCount ||
@@ -85,12 +118,17 @@ internal static class NativeFingerprintPolicy
             }
         }
 
-        foreach (var (link, target) in fingerprint.Links)
+        CheckLinks(status, fingerprint.Links, statistics.InstalledFiles.Values);
+    }
+
+    private static void CheckLinks(RidHarvestStatus status, IReadOnlyDictionary<string, string> links, IEnumerable<string> installedNames)
+    {
+        foreach (var (link, target) in links)
         {
             var destination = target;
-            var remaining = fingerprint.Links.Count;
+            var remaining = links.Count;
 
-            while (remaining-- > 0 && fingerprint.Links.TryGetValue(destination, out var next))
+            while (destination is not null && remaining-- > 0 && links.TryGetValue(destination, out var next))
             {
                 destination = next;
             }
@@ -100,7 +138,7 @@ internal static class NativeFingerprintPolicy
                 throw new CakeException($"Link cycle for {status.LibraryName}/{status.Rid}.");
             }
 
-            if (!Token(link) || !Token(target) || !statistics.InstalledFiles.Values.Contains(destination, StringComparer.Ordinal))
+            if (!Token(link) || !Token(target) || destination is null || !installedNames.Contains(destination, StringComparer.Ordinal))
             {
                 throw new CakeException($"Invalid link for {status.Rid}/{link}.");
             }
@@ -111,6 +149,4 @@ internal static class NativeFingerprintPolicy
 
     private static bool Token(string? value) => !string.IsNullOrEmpty(value) && value is not ("." or "..") &&
         value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or '+');
-
-    private static bool Dependency(string value) => value?.Split(':') is [var port, var triplet] && Token(port) && Token(triplet);
 }

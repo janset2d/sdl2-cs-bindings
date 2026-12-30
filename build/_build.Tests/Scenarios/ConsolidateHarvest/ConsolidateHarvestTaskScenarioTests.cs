@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Build.Data;
 using Build.Data.Harvest;
+using Build.Data.Manifest;
 using Build.Host.Cake;
 using Build.Targets.ConsolidateHarvest;
 using Build.Targets.ConsolidateHarvest.Reporting;
@@ -33,7 +34,7 @@ public sealed class ConsolidateHarvestTaskScenarioTests
         var error = await Assert.That(() => new ConsolidateHarvestTask(
             new HarvestManifestRepository(world.CakeContext, paths), new LicenseUnionWriter(world.CakeContext, paths),
             new StagedArtifactSwapper(world.CakeContext), new ConsolidateHarvestReporter(world.AnsiConsole, world.Log),
-            world.CakeContext, paths, null!))
+            world.CakeContext, paths, new ManifestRepository(world.CakeContext, paths.GetManifestFile()), null!))
             .Throws<ArgumentNullException>();
 
         await Assert.That(error!.ParamName).IsEqualTo("timeProvider");
@@ -85,6 +86,7 @@ public sealed class ConsolidateHarvestTaskScenarioTests
     [Arguments("invalid", "unreadable or invalid", "linux-x64.json")]
     [Arguments("filename", "expected 'win-x64.json'", "linux-x64.json")]
     [Arguments("triplet", "Duplicate triplet 'x64-windows-hybrid'", RidWindows)]
+    [Arguments("mapping", "linux-x64.json", "expected 'x64-linux-hybrid', found 'arm64-linux-hybrid'")]
     [Arguments("conflict", "version '2.32.9' from linux-x64, found '2.32.10'", RidWindows)]
     [Arguments("mixed", "'null'", "linux-x64.json")]
     [Arguments("multiple", "linux-x64.json", "win-x64.json")]
@@ -97,6 +99,7 @@ public sealed class ConsolidateHarvestTaskScenarioTests
             "invalid" or "multiple" => FixtureLoader.Load("Harvest/rid-status-invalid.json"),
             "filename" => windows,
             "triplet" => SuccessRidStatus(RidLinux, "x64-windows-hybrid"),
+            "mapping" => SuccessRidStatus(RidLinux, "arm64-linux-hybrid"),
             "conflict" => SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal),
             "mixed" => FixtureLoader.Load("Harvest/rid-status-null.json"),
             _ => throw new ArgumentOutOfRangeException(nameof(change)),
@@ -208,7 +211,7 @@ public sealed class ConsolidateHarvestTaskScenarioTests
 
     private static TargetTestHost<ConsolidateHarvestTask> CreateHost(FakeCakeWorld world)
     {
-        var host = new TargetTestHost<ConsolidateHarvestTask>(world);
+        var host = new TargetTestHost<ConsolidateHarvestTask>(world).WithManifest(ManifestFixture.RealManifest);
         return host.WithServices(services => services
             .AddData()
             .AddConsolidateHarvest());

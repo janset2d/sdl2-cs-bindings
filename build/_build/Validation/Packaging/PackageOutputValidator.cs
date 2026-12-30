@@ -799,7 +799,11 @@ public sealed class PackageOutputValidator(
 
             foreach (var file in status.Fingerprint?.Files ?? [])
             {
-                if (archive.GetEntry(prefix + file.PackageName) is { } entry)
+                if (file is null)
+                {
+                    AddCheck(checks, false, "G48", "Native file hash", $"G48: Null file for {manifest.LibraryName}/{status.Rid}.");
+                }
+                else if (archive.GetEntry(prefix + file.PackageName) is { } entry)
                 {
                     await using var content = await entry.OpenAsync();
                     var hash = Convert.ToHexStringLower(await SHA512.HashDataAsync(content));

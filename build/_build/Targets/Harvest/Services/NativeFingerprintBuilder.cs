@@ -1,8 +1,8 @@
+using System.Security.Cryptography;
 using Build.Data.Harvest;
 using Build.Host.Paths;
 using Build.Targets.Harvest.Models;
 using Build.Tools.Vcpkg;
-using Cake.Common.Security;
 using Cake.Core;
 using Cake.Core.IO;
 using Cake.Git;
@@ -22,14 +22,22 @@ public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService 
         var commit = (resolveCommit is null ? context.GitLogTip(paths.RepoRoot)?.Sha : resolveCommit())
             ?? throw new InvalidDataException($"Missing source commit for {port.PackageName}.");
         ct.ThrowIfCancellationRequested();
-        var files = statistics.PrimaryFiles
-            .Select(file => Describe(file.FilePath, file.InstalledName, "library"))
-            .Concat(statistics.RuntimeFiles.Select(file => Describe(file.FilePath, file.InstalledName, "dependency")))
-            .ToList();
+        var files = new List<NativeFile>();
+
+        foreach (var file in statistics.PrimaryFiles)
+        {
+            files.Add(await DescribeAsync(file.FilePath, file.InstalledName, "library", ct));
+        }
+
+        foreach (var file in statistics.RuntimeFiles)
+        {
+            files.Add(await DescribeAsync(file.FilePath, file.InstalledName, "dependency", ct));
+        }
 
         if (statistics.Forwarder is { } name)
         {
-            files.Add(Describe(statistics.PrimaryFiles[0].FilePath.GetDirectory().CombineWithFilePath(name), null, "forwarder"));
+            var path = statistics.PrimaryFiles[0].FilePath.GetDirectory().CombineWithFilePath(name);
+            files.Add(await DescribeAsync(path, null, "forwarder", ct));
         }
 
         // LinkTarget records each hop. Resolving the final target would lose the intermediate aliases.
@@ -43,6 +51,10 @@ public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService 
             inputs.Compiler, inputs.CompilerVersion, commit, files, links);
     }
 
-    private NativeFile Describe(FilePath path, string? installed, string role) =>
-        new(installed, path.GetFilename().FullPath, role, context.CalculateFileHash(path, HashAlgorithm.SHA512).ToHex().ToLowerInvariant());
+    private async Task<NativeFile> DescribeAsync(FilePath path, string? installed, string role, CancellationToken ct)
+    {
+        await using var stream = context.FileSystem.GetFile(path).OpenRead();
+        var hash = await SHA512.HashDataAsync(stream, ct);
+        return new NativeFile(installed, path.GetFilename().FullPath, role, Convert.ToHexStringLower(hash));
+    }
 }

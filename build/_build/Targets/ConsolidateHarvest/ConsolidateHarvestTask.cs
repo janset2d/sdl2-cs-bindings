@@ -4,6 +4,8 @@
 // funnels into the failures list; the operator gets a complete picture across all libraries.
 
 using Build.Data.Harvest;
+using Build.Data.Manifest;
+using Build.Data.Manifest.Models;
 using Build.Host;
 using Build.Host.Paths;
 using Build.Targets.ConsolidateHarvest.Reporting;
@@ -32,6 +34,7 @@ public sealed class ConsolidateHarvestTask(
     ConsolidateHarvestReporter reporter,
     ICakeContext cakeContext,
     IPathService pathService,
+    IManifestRepository manifestRepository,
     TimeProvider timeProvider) : AsyncFrostingTask<BuildContext>
 {
     private readonly IHarvestManifestRepository _harvestManifestRepository = harvestManifestRepository ?? throw new ArgumentNullException(nameof(harvestManifestRepository));
@@ -40,6 +43,7 @@ public sealed class ConsolidateHarvestTask(
     private readonly ConsolidateHarvestReporter _reporter = reporter ?? throw new ArgumentNullException(nameof(reporter));
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
     private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
+    private readonly IManifestRepository _manifestRepository = manifestRepository ?? throw new ArgumentNullException(nameof(manifestRepository));
     private readonly TimeProvider _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
 
     public override async Task RunAsync(BuildContext context)
@@ -66,12 +70,13 @@ public sealed class ConsolidateHarvestTask(
 
         _reporter.LogStarting(harvestOutputBase.FullPath);
 
+        var manifest = _manifestRepository.Load();
         var failures = new List<(string Library, string Message)>();
 
         foreach (var libraryDir in libraryDirs)
         {
             var libraryName = libraryDir.GetDirectoryName();
-            var failureMessage = await TryConsolidateLibraryAsync(libraryName);
+            var failureMessage = await TryConsolidateLibraryAsync(libraryName, manifest);
 
             if (failureMessage is not null)
             {
@@ -90,7 +95,7 @@ public sealed class ConsolidateHarvestTask(
         _reporter.LogCompleted();
     }
 
-    private async Task<string?> TryConsolidateLibraryAsync(string libraryName)
+    private async Task<string?> TryConsolidateLibraryAsync(string libraryName, ManifestConfig config)
     {
         _reporter.StartLibrary(libraryName);
 
@@ -104,7 +109,7 @@ public sealed class ConsolidateHarvestTask(
                 return null;
             }
 
-            NativeFingerprintPolicy.CheckReceipts(libraryName, ridStatuses);
+            NativeFingerprintPolicy.CheckReceipts(libraryName, ridStatuses, config);
             _reporter.LogLoadedRidStatuses(libraryName, ridStatuses.Count);
 
             var consolidationState = await _licenseWriter.WriteUnionAsync(libraryName, ridStatuses);
