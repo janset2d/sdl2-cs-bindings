@@ -8,6 +8,8 @@ using Build.Targets.ConsolidateHarvest.Reporting;
 using Build.Targets.ConsolidateHarvest.Services;
 using Build.Tests.Fixtures;
 using Cake.Core.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 
 namespace Build.Tests.Scenarios.ConsolidateHarvest;
 
@@ -83,15 +85,41 @@ public sealed class ConsolidateHarvestTaskScenarioTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Propagate_Cancellation_Before_Reading_Receipts()
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task RunAsync_Should_Propagate_Cancellation_Before_Writing_Receipts(bool cancelBeforeRead)
     {
+        const string root = $"artifacts/harvest_output/{LibraryName}";
         using var cancellation = new CancellationTokenSource();
-        await cancellation.CancelAsync();
-        var world = FakeCakeWorld.CreateWindows().WithCancellationToken(cancellation.Token);
-        world.WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidWindows}.json", SuccessRidStatus(RidWindows, "x64-windows-hybrid"));
+        var world = FakeCakeWorld.CreateWindows()
+            .WithCancellationToken(cancellation.Token)
+            .WithTextFile($"{root}/rid-status/{RidWindows}.json", SuccessRidStatus(RidWindows, "x64-windows-hybrid"))
+            .WithTextFile($"{root}/licenses/{RidWindows}/sdl2/copyright", "current license")
+            .WithTextFile($"{root}/harvest-manifest.json", "before cancellation");
+        var inner = new HarvestManifestRepository(world.CakeContext, world.CreateBuildContext().Paths);
+        var repository = Substitute.For<IHarvestManifestRepository>();
+        repository.LoadRidStatusesAsync(LibraryName, cancellation.Token).Returns(async _ =>
+        {
+            var statuses = await inner.LoadRidStatusesAsync(LibraryName, cancellation.Token);
+            await cancellation.CancelAsync();
+            return statuses;
+        });
+        repository
+            .WriteManifestTempAsync(LibraryName, Arg.Any<HarvestManifest>(), Arg.Any<CancellationToken>())
+            .Returns(call => inner.WriteManifestTempAsync(LibraryName, call.Arg<HarvestManifest>(), call.Arg<CancellationToken>()));
 
-        var result = await CreateHost(world).RunAsync();
+        if (cancelBeforeRead)
+        {
+            await cancellation.CancelAsync();
+        }
 
+        var result = await CreateHost(world).WithServices(services => services.AddSingleton(repository)).RunAsync();
+
+        await repository.Received(1).LoadRidStatusesAsync(LibraryName, cancellation.Token);
+        await Assert.That(cancellation.IsCancellationRequested).IsTrue();
+        await Assert.That(result.Log.HasMessage(LogLevel.Information, "Found 1 RID status files")).IsEqualTo(!cancelBeforeRead);
+        await Assert.That(world.ReadAllText($"{root}/harvest-manifest.json")).IsEqualTo("before cancellation");
+        await Assert.That(result.Log.HasMessage(LogLevel.Information, "unique license entries")).IsFalse();
         await TargetCancellationAssertions.AssertCancelledAsync(result, world, cancellation.Token);
     }
 
@@ -101,6 +129,14 @@ public sealed class ConsolidateHarvestTaskScenarioTests
     [Arguments("triplet", "Duplicate triplet 'x64-windows-hybrid'", RidWindows)]
     [Arguments("mapping", "linux-x64.json", "expected 'x64-linux-hybrid', found 'arm64-linux-hybrid'")]
     [Arguments("mapping-with-sibling", "linux-x64.json", "expected 'x64-linux-hybrid', found 'arm64-linux-hybrid'")]
+    [Arguments("compiler", "Invalid compiler for", LibraryName)]
+    [Arguments("version", "Invalid compiler version", LibraryName)]
+    [Arguments("dependencies", "Missing dependencies", LibraryName)]
+    [Arguments("key", "Invalid dependency key", LibraryName)]
+    [Arguments("dependency-abi", "Invalid dependency ABI", LibraryName)]
+    [Arguments("package-abi", "Invalid native fingerprint", LibraryName)]
+    [Arguments("commit", "Invalid native fingerprint", LibraryName)]
+    [Arguments("features", "Invalid native fingerprint", LibraryName)]
     [Arguments("conflict", "version '2.32.9' from linux-x64, found '2.32.10'", RidWindows)]
     [Arguments("mixed", "'null'", "linux-x64.json")]
     [Arguments("multiple", "linux-x64.json", "win-x64.json")]
@@ -108,6 +144,8 @@ public sealed class ConsolidateHarvestTaskScenarioTests
     {
         const string root = $"artifacts/harvest_output/{LibraryName}";
         const string sibling = "artifacts/harvest_output/SDL2_image";
+        var source = ManifestFixture.CoreHarvest.Rids.Single().Fingerprint ?? throw new InvalidDataException(LibraryName);
+        static string WithEvidence(NativeFingerprint evidence) => SuccessRidStatus(RidLinux, "x64-linux-hybrid", fingerprint: evidence);
         var windows = change == "multiple" ? FixtureLoader.Load("Harvest/rid-status-null.json") : SuccessRidStatus(RidWindows, "x64-windows-hybrid");
         var linux = change switch
         {
@@ -115,7 +153,15 @@ public sealed class ConsolidateHarvestTaskScenarioTests
             "filename" => windows,
             "triplet" => SuccessRidStatus(RidLinux, "x64-windows-hybrid"),
             "mapping" or "mapping-with-sibling" => SuccessRidStatus(RidLinux, "arm64-linux-hybrid"),
-            "conflict" => SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal),
+            "compiler" => WithEvidence(source with { Compiler = "unknown" }),
+            "version" => WithEvidence(source with { CompilerVersion = "not-a-version" }),
+            "dependencies" => WithEvidence(source with { Dependencies = null! }), // Explicit JSON null, distinct from an empty dependency map.
+            "key" => WithEvidence(source with { Dependencies = new Dictionary<string, string>(StringComparer.Ordinal) { ["Lib+png:x64-linux"] = new string('d', 64) } }),
+            "dependency-abi" => WithEvidence(source with { Dependencies = new Dictionary<string, string>(StringComparer.Ordinal) { ["libpng:x64-linux"] = new string('g', 64) } }),
+            "package-abi" => WithEvidence(source with { PackageAbi = new string('g', 64) }),
+            "commit" => WithEvidence(source with { SourceCommit = new string('g', 40) }),
+            "features" => WithEvidence(source with { Features = [] }),
+            "conflict" => WithEvidence(source with { Version = "2.32.9" }),
             "mixed" => FixtureLoader.Load("Harvest/rid-status-null.json"),
             _ => throw new ArgumentOutOfRangeException(nameof(change)),
         };
@@ -240,10 +286,10 @@ public sealed class ConsolidateHarvestTaskScenarioTests
         await Assert.That(world.FileExists($"artifacts/harvest_output/{LibraryName}/licenses/_consolidated/zlib/copyright.{RidWindows}")).IsFalse();
     }
 
-    private static string SuccessRidStatus(string rid, string triplet, string libraryName = LibraryName)
+    private static string SuccessRidStatus(string rid, string triplet, string libraryName = LibraryName, NativeFingerprint? fingerprint = null)
     {
         var receipt = ManifestFixture.CoreHarvest.Rids.Single();
-        var status = receipt with { LibraryName = libraryName, Rid = rid, Triplet = triplet, Fingerprint = receipt.Fingerprint! with { Triplet = triplet } };
+        var status = receipt with { LibraryName = libraryName, Rid = rid, Triplet = triplet, Fingerprint = (fingerprint ?? receipt.Fingerprint!) with { Triplet = triplet } };
         return JsonSerializer.Serialize(status, CakeJsonExtensions.DefaultJsonOptions);
     }
 

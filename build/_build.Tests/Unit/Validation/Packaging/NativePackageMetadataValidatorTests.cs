@@ -133,16 +133,20 @@ public sealed class NativePackageMetadataValidatorTests
 
     [Test]
     [Arguments("missing", "runtime fingerprints differ")]
+    [Arguments("null-files", "Null files for win-x64")]
+    [Arguments("null-links", "Null links for win-x64")]
     [Arguments("files", "Null file for win-x64")]
     [Arguments("links", "Null link target for win-x64")]
     public async Task ValidateAsync_Should_Aggregate_Multiple_Mismatches_In_One_Check(string field, string reason)
     {
         var library = _manifest.CoreLibrary;
         var source = ManifestFixture.CoreHarvest.Rids.Single().Fingerprint ?? throw new InvalidDataException("Missing Core fingerprint.");
-        // The packed JSON can contain nulls even for non-nullable collection elements.
+        // The packed JSON can contain nulls for both collections and their elements.
         var packed = field switch
         {
             "missing" => null,
+            "null-files" => source with { Files = null! },
+            "null-links" => source with { Links = null! },
             "files" => source with { Files = [null!] },
             "links" => source with { Links = new Dictionary<string, string>(StringComparer.Ordinal) { ["C:/Users/private-key/link"] = null! } },
             _ => throw new ArgumentOutOfRangeException(nameof(field)),

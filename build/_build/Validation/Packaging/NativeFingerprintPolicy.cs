@@ -39,8 +39,29 @@ internal static class NativeFingerprintPolicy
             }
 
             CheckFiles(status, fingerprint);
+
+            if (EvidenceError(fingerprint) is { } error)
+            {
+                throw new CakeException($"{error} for {library}/{status.Rid}.");
+            }
         }
     }
+
+    private static string? EvidenceError(NativeFingerprint fingerprint) => fingerprint switch
+    {
+        { Compiler: var name } when !Token(name) || name == "unknown" => "Invalid compiler",
+        { CompilerVersion: var version } when !ValidCompilerVersion(version) => "Invalid compiler version",
+        { Dependencies: null } => "Missing dependencies",
+        _ when !fingerprint.Dependencies.Keys.All(VcpkgPackageKey.IsValid) => "Invalid dependency key",
+        _ when !fingerprint.Dependencies.Values.All(abi => Hex(abi, 64)) => "Invalid dependency ABI",
+        _ when !Hex(fingerprint.PackageAbi, 64) => "Invalid native fingerprint: package ABI",
+        _ when !Hex(fingerprint.SourceCommit, 40) => "Invalid native fingerprint: source commit",
+        _ when fingerprint.Features is not { Count: > 0 } || !fingerprint.Features.All(Token) => "Invalid native fingerprint: features",
+        _ => null,
+    };
+
+    private static bool ValidCompilerVersion(string version) => version?.Split('.') is { Length: <= 4 } parts &&
+        parts.All(part => part.Length > 0 && part.All(char.IsAsciiDigit));
 
     internal static IReadOnlyDictionary<string, NativeFingerprint> ForPackage(HarvestManifest harvest, LibraryManifest library, ManifestConfig manifest)
     {
@@ -51,38 +72,11 @@ internal static class NativeFingerprintPolicy
         {
             var fingerprint = status.Fingerprint ?? throw new CakeException($"Missing fingerprint for {status.Rid}.");
 
-            if (!Token(fingerprint.Compiler) || fingerprint.Compiler == "unknown")
-            {
-                throw new CakeException($"Invalid compiler for {library.Name}/{status.Rid}.");
-            }
-
-            if (fingerprint.CompilerVersion?.Split('.') is not { Length: <= 4 } parts || !parts.All(part => part.Length > 0 && part.All(char.IsAsciiDigit)))
-            {
-                throw new CakeException($"Invalid compiler version for {library.Name}/{status.Rid}.");
-            }
-
-            if (fingerprint.Dependencies is null)
-            {
-                throw new CakeException($"Missing dependencies for {library.Name}/{status.Rid}.");
-            }
-
-            if (!fingerprint.Dependencies.Keys.All(VcpkgPackageKey.IsValid))
-            {
-                throw new CakeException($"Invalid dependency key for {library.Name}/{status.Rid}.");
-            }
-
-            if (!fingerprint.Dependencies.Values.All(abi => Hex(abi, 64)))
-            {
-                throw new CakeException($"Invalid dependency ABI for {library.Name}/{status.Rid}.");
-            }
-
             if (harvest.LibraryName != library.Name ||
                 fingerprint.Version != library.VcpkgVersion || fingerprint.PortVersion != library.VcpkgPortVersion ||
-                !Hex(fingerprint.PackageAbi, 64) || !Hex(fingerprint.SourceCommit, 40) ||
-                fingerprint.Features is not { Count: > 0 } || !fingerprint.Features.All(Token) ||
                 !runtimes.TryAdd(status.Rid, fingerprint))
             {
-                throw new CakeException($"Invalid native fingerprint for {library.Name}/{status.Rid}. Check the port, ABI, features and source commit.");
+                throw new CakeException($"Invalid native fingerprint for {library.Name}/{status.Rid}. Check the library, port version and duplicate RIDs.");
             }
         }
 

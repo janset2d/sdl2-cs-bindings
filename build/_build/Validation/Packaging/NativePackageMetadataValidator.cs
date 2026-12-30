@@ -107,16 +107,19 @@ public sealed class NativePackageMetadataValidator(INativePackageMetadataReposit
 
             foreach (var rid in expectedRuntimes.Keys)
             {
-                var packed = metadata.Runtimes?.GetValueOrDefault(rid);
-
-                if (packed?.Files?.Any(file => file is null) == true)
+                if (metadata.Runtimes?.GetValueOrDefault(rid) is not { } packed)
                 {
-                    mismatches.Add($"Null file for {rid}");
+                    continue;
                 }
 
-                if (packed?.Links?.Values.Any(target => target is null) == true)
+                if (packed.Files is null || packed.Files.Any(file => file is null))
                 {
-                    mismatches.Add($"Null link target for {rid}");
+                    mismatches.Add(packed.Files is null ? $"Null files for {rid}" : $"Null file for {rid}");
+                }
+
+                if (packed.Links is null || packed.Links.Values.Any(target => target is null))
+                {
+                    mismatches.Add(packed.Links is null ? $"Null links for {rid}" : $"Null link target for {rid}");
                 }
             }
         }

@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-12-30
+Date: 2026-12-31
 
 ## Package and version contract
 
@@ -100,7 +100,7 @@ the C compiler name and version, and the file inventory. Even locally, Harvest r
 combined C and C++ compiler hash matches the installed port's ABI record. A missing dependency list in
 vcpkg output or `[]` means no dependencies; an explicit `null` is invalid. Harvest and Pack require `port:triplet`,
 each part made of lowercase ASCII letters, digits or hyphens. A build tool can have the host triplet.
-Pack requires one to four dot-separated numbers for the compiler version and 64 hexadecimal digits for each dependency ABI.
+Consolidation and Pack require one to four dot-separated numbers for the compiler version and 64 hexadecimal digits for each dependency ABI.
 `source_commit` records Git HEAD at harvest for each RID; `build_commit` records HEAD at pack time.
 Neither identifies where a cached binary was built or whether the checkout had local changes.
 The package ABI identifies build inputs. SHA-512 identifies the delivered
@@ -109,7 +109,8 @@ Its schema is owned by [NativePackageMetadataDocument](../../build/_build/Data/N
 
 Consolidation skips a library if `rid-status` is missing or contains no JSON files. A JSON `null` receipt
 stops consolidation and the error names the file, even when other receipts are valid. Consolidation reads each
-receipt once and checks each RID and triplet against the manifest. Pack repeats that check.
+receipt once and checks each RID and triplet against the manifest. For successful receipts it also checks the
+compiler, dependencies, package ABI, source commit, features and file inventory. Pack repeats these checks.
 Consolidation reports input failures across libraries together. It starts staging, cleaning temporary files
 and replacing outputs only after every library's receipts pass. A later write failure leaves earlier replacements intact.
 
