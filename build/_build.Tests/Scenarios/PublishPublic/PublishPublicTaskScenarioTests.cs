@@ -1,9 +1,9 @@
-using System.Collections.Immutable;
 using Build.Data;
 using Build.Data.Manifest.Models;
 using Build.Data.PackageFeed;
 using Build.Targets.PublishPublic;
 using Build.Tests.Fixtures;
+using Build.Validation.Conventions;
 using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
@@ -82,16 +82,11 @@ public sealed class PublishPublicTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Stage_Every_Package_And_Record_It()
     {
-        // Make Gfx depend on Image. Both now have one dependency, but Image must go first.
-        var families = ManifestFixture.RealManifest.PackageFamilies;
-        var satellites = families.Where(f => f.DependsOn.Count > 0).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
-        var gfx = satellites[0];
-        var image = satellites[1];
-        var manifest = ManifestFixture.RealManifest with { PackageFamilies = families.Replace(gfx, gfx with { DependsOn = [image.Name] }) };
-        var result = await RunAsync(manifest);
+        var result = await RunAsync(ManifestFixture.WithGfxDependingOnImage);
 
         await Assert.That(result.Exception).IsNull();
-        string[] expected = [.. UploadOrder[..3], .. UploadOrder[6..9], .. UploadOrder[3..6], .. UploadOrder[9..]];
+        var managedIds = ManifestFixture.OrderWithGfxDependingOnImage.Select(FamilyIdentifierConventions.ManagedPackageId);
+        var expected = managedIds.SelectMany(id => UploadOrder.Where(file => file.StartsWith(id + ".", StringComparison.Ordinal)));
         await Assert.That(_staged).IsEquivalentTo(expected, CollectionOrdering.Matching);
         await _feed.Received(UploadOrder.Length).StageAsync(NuGetOrg, ApiKey, GroupId, Arg.Any<FilePath>(), Arg.Any<CancellationToken>());
         var summary = await ReadSummaryAsync();
@@ -171,7 +166,7 @@ public sealed class PublishPublicTaskScenarioTests
         var repeated = await RunAsync();
 
         await Assert.That(repeated.Exception).IsNull();
-        await Assert.That(_staged).IsEquivalentTo(UploadOrder, CollectionOrdering.Matching);
+        await Assert.That(_staged).IsEquivalentTo(UploadOrder[..2].Concat(UploadOrder), CollectionOrdering.Matching);
         await _feed.Received(UploadOrder.Length).StageAsync(NuGetOrg, ApiKey, GroupId, Arg.Any<FilePath>(), ct);
     }
 
@@ -208,11 +203,7 @@ public sealed class PublishPublicTaskScenarioTests
             return interrupt();
         }
 
-        if (!_staged.Contains(file, StringComparer.Ordinal))
-        {
-            _staged.Add(file);
-        }
-
+        _staged.Add(file);
         return Task.CompletedTask;
     }
 

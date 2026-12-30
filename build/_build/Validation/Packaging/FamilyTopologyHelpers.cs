@@ -1,4 +1,5 @@
 using Build.Data.Manifest.Models;
+using Build.Data.Versions;
 
 namespace Build.Validation.Packaging;
 
@@ -10,6 +11,29 @@ namespace Build.Validation.Packaging;
 /// </summary>
 public static class FamilyTopologyHelpers
 {
+    internal static bool TryResolveFamilies(ManifestConfig manifest, PackageFamilyVersionSet versions, out IReadOnlyList<PackageFamilyConfig> ordered, out string errorMessage)
+    {
+        var selected = new List<PackageFamilyConfig>(versions.Count);
+
+        foreach (var name in versions.Families.Select(id => id.Value))
+        {
+            var family = manifest.PackageFamilies.SingleOrDefault(candidate => string.Equals(candidate.Name, name, StringComparison.OrdinalIgnoreCase));
+
+            if (family is null || string.IsNullOrWhiteSpace(family.ManagedProject) || string.IsNullOrWhiteSpace(family.NativeProject))
+            {
+                ordered = [];
+                errorMessage = family is null
+                    ? $"Unknown family '{name}'. Add it to build/manifest.json package_families[] or correct the --versions-file mapping."
+                    : $"Family '{family.Name}' is a placeholder. Declare both managed_project and native_project in build/manifest.json.";
+                return false;
+            }
+
+            selected.Add(family);
+        }
+
+        return TryOrderByDependencies(selected, out ordered, out errorMessage);
+    }
+
     public static bool TryOrderByDependencies(IReadOnlyList<PackageFamilyConfig> selected, out IReadOnlyList<PackageFamilyConfig> ordered, out string errorMessage)
     {
         ArgumentNullException.ThrowIfNull(selected);

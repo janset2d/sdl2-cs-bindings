@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Build.Data;
 using Build.Data.PackageFeed;
+using Build.Data.Versions;
 using Build.Targets.PublishStaging;
 using Build.Tests.Fixtures;
 using Build.Validation.Conventions;
@@ -25,17 +26,20 @@ public sealed class PublishStagingTaskScenarioTests
     {
         using var cts = new CancellationTokenSource();
         var feedClient = Substitute.For<INuGetFeedClient>();
-        var world = NewWorld(feedClient).WithCancellationToken(cts.Token);
-        // Multi-family fixture: sdl2-core@2.32.0 + sdl2-image@2.8.0.
-        SeedFeedNupkgs(world, ("sdl2-core", "2.32.0"), ("sdl2-image", "2.8.0"));
+        var world = NewWorld("Versions/versions-public-preview.json").WithCancellationToken(cts.Token);
+        var expected = SeedFeedNupkgs(world, ManifestFixture.OrderWithGfxDependingOnImage);
         world.Environment.SetEnvironmentVariable("GH_TOKEN", "test-token");
+        var pushed = new List<string>();
+        feedClient
+            .PushAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Do<FilePath>(file => pushed.Add(file.GetFilename().FullPath)), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
 
-        var result = await CreateHost(world, feedClient).RunAsync();
+        var result = await CreateHost(world, feedClient).WithManifest(ManifestFixture.WithGfxDependingOnImage).RunAsync();
 
         await Assert.That(result.Exception).IsNull();
         await Assert.That(result.Success).IsTrue();
-        // 2 families × (managed + native) = 4 pushes, all forwarding the BuildContext's ct.
-        await feedClient.Received(4).PushAsync(
+        await Assert.That(pushed).IsEquivalentTo(expected, CollectionOrdering.Matching);
+        await feedClient.Received(expected.Length).PushAsync(
             Arg.Is<string>(url => url.Contains("nuget.pkg.github.com", StringComparison.Ordinal)),
             Arg.Is<string>(token => token == "test-token"),
             Arg.Any<FilePath>(),
@@ -50,7 +54,7 @@ public sealed class PublishStagingTaskScenarioTests
     {
         using var cancellation = new CancellationTokenSource();
         var feed = Substitute.For<INuGetFeedClient>();
-        var world = NewWorld(feed).WithCancellationToken(cancellation.Token);
+        var world = NewWorld().WithCancellationToken(cancellation.Token);
         world.Environment.SetEnvironmentVariable("GH_TOKEN", "test-token");
         var host = CreateHost(world, feed);
         var first = SeedWave(world, "ci.42.1");
@@ -106,8 +110,7 @@ public sealed class PublishStagingTaskScenarioTests
     public async Task RunAsync_Should_Throw_When_FamilyVersions_Empty()
     {
         var feedClient = Substitute.For<INuGetFeedClient>();
-        var world = NewWorld(feedClient);
-        world.WithVersionsFile(null);
+        var world = NewWorld().WithVersionsFile(null);
 
         var result = await CreateHost(world, feedClient).RunAsync();
 
@@ -119,8 +122,8 @@ public sealed class PublishStagingTaskScenarioTests
     public async Task RunAsync_Should_Throw_When_Auth_Token_Missing()
     {
         var feedClient = Substitute.For<INuGetFeedClient>();
-        var world = NewWorld(feedClient);
-        SeedFeedNupkgs(world, ("sdl2-core", "2.32.0"), ("sdl2-image", "2.8.0"));
+        var world = NewWorld();
+        SeedFeedNupkgs(world, "sdl2-core", "sdl2-image");
         // No GH_TOKEN / GITHUB_TOKEN set.
 
         var result = await CreateHost(world, feedClient).RunAsync();
@@ -134,9 +137,8 @@ public sealed class PublishStagingTaskScenarioTests
     public async Task RunAsync_Should_Refuse_Push_When_Version_Has_Local_Suffix()
     {
         var feedClient = Substitute.For<INuGetFeedClient>();
-        var world = NewWorld(feedClient);
-        SeedVersionsFromFixture(world, "Versions/versions-local-suffix.json");
-        SeedFeedNupkgs(world, ("sdl2-core", "2.32.0-local.20260421T120000"));
+        var world = NewWorld("Versions/versions-local-suffix.json");
+        SeedFeedNupkgs(world, "sdl2-core");
         world.Environment.SetEnvironmentVariable("GH_TOKEN", "test-token");
 
         var result = await CreateHost(world, feedClient).RunAsync();
@@ -150,10 +152,8 @@ public sealed class PublishStagingTaskScenarioTests
     public async Task RunAsync_Should_Throw_When_Required_Nupkg_Missing_From_Output_Dir()
     {
         var feedClient = Substitute.For<INuGetFeedClient>();
-        var world = NewWorld(feedClient);
-        // Multi-family fixture (sdl2-core@2.32.0 + sdl2-image@2.8.0); seed only sdl2-core nupkgs.
-        world.WithBinaryFile("artifacts/packages/Janset.SDL2.Core.2.32.0.nupkg", []);
-        world.WithBinaryFile("artifacts/packages/Janset.SDL2.Core.Native.2.32.0.nupkg", []);
+        var world = NewWorld();
+        SeedFeedNupkgs(world, "sdl2-core");
         world.Environment.SetEnvironmentVariable("GH_TOKEN", "test-token");
 
         var result = await CreateHost(world, feedClient).RunAsync();
@@ -171,30 +171,26 @@ public sealed class PublishStagingTaskScenarioTests
     {
         var versions = ManifestFixture.CreateTestVersions().ToDictionary(entry => entry.Family.Value, entry => $"{entry.Version}-{suffix}", StringComparer.Ordinal);
         world.WithTextFile(VersionsFilePath, JsonSerializer.Serialize(versions));
-        return SeedFeedNupkgs(world, [.. versions.Select(pair => (pair.Key, pair.Value))]);
+        return SeedFeedNupkgs(world, [.. versions.Keys]);
     }
 
-    private static FakeCakeWorld NewWorld(INuGetFeedClient feedClient)
+    private static FakeCakeWorld NewWorld(string versionsFixture = "Versions/versions-multi-family.json")
     {
-        ArgumentNullException.ThrowIfNull(feedClient);
         return FakeCakeWorld.CreateWindows()
             .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
             .WithVersionsFile(VersionsFilePath)
-            .WithTextFile(VersionsFilePath, FixtureLoader.Load("Versions/versions-multi-family.json"));
+            .WithTextFile(VersionsFilePath, FixtureLoader.Load(versionsFixture));
     }
 
-    private static void SeedVersionsFromFixture(FakeCakeWorld world, string fixtureRelativePath)
-    {
-        world.WithTextFile(VersionsFilePath, FixtureLoader.Load(fixtureRelativePath));
-    }
-
-    private static string[] SeedFeedNupkgs(FakeCakeWorld world, params (string Family, string Version)[] entries)
+    private static string[] SeedFeedNupkgs(FakeCakeWorld world, params string[] families)
     {
         var paths = world.CreateBuildContext().Paths;
+        var versions = new VersionFileRepository(world.CakeContext).Load(world.RepoRoot.CombineWithFilePath(VersionsFilePath));
         var files = new List<string>();
 
-        foreach (var (family, version) in entries)
+        foreach (var family in families)
         {
+            var version = versions.RequireVersion(new PackageFamilyId(family)).ToNormalizedString();
             var native = paths.GetPackageOutputFile(FamilyIdentifierConventions.NativePackageId(family), version);
             var managed = paths.GetPackageOutputFile(FamilyIdentifierConventions.ManagedPackageId(family), version);
             world.WithBinaryFile(native, []).WithBinaryFile(managed, []);
@@ -207,12 +203,7 @@ public sealed class PublishStagingTaskScenarioTests
 
     private static TargetTestHost<PublishStagingTask> CreateHost(FakeCakeWorld world, INuGetFeedClient feedClient)
     {
-        feedClient
-            .PushAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<FilePath>(), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-
         return new TargetTestHost<PublishStagingTask>(world)
-            .WithManifest(ManifestFixture.CreateTestManifestConfig())
             .WithServices(services =>
             {
                 services.AddData();

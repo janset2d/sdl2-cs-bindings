@@ -3,6 +3,7 @@ using Build.Data.PackageFeed;
 using Build.Data.Versions;
 using Build.Host;
 using Build.Validation.Conventions;
+using Build.Validation.Packaging;
 using Cake.Common;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -76,7 +77,12 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 
         var authToken = ResolveAuthToken();
         var manifest = _manifestRepository.Load();
-        var concreteFamilies = PackedPackageLocator.ResolveFamilies(manifest, familyVersions);
+
+        if (!FamilyTopologyHelpers.TryResolveFamilies(manifest, familyVersions, out var concreteFamilies, out var error))
+        {
+            throw new CakeException($"PublishStaging: {error}");
+        }
+
         var packages = new List<FilePath>();
 
         foreach (var familyName in concreteFamilies.Select(family => family.Name))

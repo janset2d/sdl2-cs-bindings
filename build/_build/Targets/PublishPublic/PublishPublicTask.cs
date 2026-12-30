@@ -5,6 +5,7 @@ using Build.Data.Versions;
 using Build.Host;
 using Build.Targets.PublishPublic.Services;
 using Build.Validation.Conventions;
+using Build.Validation.Packaging;
 using Cake.Common;
 using Cake.Common.Build;
 using Cake.Common.Diagnostics;
@@ -56,7 +57,13 @@ public sealed class PublishPublicTask(
             throw new CakeException($"PublishPublic requires {ApiKeyVariable}. The NuGet login step of release.yml sets it.");
         }
 
-        var families = PackedPackageLocator.ResolveFamilies(_manifestRepository.Load(), versions);
+        var manifest = _manifestRepository.Load();
+
+        if (!FamilyTopologyHelpers.TryResolveFamilies(manifest, versions, out var families, out var error))
+        {
+            throw new CakeException($"PublishPublic: {error}");
+        }
+
         var packages = families.SelectMany(family => FindPackages(family.Name, versions.RequireVersion(new PackageFamilyId(family.Name)))).ToArray();
         var groupId = $"{families[0].Name}-{packages[0].Version.ToNormalizedString()}-{HashOf(versions)}";
 

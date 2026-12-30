@@ -1,6 +1,5 @@
 using Build.Data.BindingGeneration;
 using Build.Data.Manifest;
-using Build.Data.Manifest.Models;
 using Build.Data.Versions;
 using Build.Host;
 using Build.Targets.Package.Reporting;
@@ -97,7 +96,11 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
                 "Resolve versions with the missing families included, then pass the updated mapping to Package with --versions-file.");
         }
 
-        var families = ResolveSelectedFamilies(versions, manifest);
+        if (!FamilyTopologyHelpers.TryResolveFamilies(manifest, versions, out var families, out var error))
+        {
+            throw new CakeException($"Package: {error}");
+        }
+
         var configurations = new BindingGenerationConfigRepository(_manifestRepository);
         var generatedFamilies = families
             .Where(family => configurations.EnumerateEnabledFamilies().Contains(family.Name, StringComparer.Ordinal))
@@ -124,36 +127,6 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
         {
             await _packer.PackAsync(manifest, family, versions, headSha, context.BuildConfiguration, ct);
         }
-    }
-
-    private static IReadOnlyList<PackageFamilyConfig> ResolveSelectedFamilies(PackageFamilyVersionSet explicitVersions, ManifestConfig manifestConfig)
-    {
-        var selectedFamilies = new List<PackageFamilyConfig>(explicitVersions.Count);
-
-        foreach (var entry in explicitVersions)
-        {
-            var requestedFamily = entry.Family.Value;
-            var family = manifestConfig.PackageFamilies.SingleOrDefault(candidate =>
-                string.Equals(candidate.Name, requestedFamily, StringComparison.OrdinalIgnoreCase))
-                ?? throw new CakeException(
-                    $"Package task received unknown family '{requestedFamily}'. Add it to build/manifest.json package_families[] or fix the CLI value.");
-
-            if (string.IsNullOrWhiteSpace(family.ManagedProject) || string.IsNullOrWhiteSpace(family.NativeProject))
-            {
-                throw new CakeException(
-                    $"Package task cannot pack family '{family.Name}' yet because manifest.json does not declare both managed_project and " +
-                    "native_project. This usually means the family is still a placeholder.");
-            }
-
-            selectedFamilies.Add(family);
-        }
-
-        if (!FamilyTopologyHelpers.TryOrderByDependencies(selectedFamilies, out var orderedFamilies, out var errorMessage))
-        {
-            throw new CakeException(errorMessage);
-        }
-
-        return orderedFamilies;
     }
 
     private static string DefaultResolveHeadCommitSha(ICakeContext context, DirectoryPath repoRoot)
