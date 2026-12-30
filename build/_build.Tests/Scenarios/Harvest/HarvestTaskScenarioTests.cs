@@ -180,14 +180,16 @@ public sealed class HarvestTaskScenarioTests
     public async Task RunAsync_Should_Preserve_Previous_Receipt_Only_When_Canceled_Before_Invalidation(bool cancelBeforeHarvest)
     {
         var manifest = CreateSingleLibraryManifest();
-        var token = new CancellationToken(cancelBeforeHarvest);
-        var previous = FixtureLoader.Load("Harvest/rid-status-success-win-x64.json");
-        var world = SeedVcpkgInstall().WithTextFile(ReceiptPath, previous).WithCancellationToken(token);
+        var world = SeedVcpkgInstall();
 
         var walkerStub = Substitute.For<IBinaryClosureWalker>();
         walkerStub
             .BuildClosureAsync(Arg.Any<LibraryManifest>(), Arg.Any<CancellationToken>())
             .Returns<Task<Result<BinaryClosure, ClosureError>>>(_ => throw new OperationCanceledException());
+
+        var token = new CancellationToken(cancelBeforeHarvest);
+        var previous = FixtureLoader.Load("Harvest/rid-status-success-win-x64.json");
+        world.WithTextFile(ReceiptPath, previous).WithCancellationToken(token);
 
         var result = await CreateHost(world, manifest, walkerOverride: cancelBeforeHarvest ? null : walkerStub).RunAsync();
 

@@ -65,7 +65,8 @@ public sealed class HarvestTask(
             throw new CakeException(preReport.Errors[0].Message);
         }
 
-        context.EnsureDirectoryExists(context.Paths.HarvestOutput);
+        var outputBase = context.Paths.HarvestOutput;
+        context.EnsureDirectoryExists(outputBase);
 
         var manifest = _manifestRepository.Load();
         var libraries = ResolveLibrariesToHarvest(manifest, context.Libraries);
