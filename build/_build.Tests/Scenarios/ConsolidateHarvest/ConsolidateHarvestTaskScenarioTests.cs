@@ -83,23 +83,38 @@ public sealed class ConsolidateHarvestTaskScenarioTests
     }
 
     [Test]
+    public async Task RunAsync_Should_Propagate_Cancellation_Before_Reading_Receipts()
+    {
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+        var world = FakeCakeWorld.CreateWindows().WithCancellationToken(cancellation.Token);
+        world.WithTextFile($"artifacts/harvest_output/{LibraryName}/rid-status/{RidWindows}.json", SuccessRidStatus(RidWindows, "x64-windows-hybrid"));
+
+        var result = await CreateHost(world).RunAsync();
+
+        await TargetCancellationAssertions.AssertCancelledAsync(result, world, cancellation.Token);
+    }
+
+    [Test]
     [Arguments("invalid", "unreadable or invalid", "linux-x64.json")]
     [Arguments("filename", "expected 'win-x64.json'", "linux-x64.json")]
     [Arguments("triplet", "Duplicate triplet 'x64-windows-hybrid'", RidWindows)]
     [Arguments("mapping", "linux-x64.json", "expected 'x64-linux-hybrid', found 'arm64-linux-hybrid'")]
+    [Arguments("mapping-with-sibling", "linux-x64.json", "expected 'x64-linux-hybrid', found 'arm64-linux-hybrid'")]
     [Arguments("conflict", "version '2.32.9' from linux-x64, found '2.32.10'", RidWindows)]
     [Arguments("mixed", "'null'", "linux-x64.json")]
     [Arguments("multiple", "linux-x64.json", "win-x64.json")]
     public async Task RunAsync_Should_Aggregate_Failure_When_Rid_Receipt_Is_Invalid(string change, string reason, string other)
     {
         const string root = $"artifacts/harvest_output/{LibraryName}";
+        const string sibling = "artifacts/harvest_output/SDL2_image";
         var windows = change == "multiple" ? FixtureLoader.Load("Harvest/rid-status-null.json") : SuccessRidStatus(RidWindows, "x64-windows-hybrid");
         var linux = change switch
         {
             "invalid" or "multiple" => FixtureLoader.Load("Harvest/rid-status-invalid.json"),
             "filename" => windows,
             "triplet" => SuccessRidStatus(RidLinux, "x64-windows-hybrid"),
-            "mapping" => SuccessRidStatus(RidLinux, "arm64-linux-hybrid"),
+            "mapping" or "mapping-with-sibling" => SuccessRidStatus(RidLinux, "arm64-linux-hybrid"),
             "conflict" => SuccessRidStatus(RidLinux, "x64-linux-hybrid").Replace("2.32.10", "2.32.9", StringComparison.Ordinal),
             "mixed" => FixtureLoader.Load("Harvest/rid-status-null.json"),
             _ => throw new ArgumentOutOfRangeException(nameof(change)),
@@ -111,12 +126,35 @@ public sealed class ConsolidateHarvestTaskScenarioTests
             .WithTextFile($"{root}/licenses/_consolidated/zlib/copyright", "previous license")
             .WithTextFile($"{root}/harvest-manifest.json", "previous manifest");
 
+        if (change == "mapping-with-sibling")
+        {
+            world
+                .WithTextFile($"{sibling}/rid-status/{RidWindows}.json", SuccessRidStatus(RidWindows, "x64-windows-hybrid", "SDL2_image"))
+                .WithTextFile($"{sibling}/licenses/{RidWindows}/sdl2-image/copyright", "new image license")
+                .WithTextFile($"{sibling}/licenses/_consolidated/sdl2-image/copyright", "previous image license")
+                .WithTextFile($"{sibling}/licenses/_consolidated.tmp/sdl2-image/copyright", "pending image license")
+                .WithTextFile($"{sibling}/harvest-manifest.json", "previous image manifest")
+                .WithTextFile($"{sibling}/harvest-summary.json", "previous image summary")
+                .WithTextFile($"{root}/harvest-manifest.tmp.json", "pending manifest");
+        }
+
         var result = await CreateHost(world).RunAsync();
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("ConsolidateHarvest failed for 1", StringComparison.Ordinal);
         await Assert.That(result.Exception.Message).Contains(RidLinux).And.Contains(reason).And.Contains(other);
         await Assert.That(result.Log.HasMessage(LogLevel.Error, "Failed to consolidate harvest for library")).IsTrue();
+
+        if (change == "mapping-with-sibling")
+        {
+            await Assert.That(result.Log.HasMessage(LogLevel.Information, "Found 1 RID status files for library: SDL2_image")).IsTrue();
+            await Assert.That(world.ReadAllText($"{sibling}/harvest-manifest.json")).IsEqualTo("previous image manifest");
+            await Assert.That(world.ReadAllText($"{sibling}/harvest-summary.json")).IsEqualTo("previous image summary");
+            await Assert.That(world.ReadAllText($"{sibling}/licenses/_consolidated/sdl2-image/copyright")).IsEqualTo("previous image license");
+            await Assert.That(world.ReadAllText($"{sibling}/licenses/_consolidated.tmp/sdl2-image/copyright")).IsEqualTo("pending image license");
+            await Assert.That(world.ReadAllText($"{root}/harvest-manifest.tmp.json")).IsEqualTo("pending manifest");
+        }
+
         await Assert.That(result.Log.HasMessage(LogLevel.Information, "unique license entries")).IsFalse();
         await Assert.That(world.ReadAllText($"{root}/harvest-manifest.json")).IsEqualTo("previous manifest");
         await Assert.That(world.ReadAllText($"{root}/licenses/_consolidated/zlib/copyright")).IsEqualTo("previous license");
@@ -202,10 +240,10 @@ public sealed class ConsolidateHarvestTaskScenarioTests
         await Assert.That(world.FileExists($"artifacts/harvest_output/{LibraryName}/licenses/_consolidated/zlib/copyright.{RidWindows}")).IsFalse();
     }
 
-    private static string SuccessRidStatus(string rid, string triplet)
+    private static string SuccessRidStatus(string rid, string triplet, string libraryName = LibraryName)
     {
         var receipt = ManifestFixture.CoreHarvest.Rids.Single();
-        var status = receipt with { LibraryName = LibraryName, Rid = rid, Triplet = triplet, Fingerprint = receipt.Fingerprint! with { Triplet = triplet } };
+        var status = receipt with { LibraryName = libraryName, Rid = rid, Triplet = triplet, Fingerprint = receipt.Fingerprint! with { Triplet = triplet } };
         return JsonSerializer.Serialize(status, CakeJsonExtensions.DefaultJsonOptions);
     }
 

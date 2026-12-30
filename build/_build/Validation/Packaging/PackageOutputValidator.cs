@@ -795,27 +795,38 @@ public sealed class PackageOutputValidator(
                 continue;
             }
 
-            AddCheck(checks, status.Fingerprint is not null, "G48", "Native file hash", $"G48: missing fingerprint for {manifest.LibraryName}/{status.Rid}.");
+            var names = statistics.InstalledFiles.Keys.ToHashSet(StringComparer.Ordinal);
 
-            foreach (var file in status.Fingerprint?.Files ?? [])
+            if (statistics.Forwarder is { } forwarder)
             {
-                if (file is null)
-                {
-                    AddCheck(checks, false, "G48", "Native file hash", $"G48: Null file for {manifest.LibraryName}/{status.Rid}.");
-                }
-                else if (archive.GetEntry(prefix + file.PackageName) is { } entry)
+                names.Add(forwarder);
+            }
+
+            expected.UnionWith(names.Select(name => prefix + name));
+            var files = status.Fingerprint?.Files ?? [];
+
+            if (status.Fingerprint is null)
+            {
+                AddCheck(checks, false, "G48", "Native file hash", $"G48: missing fingerprint for {manifest.LibraryName}/{status.Rid}.");
+            }
+            else if (files.Any(file => file is null))
+            {
+                AddCheck(checks, false, "G48", "Native file hash", $"G48: Null file for {manifest.LibraryName}/{status.Rid}.");
+            }
+            else
+            {
+                var complete = files.Count == names.Count && names.SetEquals(files.Select(file => file.PackageName));
+                AddCheck(checks, complete, "G48", "Native file hash", $"G48: Incomplete file inventory for {manifest.LibraryName}/{status.Rid}.");
+            }
+
+            foreach (var file in files)
+            {
+                if (file is not null && archive.GetEntry(prefix + file.PackageName) is { } entry)
                 {
                     await using var content = await entry.OpenAsync();
                     var hash = Convert.ToHexStringLower(await SHA512.HashDataAsync(content));
                     AddCheck(checks, hash == file.Sha512, "G48", "Native file hash", $"G48: SHA-512 mismatch for {entry.FullName}.");
                 }
-            }
-
-            expected.UnionWith(statistics.InstalledFiles.Keys.Select(name => prefix + name));
-
-            if (statistics.Forwarder is { } forwarder)
-            {
-                expected.Add(prefix + forwarder);
             }
         }
 

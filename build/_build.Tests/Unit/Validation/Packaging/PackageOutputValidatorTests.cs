@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
 using Build.Data.NativePackageMetadata;
@@ -31,6 +32,8 @@ public sealed class PackageOutputValidatorTests
 
     /// <summary>Core's version in <see cref="ManifestFixture.CreateTestVersions"/>.</summary>
     private const string CoreVersion = "2.32.0";
+    private const string LinuxForwarder = "libSDL2_image-forwarder.so";
+    private static readonly JsonSerializerOptions OmitNulls = new(CakeJsonExtensions.DefaultJsonOptions) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
     /// <summary>Long-form TFMs emitted by dotnet pack.</summary>
     private static readonly string[] NuspecFrameworkGroups = [".NETFramework4.6.2", ".NETStandard2.0", "net8.0", "net9.0", "net10.0"];
@@ -50,6 +53,12 @@ public sealed class PackageOutputValidatorTests
     [Test]
     [Arguments("reordered", new string[0], "")]
     [Arguments("missing", new[] { "G48", "G55" }, "fingerprint")]
+    [Arguments("omitted-files", new[] { "G48", "G55" }, "Incomplete file inventory for SDL2_image/win-x64.")]
+    [Arguments("null-files", new[] { "G48", "G55" }, "Incomplete file inventory for SDL2_image/win-x64.")]
+    [Arguments("empty-files", new[] { "G48", "G55" }, "Incomplete file inventory for SDL2_image/win-x64.")]
+    [Arguments("unhashed-forwarder", new[] { "G48", "G55" }, "Incomplete file inventory for SDL2_image/linux-x64.")]
+    [Arguments("unhashed-library", new[] { "G48", "G55" }, "Incomplete file inventory for SDL2_image/linux-x64.")]
+    [Arguments("duplicate-hash", new[] { "G48", "G55" }, "Incomplete file inventory for SDL2_image/linux-x64.")]
     [Arguments("changed", new[] { "G55" }, "runtime fingerprints differ")]
     [Arguments("version", new[] { "G55" }, "Invalid compiler version for SDL2_image/win-x64.")]
     [Arguments("key", new[] { "G55" }, "Invalid dependency key for SDL2_image/win-x64.")]
@@ -61,15 +70,21 @@ public sealed class PackageOutputValidatorTests
     {
         var world = FakeCakeWorld.CreateWindows();
         var family = GetFamily("sdl2-image");
-        var artifacts = CreateArtifacts(world, family, "1.2.3");
+        var partialInventory = change is "unhashed-forwarder" or "unhashed-library" or "duplicate-hash";
+        var artifacts = CreateArtifacts(world, family, "1.2.3", nativeIncludeMetadataFile: !partialInventory);
         var validator = CreateValidator(world);
         var harvest = SatelliteHarvest();
-        var first = harvest.Rids[0];
-        var original = first.Fingerprint ?? throw new InvalidDataException(first.Rid);
+        var selected = harvest.Rids.Single(status => status.Rid == (partialInventory ? "linux-x64" : "win-x64"));
+        var original = selected.Fingerprint ?? throw new InvalidDataException(selected.Rid);
         // JSON permits null entries even when the collection element type is non-nullable.
         var fingerprint = change switch
         {
             "missing" => null,
+            "omitted-files" or "null-files" => original with { Files = null! },
+            "empty-files" => original with { Files = [] },
+            "unhashed-forwarder" => original with { Files = [original.Files[0]] },
+            "unhashed-library" => original with { Files = [original.Files[1]] },
+            "duplicate-hash" => original with { Files = [original.Files[0], original.Files[0]] },
             "version" => original with { CompilerVersion = "not-a-version" },
             "key" => original with { Dependencies = new Dictionary<string, string>(StringComparer.Ordinal) { ["Lib+png:x64-windows-hybrid"] = new string('d', 64) } },
             "abi" => original with { Dependencies = new Dictionary<string, string>(StringComparer.Ordinal) { ["libpng:x64-windows-hybrid"] = new string('g', 64) } },
@@ -80,14 +95,15 @@ public sealed class PackageOutputValidatorTests
             "reordered" => original,
             _ => throw new ArgumentOutOfRangeException(nameof(change)),
         };
-        var rids = change == "reordered" ? harvest.Rids.Reverse() : harvest.Rids.Skip(1).Prepend(first with { Fingerprint = fingerprint });
+        var rids = change == "reordered" ? harvest.Rids.Reverse() : harvest.Rids.Select(item => item == selected ? item with { Fingerprint = fingerprint } : item);
         var path = world.CreateBuildContext().Paths.GetHarvestLibraryManifestFile(family.LibraryRef);
-        world.WithTextFile(path, world.CakeContext.SerializeJson(harvest with { Rids = [.. rids] }));
+        world.WithTextFile(path, world.CakeContext.SerializeJson(harvest with { Rids = [.. rids] }, change == "omitted-files" ? OmitNulls : null));
 
         var report = await ValidateAsync(validator, world, family, artifacts, "1.2.3", DefaultMetadata());
 
+        string ExpectedReason(ValidationCheck error) => partialInventory && error.Code == "G55" ? "does not contain root metadata file" : reason;
         await Assert.That(report.Errors.Select(error => error.Code)).IsEquivalentTo(expectedCodes, CollectionOrdering.Matching);
-        await Assert.That(report.Errors.Where(error => !error.Message.Contains(reason, StringComparison.Ordinal))).IsEmpty();
+        await Assert.That(report.Errors.Where(error => !error.Message.Contains(ExpectedReason(error), StringComparison.Ordinal))).IsEmpty();
     }
 
     [Test]
@@ -566,6 +582,7 @@ public sealed class PackageOutputValidatorTests
                 commit ?? ExpectedCommit,
                 authors ?? ExpectedAuthors)),
             ($"runtimes/linux-x64/native/{nativeLinuxFileName ?? $"lib{family.LibraryRef}.so"}", nativeLinuxContent ?? "linux-library"),
+            ($"runtimes/linux-x64/native/{LinuxForwarder}", "forwarder"),
             ($"runtimes/osx-x64/native/lib{family.LibraryRef}.dylib", "osx-library"),
         };
 
@@ -627,11 +644,15 @@ public sealed class PackageOutputValidatorTests
             };
             var files = new Dictionary<string, string>(StringComparer.Ordinal) { [name] = name };
             var digest = Convert.ToHexStringLower(SHA512.HashData(Encoding.UTF8.GetBytes(bytes)));
+            var installed = new NativeFile(name, name, "library", digest);
+            var forwarder = status.Rid == "linux-x64"
+                ? new NativeFile(null, LinuxForwarder, "forwarder", Convert.ToHexStringLower(SHA512.HashData("forwarder"u8)))
+                : null;
             return status with
             {
                 LibraryName = library.Name,
-                Statistics = status.Statistics! with { InstalledFiles = files, RuntimeFilesCount = 0 },
-                Fingerprint = fingerprint with { Triplet = status.Triplet, Files = [new NativeFile(name, name, "library", digest)] },
+                Statistics = status.Statistics! with { InstalledFiles = files, RuntimeFilesCount = 0, Forwarder = forwarder?.PackageName },
+                Fingerprint = fingerprint with { Triplet = status.Triplet, Files = forwarder is null ? [installed] : [installed, forwarder] },
             };
         });
         return manifest with { LibraryName = library.Name, Rids = [.. rids] };
@@ -712,10 +733,7 @@ public sealed class PackageOutputValidatorTests
             UpstreamVersion = library.VcpkgVersion,
             VcpkgPortVersion = library.VcpkgPortVersion,
             Runtimes = harvest.Rids.ToDictionary(item => item.Rid, item => item.Fingerprint!, StringComparer.Ordinal),
-            TripletSet = [.. harvest.Rids
-                .Select(runtime => runtime.Triplet)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(triplet => triplet, StringComparer.OrdinalIgnoreCase)],
+            TripletSet = [.. harvest.Rids.Select(runtime => runtime.Triplet)],
             BuildCommit = commit,
         };
 

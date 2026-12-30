@@ -5,7 +5,6 @@
 
 using Build.Data.Harvest;
 using Build.Data.Manifest;
-using Build.Data.Manifest.Models;
 using Build.Host;
 using Build.Host.Paths;
 using Build.Targets.ConsolidateHarvest.Reporting;
@@ -18,12 +17,7 @@ using Cake.Frosting;
 namespace Build.Targets.ConsolidateHarvest;
 
 /// <summary>
-/// Cake target that merges the per-RID harvest receipts produced by Harvest into a single
-/// per-library <c>harvest-manifest.json</c> + <c>licenses/_consolidated/</c> tree. Owns the
-/// staged-replace orchestration directly: precondition gate (harvest output present), then
-/// per-library walk through status load → license union → manifest write → staged replacement. Failures
-/// aggregate across libraries so the operator sees the full picture in one report. Direct
-/// successor to the retired pre-migration ConsolidateHarvestPipeline.
+/// Validates all RID receipts before consolidating each library's manifest, summary and licenses.
 /// </summary>
 [TaskName("ConsolidateHarvest")]
 [TaskDescription("Merges per-RID harvest receipts into per-library harvest-manifest.json + consolidated license tree")]
@@ -71,16 +65,43 @@ public sealed class ConsolidateHarvestTask(
         _reporter.LogStarting(harvestOutputBase.FullPath);
 
         var manifest = _manifestRepository.Load();
+        var batches = new List<(string Library, IReadOnlyList<RidHarvestStatus> Statuses)>();
         var failures = new List<(string Library, string Message)>();
 
         foreach (var libraryDir in libraryDirs)
         {
             var libraryName = libraryDir.GetDirectoryName();
-            var failureMessage = await TryConsolidateLibraryAsync(libraryName, manifest);
+            _reporter.StartLibrary(libraryName);
 
-            if (failureMessage is not null)
+            try
             {
-                failures.Add((libraryName, failureMessage));
+                if (await _harvestManifestRepository.LoadRidStatusesAsync(libraryName, context.CancellationToken) is not { } statuses)
+                {
+                    _reporter.SkipLibraryNoRidStatus(libraryName, "No RID status files found");
+                    continue;
+                }
+
+                NativeFingerprintPolicy.CheckReceipts(libraryName, statuses, manifest);
+                _reporter.LogLoadedRidStatuses(libraryName, statuses.Count);
+                batches.Add((libraryName, statuses));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _reporter.ReportLibraryFailure(libraryName, ex.Message, ex);
+                failures.Add((libraryName, ex.Message));
+            }
+        }
+
+        if (failures.Count == 0)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            foreach (var (libraryName, statuses) in batches)
+            {
+                if (await TryConsolidateLibraryAsync(libraryName, statuses) is { } failureMessage)
+                {
+                    failures.Add((libraryName, failureMessage));
+                }
             }
         }
 
@@ -95,23 +116,10 @@ public sealed class ConsolidateHarvestTask(
         _reporter.LogCompleted();
     }
 
-    private async Task<string?> TryConsolidateLibraryAsync(string libraryName, ManifestConfig config)
+    private async Task<string?> TryConsolidateLibraryAsync(string libraryName, IReadOnlyList<RidHarvestStatus> ridStatuses)
     {
-        _reporter.StartLibrary(libraryName);
-
         try
         {
-            var ridStatuses = await _harvestManifestRepository.LoadRidStatusesAsync(libraryName);
-
-            if (ridStatuses is null)
-            {
-                _reporter.SkipLibraryNoRidStatus(libraryName, "No RID status files found");
-                return null;
-            }
-
-            NativeFingerprintPolicy.CheckReceipts(libraryName, ridStatuses, config);
-            _reporter.LogLoadedRidStatuses(libraryName, ridStatuses.Count);
-
             var consolidationState = await _licenseWriter.WriteUnionAsync(libraryName, ridStatuses);
             var manifest = BuildManifest(libraryName, ridStatuses, consolidationState);
             await _harvestManifestRepository.WriteManifestTempAsync(libraryName, manifest);

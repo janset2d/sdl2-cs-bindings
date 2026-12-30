@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
 using Build.Data.NativePackageMetadata;
 using Build.Host.Cake;
@@ -55,6 +56,30 @@ public sealed class NativePackageMetadataValidatorTests
     }
 
     [Test]
+    [Arguments("janset-native-metadata.json")]
+    [Arguments("JANSET-NATIVE-METADATA.JSON")]
+    public async Task ValidateAsync_Should_Reject_Duplicate_Root_Metadata_Entries(string second)
+    {
+        var json = JsonSerializer.Serialize(ConsistentMetadata(_manifest, Family, ExpectedFamilyVersion, ExpectedCommit));
+        NuspecBuilder.SeedEntries(_world, PackagePath, [("janset-native-metadata.json", json), (second, json)]);
+
+        await AssertFailureAsync("duplicate root metadata");
+    }
+
+    [Test]
+    [Arguments(null)]
+    [Arguments(" ")]
+    [Arguments("x64-windows-hybrid")]
+    public async Task ValidateAsync_Should_Reject_Extra_Triplets(string? extra)
+    {
+        var json = JsonSerializer.SerializeToNode(ConsistentMetadata(_manifest, Family, ExpectedFamilyVersion, ExpectedCommit))!;
+        json["triplet_set"]!.AsArray().Add(extra);
+        NuspecBuilder.SeedEntries(_world, PackagePath, [("janset-native-metadata.json", json.ToJsonString())]);
+
+        await AssertFailureAsync("triplet_set");
+    }
+
+    [Test]
     public async Task ValidateAsync_Should_Fail_When_Metadata_Json_Is_Invalid()
     {
         NuspecBuilder.SeedEntries(_world, PackagePath, [("janset-native-metadata.json", FixtureLoader.Load("NativePackageMetadata/native-metadata-invalid.json"))]);
@@ -107,9 +132,21 @@ public sealed class NativePackageMetadataValidatorTests
     }
 
     [Test]
-    public async Task ValidateAsync_Should_Aggregate_Multiple_Mismatches_In_One_Check()
+    [Arguments("missing", "runtime fingerprints differ")]
+    [Arguments("files", "Null file for win-x64")]
+    [Arguments("links", "Null link target for win-x64")]
+    public async Task ValidateAsync_Should_Aggregate_Multiple_Mismatches_In_One_Check(string field, string reason)
     {
         var library = _manifest.CoreLibrary;
+        var source = ManifestFixture.CoreHarvest.Rids.Single().Fingerprint ?? throw new InvalidDataException("Missing Core fingerprint.");
+        // The packed JSON can contain nulls even for non-nullable collection elements.
+        var packed = field switch
+        {
+            "missing" => null,
+            "files" => source with { Files = [null!] },
+            "links" => source with { Links = new Dictionary<string, string>(StringComparer.Ordinal) { ["C:/Users/private-key/link"] = null! } },
+            _ => throw new ArgumentOutOfRangeException(nameof(field)),
+        };
         var driftedMetadata = new NativePackageMetadataDocument
         {
             JansetFamilyVersion = "9.9.9",                       // mismatch
@@ -118,6 +155,7 @@ public sealed class NativePackageMetadataValidatorTests
             UpstreamVersion = library.VcpkgVersion,
             VcpkgPortVersion = library.VcpkgPortVersion,
             TripletSet = [.. _manifest.Runtimes.Select(r => r.Triplet)],
+            Runtimes = packed is null ? null : new Dictionary<string, NativeFingerprint>(StringComparer.Ordinal) { ["win-x64"] = packed },
             BuildCommit = ExpectedCommit,
         };
         SeedNupkg(driftedMetadata);
@@ -128,6 +166,8 @@ public sealed class NativePackageMetadataValidatorTests
         await Assert.That(result!.Message).Contains("janset_family_version");
         await Assert.That(result.Message).Contains("family_identifier");
         await Assert.That(result.Message).Contains("upstream_library");
+        await Assert.That(result.Code).IsEqualTo("G55");
+        await Assert.That(result.Message).Contains(reason).And.DoesNotContain("private-key").And.DoesNotContain("C:/Users/");
     }
 
     private async Task AssertFailureAsync(string expectedMessage)

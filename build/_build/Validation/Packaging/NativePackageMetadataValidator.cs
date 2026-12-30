@@ -67,11 +67,7 @@ public sealed class NativePackageMetadataValidator(INativePackageMetadataReposit
             .OrderBy(triplet => triplet, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        var actualTripletSet = (metadata.TripletSet ?? [])
-            .Where(triplet => !string.IsNullOrWhiteSpace(triplet))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(triplet => triplet, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        var actualTripletSet = (metadata.TripletSet ?? []).Order(StringComparer.OrdinalIgnoreCase);
 
         var mismatches = new List<string>();
 
@@ -108,11 +104,26 @@ public sealed class NativePackageMetadataValidator(INativePackageMetadataReposit
         if (metadata.Runtimes is null || !Matches(metadata.Runtimes, expectedRuntimes))
         {
             mismatches.Add("runtime fingerprints differ from the consolidated harvest");
+
+            foreach (var rid in expectedRuntimes.Keys)
+            {
+                var packed = metadata.Runtimes?.GetValueOrDefault(rid);
+
+                if (packed?.Files?.Any(file => file is null) == true)
+                {
+                    mismatches.Add($"Null file for {rid}");
+                }
+
+                if (packed?.Links?.Values.Any(target => target is null) == true)
+                {
+                    mismatches.Add($"Null link target for {rid}");
+                }
+            }
         }
 
         if (!actualTripletSet.SequenceEqual(expectedTripletSet, StringComparer.OrdinalIgnoreCase))
         {
-            mismatches.Add($"triplet_set expected '[{string.Join(", ", expectedTripletSet)}]' actual '[{string.Join(", ", actualTripletSet)}]'");
+            mismatches.Add($"triplet_set expected '[{string.Join(", ", expectedTripletSet)}]'");
         }
 
         if (mismatches.Count == 0)
