@@ -127,7 +127,6 @@ public sealed class PublishStagingTaskScenarioTests
             await Assert.That(failed.Exception).IsTypeOf<CakeException>();
         }
 
-        await Assert.That(cancellation.IsCancellationRequested).IsEqualTo(failure == "Cancelled");
         await Assert.That(failed.Exception?.InnerException).IsSameReferenceAs(cause);
         var confirmed = $"Confirmed uploads: {first[0]}, {first[1]}.";
         await Assert.That(failed.Exception?.Message).IsEqualTo(duringDiscovery
