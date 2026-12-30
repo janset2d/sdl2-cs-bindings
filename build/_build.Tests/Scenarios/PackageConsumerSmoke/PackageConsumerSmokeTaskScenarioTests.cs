@@ -24,7 +24,7 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Invoke_Compile_Sanity_And_Smoke_Test_When_Happy_Path()
     {
-        var world = NewWorld();
+        var world = NewWorld(repoRoot: "C:/repo dir");
         SeedSmokeProjects(world);
         // Versions match the multi-family fixture: sdl2-core@2.32.0 + sdl2-image@2.8.0.
         SeedFeedNupkgs(world, ("sdl2-core", "2.32.0"), ("sdl2-image", "2.8.0"));
@@ -38,16 +38,26 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
 
         var dotnetInvocations = world.ProcessInvocations
             .Where(p => string.Equals(p.Command.GetFilename().FullPath, "dotnet", StringComparison.OrdinalIgnoreCase))
-            .Select(p => p.Arguments);
+            .Select(p => p.Arguments)
+            .Where(command => !command.StartsWith("build-server ", StringComparison.Ordinal))
+            .ToArray();
 
-        // Expect: 1 compile-sanity build + 2 tests (single net10.0 TFM) + multiple build-server-shutdowns.
+        await Assert.That(dotnetInvocations.Length).IsEqualTo(4);
+
+        foreach (var command in dotnetInvocations)
+        {
+            var properties = command.Split(' ').Where(token => token.StartsWith("/property:", StringComparison.Ordinal));
+            await Assert.That(string.Join(' ', properties)).IsEqualTo(
+                "/property:LocalPackageFeed=C:/repo%20dir/artifacts/packages " +
+                "/property:RestorePackagesPath=C:/repo%20dir/artifacts/package-consumer-smoke/packages-cache " +
+                "/property:JansetSdl2CorePackageVersion=2.32.0 /property:JansetSdl2ImagePackageVersion=2.8.0");
+        }
+
         var commands = string.Join('\n', dotnetInvocations);
         await Assert.That(commands).Matches(@"(?m)^build .*Compile\.NetStandard");
         await Assert.That(commands).Matches(@"(?m)^test .*PackageConsumer\.Smoke\.csproj.*net10\.0");
-        await Assert.That(commands).Matches(
-            @"(?m)^test .*AbiTests\.csproj.*net10\.0.*--zero-tests-policy strict.*LocalPackageFeed=.*RestorePackagesPath=.*JansetSdl2CorePackageVersion=2\.32\.0");
-        await Assert.That(commands).Matches(
-            @"(?m)^publish .*Publish\.NativeAot\.csproj.*-f net10\.0 -r win-x64 -o .*native-aot/net10\.0.*LocalPackageFeed=.*JansetSdl2CorePackageVersion=2\.32\.0");
+        await Assert.That(commands).Matches(@"(?m)^test .*AbiTests\.csproj.*net10\.0.*--zero-tests-policy strict");
+        await Assert.That(commands).Matches(@"(?m)^publish .*Publish\.NativeAot\.csproj.*-f net10\.0 -r win-x64 -o .*native-aot/net10\.0");
         // The program comes last, right after its publish.
         await Assert.That(world.ProcessInvocations[^2].EnvironmentVariables["PATH"]).IsEqualTo(@"C:\Programs\Microsoft Visual Studio\Installer;C:\Tools");
     }
@@ -226,9 +236,9 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
 
     private const string VersionsFilePath = "artifacts/resolve-versions/versions.json";
 
-    private static FakeCakeWorld NewWorld(string rid = "win-x64")
+    private static FakeCakeWorld NewWorld(string rid = "win-x64", string? repoRoot = null)
     {
-        return (rid.StartsWith("win", StringComparison.Ordinal) ? FakeCakeWorld.CreateWindows() : FakeCakeWorld.CreateLinux())
+        return (rid.StartsWith("win", StringComparison.Ordinal) ? FakeCakeWorld.CreateWindows(repoRoot) : FakeCakeWorld.CreateLinux(repoRoot))
             .WithRid(rid)
             .WithManifestObject(ManifestFixture.CreateTestManifestConfig())
             .WithVersionsFile(VersionsFilePath)
@@ -299,7 +309,7 @@ public sealed class PackageConsumerSmokeTaskScenarioTests
         metadataReader
             .Read(Arg.Any<FilePath>())
             .Returns(Result<EvaluatedProjectMetadata, ProjectMetadataError>.Success(
-                new EvaluatedProjectMetadata([framework], "Authors", "LICENSE", "icon.png")));
+                new EvaluatedProjectMetadata([framework], framework, "Authors", "LICENSE", "icon.png")));
 
         var rte = runtimeEnvironment ?? CreateDefaultRuntimeEnvironment();
 

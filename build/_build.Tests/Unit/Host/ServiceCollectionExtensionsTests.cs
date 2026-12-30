@@ -11,6 +11,22 @@ namespace Build.Tests.Unit.Host;
 public sealed class ServiceCollectionExtensionsTests
 {
     [Test]
+    public async Task AddHostBuildingBlocks_Should_Name_The_Unknown_Runtime_And_The_Known_Ones()
+    {
+        var world = FakeCakeWorld.CreateWindows();
+        var services = CreateServices(world);
+        var repository = Substitute.For<IManifestRepository>();
+        repository.Load().Returns(ManifestFixture.CreateTestManifestConfig());
+        services.AddHostBuildingBlocks(CreateParsedArguments("win-typo"), world.RepoRoot);
+        services.AddSingleton(repository);
+        using var provider = services.BuildServiceProvider();
+
+        var error = await Assert.That(() => provider.GetRequiredService<IRuntimeProfile>()).Throws<InvalidOperationException>();
+
+        await Assert.That(error!.Message).IsEqualTo("Unknown runtime 'win-typo'. Known runtimes: win-x64.");
+    }
+
+    [Test]
     public async Task AddHostBuildingBlocks_Should_Load_RuntimeProfile_Manifest_Through_Repository()
     {
         var world = FakeCakeWorld.CreateWindows()

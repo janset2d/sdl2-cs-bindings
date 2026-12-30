@@ -6,12 +6,12 @@ public static class VcpkgOptions
 {
     public static readonly Option<DirectoryInfo?> VcpkgDirOption = new("--vcpkg-dir")
     {
-        Description = "Absolute path to the vcpkg directory. If not specified, defaults to the current directory.",
+        Description = "Absolute path to the vcpkg directory. Defaults to external/vcpkg in the repository.",
     };
 
     public static readonly Option<DirectoryInfo?> VcpkgInstalledDirOption = new("--vcpkg-installed-dir")
     {
-        Description = "Absolute path to the vcpkg_installed directory. If not specified, defaults to the current directory.",
+        Description = "Absolute path to the vcpkg_installed directory. Defaults to vcpkg_installed in the repository.",
     };
 
     public static readonly Option<List<string>> LibraryOption = new("--library")

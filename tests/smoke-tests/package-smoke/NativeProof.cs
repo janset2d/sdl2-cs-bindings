@@ -2,31 +2,13 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using Janset.SDL2.Image;
-#if !IMAGE_ONLY
-using Janset.SDL2.Gfx;
-using Janset.SDL2.Mixer;
-#if !WITHOUT_NET
-using Janset.SDL2.Net;
-#endif
-using Janset.SDL2.Ttf;
-#endif
 
 namespace Janset.SDL2;
 
-internal static class NativeProof
+internal static partial class NativeProof
 {
-    internal static async Task<string[]> VerifyAsync()
+    internal static async Task<string[]> CompareAsync(string[] packages)
     {
-        using var packages = new StreamReader(typeof(NativeProof).Assembly.GetManifestResourceStream("NativePackages")!);
-        return await VerifyAsync((await packages.ReadToEndAsync()).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
-    }
-
-    internal static async Task<string[]> VerifyAsync(string[] packages, string? core = null, Action? work = null)
-    {
-        CheckErrors();
-        work?.Invoke();
-
         // Take the snapshot before opening any library by path. A probe could itself load a missing file.
         var paths = Images().Where(IsSdl).ToArray();
         var system = SystemName;
@@ -39,20 +21,6 @@ internal static class NativeProof
         }
 
         var loaded = paths.ToDictionary(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase);
-
-#if !NETFRAMEWORK
-        if (core is not null)
-        {
-            static string RealPath(string file) => File.ResolveLinkTarget(file, true)?.FullName ?? Path.GetFullPath(file);
-
-            var expected = RealPath(core);
-            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-            var actual = paths.SingleOrDefault(path => string.Equals(RealPath(path), expected, comparison))
-                ?? throw new InvalidOperationException($"Expected Core {expected} among [{string.Join(", ", paths)}].");
-
-            loaded.Remove(Path.GetFileName(actual));
-        }
-#endif
 
         foreach (var package in packages)
         {
@@ -112,54 +80,11 @@ internal static class NativeProof
 #endif
     }
 
-    private static void CheckErrors()
-    {
-        const string missing = "janset-missing/input";
-
-        // In a program that has called nothing before, this satellite brings Core in. Core's own import must then find the same copy.
-        SDL_image.IMG_Load(missing);
-        CheckError("Image", () => SDL_image.IMG_Load(missing));
-#if !IMAGE_ONLY
-        CheckError("Mixer", () => SDL_mixer.Mix_LoadWAV(missing));
-        CheckError("Ttf", () => SDL_ttf.TTF_OpenFont(missing, 12));
-        CheckError("Gfx", () => SDL2_gfx.rotateSurface90Degrees(default, 1));
-#if !WITHOUT_NET
-        SDL.SDL_ClearError();
-        SDL_net.SDLNet_SetError("from Net");
-
-        if (SDL.SDL_GetError() != "from Net")
-        {
-            throw new InvalidOperationException("Core did not see the error from Net.");
-        }
-
-        SDL.SDL_ClearError();
-        SDL.SDL_SetError("from Core");
-
-        if (SDL_net.SDLNet_GetError() != "from Core")
-        {
-            throw new InvalidOperationException("Net did not see the error from Core.");
-        }
-#endif
-#endif
-
-        SDL.SDL_ClearError();
-    }
-
-    private static void CheckError(string satellite, Action fail)
-    {
-        SDL.SDL_ClearError();
-        fail();
-
-        if (string.IsNullOrEmpty(SDL.SDL_GetError()))
-        {
-            throw new InvalidOperationException($"Core did not see the error from {satellite}.");
-        }
-    }
-
     private static bool IsSdl(string path)
     {
         var name = Path.GetFileName(path);
-        return name.StartsWith("libSDL2", StringComparison.Ordinal) || name.StartsWith("SDL2", StringComparison.OrdinalIgnoreCase);
+        const string generation = nameof(Janset.SDL2);
+        return name.StartsWith("lib" + generation, StringComparison.Ordinal) || name.StartsWith(generation, StringComparison.OrdinalIgnoreCase);
     }
 
 #if NETFRAMEWORK

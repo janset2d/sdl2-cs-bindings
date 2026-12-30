@@ -13,6 +13,11 @@ internal static class EnumTyping
 
     public static async Task ApplyAsync(GeneratedSyntaxFiles files, DirectoryPath directory, BindingGenerationConfig profile)
     {
+        if (profile.NamedGroups.Count != 0)
+        {
+            await NamedGroups.ApplyAsync(files, directory, profile);
+        }
+
         if (profile.EnumTyping.Count == 0)
         {
             return;
@@ -58,6 +63,18 @@ internal static class EnumTyping
 
             AnyChanges = true;
             return SyntaxFactory.IdentifierName(name).WithTriviaFrom(type);
+        }
+
+        /// <summary>A translated macro has a body. Its arithmetic still produces the original integer.</summary>
+        public override SyntaxNode? VisitReturnStatement(ReturnStatementSyntax node)
+        {
+            if (node.Expression is { } expression && node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } method &&
+                types.TryGetValue(method.ReturnType, out var name))
+            {
+                return node.WithExpression(SyntaxFactory.CastExpression(SyntaxFactory.IdentifierName(name), SyntaxFactory.ParenthesizedExpression(expression)));
+            }
+
+            return base.VisitReturnStatement(node);
         }
 
         public override SyntaxNode? VisitStructDeclaration(StructDeclarationSyntax node)

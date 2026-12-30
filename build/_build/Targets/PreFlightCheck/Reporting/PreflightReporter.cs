@@ -295,7 +295,7 @@ public sealed class PreflightReporter(ICakeContext cakeContext)
         {
             var failedCount = validation.Checks.Count(check => check.IsError);
             Log.Error("❌ Pre-flight check FAILED - {0} cross-family resolvability violation(s) detected [G58]", failedCount);
-            Log.Error("   Either include the dependency family in --explicit-version / --scope, or use the Pack-stage feed-probe surface when available.");
+            Log.Error("   Include the missing families when resolving versions and pass the updated mapping with --versions-file.");
             return;
         }
 

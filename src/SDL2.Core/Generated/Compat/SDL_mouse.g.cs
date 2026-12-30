@@ -52,10 +52,10 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetMouseState"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
-        public static extern uint SDL_GetMouseState(int* x, int* y);
+        public static extern SDL_MouseButtonFlags SDL_GetMouseState(int* x, int* y);
 
         /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetMouseState(out int, out int)"]/*'/>
-        public static uint SDL_GetMouseState(out int x, out int y)
+        public static SDL_MouseButtonFlags SDL_GetMouseState(out int x, out int y)
         {
             int xValue = default;
             int yValue = default;
@@ -68,10 +68,10 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetGlobalMouseState"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
-        public static extern uint SDL_GetGlobalMouseState(int* x, int* y);
+        public static extern SDL_MouseButtonFlags SDL_GetGlobalMouseState(int* x, int* y);
 
         /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetGlobalMouseState(out int, out int)"]/*'/>
-        public static uint SDL_GetGlobalMouseState(out int x, out int y)
+        public static SDL_MouseButtonFlags SDL_GetGlobalMouseState(out int x, out int y)
         {
             int xValue = default;
             int yValue = default;
@@ -84,10 +84,10 @@ namespace Janset.SDL2
         /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetRelativeMouseState"]/*'/>
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Uint32")]
-        public static extern uint SDL_GetRelativeMouseState(int* x, int* y);
+        public static extern SDL_MouseButtonFlags SDL_GetRelativeMouseState(int* x, int* y);
 
         /// <include file='../Documentation/SDL_mouse.xml' path='doc/member[@name="SDL_GetRelativeMouseState(out int, out int)"]/*'/>
-        public static uint SDL_GetRelativeMouseState(out int x, out int y)
+        public static SDL_MouseButtonFlags SDL_GetRelativeMouseState(out int x, out int y)
         {
             int xValue = default;
             int yValue = default;
@@ -165,19 +165,29 @@ namespace Janset.SDL2
         public const int SDL_BUTTON_X2 = 5;
 
         [NativeTypeName("#define SDL_BUTTON_LMASK SDL_BUTTON(SDL_BUTTON_LEFT)")]
-        public const int SDL_BUTTON_LMASK = (1 << ((1) - 1));
+        public const SDL_MouseButtonFlags SDL_BUTTON_LMASK = SDL_MouseButtonFlags.SDL_BUTTON_LMASK;
 
         [NativeTypeName("#define SDL_BUTTON_MMASK SDL_BUTTON(SDL_BUTTON_MIDDLE)")]
-        public const int SDL_BUTTON_MMASK = (1 << ((2) - 1));
+        public const SDL_MouseButtonFlags SDL_BUTTON_MMASK = SDL_MouseButtonFlags.SDL_BUTTON_MMASK;
 
         [NativeTypeName("#define SDL_BUTTON_RMASK SDL_BUTTON(SDL_BUTTON_RIGHT)")]
-        public const int SDL_BUTTON_RMASK = (1 << ((3) - 1));
+        public const SDL_MouseButtonFlags SDL_BUTTON_RMASK = SDL_MouseButtonFlags.SDL_BUTTON_RMASK;
 
         [NativeTypeName("#define SDL_BUTTON_X1MASK SDL_BUTTON(SDL_BUTTON_X1)")]
-        public const int SDL_BUTTON_X1MASK = (1 << ((4) - 1));
+        public const SDL_MouseButtonFlags SDL_BUTTON_X1MASK = SDL_MouseButtonFlags.SDL_BUTTON_X1MASK;
 
         [NativeTypeName("#define SDL_BUTTON_X2MASK SDL_BUTTON(SDL_BUTTON_X2)")]
-        public const int SDL_BUTTON_X2MASK = (1 << ((5) - 1));
+        public const SDL_MouseButtonFlags SDL_BUTTON_X2MASK = SDL_MouseButtonFlags.SDL_BUTTON_X2MASK;
     }
     #nullable restore
+
+    [System.Flags]
+    public enum SDL_MouseButtonFlags : uint
+    {
+        SDL_BUTTON_LMASK = (1 << ((1) - 1)),
+        SDL_BUTTON_MMASK = (1 << ((2) - 1)),
+        SDL_BUTTON_RMASK = (1 << ((3) - 1)),
+        SDL_BUTTON_X1MASK = (1 << ((4) - 1)),
+        SDL_BUTTON_X2MASK = (1 << ((5) - 1)),
+    }
 }

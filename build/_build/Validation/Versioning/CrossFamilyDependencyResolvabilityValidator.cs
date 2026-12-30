@@ -77,7 +77,6 @@ public sealed class CrossFamilyDependencyResolvabilityValidator : ICrossFamilyDe
             ErrorMessage:
             $"[G58] family '{dependentFamilyName}' declares cross-family dependency on '{dependencyFamilyName}', " +
             $"but '{dependencyFamilyName}' is not in the resolved version set (scope). " +
-            "Either include it in --explicit-version / --scope, or wire --feed <URL> for the Pack stage to probe the target feed for an already-published version " +
-            "satisfying the lower bound (feed-probe surface is reserved for a later slice).");
+            $"Include it with --scope {dependencyFamilyName} when resolving from the manifest or --explicit-version {dependencyFamilyName}=<version> for explicit versions.");
     }
 }

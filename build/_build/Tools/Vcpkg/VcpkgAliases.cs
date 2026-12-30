@@ -1,3 +1,4 @@
+using Build.Host.Paths;
 using Build.Results;
 using Build.Tools.Vcpkg.Settings;
 using Cake.Core;
@@ -154,6 +155,14 @@ public static class VcpkgAliases
         var packageKey = VcpkgPackageKey.Create(packageName, triplet);
         var json = context.VcpkgPackageInfoJson(packageKey, WithInstalledJsonDefaults(settings));
         return VcpkgPackageInfoParser.ParseInstalledPackageInfo(json, packageName, triplet, installedRoot);
+    }
+
+    internal static Result<VcpkgPackageInfo, VcpkgPackageInfoError> VcpkgPackageInfo(
+        this ICakeContext context, string packageName, string triplet, IPathService paths, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var settings = new VcpkgPackageInfoSettings(paths.VcpkgRoot) { InstallRoot = paths.GetVcpkgInstalledDir };
+        return context.VcpkgPackageInfo(packageName, triplet, paths.GetVcpkgInstalledDir, settings);
     }
 
     private static VcpkgPackageInfoSettings WithInstalledJsonDefaults(VcpkgPackageInfoSettings settings)

@@ -60,9 +60,6 @@ For a Linux game on Steam, see [Choosing the Steam runtime and SDL2 library](htt
 **Upgrading from preview.1?** Update all Janset.SDL2 packages together. Use fresh build and publish
 folders once so the old links and extracted libraries cannot interfere. Delete an old folder only if
 everything in it is build output. If you have other files there, choose a new folder instead.
-Use fresh folders when going back to an older version too. A publish into the same folder can
-keep a newer file. Going back to preview.1 also brings back its cleanup of the whole native
-folder on Linux and macOS, including files from other packages.
 
 **.NET Framework** needs `PackageReference`; `packages.config` is not supported. On Windows a program gets the native libraries that fit
 its process, normally x64 when it names no `PlatformTarget`. For a library or a test that another program loads, set `PlatformTarget` to
@@ -72,26 +69,6 @@ The [manifest](https://github.com/janset2d/sdl2-cs-bindings/blob/master/build/ma
 native matrix and exact upstream versions. Managed framework targets are defined in
 [build properties](https://github.com/janset2d/sdl2-cs-bindings/blob/master/Directory.Build.props).
 Use package metadata for the framework assets in a specific published wave.
-
-### Bringing your own SDL2 on Linux or macOS
-
-Keep the managed packages. Add a direct reference to `Janset.SDL2.Core.Native` at the version
-of `Janset.SDL2.Core`, with `ExcludeAssets="all"`. Start with empty build and publish folders.
-After building or publishing, put one compatible SDL2 library beside the native satellites.
-Give it the name the satellites need and make a symbolic link to it for .NET.
-
-| System | File | Link to that file |
-|---|---|---|
-| Linux | `libSDL2-2.0.so.0` | `libSDL2.so` |
-| macOS | `libSDL2-2.0.0.dylib` | `libSDL2.dylib` |
-
-Without `-r`, use `runtimes/<rid>/native` under the output folder. For example, in
-`runtimes/linux-x64/native` run `ln -s libSDL2-2.0.so.0 libSDL2.so`. With `-r`, use the
-folder containing the program. Preserve the link when you distribute that folder.
-
-The file alone can satisfy the satellites while .NET fails to find SDL2. Two separate copies
-can split SDL's state. Another SDL2 already loaded or earlier on the loader's search path can
-take precedence over yours.
 
 ## Getting started
 

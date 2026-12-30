@@ -1,11 +1,11 @@
 # The generated API replaces the SDL2-CS API
 
-Date: 2026-12-26
+Date: 2026-12-29
 
 The managed packages compile the generated bindings in place of the SDL2-CS sources, all five families in one change,
 and the assemblies take the names of their packages: `Janset.SDL2.Core.dll` instead of `SDL2.Core.dll`. The namespaces are
-ours as well: `Janset.SDL2` for Core and `Janset.SDL2.Image`, `.Mixer`, `.Ttf` and `.Gfx` for the satellites. The first
-public preview then carries the API that stays, so its users never migrate.
+ours as well: `Janset.SDL2` for Core and `Janset.SDL2.Image`, `.Mixer`, `.Ttf` and `.Gfx` for the satellites. Users of the
+first public preview avoid the switch from SDL2-CS. They still need to [migrate six groups of constants](0015-sdl3-names-for-sdl2-constants.md).
 
 [ADR-0001](0001-d3seg-and-package-first.md#breaking-managed-api-changes) asks for this record when the managed API breaks
 without a new upstream version.

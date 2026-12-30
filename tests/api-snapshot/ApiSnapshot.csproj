@@ -37,6 +37,7 @@
   </Target>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="PublicApiGenerator" />
     <PackageReference Include="System.Reflection.MetadataLoadContext" />
     <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />

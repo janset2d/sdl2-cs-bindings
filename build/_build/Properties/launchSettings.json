@@ -41,7 +41,7 @@
     },
     "Otool-Analyze": {
       "commandName": "Project",
-      "commandLineArgs": "--target otool-analyze  --dll /Users/armut/repos/sdl2-cs-bindings/vcpkg_installed/x64-osx-dynamic/lib/libSDL2_image.dylib"
+      "commandLineArgs": "--target otool-analyze"
     }
   }
 }

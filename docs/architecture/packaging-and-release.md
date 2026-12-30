@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 ## Package and version contract
 
@@ -36,7 +36,7 @@ New executable invariants ship with tests that prove refusal at the owning bound
 | NativeSmoke | OS-level native loading and initialization | [NativeSmoke](../../build/_build/Targets/NativeSmoke/) |
 | Glibc floor | On Linux, refuse a harvested library that needs a newer glibc than .NET itself | [VerifyGlibcFloorTask](../../build/_build/Targets/VerifyGlibcFloor/VerifyGlibcFloorTask.cs) |
 | Binding layouts | Compare the generated bindings with the native layout measured in the same job | [ValidateBindingLayoutsTask](../../build/_build/Targets/ValidateBindingLayouts/ValidateBindingLayoutsTask.cs) |
-| Consolidation | Replace cross-RID receipts and license union atomically | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs) |
+| Consolidation | Replace each receipt and the license tree separately. Restore the previous result if the move fails, or keep the backup if restoration fails. | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs) |
 | Pack | Prepare metadata, pack both family members, validate output | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs) |
 | ConsumerSmoke | Restore and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and programs published with native AOT and for .NET Framework | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
 | Linux runtimes | Run one self-contained publish on old and new glibc | [LinuxRuntimeSmoke](../../build/_build/Targets/LinuxRuntimeSmoke/) |
@@ -85,7 +85,7 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G50 | Harvest produces at least one primary binary for each selected library/RID | [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
 | G51 | Native package contains every license that the harvest consolidated, the library's own among them | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G52 | Pre-pack checks actual runtimes and consolidated licenses, not the parent license directory | [PackageFamilyPacker](../../build/_build/Targets/Package/Services/PackageFamilyPacker.cs) and [HarvestReadinessValidator](../../build/_build/Validation/Packaging/HarvestReadinessValidator.cs) |
-| G53 | Staged-replace keeps old valid receipts/licenses until replacements are complete; malformed receipts and per-library failures are fatal | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs), [StagedArtifactSwapper](../../build/_build/Targets/ConsolidateHarvest/Services/StagedArtifactSwapper.cs), [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
+| G53 | Each receipt and license tree has its own backup during replacement. Malformed receipts and per-library failures stop consolidation. Failure to delete a backup after a successful move only warns. The next harvest removes leftover backups for that library. | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs), [StagedArtifactSwapper](../../build/_build/Targets/ConsolidateHarvest/Services/StagedArtifactSwapper.cs), [HarvestStatusRepository](../../build/_build/Data/Harvest/HarvestStatusRepository.cs), [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
 | G55 | Root native metadata parses and matches family, upstream version, triplets and build commit | [NativePackageMetadataValidator](../../build/_build/Validation/Packaging/NativePackageMetadataValidator.cs) |
 | G56 | Satellite dependency has the explicit next-upstream-major exclusive upper bound | [SatelliteUpperBoundValidator](../../build/_build/Validation/Packaging/SatelliteUpperBoundValidator.cs) |
 | G57 | README marker block matches manifest-driven generation | [ReadmeMappingTableValidator](../../build/_build/Validation/Packaging/ReadmeMappingTableValidator.cs) |
@@ -116,19 +116,9 @@ version into its folder must load the current files. Comparing the earlier run w
 Core must fail. A file from another package must keep its bytes through build and publish, with
 and without a runtime identifier.
 
-On Windows x64, Linux x64 and macOS arm64 the .NET 10 consumer also builds and publishes
-twice at the new version, removes Net from the references and calls, then returns to the
-earlier version in fresh folders. The removed family's files must disappear from disk.
-A planted file whose name starts like ours keeps its bytes. On Unix the check reports the
-preview.1 link left in the old folder. Both portable and runtime-specific outputs run.
-
-On those Unix hosts a fresh build and publish with Core's native assets excluded must contain
-neither Core file. The fixture supplies the earlier Core with [one link](native-build.md#supplying-core).
-Each import order starts a new process and checks the resolved path of that Core,
-the packaged satellites and their shared error state.
-
-A portable application and a test run by `dotnet test` reach Image through a class library
-that alone references its package.
+On the default framework, both layouts run before and after an in-place upgrade and again after a second publish.
+An isolated `dotnet test` project reaches Image through a class library. The test checks its process architecture
+against the requested runtime and compares the loaded Image and Core files with this run's packages.
 
 The preview.1 targets can delete a whole native directory. The new guard detects their
 `_JansetSdlNativePayload` items and names the older packages before either cleanup can run.

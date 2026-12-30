@@ -48,20 +48,14 @@ public sealed class CsprojPackContractValidatorTests
     }
 
     [Test]
-    public async Task Validate_Should_Fail_When_Native_ProjectReference_Path_Does_Not_Match_Manifest()
+    [Arguments("SDL2.Unrelated.Native")]
+    [Arguments("sdl2.image.native")]
+    public async Task Validate_Should_Fail_When_Native_ProjectReference_Path_Does_Not_Match_Manifest(string reference)
     {
-        const string managedCsproj = """
-                                     <Project Sdk="Microsoft.NET.Sdk">
-                                       <PropertyGroup>
-                                         <PackageId>Janset.SDL2.Image</PackageId>
-                                       </PropertyGroup>
-                                       <ItemGroup>
-                                         <ProjectReference Include="..\native\SDL2.Unrelated.Native\SDL2.Unrelated.Native.csproj" />
-                                       </ItemGroup>
-                                     </Project>
-                                     """;
+        var managed = ManagedCsproj("Janset.SDL2.Image");
+        managed.Content = managed.Content.Replace("SDL2.Image.Native", reference, StringComparison.Ordinal);
         var (validator, repoRoot, manifest) = ArrangeWithFamily(
-            (Path: "src/SDL2.Image/SDL2.Image.csproj", Content: managedCsproj),
+            managed,
             NativeCsproj("Janset.SDL2.Image.Native"));
 
         var result = validator.Validate(manifest, repoRoot);

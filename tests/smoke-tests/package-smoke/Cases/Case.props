@@ -1,8 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <TargetFramework>$(ConsumerFramework)</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <RestoreSources>$(ConsumerFeed);https://api.nuget.org/v3/index.json</RestoreSources>
-  </PropertyGroup>
-</Project>

@@ -6,4 +6,4 @@ namespace Build.Data.ProjectMetadata;
 /// to replace hard-coded expectations with values sourced from the repository's
 /// canonical props.
 /// </summary>
-public sealed record EvaluatedProjectMetadata(IReadOnlyList<string> TargetFrameworks, string Authors, string PackageLicenseFile, string PackageIcon);
+public sealed record EvaluatedProjectMetadata(IReadOnlyList<string> TargetFrameworks, string DefaultTargetFramework, string Authors, string PackageLicenseFile, string PackageIcon);

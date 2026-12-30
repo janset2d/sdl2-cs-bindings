@@ -1,6 +1,6 @@
 # Slop Review
 
-Date: 2026-12-26
+Date: 2026-12-29
 
 What slop means in this repository, how to recognize it, and the rubric that every change and every review
 applies. It complements [coding style](coding-style.md) and [testing style](testing-style.md): they say how to write code and tests, and
@@ -198,8 +198,11 @@ The preferred order is the code fix, then a narrow per-rule arbitration that nam
 
 - A review of a design, a plan or a feature first compares it with the [purpose](../../AGENTS.md#purpose):
   which functions or upstream behaviour it serves, and what it leaves out without saying so.
-- Every review also answers "what can be deleted?". A finding that asks for one more guard or test names the
-  realistic failure it prevents.
+- The first question about each new test, check, tool, download and runtime: which supported user or contributor would notice if it
+  were missing? "Nobody" is a finding, however well it is written, and so is an answer that the pull request leaves out under "From now on".
+- For the reviewed commit, report separately (1) what already covers the need or can be removed, (2) which fault was introduced and which
+  check failed for that reason, and (3) what was not run. Name the failure that warrants each new check. Cite the author's evidence as
+  such; when no mutation is required, say why.
 - A reviewer judges independently before reading the pull request description, cites catalog IDs and rubric
   items, and flags only what is above a confidence bar.
 - A reviewer from a different model family than the author's reviews every change that a model drafted.

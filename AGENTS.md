@@ -26,7 +26,7 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
 - Repository artifacts are written in English. Scratch work lives under the gitignored `/temp/`, and
   nothing permanent refers to it; validated outcomes move into code or canonical documentation.
 - Every change is correct on Windows, Linux and macOS. vcpkg and Cake Frosting are the build
-  backbone; proposals work inside them.
+  backbone; proposals work inside them, and [no logic goes into a workflow or a script](docs/architecture/build-host.md#cake-host-and-local-orchestration).
 - The Linux libraries load on glibc 2.27, the oldest that .NET itself supports; our builder image on
   AlmaLinux 8 makes that possible. This is a constitutional floor: it is never
   raised and raising it is never proposed. Going lower is welcome when it needs no bad toolchain
@@ -102,7 +102,7 @@ exists; dated research is evidence and may hold superseded positions.
 | Code structure and test design | [Coding style](docs/engineering/coding-style.md), [testing style](docs/engineering/testing-style.md) |
 | Reviewing a change, recognizing slop, suppressions | [`slop-review.md`](docs/engineering/slop-review.md) |
 | Analyzer, formatting and performance questions; refresh of packages, SDK, tools or pins | [`quality-gates.md`](docs/engineering/quality-gates.md), [workflow](docs/engineering/workflow.md#dependency-refresh) |
-| Leading several agents, briefing one | [Delegated work](docs/engineering/workflow.md#delegated-work) |
+| Leading several agents, briefing one, working or reviewing as one | [Delegated work](docs/engineering/workflow.md#delegated-work) |
 | Documentation, ADRs, repository workflow | [`documentation.md`](docs/engineering/documentation.md), [`workflow.md`](docs/engineering/workflow.md), [Decision records](docs/adr/README.md) |
 | Consumer documentation, [`README.md`](README.md) | [`documentation.md`](docs/engineering/documentation.md) (Consumer documentation) |
 | Domain terms | [`GLOSSARY.md`](GLOSSARY.md) |

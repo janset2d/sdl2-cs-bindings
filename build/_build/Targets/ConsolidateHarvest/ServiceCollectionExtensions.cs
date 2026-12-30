@@ -5,9 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Build.Targets.ConsolidateHarvest;
 
 /// <summary>
-/// Registers the ConsolidateHarvest target's collaborators. File-backed manifest IO is owned
-/// by Data; this target keeps license union, atomic file/dir swap, and reporting services so
-/// the task body reads as a linear staged-replace narrative.
+/// Registers license consolidation, staged replacement and reporting. The data layer owns manifest I/O.
 /// </summary>
 public static class ServiceCollectionExtensions
 {

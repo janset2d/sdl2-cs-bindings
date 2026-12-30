@@ -40,15 +40,15 @@ namespace Janset.SDL2
         public const int SDL_AUDIO_MASK_SIGNED = 32768;
         public const int SDL_BIG_ENDIAN = 4321;
         public const int SDL_BUTTON_LEFT = 1;
-        public const int SDL_BUTTON_LMASK = 1;
+        public const Janset.SDL2.SDL_MouseButtonFlags SDL_BUTTON_LMASK = 1u;
         public const int SDL_BUTTON_MIDDLE = 2;
-        public const int SDL_BUTTON_MMASK = 2;
+        public const Janset.SDL2.SDL_MouseButtonFlags SDL_BUTTON_MMASK = 2u;
         public const int SDL_BUTTON_RIGHT = 3;
-        public const int SDL_BUTTON_RMASK = 4;
+        public const Janset.SDL2.SDL_MouseButtonFlags SDL_BUTTON_RMASK = 4u;
         public const int SDL_BUTTON_X1 = 4;
-        public const int SDL_BUTTON_X1MASK = 8;
+        public const Janset.SDL2.SDL_MouseButtonFlags SDL_BUTTON_X1MASK = 8u;
         public const int SDL_BUTTON_X2 = 5;
-        public const int SDL_BUTTON_X2MASK = 16;
+        public const Janset.SDL2.SDL_MouseButtonFlags SDL_BUTTON_X2MASK = 16u;
         public const int SDL_CACHELINE_SIZE = 128;
         public const int SDL_COMPILEDVERSION = 5210;
         public const int SDL_DISABLE = 0;
@@ -56,7 +56,7 @@ namespace Janset.SDL2
         public const int SDL_ENABLE = 1;
         public const float SDL_FLT_EPSILON = 1.1920929E-07F;
         public const uint SDL_HAPTIC_AUTOCENTER = 8192u;
-        public const int SDL_HAPTIC_CARTESIAN = 1;
+        public const Janset.SDL2.SDL_HapticDirectionType SDL_HAPTIC_CARTESIAN = 1;
         public const int SDL_HAPTIC_CONSTANT = 1;
         public const int SDL_HAPTIC_CUSTOM = 2048;
         public const int SDL_HAPTIC_DAMPER = 256;
@@ -66,15 +66,15 @@ namespace Janset.SDL2
         public const uint SDL_HAPTIC_INFINITY = 4294967295u;
         public const int SDL_HAPTIC_LEFTRIGHT = 4;
         public const uint SDL_HAPTIC_PAUSE = 32768u;
-        public const int SDL_HAPTIC_POLAR = 0;
+        public const Janset.SDL2.SDL_HapticDirectionType SDL_HAPTIC_POLAR = 0;
         public const int SDL_HAPTIC_RAMP = 64;
         public const int SDL_HAPTIC_SAWTOOTHDOWN = 32;
         public const int SDL_HAPTIC_SAWTOOTHUP = 16;
         public const int SDL_HAPTIC_SINE = 2;
-        public const int SDL_HAPTIC_SPHERICAL = 2;
+        public const Janset.SDL2.SDL_HapticDirectionType SDL_HAPTIC_SPHERICAL = 2;
         public const int SDL_HAPTIC_SPRING = 128;
         public const uint SDL_HAPTIC_STATUS = 16384u;
-        public const int SDL_HAPTIC_STEERING_AXIS = 3;
+        public const Janset.SDL2.SDL_HapticDirectionType SDL_HAPTIC_STEERING_AXIS = 3;
         public const int SDL_HAPTIC_TRIANGLE = 8;
         public const int SDL_HAT_CENTERED = 0;
         public const int SDL_HAT_DOWN = 4;
@@ -86,16 +86,16 @@ namespace Janset.SDL2
         public const int SDL_HAT_RIGHTUP = 3;
         public const int SDL_HAT_UP = 1;
         public const int SDL_IGNORE = 0;
-        public const uint SDL_INIT_AUDIO = 16u;
-        public const uint SDL_INIT_EVENTS = 16384u;
-        public const uint SDL_INIT_EVERYTHING = 62001u;
-        public const uint SDL_INIT_GAMECONTROLLER = 8192u;
-        public const uint SDL_INIT_HAPTIC = 4096u;
-        public const uint SDL_INIT_JOYSTICK = 512u;
-        public const uint SDL_INIT_NOPARACHUTE = 1048576u;
-        public const uint SDL_INIT_SENSOR = 32768u;
-        public const uint SDL_INIT_TIMER = 1u;
-        public const uint SDL_INIT_VIDEO = 32u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_AUDIO = 16u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_EVENTS = 16384u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_EVERYTHING = 62001u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_GAMECONTROLLER = 8192u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_HAPTIC = 4096u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_JOYSTICK = 512u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_NOPARACHUTE = 1048576u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_SENSOR = 32768u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_TIMER = 1u;
+        public const Janset.SDL2.SDL_InitFlags SDL_INIT_VIDEO = 32u;
         public const int SDL_INVALID_SHAPE_ARGUMENT = -2;
         public const double SDL_IPHONE_MAX_GFORCE = 5D;
         public const int SDL_JOYSTICK_AXIS_MAX = 32767;
@@ -433,7 +433,7 @@ namespace Janset.SDL2
         public static int SDL_AudioStreamPut(Janset.SDL2.SDL_AudioStream stream, System.ReadOnlySpan<byte> buf) { }
         public static int SDL_AudioStreamPut(Janset.SDL2.SDL_AudioStream stream, nint buf, int len) { }
         public static int SDL_BITSPERPIXEL(Janset.SDL2.SDL_PixelFormatEnum format) { }
-        public static uint SDL_BUTTON(int X) { }
+        public static Janset.SDL2.SDL_MouseButtonFlags SDL_BUTTON(int X) { }
         public static int SDL_BYTESPERPIXEL(Janset.SDL2.SDL_PixelFormatEnum format) { }
         public static int SDL_BlitScaled(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_Rect? srcrect, Janset.SDL2.SDL_SurfacePtr dst) { }
         public static unsafe int SDL_BlitScaled(Janset.SDL2.SDL_SurfacePtr src, Janset.SDL2.SDL_Rect* srcrect, Janset.SDL2.SDL_SurfacePtr dst, Janset.SDL2.SDL_Rect* dstrect) { }
@@ -718,8 +718,8 @@ namespace Janset.SDL2
         public static unsafe byte* SDL_GetErrorPtr() { }
         public static unsafe Janset.SDL2.SDL_bool SDL_GetEventFilter(method* filter, nint* userdata) { }
         public static byte SDL_GetEventState(Janset.SDL2.SDL_EventType type) { }
-        public static uint SDL_GetGlobalMouseState(out int x, out int y) { }
-        public static unsafe uint SDL_GetGlobalMouseState(int* x, int* y) { }
+        public static Janset.SDL2.SDL_MouseButtonFlags SDL_GetGlobalMouseState(out int x, out int y) { }
+        public static unsafe Janset.SDL2.SDL_MouseButtonFlags SDL_GetGlobalMouseState(int* x, int* y) { }
         public static Janset.SDL2.SDL_Window SDL_GetGrabbedWindow() { }
         public static string? SDL_GetHint(System.ReadOnlySpan<byte> name) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -744,8 +744,8 @@ namespace Janset.SDL2
         public static unsafe void SDL_GetMemoryFunctions(method* malloc_func, method* calloc_func, method* realloc_func, method* free_func) { }
         public static Janset.SDL2.SDL_Keymod SDL_GetModState() { }
         public static Janset.SDL2.SDL_Window SDL_GetMouseFocus() { }
-        public static uint SDL_GetMouseState(out int x, out int y) { }
-        public static unsafe uint SDL_GetMouseState(int* x, int* y) { }
+        public static Janset.SDL2.SDL_MouseButtonFlags SDL_GetMouseState(out int x, out int y) { }
+        public static unsafe Janset.SDL2.SDL_MouseButtonFlags SDL_GetMouseState(int* x, int* y) { }
         public static int SDL_GetNumAllocations() { }
         public static int SDL_GetNumAudioDevices(int iscapture) { }
         public static int SDL_GetNumAudioDrivers() { }
@@ -781,8 +781,8 @@ namespace Janset.SDL2
         public static unsafe int SDL_GetRectDisplayIndex(Janset.SDL2.SDL_Rect* rect) { }
         public static int SDL_GetRectDisplayIndex(in Janset.SDL2.SDL_Rect rect) { }
         public static Janset.SDL2.SDL_bool SDL_GetRelativeMouseMode() { }
-        public static uint SDL_GetRelativeMouseState(out int x, out int y) { }
-        public static unsafe uint SDL_GetRelativeMouseState(int* x, int* y) { }
+        public static Janset.SDL2.SDL_MouseButtonFlags SDL_GetRelativeMouseState(out int x, out int y) { }
+        public static unsafe Janset.SDL2.SDL_MouseButtonFlags SDL_GetRelativeMouseState(int* x, int* y) { }
         public static int SDL_GetRenderDrawBlendMode(Janset.SDL2.SDL_Renderer renderer, out Janset.SDL2.SDL_BlendMode blendMode) { }
         public static unsafe int SDL_GetRenderDrawBlendMode(Janset.SDL2.SDL_Renderer renderer, Janset.SDL2.SDL_BlendMode* blendMode) { }
         public static int SDL_GetRenderDrawColor(Janset.SDL2.SDL_Renderer renderer, out byte r, out byte g, out byte b, out byte a) { }
@@ -944,8 +944,8 @@ namespace Janset.SDL2
         public static Janset.SDL2.SDL_bool SDL_ISPIXELFORMAT_FOURCC(Janset.SDL2.SDL_PixelFormatEnum format) { }
         public static Janset.SDL2.SDL_bool SDL_ISPIXELFORMAT_INDEXED(Janset.SDL2.SDL_PixelFormatEnum format) { }
         public static Janset.SDL2.SDL_bool SDL_ISPIXELFORMAT_PACKED(Janset.SDL2.SDL_PixelFormatEnum format) { }
-        public static int SDL_Init(uint flags) { }
-        public static int SDL_InitSubSystem(uint flags) { }
+        public static int SDL_Init(Janset.SDL2.SDL_InitFlags flags) { }
+        public static int SDL_InitSubSystem(Janset.SDL2.SDL_InitFlags flags) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_IntersectFRect(Janset.SDL2.SDL_FRect* A, Janset.SDL2.SDL_FRect* B, Janset.SDL2.SDL_FRect* result) { }
         public static Janset.SDL2.SDL_bool SDL_IntersectFRect(in Janset.SDL2.SDL_FRect A, in Janset.SDL2.SDL_FRect B, out Janset.SDL2.SDL_FRect result) { }
         public static unsafe Janset.SDL2.SDL_bool SDL_IntersectFRectAndLine(Janset.SDL2.SDL_FRect* rect, float* X1, float* Y1, float* X2, float* Y2) { }
@@ -1154,7 +1154,7 @@ namespace Janset.SDL2
         public static int SDL_QueueAudio(uint dev, nint data, uint len) { }
         public static void SDL_Quit() { }
         public static Janset.SDL2.SDL_bool SDL_QuitRequested() { }
-        public static void SDL_QuitSubSystem(uint flags) { }
+        public static void SDL_QuitSubSystem(Janset.SDL2.SDL_InitFlags flags) { }
         public static Janset.SDL2.SDL_RWops SDL_RWFromConstMem(nint mem, int size) { }
         public static Janset.SDL2.SDL_RWops SDL_RWFromFile(System.ReadOnlySpan<byte> file, System.ReadOnlySpan<byte> mode) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]
@@ -1464,7 +1464,7 @@ namespace Janset.SDL2
         public static unsafe void SDL_WaitThread(Janset.SDL2.SDL_Thread thread, int* status) { }
         public static int SDL_WarpMouseGlobal(int x, int y) { }
         public static void SDL_WarpMouseInWindow(Janset.SDL2.SDL_Window window, int x, int y) { }
-        public static uint SDL_WasInit(uint flags) { }
+        public static Janset.SDL2.SDL_InitFlags SDL_WasInit(Janset.SDL2.SDL_InitFlags flags) { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.10240.0")]
         public static Janset.SDL2.SDL_WinRT_DeviceFamily SDL_WinRTGetDeviceFamily() { }
         [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.10240.0")]
@@ -1750,6 +1750,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_AudioStream other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_AudioStream value) { }
         public static Janset.SDL2.SDL_AudioStream op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_AudioStream left, Janset.SDL2.SDL_AudioStream right) { }
@@ -1870,6 +1871,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_Cursor other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_Cursor value) { }
         public static Janset.SDL2.SDL_Cursor op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_Cursor left, Janset.SDL2.SDL_Cursor right) { }
@@ -2089,6 +2091,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_GLContext other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_GLContext value) { }
         public static Janset.SDL2.SDL_GLContext op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_GLContext left, Janset.SDL2.SDL_GLContext right) { }
@@ -2160,6 +2163,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_GameController other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_GameController value) { }
         public static Janset.SDL2.SDL_GameController op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_GameController left, Janset.SDL2.SDL_GameController right) { }
@@ -2254,6 +2258,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_Haptic other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_Haptic value) { }
         public static Janset.SDL2.SDL_Haptic op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_Haptic left, Janset.SDL2.SDL_Haptic right) { }
@@ -2350,7 +2355,7 @@ namespace Janset.SDL2
     public struct SDL_HapticDirection
     {
         public Janset.SDL2.SDL_HapticDirection._dir_e__FixedBuffer dir;
-        public byte type;
+        public Janset.SDL2.SDL_HapticDirectionType type;
         public struct _dir_e__FixedBuffer
         {
             public int e0;
@@ -2358,6 +2363,13 @@ namespace Janset.SDL2
             public int e2;
             public int this[int index] { get; set; }
         }
+    }
+    public enum SDL_HapticDirectionType : byte
+    {
+        SDL_HAPTIC_POLAR = 0,
+        SDL_HAPTIC_CARTESIAN = 1,
+        SDL_HAPTIC_SPHERICAL = 2,
+        SDL_HAPTIC_STEERING_AXIS = 3,
     }
     public struct SDL_HapticEffect
     {
@@ -2429,6 +2441,20 @@ namespace Janset.SDL2
         SDL_HITTEST_RESIZE_BOTTOMLEFT = 8,
         SDL_HITTEST_RESIZE_LEFT = 9,
     }
+    [System.Flags]
+    public enum SDL_InitFlags : uint
+    {
+        SDL_INIT_TIMER = 1u,
+        SDL_INIT_AUDIO = 16u,
+        SDL_INIT_VIDEO = 32u,
+        SDL_INIT_JOYSTICK = 512u,
+        SDL_INIT_HAPTIC = 4096u,
+        SDL_INIT_GAMECONTROLLER = 8192u,
+        SDL_INIT_EVENTS = 16384u,
+        SDL_INIT_SENSOR = 32768u,
+        SDL_INIT_NOPARACHUTE = 1048576u,
+        SDL_INIT_EVERYTHING = 62001u,
+    }
     public struct SDL_JoyAxisEvent
     {
         public byte axis;
@@ -2497,6 +2523,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_Joystick other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_Joystick value) { }
         public static Janset.SDL2.SDL_Joystick op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_Joystick left, Janset.SDL2.SDL_Joystick right) { }
@@ -2931,6 +2958,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_MetalView other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_MetalView value) { }
         public static Janset.SDL2.SDL_MetalView op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_MetalView left, Janset.SDL2.SDL_MetalView right) { }
@@ -2949,9 +2977,18 @@ namespace Janset.SDL2
         public int x;
         public int y;
     }
+    [System.Flags]
+    public enum SDL_MouseButtonFlags : uint
+    {
+        SDL_BUTTON_LMASK = 1u,
+        SDL_BUTTON_MMASK = 2u,
+        SDL_BUTTON_RMASK = 4u,
+        SDL_BUTTON_X1MASK = 8u,
+        SDL_BUTTON_X2MASK = 16u,
+    }
     public struct SDL_MouseMotionEvent
     {
-        public uint state;
+        public Janset.SDL2.SDL_MouseButtonFlags state;
         public uint timestamp;
         public Janset.SDL2.SDL_EventType type;
         public uint which;
@@ -3205,6 +3242,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_RWops other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_RWops value) { }
         public static Janset.SDL2.SDL_RWops op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_RWops left, Janset.SDL2.SDL_RWops right) { }
@@ -3228,6 +3266,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_Renderer other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_Renderer value) { }
         public static Janset.SDL2.SDL_Renderer op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_Renderer left, Janset.SDL2.SDL_Renderer right) { }
@@ -3565,6 +3604,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_Sensor other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_Sensor value) { }
         public static Janset.SDL2.SDL_Sensor op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_Sensor left, Janset.SDL2.SDL_Sensor right) { }
@@ -3725,6 +3765,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_SysWMmsg other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_SysWMmsg value) { }
         public static Janset.SDL2.SDL_SysWMmsg op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_SysWMmsg left, Janset.SDL2.SDL_SysWMmsg right) { }
@@ -3791,6 +3832,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_Texture other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_Texture value) { }
         public static Janset.SDL2.SDL_Texture op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_Texture left, Janset.SDL2.SDL_Texture right) { }
@@ -3820,6 +3862,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_Thread other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_Thread value) { }
         public static Janset.SDL2.SDL_Thread op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_Thread left, Janset.SDL2.SDL_Thread right) { }
@@ -3958,6 +4001,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_Window other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_Window value) { }
         public static Janset.SDL2.SDL_Window op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_Window left, Janset.SDL2.SDL_Window right) { }
@@ -4055,6 +4099,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_bool other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static bool op_Implicit(Janset.SDL2.SDL_bool value) { }
         public static Janset.SDL2.SDL_bool op_Implicit(bool value) { }
         public static bool operator !=(Janset.SDL2.SDL_bool left, Janset.SDL2.SDL_bool right) { }
@@ -4071,6 +4116,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_cond other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_cond value) { }
         public static Janset.SDL2.SDL_cond op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_cond left, Janset.SDL2.SDL_cond right) { }
@@ -4102,6 +4148,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_hid_device other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_hid_device value) { }
         public static Janset.SDL2.SDL_hid_device op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_hid_device left, Janset.SDL2.SDL_hid_device right) { }
@@ -4168,6 +4215,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_mutex other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_mutex value) { }
         public static Janset.SDL2.SDL_mutex op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_mutex left, Janset.SDL2.SDL_mutex right) { }
@@ -4184,6 +4232,7 @@ namespace Janset.SDL2
         public bool Equals(Janset.SDL2.SDL_sem other) { }
         public override bool Equals(object obj) { }
         public override int GetHashCode() { }
+        public override string ToString() { }
         public static nint op_Explicit(Janset.SDL2.SDL_sem value) { }
         public static Janset.SDL2.SDL_sem op_Explicit(nint value) { }
         public static bool operator !=(Janset.SDL2.SDL_sem left, Janset.SDL2.SDL_sem right) { }

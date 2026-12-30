@@ -26,17 +26,6 @@ public sealed class OtoolReporter(IAnsiConsole console)
         _console.MarkupLine($"[grey]Found vcpkg libraries for triplet:[/] [aqua]{triplet}[/]");
     }
 
-    public void WriteVcpkgNotFoundWarning(IReadOnlyList<string> attemptedTriplets)
-    {
-        ArgumentNullException.ThrowIfNull(attemptedTriplets);
-        _console.MarkupLine("[yellow]Vcpkg lib directory not found for any supported triplet[/]");
-
-        foreach (var triplet in attemptedTriplets)
-        {
-            _console.MarkupLine($"[grey]  Try running:[/] ./external/vcpkg/vcpkg install sdl2:{triplet}");
-        }
-    }
-
     public void WriteNoDylibsWarning(DirectoryPath libDir)
     {
         ArgumentNullException.ThrowIfNull(libDir);

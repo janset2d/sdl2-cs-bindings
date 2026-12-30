@@ -19,7 +19,7 @@ public sealed class PathService : IPathService
         _repoRoot = repoRoot;
 
         // Determine Vcpkg Root Path
-        if (parsedArguments.VcpkgDir?.Exists == true)
+        if (parsedArguments.VcpkgDir is not null)
         {
             _vcpkgRoot = new DirectoryPath(parsedArguments.VcpkgDir.FullName);
             log.Information($"Using Vcpkg directory from settings/argument: {_vcpkgRoot.FullPath}");
@@ -192,20 +192,6 @@ public sealed class PathService : IPathService
             ? "native-smoke.exe"
             : "native-smoke";
         return GetNativeSmokeBuildPresetDir(preset).CombineWithFilePath(executableName);
-    }
-
-    public DirectoryPath InspectOutputRoot => ArtifactsDir.Combine("temp").Combine("inspect");
-
-    public DirectoryPath GetInspectOutputRidDir(string rid)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(rid);
-        return InspectOutputRoot.Combine(rid);
-    }
-
-    public DirectoryPath GetInspectOutputLibraryDir(string rid, string libraryName)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(libraryName);
-        return GetInspectOutputRidDir(rid).Combine(libraryName);
     }
 
     public DirectoryPath MatrixOutputRoot => ArtifactsDir.Combine("matrix");

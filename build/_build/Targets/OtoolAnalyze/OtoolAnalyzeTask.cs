@@ -1,8 +1,10 @@
 using Build.Host;
+using Build.Host.Runtime;
 using Build.Targets.OtoolAnalyze.Reporting;
 using Build.Targets.OtoolAnalyze.Services;
 using Build.Tools.Otool;
 using Cake.Common.IO;
+using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using Cake.Frosting;
@@ -12,8 +14,6 @@ namespace Build.Targets.OtoolAnalyze;
 [TaskName("Otool-Analyze")]
 public sealed class OtoolAnalyzeTask(OtoolReporter reporter) : AsyncFrostingTask<BuildContext>
 {
-    private static readonly string[] OsxTriplets = ["x64-osx-dynamic", "arm64-osx-dynamic"];
-
     private readonly OtoolReporter _reporter = reporter ?? throw new ArgumentNullException(nameof(reporter));
 
     public override async Task RunAsync(BuildContext context)
@@ -36,42 +36,35 @@ public sealed class OtoolAnalyzeTask(OtoolReporter reporter) : AsyncFrostingTask
 
     private async Task AnalyzeSpecificLibrariesAsync(BuildContext context)
     {
+        var missing = context.Dlls.Where(path => !context.FileExists(path)).ToArray();
+
+        if (missing.Length > 0)
+        {
+            throw new CakeException($"Libraries not found: {string.Join(", ", missing)}");
+        }
+
         foreach (var libraryPath in context.Dlls)
         {
-            var file = context.File(libraryPath);
-
-            if (!context.FileExists(file))
-            {
-                context.Log.Warning("File not found: {0}", file.Path);
-                continue;
-            }
-
-            await AnalyzeOneAsync(context, file);
+            await AnalyzeOneAsync(context, context.File(libraryPath));
         }
     }
 
     private async Task AnalyzeVcpkgLibrariesAsync(BuildContext context)
     {
-        DirectoryPath? vcpkgLibDir = null;
-
-        foreach (var triplet in OsxTriplets)
+        if (context.Runtime.Family != RuntimeFamily.OSX)
         {
-            var testDir = context.Paths.GetVcpkgInstalledLibDir(triplet);
-
-            if (context.DirectoryExists(testDir))
-            {
-                vcpkgLibDir = testDir;
-                _reporter.WriteVcpkgFoundForTriplet(triplet);
-                break;
-            }
+            throw new CakeException($"Otool-Analyze needs a macOS runtime, got '{context.Runtime.Rid}'.");
         }
 
-        if (vcpkgLibDir is null)
+        var triplet = context.Runtime.Triplet;
+        var vcpkgLibDir = context.Paths.GetVcpkgInstalledLibDir(triplet);
+
+        if (!context.DirectoryExists(vcpkgLibDir))
         {
-            _reporter.WriteVcpkgNotFoundWarning(OsxTriplets);
-            return;
+            throw new CakeException($"Vcpkg lib directory not found: {vcpkgLibDir}");
         }
 
+        _reporter.WriteVcpkgFoundForTriplet(triplet);
         var dylibFiles = context.GetFiles($"{vcpkgLibDir}/*.dylib").ToList();
 
         if (dylibFiles.Count == 0)
