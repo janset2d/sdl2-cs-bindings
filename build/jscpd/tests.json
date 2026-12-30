@@ -25,6 +25,6 @@
   ],
   "baseline": "tests.baseline.json",
   "failOnNewClones": 0,
-  "threshold": 5,
+  "threshold": 4.5,
   "failOnEmpty": true
 }
