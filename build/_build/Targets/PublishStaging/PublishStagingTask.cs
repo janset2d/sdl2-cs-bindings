@@ -26,7 +26,7 @@ namespace Build.Targets.PublishStaging;
 
 public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 {
-    internal const string GitHubPackagesFeedUrl = "https://nuget.pkg.github.com/janset2d/index.json";
+    private const string GitHubPackagesFeedUrl = "https://nuget.pkg.github.com/janset2d/index.json";
     private const string LocalSuffixPrefix = "local.";
 
     private static readonly string[] AuthEnvVarChain = ["GH_TOKEN", "GITHUB_TOKEN"];

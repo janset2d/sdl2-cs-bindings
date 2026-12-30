@@ -24,10 +24,10 @@ public sealed class PublishStagingTaskScenarioTests
     [Test]
     [Arguments(null, null, false)]
     [Arguments(0, "No upload started.", false)]
-    [Arguments(3, "Start a new run with a new suffix for the whole wave.", false)]
+    [Arguments(3, Restart, false)]
     [Arguments(null, "The wave is complete.", false)]
     [Arguments(0, "No upload started.", true)]
-    [Arguments(2, "Start a new run with a new suffix for the whole wave.", true)]
+    [Arguments(2, Restart, true)]
     public async Task RunAsync_Should_Push_In_Dependency_Order_Until_Cancelled(int? cancelAfter, string? cancellationAdvice, bool cancelDuringDiscovery)
     {
         using var cts = new CancellationTokenSource();
@@ -40,26 +40,14 @@ public sealed class PublishStagingTaskScenarioTests
         var pushed = new List<string>();
         feedClient.PushAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<FilePath>(), Arg.Any<Action>(), Arg.Any<CancellationToken>()).Returns(async call =>
         {
-            if (cancelDuringDiscovery && pushed.Count == expected.Length)
-            {
-                await cts.CancelAsync();
-            }
-
+            await CancelIfDueAsync(discovering: true);
             call.Arg<CancellationToken>().ThrowIfCancellationRequested();
             call.Arg<Action>()?.Invoke();
             pushed.Add(call.Arg<FilePath>().GetFilename().FullPath);
-
-            if (cancellationAdvice is not null && pushed.Count == attempts)
-            {
-                await cts.CancelAsync();
-            }
+            await CancelIfDueAsync(discovering: false);
         });
 
-        if (attempts == 0)
-        {
-            await cts.CancelAsync();
-        }
-
+        await CancelIfDueAsync(discovering: false);
         var result = await CreateHost(world, feedClient).WithManifest(ManifestFixture.WithGfxDependingOnImage).RunAsync();
 
         if (cancellationAdvice is null)
@@ -76,19 +64,18 @@ public sealed class PublishStagingTaskScenarioTests
         }
 
         await Assert.That(pushed).IsEquivalentTo(expected, CollectionOrdering.Matching);
-        await feedClient.Received(attempts).PushAsync(
-            Arg.Is<string>(url => url.Contains("nuget.pkg.github.com", StringComparison.Ordinal)),
-            Arg.Is<string>(token => token == "test-token"),
-            Arg.Any<FilePath>(),
-            Arg.Any<Action>(),
-            Arg.Is<CancellationToken>(ct => ct == cts.Token));
+        await feedClient.Received(attempts).PushAsync(GitHubPackages, "test-token", Arg.Any<FilePath>(), Arg.Any<Action>(), cts.Token);
+
+        Task CancelIfDueAsync(bool discovering) =>
+            cancellationAdvice is not null && discovering == cancelDuringDiscovery && pushed.Count == expected.Length ? cts.CancelAsync() : Task.CompletedTask;
     }
 
     [Test]
-    [Arguments("Connection broken")]
-    [Arguments("Cancelled")]
-    [Arguments("Timeout")]
-    public async Task RunAsync_Should_Keep_Partial_Wave_And_Push_New_Versions_In_Dependency_Order(string failure, CancellationToken ct)
+    [Arguments("Connection broken", false)]
+    [Arguments("Cancelled", false)]
+    [Arguments("Timeout", false)]
+    [Arguments("Timeout", true)]
+    public async Task RunAsync_Should_Keep_Partial_Wave_And_Push_New_Versions_In_Dependency_Order(string failure, bool duringDiscovery, CancellationToken ct)
     {
         using var cancellation = new CancellationTokenSource();
         var feed = Substitute.For<INuGetFeedClient>();
@@ -97,30 +84,39 @@ public sealed class PublishStagingTaskScenarioTests
         var host = CreateHost(world, feed);
         var first = SeedWave(world, "ci.42.1");
         var pushed = new List<string>();
-        feed.PushAsync(PublishStagingTask.GitHubPackagesFeedUrl, "test-token", Arg.Any<FilePath>(), Arg.Any<Action>(), Arg.Any<CancellationToken>()).Returns(async call =>
+        Exception cause = failure switch
+        {
+            "Connection broken" => new HttpRequestException(failure),
+            "Cancelled" => new OperationCanceledException(failure, cancellation.Token),
+            _ => new TaskCanceledException(failure),
+        };
+        feed.PushAsync(GitHubPackages, "test-token", Arg.Any<FilePath>(), Arg.Any<Action>(), Arg.Any<CancellationToken>()).Returns(async call =>
         {
             var file = call.Arg<FilePath>().GetFilename().FullPath;
-            call.Arg<Action>()?.Invoke();
 
-            if (file != first[2])
+            if (file != first[2] || !duringDiscovery)
             {
-                pushed.Add(file);
-                return;
+                call.Arg<Action>()?.Invoke();
             }
 
-            if (failure == "Cancelled")
+            if (file == first[2])
             {
-                await cancellation.CancelAsync();
-                throw new OperationCanceledException(failure, call.Arg<CancellationToken>());
+                if (failure == "Cancelled")
+                {
+                    await cancellation.CancelAsync();
+                }
+
+                throw cause;
             }
 
-            throw failure == "Timeout" ? new TaskCanceledException(failure) : new HttpRequestException(failure);
+            pushed.Add(file);
         });
 
         var failed = await host.RunAsync();
 
         var partial = first[..2];
         await Assert.That(pushed).IsEquivalentTo(partial, CollectionOrdering.Matching);
+        await feed.Received(3).PushAsync(GitHubPackages, "test-token", Arg.Any<FilePath>(), Arg.Any<Action>(), cancellation.Token);
 
         if (failure == "Cancelled")
         {
@@ -131,12 +127,12 @@ public sealed class PublishStagingTaskScenarioTests
             await Assert.That(failed.Exception).IsTypeOf<CakeException>();
         }
 
-        await Assert.That(failed.Exception!.Message)
-            .Contains($"GitHub Packages did not confirm '{first[2]}': {failure}")
-            .And
-            .Contains($"Confirmed uploads: {first[0]}, {first[1]}.")
-            .And
-            .Contains("new suffix");
+        await Assert.That(cancellation.IsCancellationRequested).IsEqualTo(failure == "Cancelled");
+        await Assert.That(failed.Exception?.InnerException).IsSameReferenceAs(cause);
+        var confirmed = $"Confirmed uploads: {first[0]}, {first[1]}.";
+        await Assert.That(failed.Exception?.Message).IsEqualTo(duringDiscovery
+            ? $"GitHub Packages upload of '{first[2]}' did not start: {failure} {confirmed} {Restart}"
+            : $"GitHub Packages did not confirm '{first[2]}': {failure} {confirmed} Check whether the last file arrived. {Restart}");
 
         var second = SeedWave(world.WithCancellationToken(ct), "ci.43.1");
         var recovered = await host.RunAsync();
@@ -191,6 +187,8 @@ public sealed class PublishStagingTaskScenarioTests
 
     // ── helpers ────────────────────────────────────────────────────────────────
 
+    private const string GitHubPackages = "https://nuget.pkg.github.com/janset2d/index.json";
+    private const string Restart = "Start a new run with a new suffix for the whole wave.";
     private const string VersionsFilePath = "artifacts/resolve-versions/versions.json";
 
     private static string[] SeedWave(FakeCakeWorld world, string suffix)
