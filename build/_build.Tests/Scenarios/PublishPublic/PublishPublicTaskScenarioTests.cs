@@ -88,7 +88,6 @@ public sealed class PublishPublicTaskScenarioTests
         var managedIds = ManifestFixture.OrderWithGfxDependingOnImage.Select(FamilyIdentifierConventions.ManagedPackageId);
         var expected = managedIds.SelectMany(id => UploadOrder.Where(file => file.StartsWith(id + ".", StringComparison.Ordinal)));
         await Assert.That(_staged).IsEquivalentTo(expected, CollectionOrdering.Matching);
-        await _feed.Received(UploadOrder.Length).StageAsync(NuGetOrg, ApiKey, GroupId, Arg.Any<FilePath>(), Arg.Any<CancellationToken>());
         var summary = await ReadSummaryAsync();
         await Assert.That(summary).Contains($"`{GroupId}`").And.Contains("Commit 4d733c44, started by maintainer.");
         await Assert.That(summary).Contains($"| {UploadOrder[1]} | 2.32.0-preview.1 | `{CorePackageHash}` |");

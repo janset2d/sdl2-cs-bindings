@@ -104,16 +104,22 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
         {
             var package = packages[confirmed.Count];
             var name = package.GetFilename().FullPath;
-            _log.Information("PublishStaging pushing '{0}'.", name);
+            _log.Information("PublishStaging preparing '{0}'.", name);
+            var dispatched = false;
 
             try
             {
-                await _feedClient.PushAsync(GitHubPackagesFeedUrl, authToken, package, ct);
+                await _feedClient.PushAsync(GitHubPackagesFeedUrl, authToken, package, () => dispatched = true, ct);
+            }
+            catch (OperationCanceledException ex) when (!dispatched && ct.IsCancellationRequested)
+            {
+                throw Cancelled(ex);
             }
             catch (Exception ex)
             {
-                var message = $"GitHub Packages did not confirm '{name}': {ex.Message} Confirmed uploads: {Uploaded()}. " +
-                    $"Check whether the last file arrived. {restart}";
+                var message = dispatched
+                    ? $"GitHub Packages did not confirm '{name}': {ex.Message} Confirmed uploads: {Uploaded()}. Check whether the last file arrived. {restart}"
+                    : $"GitHub Packages upload of '{name}' did not start: {ex.Message} Confirmed uploads: {Uploaded()}. {Advice()}";
 
                 throw ex is OperationCanceledException && ct.IsCancellationRequested
                     ? new OperationCanceledException(message, ex, ct)
@@ -125,14 +131,17 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 
         if (ct.IsCancellationRequested)
         {
-            var advice = confirmed.Count switch
-            {
-                0 => "No upload started.",
-                var count when count == packages.Count => "The wave is complete.",
-                _ => restart,
-            };
-            throw new OperationCanceledException($"PublishStaging cancelled. Confirmed uploads: {Uploaded()}. {advice}", ct);
+            throw Cancelled();
         }
+
+        OperationCanceledException Cancelled(Exception? cause = null) => new($"PublishStaging cancelled. Confirmed uploads: {Uploaded()}. {Advice()}", cause, ct);
+
+        string Advice() => confirmed.Count switch
+        {
+            0 => "No upload started.",
+            var count when count == packages.Count => "The wave is complete.",
+            _ => restart,
+        };
 
         string Uploaded() => confirmed.Count == 0 ? "none" : string.Join(", ", confirmed);
     }

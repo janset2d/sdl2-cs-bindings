@@ -10,7 +10,8 @@ using NuGet.Versioning;
 
 namespace Build.Data.PackageFeed;
 
-public sealed class NuGetProtocolFeedClient(ICakeContext cakeContext, ICakeLog log) : INuGetFeedClient
+public sealed class NuGetProtocolFeedClient(ICakeContext cakeContext, ICakeLog log,
+    Func<SourceRepository, CancellationToken, Task<PackageUpdateResource>>? resolvePushResource = null) : INuGetFeedClient
 {
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
     private readonly ICakeLog _log = log ?? throw new ArgumentNullException(nameof(log));
@@ -94,6 +95,7 @@ public sealed class NuGetProtocolFeedClient(ICakeContext cakeContext, ICakeLog l
         string feedUrl,
         string authToken,
         FilePath nupkgPath,
+        Action? onDispatch = null,
         CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(feedUrl);
@@ -102,10 +104,13 @@ public sealed class NuGetProtocolFeedClient(ICakeContext cakeContext, ICakeLog l
         ct.ThrowIfCancellationRequested();
 
         var repository = CreateRepository(feedUrl, authToken);
-        var resource = await NuGetResources.GetRequiredAsync<PackageUpdateResource>(repository, ct);
+        var resolve = resolvePushResource ?? NuGetResources.GetRequiredAsync<PackageUpdateResource>;
+        var resource = await resolve(repository, ct);
 
         // skipDuplicate=false so a re-push at the same version fails loud — operators
         // must bump the prerelease counter rather than accidentally republishing.
+        ct.ThrowIfCancellationRequested();
+        onDispatch?.Invoke();
         await resource.Push(
             packagePaths: [nupkgPath.FullPath],
             symbolSource: string.Empty,

@@ -22,27 +22,40 @@ namespace Build.Tests.Scenarios.PublishStaging;
 public sealed class PublishStagingTaskScenarioTests
 {
     [Test]
-    [Arguments(null, null)]
-    [Arguments(0, "No upload started.")]
-    [Arguments(3, "Start a new run with a new suffix for the whole wave.")]
-    [Arguments(null, "The wave is complete.")]
-    public async Task RunAsync_Should_Push_In_Dependency_Order_Until_Cancelled(int? cancelAfter, string? cancellationAdvice)
+    [Arguments(null, null, false)]
+    [Arguments(0, "No upload started.", false)]
+    [Arguments(3, "Start a new run with a new suffix for the whole wave.", false)]
+    [Arguments(null, "The wave is complete.", false)]
+    [Arguments(0, "No upload started.", true)]
+    [Arguments(2, "Start a new run with a new suffix for the whole wave.", true)]
+    public async Task RunAsync_Should_Push_In_Dependency_Order_Until_Cancelled(int? cancelAfter, string? cancellationAdvice, bool cancelDuringDiscovery)
     {
         using var cts = new CancellationTokenSource();
         var feedClient = Substitute.For<INuGetFeedClient>();
         var world = NewWorld("Versions/versions-public-preview.json").WithCancellationToken(cts.Token);
         var wave = SeedFeedNupkgs(world, ManifestFixture.OrderWithGfxDependingOnImage);
         var expected = wave[..(cancelAfter ?? wave.Length)];
+        var attempts = expected.Length + (cancelDuringDiscovery ? 1 : 0);
         world.Environment.SetEnvironmentVariable("GH_TOKEN", "test-token");
         var pushed = new List<string>();
-        feedClient.PushAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<FilePath>(), Arg.Any<CancellationToken>()).Returns(call =>
+        feedClient.PushAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<FilePath>(), Arg.Any<Action>(), Arg.Any<CancellationToken>()).Returns(async call =>
         {
-            pushed.Add(call.Arg<FilePath>().GetFilename().FullPath);
+            if (cancelDuringDiscovery && pushed.Count == expected.Length)
+            {
+                await cts.CancelAsync();
+            }
+
             call.Arg<CancellationToken>().ThrowIfCancellationRequested();
-            return cancellationAdvice is not null && pushed.Count == expected.Length ? cts.CancelAsync() : Task.CompletedTask;
+            call.Arg<Action>()?.Invoke();
+            pushed.Add(call.Arg<FilePath>().GetFilename().FullPath);
+
+            if (cancellationAdvice is not null && pushed.Count == attempts)
+            {
+                await cts.CancelAsync();
+            }
         });
 
-        if (cancelAfter == 0)
+        if (attempts == 0)
         {
             await cts.CancelAsync();
         }
@@ -58,15 +71,16 @@ public sealed class PublishStagingTaskScenarioTests
             var confirmed = expected.Length == 0 ? "none" : string.Join(", ", expected);
             await Assert.That(result.Exception?.Message).IsEqualTo($"PublishStaging cancelled. Confirmed uploads: {confirmed}. {cancellationAdvice}");
             await TargetCancellationAssertions.AssertCancelledAsync(result, world, cts.Token);
-            var messages = result.Log.Entries.Select(entry => entry.Message).Where(message => message.StartsWith("PublishStaging push", StringComparison.Ordinal));
-            await Assert.That(messages).IsEquivalentTo(expected.Select(file => $"PublishStaging pushing '{file}'."), CollectionOrdering.Matching);
+            var messages = result.Log.Entries.Select(entry => entry.Message).Where(message => message.StartsWith("PublishStaging ", StringComparison.Ordinal));
+            await Assert.That(messages).IsEquivalentTo(wave.Take(attempts).Select(file => $"PublishStaging preparing '{file}'."), CollectionOrdering.Matching);
         }
 
         await Assert.That(pushed).IsEquivalentTo(expected, CollectionOrdering.Matching);
-        await feedClient.Received(expected.Length).PushAsync(
+        await feedClient.Received(attempts).PushAsync(
             Arg.Is<string>(url => url.Contains("nuget.pkg.github.com", StringComparison.Ordinal)),
             Arg.Is<string>(token => token == "test-token"),
             Arg.Any<FilePath>(),
+            Arg.Any<Action>(),
             Arg.Is<CancellationToken>(ct => ct == cts.Token));
     }
 
@@ -83,9 +97,10 @@ public sealed class PublishStagingTaskScenarioTests
         var host = CreateHost(world, feed);
         var first = SeedWave(world, "ci.42.1");
         var pushed = new List<string>();
-        feed.PushAsync(PublishStagingTask.GitHubPackagesFeedUrl, "test-token", Arg.Any<FilePath>(), Arg.Any<CancellationToken>()).Returns(async call =>
+        feed.PushAsync(PublishStagingTask.GitHubPackagesFeedUrl, "test-token", Arg.Any<FilePath>(), Arg.Any<Action>(), Arg.Any<CancellationToken>()).Returns(async call =>
         {
             var file = call.Arg<FilePath>().GetFilename().FullPath;
+            call.Arg<Action>()?.Invoke();
 
             if (file != first[2])
             {
@@ -171,7 +186,7 @@ public sealed class PublishStagingTaskScenarioTests
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains(subject, StringComparison.Ordinal).And.Contains(reason, StringComparison.Ordinal);
-        await feedClient.DidNotReceiveWithAnyArgs().PushAsync(default!, default!, default!, default);
+        await feedClient.DidNotReceiveWithAnyArgs().PushAsync(default!, default!, default!, default, default);
     }
 
     // ── helpers ────────────────────────────────────────────────────────────────
