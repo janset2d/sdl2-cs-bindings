@@ -1,6 +1,6 @@
 # Quality Gates
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 Assurance posture, Analyzer policy, Clone gate and Performance are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -222,7 +222,7 @@ baseline entry that matches no clone fails the gate like a new clone does.
 The Lint job runs the Cake target `VerifyClones`: the pinned jscpd in [build/jscpd](../../build/jscpd/),
 installed with npm from its own lockfile, at a 50-token minimum over three scopes; a clone in tests also has at least five
 lines. Hand-written product code and tests are gated against the committed baselines there: a clone a baseline does not hold fails the job,
-product code also fails above 3% duplicated lines, and tests above 5%. The tests ceiling is the measurement
+product code also fails above 3% duplicated lines, and tests above 4.5%. The tests ceiling is the measurement
 plus 0.25 points, rounded up to the next 0.5%, and it only ever falls: a change that removes test clones
 lowers it to that value when it is lower than the current ceiling. Generated output is reported, not gated.
 The `Generated` folders decide which files are generated. A failure names each new clone with its two

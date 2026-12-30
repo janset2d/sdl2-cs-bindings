@@ -134,32 +134,19 @@ public sealed class PublishStagingTaskScenarioTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Refuse_Push_When_Version_Has_Local_Suffix()
+    [Arguments("Versions/versions-local-suffix.json", "'sdl2-core'", "prerelease label starts with 'local.'")]
+    [Arguments("Versions/versions-multi-family.json", "Janset.SDL2.Image.Native.", "but it was not found.")]
+    public async Task RunAsync_Should_Refuse_The_Whole_Wave_Before_The_First_Push(string versionsFixture, string subject, string reason)
     {
         var feedClient = Substitute.For<INuGetFeedClient>();
-        var world = NewWorld("Versions/versions-local-suffix.json");
+        var world = NewWorld(versionsFixture);
         SeedFeedNupkgs(world, "sdl2-core");
         world.Environment.SetEnvironmentVariable("GH_TOKEN", "test-token");
 
         var result = await CreateHost(world, feedClient).RunAsync();
 
         await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains("local.", StringComparison.Ordinal);
-        await feedClient.DidNotReceiveWithAnyArgs().PushAsync(default!, default!, default!, default);
-    }
-
-    [Test]
-    public async Task RunAsync_Should_Throw_When_Required_Nupkg_Missing_From_Output_Dir()
-    {
-        var feedClient = Substitute.For<INuGetFeedClient>();
-        var world = NewWorld();
-        SeedFeedNupkgs(world, "sdl2-core");
-        world.Environment.SetEnvironmentVariable("GH_TOKEN", "test-token");
-
-        var result = await CreateHost(world, feedClient).RunAsync();
-
-        await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains("not found", StringComparison.Ordinal);
+        await Assert.That(result.Exception!.Message).Contains(subject, StringComparison.Ordinal).And.Contains(reason, StringComparison.Ordinal);
         await feedClient.DidNotReceiveWithAnyArgs().PushAsync(default!, default!, default!, default);
     }
 
