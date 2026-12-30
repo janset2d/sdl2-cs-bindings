@@ -77,10 +77,7 @@ public sealed class HarvestTaskScenarioTests
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("Binary closure failed", StringComparison.Ordinal);
-        var status = await ReadReceiptAsync(world);
-        await Assert.That(status.Success).IsFalse();
-        await Assert.That(status.ErrorMessage).IsNotNull();
-        await Assert.That(status.ErrorMessage!).Contains("vcpkg cache miss for sdl2", StringComparison.Ordinal);
+        await AssertFailedReceiptAsync(world, "vcpkg cache miss for sdl2");
     }
 
     [Test]
@@ -178,10 +175,7 @@ public sealed class HarvestTaskScenarioTests
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("Harvest failed", StringComparison.Ordinal);
-        var status = await ReadReceiptAsync(world);
-        await Assert.That(status.Success).IsFalse();
-        await Assert.That(status.ErrorMessage).IsNotNull();
-        await Assert.That(status.ErrorMessage!).Contains("disk full", StringComparison.Ordinal);
+        await AssertFailedReceiptAsync(world, "disk full");
     }
 
     [Test]
@@ -206,10 +200,7 @@ public sealed class HarvestTaskScenarioTests
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("Hybrid-static leak validation failed", StringComparison.Ordinal);
         await Assert.That(result.Log.HasMessage(LogLevel.Error, "zlib1.dll leaks")).IsTrue();
-        var status = await ReadReceiptAsync(world);
-        await Assert.That(status.Success).IsFalse();
-        await Assert.That(status.ErrorMessage).IsNotNull();
-        await Assert.That(status.ErrorMessage!).Contains("violation(s) detected", StringComparison.Ordinal);
+        await AssertFailedReceiptAsync(world, "violation(s) detected");
     }
 
     [Test]
@@ -231,10 +222,15 @@ public sealed class HarvestTaskScenarioTests
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("Harvest failed", StringComparison.Ordinal);
+        await AssertFailedReceiptAsync(world, "zero primary binaries");
+    }
+
+    private static async Task AssertFailedReceiptAsync(FakeCakeWorld world, string expectedMessage)
+    {
         var status = await ReadReceiptAsync(world);
         await Assert.That(status.Success).IsFalse();
         await Assert.That(status.ErrorMessage).IsNotNull();
-        await Assert.That(status.ErrorMessage!).Contains("zero primary binaries", StringComparison.Ordinal);
+        await Assert.That(status.ErrorMessage!).Contains(expectedMessage, StringComparison.Ordinal);
     }
 
     private static async Task<RidHarvestStatus> ReadReceiptAsync(FakeCakeWorld world)
