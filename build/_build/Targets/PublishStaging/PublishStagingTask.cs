@@ -77,12 +77,8 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 
         var authToken = ResolveAuthToken();
         var manifest = _manifestRepository.Load();
-
-        if (!FamilyTopologyHelpers.TryResolveFamilies(manifest, familyVersions, out var concreteFamilies, out var error))
-        {
-            throw new CakeException($"PublishStaging: {error}");
-        }
-
+        var selection = FamilyTopologyHelpers.ResolveFamilies(manifest, familyVersions);
+        var concreteFamilies = selection.IsSuccess ? selection.Value : throw new CakeException($"PublishStaging: {selection.Error}");
         var packages = new List<FilePath>();
 
         foreach (var familyName in concreteFamilies.Select(family => family.Name))
@@ -101,10 +97,12 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 
     private async Task PushAsync(List<FilePath> packages, string authToken, CancellationToken ct)
     {
+        const string restart = "Start a new run with a new suffix for the whole wave.";
         var confirmed = new List<string>();
 
-        foreach (var package in packages)
+        while (confirmed.Count < packages.Count && !ct.IsCancellationRequested)
         {
+            var package = packages[confirmed.Count];
             var name = package.GetFilename().FullPath;
             _log.Information("PublishStaging pushing '{0}'.", name);
 
@@ -114,9 +112,8 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
             }
             catch (Exception ex)
             {
-                var uploaded = confirmed.Count == 0 ? "none" : string.Join(", ", confirmed);
-                var message = $"GitHub Packages did not confirm '{name}': {ex.Message} Confirmed uploads: {uploaded}. " +
-                    "Check whether the last file arrived. Start a new run with a new suffix for the whole wave.";
+                var message = $"GitHub Packages did not confirm '{name}': {ex.Message} Confirmed uploads: {Uploaded()}. " +
+                    $"Check whether the last file arrived. {restart}";
 
                 throw ex is OperationCanceledException && ct.IsCancellationRequested
                     ? new OperationCanceledException(message, ex, ct)
@@ -125,6 +122,19 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 
             confirmed.Add(name);
         }
+
+        if (ct.IsCancellationRequested)
+        {
+            var advice = confirmed.Count switch
+            {
+                0 => "No upload started.",
+                var count when count == packages.Count => "The wave is complete.",
+                _ => restart,
+            };
+            throw new OperationCanceledException($"PublishStaging cancelled. Confirmed uploads: {Uploaded()}. {advice}", ct);
+        }
+
+        string Uploaded() => confirmed.Count == 0 ? "none" : string.Join(", ", confirmed);
     }
 
     private string ResolveAuthToken()

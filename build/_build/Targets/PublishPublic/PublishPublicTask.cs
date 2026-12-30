@@ -58,12 +58,8 @@ public sealed class PublishPublicTask(
         }
 
         var manifest = _manifestRepository.Load();
-
-        if (!FamilyTopologyHelpers.TryResolveFamilies(manifest, versions, out var families, out var error))
-        {
-            throw new CakeException($"PublishPublic: {error}");
-        }
-
+        var selection = FamilyTopologyHelpers.ResolveFamilies(manifest, versions);
+        var families = selection.IsSuccess ? selection.Value : throw new CakeException($"PublishPublic: {selection.Error}");
         var packages = families.SelectMany(family => FindPackages(family.Name, versions.RequireVersion(new PackageFamilyId(family.Name)))).ToArray();
         var groupId = $"{families[0].Name}-{packages[0].Version.ToNormalizedString()}-{HashOf(versions)}";
 

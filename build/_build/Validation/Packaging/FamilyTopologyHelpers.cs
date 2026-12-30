@@ -1,5 +1,6 @@
 using Build.Data.Manifest.Models;
 using Build.Data.Versions;
+using Build.Results;
 
 namespace Build.Validation.Packaging;
 
@@ -11,7 +12,7 @@ namespace Build.Validation.Packaging;
 /// </summary>
 public static class FamilyTopologyHelpers
 {
-    internal static bool TryResolveFamilies(ManifestConfig manifest, PackageFamilyVersionSet versions, out IReadOnlyList<PackageFamilyConfig> ordered, out string errorMessage)
+    internal static Result<IReadOnlyList<PackageFamilyConfig>, string> ResolveFamilies(ManifestConfig manifest, PackageFamilyVersionSet versions)
     {
         var selected = new List<PackageFamilyConfig>(versions.Count);
 
@@ -21,17 +22,18 @@ public static class FamilyTopologyHelpers
 
             if (family is null || string.IsNullOrWhiteSpace(family.ManagedProject) || string.IsNullOrWhiteSpace(family.NativeProject))
             {
-                ordered = [];
-                errorMessage = family is null
+                var message = family is null
                     ? $"Unknown family '{name}'. Add it to build/manifest.json package_families[] or correct the --versions-file mapping."
                     : $"Family '{family.Name}' is a placeholder. Declare both managed_project and native_project in build/manifest.json.";
-                return false;
+                return Result<IReadOnlyList<PackageFamilyConfig>, string>.Failure(message);
             }
 
             selected.Add(family);
         }
 
-        return TryOrderByDependencies(selected, out ordered, out errorMessage);
+        return TryOrderByDependencies(selected, out var ordered, out var error)
+            ? Result<IReadOnlyList<PackageFamilyConfig>, string>.Success(ordered)
+            : Result<IReadOnlyList<PackageFamilyConfig>, string>.Failure(error);
     }
 
     public static bool TryOrderByDependencies(IReadOnlyList<PackageFamilyConfig> selected, out IReadOnlyList<PackageFamilyConfig> ordered, out string errorMessage)

@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 ## Package and version contract
 
@@ -177,9 +177,12 @@ are expected to work even though their API may still move. Never promote merely 
 
 ## Publishing to GitHub Packages
 
-If an upload fails, times out or is cancelled, check the confirmed versions and the last file on GitHub Packages.
-A push in progress can finish after cancellation. Leave those versions in place. Start a new run that packs the
-whole wave with a new [internal suffix](#versioning-and-labels). Repeating the push with the old versions fails on duplicates.
+A push in progress can finish after cancellation. If every file was confirmed, the wave is complete even though
+the run was cancelled. If no upload started, this run used no versions.
+
+If the message names an unconfirmed file, check whether it arrived on GitHub Packages. Leave uploaded versions
+in place. For an incomplete wave, start a new run with a new [internal suffix](#versioning-and-labels) for the
+whole wave. Repeating a push with the old version fails on duplicates.
 
 ## Publishing to nuget.org
 

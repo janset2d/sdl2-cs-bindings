@@ -96,11 +96,8 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
                 "Resolve versions with the missing families included, then pass the updated mapping to Package with --versions-file.");
         }
 
-        if (!FamilyTopologyHelpers.TryResolveFamilies(manifest, versions, out var families, out var error))
-        {
-            throw new CakeException($"Package: {error}");
-        }
-
+        var selection = FamilyTopologyHelpers.ResolveFamilies(manifest, versions);
+        var families = selection.IsSuccess ? selection.Value : throw new CakeException($"Package: {selection.Error}");
         var configurations = new BindingGenerationConfigRepository(_manifestRepository);
         var generatedFamilies = families
             .Where(family => configurations.EnumerateEnabledFamilies().Contains(family.Name, StringComparer.Ordinal))
