@@ -19,5 +19,5 @@ public sealed record CrossFamilyDependencyCheck(
     CrossFamilyDependencyCheckStatus Status,
     string? ErrorMessage)
 {
-    public bool IsError => Status is CrossFamilyDependencyCheckStatus.Missing or CrossFamilyDependencyCheckStatus.FeedProbeFailed;
+    public bool IsError => Status is CrossFamilyDependencyCheckStatus.Missing;
 }

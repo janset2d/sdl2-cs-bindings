@@ -82,22 +82,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (context.VersionsFilePath is null)
-        {
-            throw new CakeException(
-                "PackageConsumerSmoke requires --versions-file <path>. " +
-                "Run --target ResolveVersions first to produce a versions.json, " +
-                "then re-run with --versions-file artifacts/resolve-versions/versions.json.");
-        }
-
-        var familyVersions = _versionFileRepository.Load(context.VersionsFilePath);
-
-        if (familyVersions.Count == 0)
-        {
-            throw new CakeException(
-                "PackageConsumerSmoke requires a non-empty version mapping. " +
-                "Re-run --target ResolveVersionsFromManifest or --target ResolveVersionsFromExplicit.");
-        }
+        var familyVersions = _versionFileRepository.Require(context.VersionsFilePath, "PackageConsumerSmoke");
 
         var smokeProject = _pathService.PackageConsumerSmokeProject;
         var abiTestsProject = _pathService.AbiTestsProject;
@@ -278,8 +263,8 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         {
             var scope = string.Join(", ", smokePackages.Select(p => $"'{p.FamilyName}'"));
             throw new CakeException(
-                $"{target} validates the concrete package set {scope}. Either include the full smoke scope in --explicit-version, or use " +
-                $"--versions-file <path>. Missing: {string.Join(", ", missingFamilies)}.");
+                $"{target} validates the concrete package set {scope}. The --versions-file has to name all of them. " +
+                $"Missing: {string.Join(", ", missingFamilies)}.");
         }
     }
 
@@ -345,7 +330,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
                 if (!context.FileExists(path))
                 {
                     throw new CakeException($"PackageConsumerSmoke expected local feed package '{path.GetFilename()}' in '{path.GetDirectory()}', " +
-                        "but it was not found. Run Package first or use a matching --explicit-version entry.");
+                        "but it was not found. Run --target Package first, or pass the --versions-file that it packed with.");
                 }
             }
         }

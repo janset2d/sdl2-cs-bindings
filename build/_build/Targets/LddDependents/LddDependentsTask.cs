@@ -3,6 +3,7 @@ using Build.Tools.Ldd;
 using Cake.Common.Diagnostics;
 using Cake.Common.IO;
 using Cake.Core;
+using Cake.Core.IO;
 using Cake.Frosting;
 
 namespace Build.Targets.LddDependents;
@@ -19,19 +20,21 @@ public sealed class LddDependentsTask : AsyncFrostingTask<BuildContext>
             throw new CakeException("Ldd-Dependents requires --dll <path>. Example: --dll path/to/libSDL2.so");
         }
 
-        var file = context.File(context.Dlls[0]);
-
-        if (!context.FileExists(file))
+        foreach (FilePath file in context.Dlls)
         {
-            throw new CakeException($"File not found: {file.Path}");
-        }
+            if (!context.FileExists(file))
+            {
+                throw new CakeException($"File not found: {file}");
+            }
 
-        var settings = new LddSettings(file);
-        var deps = await Task.Run(() => context.LddDependencies(settings), context.CancellationToken);
+            var settings = new LddSettings(file);
+            var deps = await Task.Run(() => context.LddDependencies(settings), context.CancellationToken);
+            context.Information($"{file}:");
 
-        foreach (var pair in deps)
-        {
-            context.Information($"{pair.Key} => {pair.Value}");
+            foreach (var pair in deps)
+            {
+                context.Information($"{pair.Key} => {pair.Value}");
+            }
         }
     }
 }

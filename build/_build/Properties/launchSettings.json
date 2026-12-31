@@ -29,7 +29,7 @@
     },
     "Consolidate": {
       "commandName": "Project",
-      "commandLineArgs": "--target consolidate --verbosity normal"
+      "commandLineArgs": "--target ConsolidateHarvest --verbosity normal"
     },
     "Dumpbin-Dependents": {
       "commandName": "Project",

@@ -23,6 +23,13 @@ public sealed class VersionFileRepository(ICakeContext context) : IVersionFileRe
         return _context.ToJson<PackageFamilyVersionSet>(path);
     }
 
+    public PackageFamilyVersionSet Require(FilePath? path, string target)
+    {
+        const string remedy = "Run --target ResolveVersionsFromManifest or ResolveVersionsFromExplicit first, then pass the file that it wrote with --versions-file.";
+        var versions = Load(path ?? throw new CakeException($"{target} requires --versions-file <path>. {remedy}"));
+        return versions.Count > 0 ? versions : throw new CakeException($"{target} requires a non-empty version mapping. {remedy}");
+    }
+
     public async Task SaveAsync(FilePath path, PackageFamilyVersionSet versions)
     {
         ArgumentNullException.ThrowIfNull(path);

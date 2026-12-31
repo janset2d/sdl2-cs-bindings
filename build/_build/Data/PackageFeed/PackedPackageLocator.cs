@@ -18,14 +18,13 @@ public sealed class PackedPackageLocator(ICakeContext cakeContext, IPathService 
         ArgumentNullException.ThrowIfNull(version);
         ArgumentException.ThrowIfNullOrWhiteSpace(extension);
 
-        var packagesDir = _pathService.PackagesOutput;
-        var file = packagesDir.CombineWithFilePath($"{packageId}.{version.ToNormalizedString()}.{extension}");
+        var file = _pathService.GetPackageOutputFile(packageId, version.ToNormalizedString()).ChangeExtension(extension);
 
         if (!_cakeContext.FileExists(file))
         {
             throw new CakeException(
-                $"Expected '{file.GetFilename().FullPath}' in '{packagesDir.FullPath}' but it was not found. " +
-                "Run --target Package first or fix the --explicit-version / --versions-file mapping.");
+                $"Expected '{file.GetFilename().FullPath}' in '{file.GetDirectory().FullPath}' but it was not found. " +
+                "Run --target Package first, or pass the --versions-file that it packed with.");
         }
 
         return file;

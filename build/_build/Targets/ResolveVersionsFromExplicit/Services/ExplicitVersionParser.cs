@@ -6,7 +6,7 @@ namespace Build.Targets.ResolveVersionsFromExplicit.Services;
 /// <summary>
 /// Parses <c>--explicit-version family=semver</c> (repeated) and
 /// <c>--explicit-versions family=semver,...</c> (comma-separated) CLI entries into the
-/// canonical <see cref="PackageFamilyVersionSet"/> mapping consumed by ResolveVersions targets.
+/// canonical <see cref="PackageFamilyVersionSet"/> mapping that ResolveVersionsFromExplicit writes.
 /// Stage targets do not consume this parser; they read the resolved mapping via
 /// <c>--versions-file</c>. Errors surface as <see cref="ArgumentException"/> so malformed
 /// operator input fails fast at task entry.

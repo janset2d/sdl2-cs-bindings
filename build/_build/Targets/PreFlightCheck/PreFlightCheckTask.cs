@@ -74,24 +74,9 @@ public sealed class PreFlightCheckTask(
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (context.VersionsFilePath is null)
-        {
-            throw new CakeException(
-                "PreFlightCheck requires --versions-file <path>. " +
-                "Run --target ResolveVersionsFromManifest first to produce a versions.json, " +
-                "then re-run with --versions-file artifacts/resolve-versions/versions.json.");
-        }
-
+        var versions = _versionFileRepository.Require(context.VersionsFilePath, "PreFlightCheck");
         var manifest = _manifestRepository.Load();
         var vcpkgManifest = _vcpkgManifestRepository.Load(context.Paths.GetVcpkgManifestFile());
-        var versions = _versionFileRepository.Load(context.VersionsFilePath);
-
-        if (versions.Count == 0)
-        {
-            throw new CakeException(
-                "PreFlightCheck requires a non-empty version mapping. " +
-                "Re-run --target ResolveVersionsFromManifest or --target ResolveVersionsFromExplicit.");
-        }
 
         _reporter.ReportRunStart();
 

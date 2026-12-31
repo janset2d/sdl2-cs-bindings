@@ -101,7 +101,7 @@ public sealed class OtoolAnalyzeTask(OtoolReporter reporter) : AsyncFrostingTask
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            context.Log.Error("Failed to analyze {0}: {1}", file.GetFilename(), ex.Message);
+            throw new CakeException($"Failed to analyze {file}: {ex.Message}", ex);
         }
     }
 }
