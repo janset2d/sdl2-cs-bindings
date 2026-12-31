@@ -3,17 +3,17 @@ using Build.Host.Paths;
 using Build.Host.Runtime;
 using Build.Results;
 using Build.Targets.Harvest.Models;
-using Build.Tools.Vcpkg;
 using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 
 namespace Build.Targets.Harvest.Services;
 
-public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathService, ICakeContext context) : IArtifactPlanner
+public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathService, ICakeContext context, InstalledPackages packages) : IArtifactPlanner
 {
     private readonly IRuntimeProfile _profile = profile ?? throw new ArgumentNullException(nameof(profile));
     private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
+    private readonly InstalledPackages _packages = packages ?? throw new ArgumentNullException(nameof(packages));
     private readonly ICakeContext _context = context ?? throw new ArgumentNullException(nameof(context));
     private readonly ICakeLog _log = (context ?? throw new ArgumentNullException(nameof(context))).Log;
 
@@ -22,13 +22,11 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
     public Task<Result<DeploymentPlan, ArtifactPlannerError>> CreatePlanAsync(
         LibraryManifest current,
         BinaryClosure closure,
-        DirectoryPath outRoot,
         ManifestConfig manifest,
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(closure);
-        ArgumentNullException.ThrowIfNull(outRoot);
         ArgumentNullException.ThrowIfNull(manifest);
         var corePackageName = manifest.CoreLibrary.VcpkgName;
 
@@ -40,12 +38,12 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             var isCore = current.IsCoreLib;
             var currentLibraryName = current.Name;
 
-            var nativeOutput = outRoot.Combine(currentLibraryName).Combine("runtimes").Combine(_profile.Rid).Combine("native");
+            var nativeOutput = _pathService.GetHarvestLibraryRidRuntimesDir(currentLibraryName, _profile.Rid).Combine("native");
             // Licenses are written RID-scoped under licenses/{rid}/{package}/...
             // so sequential multi-RID harvests preserve each RID's license attribution instead of
             // overwriting library-flat. ConsolidateHarvestTask unions all successful RIDs into
             // licenses/_consolidated/ which is what PackageTask consumes at pack time.
-            var licenseOutput = outRoot.Combine(currentLibraryName).Combine("licenses").Combine(_profile.Rid);
+            var licenseOutput = _pathService.GetHarvestLibraryRidLicensesDir(currentLibraryName, _profile.Rid);
 
             var unixFiles = _profile.Family != RuntimeFamily.Windows;
 
@@ -152,7 +150,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
 
         foreach (var library in manifest.LibraryManifests)
         {
-            var info = _context.VcpkgPackageInfo(library.VcpkgName, _profile.Triplet, _pathService, ct);
+            var info = _packages.Read(library.VcpkgName, ct);
 
             if (info.TryGetError(out var error))
             {
@@ -182,7 +180,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
                 continue;
             }
 
-            var info = _context.VcpkgPackageInfo(package, _profile.Triplet, _pathService, ct);
+            var info = _packages.Read(package, ct);
 
             if (info.TryGetError(out var error))
             {

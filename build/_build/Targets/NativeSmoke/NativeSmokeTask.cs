@@ -7,6 +7,7 @@ using Build.Host.Paths;
 using Build.Targets.NativeSmoke.Requests;
 using Build.Targets.NativeSmoke.Services;
 using Build.Tools.NativeSmoke;
+using Build.Validation.Manifest;
 using Build.Validation.NativeSmoke;
 using Cake.CMake;
 using Cake.Common.IO;
@@ -78,7 +79,7 @@ public sealed class NativeSmokeTask(
         }
 
         var manifest = _manifestRepository.Load();
-        var libraries = ResolveLibrariesToValidate(manifest, context.Libraries);
+        var libraries = LibrarySelection.Resolve(manifest, context.Libraries);
 
         var publish = libraries.Count == manifest.LibraryManifests.Count &&
             libraries.Select(library => library.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() == libraries.Count;
@@ -252,28 +253,6 @@ public sealed class NativeSmokeTask(
         {
             settings.EnvironmentVariables[entry.Key] = entry.Value;
         }
-    }
-
-    private static List<LibraryManifest> ResolveLibrariesToValidate(ManifestConfig manifestConfig, IReadOnlyList<string> requestedLibraries)
-    {
-        var allManifestLibraries = manifestConfig.LibraryManifests.ToList();
-
-        if (requestedLibraries.Count == 0)
-        {
-            return allManifestLibraries;
-        }
-
-        var librariesToValidate = new List<LibraryManifest>(requestedLibraries.Count);
-
-        foreach (var specLibName in requestedLibraries)
-        {
-            var manifest = allManifestLibraries.SingleOrDefault(m => string.Equals(m.Name, specLibName, StringComparison.OrdinalIgnoreCase))
-                ?? throw new CakeException($"Library '{specLibName}' was requested via --library but is missing in manifest.json.");
-
-            librariesToValidate.Add(manifest);
-        }
-
-        return librariesToValidate;
     }
 
     private void EnsureHarvestPayloadReady(BuildContext context, IReadOnlyList<LibraryManifest> libraries)
