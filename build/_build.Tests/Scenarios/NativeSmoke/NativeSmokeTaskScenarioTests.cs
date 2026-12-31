@@ -177,7 +177,7 @@ public sealed class NativeSmokeTaskScenarioTests
         using var root = new TempDirectory();
         var world = SeedReceiptRun(root)
             .WithTextFile(Receipt, "stale receipt")
-            .WithProcessResult("native-smoke.exe", exitCode, "")
+            .WithProcessResult("native-smoke.exe", exitCode, exitCode == 0 ? "" : "  [FAIL] SDL_Init")
             .WithProcessSideEffect("native-smoke.exe", current =>
             {
                 staleAtExecution = current.FileExists(Receipt);
@@ -190,12 +190,13 @@ public sealed class NativeSmokeTaskScenarioTests
         var smoke = world.ProcessInvocations[^1];
         await Assert.That(smoke.Command.FullPath).IsEqualTo($"{world.RepoRoot.FullPath}/{PresetOutput}/native-smoke.exe");
         await Assert.That(smoke.Arguments).IsEqualTo($"\"{world.RepoRoot.FullPath}/{Measurements}\"");
-        await Assert.That(result.Exception?.Message).IsEqualTo(exitCode == 0 ? null : "native-smoke: Process returned an error (exit code 12).");
+        await Assert.That(result.Exception?.Message).IsEqualTo(exitCode == 0 ? null : "NativeSmoke failed with exit code 12 for RID 'win-x64'.");
         await Assert.That(world.FileExists(Measurements)).IsFalse();
 
         if (exitCode != 0)
         {
             await Assert.That(world.FileExists(Receipt)).IsFalse();
+            await Assert.That(world.Log.Entries.Select(entry => entry.Message)).Contains("[native-smoke]   [FAIL] SDL_Init");
             return;
         }
 
