@@ -1165,6 +1165,7 @@ namespace Tools
             var result = await Cli.Wrap("dotnet")
                 .WithArguments(fullArgs)
                 .WithWorkingDirectory(repoRoot)
+                .WithEnvironmentVariables(OwnBuildWorkers(repoRoot))
                 .WithStandardOutputPipe(PipeTarget.ToDelegate(line => Console.Out.WriteLine(line)))
                 .WithStandardErrorPipe(PipeTarget.ToDelegate(line => Console.Error.WriteLine(line)))
                 .WithValidation(CommandResultValidation.None)
@@ -1522,6 +1523,7 @@ namespace Tools
             var result = await Cli.Wrap("dotnet")
                 .WithArguments(fullArgs)
                 .WithWorkingDirectory(repoRoot)
+                .WithEnvironmentVariables(OwnBuildWorkers(repoRoot))
                 .WithStandardOutputPipe(CreateLineLogPipe(logPath, verbose ? Console.Out : null))
                 .WithStandardErrorPipe(CreateLineLogPipe(logPath, verbose ? Console.Error : null))
                 .WithValidation(CommandResultValidation.None)
@@ -1546,6 +1548,10 @@ namespace Tools
 
             return stepResult.Succeeded;
         }
+
+        /// <summary>MSBuild connects only to workers with the same value. A worker of another checkout can end in the middle of a build and fail it without a message.</summary>
+        private static Dictionary<string, string?> OwnBuildWorkers(string repoRoot) =>
+            new(StringComparer.Ordinal) { ["MSBUILDNODEHANDSHAKESALT"] = Environment.GetEnvironmentVariable("MSBUILDNODEHANDSHAKESALT") ?? repoRoot };
 
         private static List<string> BuildCakeArgList(string repoRoot, IReadOnlyList<string> cakeArgs)
         {
