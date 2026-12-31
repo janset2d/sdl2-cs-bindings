@@ -42,6 +42,11 @@ not tell you, so look where you log or save one. A cast to the number brings the
 A handle such as `SDL_Window` prints its address, for example `0x1F0A2C40`, and
 `SDL_bool` prints `SDL_TRUE` or `SDL_FALSE`.
 
+### Windows
+
+On Windows 10 and newer there is nothing to install beside your program any more. The native libraries of preview.1 needed the
+Microsoft Visual C++ Redistributable, and nothing said so: without it the first SDL call failed with a `DllNotFoundException`.
+
 ### Linux and macOS
 
 The packages now carry the native libraries as ordinary files. The .NET SDK

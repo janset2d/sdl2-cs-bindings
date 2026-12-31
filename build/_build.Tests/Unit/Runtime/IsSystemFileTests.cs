@@ -33,10 +33,6 @@ public sealed class IsSystemFileTests
     }
 
     [Test]
-    [Arguments("msvcp140.dll", true)]
-    [Arguments("msvcp140_1.dll", true)]
-    [Arguments("vcruntime140.dll", true)]
-    [Arguments("vcruntime140_1.dll", true)]
     [Arguments("api-ms-win-crt-runtime-l1-1-0.dll", true)]
     public async Task IsSystemFile_Should_Match_Wildcard_Patterns_On_Windows(string fileName, bool expected)
     {
