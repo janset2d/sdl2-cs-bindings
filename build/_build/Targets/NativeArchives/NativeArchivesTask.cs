@@ -74,6 +74,7 @@ public sealed class NativeArchivesTask(
 
         foreach (var file in fingerprint.Files.Where(file => file.Role != "forwarder"))
         {
+            // Only a forwarder has no installed name; Package refuses any other file without one.
             entries.Add(new(file.InstalledName!, await ReadAsync($"runtimes/{rid}/native/{file.PackageName}"), IsLibrary: true));
         }
 
