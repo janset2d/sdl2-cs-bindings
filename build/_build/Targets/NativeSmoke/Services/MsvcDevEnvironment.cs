@@ -80,6 +80,7 @@ public sealed class MsvcDevEnvironment : IMsvcDevEnvironment
 
         var vsInstallation = _cakeContext.VSWhereLatest(new VSWhereLatestSettings
         {
+            Products = "*",
             Requires = VsToolsRequirement,
             ReturnProperty = "installationPath",
         });

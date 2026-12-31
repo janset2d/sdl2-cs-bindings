@@ -47,7 +47,7 @@ public sealed partial class OtoolRunner : Tool<OtoolSettings>
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         },
-            process => processOutput = string.Join(Environment.NewLine, process.GetStandardOutput()));
+            process => processOutput = string.Join('\n', process.GetStandardOutput()));
 
         return processOutput;
     }

@@ -21,8 +21,8 @@ that framework's runtime at its current patch level; `ExecutableTargetFrameworks
 | Linux | C/C++ compiler, CMake, pkg-config, ldd and SDL development dependencies; the [builder Dockerfile](../../docker/linux-builder.Dockerfile) owns the provisioned Linux build environment |
 | macOS | Xcode Command Line Tools, autoconf, automake and libtool, and NASM on Intel |
 
-On Windows the host locates Visual Studio through VSWhere and sources `vcvarsall.bat` through
-`IMsvcDevEnvironment`. Plain PowerShell works. An already configured developer shell takes the
+On Windows the host locates Visual Studio, or the Build Tools without it, through VSWhere and sources
+`vcvarsall.bat` through `IMsvcDevEnvironment`. Plain PowerShell works. An already configured developer shell takes the
 `VCToolsInstallDir` fast path. If dumpbin cannot be found, repair the C++ workload and Visual Studio
 Installer, then inspect `VCToolsInstallDir` and its host/target tool directory.
 
