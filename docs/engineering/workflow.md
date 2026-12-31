@@ -1,6 +1,6 @@
 # Repository Workflow
 
-Date: 2026-12-29
+Date: 2026-12-31
 
 Claims, temporary work, Deviation and Documentation sessions are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -61,25 +61,30 @@ earlier conversation. So the lead sends:
 
 A correction that holds for later work too goes into the canon, not only into the memory of the lead.
 
-Before the first edit, each writer, and before the first finding, each reviewer:
+Follow these steps before delegating as lead, before the first edit as writer and before the first finding as reviewer:
 
-1. **reads in full** every `AGENTS.md` of the repository, every page of [docs/engineering](./), and the architecture pages and
-   decision records that Task Routing names for the part. The context that this takes is no reason to read less, to read a
-   summary or to skip a page;
-2. **knows the whole project that the part belongs to.** For the build host that is all of [build/_build](../../build/_build/): host, paths
-   and runtime, targets, tools and aliases, data, validation, the [manifest](../../build/manifest.json), its tests and whoever calls it.
-   Work outside the generator may leave out `GenerateBindings`;
-3. **answers with a list:** what the part needs, and for each need the code, file or upstream feature that already gives it, with path
-   and line. What is new says where the writer looked and found nothing. Before adding a mechanism to fix a reported problem, show a
-   failing run or a minimal reproduction and the specific gap in the existing tool or repository output. If that output already meets
-   the need, remove the duplicate.
+1. **Read in full** every `AGENTS.md` in the repository, every page of [docs/engineering](./) and the architecture
+   pages and decision records that Task Routing names for the work. Context limits never justify skipping a page or using a summary.
+2. **Read the project's production code, configuration, callers and reusable test infrastructure in full.** For Cake,
+   include [the host](../../build/_build/), [manifest](../../build/manifest.json), [tools.cs](../../tools.cs) and
+   [shared helpers](../../build/_build.Tests/Fixtures/). Outside generator work, omit only code exclusive to `GenerateBindings`.
+3. **Search the entire test tree** by behaviour and usage. Read affected tests, their helpers and data, relevant gates
+   and the closest analogous case in full. Follow indirect calls and shared changes to every affected consumer. If the
+   impact remains unclear, read the whole affected test project. Otherwise, unrelated test bodies and data are optional.
+4. **List what to reuse** for each need in the product, tests, framework or upstream, with file and line. Search for
+   equivalent operations under other names. Use semantic navigation when available. Always check task names, workflows
+   and build files separately. Distinguish product callers from tests. Reviewers search independently before reading the author's rationale.
+
+For new code, name the gap and where you looked. For new tests, name the missed fault and the independent source of the expected result.
+Before adding a mechanism to fix a reported problem, show a failing run or minimal reproduction and the gap in the
+existing output. If that output already meets the need, remove the duplicate. The [verification gates](quality-gates.md#completion-gate) still apply.
 
 The lead reads that list before the edit starts. An agent that cannot read this much gets no work, and a part whose existing code the
 lead cannot name is not ready to hand over.
 
-The lead does the same reading, and does it again at the start of a session, after its context was compacted and when these pages or that
-project changed on `master`; a summary does not carry it over. The lead reads each final diff line by line before calling it ready: a
-green CI and a review do not replace that.
+At session start and after context loss or compaction, repeat the reading and search. When `master` changes and the
+prior reading is still in context, read the diff since the last reviewed revision, repeat the impact search and read newly affected
+material in full. The lead reads each final diff line by line before calling it ready, even after a green CI run and review.
 
 ## Where work stands
 
