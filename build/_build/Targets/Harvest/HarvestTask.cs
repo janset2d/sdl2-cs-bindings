@@ -7,6 +7,7 @@ using Build.Targets.Harvest.Models;
 using Build.Targets.Harvest.Reporting;
 using Build.Targets.Harvest.Services;
 using Build.Validation.Harvesting;
+using Build.Validation.Manifest;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -69,7 +70,7 @@ public sealed class HarvestTask(
         context.EnsureDirectoryExists(outputBase);
 
         var manifest = _manifestRepository.Load();
-        var libraries = ResolveLibrariesToHarvest(manifest, context.Libraries);
+        var libraries = LibrarySelection.Resolve(manifest, context.Libraries);
 
         if (libraries.Count == 0)
         {
@@ -138,7 +139,7 @@ public sealed class HarvestTask(
 
     private async Task DeployLibraryAsync(BuildContext context, LibraryManifest library, BinaryClosure closure, ManifestConfig manifest)
     {
-        var plannerResult = await _planner.CreatePlanAsync(library, closure, context.Paths.HarvestOutput, manifest, context.CancellationToken);
+        var plannerResult = await _planner.CreatePlanAsync(library, closure, manifest, context.CancellationToken);
 
         if (plannerResult.IsFailure)
         {
@@ -188,28 +189,6 @@ public sealed class HarvestTask(
         _reporter.ReportPhaseFailure(libraryName, phase, message, exception);
         await _statusRepo.WriteErrorAsync(libraryName, message);
         return new CakeException($"{phase} failed for '{libraryName}'.");
-    }
-
-    private static List<LibraryManifest> ResolveLibrariesToHarvest(ManifestConfig manifestConfig, IReadOnlyList<string> requestedLibraries)
-    {
-        var allManifestLibraries = manifestConfig.LibraryManifests.ToList();
-
-        if (requestedLibraries.Count == 0)
-        {
-            return allManifestLibraries;
-        }
-
-        var librariesToHarvest = new List<LibraryManifest>(requestedLibraries.Count);
-
-        foreach (var specLibName in requestedLibraries)
-        {
-            var manifest = allManifestLibraries.SingleOrDefault(m => string.Equals(m.Name, specLibName, StringComparison.OrdinalIgnoreCase))
-                ?? throw new CakeException($"Specified library '{specLibName}' for harvest not found in manifest.");
-
-            librariesToHarvest.Add(manifest);
-        }
-
-        return librariesToHarvest;
     }
 
     private static bool IsOperationalHarvestException(Exception ex) =>

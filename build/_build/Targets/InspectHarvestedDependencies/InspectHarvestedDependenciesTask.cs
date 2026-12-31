@@ -1,8 +1,7 @@
 using Build.Data.Manifest;
-using Build.Data.Manifest.Models;
 using Build.Host;
 using Build.Targets.InspectHarvestedDependencies.Services;
-using Cake.Core;
+using Build.Validation.Manifest;
 using Cake.Core.Diagnostics;
 using Cake.Frosting;
 
@@ -20,7 +19,7 @@ public sealed class InspectHarvestedDependenciesTask(IManifestRepository manifes
         ArgumentNullException.ThrowIfNull(context);
 
         var manifest = _manifestRepository.Load();
-        var libraries = ResolveLibraries(manifest, context.Libraries);
+        var libraries = LibrarySelection.Resolve(manifest, context.Libraries);
 
         foreach (var library in libraries)
         {
@@ -28,26 +27,5 @@ public sealed class InspectHarvestedDependenciesTask(IManifestRepository manifes
         }
 
         context.Log.Information("Inspect-HarvestedDependencies completed for RID '{0}' ({1} libraries).", context.Runtime.Rid, libraries.Count);
-    }
-
-    private static List<LibraryManifest> ResolveLibraries(ManifestConfig manifest, IReadOnlyList<string> requested)
-    {
-        var manifestLibs = manifest.LibraryManifests.ToList();
-
-        if (requested.Count == 0)
-        {
-            return manifestLibs;
-        }
-
-        var result = new List<LibraryManifest>(requested.Count);
-
-        foreach (var name in requested)
-        {
-            var match = manifestLibs.SingleOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase))
-                        ?? throw new CakeException($"Library '{name}' was requested via --library but is missing in manifest.json.");
-            result.Add(match);
-        }
-
-        return result;
     }
 }

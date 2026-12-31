@@ -5,7 +5,6 @@ using Build.Targets.Harvest.Models;
 using Build.Targets.Harvest.Services;
 using Build.Tests.Fixtures;
 using Build.Tests.Fixtures.Seeders;
-using Cake.Core.IO;
 using TUnit.Assertions.Enums;
 
 namespace Build.Tests.Unit.Targets.Harvest.Services;
@@ -31,7 +30,7 @@ public sealed class ArtifactPlannerTests
         var plan = (await PlanImageAsync(world)).Value;
 
         var copied = plan.Actions.OfType<FileCopyAction>().Single(action => action.Origin == ArtifactOrigin.Primary);
-        await Assert.That(copied.TargetPath.FullPath).IsEqualTo("/output/SDL2_image/runtimes/win-x64/native/SDL2_image.dll");
+        await Assert.That(copied.TargetPath.FullPath).IsEqualTo("C:/repo/artifacts/harvest_output/SDL2_image/runtimes/win-x64/native/SDL2_image.dll");
     }
 
     [Test]
@@ -56,7 +55,7 @@ public sealed class ArtifactPlannerTests
         var closure = new BinaryClosureBuilder().AddPrimaryFile($"{root}/{source}", "sdl2").Build();
         var planner = CreatePlanner(world, _linuxProfile);
 
-        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestCoreLibrary(), closure, new DirectoryPath("/output"), _manifest);
+        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestCoreLibrary(), closure, _manifest);
 
         if (!string.IsNullOrEmpty(error))
         {
@@ -94,7 +93,7 @@ public sealed class ArtifactPlannerTests
         var closure = new BinaryClosureBuilder().AddPrimaryFile($"{root}/{real}", "sdl2-image").Build();
         var planner = CreatePlanner(world, profile);
 
-        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), _manifest);
+        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, _manifest);
 
         if (forwarders < 0)
         {
@@ -138,7 +137,7 @@ public sealed class ArtifactPlannerTests
 
         SeedPackageInfo(world, "sdl2", "x64-windows-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest);
+        var result = await planner.CreatePlanAsync(manifest, closure, _manifest);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -205,7 +204,7 @@ public sealed class ArtifactPlannerTests
         SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], []);
         SeedPackageInfo(world, "zlib", "x64-windows-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest);
+        var result = await planner.CreatePlanAsync(manifest, closure, _manifest);
 
         await Assert.That(result.IsSuccess).IsTrue();
         return result.Value;
@@ -217,7 +216,7 @@ public sealed class ArtifactPlannerTests
             .AddPrimaryFile("C:/vcpkg/bin/SDL2_image.dll", "sdl2-image")
             .Build();
         var planner = CreatePlanner(world, _windowsProfile);
-        return planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), _manifest);
+        return planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, _manifest);
     }
 
     private static FakeCakeWorld CreateWindowsWorld()
@@ -238,7 +237,8 @@ public sealed class ArtifactPlannerTests
         FakeCakeWorld world,
         RuntimeProfile profile)
     {
-        return new ArtifactPlanner(profile, world.CreateBuildContext().Paths, world.CakeContext);
+        var paths = world.CreateBuildContext().Paths;
+        return new ArtifactPlanner(profile, paths, world.CakeContext, new InstalledPackages(world.CakeContext, profile, paths));
     }
 
     private static void SeedPackageInfo(
