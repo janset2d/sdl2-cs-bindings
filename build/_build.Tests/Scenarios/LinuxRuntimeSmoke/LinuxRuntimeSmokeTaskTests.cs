@@ -55,6 +55,24 @@ public sealed class LinuxRuntimeSmokeTaskTests
     }
 
     [Test]
+    [Arguments(null, Metadata, "--versions-file", 0)]
+    [Arguments("missing.json", Metadata, "file does not exist", 0)]
+    [Arguments("versions.json", "", "returned empty output", 1)]
+    [Arguments("versions.json", """{"Properties":{"TargetFrameworks":"net11.0","DefaultTargetFramework":"net10.0"}}""", "DefaultTargetFramework", 1)]
+    public async Task Run_Should_Reject_Invalid_Inputs_Before_Cleaning_The_Cache(string? versions, string metadata, string error, int calls)
+    {
+        var stale = $"artifacts/linux-runtime-smoke/{_world.Rid}/packages-cache/stale";
+        _world.WithTextFile(stale, "old package").WithVersionsFile(versions).WithProcessResult("dotnet", 0, metadata);
+
+        var result = await RunAsync();
+
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception?.Message).Contains(error);
+        await Assert.That(_world.ProcessInvocations.Count).IsEqualTo(calls);
+        await Assert.That(_world.FileExists(stale)).IsTrue();
+    }
+
+    [Test]
     public async Task Run_Should_Report_A_Failed_Container_With_Its_Image_And_Exit_Code()
     {
         _world.WithProcessResult("docker", $"{Container("linux-x64", FloorX64)} {Consumer("satellite", "x64")}", 17, "");

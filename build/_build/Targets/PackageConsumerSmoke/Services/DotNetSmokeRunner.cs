@@ -1,5 +1,4 @@
 using System.Globalization;
-using Build.Data.ProjectMetadata;
 using Build.Data.Versions;
 using Build.Host;
 using Build.Host.Paths;
@@ -25,7 +24,7 @@ namespace Build.Targets.PackageConsumerSmoke.Services;
 ///   <item><description>Combined output capture with caller-chosen verbosity. Failure throws <c>CakeException</c> with full stdout/stderr in the message so operators see the actual error.</description></item>
 /// </list>
 /// </summary>
-public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IPathService paths, IProjectMetadataReader metadata, IVersionFileRepository versionFiles)
+public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IPathService paths)
 {
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
     private readonly ICakeLog _log = log ?? throw new ArgumentNullException(nameof(log));
@@ -53,12 +52,9 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
         return arguments;
     }
 
-    internal void PublishConsumer(BuildContext context, DirectoryPath root, IEnumerable<string?> runtimes, bool selfContained, bool hangDump = false)
+    internal static void PublishConsumer(BuildContext context, DirectoryPath root, IEnumerable<string?> runtimes,
+        PackageFamilyVersionSet wave, string framework, bool selfContained, bool hangDump = false)
     {
-        var project = context.Paths.PackageConsumerSmokeProject;
-        var wave = versionFiles.Load(context.VersionsFilePath ?? throw new CakeException("Publishing the consumer requires --versions-file <path>."));
-        var info = metadata.Read(project);
-        var frameworks = info.IsSuccess ? info.Value : throw new CakeException(info.Error.Message);
         context.CancellationToken.ThrowIfCancellationRequested();
         context.CleanDirectory(root);
         var settings = RestoreSettings(context.Paths.PackagesOutput, root.Combine("packages-cache"), wave)
@@ -72,10 +68,10 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
         foreach (var rid in runtimes)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
-            context.DotNetPublish(project.FullPath, new DotNetPublishSettings
+            context.DotNetPublish(context.Paths.PackageConsumerSmokeProject.FullPath, new DotNetPublishSettings
             {
                 Configuration = context.BuildConfiguration,
-                Framework = selfContained ? frameworks.DefaultTargetFramework : frameworks.LatestTargetFramework,
+                Framework = framework,
                 Runtime = rid,
                 SelfContained = selfContained,
                 OutputDirectory = root.Combine("publish").Combine(rid ?? "portable"),

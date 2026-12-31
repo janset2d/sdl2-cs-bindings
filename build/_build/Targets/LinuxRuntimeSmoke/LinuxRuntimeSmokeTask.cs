@@ -1,3 +1,5 @@
+using Build.Data.ProjectMetadata;
+using Build.Data.Versions;
 using Build.Host;
 using Build.Targets.Harvest.Models;
 using Build.Targets.PackageConsumerSmoke.Services;
@@ -11,7 +13,7 @@ namespace Build.Targets.LinuxRuntimeSmoke;
 
 [TaskName("LinuxRuntimeSmoke")]
 [TaskDescription("Publishes the package consumer once and runs it in containers with the oldest and the newest glibc")]
-public sealed class LinuxRuntimeSmokeTask(DotNetSmokeRunner runner) : FrostingTask<BuildContext>
+public sealed class LinuxRuntimeSmokeTask(IVersionFileRepository versions, IProjectMetadataReader metadata) : FrostingTask<BuildContext>
 {
     private const string Current = "mcr.microsoft.com/dotnet/runtime-deps:10.0-resolute@sha256:2b1fed5a2d335585554b335d47631beb36b5348c798f2b96c68a7d9035322385";
 
@@ -31,7 +33,12 @@ public sealed class LinuxRuntimeSmokeTask(DotNetSmokeRunner runner) : FrostingTa
         var options = pullRequest ? "--results-directory /results --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini" : "--results-directory /tmp/results";
         string[] images = pullRequest ? [Current] : [Current, floor];
         var root = context.Paths.ArtifactsDir.Combine("linux-runtime-smoke").Combine(rid);
-        runner.PublishConsumer(context, root, [rid], selfContained: true, hangDump: pullRequest);
+        var wave = versions.Load(context.VersionsFilePath ?? throw new CakeException("LinuxRuntimeSmoke requires --versions-file <path>."));
+        var info = metadata.Read(context.Paths.PackageConsumerSmokeProject);
+        var primary = info.IsSuccess ? info.Value.DefaultTargetFramework : throw new CakeException(info.Error.Message);
+        var frameworks = PublishedConsumer.PublishFrameworks(info.Value);
+        var framework = PublishedConsumer.RequireFramework(frameworks, nameof(info.Value.DefaultTargetFramework), primary);
+        DotNetSmokeRunner.PublishConsumer(context, root, [rid], wave, framework, selfContained: true, hangDump: pullRequest);
         var docker = new DockerRunTool(context, root.Combine("publish").Combine(rid), context.Paths.PackagesOutput);
         var program = $"/game/{context.Paths.PackageConsumerSmokeProject.GetFilenameWithoutExtension()}";
 

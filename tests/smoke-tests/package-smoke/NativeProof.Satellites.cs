@@ -12,7 +12,7 @@ internal static partial class NativeProof
     {
         using var packages = new StreamReader(typeof(NativeProof).Assembly.GetManifestResourceStream("NativePackages")!);
         var paths = (await packages.ReadToEndAsync()).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
-        return await VerifyAsync(feed is null ? paths : paths.Select(path => Path.Combine(feed, Path.GetFileName(path.Replace('\\', '/')))).ToArray());
+        return await VerifyAsync(feed is null ? paths : [.. paths.Select(path => Path.Combine(feed, Path.GetFileName(path.Replace('\\', '/'))))]);
     }
 
     internal static async Task<string[]> VerifyAsync(string[] packages)

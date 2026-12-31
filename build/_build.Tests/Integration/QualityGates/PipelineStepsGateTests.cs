@@ -55,12 +55,17 @@ public sealed partial class PipelineStepsGateTests
     {
         var release = Commands(".github/workflows/release.yml").ReplaceLineEndings("\n");
         var publish = Job(release, feed);
+        var matrix = Job(release, "generate-matrix");
         var producer = Job(release, "publish-on-windows");
         var destination = Job(release, "run-from-windows");
         const string testedPackages = "artifact-ids: ${{ needs.pack.outputs.packages-id }}";
         const string run = "run: dotnet ./cake-host/Build.dll --target ";
 
         await Assert.That(Job(release, "consumer-smoke")).Contains(testedPackages);
+        await Assert.That(Steps(matrix)).Contains("name: Emit matrix JSON\n        id: matrix\n        " + run + "GenerateMatrix --rid win-x64");
+        await Assert.That(matrix).Contains("destinations: ${{ steps.matrix.outputs.destinations }}").And.Contains("producer: ${{ steps.matrix.outputs.producer }}");
+        await Assert.That(producer).Contains("    runs-on: ${{ needs.generate-matrix.outputs.producer }}");
+        await Assert.That(destination).Contains("      matrix: ${{ fromJson(needs.generate-matrix.outputs.destinations) }}\n    runs-on: ${{ matrix.runner }}");
         await Assert.That(producer).Contains(testedPackages).And.Contains("consumer-id: ${{ steps.consumer.outputs.artifact-id }}");
         await Assert.That(destination).Contains(testedPackages).And.Contains("artifact-ids: ${{ needs.publish-on-windows.outputs.consumer-id }}");
         await Assert.That(Steps(producer)).Contains(run + "PublishCrossPlatformConsumer --versions-file ${{ env.VERSIONS_FILE }}");
