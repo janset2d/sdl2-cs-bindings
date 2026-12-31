@@ -56,7 +56,6 @@ public static class ManifestFixture
         VcpkgName = vcpkgName,
         VcpkgVersion = "2.32.10",
         VcpkgPortVersion = 0,
-        NativeLibName = "SDL2.Core.Native",
         IsCoreLib = true,
         PrimaryBinaries =
         [
@@ -78,7 +77,6 @@ public static class ManifestFixture
             VcpkgName = vcpkgName,
             VcpkgVersion = "2.8.8",
             VcpkgPortVersion = 2,
-            NativeLibName = "SDL2.Image.Native",
             IsCoreLib = false,
             PrimaryBinaries =
         [
@@ -155,22 +153,18 @@ public static class ManifestFixture
             new PackageFamilyConfig
             {
                 Name = "sdl2-core",
-                TagPrefix = "sdl2-core",
                 ManagedProject = "src/SDL2.Core/SDL2.Core.csproj",
                 NativeProject = "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj",
                 LibraryRef = "SDL2",
                 DependsOn = [],
-                ChangePaths = ["src/SDL2.Core/**", "src/native/SDL2.Core.Native/**"],
             },
             new PackageFamilyConfig
             {
                 Name = "sdl2-image",
-                TagPrefix = "sdl2-image",
                 ManagedProject = "src/SDL2.Image/SDL2.Image.csproj",
                 NativeProject = "src/native/SDL2.Image.Native/SDL2.Image.Native.csproj",
                 LibraryRef = "SDL2_image",
                 DependsOn = ["sdl2-core"],
-                ChangePaths = ["src/SDL2.Image/**", "src/native/SDL2.Image.Native/**"],
             },
         ],
         SystemExclusions = new SystemArtefactsConfig

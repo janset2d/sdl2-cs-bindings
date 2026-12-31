@@ -34,7 +34,7 @@ internal sealed class PreviousWave(ICakeContext context, IRuntimeProfile runtime
 
         foreach (var (id, version) in packages)
         {
-            var copy = previous.CombineWithFilePath($"{id}.{Version}.nupkg");
+            var copy = previous.CombineWithFilePath(paths.GetPackageOutputFile(id, Version).GetFilename());
             context.CopyFile(paths.GetPackageOutputFile(id, version), copy);
             await ChangeAsync(copy, packages);
         }

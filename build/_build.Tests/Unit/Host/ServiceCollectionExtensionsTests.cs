@@ -56,7 +56,6 @@ public sealed class ServiceCollectionExtensionsTests
 
         using var provider = services.BuildServiceProvider();
 
-        await Assert.That(provider.GetService<RuntimeConfig>()).IsNull();
         await Assert.That(provider.GetService<SystemArtefactsConfig>()).IsNull();
         await Assert.That(provider.GetService<ManifestConfig>()).IsNull();
     }

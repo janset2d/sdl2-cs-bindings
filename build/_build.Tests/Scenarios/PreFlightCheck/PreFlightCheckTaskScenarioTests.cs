@@ -154,12 +154,10 @@ public sealed class PreFlightCheckTaskScenarioTests
                 new PackageFamilyConfig
                 {
                     Name = "SDL2-Bad",
-                    TagPrefix = "sdl2-bad",
                     ManagedProject = null,
                     NativeProject = null,
                     LibraryRef = "SDL2",
                     DependsOn = [],
-                    ChangePaths = [],
                 }),
         };
         var world = FakeCakeWorld.CreateWindows()

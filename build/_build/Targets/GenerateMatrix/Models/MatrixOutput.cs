@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
+using Build.Host.Runtime;
 
 namespace Build.Targets.GenerateMatrix.Models;
 
@@ -11,7 +12,7 @@ namespace Build.Targets.GenerateMatrix.Models;
 /// </summary>
 public sealed record MatrixOutput
 {
-    internal static bool IsDestination(string rid) => !rid.StartsWith("win-", StringComparison.OrdinalIgnoreCase);
+    internal static bool IsDestination(string rid) => RuntimeProfile.FamilyOf(rid) != RuntimeFamily.Windows;
     internal MatrixOutput Destinations => this with { Include = Include.RemoveAll(entry => !IsDestination(entry.Rid)) };
 
     [JsonPropertyName("include")]

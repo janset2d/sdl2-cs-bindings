@@ -132,9 +132,6 @@ public sealed class HarvestManifestRepositoryRoundTripTests
             {
                 PrimaryFilesCount = 1,
                 RuntimeFilesCount = 0,
-                LicenseFilesCount = 1,
-                DeployedPackagesCount = 1,
-                FilteredPackagesCount = 0,
             },
         };
 

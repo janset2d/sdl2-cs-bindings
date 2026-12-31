@@ -31,7 +31,7 @@ public sealed class CrossFamilyDependencyResolvabilityValidator : ICrossFamilyDe
                     Status: CrossFamilyDependencyCheckStatus.Missing,
                     ErrorMessage:
                     $"[G58] family '{dependentFamilyName}' is in the resolved version set but not declared in manifest.json package_families[]. " +
-                    "Either the set is malformed (rerun ResolveVersions) or the manifest is missing this family."));
+                    "Either the set is malformed (rerun ResolveVersionsFromManifest or ResolveVersionsFromExplicit) or the manifest is missing this family."));
                 continue;
             }
 

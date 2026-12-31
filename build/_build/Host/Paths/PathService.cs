@@ -67,16 +67,12 @@ public sealed class PathService : IPathService
 
     public DirectoryPath PackageConsumerSmokeOutput => ArtifactsDir.Combine("package-consumer-smoke");
 
-    public DirectoryPath SmokeTestResultsOutput => ArtifactsDir.Combine("test-results").Combine("smoke");
-
     public FilePath GetPackageOutputFile(string packageId, string version)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(packageId);
         ArgumentException.ThrowIfNullOrWhiteSpace(version);
         return PackagesOutput.CombineWithFilePath($"{packageId}.{version}.nupkg");
     }
-
-    public DirectoryPath SrcDir => RepoRoot.Combine("src");
 
     public DirectoryPath VcpkgRoot => _vcpkgRoot;
 
@@ -121,14 +117,6 @@ public sealed class PathService : IPathService
         return GetVcpkgInstalledShareDir(triplet).Combine(packageName);
     }
 
-    public FilePath GetVcpkgPackageCopyrightFile(string triplet, string packageName)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(triplet);
-        ArgumentException.ThrowIfNullOrWhiteSpace(packageName);
-
-        return GetVcpkgPackageShareDir(triplet, packageName).CombineWithFilePath("copyright");
-    }
-
     public string GetSdl2DynapiExportsGlob()
     {
         return VcpkgRoot.Combine("buildtrees/sdl2/src/*/src/dynapi/SDL2.exports").FullPath;
@@ -137,29 +125,6 @@ public sealed class PathService : IPathService
     public string GetSdl2InstalledDynapiExportsGlob()
     {
         return GetVcpkgInstalledDir.Combine("vcpkg/blds/sdl2/src/*/src/dynapi/SDL2.exports").FullPath;
-    }
-
-    public DirectoryPath GetHarvestStageDir(string libraryName, string rid)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(libraryName);
-        ArgumentException.ThrowIfNullOrWhiteSpace(rid);
-
-        return ArtifactsDir.Combine("harvest-staging").Combine($"{libraryName}-{rid}");
-    }
-
-    public DirectoryPath GetHarvestStageNativeDir(string libraryName, string rid)
-    {
-        return GetHarvestStageDir(libraryName, rid).Combine("runtimes").Combine(rid).Combine("native");
-    }
-
-    public DirectoryPath GetHarvestStageLicensesDir(string libraryName, string rid)
-    {
-        return GetHarvestStageDir(libraryName, rid).Combine("licenses");
-    }
-
-    public FilePath GetHarvestManifestFile(string libraryName, string rid)
-    {
-        return ArtifactsDir.CombineWithFilePath($"harvest-{libraryName}-{rid}.json");
     }
 
     public FilePath GetManifestFile()
@@ -171,8 +136,6 @@ public sealed class PathService : IPathService
     {
         return RepoRoot.CombineWithFilePath("vcpkg.json");
     }
-
-    public FilePath SolutionFile => RepoRoot.CombineWithFilePath("Janset.SDL2.sln");
 
     public DirectoryPath NativeSmokeProjectDir =>
         RepoRoot.Combine("tests").Combine("smoke-tests").Combine("native-smoke");
@@ -200,8 +163,6 @@ public sealed class PathService : IPathService
     {
         return MatrixOutputRoot.CombineWithFilePath("runtimes.json");
     }
-
-    public DirectoryPath HarvestStagingRoot => ArtifactsDir.Combine("harvest-staging");
 
     public DirectoryPath GetHarvestLibraryDir(string libraryName)
     {

@@ -45,7 +45,6 @@ public sealed class HarvestReporter(IAnsiConsole console, ICakeLog log)
         ArgumentNullException.ThrowIfNull(statistics);
 
         WriteSummaryPanel(statistics);
-        WritePrimaryFilesTable(statistics);
         WritePackageBreakdown(statistics);
         WriteDetailPanel(statistics);
         _console.Write(new Rule($"[green]Finished Harvest: {Markup.Escape(libraryName)}[/]"));
@@ -131,26 +130,6 @@ public sealed class HarvestReporter(IAnsiConsole console, ICakeLog log)
             .BorderColor(Color.Grey);
 
         _console.Write(infoPanel);
-    }
-
-    private void WritePrimaryFilesTable(DeploymentStatistics stats)
-    {
-        if (stats.PrimaryFiles.Count == 0)
-        {
-            return;
-        }
-
-        var primaryTable = new Table()
-            .RoundedBorder()
-            .BorderColor(Color.Green)
-            .AddColumn("[bold]Primary Files[/]");
-
-        foreach (var fileInfo in stats.PrimaryFiles.OrderBy(f => f.FilePath.GetFilename().FullPath, StringComparer.Ordinal))
-        {
-            primaryTable.AddRow($"[lime]{fileInfo.FilePath.GetFilename().FullPath}[/]");
-        }
-
-        _console.Write(primaryTable);
     }
 
     private void WritePackageBreakdown(DeploymentStatistics stats)

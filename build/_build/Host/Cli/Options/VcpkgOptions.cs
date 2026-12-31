@@ -22,6 +22,6 @@ public static class VcpkgOptions
 
     public static readonly Option<string?> RidOption = new("--rid")
     {
-        Description = "Specify target Runtime Identifiers (RID) for native builds (e.g., --rid win-x64 --rid linux-x64).",
+        Description = "The one Runtime Identifier (RID) to work for, e.g. --rid win-x64.",
     };
 }

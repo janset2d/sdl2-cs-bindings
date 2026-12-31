@@ -62,7 +62,7 @@ public sealed partial class LddRunner : Tool<LddSettings>
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         },
-            process => processOutput = string.Join(Environment.NewLine, process.GetStandardOutput()));
+            process => processOutput = string.Join('\n', process.GetStandardOutput()));
 
         return processOutput;
     }
@@ -72,7 +72,7 @@ public sealed partial class LddRunner : Tool<LddSettings>
         var output = GetDependencies(settings);
         var dependencies = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        var lines = output.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries);
+        var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
         foreach (var line in lines)
         {

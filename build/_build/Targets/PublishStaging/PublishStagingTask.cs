@@ -58,22 +58,7 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (context.VersionsFilePath is null)
-        {
-            throw new CakeException(
-                "PublishStaging requires --versions-file <path>. " +
-                "Run --target ResolveVersions first to produce a versions.json, " +
-                "then re-run with --versions-file artifacts/resolve-versions/versions.json.");
-        }
-
-        var familyVersions = _versionFileRepository.Load(context.VersionsFilePath);
-
-        if (familyVersions.Count == 0)
-        {
-            throw new CakeException(
-                "PublishStaging requires a non-empty version mapping. " +
-                "Re-run --target ResolveVersionsFromManifest or --target ResolveVersionsFromExplicit.");
-        }
+        var familyVersions = _versionFileRepository.Require(context.VersionsFilePath, "PublishStaging");
 
         var authToken = ResolveAuthToken();
         var manifest = _manifestRepository.Load();
@@ -166,7 +151,7 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 
     private static void EnsureNotLocalSuffix(string familyName, NuGetVersion version)
     {
-        // local.<timestamp> is the suffix shape ResolveVersions stamps onto local-pack
+        // local.<timestamp> is the suffix shape ResolveVersionsFromManifest stamps onto local-pack
         // versions. Refusing to push these prevents an operator stumbling --target
         // PublishStaging after a local pack and shipping ephemeral local builds to the
         // staging feed.
@@ -174,7 +159,7 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
         {
             throw new CakeException(
                 $"PublishStaging refused to push '{familyName}' at version '{version.ToNormalizedString()}': prerelease label starts with 'local.'. " +
-                "Local-pack output (--source=local) must never reach the staging feed. Run a fresh CI pack or re-pack with a non-local --explicit-version suffix.");
+                "Local-pack output (--source=local) must never reach the staging feed. Run a fresh CI pack, or resolve the versions with another suffix and pack again.");
         }
     }
 }

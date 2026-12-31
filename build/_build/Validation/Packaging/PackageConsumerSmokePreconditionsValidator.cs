@@ -47,7 +47,7 @@ public sealed class PackageConsumerSmokePreconditionsValidator(ICakeContext cake
                 Severity: ValidationSeverity.Error,
                 Message:
                 $"PackageConsumerSmoke precondition failed: local feed directory '{feedPath.FullPath}' is missing. Pack the local feed first via " +
-                "'--target Package --versions-file <path>' or '--target Package --explicit-version <family>=<semver>'.",
+                "'--target Package --versions-file <path>'.",
                 Code: "PCSP-03"));
         }
 

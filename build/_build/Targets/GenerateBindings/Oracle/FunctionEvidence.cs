@@ -6,7 +6,6 @@ internal sealed record FunctionEvidence(
     string NativeLibrary,
     string ImportKind,
     string Accessibility,
-    string ContainingType,
     string ContainingTypePath,
     IReadOnlyList<string> ContainingTypeAccessibilities,
     string NamespaceName,

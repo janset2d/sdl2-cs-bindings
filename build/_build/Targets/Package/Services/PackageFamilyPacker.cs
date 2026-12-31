@@ -200,13 +200,12 @@ public sealed class PackageFamilyPacker
 
     private PackageArtifacts CreateArtifacts(PackageFamilyConfig family, string version, DateTimeOffset started, DateTimeOffset finished, string? releaseCommit, bool changed)
     {
-        var managedPackageId = FamilyIdentifierConventions.ManagedPackageId(family.Name);
-        var nativePackageId = FamilyIdentifierConventions.NativePackageId(family.Name);
+        var managed = _pathService.GetPackageOutputFile(FamilyIdentifierConventions.ManagedPackageId(family.Name), version);
 
         return new PackageArtifacts(
-            ManagedPackage: _pathService.PackagesOutput.CombineWithFilePath($"{managedPackageId}.{version}.nupkg"),
-            ManagedSymbolsPackage: _pathService.PackagesOutput.CombineWithFilePath($"{managedPackageId}.{version}.snupkg"),
-            NativePackage: _pathService.PackagesOutput.CombineWithFilePath($"{nativePackageId}.{version}.nupkg"),
+            ManagedPackage: managed,
+            ManagedSymbolsPackage: managed.ChangeExtension("snupkg"),
+            NativePackage: _pathService.GetPackageOutputFile(FamilyIdentifierConventions.NativePackageId(family.Name), version),
             NativePackStarted: started,
             NativePackFinished: finished,
             ReleaseCommit: releaseCommit,

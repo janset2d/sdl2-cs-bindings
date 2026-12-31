@@ -42,13 +42,7 @@ public sealed class PublishPublicTask(
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var versionsFile = context.VersionsFilePath ?? throw new CakeException("PublishPublic requires --versions-file <path>.");
-        var versions = _versionFileRepository.Load(versionsFile);
-
-        if (versions.Count == 0)
-        {
-            throw new CakeException("PublishPublic requires a non-empty version mapping.");
-        }
+        var versions = _versionFileRepository.Require(context.VersionsFilePath, "PublishPublic");
 
         var apiKey = context.EnvironmentVariable(ApiKeyVariable);
 

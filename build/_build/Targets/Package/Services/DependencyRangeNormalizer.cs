@@ -137,11 +137,11 @@ public sealed class DependencyRangeNormalizer(ICakeContext cakeContext, ICakeLog
 
         var updatedContent = document.Declaration is null
             ? document.ToString(SaveOptions.DisableFormatting)
-            : string.Concat(document.Declaration, Environment.NewLine, document.ToString(SaveOptions.DisableFormatting));
+            : string.Concat(document.Declaration, "\n", document.ToString(SaveOptions.DisableFormatting));
 
         await using var updatedEntryStream = await updatedNuspecEntry.OpenAsync(ct);
         await using var writer = new StreamWriter(updatedEntryStream, new UTF8Encoding(false));
-        await writer.WriteAsync(updatedContent, ct);
+        await writer.WriteAsync(updatedContent.ReplaceLineEndings("\n").AsMemory(), ct);
 
         _log.Verbose(
             "Normalized cross-family dependency ranges in managed package '{0}' for family '{1}'.",

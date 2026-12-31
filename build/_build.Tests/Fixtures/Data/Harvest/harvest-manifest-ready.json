@@ -11,10 +11,7 @@
       "statistics": {
         "primary_files_count": 1,
         "runtime_files_count": 0,
-        "installed_files": { "SDL2.dll": "SDL2.dll" },
-        "license_files_count": 1,
-        "deployed_packages_count": 1,
-        "filtered_packages_count": 0
+        "installed_files": { "SDL2.dll": "SDL2.dll" }
       }
     },
     {
@@ -25,10 +22,7 @@
       "timestamp": "2026-05-09T09:56:00+00:00",
       "statistics": {
         "primary_files_count": 1,
-        "runtime_files_count": 1,
-        "license_files_count": 1,
-        "deployed_packages_count": 1,
-        "filtered_packages_count": 0
+        "runtime_files_count": 1
       }
     },
     {
@@ -39,10 +33,7 @@
       "timestamp": "2026-05-09T09:57:00+00:00",
       "statistics": {
         "primary_files_count": 1,
-        "runtime_files_count": 1,
-        "license_files_count": 1,
-        "deployed_packages_count": 1,
-        "filtered_packages_count": 0
+        "runtime_files_count": 1
       }
     }
   ],

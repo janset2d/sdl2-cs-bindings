@@ -1,5 +1,3 @@
-using Cake.Common.IO;
-using Cake.Core;
 using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using NuGet.Common;
@@ -10,86 +8,10 @@ using NuGet.Versioning;
 
 namespace Build.Data.PackageFeed;
 
-public sealed class NuGetProtocolFeedClient(ICakeContext cakeContext, ICakeLog log,
+public sealed class NuGetProtocolFeedClient(ICakeLog log,
     Func<SourceRepository, CancellationToken, Task<PackageUpdateResource>>? resolvePushResource = null) : INuGetFeedClient
 {
-    private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
     private readonly ICakeLog _log = log ?? throw new ArgumentNullException(nameof(log));
-
-    public async Task<NuGetVersion?> GetLatestVersionAsync(
-        string feedUrl,
-        string authToken,
-        string packageId,
-        bool includePrerelease,
-        CancellationToken ct = default)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(feedUrl);
-        ArgumentException.ThrowIfNullOrWhiteSpace(authToken);
-        ArgumentException.ThrowIfNullOrWhiteSpace(packageId);
-        ct.ThrowIfCancellationRequested();
-
-        var repository = CreateRepository(feedUrl, authToken);
-        var resource = await NuGetResources.GetRequiredAsync<FindPackageByIdResource>(repository, ct);
-
-        using var cache = new SourceCacheContext { NoCache = true };
-        var versions = await resource.GetAllVersionsAsync(packageId, cache, NullLogger.Instance, ct);
-
-        var latest = versions
-            .Where(v => includePrerelease || !v.IsPrerelease)
-            .OrderByDescending(v => v, VersionComparer.Default)
-            .FirstOrDefault();
-
-        _log.Verbose(
-            "NuGetProtocolFeedClient resolved latest '{0}' on '{1}' (includePrerelease={2}): {3}",
-            packageId,
-            feedUrl,
-            includePrerelease,
-            latest?.ToNormalizedString() ?? "<none>");
-
-        return latest;
-    }
-
-    public async Task<FilePath> DownloadAsync(
-        string feedUrl,
-        string authToken,
-        string packageId,
-        NuGetVersion version,
-        DirectoryPath targetDir,
-        CancellationToken ct = default)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(feedUrl);
-        ArgumentException.ThrowIfNullOrWhiteSpace(authToken);
-        ArgumentException.ThrowIfNullOrWhiteSpace(packageId);
-        ArgumentNullException.ThrowIfNull(version);
-        ArgumentNullException.ThrowIfNull(targetDir);
-        ct.ThrowIfCancellationRequested();
-
-        var repository = CreateRepository(feedUrl, authToken);
-        var resource = await NuGetResources.GetRequiredAsync<FindPackageByIdResource>(repository, ct);
-
-        using var cache = new SourceCacheContext { NoCache = true };
-
-        var fileName = $"{packageId}.{version.ToNormalizedString()}.nupkg";
-        var targetPath = targetDir.CombineWithFilePath(fileName);
-
-        _cakeContext.EnsureDirectoryExists(targetDir);
-
-        // FileMode.Create truncates a stale partial file from a prior failed download.
-        var targetFile = _cakeContext.FileSystem.GetFile(targetPath);
-        await using var fileStream = targetFile.Open(FileMode.Create, FileAccess.Write, FileShare.None);
-        var copied = await resource.CopyNupkgToStreamAsync(packageId, version, fileStream, cache, NullLogger.Instance, ct);
-
-        if (!copied)
-        {
-            throw new InvalidOperationException(
-                $"NuGet feed at '{feedUrl}' could not stream '{packageId}' {version.ToNormalizedString()}. " +
-                "Verify the package was published and the auth token has read:packages scope.");
-        }
-
-        _log.Verbose("NuGetProtocolFeedClient downloaded '{0}' {1} -> '{2}'.", packageId, version.ToNormalizedString(), targetPath.FullPath);
-
-        return targetPath;
-    }
 
     public async Task PushAsync(
         string feedUrl,

@@ -77,9 +77,6 @@ public sealed partial class HarvestStatusRepository(
             {
                 PrimaryFilesCount = statistics.PrimaryFiles.Count,
                 RuntimeFilesCount = statistics.RuntimeFiles.Count,
-                LicenseFilesCount = statistics.LicenseFiles.Count,
-                DeployedPackagesCount = statistics.DeployedPackages.Count,
-                FilteredPackagesCount = statistics.FilteredPackages.Count,
                 Forwarder = statistics.Forwarder,
                 InstalledFiles = statistics.PrimaryFiles
                     .Concat(statistics.RuntimeFiles)

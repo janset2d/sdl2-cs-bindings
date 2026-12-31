@@ -290,7 +290,7 @@ namespace Tools
             await Shared.WriteLocalPropsAsync(repoRoot, packagesDir, versions);
 
             AnsiConsole.MarkupLine("[green]Janset.Local.props written to[/] [cyan]build/msbuild/Janset.Local.props[/]");
-            AnsiConsole.MarkupLine("[green]versions.json produced by ResolveVersions at[/] [cyan]artifacts/resolve-versions/versions.json[/]");
+            AnsiConsole.MarkupLine("[green]versions.json produced by ResolveVersionsFromManifest at[/] [cyan]artifacts/resolve-versions/versions.json[/]");
 
             return true;
         }
@@ -1165,6 +1165,7 @@ namespace Tools
             var result = await Cli.Wrap("dotnet")
                 .WithArguments(fullArgs)
                 .WithWorkingDirectory(repoRoot)
+                .WithEnvironmentVariables(OwnBuildWorkers(repoRoot))
                 .WithStandardOutputPipe(PipeTarget.ToDelegate(line => Console.Out.WriteLine(line)))
                 .WithStandardErrorPipe(PipeTarget.ToDelegate(line => Console.Error.WriteLine(line)))
                 .WithValidation(CommandResultValidation.None)
@@ -1435,76 +1436,6 @@ namespace Tools
             public bool Succeeded => ExitCode == 0;
         }
 
-        /// <summary>Run a Cake target without per-step log persistence (used by setup).</summary>
-        public static async Task<bool> RunCakeStepAsync(
-            List<StepResult> results, string repoRoot, string label, IReadOnlyList<string> cakeArgs, bool verbose)
-        {
-            var stepNumber = results.Count + 1;
-            AnsiConsole.Write(new Rule(string.Create(CultureInfo.CurrentCulture, $"[yellow]{stepNumber:00}. {Markup.Escape(label)}[/]")).RuleStyle("grey").LeftJustified());
-
-            var fullArgs = BuildCakeArgList(repoRoot, cakeArgs);
-            var displayCommand = "dotnet " + string.Join(' ', fullArgs.Select(QuoteArg));
-            AnsiConsole.MarkupLine($"[grey]cmd:[/] [cyan]{Markup.Escape(displayCommand)}[/]");
-
-            var stopwatch = Stopwatch.StartNew();
-            CommandResult result;
-
-            if (verbose)
-            {
-                // Per-step log under a run-specific subdir so concurrent setup invocations
-                // never overwrite each other's log files.
-                var runId = DateTimeOffset.UtcNow.ToString("yyyyMMddTHHmmssZ", CultureInfo.InvariantCulture);
-                var logPath = Path.Combine(repoRoot, ".logs", "tools", $"setup-{runId}",
-                    string.Create(CultureInfo.InvariantCulture, $"{stepNumber:00}-{SanitizeForFile(label)}.log"));
-                var logDir = Path.GetDirectoryName(logPath)!;
-
-                if (!Directory.Exists(logDir))
-                {
-                    Directory.CreateDirectory(logDir);
-                }
-
-                result = await Cli.Wrap("dotnet")
-                    .WithArguments(fullArgs)
-                    .WithWorkingDirectory(repoRoot)
-                    .WithStandardOutputPipe(CreateLineLogPipe(logPath, Console.Out))
-                    .WithStandardErrorPipe(CreateLineLogPipe(logPath, Console.Error))
-                    .WithValidation(CommandResultValidation.None)
-                    .ExecuteAsync();
-            }
-            else
-            {
-                // Explicit null-stream pipes prevent the child process from deadlocking
-                // when it writes enough stdout/stderr to fill the OS pipe buffer.
-                // CliWrap's default PipeTarget.Null does not open the stream at all,
-                // which is functionally equivalent for most processes but risky for
-                // high-output Cake targets. See https://github.com/Tyrrrz/CliWrap/issues/145.
-                result = await Cli.Wrap("dotnet")
-                    .WithArguments(fullArgs)
-                    .WithWorkingDirectory(repoRoot)
-                    .WithStandardOutputPipe(PipeTarget.ToStream(Stream.Null))
-                    .WithStandardErrorPipe(PipeTarget.ToStream(Stream.Null))
-                    .WithValidation(CommandResultValidation.None)
-                    .ExecuteAsync();
-            }
-
-            stopwatch.Stop();
-            var stepResult = new StepResult(label, result.ExitCode, stopwatch.Elapsed);
-            results.Add(stepResult);
-
-            if (stepResult.Succeeded)
-            {
-                AnsiConsole.MarkupLine(string.Create(CultureInfo.CurrentCulture, $"[green]OK[/]   ({stopwatch.Elapsed.TotalSeconds:F1}s)"));
-            }
-            else
-            {
-                AnsiConsole.MarkupLine(string.Create(CultureInfo.CurrentCulture, $"[red]FAIL[/] ({stopwatch.Elapsed.TotalSeconds:F1}s)"));
-            }
-
-            AnsiConsole.WriteLine();
-
-            return stepResult.Succeeded;
-        }
-
         /// <summary>Run a Cake target WITH per-step log. Returns true if step passed.</summary>
         public static async Task<bool> RunCakeStepWithLogAsync(
             List<StepResult> results, string repoRoot, string logDir, string label, IReadOnlyList<string> cakeArgs, bool verbose)
@@ -1522,6 +1453,7 @@ namespace Tools
             var result = await Cli.Wrap("dotnet")
                 .WithArguments(fullArgs)
                 .WithWorkingDirectory(repoRoot)
+                .WithEnvironmentVariables(OwnBuildWorkers(repoRoot))
                 .WithStandardOutputPipe(CreateLineLogPipe(logPath, verbose ? Console.Out : null))
                 .WithStandardErrorPipe(CreateLineLogPipe(logPath, verbose ? Console.Error : null))
                 .WithValidation(CommandResultValidation.None)
@@ -1546,6 +1478,10 @@ namespace Tools
 
             return stepResult.Succeeded;
         }
+
+        /// <summary>MSBuild connects only to workers with the same value. A worker of another checkout can end in the middle of a build and fail it without a message.</summary>
+        private static Dictionary<string, string?> OwnBuildWorkers(string repoRoot) =>
+            new(StringComparer.Ordinal) { ["MSBUILDNODEHANDSHAKESALT"] = Environment.GetEnvironmentVariable("MSBUILDNODEHANDSHAKESALT") ?? repoRoot };
 
         private static List<string> BuildCakeArgList(string repoRoot, IReadOnlyList<string> cakeArgs)
         {

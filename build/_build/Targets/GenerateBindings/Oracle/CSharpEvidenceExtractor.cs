@@ -62,7 +62,6 @@ internal static class CSharpEvidenceExtractor
             import.NativeLibrary,
             import.Kind,
             GetAccessibility(method.Modifiers),
-            GetContainingType(method),
             GetContainingTypePath(method),
             GetContainingTypeAccessibilities(method),
             GetNamespaceName(method),
@@ -92,7 +91,6 @@ internal static class CSharpEvidenceExtractor
         => new(
             property.Identifier.ValueText,
             "Property",
-            GetContainingType(property),
             GetNamespaceName(property),
             property.SyntaxTree.FilePath);
 
@@ -103,7 +101,6 @@ internal static class CSharpEvidenceExtractor
             yield return new ConstantEvidence(
                 variable.Identifier.ValueText,
                 "Field",
-                GetContainingType(field),
                 GetNamespaceName(field),
                 field.SyntaxTree.FilePath)
             {
@@ -318,9 +315,6 @@ internal static class CSharpEvidenceExtractor
 
         return "";
     }
-
-    private static string GetContainingType(SyntaxNode node)
-        => node.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText ?? "";
 
     private static string GetContainingTypePath(SyntaxNode node)
     {
