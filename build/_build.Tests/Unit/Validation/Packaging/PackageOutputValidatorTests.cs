@@ -515,16 +515,14 @@ public sealed partial class PackageOutputValidatorTests
         string? symbolChange = null,
         string[]? promised = null)
     {
-        var all = ManifestFixture.RealManifest.Runtimes;
-        var selected = promised?.Select(rid => all.Single(runtime => runtime.Rid == rid));
-        var manifest = ManifestFixture.CreateTestManifestConfig() with { Runtimes = selected is null ? all : [.. selected] };
+        var runtimes = promised?.Select(rid => ManifestFixture.RealManifest.Runtimes.Single(runtime => runtime.Rid == rid)) ?? ManifestFixture.RealManifest.Runtimes;
+        var manifest = ManifestFixture.CreateTestManifestConfig() with { Runtimes = [.. runtimes] };
         var readmePath = EnsureReadme(world, manifest);
-        var id = FamilyIdentifierConventions.ManagedPackageId(family.Name);
-        await AddManagedAssetsAsync(world.FileSystem.GetFile(artifacts.ManagedPackage), id, "dll", symbolChange);
+        await AddManagedAssetsAsync(world.FileSystem.GetFile(artifacts.ManagedPackage), family.Name, "dll", symbolChange);
 
         if (world.FileSystem.GetFile(artifacts.ManagedSymbolsPackage) is { Exists: true } symbols)
         {
-            await AddManagedAssetsAsync(symbols, id, "pdb", symbolChange);
+            await AddManagedAssetsAsync(symbols, family.Name, "pdb", symbolChange);
         }
 
         return await validator.ValidateAsync(

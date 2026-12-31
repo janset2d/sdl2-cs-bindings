@@ -5,6 +5,7 @@ using Build.Data.NativePackageMetadata;
 using Build.Data.PackageFeed;
 using Build.Data.Versions;
 using Build.Host.Paths;
+using Build.Tools.Git;
 using Cake.Core;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -34,6 +35,7 @@ public static class ServiceCollectionExtensions
             return new VersionFileRepository(context);
         });
 
+        services.AddSingleton<GitCheckout>();
         services.AddSingleton<IHarvestStatusRepository, HarvestStatusRepository>();
         services.AddSingleton<IHarvestManifestRepository, HarvestManifestRepository>();
         services.AddSingleton<INativePackageMetadataRepository, NativePackageMetadataRepository>();

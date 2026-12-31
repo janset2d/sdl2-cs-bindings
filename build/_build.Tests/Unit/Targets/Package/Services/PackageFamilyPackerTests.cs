@@ -21,27 +21,18 @@ public sealed class PackageFamilyPackerTests
     private static readonly PackageSource Local = new(new string('b', 40), false, null);
 
     [Test]
-    public async Task PackAsync_Should_Throw_When_ManagedProject_Path_Empty()
+    [Arguments("managed_project")]
+    [Arguments("native_project")]
+    public async Task PackAsync_Should_Name_The_Missing_Project_Path(string field)
     {
         var (packer, _, _) = BuildPacker();
-        var family = TestFamily(name: "sdl2-core", managedProject: null, nativeProject: "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj");
+        var manifest = ManifestFixture.CreateTestManifestConfig();
+        var core = manifest.PackageFamilies.Single(item => item.Name == "sdl2-core");
+        var family = field == "managed_project" ? core with { ManagedProject = null } : core with { NativeProject = null };
 
-        var ex = await Assert.ThrowsAsync<CakeException>(async () =>
-            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), Local, "Release", CancellationToken.None));
+        var ex = await Assert.ThrowsAsync<CakeException>(() => packer.PackAsync(manifest, family, ManifestFixture.CreateTestVersions(), Local, "Release", CancellationToken.None));
 
-        await Assert.That(ex!.Message).Contains("missing manifest field 'managed_project'");
-    }
-
-    [Test]
-    public async Task PackAsync_Should_Throw_When_NativeProject_Path_Empty()
-    {
-        var (packer, _, _) = BuildPacker();
-        var family = TestFamily(name: "sdl2-core", managedProject: "src/SDL2.Core/SDL2.Core.csproj", nativeProject: null);
-
-        var ex = await Assert.ThrowsAsync<CakeException>(async () =>
-            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), Local, "Release", CancellationToken.None));
-
-        await Assert.That(ex!.Message).Contains("missing manifest field 'native_project'");
+        await Assert.That(ex!.Message).Contains($"missing manifest field '{field}'");
     }
 
     [Test]
@@ -131,13 +122,14 @@ public sealed class PackageFamilyPackerTests
         packageOutputValidator
             .ValidateAsync(
             Arg.Any<PackageFamilyConfig>(),
-            Arg.Do<PackageArtifacts>(artifacts => validated?.Add(artifacts)),
+            Arg.Any<PackageArtifacts>(),
             Arg.Any<PackageFamilyVersionSet>(),
             Arg.Any<string>(),
             Arg.Any<EvaluatedProjectMetadata>(),
             Arg.Any<ManifestConfig>(),
             Arg.Any<FilePath>())
-            .Returns(outputValidatorReport ?? ValidationReport.Empty);
+            .Returns(outputValidatorReport ?? ValidationReport.Empty)
+            .AndDoes(call => validated?.Add(call.Arg<PackageArtifacts>()));
 
         var harvestReadinessValidator = Substitute.For<IHarvestReadinessValidator>();
         harvestReadinessValidator

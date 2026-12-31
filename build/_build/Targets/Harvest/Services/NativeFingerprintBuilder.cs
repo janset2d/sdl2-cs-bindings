@@ -10,7 +10,7 @@ using Cake.Git;
 
 namespace Build.Targets.Harvest.Services;
 
-public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService paths, VcpkgAbiReader reader, Func<string>? resolveCommit = null, Func<bool>? readStatus = null)
+public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService paths, VcpkgAbiReader reader, GitCheckout checkout, Func<string>? resolveCommit = null)
 {
     internal async Task<NativeFingerprint> CaptureAsync(BinaryClosure closure, DeploymentStatistics statistics, CancellationToken ct)
     {
@@ -23,7 +23,7 @@ public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService 
         var commit = (resolveCommit is null ? context.GitLogTip(paths.RepoRoot)?.Sha : resolveCommit())
             ?? throw new InvalidDataException($"Missing source commit for {port.PackageName}.");
         ct.ThrowIfCancellationRequested();
-        var changed = GitCheckout.HasChanges(context, paths.RepoRoot, readStatus);
+        var changed = checkout.HasChanges();
         var files = new List<NativeFile>();
 
         foreach (var file in statistics.PrimaryFiles)
