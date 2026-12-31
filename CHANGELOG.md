@@ -1,6 +1,17 @@
 # Janset.SDL2 changelog
 
-## preview.2 (unreleased)
+## [preview.2](https://github.com/janset2d/sdl2-cs-bindings/releases/tag/sdl2-2.32.0-preview.2)
+
+| Managed package | Package version | Bundled library |
+|---|---|---|
+| Janset.SDL2.Core | 2.32.0-preview.2 | SDL2 2.32.10 |
+| Janset.SDL2.Image | 2.8.0-preview.2 | SDL2_image 2.8.12 |
+| Janset.SDL2.Mixer | 2.8.0-preview.2 | SDL2_mixer 2.8.2 |
+| Janset.SDL2.Ttf | 2.24.0-preview.2 | SDL2_ttf 2.24.0 |
+| Janset.SDL2.Gfx | 1.1.0-preview.2 | SDL2_gfx 1.1.0 |
+| Janset.SDL2.Net | 2.2.0-preview.2 | SDL2_net 2.2.0 |
+
+The versions of the bundled libraries, the supported systems and the frameworks are those of preview.1.
 
 ### Upgrading from preview.1
 
@@ -83,6 +94,29 @@ copies them on build and publish, so your build no longer needs to run `tar`.
 JPEG files open now. With preview.1 `IMG_Load` returned nothing for every JPEG on an
 Intel Mac, and `IMG_GetError` said `JPEG loading error`. TIFF files with JPEG inside
 failed there too. Other systems, Apple Silicon included, were not affected.
+
+### Which native libraries changed
+
+Compared file by file with preview.1, six libraries on seven systems:
+
+- **Windows:** all six changed, because they no longer need the Visual C++ Redistributable.
+- **SDL2 and SDL2_ttf:** changed on every system, by the two repairs above.
+- **SDL2_image on Intel Macs:** changed, by the JPEG repair.
+- **The other 15 did not change.** SDL2_mixer, SDL2_gfx and SDL2_net on Linux and macOS have the same bytes.
+  SDL2_image on Linux and Apple Silicon differs only in the build date that it contains.
+
+New beside SDL2 on Linux and macOS is a small `libSDL2.so` or `libSDL2.dylib`. It only leads .NET to the real library.
+
+### Known limitations
+
+These three of preview.1 remain:
+
+- MIDI playback on Linux needs instrument patches and a TiMidity configuration.
+  The packages contain no instruments.
+- For scripts such as Arabic, set the font's script and text direction so
+  SDL_ttf joins the letters correctly.
+- In 32-bit processes on Windows, .NET 11.0.0 and 11.0.1 can return an incorrect
+  value from a native call.
 
 ## [preview.1](https://github.com/janset2d/sdl2-cs-bindings/releases/tag/sdl2-2.32.0-preview.1)
 
