@@ -52,7 +52,8 @@ earlier conversation. So the lead sends:
 
 - **With the brief:** the pages from [Task Routing](../../AGENTS.md#task-routing) for the part, and [build/AGENTS.md](../../build/AGENTS.md)
   for work under [build](../../build/), because workers started at the repository root may not load those scoped rules; the
-  maintainer's decisions about the part in his own words, as far as the canon does not have them; the approved price.
+  maintainer's decisions about the part in his own words, as far as the canon does not have them; the approved price;
+  the skills that the part needs, and what semantic navigation such as Roslynk has to show.
   For each part, name the maintainer's words or the recorded decision that authorizes it, the supported user or contributor who would
   notice its absence, and the one-time and recurring costs. An issue or a plan alone grants no authority.
 - **While the work runs:** every new rule or decision of the maintainer, and every change on `master` that touches the part.
@@ -79,6 +80,7 @@ Follow these steps before delegating as lead, before the first edit as writer an
    in the existing tool or repository output. If that output already meets
    the need, remove the duplicate.
 
+The lead assigns and reviews. Apart from small corrections, the hands-on work stays with the writer.
 The lead reads the writer's list before the first edit. An agent that cannot read this much gets no work, and a part whose existing code the
 lead cannot name is not ready to hand over.
 
@@ -143,11 +145,14 @@ A question about the design also brings these answers:
    made for one function needs the reason why no rule can serve it.
 
 The price and the plain alternative stand beside the recommendation. Count the price in the style of this repository and
-not in that of the trial. For the tests, name the cases first and count their data too. Work that passes an approved number by a
-quarter stops until the maintainer, or the lead who set it, has seen the new one.
+not in that of the trial. For the tests, name the cases first and count their data too. Work that would pass an
+approved number stops and reports the real cost to the lead. Within the agreed scope, the lead may approve the first increase of a
+job, up to 20 %. A larger one and every later one, however small, need the maintainer. Count across all parts and sessions of the job.
 
 When a recorded decision is reopened, an agent that is new to the question does the research. It reads that decision
 last, after it wrote down its own conclusion, because whoever knows the decision tends to confirm it.
+For the same reason a second adviser writes an opinion before seeing the others, and leaves the final review of a design
+they helped to shape to somebody else.
 
 ## Claims about SDL and the tools
 
