@@ -1,6 +1,6 @@
 # Documentation
 
-Date: 2026-12-29
+Date: 2026-12-31
 
 The general rules here are the text of [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the
 names of this repository. The companion repository, the moves, the repository gates and the packed README are its own.

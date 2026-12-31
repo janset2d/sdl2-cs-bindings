@@ -86,6 +86,7 @@ public sealed partial class PipelineStepsGateTests
         await Assert.That(steps.SkipWhile(step => step != diff)).Contains(check);
         await Assert.That(steps.SkipWhile(step => step != check)).Contains("name: Keep the dump of a test host that hung\n        if: failure()\n        " +
             "uses: actions/upload-artifact@v7\n        with:\n          name: hang-generation\n          path: '**/TestResults/*_hang.*'\n          if-no-files-found: ignore");
+        await Assert.That(string.Join('\n', steps)).Matches(@"failure\(\)\s+run: mkdir -p (artifacts/linux-runtime-smoke) && sudo chown -R ""\$\(id -u\)"" \1\nname: Keep the");
     }
 
     [Test]
