@@ -33,6 +33,6 @@ public sealed class DumpbinDependentsTool(ICakeContext cakeContext) : DumpbinToo
 
         Run(settings, builder, processSettings, process => output = process.GetStandardOutput());
 
-        return output.Any() ? string.Join(Environment.NewLine, output) : null;
+        return output.Any() ? string.Join('\n', output) : null;
     }
 }

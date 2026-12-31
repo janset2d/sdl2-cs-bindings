@@ -27,7 +27,7 @@ public sealed class WindowsDumpbinScanner(ICakeContext context, IRuntimeProfile 
         };
 
         var rawOutput = await Task.Run(() => _context.DumpbinDependents(dumpbinSettings) ?? string.Empty, ct);
-        var dependentDllNames = ExtractDependentDlls(rawOutput.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries));
+        var dependentDllNames = ExtractDependentDlls(rawOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries));
 
         if (dependentDllNames.Count == 0)
         {

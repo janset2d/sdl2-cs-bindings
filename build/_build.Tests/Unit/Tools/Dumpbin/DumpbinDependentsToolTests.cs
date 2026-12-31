@@ -23,7 +23,7 @@ public sealed class DumpbinDependentsToolTests
 
         var output = tool.RunDependents(settings);
 
-        await Assert.That(output).IsEqualTo($"SDL2.dll{Environment.NewLine}zlib1.dll");
+        await Assert.That(output).IsEqualTo("SDL2.dll\nzlib1.dll");
 
         var invocation = world.ProcessInvocations.Single();
         var renderedArgs = invocation.Arguments;
