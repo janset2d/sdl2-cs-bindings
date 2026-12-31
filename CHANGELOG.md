@@ -51,6 +51,11 @@ A handle such as `SDL_Window` prints its address, for example `0x1F0A2C40`, and
 A program for a framework that we do not support, such as .NET 8, gets the build warning `JANSET_SDL_FRAMEWORK_UNSUPPORTED`.
 [The README](https://github.com/janset2d/sdl2-cs-bindings/blob/master/README.md#platform-support) lists the supported ones and shows how to turn the warning off.
 
+### Windows
+
+On Windows 10 and newer there is nothing to install beside your program any more. The native libraries of preview.1 needed the
+Microsoft Visual C++ Redistributable, and nothing said so: without it the first SDL call failed with a `DllNotFoundException`.
+
 ### Linux and macOS
 
 The packages now carry the native libraries as ordinary files. The .NET SDK

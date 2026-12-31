@@ -145,8 +145,6 @@
         "d3d11.dll",
         "dxgi.dll",
         "ucrtbase.dll",
-        "msvcp*.dll",
-        "vcruntime*.dll",
         "api-ms-win-*.dll"
       ]
     },

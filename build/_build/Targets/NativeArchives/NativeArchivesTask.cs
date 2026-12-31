@@ -115,13 +115,11 @@ public sealed class NativeArchivesTask(
 
             """;
 
-        var runtime = MatrixOutput.IsDestination(rid) ? string.Empty : $"\nThe DLL needs the Microsoft Visual C++ Redistributable for {rid.Split('-')[^1]}.\n";
-
         return $"""
             {library.Name} {library.VcpkgVersion} for {rid}
 
             The native library of the NuGet package {package}, for programs outside of .NET. No support of its own.
-            {needs}{runtime}
+            {needs}
             The licenses of everything inside are in the folder licenses.
 
             Commit {commit}
