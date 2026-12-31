@@ -37,6 +37,8 @@ Samples are separate work. Low-level SDL semantics and resource ownership remain
 | Janset.SDL2.Gfx | Graphics primitives and rotozoom; a `...Color` function takes `0xRRGGBBAA` |
 | Janset.SDL2.Net | TCP and UDP sockets over IPv4 |
 
+The native SDL2 and SDL2_ttf in our packages carry one repair of our own each. [Repairs that we carry](https://github.com/janset2d/sdl2-cs-bindings/blob/master/docs/architecture/native-build.md#repairs-that-we-carry) names both.
+
 Planned SDL3 coverage is Core, Image, Mixer and Ttf; it will coexist
 with SDL2 rather than replacing the SDL2 package identities.
 

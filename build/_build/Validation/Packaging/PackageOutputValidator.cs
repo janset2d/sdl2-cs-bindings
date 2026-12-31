@@ -205,7 +205,7 @@ public sealed class PackageOutputValidator(
             var rawXml = await reader.ReadToEndAsync();
             var document = XDocument.Parse(rawXml, LoadOptions.PreserveWhitespace);
 
-            return new PackageNuspec(document, rawXml);
+            return new PackageNuspec(document);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or System.Xml.XmlException)
         {
@@ -982,5 +982,5 @@ public sealed class PackageOutputValidator(
 
     private sealed record DependencyContract(string Version, string? Include, string? Exclude);
 
-    private sealed record PackageNuspec(XDocument Document, string RawXml);
+    private sealed record PackageNuspec(XDocument Document);
 }

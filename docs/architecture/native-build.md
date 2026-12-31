@@ -35,6 +35,9 @@ Unix builds hide dependency symbols; Linux also fixes ELF rpaths.
 Every triplet builds only the release configuration.
 The macOS triplets fix the oldest system at 11.0, the first one on Apple Silicon. Otherwise each library would ask
 for the macOS version of its build machine.
+They also name the macOS SDK, because [CMake 4](https://cmake.org/cmake/help/latest/variable/CMAKE_OSX_SYSROOT.html) no longer does. Without
+a name Apple's `/usr/bin/cc` puts `/usr/local/include` before vcpkg's headers. Homebrew installs there on Intel Macs, and
+a library compiled with its headers and linked with vcpkg's can fail at run time.
 Runtime rows have no strategy field; there is no strategy CLI switch.
 
 Harvest derives the binary closure from actual binaries and vcpkg metadata. It does not use a
@@ -98,6 +101,19 @@ Harvest takes the copyright file of every vcpkg package that is linked into a li
 missing. A satellite leaves the licenses of SDL2 to the core package. An SDL library also compiles code of others that
 is part of its own source, such as TiMidity in SDL2_mixer. Those notices, and the credits that FreeType and libjpeg-turbo ask for, are in
 the `licenses` folder of each [native project](../../src/native/). Consolidation and package validation must not drop any of them.
+
+## Repairs that we carry
+
+Two libraries differ from their pinned release by a change of our own. The maintainer decided on 2026-12-31 to carry both,
+because without them a call that C# allows can end the process or damage memory:
+
+| Library | What the release does | What ours does |
+|---|---|---|
+| SDL 2.32.10 | The software renderer puts the colors of an NV12 or NV21 rectangle with an odd start in the wrong place, for some rectangles behind its own memory ([#303](https://github.com/janset2d/sdl2-cs-bindings/issues/303)) | The color plane starts at `y / 2` and `x / 2`, as in SDL's OpenGL, Direct3D 11 and Metal renderers. An even start gives the same result as the release |
+| SDL_ttf 2.24.0 | A negative face index ends the process ([#207](https://github.com/janset2d/sdl2-cs-bindings/issues/207)) | It opens the first face, as in SDL_ttf 3.2.2 |
+
+Each repair is a patch in an [overlay port](../../vcpkg-overlay-ports/README.md). It goes as soon as the pinned release has the
+repair itself. A test in the ABI suite fails when a patch gets lost.
 
 ## .NET Framework consumers
 

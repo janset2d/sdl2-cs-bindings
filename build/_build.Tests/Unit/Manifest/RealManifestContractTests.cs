@@ -45,7 +45,6 @@ public sealed class RealManifestContractTests
         {
             await Assert.That(lib.VcpkgVersion).IsNotNull();
             await Assert.That(lib.VcpkgVersion.Split('.').Length).IsGreaterThanOrEqualTo(3);
-            await Assert.That(lib.NativeLibName).IsNotNull();
             await Assert.That(lib.PrimaryBinaries.Count).IsGreaterThanOrEqualTo(1);
         }
     }

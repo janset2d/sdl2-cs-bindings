@@ -6,7 +6,7 @@ public static class DumpbinOptions
 {
     public static readonly Option<List<string>> DllOption = new("--dll")
     {
-        Description = "The list of DLLs to dump. If not specified, all DLLs in the current directory will be dumped.",
+        Description = "A native library to analyze, repeated for more. Otool-Analyze takes the libraries that vcpkg installed when there is none.",
         Arity = ArgumentArity.OneOrMore,
     };
 }

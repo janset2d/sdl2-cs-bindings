@@ -7,7 +7,7 @@ using Build.Data.NativePackageMetadata;
 using Build.Data.PackageFeed;
 using Build.Data.Versions;
 using Build.Host;
-using Build.Targets.GenerateMatrix.Models;
+using Build.Host.Runtime;
 using Build.Targets.NativeArchives.Services;
 using Build.Validation.Conventions;
 using Build.Validation.Packaging;
@@ -64,7 +64,7 @@ public sealed class NativeArchivesTask(
     private static string FolderName(LibraryManifest library, string rid) => $"{library.Name}-{library.VcpkgVersion}-{rid}";
 
     private static string FileName(LibraryManifest library, string rid) =>
-        FolderName(library, rid) + (MatrixOutput.IsDestination(rid) ? ".tar.gz" : NativeArchiveWriter.ZipExtension);
+        FolderName(library, rid) + (RuntimeProfile.FamilyOf(rid) == RuntimeFamily.Windows ? NativeArchiveWriter.ZipExtension : ".tar.gz");
 
     private static async Task<List<NativeArchiveWriter.Entry>> ReadFilesAsync(
         ZipArchive package, string rid, NativeFingerprint fingerprint, IEnumerable<string> rids, CancellationToken ct)
@@ -121,6 +121,7 @@ public sealed class NativeArchivesTask(
             The native library of the NuGet package {package}, for programs outside of .NET. No support of its own.
             {needs}
             The licenses of everything inside are in the folder licenses.
+            What we changed against the original releases: https://github.com/janset2d/sdl2-cs-bindings/blob/{commit}/docs/architecture/native-build.md#repairs-that-we-carry
 
             Commit {commit}
             {run}

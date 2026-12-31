@@ -15,10 +15,10 @@ public sealed class HeaderSetFingerprintCalculatorTests
         var calculator = new HeaderSetFingerprintCalculator(world.CakeContext);
 
         world.WithTextFile(header, "line1\r\nline2\r\n");
-        var crlf = await calculator.ComputeAsync(new ResolvedHeaderSet(includeRoot, includeRoot.Combine("synthetic"), sdl2Root, [header]));
+        var crlf = await calculator.ComputeAsync(new ResolvedHeaderSet(includeRoot, includeRoot.Combine("synthetic"), [header]));
 
         world.WithTextFile(header, "line1\nline2\n");
-        var lf = await calculator.ComputeAsync(new ResolvedHeaderSet(includeRoot, includeRoot.Combine("synthetic"), sdl2Root, [header]));
+        var lf = await calculator.ComputeAsync(new ResolvedHeaderSet(includeRoot, includeRoot.Combine("synthetic"), [header]));
 
         await Assert.That(lf.Hash).IsEqualTo(crlf.Hash);
         await Assert.That(lf.HeaderCount).IsEqualTo(1);
@@ -31,7 +31,7 @@ public sealed class HeaderSetFingerprintCalculatorTests
             .WithTextFile("include/SDL2/A.h", "alpha")
             .WithTextFile("supplemental/Extra.h", "extra");
         var include = world.RepoRoot.Combine("include");
-        var headers = new ResolvedHeaderSet(include, world.RepoRoot.Combine("supplemental"), include.Combine("SDL2"),
+        var headers = new ResolvedHeaderSet(include, world.RepoRoot.Combine("supplemental"),
             [include.CombineWithFilePath("SDL2/A.h")]);
         var calculator = new HeaderSetFingerprintCalculator(world.CakeContext);
         var before = await calculator.ComputeAsync(headers);
@@ -50,7 +50,7 @@ public sealed class HeaderSetFingerprintCalculatorTests
             .WithTextFile("include/SDL2/A.h", "alpha")
             .WithTextFile("supplemental/Extra.h", "extra");
         var include = world.RepoRoot.Combine("include");
-        var headers = new ResolvedHeaderSet(include, world.RepoRoot.Combine("supplemental"), include.Combine("SDL2"),
+        var headers = new ResolvedHeaderSet(include, world.RepoRoot.Combine("supplemental"),
             [include.CombineWithFilePath("SDL2/A.h")]);
         var calculator = new HeaderSetFingerprintCalculator(world.CakeContext);
         var before = await calculator.ComputeAsync(headers);
@@ -69,7 +69,7 @@ public sealed class HeaderSetFingerprintCalculatorTests
         var include = world.RepoRoot.Combine("include");
         var a = include.CombineWithFilePath("SDL2/A.h");
         var z = include.CombineWithFilePath("SDL2/Z.h");
-        var headers = new ResolvedHeaderSet(include, world.RepoRoot.Combine("supplemental"), include.Combine("SDL2"), [z, a]);
+        var headers = new ResolvedHeaderSet(include, world.RepoRoot.Combine("supplemental"), [z, a]);
         var calculator = new HeaderSetFingerprintCalculator(world.CakeContext);
         var before = await calculator.ComputeAsync(headers);
         var after = await calculator.ComputeAsync(headers with { Headers = [a, z] });

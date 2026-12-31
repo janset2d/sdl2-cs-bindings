@@ -88,12 +88,10 @@ public sealed class CsprojPackContractValidatorTests
         var family = new PackageFamilyConfig
         {
             Name = "sdl2-image",
-            TagPrefix = "sdl2-image",
             ManagedProject = "src/SDL2.Image/SDL2.Image.csproj",
             NativeProject = "src/native/SDL2.Image.Native/SDL2.Image.Native.csproj",
             LibraryRef = "SDL2_image",
             DependsOn = ImmutableList<string>.Empty,
-            ChangePaths = ImmutableList<string>.Empty,
         };
         var (validator, repoRoot, manifest) = Arrange([family], _ => { });
 
@@ -108,12 +106,10 @@ public sealed class CsprojPackContractValidatorTests
         var family = new PackageFamilyConfig
         {
             Name = "sdl2-image",
-            TagPrefix = "sdl2-image",
             ManagedProject = null,
             NativeProject = null,
             LibraryRef = "SDL2_image",
             DependsOn = ["sdl2-mythical-typo"],
-            ChangePaths = ImmutableList<string>.Empty,
         };
         var (validator, repoRoot, manifest) = Arrange([family], _ => { });
 
@@ -128,12 +124,10 @@ public sealed class CsprojPackContractValidatorTests
         var family = new PackageFamilyConfig
         {
             Name = "sdl2-image",
-            TagPrefix = "sdl2-image",
             ManagedProject = null,
             NativeProject = null,
             LibraryRef = "SDL2_unknown_lib",
             DependsOn = ImmutableList<string>.Empty,
-            ChangePaths = ImmutableList<string>.Empty,
         };
         var (validator, repoRoot, manifest) = Arrange([family], _ => { });
 
@@ -149,12 +143,10 @@ public sealed class CsprojPackContractValidatorTests
         var family = new PackageFamilyConfig
         {
             Name = "sdl2-image",
-            TagPrefix = "sdl2-image",
             ManagedProject = managed.Path,
             NativeProject = native.Path,
             LibraryRef = "SDL2_image",
             DependsOn = ImmutableList<string>.Empty,
-            ChangePaths = ImmutableList<string>.Empty,
         };
 
         return Arrange([family], builder =>
