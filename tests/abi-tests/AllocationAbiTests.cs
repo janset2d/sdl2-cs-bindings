@@ -76,9 +76,12 @@ public sealed class AllocationAbiTests
         yield return ("optional text, given", () => SDL_SetHint("JANSET_ALLOCATION", Text), null);
         yield return ("optional text, left out", () => SDL_SetHint("JANSET_ALLOCATION_NONE", value: null), null);
 
-        // The environment would win over a hint of a lower priority.
-        SDL_SetHintWithPriority("JANSET_ALLOCATION_OUT", Text, SDL_HintPriority.SDL_HINT_OVERRIDE);
-        yield return ("text out, copied", () => SDL_GetHint("JANSET_ALLOCATION_OUT"), Text);
+        // SDL can lose a hint while another thread sets one, so the call sets its own. The environment would win over a lower priority.
+        yield return ("text out, copied", () =>
+        {
+            SDL_SetHintWithPriority("JANSET_ALLOCATION_OUT", Text, SDL_HintPriority.SDL_HINT_OVERRIDE);
+            _ = SDL_GetHint("JANSET_ALLOCATION_OUT") ?? throw new InvalidOperationException("SDL_GetHint returned no text.");
+        }, Text);
         yield return ("text out, copied and freed", () => SDL_GetBasePath(), SDL_GetBasePath());
 
         // The drivers that a test may use name no device, so the output stays without a text.
