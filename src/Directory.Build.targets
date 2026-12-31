@@ -4,6 +4,21 @@
     <Description>$(Description). $(JansetSourceNotice)</Description>
   </PropertyGroup>
 
+  <!-- The links of the packed README lead to the commit of the package, so they still fit years later. Without Git they stay as they are. -->
+  <Target Name="_PinReadmeLinks" BeforeTargets="_GetPackageFiles"
+          DependsOnTargets="_InitializeNuspecRepositoryInformationProperties">
+    <PropertyGroup>
+      <_ReadmeSource>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', 'README.md'))</_ReadmeSource>
+      <_PinnedReadme>$(NuspecOutputPath)README.md</_PinnedReadme>
+    </PropertyGroup>
+    <WriteLinesToFile Condition="'$(RepositoryCommit)' != ''" File="$(_PinnedReadme)" Overwrite="true"
+                      Lines="$([System.IO.File]::ReadAllText('$(_ReadmeSource)').Replace('/blob/master/', '/blob/$(RepositoryCommit)/'))" />
+    <ItemGroup Condition="'$(RepositoryCommit)' != ''">
+      <None Remove="$(_ReadmeSource)" />
+      <None Include="$(_PinnedReadme)" Pack="true" PackagePath="" />
+    </ItemGroup>
+  </Target>
+
   <!--
     G46: .Native projects require an external $(NativePayloadSource) property pointing at a
     staging root that contains runtimes/<rid>/native/ and licenses/ subtrees. The include items

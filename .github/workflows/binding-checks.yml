@@ -61,7 +61,7 @@ jobs:
       - name: Check the generation stamps
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: dotnet run --project build/_build/Build.csproj -c Release -- --target GenerateBindings --check
-      - name: Pack each family, which compares its framework assets
+      - name: Pack each family, which compares its framework assets and the last public version
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: pwsh
         run: |
