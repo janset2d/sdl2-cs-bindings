@@ -114,7 +114,7 @@ List any new dependencies or version changes.
 - [ ] Multi-target behavior (`netstandard2.0` / `net472` differences)
 - [ ] Ownership, cancellation, disposal, and callback lifetime
 - [ ] Security implications (credentials, process lifetime, untrusted files and lengths)
-- [ ] Tests: a real defect that nothing catches, such as a refusal path, or a new test that protects nothing
+- [ ] Tests and checks: which new one can go, and then a real defect that nothing catches
 - [ ] Documentation completeness
 
 ## 📸 Examples
