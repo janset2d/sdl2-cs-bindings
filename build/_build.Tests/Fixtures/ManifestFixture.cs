@@ -16,6 +16,10 @@ public static class ManifestFixture
     /// </summary>
     public static ManifestConfig RealManifest => CachedManifest.Value;
 
+    internal static string[] OrderWithGfxDependingOnImage => ["sdl2-core", "sdl2-image", "sdl2-gfx", "sdl2-mixer", "sdl2-ttf"];
+    internal static ManifestConfig WithGfxDependingOnImage =>
+        RealManifest with { PackageFamilies = [.. RealManifest.PackageFamilies.Select(f => f.Name == "sdl2-gfx" ? f with { DependsOn = ["sdl2-image"] } : f)] };
+
     /// <summary>
     /// Core library entry from real manifest.
     /// </summary>
