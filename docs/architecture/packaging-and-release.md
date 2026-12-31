@@ -23,8 +23,8 @@ the managed-to-native dependency, including for .NET Framework consumers.
 ## Guardrail principles
 
 Fail early and explicitly. Run cross-cutting input checks before the matrix, package checks at pack,
-and consumer checks against actual packages. Critical invariants have independent checks at more
-than one boundary; name the different failure that each one detects. Report the offending input and value; never silently skip a failed check.
+and consumer checks against actual packages. A critical invariant gets a second check at another boundary
+only where that one detects a different failure; name it. Report the offending input and value; never silently skip a failed check.
 
 ### Stage routing
 
