@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.IO.Pipes;
 using Build.Host.Processes;
 using Build.Targets.NativeSmoke.Services;
 using Build.Tests.Fixtures;
@@ -29,6 +31,32 @@ public sealed class HostProcessRunnerTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.StandardOutput).IsEqualTo(HostEnvironmentData.Utf8Payload);
         await Assert.That(result.StandardError).IsEqualTo(HostEnvironmentData.Utf8Payload);
+    }
+
+    /// <summary>The program is a child of the started <c>dotnet run</c>.</summary>
+    [Test]
+    [Timeout(120_000)]
+    public async Task RunAsync_Should_Return_After_The_Whole_Tree_Has_Gone_When_Cancelled(CancellationToken ct)
+    {
+        using var directory = new TempDirectory("janset-waiting-child-");
+        var source = Path.Combine(directory.Path, "child.cs");
+        await File.WriteAllTextAsync(source, HostEnvironmentData.WaitingChildSource, ct);
+        var name = Path.GetFileName(directory.Path);
+        await using var pipe = new NamedPipeServerStream(name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var run = new HostProcessRunner().RunAsync(new HostProcessRequest("dotnet", ["run", "--file", source, "--", name]), cancellation.Token);
+        await pipe.WaitForConnectionAsync(ct);
+        var id = new byte[sizeof(int)];
+        await pipe.ReadExactlyAsync(id, ct);
+        using var child = Process.GetProcessById(BitConverter.ToInt32(id));
+
+        await cancellation.CancelAsync();
+        await Task.WhenAny(run);
+        var gone = child.HasExited;
+        child.Kill();
+
+        await Assert.That(run.Status).IsEqualTo(TaskStatus.Canceled);
+        await Assert.That(gone).IsTrue();
     }
 
     [Test]

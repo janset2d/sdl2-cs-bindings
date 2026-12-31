@@ -20,6 +20,14 @@ public static class HostEnvironmentData
         output.Write(payload);
         error.Write(payload);
         """;
+    public const string WaitingChildSource = """
+        #:property TargetFramework=net10.0
+        #:property PublishAot=false
+        using var pipe = new System.IO.Pipes.NamedPipeClientStream(".", args[0], System.IO.Pipes.PipeDirection.Out);
+        pipe.Connect();
+        pipe.Write(BitConverter.GetBytes(Environment.ProcessId));
+        new ManualResetEvent(false).WaitOne();
+        """;
 
     public static string CacheRoot => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "janset-sdl2", "dotnet-runtime-env");
     public static string RuntimeRoot => System.IO.Path.Combine(CacheRoot, "x86");

@@ -94,7 +94,7 @@ public sealed class NativeSmokeTask(
 
         var request = new NativeSmokeRequest(context.Runtime.Rid);
 
-        await ConfigureAsync(request.Rid);
+        await ConfigureAsync(request.Rid, context.CancellationToken);
 
         if (publish)
         {
@@ -106,7 +106,7 @@ public sealed class NativeSmokeTask(
             }
         }
 
-        await BuildAsync(request.Rid);
+        await BuildAsync(request.Rid, context.CancellationToken);
 
         try
         {
@@ -129,7 +129,7 @@ public sealed class NativeSmokeTask(
         context.Log.Information("NativeSmoke completed successfully for RID '{0}'.", request.Rid);
     }
 
-    private async Task ConfigureAsync(string rid)
+    private async Task ConfigureAsync(string rid, CancellationToken ct)
     {
         _cakeContext.Log.Information("NativeSmoke configure: cmake --preset {0}", rid);
 
@@ -141,7 +141,7 @@ public sealed class NativeSmokeTask(
                 $"-DCMAKE_TOOLCHAIN_FILE={_pathService.VcpkgRoot.CombineWithFilePath("scripts/buildsystems/vcpkg.cmake").FullPath}"],
         };
 
-        await ApplyMsvcEnvironmentAsync(settings, rid);
+        await ApplyMsvcEnvironmentAsync(settings, rid, ct);
         // Cached package directories and compiler settings can refer to another install.
         var preset = _pathService.GetNativeSmokeBuildPresetDir(rid);
         DeleteIfPresent(preset.CombineWithFilePath("CMakeCache.txt"));
@@ -149,7 +149,7 @@ public sealed class NativeSmokeTask(
         _cakeContext.CMake(settings);
     }
 
-    private async Task BuildAsync(string rid)
+    private async Task BuildAsync(string rid, CancellationToken ct)
     {
         // Cake.CMake's CMakeBuildRunner emits `cmake --build <BinaryPath>` unconditionally
         // (BinaryPath is required and validated). Targeting the preset's configured binary
@@ -165,7 +165,7 @@ public sealed class NativeSmokeTask(
             CleanFirst = true,
         };
 
-        await ApplyMsvcEnvironmentAsync(settings, rid);
+        await ApplyMsvcEnvironmentAsync(settings, rid, ct);
         _cakeContext.CMakeBuild(settings);
     }
 
@@ -222,7 +222,7 @@ public sealed class NativeSmokeTask(
     /// Wraps <see cref="MsvcTargetArchExtensions.FromRid"/>'s PlatformNotSupportedException
     /// so an unsupported RID surfaces as a CakeException with operator-actionable context.
     /// </summary>
-    private async Task ApplyMsvcEnvironmentAsync(ToolSettings settings, string rid)
+    private async Task ApplyMsvcEnvironmentAsync(ToolSettings settings, string rid, CancellationToken ct)
     {
         if (!OperatingSystem.IsWindows())
         {
@@ -240,7 +240,7 @@ public sealed class NativeSmokeTask(
             throw new CakeException($"NativeSmoke prereq: {ex.Message}", ex);
         }
 
-        var delta = await _msvcDevEnvironment.ResolveAsync(targetArch);
+        var delta = await _msvcDevEnvironment.ResolveAsync(targetArch, ct);
 
         if (delta.Count == 0)
         {
