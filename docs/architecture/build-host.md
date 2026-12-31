@@ -82,8 +82,7 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
    through dumpbin, ldd or otool, applies manifest system exclusions and checks hybrid-static leak-freeness.
    A library that the tool cannot read and a dependency that does not exist fail the harvest.
    `ArtifactPlanner` plans copies and forwarding libraries for packages under the
-   [Unix naming rule](native-build.md#unix-identity-and-visibility). A separate archive choice retains
-   the original links for native downloads. Harvest selects plain files and records each installed source
+   [Unix naming rule](native-build.md#unix-identity-and-visibility). Harvest selects plain files and records each installed source
    name beside its output name, with the forwarder separate. Dependency inspection reads the real file.
    On every platform it requires a successful harvest receipt for the selected library, RID and triplet.
    **NativeSmoke** runs the C harness against the
@@ -93,7 +92,7 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
 2. **ConsolidateHarvest** merges runtime outputs into the harvest manifest, summary and consolidated licenses
    using stage-replace.
 3. **Package** packs each family at its resolved version and validates nuspec shape, payload, licenses and
-   cross-family resolvability.
+   cross-family resolvability. **NativeArchives** then writes their libraries into archives with the original names and links.
 4. **PackageConsumerSmoke** restores the local packages. It builds and publishes a portable program first,
    then runs a runtime-specific build and publish and a single-file program. It also runs the ABI suite,
    Native AOT and .NET Framework where supported. Executable TFMs come from `$(ExecutableTargetFrameworks)`

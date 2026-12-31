@@ -1,6 +1,6 @@
 # Native Build
 
-Date: 2026-12-30
+Date: 2026-12-31
 
 ## Sources and package boundary
 
@@ -93,8 +93,8 @@ with fluid-soundfont-lite-patches 3.1-37, and Windows with patches beside the pr
 
 Harvest takes the copyright file of every vcpkg package that is linked into a library, and fails when one is
 missing. A satellite leaves the licenses of SDL2 to the core package. An SDL library also compiles code of others that
-is part of its own source, such as TiMidity in SDL2_mixer. Those notices are in the `licenses` folder of each
-[native project](../../src/native/). Consolidation and package validation must not drop any of them.
+is part of its own source, such as TiMidity in SDL2_mixer. Those notices, and the credits that FreeType and libjpeg-turbo ask for, are in
+the `licenses` folder of each [native project](../../src/native/). Consolidation and package validation must not drop any of them.
 
 ## .NET Framework consumers
 

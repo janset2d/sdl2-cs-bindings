@@ -24,7 +24,7 @@ public sealed class PackedPackageLocator(ICakeContext cakeContext, IPathService 
         if (!_cakeContext.FileExists(file))
         {
             throw new CakeException(
-                $"Publishing expected '{file.GetFilename().FullPath}' in '{packagesDir.FullPath}' but it was not found. " +
+                $"Expected '{file.GetFilename().FullPath}' in '{packagesDir.FullPath}' but it was not found. " +
                 "Run --target Package first or fix the --explicit-version / --versions-file mapping.");
         }
 

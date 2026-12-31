@@ -37,6 +37,7 @@ only where that one detects a different failure; name it. Report the offending i
 | Binding layouts | Compare the generated bindings with the native layout measured in the same job | [ValidateBindingLayoutsTask](../../build/_build/Targets/ValidateBindingLayouts/ValidateBindingLayoutsTask.cs) |
 | Consolidation | Replace each receipt and the license tree separately. Restore the previous result if the move fails, or keep the backup if restoration fails. | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs) |
 | Pack | Prepare metadata, pack both family members, validate output | [PackageTask](../../build/_build/Targets/Package/PackageTask.cs) |
+| Native archives | Offer the libraries of the packages to programs outside of .NET | [NativeArchivesTask](../../build/_build/Targets/NativeArchives/NativeArchivesTask.cs) |
 | ConsumerSmoke | Restore and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and programs published with native AOT and for .NET Framework | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
 | Published consumers | Test Windows outputs on Linux and macOS and one self-contained publish on old and new glibc | [Build targets](build-host.md#native-packaging-pipeline) |
 | Staging | Push coherent family pairs; refuse local-suffix packages | [PublishStagingTask](../../build/_build/Targets/PublishStaging/PublishStagingTask.cs) |
@@ -246,7 +247,14 @@ All families go out together, each with the next number of the wave. Before disp
 
 2. When the run is green, compare the group with the list in the run's summary. Every entry must be ready.
 3. Promote the group. The packages become restorable within minutes of each other, not at the same moment.
-4. Create one tag and one GitHub release for the wave, for example `sdl2-2.32.0-preview.1`, at the commit of the run.
+4. Create one tag and one GitHub release for the wave, for example `sdl2-2.32.0-preview.1`, at the commit of the run, with
+   its native archives, which the run keeps for 30 days. Look first that the packages are public, the tag is new and the changelog has the wave.
+
+   ```bash
+   gh run download <run> --name native-archives --dir native-archives
+   gh release create <tag> native-archives/* --target <commit> --prerelease --title <title> --notes-file <file>
+   ```
+
    Copy that wave's changelog entry into the release description, followed by the run summary.
    Keep each file with its SHA-512, the commit and who started the run. These files are the backup: the run drops its
    packages after seven days. The feeds need no restore, because neither replaces a published version; a fault is met with
