@@ -41,7 +41,8 @@ public sealed class HostProcessRunnerTests
         using var directory = new TempDirectory("janset-waiting-child-");
         var source = Path.Combine(directory.Path, "child.cs");
         await File.WriteAllTextAsync(source, HostEnvironmentData.WaitingChildSource, ct);
-        var name = Path.GetFileName(directory.Path);
+        // On macOS the pipe is a socket file, and its whole path may have 104 characters.
+        var name = Path.GetRandomFileName();
         await using var pipe = new NamedPipeServerStream(name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var run = new HostProcessRunner().RunAsync(new HostProcessRequest("dotnet", ["run", "--file", source, "--", name]), cancellation.Token);
