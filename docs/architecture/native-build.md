@@ -35,6 +35,9 @@ Unix builds hide dependency symbols; Linux also fixes ELF rpaths.
 Every triplet builds only the release configuration.
 The macOS triplets fix the oldest system at 11.0, the first one on Apple Silicon. Otherwise each library would ask
 for the macOS version of its build machine.
+They also name the macOS SDK, because [CMake 4](https://cmake.org/cmake/help/latest/variable/CMAKE_OSX_SYSROOT.html) no longer does. Without
+a name Apple's `/usr/bin/cc` puts `/usr/local/include` before vcpkg's headers. Homebrew installs there on Intel Macs, and
+a library compiled with its headers and linked with vcpkg's can fail at run time.
 Runtime rows have no strategy field; there is no strategy CLI switch.
 
 Harvest derives the binary closure from actual binaries and vcpkg metadata. It does not use a
