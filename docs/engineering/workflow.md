@@ -111,7 +111,9 @@ When the board cannot be read, say that the order is unknown.
 A finding that the change at hand does not fix gets a record before the work moves on.
 
 Product, test and documentation findings become GitHub issues. Capture current reality, why it
-matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
+matters, canonical references and concrete exit criteria. They describe the result that a user or contributor sees and
+prescribe no test or check, unless that is itself the job; whoever does the work decides that under
+[testing style](testing-style.md#1-a-test-protects-the-product). Use existing `type:*` and `area:*` labels,
 an optional `platform:*` label, and put the issue on the [board](#where-work-stands). When the maintainer has not decided its time, the issue says that it is a proposal.
 An issue from outside gets its place from whoever triages it. A new issue starts at `needs-triage`;
 [the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
