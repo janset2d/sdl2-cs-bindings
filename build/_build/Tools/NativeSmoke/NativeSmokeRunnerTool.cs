@@ -44,6 +44,7 @@ public sealed class NativeSmokeRunnerTool(ICakeContext cakeContext)
         List<string> stdout = [];
         List<string> stderr = [];
         var exitCode = 0;
+        settings.HandleExitCode = _ => true;
 
         Run(settings, args, processSettings, process =>
         {
