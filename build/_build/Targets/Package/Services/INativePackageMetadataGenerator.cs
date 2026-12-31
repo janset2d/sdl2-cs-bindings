@@ -10,6 +10,7 @@ namespace Build.Targets.Package.Services;
 /// </summary>
 public interface INativePackageMetadataGenerator
 {
+    /// <returns>Whether the checkout or a packed harvest has changed sources or an unknown state.</returns>
     public Task<bool> GenerateAsync(
         ManifestConfig manifestConfig,
         PackageFamilyConfig family,

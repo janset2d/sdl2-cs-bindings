@@ -1,6 +1,6 @@
 # Build Host Architecture
 
-Date: 2026-12-29
+Date: 2026-12-31
 
 The [Cake host](../../build/_build/) is target-centric with a contract-centric data layer.
 [The target-centric decision](../adr/0002-target-centric-build-host.md) and
@@ -26,7 +26,7 @@ owns commands; [workflow](../engineering/workflow.md#isolated-checkouts) owns ch
 | [Data](../../build/_build/Data/) | Shared contract-owned repositories and adapters |
 | [Validation](../../build/_build/Validation/), [Results](../../build/_build/Results/) | Shared validation and typed outcomes |
 | [Host](../../build/_build/Host/) | Narrow runtime and host concerns |
-| [Tools](../../build/_build/Tools/) | Cake `Tool<TSettings>` wrappers and the sealed `VcpkgBootstrapTool`; CMake uses the `Cake.CMake` addin |
+| [Tools](../../build/_build/Tools/) | Cake `Tool<TSettings>` wrappers, the sealed `VcpkgBootstrapTool` and `GitCheckout`, which asks Cake.Git for local changes; CMake uses the `Cake.CMake` addin |
 
 New code starts target-local or in one of these named root concepts. There is no catch-all shared
 layer, integration layer or host-configuration layer.

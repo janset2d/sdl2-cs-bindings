@@ -738,11 +738,10 @@ namespace Tools
             var imageId = await ReadAsync("docker", ["image", "inspect", "--format", "{{.Id}}", image]);
             var gitDirectory = await ReadAsync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
             var vcpkgGitDirectory = await ReadAsync("git", ["-C", "external/vcpkg", "rev-parse", "--absolute-git-dir"]);
-            var status = await Shared.CaptureRunAsync("git", ["status", "--porcelain=v1", "--untracked-files=normal", "--ignore-submodules=none"], cancellationToken, repoRoot);
+            var status = await ReadAsync("git", ["status", "--porcelain=v1", "--untracked-files=normal", "--ignore-submodules=none"]);
             var commit = await ReadAsync("git", ["stash", "create"]);
-            var untracked = await ReadAsync("git", ["ls-files", "--others", "--exclude-standard"]);
-            var changed = status.ExitCode != 0 || status.StdOut.Length != 0 || commit.Length != 0 || untracked.Length != 0;
             commit = commit.Length > 0 ? commit : await ReadAsync("git", ["rev-parse", "HEAD"]);
+            var untracked = await ReadAsync("git", ["ls-files", "--others", "--exclude-standard"]);
 
             if (untracked.Length > 0)
             {
@@ -754,7 +753,7 @@ namespace Tools
             return await Shared.StreamRunAsync("docker",
                 [
                     "run", "--rm", "--init", "--platform", platform,
-                    "--env", $"JANSET_ORIGINAL_SOURCE_CHANGED={(changed ? "1" : "0")}",
+                    "--env", $"JANSET_ORIGINAL_SOURCE_CHANGED={(status.Length > 0 ? "1" : "0")}",
                     "--volume", $"{gitDirectory}:/source.git:ro",
                     "--volume", $"{vcpkgGitDirectory}:/vcpkg.git:ro",
                     "--volume", $"{artifacts}:/out",

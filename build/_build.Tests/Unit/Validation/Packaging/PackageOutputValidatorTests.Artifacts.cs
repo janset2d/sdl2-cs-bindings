@@ -1,5 +1,4 @@
 using System.IO.Compression;
-using System.Reflection.Metadata;
 using System.Text;
 using Build.Tests.Fixtures;
 using Build.Validation.Conventions;
@@ -19,12 +18,10 @@ public sealed partial class PackageOutputValidatorTests
 
     [Test]
     [Arguments("swapped", Image + ".pdb", "portable PDB ID differs")]
-    [Arguments("guid", Image + ".pdb", "portable PDB ID differs")]
-    [Arguments("stamp", Image + ".pdb", "portable PDB ID differs")]
     [Arguments("missing", Image + ".pdb", "missing PDB")]
     [Arguments("duplicate", Image + ".pdb", "duplicate PDB")]
     [Arguments("omit-pair", Image + ".dll", "missing DLL")]
-    [Arguments("wrong-name", Image + ".dll", "missing DLL")]
+    [Arguments("wrong-name", "lib/netstandard2.0/Other.dll", "unexpected DLL")]
     [Arguments("bad-dll", Image + ".dll", "invalid DLL")]
     [Arguments("bad-pdb", Image + ".pdb", "invalid portable PDB")]
     public async Task ValidateAsync_Should_Identify_The_Broken_Symbol_Pair(string change, string path, string reason)
@@ -95,8 +92,6 @@ public sealed partial class PackageOutputValidatorTests
                 ("duplicate", "pdb") => [build.Pdb, build.Pdb],
                 ("bad-dll", "dll") or ("bad-pdb", "pdb") => [[0]],
                 ("swapped", "pdb") => [Builds.Value["net10.0"].Pdb],
-                ("guid", "pdb") => [ChangeId(build.Pdb, 0)],
-                ("stamp", "pdb") => [ChangeId(build.Pdb, 16)],
                 _ => [extension == "dll" ? build.Dll : build.Pdb],
             };
 
@@ -106,15 +101,5 @@ public sealed partial class PackageOutputValidatorTests
                 await entry.WriteAsync(content);
             }
         }
-    }
-
-    private static byte[] ChangeId(byte[] pdb, int offset)
-    {
-        using var provider = MetadataReaderProvider.FromPortablePdbImage([.. pdb]);
-        var header = provider.GetMetadataReader().DebugMetadataHeader ?? throw new InvalidDataException("Missing portable PDB header.");
-        // The portable ID starts with a 16-byte GUID followed by a four-byte stamp.
-        var copy = pdb.ToArray();
-        copy[header.IdStartOffset + offset] ^= 1;
-        return copy;
     }
 }

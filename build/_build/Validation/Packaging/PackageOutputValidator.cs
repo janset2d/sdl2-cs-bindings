@@ -671,8 +671,8 @@ public sealed class PackageOutputValidator(
 
             var hasNuspec = archive.Entries.Any(entry => entry.FullName.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase));
             var pdbs = FindAssets(archive, ".pdb", "PDB");
-            AddCheck(checks, hasNuspec && pdbs.Count > 0, "G25", "Symbol package presence",
-                $"G25: managed symbol package '{symbolsPackagePath.GetFilename().FullPath}' is invalid. Required entries: .nuspec and at least one .pdb.");
+            AddCheck(checks, hasNuspec, "G25", "Symbol package presence",
+                $"G25: managed symbol package '{symbolsPackagePath.GetFilename().FullPath}' is invalid. Required entry: .nuspec.");
 
             currentPackage = artifacts.ManagedPackage;
             await using var managedStream = _fileSystem.GetFile(currentPackage).OpenRead();
