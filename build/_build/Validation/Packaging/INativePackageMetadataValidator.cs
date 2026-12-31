@@ -19,5 +19,5 @@ public interface INativePackageMetadataValidator
         string expectedFamilyVersion,
         string expectedCommitSha,
         ManifestConfig manifestConfig,
-        HarvestManifest harvest);
+        HarvestManifest harvest, bool expectedSourceChanged);
 }

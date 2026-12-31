@@ -74,17 +74,17 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G21 | Within-family bare minimum range; cross-family lower bound at the other family's own version of this run; visible build assets | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G22 | Dependency groups agree across all TFMs resolved from the project; only .NET Standard and .NET Framework may add the packages that carry `Span<T>` | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G23 | Managed/native versions match byte-for-byte | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
-| G25 | Managed symbol package exists and contains nuspec plus PDB | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
-| G26 | Repository metadata records the expected commit SHA | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
+| G25 | The symbol package contains a nuspec. Each evaluated framework has exactly one managed DLL and one external portable PDB under its package name, with matching GUID and stamp. Extra DLLs or PDBs fail. | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
+| G26 | Both packages record the expected commit and carry the local changes notice exactly once at the end of their descriptions when needed, otherwise omit it | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G27 | ID, version, authors, license and icon match project metadata | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G46 | Native pack requires an external payload source | `_GuardAgainstEmptyNativePayload` in [source targets](../../src/Directory.Build.targets) |
 | G47 | Native package contains its wrapper and common consumer targets | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
-| G48 | Each RID has exactly the plain files in its harvest receipt, including any forwarder, with matching SHA-512 hashes and pack timestamps | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
+| G48 | Releases require successful receipts for exactly the manifest RIDs. Every pack contains exactly the successful receipts' plain files, including forwarders, with matching SHA-512 hashes and pack timestamps. | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G50 | Harvest produces at least one primary binary for each selected library/RID | [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
 | G51 | Native package contains every license that the harvest consolidated, the library's own among them | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G52 | Pre-pack checks actual runtimes and consolidated licenses, not the parent license directory | [PackageFamilyPacker](../../build/_build/Targets/Package/Services/PackageFamilyPacker.cs) and [HarvestReadinessValidator](../../build/_build/Validation/Packaging/HarvestReadinessValidator.cs) |
 | G53 | Each receipt and license tree has its own backup during replacement. Malformed, duplicate or conflicting receipts and per-library failures stop consolidation. Failure to delete a backup after a successful move only warns. The next harvest removes leftover backups for that library. | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs), [StagedArtifactSwapper](../../build/_build/Targets/ConsolidateHarvest/Services/StagedArtifactSwapper.cs), [HarvestStatusRepository](../../build/_build/Data/Harvest/HarvestStatusRepository.cs), [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
-| G55 | Exactly one root metadata entry, ignoring case. Its JSON has no unknown fields or duplicate keys and matches the family, upstream version, build commit, triplets and runtime fingerprints. Triplet order is immaterial; blank or repeated entries fail. | [NativePackageMetadataValidator](../../build/_build/Validation/Packaging/NativePackageMetadataValidator.cs) |
+| G55 | Exactly one root metadata entry, ignoring case. Its JSON has no unknown fields or duplicate keys and matches the family, upstream version, build commit, source state, triplets and runtime fingerprints. Triplet order is immaterial; blank or repeated entries fail. | [NativePackageMetadataValidator](../../build/_build/Validation/Packaging/NativePackageMetadataValidator.cs) |
 | G56 | Satellite dependency has the explicit next-upstream-major exclusive upper bound | [SatelliteUpperBoundValidator](../../build/_build/Validation/Packaging/SatelliteUpperBoundValidator.cs) |
 | G57 | README marker block matches manifest-driven generation | [ReadmeMappingTableValidator](../../build/_build/Validation/Packaging/ReadmeMappingTableValidator.cs) |
 | G63 | Every harvest leg checks stamps against the installed header tree of its RID and refuses unavailable header evidence | Required-header check after vcpkg setup and Cake host download in [release.yml](../../.github/workflows/release.yml), using [GeneratedStampValidator](../../build/_build/Validation/BindingGeneration/GeneratedStampValidator.cs) |
@@ -102,7 +102,11 @@ vcpkg output or `[]` means no dependencies; an explicit `null` is invalid. Harve
 each part made of lowercase ASCII letters, digits or hyphens. A build tool can have the host triplet.
 Consolidation and Pack require one to four dot-separated numbers for the compiler version and 64 hexadecimal digits for each dependency ABI.
 `source_commit` records Git HEAD at harvest for each RID; `build_commit` records HEAD at pack time.
-Neither identifies where a cached binary was built or whether the checkout had local changes.
+Neither identifies where a cached binary was built. Harvest records `source_changed` per RID.
+Staged and unstaged edits, nonignored untracked files and moved submodules count. `harvest-linux` carries the caller's state into its detached checkout.
+Pack captures HEAD and checkout status once before updating the README. The root `source_changed` is true if that checkout or any included harvest has changes or unknown status.
+Local packs then add “This package includes local changes.” to both descriptions and keep the requested version.
+The release workflow sets `JANSET_RELEASE_COMMIT` even for rehearsals. Pack requires a clean checkout and explicitly clean harvests at that commit.
 The package ABI identifies build inputs. SHA-512 identifies the delivered
 bytes, including any forwarder. Each installed symbolic link names its immediate relative target.
 Its schema is owned by [NativePackageMetadataDocument](../../build/_build/Data/NativePackageMetadata/NativePackageMetadataDocument.cs).

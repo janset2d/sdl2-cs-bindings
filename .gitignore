@@ -446,6 +446,7 @@ build/_build/.cake/
 # each run creates a timestamped subdir and clears any pre-existing directory of the
 # same name for a clean slate.
 /.logs/
+/cake-host/
 
 .DS_Store
 # Only the shared hook settings of coding agents are tracked.

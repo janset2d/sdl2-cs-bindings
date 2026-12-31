@@ -59,6 +59,26 @@ public sealed class PackageTaskScenarioTests
     }
 
     [Test]
+    [Arguments('a', false)]
+    [Arguments('b', true)]
+    [Arguments('b', null)]
+    public async Task RunAsync_Should_Refuse_Wrong_Release_Sources_Before_Readme_Or_Pack(char commit, bool? changed)
+    {
+        var world = await NewWorldAsync();
+        var release = new string(commit, 40);
+        world.Environment.SetEnvironmentVariable("JANSET_RELEASE_COMMIT", release);
+        SeedHarvestPayload(world, CoreLibrary);
+        SeedHarvestPayload(world, ImageLibrary);
+        var readme = Substitute.For<IReadmeMappingTableGenerator>();
+        bool ReadStatus() => changed ?? throw new IOException("Git status unavailable.");
+        var result = await CreateHost(world, readme).WithServices(services => services.AddSingleton(ReadStatus)).RunAsync();
+
+        await Assert.That(result.Exception?.Message).Contains(release).And.Contains(new string('b', 40)).And.Contains($"changed={changed ?? true}");
+        await readme.DidNotReceive().UpdateAsync(Arg.Any<ManifestConfig>(), Arg.Any<CancellationToken>());
+        await Assert.That(world.ProcessInvocations).IsEmpty();
+    }
+
+    [Test]
     public async Task RunAsync_Should_Pack_All_Selected_Families_When_Happy_Path()
     {
         var world = (await NewWorldAsync())
@@ -79,9 +99,11 @@ public sealed class PackageTaskScenarioTests
         using var cts = new CancellationTokenSource();
         var readmeGen = Substitute.For<IReadmeMappingTableGenerator>();
         var nativeMetadataGen = Substitute.For<INativePackageMetadataGenerator>();
+        var release = new string('b', 40);
         var world = (await NewWorldAsync())
             .WithFamilyVersions(ManifestFixture.CreateTestVersions())
             .WithCancellationToken(cts.Token);
+        world.Environment.SetEnvironmentVariable("JANSET_RELEASE_COMMIT", release);
         SeedHarvestPayload(world, CoreLibrary);
         SeedHarvestPayload(world, ImageLibrary);
         SeedReadme(world);
@@ -95,11 +117,11 @@ public sealed class PackageTaskScenarioTests
             Arg.Is<CancellationToken>(ct => ct == cts.Token));
         // PackageTask:105 → PackageFamilyPacker.PackAsync → GenerateAsync chain.
         // Asserts the full forward through PackAsync's ct parameter.
-        await nativeMetadataGen.Received().GenerateAsync(
+        await nativeMetadataGen.Received(2).GenerateAsync(
             Arg.Any<ManifestConfig>(),
             Arg.Any<PackageFamilyConfig>(),
             Arg.Any<string>(),
-            Arg.Any<string>(),
+            new PackageSource(release, false, release),
             Arg.Is<CancellationToken>(ct => ct == cts.Token));
     }
 
@@ -265,8 +287,8 @@ public sealed class PackageTaskScenarioTests
 
         nativeMetadataGen ??= Substitute.For<INativePackageMetadataGenerator>();
         nativeMetadataGen
-            .GenerateAsync(Arg.Any<ManifestConfig>(), Arg.Any<PackageFamilyConfig>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
+            .GenerateAsync(Arg.Any<ManifestConfig>(), Arg.Any<PackageFamilyConfig>(), Arg.Any<string>(), Arg.Any<PackageSource>(), Arg.Any<CancellationToken>())
+            .Returns(false);
 
         readmeGen ??= Substitute.For<IReadmeMappingTableGenerator>();
         readmeGen.UpdateAsync(Arg.Any<ManifestConfig>(), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
@@ -297,7 +319,8 @@ public sealed class PackageTaskScenarioTests
                 services.AddSingleton(outputValidator);
 
                 // Stub HEAD SHA resolver so Cake.Git is not invoked against fake filesystem.
-                services.AddSingleton<Func<ICakeContext, DirectoryPath, string>>((_, _) => "stub-sha-1234567");
+                services.AddSingleton<Func<ICakeContext, DirectoryPath, string>>((_, _) => new string('b', 40));
+                services.AddSingleton(() => false);
             });
     }
 

@@ -63,14 +63,14 @@ public sealed class PackageFamilyPacker
         ManifestConfig manifestConfig,
         PackageFamilyConfig family,
         PackageFamilyVersionSet versions,
-        string headSha,
+        PackageSource source,
         string buildConfiguration,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(manifestConfig);
         ArgumentNullException.ThrowIfNull(family);
         ArgumentNullException.ThrowIfNull(versions);
-        ArgumentException.ThrowIfNullOrWhiteSpace(headSha);
+        ArgumentNullException.ThrowIfNull(source);
         ArgumentException.ThrowIfNullOrWhiteSpace(buildConfiguration);
 
         var version = versions.RequireVersion(new PackageFamilyId(family.Name)).ToNormalizedString();
@@ -83,7 +83,7 @@ public sealed class PackageFamilyPacker
         await _harvestReadinessValidator.EnsureReadyAsync(family, ct);
 
         // Phase 2: PrepareMetadata — stamp the native payload with G55 machine-readable metadata.
-        await _nativePackageMetadataGenerator.GenerateAsync(manifestConfig, family, version, headSha, ct);
+        var changed = await _nativePackageMetadataGenerator.GenerateAsync(manifestConfig, family, version, source, ct);
 
         // Phase 3: PackAndValidate — dotnet pack, normalize cross-family deps, post-pack guardrails.
         var nativePayloadSource = _pathService.GetHarvestLibraryDir(family.LibraryRef);
@@ -99,9 +99,9 @@ public sealed class PackageFamilyPacker
 
         try
         {
-            PackProject(nativeProjectPath, buildConfiguration, version, nativePayloadSource, noRestore: false, noBuild: false);
+            PackProject(nativeProjectPath, buildConfiguration, version, nativePayloadSource, changed, noRestore: false, noBuild: false);
             finished = _clock.GetUtcNow();
-            PackProject(managedProjectPath, buildConfiguration, version, nativePayloadSource: null, noRestore: false, noBuild: false);
+            PackProject(managedProjectPath, buildConfiguration, version, nativePayloadSource: null, changed, noRestore: false, noBuild: false);
         }
         catch (CakeException ex)
         {
@@ -109,7 +109,7 @@ public sealed class PackageFamilyPacker
             throw new CakeException($"dotnet pack failed for family '{family.Name}'. See log.", ex);
         }
 
-        var artifacts = CreateArtifacts(family, version, started, finished);
+        var artifacts = CreateArtifacts(family, version, started, finished, source.ReleaseCommit, changed);
         await _dependencyRangeNormalizer.NormalizeAsync(manifestConfig, family, artifacts.ManagedPackage, versions, ct);
 
         var metadataResult = _projectMetadataReader.Read(managedProjectPath);
@@ -124,7 +124,7 @@ public sealed class PackageFamilyPacker
             family,
             artifacts,
             versions,
-            headSha,
+            source.Commit,
             metadataResult.Value,
             manifestConfig,
             _pathService.GetReadmeFile());
@@ -155,6 +155,7 @@ public sealed class PackageFamilyPacker
         string buildConfiguration,
         string version,
         DirectoryPath? nativePayloadSource,
+        bool changed,
         bool noRestore,
         bool noBuild)
     {
@@ -164,7 +165,7 @@ public sealed class PackageFamilyPacker
             OutputDirectory = _pathService.PackagesOutput,
             NoRestore = noRestore,
             NoBuild = noBuild,
-            MSBuildSettings = BuildMSBuildSettings(version, nativePayloadSource),
+            MSBuildSettings = BuildMSBuildSettings(version, nativePayloadSource, changed),
         };
 
         _log.Information(
@@ -177,12 +178,17 @@ public sealed class PackageFamilyPacker
         _cakeContext.DotNetPack(projectPath.FullPath, settings);
     }
 
-    private static DotNetMSBuildSettings BuildMSBuildSettings(string version, DirectoryPath? nativePayloadSource)
+    private static DotNetMSBuildSettings BuildMSBuildSettings(string version, DirectoryPath? nativePayloadSource, bool changed)
     {
         var settings = new DotNetMSBuildSettings
         {
             Version = version,
         };
+
+        if (changed)
+        {
+            settings.WithProperty("JansetSourceNotice", PackageSource.Notice);
+        }
 
         if (nativePayloadSource is not null)
         {
@@ -192,7 +198,7 @@ public sealed class PackageFamilyPacker
         return settings;
     }
 
-    private PackageArtifacts CreateArtifacts(PackageFamilyConfig family, string version, DateTimeOffset started, DateTimeOffset finished)
+    private PackageArtifacts CreateArtifacts(PackageFamilyConfig family, string version, DateTimeOffset started, DateTimeOffset finished, string? releaseCommit, bool changed)
     {
         var managedPackageId = FamilyIdentifierConventions.ManagedPackageId(family.Name);
         var nativePackageId = FamilyIdentifierConventions.NativePackageId(family.Name);
@@ -202,6 +208,8 @@ public sealed class PackageFamilyPacker
             ManagedSymbolsPackage: _pathService.PackagesOutput.CombineWithFilePath($"{managedPackageId}.{version}.snupkg"),
             NativePackage: _pathService.PackagesOutput.CombineWithFilePath($"{nativePackageId}.{version}.nupkg"),
             NativePackStarted: started,
-            NativePackFinished: finished);
+            NativePackFinished: finished,
+            ReleaseCommit: releaseCommit,
+            SourceChanged: changed);
     }
 }

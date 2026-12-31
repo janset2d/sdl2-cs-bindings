@@ -14,6 +14,8 @@ set -euo pipefail
 commit=$1
 rid=$2
 image=$3
+# A detached snapshot alone cannot establish that the caller's checkout was clean.
+export JANSET_ORIGINAL_SOURCE_CHANGED=${JANSET_ORIGINAL_SOURCE_CHANGED:-1}
 
 # The new repository reads the objects of the host's one, so nothing is copied, and the commit can be a snapshot of
 # uncommitted changes, which no branch points to.

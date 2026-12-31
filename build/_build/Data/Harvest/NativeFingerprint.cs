@@ -12,5 +12,6 @@ public sealed record NativeFingerprint(
     [property: JsonPropertyName("compiler")] string Compiler,
     [property: JsonPropertyName("compiler_version")] string CompilerVersion,
     [property: JsonPropertyName("source_commit")] string SourceCommit,
+    [property: JsonPropertyName("source_changed")] bool? SourceChanged,
     [property: JsonPropertyName("files")] IReadOnlyList<NativeFile> Files,
     [property: JsonPropertyName("links")] IReadOnlyDictionary<string, string> Links);

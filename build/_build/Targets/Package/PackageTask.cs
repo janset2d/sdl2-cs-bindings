@@ -2,8 +2,10 @@ using Build.Data.BindingGeneration;
 using Build.Data.Manifest;
 using Build.Data.Versions;
 using Build.Host;
+using Build.Targets.Package.Models;
 using Build.Targets.Package.Reporting;
 using Build.Targets.Package.Services;
+using Build.Tools.Git;
 using Build.Validation.BindingGeneration;
 using Build.Validation.Packaging;
 using Build.Validation.Versioning;
@@ -34,6 +36,7 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
     private readonly PackageFamilyPacker _packer;
     private readonly PackageReporter _reporter;
     private readonly Func<ICakeContext, DirectoryPath, string> _resolveHeadCommitSha;
+    private readonly GitCheckout _checkout;
 
     public PackageTask(
         IVersionFileRepository versionFileRepository,
@@ -42,6 +45,7 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
         ICrossFamilyDependencyResolvabilityValidator crossFamilyDependencyResolvabilityValidator,
         PackageFamilyPacker packer,
         PackageReporter reporter,
+        GitCheckout checkout,
         Func<ICakeContext, DirectoryPath, string>? resolveHeadCommitSha = null)
     {
         _versionFileRepository = versionFileRepository ?? throw new ArgumentNullException(nameof(versionFileRepository));
@@ -51,6 +55,7 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
             ?? throw new ArgumentNullException(nameof(crossFamilyDependencyResolvabilityValidator));
         _packer = packer ?? throw new ArgumentNullException(nameof(packer));
         _reporter = reporter ?? throw new ArgumentNullException(nameof(reporter));
+        _checkout = checkout ?? throw new ArgumentNullException(nameof(checkout));
 
         // Cake.Git bypasses ICakeContext.FileSystem and hits System.IO directly via LibGit2Sharp's
         // native binary, which means unit tests against FakeFileSystem can't be served by the
@@ -113,6 +118,14 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
         context.Information("Generation stamp guard passed for {0} enabled families.", generatedFamilies.Length);
 
         var headSha = _resolveHeadCommitSha(context, context.Paths.RepoRoot);
+        var changed = _checkout.HasChanges();
+        var source = new PackageSource(headSha, changed, context.Environment.GetEnvironmentVariable("JANSET_RELEASE_COMMIT"));
+
+        if (source.ReleaseCommit is { } release && (release != headSha || changed))
+        {
+            throw new CakeException($"Release requires a clean checkout at {release}. Found {headSha}, changed={changed}.");
+        }
+
         var ct = context.CancellationToken;
 
         // G57 generator: keep README mapping block aligned with manifest before pack validation.
@@ -122,7 +135,7 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
 
         foreach (var family in families)
         {
-            await _packer.PackAsync(manifest, family, versions, headSha, context.BuildConfiguration, ct);
+            await _packer.PackAsync(manifest, family, versions, source, context.BuildConfiguration, ct);
         }
     }
 

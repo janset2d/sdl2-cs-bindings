@@ -61,6 +61,7 @@ public sealed partial class PipelineStepsGateTests
         const string testedPackages = "artifact-ids: ${{ needs.pack.outputs.packages-id }}";
         const string run = "run: dotnet ./cake-host/Build.dll --target ";
 
+        await Assert.That(Job(release, "pack")).Contains("\n    env:\n      JANSET_RELEASE_COMMIT: ${{ github.sha }}\n");
         await Assert.That(Job(release, "consumer-smoke")).Contains(testedPackages);
         await Assert.That(Steps(matrix)).Contains("name: Emit matrix JSON\n        id: matrix\n        " + run + "GenerateMatrix --rid win-x64");
         await Assert.That(matrix).Contains("destinations: ${{ steps.matrix.outputs.destinations }}").And.Contains("producer: ${{ steps.matrix.outputs.producer }}");

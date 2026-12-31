@@ -18,28 +18,21 @@ namespace Build.Tests.Unit.Targets.Package.Services;
 
 public sealed class PackageFamilyPackerTests
 {
-    [Test]
-    public async Task PackAsync_Should_Throw_When_ManagedProject_Path_Empty()
-    {
-        var (packer, _, _) = BuildPacker();
-        var family = TestFamily(name: "sdl2-core", managedProject: null, nativeProject: "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj");
-
-        var ex = await Assert.ThrowsAsync<CakeException>(async () =>
-            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), "abc123sha", "Release", CancellationToken.None));
-
-        await Assert.That(ex!.Message).Contains("missing manifest field 'managed_project'");
-    }
+    private static readonly PackageSource Local = new(new string('b', 40), false, null);
 
     [Test]
-    public async Task PackAsync_Should_Throw_When_NativeProject_Path_Empty()
+    [Arguments("managed_project")]
+    [Arguments("native_project")]
+    public async Task PackAsync_Should_Name_The_Missing_Project_Path(string field)
     {
         var (packer, _, _) = BuildPacker();
-        var family = TestFamily(name: "sdl2-core", managedProject: "src/SDL2.Core/SDL2.Core.csproj", nativeProject: null);
+        var manifest = ManifestFixture.CreateTestManifestConfig();
+        var core = manifest.PackageFamilies.Single(item => item.Name == "sdl2-core");
+        var family = field == "managed_project" ? core with { ManagedProject = null } : core with { NativeProject = null };
 
-        var ex = await Assert.ThrowsAsync<CakeException>(async () =>
-            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), "abc123sha", "Release", CancellationToken.None));
+        var ex = await Assert.ThrowsAsync<CakeException>(() => packer.PackAsync(manifest, family, ManifestFixture.CreateTestVersions(), Local, "Release", CancellationToken.None));
 
-        await Assert.That(ex!.Message).Contains("missing manifest field 'native_project'");
+        await Assert.That(ex!.Message).Contains($"missing manifest field '{field}'");
     }
 
     [Test]
@@ -55,7 +48,7 @@ public sealed class PackageFamilyPackerTests
         var family = TestFamily(name: "sdl2-core", managedProject: "src/SDL2.Core/SDL2.Core.csproj", nativeProject: "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj");
 
         var ex = await Assert.ThrowsAsync<CakeException>(async () =>
-            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), "abc123sha", "Release", CancellationToken.None));
+            await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), Local, "Release", CancellationToken.None));
 
         await Assert.That(ex!.Message).Contains("post-pack validation failed with 3 error(s)");
         // PackageReporter formats errors as "  - [{Code}] {Message}" via ICakeLog.Error.
@@ -65,15 +58,20 @@ public sealed class PackageFamilyPackerTests
     }
 
     [Test]
-    public async Task PackAsync_Should_Invoke_DotNetPack_For_Native_And_Managed_Projects()
+    [Arguments(false, false)]
+    [Arguments(false, true)]
+    [Arguments(true, false)]
+    public async Task PackAsync_Should_Invoke_DotNetPack_For_Native_And_Managed_Projects(bool release, bool changed)
     {
-        var (packer, _, world) = BuildPacker();
+        var source = release ? Local with { ReleaseCommit = Local.Commit } : Local;
+        var validated = new List<PackageArtifacts>();
+        var (packer, _, world) = BuildPacker(validated: validated, changed: changed);
         var family = TestFamily(
             name: "sdl2-core",
             managedProject: "src/SDL2.Core/SDL2.Core.csproj",
             nativeProject: "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj");
 
-        await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), "abc123sha", "Release", CancellationToken.None);
+        await packer.PackAsync(ManifestFixture.CreateTestManifestConfig(), family, ManifestFixture.CreateTestVersions(), source, "Release", CancellationToken.None);
 
         var invocations = world.ProcessInvocations
             .Where(i => i.Command.GetFilename().FullPath == "dotnet.exe")
@@ -87,9 +85,14 @@ public sealed class PackageFamilyPackerTests
         await Assert.That(invocations[1].Arguments).Contains("SDL2.Core.csproj");
         await Assert.That(invocations[1].Arguments).Contains("2.32.0");
         await Assert.That(invocations[1].Arguments).DoesNotContain("NativePayloadSource=");
+        await Assert.That(validated.Single().ReleaseCommit).IsEqualTo(source.ReleaseCommit);
+        await Assert.That(validated.Single().SourceChanged).IsEqualTo(changed);
+        await Assert.That(invocations.Count(i => i.Arguments.Contains("JansetSourceNotice=", StringComparison.Ordinal))).IsEqualTo(changed ? 2 : 0);
     }
 
-    private static (PackageFamilyPacker Packer, TestLog Log, FakeCakeWorld World) BuildPacker(ValidationReport? outputValidatorReport = null)
+    private static (PackageFamilyPacker Packer, TestLog Log, FakeCakeWorld World) BuildPacker(
+        ValidationReport? outputValidatorReport = null,
+        List<PackageArtifacts>? validated = null, bool changed = false)
     {
         var world = FakeCakeWorld.CreateWindows()
             .WithToolPath(new FilePath("C:/tools/dotnet.exe"))
@@ -106,8 +109,8 @@ public sealed class PackageFamilyPackerTests
 
         var nativeMetadataGenerator = Substitute.For<INativePackageMetadataGenerator>();
         nativeMetadataGenerator
-            .GenerateAsync(Arg.Any<ManifestConfig>(), Arg.Any<PackageFamilyConfig>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
+            .GenerateAsync(Arg.Any<ManifestConfig>(), Arg.Any<PackageFamilyConfig>(), Arg.Any<string>(), Arg.Any<PackageSource>(), Arg.Any<CancellationToken>())
+            .Returns(changed);
 
         var projectMetadataReader = Substitute.For<IProjectMetadataReader>();
         projectMetadataReader
@@ -125,7 +128,8 @@ public sealed class PackageFamilyPackerTests
             Arg.Any<EvaluatedProjectMetadata>(),
             Arg.Any<ManifestConfig>(),
             Arg.Any<FilePath>())
-            .Returns(outputValidatorReport ?? ValidationReport.Empty);
+            .Returns(outputValidatorReport ?? ValidationReport.Empty)
+            .AndDoes(call => validated?.Add(call.Arg<PackageArtifacts>()));
 
         var harvestReadinessValidator = Substitute.For<IHarvestReadinessValidator>();
         harvestReadinessValidator
