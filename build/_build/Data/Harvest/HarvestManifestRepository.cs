@@ -52,7 +52,7 @@ public sealed class HarvestManifestRepository(ICakeContext cakeContext, IPathSer
 
                 if (statusFile.GetFilename().FullPath != $"{status.Rid}.json")
                 {
-                    throw new CakeException($"Receipt names RID '{status.Rid}', expected '{status.Rid}.json'.");
+                    throw new CakeException($"Receipt names RID '{status.Rid}'; expected filename '{status.Rid}.json'.");
                 }
 
                 if (ridStatuses.FirstOrDefault(other => other.Triplet == status.Triplet) is { } previous)

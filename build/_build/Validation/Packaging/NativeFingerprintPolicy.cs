@@ -7,17 +7,15 @@ namespace Build.Validation.Packaging;
 
 internal static class NativeFingerprintPolicy
 {
-    internal static void CheckReceipts(string library, IReadOnlyList<RidHarvestStatus> statuses, ManifestConfig manifest)
+    internal static void CheckReceipts(LibraryManifest library, IReadOnlyList<RidHarvestStatus> statuses, ManifestConfig manifest)
     {
-        RidHarvestStatus? first = null;
-
         foreach (var status in statuses)
         {
             var triplet = manifest.Runtimes.FirstOrDefault(runtime => runtime.Rid == status.Rid)?.Triplet;
 
             if (triplet is null || triplet != status.Triplet)
             {
-                throw new CakeException($"Triplet for {library}/{status.Rid}.json: expected '{triplet ?? "no such RID"}', found '{status.Triplet}'.");
+                throw new CakeException($"Triplet for {library.Name}/{status.Rid}.json: expected '{triplet ?? "no such RID"}', found '{status.Triplet}'.");
             }
 
             if (!status.Success)
@@ -25,30 +23,24 @@ internal static class NativeFingerprintPolicy
                 continue;
             }
 
-            var fingerprint = status.Fingerprint ?? throw new CakeException($"Missing fingerprint for {library}/{status.Rid}.");
-            first ??= status;
-            var expected = first.Fingerprint!;
+            var fingerprint = status.Fingerprint ?? throw new CakeException($"Missing fingerprint for {library.Name}/{status.Rid}.");
 
-            if (status.LibraryName != library || fingerprint.Triplet != status.Triplet ||
-                fingerprint.Version != expected.Version || fingerprint.PortVersion != expected.PortVersion)
+            if (EvidenceError(library, status, fingerprint) is { } error)
             {
-                throw new CakeException(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                    $"Contradictory fingerprint for {library}/{status.Rid}. Expected library '{library}', found '{status.LibraryName}', " +
-                    $"triplet '{status.Triplet}', found '{fingerprint.Triplet}', version '{expected.Version}' from {first.Rid}, found '{fingerprint.Version}', " +
-                    $"port_version '{expected.PortVersion}' from {first.Rid}, found '{fingerprint.PortVersion}'."));
+                throw new CakeException($"{error} for {library.Name}/{status.Rid}.");
             }
 
             CheckFiles(status, fingerprint);
-
-            if (EvidenceError(fingerprint) is { } error)
-            {
-                throw new CakeException($"{error} for {library}/{status.Rid}.");
-            }
         }
     }
 
-    private static string? EvidenceError(NativeFingerprint fingerprint) => fingerprint switch
+    private static string? EvidenceError(LibraryManifest library, RidHarvestStatus status, NativeFingerprint fingerprint) => fingerprint switch
     {
+        _ when status.LibraryName != library.Name => $"Expected library '{library.Name}', found '{status.LibraryName}'",
+        _ when fingerprint.Triplet != status.Triplet => $"Expected triplet '{status.Triplet}', found '{fingerprint.Triplet}'",
+        _ when fingerprint.Version != library.VcpkgVersion => $"Expected version '{library.VcpkgVersion}', found '{fingerprint.Version ?? "<null>"}'",
+        _ when fingerprint.PortVersion != library.VcpkgPortVersion => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"Expected port_version '{library.VcpkgPortVersion}', found '{fingerprint.PortVersion}'"),
         { Compiler: var name } when !Token(name) || name == "unknown" => "Invalid compiler",
         { CompilerVersion: var version } when !ValidCompilerVersion(version) => "Invalid compiler version",
         { Dependencies: null } => "Missing dependencies",
@@ -65,18 +57,14 @@ internal static class NativeFingerprintPolicy
 
     internal static IReadOnlyDictionary<string, NativeFingerprint> ForPackage(HarvestManifest harvest, LibraryManifest library, ManifestConfig manifest)
     {
-        CheckReceipts(library.Name, harvest.Rids, manifest);
+        CheckReceipts(library, harvest.Rids, manifest);
         var runtimes = new Dictionary<string, NativeFingerprint>(StringComparer.Ordinal);
 
         foreach (var status in harvest.Rids.Where(item => item.Success))
         {
-            var fingerprint = status.Fingerprint ?? throw new CakeException($"Missing fingerprint for {status.Rid}.");
-
-            if (harvest.LibraryName != library.Name ||
-                fingerprint.Version != library.VcpkgVersion || fingerprint.PortVersion != library.VcpkgPortVersion ||
-                !runtimes.TryAdd(status.Rid, fingerprint))
+            if (harvest.LibraryName != library.Name || !runtimes.TryAdd(status.Rid, status.Fingerprint!)) // CheckReceipts requires a fingerprint on each success.
             {
-                throw new CakeException($"Invalid native fingerprint for {library.Name}/{status.Rid}. Check the library, port version and duplicate RIDs.");
+                throw new CakeException($"Invalid native fingerprint for {library.Name}/{status.Rid}. Check the harvest library name and duplicate RIDs.");
             }
         }
 

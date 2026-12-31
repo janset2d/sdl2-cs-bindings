@@ -81,7 +81,9 @@ public sealed class ConsolidateHarvestTask(
                     continue;
                 }
 
-                NativeFingerprintPolicy.CheckReceipts(libraryName, statuses, manifest);
+                var library = manifest.LibraryManifests.SingleOrDefault(item => item.Name == libraryName)
+                    ?? throw new CakeException($"No library '{libraryName}' in the build manifest.");
+                NativeFingerprintPolicy.CheckReceipts(library, statuses, manifest);
                 _reporter.LogLoadedRidStatuses(libraryName, statuses.Count);
                 batches.Add((libraryName, statuses));
             }

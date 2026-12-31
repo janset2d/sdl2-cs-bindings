@@ -110,7 +110,7 @@ Its schema is owned by [NativePackageMetadataDocument](../../build/_build/Data/N
 Consolidation skips a library if `rid-status` is missing or contains no JSON files. A JSON `null` receipt
 stops consolidation and the error names the file, even when other receipts are valid. Consolidation reads each
 receipt once and checks each RID and triplet against the manifest. For successful receipts it also checks the
-compiler, dependencies, package ABI, source commit, features and file inventory. Pack repeats these checks.
+upstream version and port revision against the manifest, plus compiler, dependencies, package ABI, source commit, features and file inventory. Pack repeats these checks.
 Consolidation reports input failures across libraries together. It starts staging, cleaning temporary files
 and replacing outputs only after every library's receipts pass. A later write failure leaves earlier replacements intact.
 
