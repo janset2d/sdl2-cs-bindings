@@ -59,7 +59,7 @@
              PackagePath="licenses/%(Link)" />
   </ItemGroup>
 
-  <!-- Code of others inside an SDL library's own source. It is no vcpkg package, so the harvest cannot find its license. -->
+  <!-- What the harvest cannot find: licenses of code inside an SDL library's own source, and credits that a vcpkg package asks for. -->
   <ItemGroup>
     <None Include="$(MSBuildProjectDirectory)/licenses/**" Pack="true" PackagePath="licenses/" />
   </ItemGroup>

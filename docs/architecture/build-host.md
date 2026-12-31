@@ -92,8 +92,7 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
 2. **ConsolidateHarvest** merges runtime outputs into the harvest manifest, summary and consolidated licenses
    using stage-replace.
 3. **Package** packs each family at its resolved version and validates nuspec shape, payload, licenses and
-   cross-family resolvability. **NativeArchives** then writes one archive for each library and system from these packages,
-   with the original names and links that their metadata records and without the forwarder.
+   cross-family resolvability. **NativeArchives** then writes their libraries into archives with the original names and links.
 4. **PackageConsumerSmoke** restores the local packages. It builds and publishes a portable program first,
    then runs a runtime-specific build and publish and a single-file program. It also runs the ABI suite,
    Native AOT and .NET Framework where supported. Executable TFMs come from `$(ExecutableTargetFrameworks)`

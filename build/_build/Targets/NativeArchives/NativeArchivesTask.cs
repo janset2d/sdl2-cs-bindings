@@ -20,9 +20,8 @@ using Cake.Frosting;
 
 namespace Build.Targets.NativeArchives;
 
-/// <summary>Offers the libraries of the native packages to programs outside of .NET, as vcpkg installed them, with their links.</summary>
 [TaskName("NativeArchives")]
-[TaskDescription("Writes one archive for each library and system from the native packages")]
+[TaskDescription("Writes the libraries of the native packages with their original names and links, one archive for each library and system")]
 public sealed class NativeArchivesTask(
     IManifestRepository manifests,
     IVersionFileRepository versionFiles,
@@ -72,10 +71,13 @@ public sealed class NativeArchivesTask(
     {
         var entries = new List<NativeArchiveWriter.Entry>();
 
-        foreach (var file in fingerprint.Files.Where(file => file.Role != "forwarder"))
+        foreach (var file in fingerprint.Files)
         {
             // Only a forwarder has no installed name; Package refuses any other file without one.
-            entries.Add(new(file.InstalledName!, await ReadAsync($"runtimes/{rid}/native/{file.PackageName}"), IsLibrary: true));
+            if (file.InstalledName is { } name)
+            {
+                entries.Add(new(name, await ReadAsync($"runtimes/{rid}/native/{file.PackageName}"), IsLibrary: true));
+            }
         }
 
         foreach (var path in package.Entries.Select(entry => entry.FullName).Where(path => path.StartsWith("licenses/", StringComparison.Ordinal)))
@@ -113,11 +115,13 @@ public sealed class NativeArchivesTask(
 
             """;
 
+        var runtime = MatrixOutput.IsDestination(rid) ? string.Empty : $"\nThe DLL needs the Microsoft Visual C++ Redistributable for {rid.Split('-')[^1]}.\n";
+
         return $"""
             {library.Name} {library.VcpkgVersion} for {rid}
 
             The native library of the NuGet package {package}, for programs outside of .NET. No support of its own.
-            {needs}
+            {needs}{runtime}
             The licenses of everything inside are in the folder licenses.
 
             Commit {commit}
