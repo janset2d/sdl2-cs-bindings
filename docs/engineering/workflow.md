@@ -56,6 +56,7 @@ earlier conversation. So the lead sends:
   the skills that the part needs, and what semantic navigation such as Roslynk has to show.
   For each part, name the maintainer's words or the recorded decision that authorizes it, the supported user or contributor who would
   notice its absence, and the one-time and recurring costs. An issue or a plan alone grants no authority.
+  A result that the maintainer asks for is no order for a check or a test.
 - **While the work runs:** every new rule or decision of the maintainer, and every change on `master` that touches the part.
   They go to each running agent, reviewers included, when they arrive and not with the next question. After each merge
   the lead looks whom it touches.
