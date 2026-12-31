@@ -84,7 +84,7 @@ dotnet run --file tools.cs -- harvest-linux
 dotnet run --file tools.cs -- generate-bindings --check
 dotnet run --file tools.cs -- build-binding-generator-image
 
-# Pack one generated family; the pack compares the API of its framework assets and fails on a difference:
+# Pack one generated family; the pack compares its framework assets with each other and with the last public version, and fails on an unlisted break:
 dotnet pack src/SDL2.Core/SDL2.Core.csproj -c Release -o artifacts/generated-packages
 
 # Generated storage against the native layout receipt of a RID (run NativeSmoke without --library first):

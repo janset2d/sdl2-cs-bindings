@@ -277,8 +277,7 @@ public sealed class FakeCakeWorld
 
     /// <summary>
     /// Registers a callback that fires when a matching process is invoked, allowing the test to mutate the
-    /// fake world (typically seeding files into the fake filesystem to simulate the side effects of a real tool
-    /// — e.g. tar extraction creating files in the destination directory).
+    /// fake world (typically seeding files into the fake filesystem to simulate the side effects of a real tool).
     /// </summary>
     public FakeCakeWorld WithProcessSideEffect(string command, Action<FakeCakeWorld> sideEffect)
     {
@@ -307,7 +306,7 @@ public sealed class FakeCakeWorld
     }
 
     /// <summary>
-    /// Per-tool path override keyed by IToolLocator query (tool name like "tar" or "ldd"). Use when a
+    /// Per-tool path override keyed by IToolLocator query (tool name like "otool" or "ldd"). Use when a
     /// scenario invokes multiple Tool&lt;T&gt; wrappers and each must resolve to a distinct executable
     /// (so process invocations get distinct filename keys for WithProcessResult / WithProcessSideEffect).
     /// </summary>

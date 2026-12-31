@@ -41,17 +41,23 @@ public sealed class NamedGroupConsumerTests
     {
         var modern = ApiSnapshotAssets.FrameworkOf("Core", framework).StartsWith(".NETCoreApp", StringComparison.Ordinal);
         var language = modern ? LanguageVersion.Latest : LanguageVersion.CSharp7_3;
-        var tree = CSharpSyntaxTree.ParseText(Consumer, new CSharpParseOptions(language), cancellationToken: ct);
+
+        await Assert.That(Errors([Consumer], language, OutputKind.DynamicallyLinkedLibrary, framework, ct)).IsEmpty();
+    }
+
+    /// <summary>Compiles the program of a user against the assemblies of all families.</summary>
+    internal static IEnumerable<Diagnostic> Errors(IEnumerable<string> sources, LanguageVersion language, OutputKind kind, string framework, CancellationToken ct)
+    {
+        var trees = sources.Select(source => CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(language), cancellationToken: ct));
         var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
         string[] references =
         [
             typeof(object).Assembly.Location, Path.Combine(runtime, "System.Runtime.dll"), Path.Combine(runtime, "netstandard.dll"),
-            Path.Combine(runtime, "mscorlib.dll"),
-            ApiSnapshotAssets.PathOf("Core", framework), ApiSnapshotAssets.PathOf("Ttf", framework)
+            Path.Combine(runtime, "mscorlib.dll"), Path.Combine(runtime, "System.Console.dll"),
+            .. ApiSnapshotAssets.Embedded().Where(asset => asset.TargetFramework == framework).Select(asset => ApiSnapshotAssets.PathOf(asset.Family, framework))
         ];
-        var compilation = CSharpCompilation.Create("Consumer", [tree], references.Select(path => MetadataReference.CreateFromFile(path)),
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var compilation = CSharpCompilation.Create("Consumer", trees, references.Select(path => MetadataReference.CreateFromFile(path)), new CSharpCompilationOptions(kind));
 
-        await Assert.That(compilation.GetDiagnostics(ct).Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).IsEmpty();
+        return compilation.GetDiagnostics(ct).Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
     }
 }

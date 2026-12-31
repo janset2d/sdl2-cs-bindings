@@ -135,7 +135,6 @@ public sealed class HarvestManifestRepositoryRoundTripTests
                 LicenseFilesCount = 1,
                 DeployedPackagesCount = 1,
                 FilteredPackagesCount = 0,
-                DeploymentStrategy = "DirectCopy",
             },
         };
 

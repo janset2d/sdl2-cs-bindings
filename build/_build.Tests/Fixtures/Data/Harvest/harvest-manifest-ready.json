@@ -14,8 +14,7 @@
         "installed_files": { "SDL2.dll": "SDL2.dll" },
         "license_files_count": 1,
         "deployed_packages_count": 1,
-        "filtered_packages_count": 0,
-        "deployment_strategy": "DirectCopy"
+        "filtered_packages_count": 0
       }
     },
     {
@@ -29,8 +28,7 @@
         "runtime_files_count": 1,
         "license_files_count": 1,
         "deployed_packages_count": 1,
-        "filtered_packages_count": 0,
-        "deployment_strategy": "hybrid-static"
+        "filtered_packages_count": 0
       }
     },
     {
@@ -44,8 +42,7 @@
         "runtime_files_count": 1,
         "license_files_count": 1,
         "deployed_packages_count": 1,
-        "filtered_packages_count": 0,
-        "deployment_strategy": "hybrid-static"
+        "filtered_packages_count": 0
       }
     }
   ],

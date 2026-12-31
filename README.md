@@ -65,6 +65,10 @@ everything in it is build output. If you have other files there, choose a new fo
 Do the same when you go back to an older version: a publish into a used folder can keep the newer native
 libraries, because the .NET SDK does not replace a file with an older one.
 
+**Supported frameworks**, on the platforms above, are .NET 10 and later, .NET Framework 4.7.2 and later, and libraries for
+.NET Standard. On any other one, such as .NET 8, the build gives the warning `JANSET_SDL_FRAMEWORK_UNSUPPORTED`: we do not test it. To go on without the warning, add
+`<NoWarn>$(NoWarn);JANSET_SDL_FRAMEWORK_UNSUPPORTED</NoWarn>` to the project.
+
 **.NET Framework** needs `PackageReference`; `packages.config` is not supported. On Windows a program gets the native libraries that fit
 its process, normally x64 when it names no `PlatformTarget`. For a library or a test that another program loads, set `PlatformTarget` to
 the architecture of that program.

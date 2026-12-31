@@ -138,7 +138,7 @@ public sealed class HarvestTask(
 
     private async Task DeployLibraryAsync(BuildContext context, LibraryManifest library, BinaryClosure closure, ManifestConfig manifest)
     {
-        var plannerResult = await _planner.CreatePlanAsync(library, closure, context.Paths.HarvestOutput, manifest, DeploymentStrategy.DirectCopy, context.CancellationToken);
+        var plannerResult = await _planner.CreatePlanAsync(library, closure, context.Paths.HarvestOutput, manifest, context.CancellationToken);
 
         if (plannerResult.IsFailure)
         {

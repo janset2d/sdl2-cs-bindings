@@ -133,6 +133,5 @@ public sealed class HarvestStatusRepositoryUnitTests
             [],
             [],
             new HashSet<string>(StringComparer.OrdinalIgnoreCase),
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase),
-            DeploymentStrategy.DirectCopy);
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 }

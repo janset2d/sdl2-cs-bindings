@@ -13,6 +13,6 @@ script docker/harvest-linux.sh
 # Cake's work. Goes to Cake: EnsureVcpkgDependencies does the first two already.
 logic .github/actions/vcpkg-setup/action.yml Install dependencies using vcpkg (Unix)
 logic .github/actions/vcpkg-setup/action.yml Install dependencies using vcpkg (Windows)
-logic .github/workflows/binding-checks.yml Pack each family, which compares its framework assets
+logic .github/workflows/binding-checks.yml Pack each family, which compares its framework assets and the last public version
 logic .github/workflows/ci.yml Build each library for net472 with Platform=x86
 logic .github/workflows/ci.yml Restore, format check and build each project

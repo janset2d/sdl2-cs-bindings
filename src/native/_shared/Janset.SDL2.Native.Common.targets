@@ -7,6 +7,16 @@
            Text="These older packages extract archives and can delete other native files: @(_JansetSdlNativePayload, ', '). Update all Janset.SDL2 packages together and use fresh build and publish folders." />
   </Target>
 
+  <!-- NuGet gives every other framework the .NET Standard 2.0 file without a word. Each native package brings this target; the last import wins, so it runs once. -->
+  <Target Name="_JansetSdl2WarnUnsupportedFramework"
+          BeforeTargets="PrepareForBuild"
+          Condition="'$(TargetFrameworkIdentifier)' != '.NETStandard'
+                     and !('$(TargetFrameworkIdentifier)' == '.NETCoreApp' and $([MSBuild]::VersionGreaterThanOrEquals('$(TargetFrameworkVersion)', '10.0')))
+                     and !('$(TargetFrameworkIdentifier)' == '.NETFramework' and $([MSBuild]::VersionGreaterThanOrEquals('$(TargetFrameworkVersion)', '4.7.2')))">
+    <Warning Code="JANSET_SDL_FRAMEWORK_UNSUPPORTED"
+             Text="The Janset.SDL2 packages do not support $(TargetFrameworkIdentifier) $(TargetFrameworkVersion.TrimStart('v')); target .NET 10 or later or .NET Framework 4.7.2 or later, or see https://github.com/janset2d/sdl2-cs-bindings#platform-support to turn this warning off." />
+  </Target>
+
   <!--
     .NETFramework on Windows: the DLLs of the architecture that the process will have. Only PlatformTarget says
     that, after ResolvePackageAssets: there the SDK selects the win-x86 DLLs for a project that names no

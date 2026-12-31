@@ -126,7 +126,7 @@ Two failures that are not analyzers:
 
 - **The public API test.** A reviewed snapshot holds the public API. A deliberate change updates the text of
   its library under [baselines](tests/api-snapshot/baselines/), in the same commit. An accidental change fails
-  the tests.
+  the tests. A break with the last public version also needs an entry in `CompatibilitySuppressions.xml` beside the project.
 - **A target that does not compile.** The packages target `netstandard2.0`, `net472`, `net10.0` and `net11.0`.
   Code must build on every one of them. The pull request checks compile `net472` and compare its API; the
   tests on that runtime need Windows, or Mono on macOS.

@@ -383,7 +383,7 @@ public sealed class HarvestTaskScenarioTests
         planner
             .CreatePlanAsync(
                 Arg.Any<LibraryManifest>(), Arg.Any<BinaryClosure>(), Arg.Any<DirectoryPath>(), Arg.Any<ManifestConfig>(),
-                Arg.Any<DeploymentStrategy>(), Arg.Any<CancellationToken>())
+                Arg.Any<CancellationToken>())
             .Returns(Result<DeploymentPlan, ArtifactPlannerError>.Success(plan));
         return planner;
     }
@@ -404,8 +404,7 @@ public sealed class HarvestTaskScenarioTests
             [],
             [],
             new HashSet<string>(StringComparer.OrdinalIgnoreCase),
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase),
-            DeploymentStrategy.DirectCopy);
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 
     private static TargetTestHost<HarvestTask> CreateHost(
         FakeCakeWorld world,
