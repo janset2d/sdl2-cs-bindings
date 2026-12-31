@@ -8,8 +8,9 @@ namespace Build.Tests.Integration.QualityGates;
 [GitWorkTreeOnly]
 public sealed partial class PipelineStepsGateTests
 {
-    /// <summary>They choose what a release run builds or where its packages go. A local run has no use for them.</summary>
-    private static readonly string[] ReleaseOnly = ["GenerateMatrix", "PublishPublic", "PublishStaging", "ResolveVersionsFromExplicit"];
+    /// <summary>These steps choose the release, publish it or pass a program between machines.</summary>
+    private static readonly string[] ReleaseOnly =
+        ["GenerateMatrix", "PublishPublic", "PublishStaging", "ResolveVersionsFromExplicit", "PublishCrossPlatformConsumer", "RunPublishedConsumer"];
 
     [Test]
     public async Task ReleaseSteps_Should_Run_Locally_Too()
@@ -18,8 +19,12 @@ public sealed partial class PipelineStepsGateTests
         var ciSim = CiSimCommand().Match(RepositoryFiles.ReadText("tools.cs")!).Value;
         var local = Targets(ciSim).Concat(Targets(RepositoryFiles.ReadText("docker/harvest-linux.sh")!));
 
-        var missing = release.Except([.. local, .. ReleaseOnly], StringComparer.Ordinal);
+        // Docker runs on the host, outside the builder that runs ci-sim.
+        const string dockerTarget = "LinuxRuntimeSmoke";
+        var missing = release.Except([.. local, .. ReleaseOnly, dockerTarget], StringComparer.Ordinal);
 
+        var guide = RepositoryFiles.Tracked.Single(path => Path.GetFileName(path) == "developing.md");
+        await Assert.That(RepositoryFiles.ReadText(guide)).Contains($"--target {dockerTarget} --rid linux-x64 --versions-file");
         await Assert.That(missing)
             .IsEmpty()
             .Because("a step of release.yml belongs into ci-sim (tools.cs) as well, or into docker/harvest-linux.sh when only the builder image can pass it");
@@ -44,16 +49,45 @@ public sealed partial class PipelineStepsGateTests
     }
 
     [Test]
-    public async Task PublicPackages_Should_Be_The_Tested_Ones_And_Need_The_Checkbox()
+    [Arguments("publish-public")]
+    [Arguments("publish-staging")]
+    public async Task PublishedPackages_Should_Be_The_Tested_Ones_And_Need_The_Checkbox(string feed)
     {
         var release = Commands(".github/workflows/release.yml").ReplaceLineEndings("\n");
-        var publish = Job(release, "publish-public");
+        var publish = Job(release, feed);
+        var matrix = Job(release, "generate-matrix");
+        var producer = Job(release, "publish-on-windows");
+        var destination = Job(release, "run-from-windows");
         const string testedPackages = "artifact-ids: ${{ needs.pack.outputs.packages-id }}";
+        const string run = "run: dotnet ./cake-host/Build.dll --target ";
 
         await Assert.That(Job(release, "pack")).Contains("\n    env:\n      JANSET_RELEASE_COMMIT: ${{ github.sha }}\n");
         await Assert.That(Job(release, "consumer-smoke")).Contains(testedPackages);
-        await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke]");
-        await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}");
+        await Assert.That(Steps(matrix)).Contains("name: Emit matrix JSON\n        id: matrix\n        " + run + "GenerateMatrix --rid win-x64");
+        await Assert.That(matrix).Contains("destinations: ${{ steps.matrix.outputs.destinations }}").And.Contains("producer: ${{ steps.matrix.outputs.producer }}");
+        await Assert.That(producer).Contains("    runs-on: ${{ needs.generate-matrix.outputs.producer }}");
+        await Assert.That(destination).Contains("      matrix: ${{ fromJson(needs.generate-matrix.outputs.destinations) }}\n    runs-on: ${{ matrix.runner }}");
+        await Assert.That(producer).Contains(testedPackages).And.Contains("consumer-id: ${{ steps.consumer.outputs.artifact-id }}");
+        await Assert.That(destination).Contains(testedPackages).And.Contains("artifact-ids: ${{ needs.publish-on-windows.outputs.consumer-id }}");
+        await Assert.That(Steps(producer)).Contains(run + "PublishCrossPlatformConsumer --versions-file ${{ env.VERSIONS_FILE }}");
+        await Assert.That(Steps(destination)).Contains(run + "RunPublishedConsumer --rid ${{ matrix.rid }}");
+        await Assert.That(Steps(destination))
+            .Contains("if: ${{ !cancelled() && runner.os == 'Linux' }}\n        " + run + "LinuxRuntimeSmoke --rid ${{ matrix.rid }} --versions-file ${{ env.VERSIONS_FILE }}");
+        await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke, run-from-windows]");
+        await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs." + feed + " == true }}");
+    }
+
+    [Test]
+    public async Task Generation_Should_Protect_The_Pull_Request_Consumer_After_Comparison()
+    {
+        var steps = Steps(Job(Commands(".github/workflows/ci.yml").ReplaceLineEndings("\n"), "generation")).ToArray();
+        const string diff = "name: Compare with the committed files\n        run: |\n          git add --intent-to-add src\n          git diff --exit-code --stat -p HEAD -- src";
+        const string check = "name: Check affected native packages on current glibc\n        if: github.event_name == 'pull_request'\n" +
+            "        timeout-minutes: 20\n        run: dotnet run --file tools.cs -- check-native-packages";
+        await Assert.That(steps.SkipWhile(step => step != diff)).Contains(check);
+        await Assert.That(steps.SkipWhile(step => step != check)).Contains("name: Keep the dump of a test host that hung\n        if: failure()\n        " +
+            "uses: actions/upload-artifact@v7\n        with:\n          name: hang-generation\n          path: '**/TestResults/*_hang.*'\n          if-no-files-found: ignore");
+        await Assert.That(string.Join('\n', steps)).Matches(@"failure\(\)\s+run: mkdir -p (artifacts/linux-runtime-smoke) && sudo chown -R ""\$\(id -u\)"" \1\nname: Keep the");
     }
 
     [Test]
@@ -66,6 +100,9 @@ public sealed partial class PipelineStepsGateTests
     }
 
     private static string Job(string workflow, string name) => JobStart().Split(workflow).Single(job => job.StartsWith($"{name}:", StringComparison.Ordinal));
+
+    private static IEnumerable<string> Steps(string job) =>
+        job.Contains("\n    if:", StringComparison.Ordinal) ? [] : job.Split("\n      - ", StringSplitOptions.TrimEntries).Skip(1);
 
     /// <summary>The files that the path service names, as far as the code of one of these targets asks for them.</summary>
     private static HashSet<string> ProjectsOfTargets(HashSet<string> targets)

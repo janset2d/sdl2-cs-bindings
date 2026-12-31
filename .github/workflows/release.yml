@@ -14,6 +14,7 @@
 # - consolidate-harvest merges the per-RID harvest artifacts.
 # - pack creates the nupkg set from consolidated harvest output and versions.json.
 # - consumer-smoke re-enters the same RID matrix to install and test the packed artifacts.
+# - run-from-windows tests the Windows publishes and runs the Linux packages in Docker on Linux.
 #
 # Staging publish runs for explicit workflow_dispatch with publish-staging checkbox.
 # Public publish runs for explicit workflow_dispatch with publish-public checkbox. It fills a private
@@ -150,6 +151,8 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      destinations: ${{ steps.matrix.outputs.destinations }}
+      producer: ${{ steps.matrix.outputs.producer }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -157,15 +160,8 @@ jobs:
       - uses: ./.github/actions/dotnet-setup
       - uses: ./.github/actions/cake-host
       - name: Emit matrix JSON
-        run: >
-          dotnet ./cake-host/Build.dll
-          --target GenerateMatrix
-      - name: Expose matrix as job output
         id: matrix
-        run: |
-          # GitHub Actions matrix expansion reads the include[] array verbatim.
-          matrix_json=$(jq -c . artifacts/matrix/runtimes.json)
-          echo "matrix=${matrix_json}" >> "$GITHUB_OUTPUT"
+        run: dotnet ./cake-host/Build.dll --target GenerateMatrix --rid win-x64
       - name: Upload matrix artifact
         uses: actions/upload-artifact@v7
         with:
@@ -349,6 +345,59 @@ jobs:
           --rid ${{ matrix.rid }}
           --versions-file ${{ env.VERSIONS_FILE }}
 
+  publish-on-windows:
+    needs: [generate-matrix, pack, resolve-versions]
+    runs-on: ${{ needs.generate-matrix.outputs.producer }}
+    outputs:
+      consumer-id: ${{ steps.consumer.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/dotnet-setup
+      - uses: ./.github/actions/cake-host
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
+          path: artifacts/packages
+      - uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - run: dotnet ./cake-host/Build.dll --target PublishCrossPlatformConsumer --versions-file ${{ env.VERSIONS_FILE }}
+      - uses: actions/upload-artifact@v7
+        id: consumer
+        with:
+          name: consumer-from-windows
+          path: artifacts/cross-publish/publish/
+          if-no-files-found: error
+          retention-days: 7
+
+  run-from-windows:
+    needs: [generate-matrix, pack, publish-on-windows, resolve-versions]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.generate-matrix.outputs.destinations) }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/dotnet-setup
+      - uses: ./.github/actions/cake-host
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
+          path: artifacts/packages
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.publish-on-windows.outputs.consumer-id }}
+          path: artifacts/cross-publish/publish
+      - run: dotnet ./cake-host/Build.dll --target RunPublishedConsumer --rid ${{ matrix.rid }}
+      - uses: actions/download-artifact@v8
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: dotnet ./cake-host/Build.dll --target LinuxRuntimeSmoke --rid ${{ matrix.rid }} --versions-file ${{ env.VERSIONS_FILE }}
+
   publish-staging:
     # Pushes the packed nupkgs to the GitHub Packages internal feed.
     # Dispatch stays checkbox-gated; scheduled runs never publish.
@@ -356,7 +405,7 @@ jobs:
     # 'packages: read' default. PublishTaskRunner refuses to push 'local.*' prerelease
     # versions so a stray operator dispatch can never leak a local-pack into staging.
     name: Publish (Staging)
-    needs: [consumer-smoke]
+    needs: [pack, consumer-smoke, run-from-windows]
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-staging == true }}
     runs-on: ubuntu-24.04
     permissions:
@@ -371,7 +420,7 @@ jobs:
       - name: Download nupkg artifacts
         uses: actions/download-artifact@v8
         with:
-          name: nupkg-output
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
           path: artifacts/packages
       - name: Download versions.json
         uses: actions/download-artifact@v8
@@ -390,7 +439,7 @@ jobs:
     # Uploads the packages that consumer-smoke tested, by the same artifact ID, into a private staging
     # group on nuget.org. The key comes from Trusted Publishing, lives one hour and may only stage.
     name: Publish (Public)
-    needs: [pack, consumer-smoke]
+    needs: [pack, consumer-smoke, run-from-windows]
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}
     runs-on: ubuntu-24.04
     environment: nuget-org

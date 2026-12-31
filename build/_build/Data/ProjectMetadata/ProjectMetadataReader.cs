@@ -15,6 +15,7 @@ public sealed class ProjectMetadataReader(ICakeContext cakeContext, ICakeLog log
         "TargetFrameworks",
         "TargetFramework",
         "DefaultTargetFramework",
+        "LatestTargetFramework",
         "Authors",
         "PackageLicenseFile",
         "PackageIcon",
@@ -69,6 +70,7 @@ public sealed class ProjectMetadataReader(ICakeContext cakeContext, ICakeLog log
         var metadata = new EvaluatedProjectMetadata(
             TargetFrameworks: targetFrameworks,
             DefaultTargetFramework: GetPropertyOrEmpty(properties, "DefaultTargetFramework"),
+            LatestTargetFramework: GetPropertyOrEmpty(properties, "LatestTargetFramework"),
             Authors: authors,
             PackageLicenseFile: licenseFile,
             PackageIcon: icon);

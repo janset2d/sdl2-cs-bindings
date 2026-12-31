@@ -46,6 +46,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+          fetch-depth: 2
       - uses: ./.github/actions/dotnet-setup
       - name: Install what the SDL libraries need to build
         run: |
@@ -69,6 +70,10 @@ jobs:
         run: |
           git add --intent-to-add src
           git diff --exit-code --stat -p HEAD -- src
+      - name: Check affected native packages on current glibc
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 20
+        run: dotnet run --file tools.cs -- check-native-packages
       - name: Test the ClangSharp native reader
         if: ${{ !cancelled() }}
         timeout-minutes: 15
@@ -83,6 +88,10 @@ jobs:
           name: generation-report
           path: artifacts/binding-generation
           if-no-files-found: ignore
+      # The containers run as root, and only its owner can read a dump.
+      - name: Give the container results to the runner
+        if: failure()
+        run: mkdir -p artifacts/linux-runtime-smoke && sudo chown -R "$(id -u)" artifacts/linux-runtime-smoke
       - name: Keep the dump of a test host that hung
         if: failure()
         uses: actions/upload-artifact@v7

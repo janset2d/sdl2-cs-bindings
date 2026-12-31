@@ -24,6 +24,13 @@ internal sealed class PublishedConsumer(
         _ => throw new PlatformNotSupportedException(runtime.Rid),
     };
 
+    internal static string[] PublishFrameworks(EvaluatedProjectMetadata metadata) =>
+        [.. metadata.TargetFrameworks.Where(tfm => NuGetFramework.ParseFolder(tfm).Framework == FrameworkConstants.FrameworkIdentifiers.NetCoreApp)];
+
+    internal static string RequireFramework(IReadOnlyList<string> frameworks, string property, string value) =>
+        frameworks.SingleOrDefault(tfm => tfm == value)
+            ?? throw new CakeException($"{property} '{value}' is missing from the published frameworks: {string.Join(", ", frameworks)}.");
+
     public async Task RunAsync(
         DirectoryPath root, EvaluatedProjectMetadata metadata, PackageFamilyVersionSet versions, string core,
         IReadOnlyDictionary<string, string> environment, string configuration)
@@ -51,9 +58,8 @@ internal sealed class PublishedConsumer(
         var currentFiles = Packages(versions, paths.PackagesOutput);
         var wrongCore = new Dictionary<string, string>(priorFiles, StringComparer.Ordinal) { [core] = currentFiles[core] };
 
-        var frameworks = metadata.TargetFrameworks.Where(tfm => NuGetFramework.ParseFolder(tfm).Framework == FrameworkConstants.FrameworkIdentifiers.NetCoreApp).ToArray();
-        var primary = frameworks.SingleOrDefault(tfm => tfm == metadata.DefaultTargetFramework)
-            ?? throw new CakeException($"DefaultTargetFramework '{metadata.DefaultTargetFramework}' is missing from the published frameworks: {string.Join(", ", frameworks)}.");
+        var frameworks = PublishFrameworks(metadata);
+        var primary = RequireFramework(frameworks, nameof(metadata.DefaultTargetFramework), metadata.DefaultTargetFramework);
 
         foreach (var tfm in frameworks)
         {

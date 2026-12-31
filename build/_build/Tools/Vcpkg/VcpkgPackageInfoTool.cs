@@ -62,7 +62,7 @@ public sealed class VcpkgPackageInfoTool(ICakeContext cakeContext) : VcpkgTool<V
         builder.Append("x-package-info");
         builder.AppendQuoted(package);
 
-        BuildCommonArguments(settings, builder);
+        ConfigureInvocation(settings, builder);
 
         if (settings.Installed)
         {

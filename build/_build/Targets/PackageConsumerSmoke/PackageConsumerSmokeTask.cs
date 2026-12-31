@@ -116,8 +116,8 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
 
         var ct = context.CancellationToken;
 
-        var smokePackages = ResolveSmokePackages(manifest);
-        EnsureSelectionSupportsCurrentSmokeScope(smokePackages, familyVersions);
+        var smokePackages = ResolveSmokePackages(nameof(PackageConsumerSmoke), manifest);
+        EnsureSelectionSupportsCurrentSmokeScope(nameof(PackageConsumerSmoke), smokePackages, familyVersions);
         await EnsureSmokeCsprojsMatchManifestScopeAsync(context, smokePackages, ct);
         EnsurePackageArtifactsExist(context, smokePackages, familyVersions);
 
@@ -244,7 +244,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         _reporter.LogCompleted(tfmsRun: ranCount, tfmsSkipped: skippedCount);
     }
 
-    private static List<SmokePackage> ResolveSmokePackages(ManifestConfig manifestConfig)
+    private static List<SmokePackage> ResolveSmokePackages(string target, ManifestConfig manifestConfig)
     {
         var concreteFamilies = manifestConfig.PackageFamilies
             .Where(HasConcreteProjects)
@@ -254,7 +254,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         if (concreteFamilies.Count == 0)
         {
             throw new CakeException(
-                "PackageConsumerSmoke cannot run: manifest.json declares no package families with both managed_project and native_project. Smoke " +
+                $"{target} cannot run: manifest.json declares no package families with both managed_project and native_project. Smoke " +
                 "requires at least one concrete family.");
         }
 
@@ -264,13 +264,11 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
     private static bool HasConcreteProjects(PackageFamilyConfig family) =>
         !string.IsNullOrWhiteSpace(family.ManagedProject) && !string.IsNullOrWhiteSpace(family.NativeProject);
 
-    private static void EnsureSelectionSupportsCurrentSmokeScope(IReadOnlyList<SmokePackage> smokePackages, PackageFamilyVersionSet explicitVersions)
-    {
-        if (explicitVersions.Count == 0)
-        {
-            return;
-        }
+    internal static void RequireCompleteWave(string target, ManifestConfig manifest, PackageFamilyVersionSet versions) =>
+        EnsureSelectionSupportsCurrentSmokeScope(target, ResolveSmokePackages(target, manifest), versions);
 
+    private static void EnsureSelectionSupportsCurrentSmokeScope(string target, IReadOnlyList<SmokePackage> smokePackages, PackageFamilyVersionSet explicitVersions)
+    {
         var missingFamilies = smokePackages
             .Where(p => !explicitVersions.Contains(new PackageFamilyId(p.FamilyName)))
             .Select(p => p.FamilyName)
@@ -280,7 +278,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         {
             var scope = string.Join(", ", smokePackages.Select(p => $"'{p.FamilyName}'"));
             throw new CakeException(
-                $"PackageConsumerSmoke validates the concrete package set {scope}. Either include the full smoke scope in --explicit-version, or use " +
+                $"{target} validates the concrete package set {scope}. Either include the full smoke scope in --explicit-version, or use " +
                 $"--versions-file <path>. Missing: {string.Join(", ", missingFamilies)}.");
         }
     }

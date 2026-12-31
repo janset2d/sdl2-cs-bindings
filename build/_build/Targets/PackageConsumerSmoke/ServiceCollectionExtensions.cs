@@ -10,6 +10,7 @@ public static class ServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
+        services.AddSingleton<ConsumerSelector>();
         services.AddSingleton<DotNetSmokeRunner>();
         services.AddSingleton<IPublishedConsumer, PublishedConsumer>();
         services.AddSingleton<MonoAvailabilityProbe>();
