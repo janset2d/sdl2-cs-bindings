@@ -39,7 +39,8 @@ Every design, plan and brief starts from this purpose. Only Deniz changes it.
   not agree your way into a weaker architecture.
 - A question asks for an answer, not an unrequested mutation. When a request is ambiguous, present the
   options, recommend one, and ask.
-- Read the canon and the code a change touches before writing. When the request leaves the structure open,
+- Before delegating, writing or reviewing, follow the [reading and reuse rules](docs/engineering/workflow.md#delegated-work)
+  for product code, shared test infrastructure and affected tests. When the request leaves the structure open,
   take the shape the surrounding code already uses and name it in your summary. Prefer the smallest correct
   change over a broad refactor.
 - When implementation contradicts current canon, stop the affected work and follow

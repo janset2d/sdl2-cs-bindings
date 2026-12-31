@@ -4,6 +4,7 @@ Rules for [`_build/`](_build/) (Cake Frosting host), [`_build.Tests/`](_build.Te
 They relay [`build-host.md`](../docs/architecture/build-host.md) and [testing style](../docs/engineering/testing-style.md), which own
 them; read those before a structural change.
 
+- Before editing or reviewing the host, follow the [reading and reuse rules](../docs/engineering/workflow.md#delegated-work).
 - A Cake target lives in [`Targets/`](_build/Targets/) under the PascalCase task name with hyphens removed
   (`Dumpbin-Dependents` → [`DumpbinDependents/`](_build/Targets/DumpbinDependents/)). The task class owns orchestration,
   input validation and `CakeException` translation; larger behaviour moves into named collaborators.
