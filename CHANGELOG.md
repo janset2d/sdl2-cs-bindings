@@ -26,6 +26,10 @@ values of the constants stay.
 | `TTF_HintingFlags` | `TTF_HINTING_*` |
 | `TTF_HorizontalAlignment` | `TTF_WRAPPED_ALIGN_*` |
 
+These take or return them: `SDL_Init`, `SDL_InitSubSystem`, `SDL_QuitSubSystem`, `SDL_WasInit`, `SDL_BUTTON`, `SDL_GetMouseState`,
+`SDL_GetGlobalMouseState`, `SDL_GetRelativeMouseState`, `SDL_MouseMotionEvent.state`, `SDL_HapticDirection.type`, and the `Get` and `Set`
+functions `TTF_…FontStyle`, `TTF_…FontHinting` and `TTF_…FontWrappedAlign`.
+
 Calls such as `SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)` compile as before. Where you
 keep a value as a number, use the enum or a cast:
 
@@ -41,6 +45,11 @@ not tell you, so look where you log or save one. A cast to the number brings the
 
 A handle such as `SDL_Window` prints its address, for example `0x1F0A2C40`, and
 `SDL_bool` prints `SDL_TRUE` or `SDL_FALSE`.
+
+### Unsupported frameworks
+
+A program for a framework that we do not support, such as .NET 8, gets the build warning `JANSET_SDL_FRAMEWORK_UNSUPPORTED`.
+[The README](https://github.com/janset2d/sdl2-cs-bindings/blob/master/README.md#platform-support) lists the supported ones and shows how to turn the warning off.
 
 ### Linux and macOS
 

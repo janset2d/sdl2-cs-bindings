@@ -3,7 +3,19 @@
   <PropertyGroup>
     <EnablePackageValidation>true</EnablePackageValidation>
     <EnableStrictModeForCompatibleFrameworksInPackage>true</EnableStrictModeForCompatibleFrameworksInPackage>
+    <ApiCompatEnableRuleCannotChangeParameterName>true</ApiCompatEnableRuleCannotChangeParameterName>
     <!-- slopwatch-ignore: SW005 On .NET 6 and later every enum inherits ISpanFormattable from System.Enum, and the rule reports each one. The reviewed API text compares the interfaces of all other types on every framework. -->
     <NoWarn>$(NoWarn);CP0008</NoWarn>
+    <!-- slopwatch-ignore: SW005 A pack without a version makes assemblies of version 1.0.0.0, which is lower than every published one. A release passes its version and keeps the rule. -->
+    <NoWarn Condition="'$(Version)' == ''">$(NoWarn);CP0003</NoWarn>
+    <!-- The last public version of each family. A pack fails on a member that is broken since then and not listed in CompatibilitySuppressions.xml. -->
+    <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'SDL2.Core'">2.32.0-preview.1</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'SDL2.Image'">2.8.0-preview.1</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'SDL2.Mixer'">2.8.0-preview.1</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'SDL2.Ttf'">2.24.0-preview.1</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'SDL2.Gfx'">1.1.0-preview.1</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion Condition="'$(MSBuildProjectName)' == 'SDL2.Net'">2.2.0-preview.1</PackageValidationBaselineVersion>
+    <!-- The SDK builds the path with ToLower(), which turns the I of Image into a dotless one on a Turkish system. A name in lower case stays as it is. -->
+    <PackageValidationBaselineName>janset.$(MSBuildProjectName.ToLowerInvariant())</PackageValidationBaselineName>
   </PropertyGroup>
 </Project>
