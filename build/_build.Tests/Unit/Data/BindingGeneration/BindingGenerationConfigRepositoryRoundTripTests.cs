@@ -195,6 +195,19 @@ public sealed class BindingGenerationConfigRepositoryRoundTripTests
     }
 
     [Test]
+    public async Task EnumerateEnabledFamilies_Should_Refuse_An_Enabled_Family_Without_A_Place_In_The_Order()
+    {
+        var manifest = ManifestFixture.RealManifest;
+        var order = manifest.BindingGeneration.FamilyOrder.Remove("sdl2-gfx", StringComparer.Ordinal);
+        var world = FakeCakeWorld.CreateWindows().WithManifestObject(manifest with { BindingGeneration = manifest.BindingGeneration with { FamilyOrder = order } });
+        var repo = new BindingGenerationConfigRepository(new ManifestRepository(world.CakeContext, world.RepoRoot.CombineWithFilePath("build/manifest.json")));
+
+        var error = Assert.Throws<Cake.Core.CakeException>(() => repo.EnumerateEnabledFamilies());
+
+        await Assert.That(error.Message).IsEqualTo("binding_generation.family_order in build/manifest.json has no place for sdl2-gfx.");
+    }
+
+    [Test]
     public async Task EnumerateEnabledFamilies_Should_Return_Empty_When_Manifest_Has_No_Libraries()
     {
         // manifest-minimal.json has library_manifests: [].
