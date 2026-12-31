@@ -45,11 +45,13 @@ public sealed class PackageValidationTests
         foreach (var project in projects)
         {
             var (exitCode, output) = await DotNetAsync(["msbuild", Path.Combine(RepositoryFiles.Root, project),
-                "-getProperty:EnablePackageValidation", "-getProperty:EnableStrictModeForCompatibleFrameworksInPackage"]);
+                "-getProperty:EnablePackageValidation", "-getProperty:EnableStrictModeForCompatibleFrameworksInPackage",
+                "-getProperty:PackageValidationBaselineVersion"]);
 
             await Assert.That(exitCode).IsEqualTo(0).Because(output);
             await Assert.That(output).Contains("\"EnablePackageValidation\": \"true\"").Because(project);
             await Assert.That(output).Contains("\"EnableStrictModeForCompatibleFrameworksInPackage\": \"true\"").Because(project);
+            await Assert.That(output).DoesNotContain("\"PackageValidationBaselineVersion\": \"\"").Because(project);
         }
     }
 

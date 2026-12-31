@@ -16,7 +16,8 @@ Every platform uses plain files under `runtimes/<rid>/native/`. Pack stamps the 
 time so an update can replace older files even when vcpkg reused cached builds. The package
 validator checks the ZIP entries against the pack interval, allowing for ZIP's two-second precision.
 The [shared targets](../../src/native/_shared/Janset.SDL2.Native.Common.targets) select DLLs for
-.NET Framework on Windows and refuse a mix with preview.1 on every platform.
+.NET Framework on Windows, refuse a mix with preview.1 on every platform and warn on a framework that we do not support.
+That warning repeats the lowest versions of the framework list in the build properties; change both together.
 Both the package wrapper and shared targets must ship. Build assets must remain visible through
 the managed-to-native dependency, including for .NET Framework consumers.
 
@@ -158,6 +159,10 @@ with the same file and reads the setting back from every family project, because
 working would pass in silence. The pull request check also compares the assemblies in each package with the
 framework list: one of the family for each framework, and no other.
 
+The same pack compares each family with its last public version, which that file names. A removed or changed member fails it, unless
+`CompatibilitySuppressions.xml` beside the project lists the member; an entry that nothing needs fails it too. Only a break that was approved
+and has its way to move in the changelog gets an entry.
+
 One rule is off: `CP0008`, interfaces that a type has on one framework only. Every enum has
 `System.ISpanFormattable` on .NET 6 and later, through `System.Enum`; C# cannot give an enum another one. The
 reviewed API text shows the interfaces of records, handles and classes and is compared with every framework.
@@ -259,6 +264,9 @@ All families go out together, each with the next number of the wave. Before disp
    Keep each file with its SHA-512, the commit and who started the run. These files are the backup: the run drops its
    packages after seven days. The feeds need no restore, because neither replaces a published version; a fault is met with
    [the steps below](#when-something-fails).
+5. Raise the six versions in [Janset.PackageValidation.props](../../build/msbuild/Janset.PackageValidation.props) to this wave and delete every
+   `CompatibilitySuppressions.xml`. For a later approved break, a pack with `-p:ApiCompatGenerateSuppressionFile=true` writes the file anew, with one
+   entry for each member and framework. That form is fine. To shorten it, take out the lines `Left` and `Right` and the entries that are then equal.
 
 Stopping after step 2 is the rehearsal: delete the group and [the versions are free again](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L428-L437).
 The package names stay reserved.

@@ -128,6 +128,8 @@ The `Package` stage writes the version table of the [README](../../README.md). B
 git grep -nE 'Mixer.*Ttf|Ttf.*Gfx|\b(five|six) (libraries|packages|assemblies)' -- '*.md' '*.txt' ':!docs/adr'
 ```
 
+`PackageValidationTests` asks every library for its last public version in [Janset.PackageValidation.props](../../build/msbuild/Janset.PackageValidation.props). A new one has none, so except it there until its first release.
+
 ## 7. Other platforms and release
 
 `ci-sim` proves one RID. [Developing](developing.md#cross-os-validation-loop) says how the others follow. From the merge on, every release wave takes the

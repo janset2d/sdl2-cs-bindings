@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <AssemblyMetadata Include="CoreGeneratedSources" Value="$(MSBuildThisFileDirectory)../../src/SDL2.Core/Generated" />
+    <EmbeddedResource Include="../../README.md;../../docs/guides/*.md" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <Target Name="_EmbedApiSnapshotAssets" AfterTargets="ResolveProjectReferences" BeforeTargets="GetAssemblyAttributes">
