@@ -120,15 +120,13 @@ dotnet run --file tools.cs -- ci-sim
 
 The `Package` stage writes the version table of the [README](../../README.md). By hand come its package list and status, the header's notice in the
 [notices](../../THIRD-PARTY-NOTICES.txt), the [release command](../architecture/packaging-and-release.md#each-wave) with all versions, and the
-[roadmap](../ROADMAP.md) when the library changes the direction. Nothing checks these four.
+[roadmap](../ROADMAP.md) when the library changes the direction. Nothing checks these four. `PackageValidationTests` asks for the last public version in [Janset.PackageValidation.props](../../build/msbuild/Janset.PackageValidation.props); except a new library there until its first release.
 
 **Proof:** this lists no page that still counts or names the libraries without yours:
 
 ```bash
 git grep -nE 'Mixer.*Ttf|Ttf.*Gfx|\b(five|six) (libraries|packages|assemblies)' -- '*.md' '*.txt' ':!docs/adr'
 ```
-
-`PackageValidationTests` asks every library for its last public version in [Janset.PackageValidation.props](../../build/msbuild/Janset.PackageValidation.props). A new one has none, so except it there until its first release.
 
 ## 7. Other platforms and release
 

@@ -5,8 +5,7 @@
   </PropertyGroup>
 
   <!-- The links of the packed README lead to the commit of the package, so they still fit years later. Without Git they stay as they are. -->
-  <Target Name="_PinReadmeLinks"
-          BeforeTargets="_GetPackageFiles"
+  <Target Name="_PinReadmeLinks" BeforeTargets="_GetPackageFiles"
           DependsOnTargets="_InitializeNuspecRepositoryInformationProperties">
     <PropertyGroup>
       <_ReadmeSource>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', 'README.md'))</_ReadmeSource>

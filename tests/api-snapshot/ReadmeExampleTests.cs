@@ -32,6 +32,6 @@ public sealed partial class ReadmeExampleTests
         await Assert.That(errors).IsEmpty();
     }
 
-    [GeneratedRegex(@"^```(?:csharp|cs|c#)\s*\n(?<code>.*?)^```", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, Timeout.Infinite)]
+    [GeneratedRegex(@"^[ \t]*```(?:csharp|cs|c#)\s*\n(?<code>.*?)^[ \t]*```", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, Timeout.Infinite)]
     private static partial Regex Example();
 }
