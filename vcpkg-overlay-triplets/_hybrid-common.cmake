@@ -56,6 +56,9 @@ endif()
 # Without it a library asks for the macOS version of the machine that built it. 11.0 is the first macOS on Apple Silicon.
 if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     set(VCPKG_OSX_DEPLOYMENT_TARGET 11.0)
+    # CMake 4 names no SDK by itself. Apple's compiler then reads /usr/local/include, Homebrew's folder on Intel, before
+    # vcpkg's headers.
+    set(VCPKG_OSX_SYSROOT macosx)
 endif()
 
 if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Linux" OR VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Darwin")
