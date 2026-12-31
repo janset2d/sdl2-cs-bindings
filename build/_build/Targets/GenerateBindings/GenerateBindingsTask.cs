@@ -244,6 +244,11 @@ public sealed class GenerateBindingsTask(
 
     private static async Task CheckStampsAsync(BuildContext context, BindingGenerationConfig[] selected)
     {
+        if (selected.Length == 0)
+        {
+            throw new CakeException("build/manifest.json enables no family for binding generation, so there is nothing to check.");
+        }
+
         var report = await GeneratedStampValidator.ValidateAsync(context, selected, context.GenerateBindingsRequireHeaders);
 
         foreach (var check in report)

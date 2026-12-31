@@ -2,6 +2,7 @@ using Build.Data.BindingGeneration.Models;
 using Build.Data.Manifest;
 using Build.Data.Manifest.Models;
 using Build.Results;
+using Cake.Core;
 
 namespace Build.Data.BindingGeneration;
 
@@ -14,7 +15,7 @@ namespace Build.Data.BindingGeneration;
 /// graph to map a family-id to its <see cref="BindingGenerationConfig"/>. No
 /// hand-rolled JSON parsing — required-field validation flows through
 /// <c>System.Text.Json</c>'s <c>required</c>-keyword machinery and surfaces as
-/// <see cref="Cake.Core.CakeException"/> from the manifest layer.
+/// <see cref="CakeException"/> from the manifest layer.
 /// <para>
 /// The family-id ↔ library-name mapping is read from
 /// <see cref="ManifestConfig.PackageFamilies"/> rather than hardcoded: each
@@ -76,6 +77,12 @@ public sealed class BindingGenerationConfigRepository(IManifestRepository manife
                 string.Equals(library.Name, family.LibraryRef, StringComparison.Ordinal) && library.BindingGeneration.Enabled))
             .Select(family => family.Name)
             .ToHashSet(StringComparer.Ordinal);
+        var forgotten = enabled.Except(manifest.BindingGeneration.FamilyOrder, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+
+        if (forgotten.Length > 0)
+        {
+            throw new CakeException($"binding_generation.family_order in build/manifest.json has no place for {string.Join(", ", forgotten)}.");
+        }
 
         return [.. manifest.BindingGeneration.FamilyOrder.Where(enabled.Contains)];
     }

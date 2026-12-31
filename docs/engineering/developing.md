@@ -116,6 +116,8 @@ PreFlightCheck, EnsureVcpkgDependencies, GenerateBindings with `--check --requir
 ValidateBindingLayouts, ConsolidateHarvest, Package, NativeArchives, PackageConsumerSmoke. A gate test compares the list with the release
 workflow. It writes the consumer override again after smoke, so the IDE does not retain
 versions that cleanup removed. Every stage in the summary must pass.
+On macOS keep the checkout in a path without a space: the native AOT compiler of .NET passes its libraries to the linker without quotes, and that
+publish fails.
 
 Logs live under `.logs/tools/`, grouped by platform, command and run ID. Each Cake step has a log;
 the summary prints the failing path and duration. `-v` / `--verbose` also tees output to the console.

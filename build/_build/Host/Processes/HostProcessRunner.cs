@@ -47,9 +47,22 @@ public sealed class HostProcessRunner : IHostProcessRunner
 
         using var process = new Process { StartInfo = startInfo };
         process.Start();
-        var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
-        var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
-        await process.WaitForExitAsync(cancellationToken);
+        // These read on after a cancellation: a pipe closes when the last process that writes to it has gone.
+        var stdout = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+        var stderr = process.StandardError.ReadToEndAsync(CancellationToken.None);
+        var ended = Task.WhenAll(process.WaitForExitAsync(CancellationToken.None), stdout, stderr);
+
+        try
+        {
+            await ended.WaitAsync(cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            process.Kill(entireProcessTree: true);
+            await ended;
+            throw;
+        }
+
         return new HostProcessResult(process.ExitCode, await stdout, await stderr);
     }
 }

@@ -73,6 +73,14 @@ public sealed class GenerateBindingsTaskTests
     }
 
     [Test]
+    public async Task RunAsync_Should_Refuse_A_Check_Of_No_Family()
+    {
+        var world = FakeCakeWorld.CreateLinux().WithManifestObject(ManifestFixture.RealManifest with { LibraryManifests = [] }).WithStampCheck();
+
+        await AssertRefusalAsync(world, "build/manifest.json enables no family for binding generation, so there is nothing to check.");
+    }
+
+    [Test]
     [Arguments(false)]
     [Arguments(true)]
     public async Task RunAsync_Should_Plan_Without_Installed_Headers_Or_Changing_Any_File(bool existingDiagnostics)
