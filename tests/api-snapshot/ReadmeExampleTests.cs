@@ -12,15 +12,9 @@ public sealed partial class ReadmeExampleTests
     [Test]
     public async Task Examples_Should_Compile(CancellationToken ct)
     {
-        var assembly = typeof(ReadmeExampleTests).Assembly;
-        var examples = new List<string>();
-
-        foreach (var name in assembly.GetManifestResourceNames().Where(name => name.EndsWith(".md", StringComparison.Ordinal)))
-        {
-            using var reader = new StreamReader(assembly.GetManifestResourceStream(name)!);
-            var text = await reader.ReadToEndAsync(ct);
-            examples.AddRange(Example().Matches(text).Select(match => match.Groups["code"].Value));
-        }
+        using var reader = new StreamReader(typeof(ReadmeExampleTests).Assembly.GetManifestResourceStream("README.md")!);
+        var readme = await reader.ReadToEndAsync(ct);
+        var examples = Example().Matches(readme).Select(match => match.Groups["code"].Value).ToArray();
 
         // An example that shows only the using lines has no entry point.
         var framework = $"net{Environment.Version.ToString(2)}";

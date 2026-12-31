@@ -26,6 +26,10 @@ values of the constants stay.
 | `TTF_HintingFlags` | `TTF_HINTING_*` |
 | `TTF_HorizontalAlignment` | `TTF_WRAPPED_ALIGN_*` |
 
+These take or return them: `SDL_Init`, `SDL_InitSubSystem`, `SDL_QuitSubSystem`, `SDL_WasInit`, `SDL_BUTTON`, `SDL_GetMouseState`,
+`SDL_GetGlobalMouseState`, `SDL_GetRelativeMouseState`, `SDL_MouseMotionEvent.state`, `SDL_HapticDirection.type`, and the `Get` and `Set`
+functions `TTF_…FontStyle`, `TTF_…FontHinting` and `TTF_…FontWrappedAlign`.
+
 Calls such as `SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)` compile as before. Where you
 keep a value as a number, use the enum or a cast:
 

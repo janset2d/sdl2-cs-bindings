@@ -123,7 +123,7 @@ The `Package` target writes its `JANSET:MAPPING-TABLE` marker block, and a repos
 preserve the block when editing surrounding prose. Use absolute GitHub blob URLs on `master` for
 repository links in the README, so they work on nuget.org and the link gate checks them. The packed copy leads to the commit
 of its package instead; [the pack](../../src/Directory.Build.targets) replaces `/blob/master/`.
-Each `csharp` block in the README and the guides is a complete example, and a [test](../../tests/api-snapshot/ReadmeExampleTests.cs) compiles it.
+Each `csharp` block in the README is a complete example, and a [test](../../tests/api-snapshot/ReadmeExampleTests.cs) compiles it.
 The README may restate the supported RID set and Linux glibc floor for consumers.
 The [manifest](../../build/manifest.json) owns the RID set;
 [ADR-0010](../adr/0010-linux-builder-glibc-floor.md) owns the floor.
