@@ -1,9 +1,7 @@
-using System.Text.Json;
 using Build.Host.Cake;
 using Build.Host.Paths;
 using Cake.Common.IO;
 using Cake.Core;
-using Cake.Core.IO;
 
 namespace Build.Data.Harvest;
 
@@ -15,8 +13,7 @@ public sealed class HarvestManifestRepository(ICakeContext cakeContext, IPathSer
 
     /// <summary>
     /// Returns parsed RID status records for <paramref name="libraryName"/>, or
-    /// <see langword="null"/> when the directory is missing, contains no JSON files, or all
-    /// status files deserialize to <see langword="null"/>.
+    /// <see langword="null"/> only when the directory is missing or contains no JSON files.
     /// </summary>
     public async Task<IReadOnlyList<RidHarvestStatus>?> LoadRidStatusesAsync(string libraryName, CancellationToken ct = default)
     {
@@ -46,25 +43,28 @@ public sealed class HarvestManifestRepository(ICakeContext cakeContext, IPathSer
 
             try
             {
-                var jsonContent = await _cakeContext.ReadAllTextAsync(statusFile);
-                var ridStatus = CakeJsonExtensions.DeserializeJson<RidHarvestStatus>(jsonContent);
+                var status = await _cakeContext.ToJsonAsync<RidHarvestStatus>(statusFile);
 
-                if (ridStatus != null)
+                if (status.LibraryName != libraryName)
                 {
-                    ridStatuses.Add(ridStatus);
+                    throw new CakeException($"Receipt names library '{status.LibraryName}', expected '{libraryName}'.");
                 }
+
+                if (statusFile.GetFilename().FullPath != $"{status.Rid}.json")
+                {
+                    throw new CakeException($"Receipt names RID '{status.Rid}'; expected filename '{status.Rid}.json'.");
+                }
+
+                if (ridStatuses.FirstOrDefault(other => other.Triplet == status.Triplet) is { } previous)
+                {
+                    throw new CakeException($"Duplicate triplet '{status.Triplet}' for {previous.Rid} and {status.Rid}.");
+                }
+
+                ridStatuses.Add(status);
             }
-            catch (JsonException ex)
+            catch (Exception ex) when (ex is CakeException or IOException)
             {
-                invalidStatusFiles.Add(FormatInvalidStatusFile(statusFile, ex.Message));
-            }
-            catch (IOException ex)
-            {
-                invalidStatusFiles.Add(FormatInvalidStatusFile(statusFile, ex.Message));
-            }
-            catch (CakeException ex)
-            {
-                invalidStatusFiles.Add(FormatInvalidStatusFile(statusFile, ex.Message));
+                invalidStatusFiles.Add($"{statusFile.GetFilename().FullPath}: {ex.Message}");
             }
         }
 
@@ -77,7 +77,7 @@ public sealed class HarvestManifestRepository(ICakeContext cakeContext, IPathSer
                 "false-green compliance surface.");
         }
 
-        return ridStatuses.Count == 0 ? null : ridStatuses;
+        return ridStatuses;
     }
 
     public async Task<HarvestManifest> LoadManifestAsync(string libraryName, CancellationToken ct = default)
@@ -103,10 +103,5 @@ public sealed class HarvestManifestRepository(ICakeContext cakeContext, IPathSer
         ct.ThrowIfCancellationRequested();
         var summaryTempPath = _pathService.GetHarvestLibrarySummaryTempFile(libraryName);
         await _cakeContext.WriteJsonAsync(summaryTempPath, manifest.Summary);
-    }
-
-    private static string FormatInvalidStatusFile(FilePath statusFile, string message)
-    {
-        return $"{statusFile.GetFilename().FullPath}: {message}";
     }
 }

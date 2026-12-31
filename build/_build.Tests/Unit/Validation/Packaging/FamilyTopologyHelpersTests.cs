@@ -1,9 +1,9 @@
 using System.Collections.Immutable;
 using Build.Data.Manifest.Models;
-using Build.Targets.Package.Services;
+using Build.Validation.Packaging;
 using TUnit.Assertions.Enums;
 
-namespace Build.Tests.Unit.Targets.Package.Services;
+namespace Build.Tests.Unit.Validation.Packaging;
 
 /// <summary>
 /// Tests for <see cref="FamilyTopologyHelpers"/>.
@@ -49,8 +49,7 @@ public sealed class FamilyTopologyHelpersTests
     [Test]
     public async Task TryOrderByDependencies_Should_Ignore_Dependencies_Outside_Selected_Scope()
     {
-        // depends_on does not auto-expand scope. A satellite selected alone may ship
-        // without packing its core in the same invocation.
+        // The sorter never expands the selection. Package rejects missing dependencies before sorting.
         var selected = new[]
         {
             CreateFamily("sdl2-image", dependsOn: ["sdl2-core"]),

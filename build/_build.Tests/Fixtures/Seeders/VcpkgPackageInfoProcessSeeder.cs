@@ -11,7 +11,8 @@ public static class VcpkgPackageInfoProcessSeeder
         string triplet,
         IReadOnlyList<string> ownedFiles,
         IReadOnlyList<string> dependencies,
-        bool transitive = false)
+        bool transitive = false,
+        string? abi = null)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentException.ThrowIfNullOrWhiteSpace(packageName);
@@ -29,6 +30,7 @@ public static class VcpkgPackageInfoProcessSeeder
             ["version-string"] = "1.0.0",
             ["port-version"] = 0,
             ["triplet"] = triplet,
+            ["abi"] = abi,
             ["dependencies"] = dependencies,
             ["owns"] = ownedFilesWithTriplet,
         };

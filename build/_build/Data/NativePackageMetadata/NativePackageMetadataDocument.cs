@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Build.Data.Harvest;
 
 namespace Build.Data.NativePackageMetadata;
 
@@ -20,11 +21,14 @@ public sealed class NativePackageMetadataDocument
     [JsonPropertyName("upstream_version")]
     public required string UpstreamVersion { get; init; }
 
-    [JsonPropertyName("vcpkg_port_version")]
+    [JsonPropertyName("vcpkg_port_version"), JsonRequired]
     public int VcpkgPortVersion { get; init; }
 
     [JsonPropertyName("triplet_set")]
     public required IReadOnlyList<string> TripletSet { get; init; }
+
+    [JsonPropertyName("runtimes")]
+    public IReadOnlyDictionary<string, NativeFingerprint>? Runtimes { get; init; }
 
     [JsonPropertyName("build_commit")]
     public required string BuildCommit { get; init; }

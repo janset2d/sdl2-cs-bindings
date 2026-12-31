@@ -1,6 +1,6 @@
 # Packaging and Release
 
-Date: 2026-12-30
+Date: 2026-12-31
 
 ## Package and version contract
 
@@ -79,12 +79,12 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G27 | ID, version, authors, license and icon match project metadata | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G46 | Native pack requires an external payload source | `_GuardAgainstEmptyNativePayload` in [source targets](../../src/Directory.Build.targets) |
 | G47 | Native package contains its wrapper and common consumer targets | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
-| G48 | Each RID has exactly the plain files in its harvest receipt, including any forwarder, dated at pack time | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
+| G48 | Each RID has exactly the plain files in its harvest receipt, including any forwarder, with matching SHA-512 hashes and pack timestamps | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G50 | Harvest produces at least one primary binary for each selected library/RID | [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
 | G51 | Native package contains every license that the harvest consolidated, the library's own among them | [PackageOutputValidator](../../build/_build/Validation/Packaging/PackageOutputValidator.cs) |
 | G52 | Pre-pack checks actual runtimes and consolidated licenses, not the parent license directory | [PackageFamilyPacker](../../build/_build/Targets/Package/Services/PackageFamilyPacker.cs) and [HarvestReadinessValidator](../../build/_build/Validation/Packaging/HarvestReadinessValidator.cs) |
-| G53 | Each receipt and license tree has its own backup during replacement. Malformed receipts and per-library failures stop consolidation. Failure to delete a backup after a successful move only warns. The next harvest removes leftover backups for that library. | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs), [StagedArtifactSwapper](../../build/_build/Targets/ConsolidateHarvest/Services/StagedArtifactSwapper.cs), [HarvestStatusRepository](../../build/_build/Data/Harvest/HarvestStatusRepository.cs), [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
-| G55 | Root native metadata parses and matches family, upstream version, triplets and build commit | [NativePackageMetadataValidator](../../build/_build/Validation/Packaging/NativePackageMetadataValidator.cs) |
+| G53 | Each receipt and license tree has its own backup during replacement. Malformed, duplicate or conflicting receipts and per-library failures stop consolidation. Failure to delete a backup after a successful move only warns. The next harvest removes leftover backups for that library. | [ConsolidateHarvestTask](../../build/_build/Targets/ConsolidateHarvest/ConsolidateHarvestTask.cs), [StagedArtifactSwapper](../../build/_build/Targets/ConsolidateHarvest/Services/StagedArtifactSwapper.cs), [HarvestStatusRepository](../../build/_build/Data/Harvest/HarvestStatusRepository.cs), [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
+| G55 | Exactly one root metadata entry, ignoring case. Its JSON has no unknown fields or duplicate keys and matches the family, upstream version, build commit, triplets and runtime fingerprints. Triplet order is immaterial; blank or repeated entries fail. | [NativePackageMetadataValidator](../../build/_build/Validation/Packaging/NativePackageMetadataValidator.cs) |
 | G56 | Satellite dependency has the explicit next-upstream-major exclusive upper bound | [SatelliteUpperBoundValidator](../../build/_build/Validation/Packaging/SatelliteUpperBoundValidator.cs) |
 | G57 | README marker block matches manifest-driven generation | [ReadmeMappingTableValidator](../../build/_build/Validation/Packaging/ReadmeMappingTableValidator.cs) |
 | G63 | Every harvest leg checks stamps against the installed header tree of its RID and refuses unavailable header evidence | Required-header check after vcpkg setup and Cake host download in [release.yml](../../.github/workflows/release.yml), using [GeneratedStampValidator](../../build/_build/Validation/BindingGeneration/GeneratedStampValidator.cs) |
@@ -95,7 +95,24 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 
 Native payload-only projects do not generate symbol packages; G25 covers the managed member.
 The native metadata file preserves exact upstream patch and port-version separately from D-3seg.
+For each packaged RID it records the vcpkg package ABI, features, each direct dependency with its triplet and ABI,
+the C compiler name and version, and the file inventory. Even locally, Harvest requires a detection log whose
+combined C and C++ compiler hash matches the installed port's ABI record. A missing dependency list in
+vcpkg output or `[]` means no dependencies; an explicit `null` is invalid. Harvest and Pack require `port:triplet`,
+each part made of lowercase ASCII letters, digits or hyphens. A build tool can have the host triplet.
+Consolidation and Pack require one to four dot-separated numbers for the compiler version and 64 hexadecimal digits for each dependency ABI.
+`source_commit` records Git HEAD at harvest for each RID; `build_commit` records HEAD at pack time.
+Neither identifies where a cached binary was built or whether the checkout had local changes.
+The package ABI identifies build inputs. SHA-512 identifies the delivered
+bytes, including any forwarder. Each installed symbolic link names its immediate relative target.
 Its schema is owned by [NativePackageMetadataDocument](../../build/_build/Data/NativePackageMetadata/NativePackageMetadataDocument.cs).
+
+Consolidation skips a library if `rid-status` is missing or contains no JSON files. A JSON `null` receipt
+stops consolidation and the error names the file, even when other receipts are valid. Consolidation reads each
+receipt once and checks each RID and triplet against the manifest. For successful receipts it also checks the
+upstream version and port revision against the manifest, plus compiler, dependencies, package ABI, source commit, features and file inventory. Pack repeats these checks.
+Consolidation reports input failures across libraries together. It starts staging, cleaning temporary files
+and replacing outputs only after every library's receipts pass. A later write failure leaves earlier replacements intact.
 
 `AllowEmptyNativePayload=true` is the explicit, loudly reported opt-in for deliberate empty native
 shape checks. It is not a production pack path. Normal packs pass `NativePayloadSource` from harvest.
@@ -179,6 +196,15 @@ version reset. Package versions remain anchored to their upstream major/minor li
 Skip an alpha label: internal builds already serve the untrusted-development role. Public previews
 are expected to work even though their API may still move. Never promote merely because time passed.
 
+## Publishing to GitHub Packages
+
+A push in progress can finish after cancellation. If every file was confirmed, the wave is complete even though
+the run was cancelled. If no upload started, this run used no versions.
+
+If the message names an unconfirmed file, check whether it arrived on GitHub Packages. Leave uploaded versions
+in place. For an incomplete wave, start a new run with a new [internal suffix](#versioning-and-labels) for the
+whole wave. Repeating a push with the old version fails on duplicates.
+
 ## Publishing to nuget.org
 
 A version on nuget.org can be unlisted but never replaced. So the release workflow does not publish: it fills a
@@ -231,15 +257,13 @@ group, so a group never mixes two sets.
 | What happened | What to do |
 |---|---|
 | A check refused the versions | Nothing was uploaded. Dispatch again with other versions |
-| An upload failed | Nothing is public; do not promote. The message names the confirmed uploads. The last file may have arrived too, so look at the group. Then re-run the failed job, within seven days: [an identical file changes nothing](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L467-L498) |
+| A nuget.org upload failed, timed out or was cancelled | Nothing is public. Do not promote. Check the group against the confirmed uploads in the message. The last file may have arrived too. Re-run the failed job within seven days with the same versions to fill the same group. [An identical file changes nothing](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L467-L498) |
 | The packages themselves are wrong | Fix them and dispatch again with the same versions. nuget.org replaces the staged files |
 | The next run has other versions | It fills a new group. A package whose version did not change [moves there](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L815) from the old group, which keeps the rest. Delete the old group; never promote it |
 | A group expired | nuget.org deletes a group that nobody promotes. Until then it [refuses new files](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/StagingExpirationPolicy.cs) for it: delete the group and re-run |
 | nuget.org answers 409 | Look at the group and at the package page. The version is public or belongs to another owner, the name or its prefix is taken, [the group expired, or a limit for files or groups is reached](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L154-L168), or the group is being promoted or changed at that moment. For a limit, delete old groups |
 | Promotion left some packages behind | They stay in the group with the reason. Promote it again |
 | A public version is bad | Unlist every package of the wave on nuget.org and publish the next number |
-
-GitHub Packages keeps its versions too: a failed internal wave gets a new run, and its suffix makes the version new.
 
 ## Promotion gates
 

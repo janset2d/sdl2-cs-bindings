@@ -3,6 +3,7 @@ using Build.Host.Runtime;
 using Build.Targets.Harvest.Models;
 using Build.Targets.Harvest.Reporting;
 using Build.Targets.Harvest.Services;
+using Build.Tools.Vcpkg;
 using Cake.Core;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,6 +28,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IArtifactPlanner, ArtifactPlanner>();
         services.AddSingleton<IArtifactDeployer, ArtifactDeployer>();
         services.AddSingleton<HarvestReporter>();
+        services.AddSingleton<VcpkgAbiReader>();
+        services.AddSingleton<NativeFingerprintBuilder>();
 
         services.AddSingleton<IRuntimeScanner>(provider =>
         {

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Xml.Linq;
 using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
@@ -104,8 +105,9 @@ public sealed class PackageOutputValidator(
         }
 
         await EvaluateManagedSymbolsAsync(checks, artifacts.ManagedSymbolsPackage);
-        await EvaluateNativePackageLayoutAsync(checks, family, artifacts, manifestConfig);
-        AddIfPresent(checks, await _nativePackageMetadataValidator.ValidateAsync(family, artifacts.NativePackage, expectedVersion, expectedCommitSha, manifestConfig));
+        var receipt = await _harvest.LoadManifestAsync(family.LibraryRef);
+        await EvaluateNativePackageLayoutAsync(checks, family, artifacts, manifestConfig, receipt);
+        AddIfPresent(checks, await _nativePackageMetadataValidator.ValidateAsync(family, artifacts.NativePackage, expectedVersion, expectedCommitSha, manifestConfig, receipt));
         AddIfPresent(checks, _readmeMappingTableValidator.Validate(family, readmePath, manifestConfig));
 
         return new ValidationReport(checks);
@@ -681,7 +683,8 @@ public sealed class PackageOutputValidator(
         List<ValidationCheck> checks,
         PackageFamilyConfig family,
         PackageArtifacts artifacts,
-        ManifestConfig manifestConfig)
+        ManifestConfig manifestConfig,
+        HarvestManifest manifest)
     {
         var nativePackagePath = artifacts.NativePackage;
         var file = _fileSystem.GetFile(nativePackagePath);
@@ -693,20 +696,19 @@ public sealed class PackageOutputValidator(
         }
 
         HashSet<string> entries;
-        var manifest = await _harvest.LoadManifestAsync(family.LibraryRef);
 
         try
         {
             await using var stream = file.OpenRead();
             await using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
-            EvaluateNativePayloadShapePerRid(checks, artifacts, manifest, archive);
+            await EvaluateNativePayloadShapePerRidAsync(checks, artifacts, manifest, archive);
             entries = archive.Entries
                 .Select(entry => entry.FullName.Replace('\\', '/'))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException)
         {
-            // NuspecLoad will have recorded the read failure already.
+            AddCheck(checks, false, "G48", "Native payload", $"G48: cannot read {nativePackagePath}: {ex.Message}");
             return;
         }
 
@@ -779,7 +781,7 @@ public sealed class PackageOutputValidator(
             $"{string.Join(", ", missing)}. Consumers need the version check and .NET Framework DLL selection.");
     }
 
-    private static void EvaluateNativePayloadShapePerRid(List<ValidationCheck> checks, PackageArtifacts artifacts, HarvestManifest manifest, ZipArchive archive)
+    private static async Task EvaluateNativePayloadShapePerRidAsync(List<ValidationCheck> checks, PackageArtifacts artifacts, HarvestManifest manifest, ZipArchive archive)
     {
         var expected = new HashSet<string>(StringComparer.Ordinal);
 
@@ -793,11 +795,38 @@ public sealed class PackageOutputValidator(
                 continue;
             }
 
-            expected.UnionWith(statistics.InstalledFiles.Keys.Select(name => prefix + name));
+            var names = statistics.InstalledFiles.Keys.ToHashSet(StringComparer.Ordinal);
 
             if (statistics.Forwarder is { } forwarder)
             {
-                expected.Add(prefix + forwarder);
+                names.Add(forwarder);
+            }
+
+            expected.UnionWith(names.Select(name => prefix + name));
+            var files = status.Fingerprint?.Files ?? [];
+
+            if (status.Fingerprint is null)
+            {
+                AddCheck(checks, false, "G48", "Native file hash", $"G48: missing fingerprint for {manifest.LibraryName}/{status.Rid}.");
+            }
+            else if (files.Any(file => file is null))
+            {
+                AddCheck(checks, false, "G48", "Native file hash", $"G48: Null file for {manifest.LibraryName}/{status.Rid}.");
+            }
+            else
+            {
+                var complete = files.Count == names.Count && names.SetEquals(files.Select(file => file.PackageName));
+                AddCheck(checks, complete, "G48", "Native file hash", $"G48: Incomplete file inventory for {manifest.LibraryName}/{status.Rid}.");
+            }
+
+            foreach (var file in files)
+            {
+                if (file is not null && archive.GetEntry(prefix + file.PackageName) is { } entry)
+                {
+                    await using var content = await entry.OpenAsync();
+                    var hash = Convert.ToHexStringLower(await SHA512.HashDataAsync(content));
+                    AddCheck(checks, hash == file.Sha512, "G48", "Native file hash", $"G48: SHA-512 mismatch for {entry.FullName}.");
+                }
             }
         }
 

@@ -119,10 +119,8 @@ public sealed class PackageTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Throw_With_G58_Error_When_CrossFamily_Dependency_Unresolved()
     {
-        // Versions has only sdl2-image, but sdl2-image depends on sdl2-core (per manifest).
-        // Override the multi-family fixture with a single-family JSON for this test.
         var world = (await NewWorldAsync())
-            .WithTextFile("artifacts/resolve-versions/versions.json", "{\n  \"sdl2-image\": \"2.8.0\"\n}");
+            .WithTextFile("artifacts/resolve-versions/versions.json", FixtureLoader.Load("Versions/versions-cross-family-missing.json"));
 
         var result = await CreateHost(world).RunAsync();
 
