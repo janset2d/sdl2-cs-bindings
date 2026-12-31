@@ -305,6 +305,14 @@ jobs:
           name: nupkg-output
           path: artifacts/packages/
           retention-days: 7
+      - name: Run NativeArchives
+        run: dotnet ./cake-host/Build.dll --target NativeArchives --versions-file ${{ env.VERSIONS_FILE }}
+      - name: Upload native archives
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-archives
+          path: artifacts/native-archives/
+          retention-days: 30
 
   consumer-smoke:
     # Re-enter the same RID matrix used by Harvest so each platform installs and

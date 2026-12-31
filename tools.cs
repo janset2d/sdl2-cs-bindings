@@ -619,6 +619,12 @@ namespace Tools
                 return FinishCiSim(results, totalStopwatch.Elapsed, logDir, 1);
             }
 
+            if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "NativeArchives",
+                    ["--target", "NativeArchives", "--versions-file", versionsPath], settings.Verbose))
+            {
+                return FinishCiSim(results, totalStopwatch.Elapsed, logDir, 1);
+            }
+
             if (!await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, "PackageConsumerSmoke",
                     ["--target", "PackageConsumerSmoke", "--rid", hostRid, "--versions-file", versionsPath], settings.Verbose))
             {

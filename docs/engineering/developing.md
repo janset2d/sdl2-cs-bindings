@@ -1,6 +1,6 @@
 # Developing and Local Validation
 
-Date: 2026-12-30
+Date: 2026-12-31
 
 [tools.cs](../../tools.cs) owns local orchestration. [Quality gates](quality-gates.md) owns build/test
 commands and completion evidence; [workflow](workflow.md#isolated-checkouts) owns checkout restrictions.
@@ -113,7 +113,7 @@ dotnet run --file tools.cs -- ci-sim
 
 tools.cs cleans artifacts, then runs the Cake steps in this order: ResolveVersionsFromManifest,
 PreFlightCheck, EnsureVcpkgDependencies, GenerateBindings with `--check --require-headers`, Harvest, NativeSmoke,
-ValidateBindingLayouts, ConsolidateHarvest, Package, PackageConsumerSmoke. A gate test compares the list with the release
+ValidateBindingLayouts, ConsolidateHarvest, Package, NativeArchives, PackageConsumerSmoke. A gate test compares the list with the release
 workflow. It writes the consumer override again after smoke, so the IDE does not retain
 versions that cleanup removed. Every stage in the summary must pass.
 
