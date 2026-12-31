@@ -92,29 +92,23 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             var filteredPackages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             // Analyze what's being deployed
-            foreach (var action in actions)
+            foreach (var fileCopy in actions.OfType<FileCopyAction>())
             {
-                switch (action)
+                var installed = fileCopy.SourcePath.GetFilename().FullPath;
+                var info = new FileDeploymentInfo(fileCopy.TargetPath, fileCopy.PackageName, installed);
+
+                switch (fileCopy.Origin)
                 {
-                    case FileCopyAction fileCopy:
-                        var installed = fileCopy.SourcePath.GetFilename().FullPath;
-                        var info = new FileDeploymentInfo(fileCopy.TargetPath, fileCopy.PackageName, installed);
-
-                        switch (fileCopy.Origin)
-                        {
-                            case ArtifactOrigin.Primary:
-                                primaryFiles.Add(info);
-                                deployedPackages.Add(fileCopy.PackageName);
-                                break;
-                            case ArtifactOrigin.Runtime:
-                                runtimeFiles.Add(info);
-                                deployedPackages.Add(fileCopy.PackageName);
-                                break;
-                            case ArtifactOrigin.License:
-                                licenseFiles.Add(info);
-                                break;
-                        }
-
+                    case ArtifactOrigin.Primary:
+                        primaryFiles.Add(info);
+                        deployedPackages.Add(fileCopy.PackageName);
+                        break;
+                    case ArtifactOrigin.Runtime:
+                        runtimeFiles.Add(info);
+                        deployedPackages.Add(fileCopy.PackageName);
+                        break;
+                    case ArtifactOrigin.License:
+                        licenseFiles.Add(info);
                         break;
                 }
             }
