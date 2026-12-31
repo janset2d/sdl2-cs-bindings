@@ -17,8 +17,11 @@ public sealed class LinuxRuntimeSmokeTaskTests
     private const string FloorArm64 = "mcr.microsoft.com/dotnet/runtime-deps:3.1-bionic-arm64v8@sha256:c076f286d432bbfef38f9c3985f8ecea73fd54728b1310bf72ca3d8a8a1f4d26";
 
     private readonly FakeCakeWorld _world = FakeCakeWorld.CreateLinux("/repo dir")
+        .WithManifestObject(ManifestFixture.CreateTestManifestConfig() with { Runtimes = ManifestFixture.RealManifest.Runtimes })
         .WithVersionsFile("versions.json")
         .WithTextFile("versions.json", FixtureLoader.Load("Versions/versions-valid.json"))
+        .WithTextFile("empty.json", FixtureLoader.Load("Versions/versions-empty.json"))
+        .WithTextFile("partial.json", FixtureLoader.Load("Versions/versions-single-family.json"))
         .WithToolPath("dotnet", "/bin/dotnet")
         .WithProcessResult("dotnet", 0, Metadata)
         .WithToolPath("docker", "/bin/docker")
@@ -57,6 +60,8 @@ public sealed class LinuxRuntimeSmokeTaskTests
     [Test]
     [Arguments(null, Metadata, "--versions-file", 0)]
     [Arguments("missing.json", Metadata, "file does not exist", 0)]
+    [Arguments("empty.json", Metadata, "Missing: sdl2-core, sdl2-image", 0)]
+    [Arguments("partial.json", Metadata, "Missing: sdl2-image", 0)]
     [Arguments("versions.json", "", "returned empty output", 1)]
     [Arguments("versions.json", """{"Properties":{"TargetFrameworks":"net11.0","DefaultTargetFramework":"net10.0"}}""", "DefaultTargetFramework", 1)]
     public async Task Run_Should_Reject_Invalid_Inputs_Before_Cleaning_The_Cache(string? versions, string metadata, string error, int calls)

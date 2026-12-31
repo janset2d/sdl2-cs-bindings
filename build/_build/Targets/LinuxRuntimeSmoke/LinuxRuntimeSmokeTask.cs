@@ -1,7 +1,9 @@
+using Build.Data.Manifest;
 using Build.Data.ProjectMetadata;
 using Build.Data.Versions;
 using Build.Host;
 using Build.Targets.Harvest.Models;
+using Build.Targets.PackageConsumerSmoke;
 using Build.Targets.PackageConsumerSmoke.Services;
 using Build.Tools.Docker;
 using Cake.Common.Diagnostics;
@@ -13,7 +15,7 @@ namespace Build.Targets.LinuxRuntimeSmoke;
 
 [TaskName("LinuxRuntimeSmoke")]
 [TaskDescription("Publishes the package consumer once and runs it in containers with the oldest and the newest glibc")]
-public sealed class LinuxRuntimeSmokeTask(IVersionFileRepository versions, IProjectMetadataReader metadata) : FrostingTask<BuildContext>
+public sealed class LinuxRuntimeSmokeTask(IManifestRepository manifest, IVersionFileRepository versions, IProjectMetadataReader metadata) : FrostingTask<BuildContext>
 {
     private const string Current = "mcr.microsoft.com/dotnet/runtime-deps:10.0-resolute@sha256:2b1fed5a2d335585554b335d47631beb36b5348c798f2b96c68a7d9035322385";
 
@@ -34,6 +36,7 @@ public sealed class LinuxRuntimeSmokeTask(IVersionFileRepository versions, IProj
         string[] images = pullRequest ? [Current] : [Current, floor];
         var root = context.Paths.ArtifactsDir.Combine("linux-runtime-smoke").Combine(rid);
         var wave = versions.Load(context.VersionsFilePath ?? throw new CakeException("LinuxRuntimeSmoke requires --versions-file <path>."));
+        PackageConsumerSmokeTask.RequireCompleteWave(manifest.Load(), wave);
         var info = metadata.Read(context.Paths.PackageConsumerSmokeProject);
         var primary = info.IsSuccess ? info.Value.DefaultTargetFramework : throw new CakeException(info.Error.Message);
         var frameworks = PublishedConsumer.PublishFrameworks(info.Value);

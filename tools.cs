@@ -142,7 +142,7 @@ namespace Tools
             var root = await Shared.ResolveRepoRootAsync();
             cancellationToken.ThrowIfCancellationRequested();
             var (code, _, error) = await Shared.CaptureRunAsync("git",
-                ["diff", "--quiet", "--no-renames", "HEAD^1", "HEAD", "--", "src", "build", "tests/smoke-tests", "tests/fixtures",
+                ["diff", "--quiet", "--no-renames", "HEAD^1", "HEAD", "--", "src", "build", ":(exclude)build/jscpd", "tests/smoke-tests", "tests/fixtures",
                     "tests/abi-tests", "vcpkg*", "external/vcpkg", "docker", "Directory.*", "global.json", "nuget.config", "tools.cs", ".github"],
                 cancellationToken, root);
             cancellationToken.ThrowIfCancellationRequested();

@@ -264,13 +264,11 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
     private static bool HasConcreteProjects(PackageFamilyConfig family) =>
         !string.IsNullOrWhiteSpace(family.ManagedProject) && !string.IsNullOrWhiteSpace(family.NativeProject);
 
+    internal static void RequireCompleteWave(ManifestConfig manifest, PackageFamilyVersionSet versions) =>
+        EnsureSelectionSupportsCurrentSmokeScope(ResolveSmokePackages(manifest), versions);
+
     private static void EnsureSelectionSupportsCurrentSmokeScope(IReadOnlyList<SmokePackage> smokePackages, PackageFamilyVersionSet explicitVersions)
     {
-        if (explicitVersions.Count == 0)
-        {
-            return;
-        }
-
         var missingFamilies = smokePackages
             .Where(p => !explicitVersions.Contains(new PackageFamilyId(p.FamilyName)))
             .Select(p => p.FamilyName)
