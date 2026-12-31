@@ -65,26 +65,27 @@ Follow these steps before delegating as lead, before the first edit as writer an
 
 1. **Read in full** every `AGENTS.md` in the repository, every page of [docs/engineering](./) and the architecture
    pages and decision records that Task Routing names for the work. Context limits never justify skipping a page or using a summary.
-2. **Read the project's production code, configuration, callers and reusable test infrastructure in full.** For Cake,
-   include [the host](../../build/_build/), [manifest](../../build/manifest.json), [tools.cs](../../tools.cs) and
-   [shared helpers](../../build/_build.Tests/Fixtures/). Outside generator work, omit only code exclusive to `GenerateBindings`.
-3. **Search the entire test tree** by behaviour and usage. Read affected tests, their helpers and data, relevant gates
-   and the closest analogous case in full. Follow indirect calls and shared changes to every affected consumer. If the
-   impact remains unclear, read the whole affected test project. Otherwise, unrelated test bodies and data are optional.
-4. **List what to reuse** for each need in the product, tests, framework or upstream, with file and line. Search for
-   equivalent operations under other names. Use semantic navigation when available. Always check task names, workflows
-   and build files separately. Distinguish product callers from tests. Reviewers search independently before reading the author's rationale.
+2. **Read the project's production code, configuration and production callers in full.** For Cake, include [the host](../../build/_build/),
+   [manifest](../../build/manifest.json) and [tools.cs](../../tools.cs). Outside generator work, you may omit production code
+   exclusive to `GenerateBindings`. Read reusable test infrastructure in full, wherever it lives.
+3. **Search all tests** by behaviour and usage. Follow indirect calls and shared changes to every affected consumer.
+   Read affected tests, their helpers and data, relevant gates and the closest analogous case in full. Unrelated tests
+   and case data are optional even under [Fixtures](../../build/_build.Tests/Fixtures/). If unsure, read the full affected test project.
+4. **List what to reuse** for each need, citing product, test, framework or upstream sources by file and line.
+   Look for equivalent operations under other names. Use semantic navigation when available. Always check task names,
+   workflows and build files separately. Distinguish product callers from tests. Reviewers search independently before reading the author's rationale.
+   Name any gap and where you looked. For new tests, name the missed fault and the independent source of the expected result.
+   Before adding a mechanism for a reported problem, show a failing run or a minimal reproduction. Identify the gap
+   in the existing tool or repository output. If that output already meets
+   the need, remove the duplicate.
 
-For new code, name the gap and where you looked. For new tests, name the missed fault and the independent source of the expected result.
-Before adding a mechanism to fix a reported problem, show a failing run or minimal reproduction and the gap in the
-existing output. If that output already meets the need, remove the duplicate. The [verification gates](quality-gates.md#completion-gate) still apply.
-
-The lead reads that list before the edit starts. An agent that cannot read this much gets no work, and a part whose existing code the
+The lead reads the writer's list before the first edit. An agent that cannot read this much gets no work, and a part whose existing code the
 lead cannot name is not ready to hand over.
 
 At session start and after context loss or compaction, repeat the reading and search. When `master` changes and the
 prior reading is still in context, read the diff since the last reviewed revision, repeat the impact search and read newly affected
-material in full. The lead reads each final diff line by line before calling it ready, even after a green CI run and review.
+material in full. Before calling a change ready, the lead reads the final diff line by line, even after independent review.
+All [verification gates](quality-gates.md#completion-gate) still apply.
 
 ## Where work stands
 
