@@ -41,6 +41,7 @@ public sealed class TtfAbiTests
     [Arguments("TTF_OpenFontIndexRW", 1L, SecondFaceFamily)]
     [Arguments("TTF_OpenFontIndexDPIRW", 0L, FirstFaceFamily)]
     [Arguments("TTF_OpenFontIndexDPIRW", 1L, SecondFaceFamily)]
+    [Arguments("TTF_OpenFontIndexDPIRW", -1L, FirstFaceFamily)] // stock SDL_ttf 2.24.0 ends the process here
     public async Task TTFOpenFontIndex_Should_Open_Each_Face(string variant, long index, string family)
     {
         (bool opened, long faces, string openedFamily, _) = WithTtf(() => OpenFace(variant, index));
@@ -92,7 +93,6 @@ public sealed class TtfAbiTests
         else
         {
             // On Unix the binding accepts this index and FreeType's 31-bit mask selects face 1.
-            // SDL_ttf 2.24.0 crashes on a negative index, so this branch only exercises positive overflow.
             (bool opened, long faces, string family, _) = WithTtf(() => OpenFace(variant, (1L << 32) + 1));
 
             await Assert.That(opened).IsTrue();

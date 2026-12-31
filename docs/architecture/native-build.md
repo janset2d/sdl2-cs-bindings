@@ -99,6 +99,19 @@ missing. A satellite leaves the licenses of SDL2 to the core package. An SDL lib
 is part of its own source, such as TiMidity in SDL2_mixer. Those notices, and the credits that FreeType and libjpeg-turbo ask for, are in
 the `licenses` folder of each [native project](../../src/native/). Consolidation and package validation must not drop any of them.
 
+## Repairs that we carry
+
+Two libraries differ from their pinned release by a change of our own. The maintainer decided on 2026-12-31 to carry both,
+because without them a call that C# allows can end the process or damage memory:
+
+| Library | What the release does | What ours does |
+|---|---|---|
+| SDL 2.32.10 | The software renderer puts the colors of an NV12 or NV21 rectangle with an odd start in the wrong place, for some rectangles behind its own memory ([#303](https://github.com/janset2d/sdl2-cs-bindings/issues/303)) | The color plane starts at `y / 2` and `x / 2`, as in SDL's OpenGL, Direct3D 11 and Metal renderers. An even start gives the same result as the release |
+| SDL_ttf 2.24.0 | A negative face index ends the process ([#207](https://github.com/janset2d/sdl2-cs-bindings/issues/207)) | It opens the first face, as in SDL_ttf 3.2.2 |
+
+Each repair is a patch in an [overlay port](../../vcpkg-overlay-ports/README.md). It goes as soon as the pinned release has the
+repair itself. A test in the ABI suite fails when a patch gets lost.
+
 ## .NET Framework consumers
 
 A .NET Framework program loads a native library from its own folder, which holds one architecture. The shared
