@@ -70,6 +70,12 @@ copies them on build and publish, so your build no longer needs to run `tar`.
   For example, `dotnet publish -r linux-x64` on Windows used to leave SDL in
   an archive that the program could not load.
 
+### Intel Macs
+
+JPEG files open now. With preview.1 `IMG_Load` returned nothing for every JPEG on an
+Intel Mac, and `IMG_GetError` said `JPEG loading error`. TIFF files with JPEG inside
+failed there too. Other systems, Apple Silicon included, were not affected.
+
 ## [preview.1](https://github.com/janset2d/sdl2-cs-bindings/releases/tag/sdl2-2.32.0-preview.1)
 
 The first public preview supplies C# bindings for SDL2 and five companion
