@@ -1,9 +1,7 @@
 using Build.Host.Paths;
-using Build.Host.Runtime;
 using Build.Targets.Harvest.Services;
 using Build.Tests.Fixtures;
 using Build.Tests.Fixtures.Seeders;
-using Cake.Core;
 using Cake.Core.IO;
 using Cake.Testing;
 using NSubstitute;
@@ -15,20 +13,19 @@ public sealed class BinaryClosureWalkerTests
 {
     private readonly FakeCakeWorld _world;
     private readonly IRuntimeScanner _mockScanner;
-    private readonly RuntimeProfile _profile;
-    private readonly ICakeContext _mockCtx;
     private readonly FakeFileSystem _fakeFs;
     private readonly PathService _pathService;
+    private readonly BinaryClosureWalker _walker;
 
     public BinaryClosureWalkerTests()
     {
         _world = FakeCakeWorld.CreateWindows();
         _mockScanner = Substitute.For<IRuntimeScanner>();
-        _profile = RuntimeProfileFixture.CreateWindows();
-        _mockCtx = _world.CakeContext;
+        var profile = RuntimeProfileFixture.CreateWindows();
         _fakeFs = _world.FileSystem;
         _pathService = new PathService(_world.RepoRoot, CreateParsedArguments(), _world.Log);
         _world.WithToolPath("vcpkg.exe", _pathService.VcpkgRoot.CombineWithFilePath("vcpkg.exe"));
+        _walker = new BinaryClosureWalker(_mockScanner, profile, _world.CakeContext, new InstalledPackages(_world.CakeContext, profile, _pathService));
     }
 
     [Test]
@@ -43,8 +40,7 @@ public sealed class BinaryClosureWalkerTests
             .ScanAsync(Arg.Any<FilePath>(), Arg.Any<CancellationToken>())
             .Returns(new HashSet<FilePath>());
 
-        var walker = new BinaryClosureWalker(_mockScanner, _profile, _mockCtx, _pathService);
-        var result = await walker.BuildClosureAsync(manifest);
+        var result = await _walker.BuildClosureAsync(manifest);
 
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.Value.PrimaryFiles.Count).IsGreaterThan(0);
@@ -63,8 +59,7 @@ public sealed class BinaryClosureWalkerTests
             .ScanAsync(Arg.Any<FilePath>(), Arg.Any<CancellationToken>())
             .Returns(new HashSet<FilePath>());
 
-        var walker = new BinaryClosureWalker(_mockScanner, _profile, _mockCtx, _pathService);
-        var result = await walker.BuildClosureAsync(manifest);
+        var result = await _walker.BuildClosureAsync(manifest);
 
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.Value.Packages).Contains("sdl2-image");
@@ -88,8 +83,7 @@ public sealed class BinaryClosureWalkerTests
             .ScanAsync(Arg.Any<FilePath>(), Arg.Any<CancellationToken>())
             .Returns(new HashSet<FilePath>());
 
-        var walker = new BinaryClosureWalker(_mockScanner, _profile, _mockCtx, _pathService);
-        var result = await walker.BuildClosureAsync(manifest);
+        var result = await _walker.BuildClosureAsync(manifest);
 
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.Value.Packages).DoesNotContain("vcpkg-cmake");
@@ -113,8 +107,7 @@ public sealed class BinaryClosureWalkerTests
             .ScanAsync(Arg.Any<FilePath>(), Arg.Any<CancellationToken>())
             .Returns(scanResult);
 
-        var walker = new BinaryClosureWalker(_mockScanner, _profile, _mockCtx, _pathService);
-        var result = await walker.BuildClosureAsync(manifest);
+        var result = await _walker.BuildClosureAsync(manifest);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -130,8 +123,7 @@ public sealed class BinaryClosureWalkerTests
 
         SeedMissingPackageInfo("sdl2-image");
 
-        var walker = new BinaryClosureWalker(_mockScanner, _profile, _mockCtx, _pathService);
-        var result = await walker.BuildClosureAsync(manifest);
+        var result = await _walker.BuildClosureAsync(manifest);
 
         await Assert.That(result.IsFailure).IsTrue();
     }
@@ -150,8 +142,7 @@ public sealed class BinaryClosureWalkerTests
             .ScanAsync(Arg.Any<FilePath>(), Arg.Any<CancellationToken>())
             .Returns(scanResult);
 
-        var walker = new BinaryClosureWalker(_mockScanner, _profile, _mockCtx, _pathService);
-        var result = await walker.BuildClosureAsync(manifest);
+        var result = await _walker.BuildClosureAsync(manifest);
 
         await Assert.That(result.IsSuccess).IsTrue();
 

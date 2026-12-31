@@ -5,7 +5,6 @@
 // would tighten the diagnostic surface but changes pre-migration behavior; deferred to a follow-up slice.
 
 using Build.Data.Manifest.Models;
-using Build.Host.Paths;
 using Build.Host.Runtime;
 using Build.Results;
 using Build.Targets.Harvest.Models;
@@ -17,13 +16,13 @@ using Cake.Core.IO;
 
 namespace Build.Targets.Harvest.Services;
 
-public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile profile, ICakeContext ctx, IPathService pathService) : IBinaryClosureWalker
+public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile profile, ICakeContext ctx, InstalledPackages packages) : IBinaryClosureWalker
 {
     private readonly IRuntimeScanner _runtime = runtime ?? throw new ArgumentNullException(nameof(runtime));
     private readonly IRuntimeProfile _profile = profile ?? throw new ArgumentNullException(nameof(profile));
     private readonly ICakeContext _ctx = ctx ?? throw new ArgumentNullException(nameof(ctx));
     private readonly ICakeLog _log = ctx.Log;
-    private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
+    private readonly InstalledPackages _packages = packages ?? throw new ArgumentNullException(nameof(packages));
 
     public async Task<Result<BinaryClosure, ClosureError>> BuildClosureAsync(LibraryManifest manifest, CancellationToken ct = default)
     {
@@ -31,7 +30,7 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
         {
             ArgumentNullException.ThrowIfNull(manifest);
 
-            var rootPkgInfoResult = _ctx.VcpkgPackageInfo(manifest.VcpkgName, _profile.Triplet, _pathService, ct);
+            var rootPkgInfoResult = _packages.Read(manifest.VcpkgName, ct);
 
             if (rootPkgInfoResult.TryGetError(out var error))
             {
@@ -65,7 +64,7 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
 
                 ct.ThrowIfCancellationRequested();
 
-                var ownerPkgInfoResult = ownerPackage == rootPkgInfo.PackageName ? rootPkgInfoResult : _ctx.VcpkgPackageInfo(ownerPackage, _profile.Triplet, _pathService, ct);
+                var ownerPkgInfoResult = _packages.Read(ownerPackage, ct);
 
                 if (ownerPkgInfoResult.IsFailure)
                 {

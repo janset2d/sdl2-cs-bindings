@@ -382,7 +382,7 @@ public sealed class HarvestTaskScenarioTests
         var plan = new DeploymentPlan([], statistics);
         planner
             .CreatePlanAsync(
-                Arg.Any<LibraryManifest>(), Arg.Any<BinaryClosure>(), Arg.Any<DirectoryPath>(), Arg.Any<ManifestConfig>(),
+                Arg.Any<LibraryManifest>(), Arg.Any<BinaryClosure>(), Arg.Any<ManifestConfig>(),
                 Arg.Any<CancellationToken>())
             .Returns(Result<DeploymentPlan, ArtifactPlannerError>.Success(plan));
         return planner;

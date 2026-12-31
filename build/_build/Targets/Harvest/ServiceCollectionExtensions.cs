@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
+        services.AddSingleton<InstalledPackages>();
         services.AddSingleton<IBinaryClosureWalker, BinaryClosureWalker>();
         services.AddSingleton<IArtifactPlanner, ArtifactPlanner>();
         services.AddSingleton<IArtifactDeployer, ArtifactDeployer>();
