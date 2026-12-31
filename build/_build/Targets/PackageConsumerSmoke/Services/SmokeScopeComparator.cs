@@ -44,7 +44,7 @@ public static class SmokeScopeComparator
         return new ScopeComparison(missing, unexpected);
     }
 
-    private static HashSet<string> ParseJansetPackageReferences(string csprojXml)
+    internal static HashSet<string> ParseJansetPackageReferences(string csprojXml)
     {
         var doc = XDocument.Parse(csprojXml);
         var identities = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

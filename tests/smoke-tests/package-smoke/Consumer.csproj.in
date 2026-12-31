@@ -4,11 +4,12 @@
     <TargetFramework>$(ConsumerFramework)</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <DebugType>none</DebugType>
     <RestoreSources>$(ConsumerFeed);https://api.nuget.org/v3/index.json</RestoreSources>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(ConsumerSource)/Consumer.cs;$(ConsumerSource)/NativeProof.cs" />
+    <Compile Include="$(ConsumerSource)/Consumer.cs;$(ConsumerSource)/NativeProof.cs;$(ConsumerSource)/NativeProof.Satellites.cs" />
     <PackageReference Include="Janset.SDL2.Core" Version="[$(JansetSdl2CorePackageVersion)]" />
     <PackageReference Include="Janset.SDL2.Image" Version="[$(JansetSdl2ImagePackageVersion)]" />
     <PackageReference Include="Janset.SDL2.Ttf" Version="[$(JansetSdl2TtfPackageVersion)]" />

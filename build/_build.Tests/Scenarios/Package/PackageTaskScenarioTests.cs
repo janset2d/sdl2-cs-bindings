@@ -261,7 +261,7 @@ public sealed class PackageTaskScenarioTests
         metadataReader
             .Read(Arg.Any<FilePath>())
             .Returns(Result<EvaluatedProjectMetadata, ProjectMetadataError>.Success(
-                new EvaluatedProjectMetadata(["net10.0"], "Authors", "LICENSE", "icon.png")));
+                new EvaluatedProjectMetadata(["net10.0"], "net10.0", "Authors", "LICENSE", "icon.png")));
 
         nativeMetadataGen ??= Substitute.For<INativePackageMetadataGenerator>();
         nativeMetadataGen

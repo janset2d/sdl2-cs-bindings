@@ -131,6 +131,10 @@ version into its folder must load the current files. Comparing the earlier run w
 Core must fail. A file from another package must keep its bytes through build and publish, with
 and without a runtime identifier.
 
+On the default framework, both layouts run before and after an in-place upgrade and again after a second publish.
+An isolated `dotnet test` project reaches Image through a class library. The test checks its process architecture
+against the requested runtime and compares the loaded Image and Core files with this run's packages.
+
 The preview.1 targets can delete a whole native directory. The new guard detects their
 `_JansetSdlNativePayload` items and names the older packages before either cleanup can run.
 New items and targets have separate names so a later import cannot replace them. The test mixes

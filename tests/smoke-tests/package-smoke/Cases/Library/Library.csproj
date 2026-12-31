@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(ConsumerFramework)</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Janset.SDL2.Image" Version="[$(JansetSdl2ImagePackageVersion)]" />
+    <PackageReference Include="Janset.SDL2.Image" />
+  </ItemGroup>
+</Project>
