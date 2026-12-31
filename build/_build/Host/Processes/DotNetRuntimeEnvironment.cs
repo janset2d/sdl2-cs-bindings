@@ -149,7 +149,9 @@ public sealed partial class DotNetRuntimeEnvironment(ICakeContext cakeContext, I
 
         var request = new HostProcessRequest(powershellExecutable,
             ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", installScriptPath,
-                "-Architecture", "x86", "-Channel", channel, "-Runtime", "dotnet", "-InstallDir", installRoot]);
+                "-Architecture", "x86", "-Channel", channel, "-Runtime", "dotnet", "-InstallDir", installRoot],
+            // The script unpacks a .tar.gz with the first tar on the PATH, and Git's takes C: for the name of a computer. With this it loads the .zip.
+            Environment: new Dictionary<string, string?>(StringComparer.Ordinal) { ["DOTNET_INSTALL_SKIP_TAR"] = "1" });
         var result = await _processRunner.RunAsync(request, ct);
 
         if (result.ExitCode != 0)
