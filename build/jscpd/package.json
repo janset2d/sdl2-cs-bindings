@@ -3,6 +3,6 @@
   "private": true,
   "description": "The pinned clone detector of the lint job.",
   "dependencies": {
-    "jscpd": "5.4.1"
+    "jscpd": "5.5.0"
   }
 }

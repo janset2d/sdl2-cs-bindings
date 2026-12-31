@@ -11,7 +11,7 @@ using Cake.Core.IO;
 
 namespace Build.Targets.VerifyClones.Services;
 
-/// <summary>Runs the pinned jscpd over one scope and reads its reports.</summary>
+/// <summary>Runs the pinned jscpd over one scope and reads its JSON report.</summary>
 public sealed class CloneDetector(ICakeContext cakeContext, IPathService pathService)
 {
     private static readonly TimeSpan ScopeTimeout = TimeSpan.FromMinutes(10);
@@ -43,23 +43,43 @@ public sealed class CloneDetector(ICakeContext cakeContext, IPathService pathSer
         ArgumentNullException.ThrowIfNull(scope);
 
         var output = _reports.Combine(scope.Name);
+        var copy = scope.IsGated && !updateBaseline ? output.CombineWithFilePath("baseline.json") : null;
         var settings = new JscpdSettings(Script, _folder.CombineWithFilePath(scope.Name + ".json"), output)
         {
             ToolTimeout = ScopeTimeout,
             UpdateBaseline = updateBaseline,
+            BaselineCopy = copy,
         };
         var reportFile = output.CombineWithFilePath("jscpd-report.json");
-        var sarifFile = output.CombineWithFilePath("jscpd-report.sarif");
+
+        // A linked directory redirects both cleanup and the baseline copy. Cake exposes attributes through IFile even for a directory path.
+        var linked = new[] { _reports.GetParent(), _reports, output }
+            .FirstOrDefault(dir => _cakeContext.DirectoryExists(dir) && _cakeContext.FileSystem.GetFile(dir.FullPath).Attributes.HasFlag(FileAttributes.ReparsePoint));
+
+        if (linked is not null)
+        {
+            throw new CakeException($"Refusing to write clone reports through linked directory '{linked.FullPath}'.");
+        }
 
         // Reports of an earlier run must not speak for this one.
-        foreach (var earlier in new[] { reportFile, sarifFile }.Where(_cakeContext.FileExists))
+        foreach (var earlier in new[] { reportFile, copy }.OfType<FilePath>().Where(_cakeContext.FileExists))
         {
             _cakeContext.DeleteFile(earlier);
         }
 
+        JsonObject? baseline = null;
+
+        if (copy is not null)
+        {
+            var source = _folder.CombineWithFilePath(scope.Name + ".baseline.json");
+            baseline = await ReadBaselineAsync(source);
+            _cakeContext.EnsureDirectoryExists(output);
+            _cakeContext.FileSystem.GetFile(source).Copy(copy, overwrite: false);
+        }
+
         var exitCode = Detect(scope, settings);
 
-        if (!_cakeContext.FileExists(reportFile) || !_cakeContext.FileExists(sarifFile))
+        if (!_cakeContext.FileExists(reportFile))
         {
             throw new CakeException(string.Create(CultureInfo.InvariantCulture, $"jscpd wrote no report for '{scope.Name}' (exit code {exitCode})."));
         }
@@ -72,7 +92,7 @@ public sealed class CloneDetector(ICakeContext cakeContext, IPathService pathSer
             Field(report, "statistics.total.clones").GetValue<int>(),
             Field(report, "statistics.total.percentage").GetValue<double>(),
             [.. Field(report, "duplicates").AsArray().Where(clone => Field(clone, "isNew").GetValue<bool>()).Select(Describe)],
-            scope.IsGated && !updateBaseline ? await FindStaleFingerprintsAsync(scope, sarifFile) : []);
+            baseline is not null && copy is not null ? await FindStaleFingerprintsAsync(baseline, copy) : []);
     }
 
     private int Detect(CloneScope scope, JscpdSettings settings)
@@ -93,22 +113,21 @@ public sealed class CloneDetector(ICakeContext cakeContext, IPathService pathSer
     private static string Place(JsonNode fragment) => string.Create(CultureInfo.InvariantCulture,
         $"{Field(fragment, "name").GetValue<string>().Replace('\\', '/')}:{Field(fragment, "start").GetValue<int>()}-{Field(fragment, "end").GetValue<int>()}");
 
-    /// <summary>The SARIF report of the same run carries the detector's own fingerprints. A baseline entry is stale when the code holds fewer copies than it allows.</summary>
-    private async Task<IReadOnlyList<string>> FindStaleFingerprintsAsync(CloneScope scope, FilePath sarifFile)
+    private async Task<JsonObject> ReadBaselineAsync(FilePath path)
     {
-        var baseline = await _cakeContext.ToJsonAsync<JsonObject>(_folder.CombineWithFilePath(scope.Name + ".baseline.json"));
-        var sarif = CakeJsonExtensions.DeserializeJson<JsonObject>(await _cakeContext.ReadAllTextAsync(sarifFile));
-        var found = Field(sarif, "runs")
-            .AsArray()
-            .SelectMany(run => Field(run, "results").AsArray())
-            .CountBy(result => Field(result, "partialFingerprints.jscpdCloneHash/v1").GetValue<string>(), StringComparer.Ordinal)
-            .ToDictionary(StringComparer.Ordinal);
+        var baseline = await _cakeContext.ToJsonAsync<JsonObject>(path);
+        return baseline["version"]?.GetValue<int>() == 2 ? Field(baseline, "fingerprints").AsObject()
+            : throw new CakeException($"Expected a version 2 clone baseline at {path.FullPath}.");
+    }
+
+    private async Task<IReadOnlyList<string>> FindStaleFingerprintsAsync(JsonObject baseline, FilePath copy)
+    {
+        var found = await ReadBaselineAsync(copy);
 
         return
         [
-            .. Field(baseline, "fingerprints")
-                .AsObject()
-                .Where(entry => found.GetValueOrDefault(entry.Key) < entry.Value?.GetValue<int>())
+            .. baseline
+                .Where(entry => (found[entry.Key]?.GetValue<ulong>() ?? 0) < entry.Value?.GetValue<ulong>())
                 .Select(entry => entry.Key)
                 .Order(StringComparer.Ordinal),
         ];
