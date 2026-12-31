@@ -248,10 +248,15 @@ All families go out together, each with the next number of the wave. Before disp
 3. Promote the group. The packages become restorable within minutes of each other, not at the same moment.
 4. Create one tag and one GitHub release for the wave, for example `sdl2-2.32.0-preview.1`, at the commit of the run.
    Copy that wave's changelog entry into the release description, followed by the run summary.
-   Keep each file with its SHA-512, the commit and who started the run.
+   Keep each file with its SHA-512, the commit and who started the run. These files are the backup: the run drops its
+   packages after seven days. The feeds need no restore, because neither replaces a published version; a fault is met with
+   [the steps below](#when-something-fails).
 
 Stopping after step 2 is the rehearsal: delete the group and [the versions are free again](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L428-L437).
 The package names stay reserved.
+Record every rehearsal of the release workflow, with or without a feed, in the issue that asks for it: the run, its commit and who
+started it; the exact versions and the SHA-512 of each file; what the feed held before and after, and which uploads it confirmed.
+An upload is cut on purpose only against the feeds in the tests.
 
 The name of a group ends in a short hash of all versions. The same versions find their group again; one changed version gets a new
 group, so a group never mixes two sets.
@@ -273,7 +278,7 @@ group, so a group never mixes two sets.
 
 | Promotion | Required evidence |
 |---|---|
-| Internal to public preview | AST-generated coverage for the promoted family; learning-sdl2 or equivalent real downstream runs without breakage; every supported RID green; at least one green internal wave through native and consumer smoke |
+| Internal to public preview | AST-generated coverage for the promoted family; for each family, a test in our [package consumer](../../tests/smoke-tests/package-smoke/) that uses the installed package for real, such as a decoded picture or sound, a drawn text or sent bytes; every supported RID green; at least one green internal wave through native and consumer smoke. A project outside this repository is an extra look, not a condition |
 | Preview to release candidate | Every in-scope family has a public preview; every public function has a safe form or a written reason; no consumer-reported preview defect remains open for two weeks; one upstream-bump regeneration validated |
 | Release candidate to stable | Brand launch artifacts ready (blog, documentation site, samples); real downstream production-scenario validation; explicit maintainer commitment to maintenance |
 

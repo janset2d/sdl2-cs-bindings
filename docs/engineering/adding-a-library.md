@@ -1,6 +1,6 @@
 # Adding a Library
 
-Date: 2026-12-30
+Date: 2026-12-31
 
 The steps that bring one more SDL library through the whole pipeline: vcpkg, manifest, generator, packages, tests, CI. Each step ends
 with a command that proves it. The pages that a step links own their rules; this page owns the order, the proofs and the places that
@@ -104,7 +104,7 @@ that is missing in them.** The last column is how you see today that the check c
 | Native layout | `binding_layout.c`, `binding_layout.inc` and `binding_macros.inc` of the same program; [mappings](../../tests/layout-proof/LayoutMappings.cs) and macro owner of the layout proof, and its project | **Silent.** `grep -c SDL2_net artifacts/binding-layout/win-x64/native.json` is not 0. A row on one side alone fails |
 | API text | [Project](../../tests/api-snapshot/ApiSnapshot.csproj), asset list, class list, baseline | **Silent.** Its output names `(Net)`, and there is a baseline for the library |
 | ABI | [Project](../../tests/abi-tests/AbiTests.csproj), `LoadedLibraryAbiTests`, `GuardedBuffers`, version macros | **Silent** until the project knows it. The spans of the manifest then fail without an entry in `GuardedBuffers` |
-| Packages | The version in [Janset.Smoke.props](../../build/msbuild/Janset.Smoke.props), the reference and its guard in `Janset.Smoke.targets`, the five [consumer projects](../../tests/smoke-tests/package-smoke/) that cover all families | It fails and names the project. **Silent** about the calls: add one to each of those programs and a test of behaviour to the consumer |
+| Packages | The version in [Janset.Smoke.props](../../build/msbuild/Janset.Smoke.props), the reference and its guard in `Janset.Smoke.targets`, the five [consumer projects](../../tests/smoke-tests/package-smoke/) that cover all families | It fails and names the project. **Silent** about the calls: add one to each of those programs and a test of behaviour to the consumer, which the [public preview](../architecture/packaging-and-release.md#promotion-gates) requires for each family |
 | Workflows | Two lists each in [ci.yml](../../.github/workflows/ci.yml) and [binding-checks.yml](../../.github/workflows/binding-checks.yml) | **Silent.** The four lists name the project |
 
 Commit before the next command: the layout proof refuses a receipt whose C sources are not the committed ones.
