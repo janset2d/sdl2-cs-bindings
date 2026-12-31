@@ -2,6 +2,7 @@ using Build.Data.PackageFeed;
 using Build.Tests.Fixtures;
 using Cake.Core;
 using Cake.Core.IO;
+using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
 using TUnit.Assertions.Enums;
 using static Build.Tests.Fixtures.NuGetFeedData;
@@ -118,7 +119,9 @@ public sealed class NuGetProtocolFeedClientTests
 
         var client = CreateRealClient();
 
-        await client.PushAsync(feed.Path, AuthToken, new FilePath(sourcePath));
+        var dispatches = 0;
+        await client.PushAsync(feed.Path, AuthToken, new FilePath(sourcePath), () => dispatches++);
+        await Assert.That(dispatches).IsEqualTo(1);
 
         // Local-feed layout (v2 flat vs v3 hierarchical) is NuGet.Protocol's call;
         // the contract we care about is "the .nupkg landed somewhere under the feed
@@ -128,6 +131,40 @@ public sealed class NuGetProtocolFeedClientTests
 
         var pushedBytes = await File.ReadAllBytesAsync(pushed[0]);
         await Assert.That(pushedBytes.Length).IsEqualTo(sourceBytes.Length);
+    }
+
+    [Test]
+    [Arguments("before")]
+    [Arguments("during")]
+    [Arguments("after")]
+    public async Task PushAsync_Should_Send_Nothing_When_Cancelled_Around_Discovery(string phase)
+    {
+        using var cancellation = new CancellationTokenSource();
+        using var feed = new TempDirectory("janset-temp-feed-");
+        using var source = new TempDirectory("janset-temp-source-");
+        var file = new FilePath(await WriteMinimalNupkgAsync(source.Path, "Test.Pkg", "1.0.0"));
+        var world = FakeCakeWorld.CreateWindows();
+        var lookups = 0;
+        var dispatches = 0;
+        var client = new NuGetProtocolFeedClient(world.CakeContext, world.Log, async (repository, token) =>
+        {
+            lookups++;
+            await Assert.That(token).IsEqualTo(cancellation.Token);
+            var resource = await NuGetResources.GetRequiredAsync<PackageUpdateResource>(repository, token);
+            await cancellation.CancelAsync();
+            return phase == "during" ? throw new OperationCanceledException(token) : resource;
+        });
+
+        if (phase == "before")
+        {
+            await cancellation.CancelAsync();
+        }
+
+        var error = await Assert.ThrowsAsync<OperationCanceledException>(() => client.PushAsync(feed.Path, AuthToken, file, () => dispatches++, cancellation.Token));
+        await Assert.That(error?.CancellationToken).IsEqualTo(cancellation.Token);
+        await Assert.That(lookups).IsEqualTo(phase == "before" ? 0 : 1);
+        await Assert.That(dispatches).IsEqualTo(0);
+        await Assert.That(Directory.GetFiles(feed.Path, "*", SearchOption.AllDirectories)).IsEmpty();
     }
 
     [Test]
@@ -152,10 +189,11 @@ public sealed class NuGetProtocolFeedClientTests
     {
         using var feed = new TempDirectory("janset-temp-feed-");
         var client = CreateRealClient();
+        var missing = new FilePath(System.IO.Path.Combine(feed.Path, "Missing.Pkg.1.0.0.nupkg"));
+        var dispatches = 0;
 
-        await Assert.That(async () =>
-                await client.PushAsync(feed.Path, AuthToken, new FilePath(System.IO.Path.Combine(feed.Path, "Missing.Pkg.1.0.0.nupkg"))))
-            .Throws<Exception>();
+        await Assert.That(async () => await client.PushAsync(feed.Path, AuthToken, missing, () => dispatches++)).Throws<Exception>();
+        await Assert.That(dispatches).IsEqualTo(1);
     }
 
     [Test]

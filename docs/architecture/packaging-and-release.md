@@ -192,6 +192,15 @@ version reset. Package versions remain anchored to their upstream major/minor li
 Skip an alpha label: internal builds already serve the untrusted-development role. Public previews
 are expected to work even though their API may still move. Never promote merely because time passed.
 
+## Publishing to GitHub Packages
+
+A push in progress can finish after cancellation. If every file was confirmed, the wave is complete even though
+the run was cancelled. If no upload started, this run used no versions.
+
+If the message names an unconfirmed file, check whether it arrived on GitHub Packages. Leave uploaded versions
+in place. For an incomplete wave, start a new run with a new [internal suffix](#versioning-and-labels) for the
+whole wave. Repeating a push with the old version fails on duplicates.
+
 ## Publishing to nuget.org
 
 A version on nuget.org can be unlisted but never replaced. So the release workflow does not publish: it fills a
@@ -244,15 +253,13 @@ group, so a group never mixes two sets.
 | What happened | What to do |
 |---|---|
 | A check refused the versions | Nothing was uploaded. Dispatch again with other versions |
-| An upload failed | Nothing is public; do not promote. The message names the confirmed uploads. The last file may have arrived too, so look at the group. Then re-run the failed job, within seven days: [an identical file changes nothing](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L467-L498) |
+| A nuget.org upload failed, timed out or was cancelled | Nothing is public. Do not promote. Check the group against the confirmed uploads in the message. The last file may have arrived too. Re-run the failed job within seven days with the same versions to fill the same group. [An identical file changes nothing](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L467-L498) |
 | The packages themselves are wrong | Fix them and dispatch again with the same versions. nuget.org replaces the staged files |
 | The next run has other versions | It fills a new group. A package whose version did not change [moves there](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L815) from the old group, which keeps the rest. Delete the old group; never promote it |
 | A group expired | nuget.org deletes a group that nobody promotes. Until then it [refuses new files](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/StagingExpirationPolicy.cs) for it: delete the group and re-run |
 | nuget.org answers 409 | Look at the group and at the package page. The version is public or belongs to another owner, the name or its prefix is taken, [the group expired, or a limit for files or groups is reached](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L154-L168), or the group is being promoted or changed at that moment. For a limit, delete old groups |
 | Promotion left some packages behind | They stay in the group with the reason. Promote it again |
 | A public version is bad | Unlist every package of the wave on nuget.org and publish the next number |
-
-GitHub Packages keeps its versions too: a failed internal wave gets a new run, and its suffix makes the version new.
 
 ## Promotion gates
 

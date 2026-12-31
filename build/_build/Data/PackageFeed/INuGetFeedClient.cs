@@ -9,7 +9,8 @@ public interface INuGetFeedClient
 
     public Task<FilePath> DownloadAsync(string feedUrl, string authToken, string packageId, NuGetVersion version, DirectoryPath targetDir, CancellationToken ct = default);
 
-    public Task PushAsync(string feedUrl, string authToken, FilePath nupkgPath, CancellationToken ct = default);
+    /// <summary>Signals the handoff to NuGet after discovery. Only a successful return confirms the upload.</summary>
+    public Task PushAsync(string feedUrl, string authToken, FilePath nupkgPath, Action? onDispatch = null, CancellationToken ct = default);
 
     /// <summary>Every version that a public feed holds of a package, the unlisted ones included.</summary>
     public Task<IReadOnlyList<NuGetVersion>> GetVersionsAsync(string feedUrl, string packageId, CancellationToken ct = default);
