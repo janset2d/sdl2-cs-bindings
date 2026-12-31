@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using Janset.SDL2;
 using Janset.SDL2.AbiTests.Infrastructure.Assets;
 using Janset.SDL2.AbiTests.Infrastructure.Sdl;
+using Janset.SDL2.AbiTests.Infrastructure.Sdl.Scopes;
 using Janset.SDL2.Gfx;
 using Janset.SDL2.Image;
 using Janset.SDL2.Mixer;
@@ -186,6 +187,7 @@ public sealed class PackageSmokeTests
     [Category("PackageSmoke")]
     public async Task Mixer_Init_Reports_Expected_Decoder_Surface()
     {
+        using var midi = OperatingSystem.IsLinux() ? new SdlEnvironmentScope("TIMIDITY_CFG", MediaPath("Whistle.cfg")) : null;
         ConfigureHeadlessDrivers();
 
         // Core load is enough here; Mix_OpenAudio below exercises the packaged audio path.
@@ -414,7 +416,23 @@ public sealed class PackageSmokeTests
     [Category("PackageSmoke")]
     public async Task Satellites_Use_The_Same_Core_And_Load_The_Packaged_Files()
     {
-        await Assert.That(await NativeProof.VerifyAsync()).IsNotEmpty();
+        var parameters = TestContext.Parameters;
+
+        if (!parameters.Keys.Any(key => key is "feed" or "first" or "expected-architecture"))
+        {
+            await Assert.That(await NativeProof.VerifyAsync()).IsNotEmpty();
+            return;
+        }
+
+        var feed = parameters["feed"].Single();
+        await Assert.That(feed).StartsWith("/", StringComparison.Ordinal);
+        await Assert.That(RuntimeInformation.ProcessArchitecture.ToString()).IsEqualTo(parameters["expected-architecture"].Single()).IgnoringCase();
+        var expected = parameters["first"].Single() == "core" ? FirstImport.CoreVersion() : SDL_image.IMG_Linked_Version();
+        await Assert.That(TestContext.GetRequiredCurrent().StateBag["first"]).IsEqualTo(expected);
+        var loaded = await NativeProof.VerifyAsync(feed);
+        await Assert.That(loaded).IsNotEmpty();
+        var outside = loaded.Where(path => !path.StartsWith(AppContext.BaseDirectory, StringComparison.Ordinal));
+        await Assert.That(outside).IsEmpty();
     }
 
     private static string[] EnumerateOutputFileNames()

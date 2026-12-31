@@ -1,6 +1,6 @@
 # Developing and Local Validation
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 [tools.cs](../../tools.cs) owns local orchestration. [Quality gates](quality-gates.md) owns build/test
 commands and completion evidence; [workflow](workflow.md#isolated-checkouts) owns checkout restrictions.
@@ -12,8 +12,8 @@ checkout does not run setup, native builds or harvest merely to validate a manag
 Install the SDK selected by [global.json](../../global.json), Git with submodule support, and the
 platform's C++ build tools. Executables that target an older framework than the SDK's own also need
 that framework's runtime at its current patch level; `ExecutableTargetFrameworks` in
-[Directory.Build.props](../../Directory.Build.props) owns the list. An IDE is optional. Docker is needed only to
-[build the Linux libraries](#linux-libraries-on-any-machine) on another system.
+[Directory.Build.props](../../Directory.Build.props) owns the list. An IDE is optional. Docker can
+[build the Linux libraries and test the packages](#linux-libraries-on-any-machine).
 
 | Platform | Native prerequisites |
 |---|---|
@@ -151,6 +151,13 @@ dotnet run --file tools.cs -- setup --source=local --no-clean
 
 On Linux, setup would replace the libraries of the host's own RID with ones that need the host's glibc. Run the targets ResolveVersionsFromManifest,
 ConsolidateHarvest and Package of the [manual pipeline](#manual-pipeline-for-diagnosis) there instead.
+
+To test the Linux packages in Docker, use the builder's libraries in `artifacts/packages` with their matching versions file. A host build may need a newer glibc.
+Run outside the builder on the native Docker host (`linux-arm64` on ARM64). Docker needs the [pinned images](quality-gates.md#ci).
+
+```pwsh
+dotnet run --file tools.cs -- build --target LinuxRuntimeSmoke --rid linux-x64 --versions-file artifacts/resolve-versions/versions.json
+```
 
 ## Manual pipeline for diagnosis
 

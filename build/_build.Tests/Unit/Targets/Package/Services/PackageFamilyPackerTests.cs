@@ -113,7 +113,7 @@ public sealed class PackageFamilyPackerTests
         projectMetadataReader
             .Read(Arg.Any<FilePath>())
             .Returns(Result<EvaluatedProjectMetadata, ProjectMetadataError>.Success(
-                new EvaluatedProjectMetadata(["net10.0"], "net10.0", "Authors", "LICENSE", "icon.png")));
+                new EvaluatedProjectMetadata(["net10.0"], "net10.0", "net10.0", "Authors", "LICENSE", "icon.png")));
 
         var packageOutputValidator = Substitute.For<IPackageOutputValidator>();
         packageOutputValidator

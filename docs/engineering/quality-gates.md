@@ -1,6 +1,6 @@
 # Quality Gates
 
-Date: 2026-12-30
+Date: 2026-12-31
 
 Assurance posture, Analyzer policy, Clone gate and Performance are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -286,6 +286,10 @@ release consumer smoke passes for .NET Framework, so a project reference that in
 The ordinary host suite follows the build-host workflow's analyzer switch. CI disables analyzers for that suite
 and runs them in Lint. Release retains analysis by default. The generation job installs the SDL headers on Linux,
 generates every family, compares the result with the committed files and runs the native-reader suite.
+
+On affected pull requests, [check-native-packages](../../tools.cs) reuses the existing vcpkg installation on Linux x64 and tests only current glibc. Distribution builds still run `VerifyGlibcFloor`.
+Only this consumer publish adds HangDump. Each order mounts its own writable `TestResults` directory for the `hang-generation` upload. The game and packages stay read-only.
+
 Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool run slopwatch analyze` with the exclusions above.
 [release.yml](../../.github/workflows/release.yml) owns the heavy native and package matrix. It runs
 by manual dispatch or the explicitly enabled schedule and reuses the same build-host workflow.
@@ -293,4 +297,11 @@ It checks committed generation stamps before the matrix, requires the installed 
 compares the generated bindings with each RID's native layout after NativeSmoke,
 and repeats freshness validation at Package; [generation canon](../architecture/binding-generation.md#generation-stamp-contract)
 owns the check contract.
+
+Each release runs the portable and matching runtime-specific Windows publishes without rebuilding on every non-Windows manifest runner.
+On each Linux architecture, [LinuxRuntimeSmoke](../../build/_build/Targets/LinuxRuntimeSmoke/) also runs one self-contained publish on glibc 2.27 and 2.41 or newer.
+Each run starts fresh processes for Core first and Image first. The full suite checks architecture and loaded files against the transferred packages.
+Initially and after changes to the images, compiler, .NET, loader or execution, check both architectures: clean packages must pass on both glibc versions.
+With a newer glibc symbol added, require success on current glibc and a loader failure naming the library and required version on 2.27.
+
 Release dispatch, publishing and merge remain Deniz's actions under [workflow](workflow.md#agent-autonomy).

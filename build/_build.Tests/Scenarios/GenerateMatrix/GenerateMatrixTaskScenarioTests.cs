@@ -18,13 +18,18 @@ public sealed class GenerateMatrixTaskScenarioTests
     [Test]
     public async Task RunAsync_Should_Emit_All_Seven_Runtimes_From_Real_Manifest()
     {
-        var world = FakeCakeWorld.CreateWindows()
-            .WithManifestObject(ManifestFixture.RealManifest);
+        var manifest = ManifestFixture.RealManifest;
+        var world = FakeCakeWorld.CreateWindows().WithRid("win-arm64");
+        world.Environment.SetEnvironmentVariable("GITHUB_ACTIONS", "true");
+        world.Environment.SetEnvironmentVariable("GITHUB_OUTPUT", "C:/repo/outputs");
 
-        var run = await CreateHost(world).WithManifest(ManifestFixture.RealManifest).RunAsync();
+        var run = await CreateHost(world).WithManifest(manifest).RunAsync();
 
         await Assert.That(run.Success).IsTrue().Because(run.Exception?.ToString() ?? "no exception");
 
+        var outputs = world.ReadAllText("outputs").Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+        var producer = manifest.Runtimes.Single(entry => entry.Rid == world.Rid);
+        await Assert.That(outputs).Contains($"producer={producer.Runner}");
         var json = world.ReadAllText("artifacts/matrix/runtimes.json");
         var output = JsonSerializer.Deserialize<MatrixOutput>(json);
 
@@ -35,13 +40,16 @@ public sealed class GenerateMatrixTaskScenarioTests
         await Assert.That(rids).Contains("win-x64");
         await Assert.That(rids).Contains("linux-x64");
         await Assert.That(rids).Contains("osx-arm64");
+
+        var destinations = manifest.Runtimes.Where(entry => entry.Rid.StartsWith("linux-", StringComparison.Ordinal) || entry.Rid.StartsWith("osx-", StringComparison.Ordinal));
+        await Assert.That(outputs).Contains($"matrix={JsonSerializer.Serialize(new { include = manifest.Runtimes })}");
+        await Assert.That(outputs).Contains($"destinations={JsonSerializer.Serialize(new { include = destinations })}");
     }
 
     [Test]
     public async Task RunAsync_Should_Preserve_Triplet_Runner_And_Container_Image_Per_Rid()
     {
-        var world = FakeCakeWorld.CreateLinux()
-            .WithManifestObject(ManifestFixture.RealManifest);
+        var world = FakeCakeWorld.CreateLinux();
 
         var run = await CreateHost(world).WithManifest(ManifestFixture.RealManifest).RunAsync();
 

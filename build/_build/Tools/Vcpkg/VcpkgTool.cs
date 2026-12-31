@@ -73,6 +73,13 @@ public abstract class VcpkgTool<TSettings> : Tool<TSettings> where TSettings : V
         return _fileSystem.Exist(exePath) ? [exePath] : base.GetAlternativeToolPaths(settings);
     }
 
+    /// <summary>Applies the common switches and prefers the checkout over PATH unless the caller specified an executable.</summary>
+    private protected void ConfigureInvocation(TSettings settings, ProcessArgumentBuilder builder)
+    {
+        BuildCommonArguments(settings, builder);
+        settings.ToolPath ??= GetAlternativeToolPaths(settings).FirstOrDefault();
+    }
+
     /// <summary>
     /// Builds the common arguments based on the VcpkgSettings.
     /// </summary>

@@ -46,7 +46,7 @@ public sealed class VcpkgInstallTool(ICakeContext cakeContext)
         var builder = new ProcessArgumentBuilder();
         builder.Append("install");
 
-        BuildCommonArguments(settings, builder);
+        ConfigureInvocation(settings, builder);
 
         if (packages != null)
         {

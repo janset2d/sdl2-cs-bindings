@@ -15,6 +15,7 @@
     <OutputType>Exe</OutputType>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
+    <PolyArgumentExceptions>true</PolyArgumentExceptions>
 
     <!--
       Smoke family declaration. Janset.Smoke.targets expands this list into exact-pinned
@@ -26,6 +27,7 @@
 
   <ItemGroup>
     <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.HangDump" Condition="'$(JansetConsumerHangDump)' == 'true'" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
@@ -35,8 +37,12 @@
 
   <ItemGroup>
     <Compile Include="..\..\..\abi-tests\Infrastructure\Sdl\NetLoopback.cs" Link="NetLoopback.cs" />
+    <Compile Include="..\..\..\abi-tests\Infrastructure\Sdl\PinnedUtf8.cs" Link="PinnedUtf8.cs" />
+    <Compile Include="..\..\..\abi-tests\Infrastructure\Sdl\SdlUtf8.cs" Link="SdlUtf8.cs" />
+    <Compile Include="..\..\..\abi-tests\Infrastructure\Sdl\Scopes\SdlEnvironmentScope.cs" Link="SdlEnvironmentScope.cs" />
     <Compile Include="..\..\..\abi-tests\Infrastructure\Assets\AbiTempDirectory.cs" Link="AbiTempDirectory.cs" />
     <SmokeMedia Include="sdl\sample.png;sdl\sample.tif;sdl\sample.webp;sdl\sample.avif;chrome\sfx_s16le.wav;chrome\sfx.flac;hb\Amiri.ttf" />
+    <SmokeMedia Include="midi\Whistle.cfg;midi\Whistle.pat;midi\LICENSE.txt" />
     <None Include="@(SmokeMedia->'..\..\..\fixtures\media\%(Identity)')"
           Link="media\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
