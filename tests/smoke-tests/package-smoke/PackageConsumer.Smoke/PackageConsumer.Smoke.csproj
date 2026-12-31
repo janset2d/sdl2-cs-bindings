@@ -15,6 +15,7 @@
     <OutputType>Exe</OutputType>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
+    <PolyArgumentExceptions>true</PolyArgumentExceptions>
 
     <!--
       Smoke family declaration. Janset.Smoke.targets expands this list into exact-pinned
