@@ -24,7 +24,6 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
         BinaryClosure closure,
         DirectoryPath outRoot,
         ManifestConfig manifest,
-        DeploymentStrategy strategy,
         CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(current);
@@ -37,7 +36,6 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
         {
             var actions = new List<DeploymentAction>();
             var copiedPackages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var itemsForUnixArchive = new List<ArchivedItemDetails>();
 
             var isCore = current.IsCoreLib;
             var currentLibraryName = current.Name;
@@ -49,7 +47,7 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             // licenses/_consolidated/ which is what PackageTask consumes at pack time.
             var licenseOutput = outRoot.Combine(currentLibraryName).Combine("licenses").Combine(_profile.Rid);
 
-            var unixFiles = strategy == DeploymentStrategy.DirectCopy && _profile.Family != RuntimeFamily.Windows;
+            var unixFiles = _profile.Family != RuntimeFamily.Windows;
 
             if (unixFiles)
             {
@@ -79,32 +77,12 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
                     continue;
                 }
 
-                if (strategy == DeploymentStrategy.DirectCopy)
-                {
-                    var targetPath = nativeOutput.CombineWithFilePath(filePath.GetFilename().FullPath);
-                    actions.Add(new FileCopyAction(filePath, targetPath, ownerPackageName, origin));
-                }
-                else
-                {
-                    itemsForUnixArchive.Add(new ArchivedItemDetails(filePath, ownerPackageName, origin));
-                }
-
+                var targetPath = nativeOutput.CombineWithFilePath(filePath.GetFilename().FullPath);
+                actions.Add(new FileCopyAction(filePath, targetPath, ownerPackageName, origin));
                 copiedPackages.Add(ownerPackageName);
             }
 
             actions.AddRange(PlanLicenses(copiedPackages, isCore ? null : corePackageName, licenseOutput, ct));
-
-            if (itemsForUnixArchive.Count != 0)
-            {
-                const string archiveName = "native.tar.gz";
-                _log.Verbose("Archive target directory for {0}: {1}", currentLibraryName, nativeOutput.FullPath);
-
-                var archiveFinalPath = nativeOutput.CombineWithFilePath(archiveName);
-                var vcpkgInstalledLibDir = _pathService.GetVcpkgInstalledLibDir(_profile.Triplet);
-
-                _log.Debug("Base directory for tar archive: {0}", nativeOutput.FullPath);
-                actions.Add(new ArchiveCreationAction(archiveFinalPath, vcpkgInstalledLibDir, itemsForUnixArchive, archiveName));
-            }
 
             // Create deployment statistics
             var primaryFiles = new List<FileDeploymentInfo>();
@@ -114,46 +92,23 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
             var filteredPackages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             // Analyze what's being deployed
-            foreach (var action in actions)
+            foreach (var fileCopy in actions.OfType<FileCopyAction>())
             {
-                switch (action)
+                var installed = fileCopy.SourcePath.GetFilename().FullPath;
+                var info = new FileDeploymentInfo(fileCopy.TargetPath, fileCopy.PackageName, installed);
+
+                switch (fileCopy.Origin)
                 {
-                    case FileCopyAction fileCopy:
-                        var installed = fileCopy.SourcePath.GetFilename().FullPath;
-                        var info = new FileDeploymentInfo(fileCopy.TargetPath, fileCopy.PackageName, DeploymentLocation.FileSystem, installed);
-
-                        switch (fileCopy.Origin)
-                        {
-                            case ArtifactOrigin.Primary:
-                                primaryFiles.Add(info);
-                                deployedPackages.Add(fileCopy.PackageName);
-                                break;
-                            case ArtifactOrigin.Runtime:
-                                runtimeFiles.Add(info);
-                                deployedPackages.Add(fileCopy.PackageName);
-                                break;
-                            case ArtifactOrigin.License:
-                                licenseFiles.Add(info);
-                                break;
-                        }
-
+                    case ArtifactOrigin.Primary:
+                        primaryFiles.Add(info);
+                        deployedPackages.Add(fileCopy.PackageName);
                         break;
-                    case ArchiveCreationAction archiveAction:
-                        foreach (var item in archiveAction.ItemsToArchive)
-                        {
-                            switch (item.Origin)
-                            {
-                                case ArtifactOrigin.Primary:
-                                    primaryFiles.Add(new FileDeploymentInfo(item.SourcePath, item.PackageName, DeploymentLocation.Archive));
-                                    break;
-                                case ArtifactOrigin.Runtime:
-                                    runtimeFiles.Add(new FileDeploymentInfo(item.SourcePath, item.PackageName, DeploymentLocation.Archive));
-                                    break;
-                            }
-
-                            deployedPackages.Add(item.PackageName);
-                        }
-
+                    case ArtifactOrigin.Runtime:
+                        runtimeFiles.Add(info);
+                        deployedPackages.Add(fileCopy.PackageName);
+                        break;
+                    case ArtifactOrigin.License:
+                        licenseFiles.Add(info);
                         break;
                 }
             }
@@ -167,14 +122,13 @@ public sealed class ArtifactPlanner(IRuntimeProfile profile, IPathService pathSe
                 runtimeFiles,
                 licenseFiles,
                 deployedPackages,
-                filteredPackages,
-                strategy)
+                filteredPackages)
             {
                 Forwarder = actions.OfType<ForwardingLibraryAction>().SingleOrDefault()?.Output.GetFilename().FullPath,
             };
 
-            _log.Information("Created deployment plan for {0}: {1} primary, {2} runtime, {3} license files via {4}.",
-                currentLibraryName, primaryFiles.Count, runtimeFiles.Count, licenseFiles.Count, strategy);
+            _log.Information("Created deployment plan for {0}: {1} primary, {2} runtime, {3} license files.",
+                currentLibraryName, primaryFiles.Count, runtimeFiles.Count, licenseFiles.Count);
 
             return Task.FromResult(Result<DeploymentPlan, ArtifactPlannerError>.Success(new DeploymentPlan(actions, statistics)));
         }

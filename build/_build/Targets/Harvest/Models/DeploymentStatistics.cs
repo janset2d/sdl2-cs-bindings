@@ -11,15 +11,13 @@ namespace Build.Targets.Harvest.Models;
 /// <param name="LicenseFiles">License/copyright files.</param>
 /// <param name="DeployedPackages">Packages that have files being deployed (excluding filtered core packages).</param>
 /// <param name="FilteredPackages">Packages that were discovered but filtered out (e.g., core SDL2 for satellite libraries).</param>
-/// <param name="DeploymentStrategy">How files are being deployed (DirectCopy, Archive, etc.).</param>
 public sealed record DeploymentStatistics(
     string LibraryName,
     IReadOnlyList<FileDeploymentInfo> PrimaryFiles,
     IReadOnlyList<FileDeploymentInfo> RuntimeFiles,
     IReadOnlyList<FileDeploymentInfo> LicenseFiles,
     IReadOnlySet<string> DeployedPackages,
-    IReadOnlySet<string> FilteredPackages,
-    DeploymentStrategy DeploymentStrategy)
+    IReadOnlySet<string> FilteredPackages)
 {
     public NativeFingerprint? Fingerprint { get; init; }
 

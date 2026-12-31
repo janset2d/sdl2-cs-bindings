@@ -32,7 +32,6 @@ public sealed class ArtifactPlannerTests
 
         var copied = plan.Actions.OfType<FileCopyAction>().Single(action => action.Origin == ArtifactOrigin.Primary);
         await Assert.That(copied.TargetPath.FullPath).IsEqualTo("/output/SDL2_image/runtimes/win-x64/native/SDL2_image.dll");
-        await Assert.That(plan.Statistics.DeploymentStrategy).IsEqualTo(DeploymentStrategy.DirectCopy);
     }
 
     [Test]
@@ -57,7 +56,7 @@ public sealed class ArtifactPlannerTests
         var closure = new BinaryClosureBuilder().AddPrimaryFile($"{root}/{source}", "sdl2").Build();
         var planner = CreatePlanner(world, _linuxProfile);
 
-        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestCoreLibrary(), closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
+        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestCoreLibrary(), closure, new DirectoryPath("/output"), _manifest);
 
         if (!string.IsNullOrEmpty(error))
         {
@@ -95,7 +94,7 @@ public sealed class ArtifactPlannerTests
         var closure = new BinaryClosureBuilder().AddPrimaryFile($"{root}/{real}", "sdl2-image").Build();
         var planner = CreatePlanner(world, profile);
 
-        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
+        var result = await planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), _manifest);
 
         if (forwarders < 0)
         {
@@ -106,29 +105,6 @@ public sealed class ArtifactPlannerTests
         var copy = result.Value.Actions.OfType<FileCopyAction>().Single(action => action.Origin == ArtifactOrigin.Primary);
         await Assert.That(copy.TargetPath.GetFilename().FullPath).IsEqualTo(forwarders == 0 ? "libSDL2_image.dylib" : identity);
         await Assert.That(result.Value.Actions.OfType<ForwardingLibraryAction>().Count()).IsEqualTo(forwarders);
-    }
-
-    [Test]
-    public async Task CreatePlanAsync_Should_Create_ArchiveAction_On_Linux()
-    {
-        var manifest = ManifestFixture.CreateTestSatelliteLibrary();
-        var closure = new BinaryClosureBuilder()
-            .AddPrimaryFile("/vcpkg/lib/libSDL2_image.so", "sdl2-image")
-            .Build();
-
-        var world = CreateLinuxWorld();
-        var planner = CreatePlanner(world, _linuxProfile);
-
-        SeedPackageInfo(world, "sdl2-image", "x64-linux-hybrid", [], []);
-
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.Archive);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-
-        var plan = result.Value;
-        var archiveActions = plan.Actions.OfType<ArchiveCreationAction>().ToList();
-        await Assert.That(archiveActions.Count).IsGreaterThan(0);
-        await Assert.That(plan.Statistics.DeploymentStrategy).IsEqualTo(DeploymentStrategy.Archive);
     }
 
     [Test]
@@ -162,7 +138,7 @@ public sealed class ArtifactPlannerTests
 
         SeedPackageInfo(world, "sdl2", "x64-windows-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
+        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -229,7 +205,7 @@ public sealed class ArtifactPlannerTests
         SeedPackageInfo(world, "sdl2-image", "x64-windows-hybrid", [], []);
         SeedPackageInfo(world, "zlib", "x64-windows-hybrid", [], []);
 
-        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
+        var result = await planner.CreatePlanAsync(manifest, closure, new DirectoryPath("/output"), _manifest);
 
         await Assert.That(result.IsSuccess).IsTrue();
         return result.Value;
@@ -241,7 +217,7 @@ public sealed class ArtifactPlannerTests
             .AddPrimaryFile("C:/vcpkg/bin/SDL2_image.dll", "sdl2-image")
             .Build();
         var planner = CreatePlanner(world, _windowsProfile);
-        return planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), _manifest, DeploymentStrategy.DirectCopy);
+        return planner.CreatePlanAsync(ManifestFixture.CreateTestSatelliteLibrary(), closure, new DirectoryPath("/output"), _manifest);
     }
 
     private static FakeCakeWorld CreateWindowsWorld()
