@@ -34,6 +34,7 @@ public abstract class DumpbinTool(ICakeContext cakeContext)
 
         var vsWhereLatest = cakeContext.VSWhereLatest(new VSWhereLatestSettings()
         {
+            Products = "*",
             Requires = VsToolsRequirement,
             ReturnProperty = "installationPath",
         });
