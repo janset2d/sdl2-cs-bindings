@@ -15,15 +15,14 @@ public sealed class RunPublishedConsumerTaskTests
     private static readonly string[] Runs =
         [ArgumentsFor(Portable, "core"), ArgumentsFor(Portable, "satellite"), ArgumentsFor(Specific, "core"), ArgumentsFor(Specific, "satellite")];
 
-    private static FakeCakeWorld WithPortableProgram() => FakeCakeWorld.CreateLinux("/repo dir")
+    private static FakeCakeWorld CreateWorld() => FakeCakeWorld.CreateLinux("/repo dir")
         .WithRid("linux-arm64")
-        .WithBinaryFile(Portable, [])
         .WithProcessResult("dotnet", 0, "");
 
     [Test]
     public async Task Run_Should_Start_Only_The_Published_Programs_In_Both_Orders()
     {
-        var world = WithPortableProgram().WithBinaryFile(Specific, []);
+        var world = CreateWorld();
         var result = await RunAsync(world);
 
         await Assert.That(result.Exception).IsNull();
@@ -37,7 +36,7 @@ public sealed class RunPublishedConsumerTaskTests
     public async Task Run_Should_Stop_When_A_Published_Consumer_Is_Cancelled(int calls)
     {
         using var cancellation = new CancellationTokenSource();
-        var world = calls == 0 ? FakeCakeWorld.CreateLinux() : WithPortableProgram().WithBinaryFile(Specific, []);
+        var world = CreateWorld();
         var expected = Runs[..calls];
         var completion = calls == 0 ? cancellation.CancelAsync() : Task.CompletedTask;
         world.WithCancellationToken(cancellation.Token).WithProcessSideEffect("dotnet", current =>
@@ -55,14 +54,12 @@ public sealed class RunPublishedConsumerTaskTests
     }
 
     [Test]
-    [Arguments(0, "Missing published program " + Specific)]
-    [Arguments(17, Portable + " (satellite first) failed with exit code 17")]
-    public async Task Run_Should_Name_The_Missing_Or_Failed_Program(int exitCode, string message)
+    public async Task Run_Should_Name_The_Failed_Program()
     {
-        var world = WithPortableProgram().WithProcessResult("dotnet", ArgumentsFor(Portable, "satellite"), exitCode, "");
+        var world = CreateWorld().WithProcessResult("dotnet", ArgumentsFor(Portable, "satellite"), 17, "");
         var result = await RunAsync(world);
 
-        await Assert.That(result.Exception?.Message).Contains(message);
+        await Assert.That(result.Exception?.Message).Contains($"{Portable} (satellite first) failed with exit code 17");
     }
 
     private static string ArgumentsFor(string program, string order) =>

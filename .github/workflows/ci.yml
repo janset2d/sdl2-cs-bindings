@@ -88,6 +88,10 @@ jobs:
           name: generation-report
           path: artifacts/binding-generation
           if-no-files-found: ignore
+      # The containers run as root, and only its owner can read a dump.
+      - name: Give the container results to the runner
+        if: failure()
+        run: mkdir -p artifacts/linux-runtime-smoke && sudo chown -R "$(id -u)" artifacts/linux-runtime-smoke
       - name: Keep the dump of a test host that hung
         if: failure()
         uses: actions/upload-artifact@v7

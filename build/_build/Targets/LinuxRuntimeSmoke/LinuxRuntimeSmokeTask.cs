@@ -1,21 +1,17 @@
-using Build.Data.Manifest;
-using Build.Data.ProjectMetadata;
-using Build.Data.Versions;
 using Build.Host;
 using Build.Targets.Harvest.Models;
-using Build.Targets.PackageConsumerSmoke;
 using Build.Targets.PackageConsumerSmoke.Services;
 using Build.Tools.Docker;
+using Cake.Common.Build;
 using Cake.Common.Diagnostics;
 using Cake.Core;
-using Cake.Core.IO;
 using Cake.Frosting;
 
 namespace Build.Targets.LinuxRuntimeSmoke;
 
 [TaskName("LinuxRuntimeSmoke")]
 [TaskDescription("Publishes the package consumer once and runs it in containers with the oldest and the newest glibc")]
-public sealed class LinuxRuntimeSmokeTask(IManifestRepository manifest, IVersionFileRepository versions, IProjectMetadataReader metadata) : FrostingTask<BuildContext>
+public sealed class LinuxRuntimeSmokeTask(ConsumerSelector selector, DotNetSmokeRunner runner) : FrostingTask<BuildContext>
 {
     private const string Current = "mcr.microsoft.com/dotnet/runtime-deps:10.0-resolute@sha256:2b1fed5a2d335585554b335d47631beb36b5348c798f2b96c68a7d9035322385";
 
@@ -31,25 +27,18 @@ public sealed class LinuxRuntimeSmokeTask(IManifestRepository manifest, IVersion
             Rids.LinuxArm64 => "mcr.microsoft.com/dotnet/runtime-deps:3.1-bionic-arm64v8@sha256:c076f286d432bbfef38f9c3985f8ecea73fd54728b1310bf72ca3d8a8a1f4d26",
             _ => throw new CakeException($"LinuxRuntimeSmoke has no floor image for {rid}."),
         };
-        var pullRequest = context.Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request";
+        var pullRequest = context.GitHubActions().Environment.PullRequest.IsPullRequest;
         var options = pullRequest ? "--results-directory /results --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini" : "--results-directory /tmp/results";
         string[] images = pullRequest ? [Current] : [Current, floor];
         var root = context.Paths.ArtifactsDir.Combine("linux-runtime-smoke").Combine(rid);
-        var wave = versions.Load(context.VersionsFilePath ?? throw new CakeException("LinuxRuntimeSmoke requires --versions-file <path>."));
-        PackageConsumerSmokeTask.RequireCompleteWave(manifest.Load(), wave);
-        var info = metadata.Read(context.Paths.PackageConsumerSmokeProject);
-        var primary = info.IsSuccess ? info.Value.DefaultTargetFramework : throw new CakeException(info.Error.Message);
-        var frameworks = PublishedConsumer.PublishFrameworks(info.Value);
-        var framework = PublishedConsumer.RequireFramework(frameworks, nameof(info.Value.DefaultTargetFramework), primary);
-        DotNetSmokeRunner.PublishConsumer(context, root, [rid], wave, framework, selfContained: true, hangDump: pullRequest);
+        var consumer = selector.Select(context, nameof(LinuxRuntimeSmoke), latest: false);
+        runner.PublishConsumer(context, root, [rid], consumer, selfContained: true, hangDump: pullRequest);
         var docker = new DockerRunTool(context, root.Combine("publish").Combine(rid), context.Paths.PackagesOutput);
         var program = $"/game/{context.Paths.PackageConsumerSmokeProject.GetFilenameWithoutExtension()}";
 
         foreach (var image in images)
         {
-            context.CancellationToken.ThrowIfCancellationRequested();
             context.Information("{0} on {1}", image, rid);
-            docker.RunContainer(image, $"{rid} (glibc)", new ProcessArgumentBuilder().Append("getconf GNU_LIBC_VERSION"));
             DotNetSmokeRunner.RunOrders(context, program, "/packages", (order, args) =>
                 docker.RunContainer(image, $"{rid} ({order} first)", args.Append(options), pullRequest ? root.Combine(order).Combine("TestResults") : null));
         }

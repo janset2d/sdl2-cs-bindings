@@ -19,6 +19,7 @@ Current rules for documentation ownership, authority, references and lossless ma
 | Work and its order | [Issues and the project board](workflow.md#where-work-stands) | What is to do, when, and who is on it |
 | Direction | [Roadmap](../ROADMAP.md) | Where the project goes and in which order |
 | Consumer documentation | [README](../../README.md) | How to use the shipped packages |
+| Consumer guides | [Guides](../guides/) | How to use the packages in one situation, such as a game on Steam |
 | Contributor entry point | [CONTRIBUTING.md](../../CONTRIBUTING.md) | How a person outside the project changes something |
 | Research and session operations | Private companion repository | Non-normative evidence and handoffs |
 

@@ -15,13 +15,12 @@ public sealed class LinuxRuntimeSmokeTaskTests
     private const string Current = "mcr.microsoft.com/dotnet/runtime-deps:10.0-resolute@sha256:2b1fed5a2d335585554b335d47631beb36b5348c798f2b96c68a7d9035322385";
     private const string FloorX64 = "mcr.microsoft.com/dotnet/runtime-deps:3.1-bionic@sha256:fc43093b68919db33f48f07ee423c5986fb1267d9c09f55769b04a1dbefb502c";
     private const string FloorArm64 = "mcr.microsoft.com/dotnet/runtime-deps:3.1-bionic-arm64v8@sha256:c076f286d432bbfef38f9c3985f8ecea73fd54728b1310bf72ca3d8a8a1f4d26";
+    private static readonly string[] Orders = ["core", "satellite"];
 
     private readonly FakeCakeWorld _world = FakeCakeWorld.CreateLinux("/repo dir")
         .WithManifestObject(ManifestFixture.CreateTestManifestConfig() with { Runtimes = ManifestFixture.RealManifest.Runtimes })
         .WithVersionsFile("versions.json")
         .WithTextFile("versions.json", FixtureLoader.Load("Versions/versions-valid.json"))
-        .WithTextFile("empty.json", FixtureLoader.Load("Versions/versions-empty.json"))
-        .WithTextFile("partial.json", FixtureLoader.Load("Versions/versions-single-family.json"))
         .WithToolPath("dotnet", "/bin/dotnet")
         .WithProcessResult("dotnet", 0, Metadata)
         .WithToolPath("docker", "/bin/docker")
@@ -58,10 +57,8 @@ public sealed class LinuxRuntimeSmokeTaskTests
     }
 
     [Test]
-    [Arguments(null, Metadata, "--versions-file", 0)]
+    [Arguments(null, Metadata, "LinuxRuntimeSmoke requires --versions-file", 0)]
     [Arguments("missing.json", Metadata, "file does not exist", 0)]
-    [Arguments("empty.json", Metadata, "Missing: sdl2-core, sdl2-image", 0)]
-    [Arguments("partial.json", Metadata, "Missing: sdl2-image", 0)]
     [Arguments("versions.json", "", "returned empty output", 1)]
     [Arguments("versions.json", """{"Properties":{"TargetFrameworks":"net11.0","DefaultTargetFramework":"net10.0"}}""", "DefaultTargetFramework", 1)]
     public async Task Run_Should_Reject_Invalid_Inputs_Before_Cleaning_The_Cache(string? versions, string metadata, string error, int calls)
@@ -91,7 +88,7 @@ public sealed class LinuxRuntimeSmokeTaskTests
     [Test]
     [Arguments(0)]
     [Arguments(4)]
-    [Arguments(8)]
+    [Arguments(6)]
     public async Task Run_Should_Stop_When_The_Consumer_Is_Cancelled(int calls)
     {
         using var cancellation = new CancellationTokenSource();
@@ -114,11 +111,8 @@ public sealed class LinuxRuntimeSmokeTaskTests
     }
 
     private static IEnumerable<string> DockerCommands(string rid, string architecture, IEnumerable<string> images, bool pullRequest = false) =>
-        images.SelectMany(image =>
-        {
-            string Run(string order) => $"/bin/docker {Container(rid, image, pullRequest ? order : null)} {Consumer(order, architecture, pullRequest)}";
-            return new[] { $"/bin/docker {Container(rid, image)} getconf GNU_LIBC_VERSION", Run("core"), Run("satellite") };
-        });
+        images.SelectMany(image => Orders.Select(order =>
+            $"/bin/docker {Container(rid, image, pullRequest ? order : null)} {Consumer(order, architecture, pullRequest)}"));
 
     private static string Container(string rid, string image, string? order = null) =>
         "run --rm --workdir /tmp --env HOME=/tmp " +

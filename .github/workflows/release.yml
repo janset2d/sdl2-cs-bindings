@@ -389,11 +389,11 @@ jobs:
           path: artifacts/cross-publish/publish
       - run: dotnet ./cake-host/Build.dll --target RunPublishedConsumer --rid ${{ matrix.rid }}
       - uses: actions/download-artifact@v8
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
         with:
           name: resolve-versions-output
           path: artifacts/resolve-versions
-      - if: runner.os == 'Linux'
+      - if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: dotnet ./cake-host/Build.dll --target LinuxRuntimeSmoke --rid ${{ matrix.rid }} --versions-file ${{ env.VERSIONS_FILE }}
 
   publish-staging:

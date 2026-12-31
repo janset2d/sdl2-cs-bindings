@@ -33,7 +33,7 @@ public sealed class PublishCrossPlatformConsumerTaskTests
         var result = await RunAsync();
 
         await Assert.That(result.Exception).IsTypeOf<CakeException>();
-        await Assert.That(result.Exception?.Message).Contains($"Missing: {missing}");
+        await Assert.That(result.Exception?.Message).StartsWith("PublishCrossPlatformConsumer ").And.Contains($"Missing: {missing}");
         await Assert.That(_world.ProcessInvocations).IsEmpty();
         await Assert.That(_world.FileExists(Stale)).IsTrue();
     }

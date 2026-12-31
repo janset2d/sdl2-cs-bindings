@@ -52,12 +52,12 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
         return arguments;
     }
 
-    internal static void PublishConsumer(BuildContext context, DirectoryPath root, IEnumerable<string?> runtimes,
-        PackageFamilyVersionSet wave, string framework, bool selfContained, bool hangDump = false)
+    internal void PublishConsumer(BuildContext context, DirectoryPath root, IEnumerable<string?> runtimes,
+        ConsumerSelector.Selection consumer, bool selfContained, bool hangDump = false)
     {
         context.CancellationToken.ThrowIfCancellationRequested();
-        context.CleanDirectory(root);
-        var settings = RestoreSettings(context.Paths.PackagesOutput, root.Combine("packages-cache"), wave)
+        _cakeContext.CleanDirectory(root);
+        var settings = RestoreSettings(context.Paths.PackagesOutput, root.Combine("packages-cache"), consumer.Wave)
             .WithProperty("ArtifactsPath", root.Combine("build").FullPath);
 
         if (hangDump)
@@ -67,11 +67,10 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
 
         foreach (var rid in runtimes)
         {
-            context.CancellationToken.ThrowIfCancellationRequested();
-            context.DotNetPublish(context.Paths.PackageConsumerSmokeProject.FullPath, new DotNetPublishSettings
+            _cakeContext.DotNetPublish(context.Paths.PackageConsumerSmokeProject.FullPath, new DotNetPublishSettings
             {
                 Configuration = context.BuildConfiguration,
-                Framework = framework,
+                Framework = consumer.Framework,
                 Runtime = rid,
                 SelfContained = selfContained,
                 OutputDirectory = root.Combine("publish").Combine(rid ?? "portable"),

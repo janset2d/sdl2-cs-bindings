@@ -1,7 +1,5 @@
 using Build.Host;
 using Build.Targets.PackageConsumerSmoke.Services;
-using Cake.Common.IO;
-using Cake.Core;
 using Cake.Frosting;
 
 namespace Build.Targets.RunPublishedConsumer;
@@ -19,14 +17,8 @@ public sealed class RunPublishedConsumerTask(DotNetSmokeRunner runner) : Frostin
 
         foreach (var name in new[] { "portable", context.RuntimeIdentifier })
         {
-            var program = output.CombineWithFilePath($"{name}/{assembly}.dll");
-
-            if (!context.FileExists(program))
-            {
-                throw new CakeException($"Missing published program {program}.");
-            }
-
-            DotNetSmokeRunner.RunOrders(context, program.FullPath, context.Paths.PackagesOutput.FullPath, (order, args) =>
+            var program = output.CombineWithFilePath($"{name}/{assembly}.dll").FullPath;
+            DotNetSmokeRunner.RunOrders(context, program, context.Paths.PackagesOutput.FullPath, (order, args) =>
                 runner.Execute("dotnet", $"{program} ({order} first)", args, context.Paths.RepoRoot, true, null));
         }
     }

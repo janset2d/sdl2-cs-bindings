@@ -71,7 +71,7 @@ public sealed partial class PipelineStepsGateTests
         await Assert.That(Steps(producer)).Contains(run + "PublishCrossPlatformConsumer --versions-file ${{ env.VERSIONS_FILE }}");
         await Assert.That(Steps(destination)).Contains(run + "RunPublishedConsumer --rid ${{ matrix.rid }}");
         await Assert.That(Steps(destination))
-            .Contains("if: runner.os == 'Linux'\n        " + run + "LinuxRuntimeSmoke --rid ${{ matrix.rid }} --versions-file ${{ env.VERSIONS_FILE }}");
+            .Contains("if: ${{ !cancelled() && runner.os == 'Linux' }}\n        " + run + "LinuxRuntimeSmoke --rid ${{ matrix.rid }} --versions-file ${{ env.VERSIONS_FILE }}");
         await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke, run-from-windows]");
         await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs." + feed + " == true }}");
     }
