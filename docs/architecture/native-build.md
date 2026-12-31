@@ -27,7 +27,10 @@ compile against an SDL that does not open each of them.
 
 The [hybrid triplets](../../vcpkg-overlay-triplets/) encode the model in their names.
 Their [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) owns linkage and visibility
-settings: default static linkage, dynamic CRT, and a dynamic override for SDL ports.
+settings: default static linkage and a dynamic override for SDL ports.
+On Windows our libraries hold the part of the C runtime that belongs to the compiler (`VCRUNTIME140`, `MSVCP140`), as
+those of .NET do. Windows does not have it, and players would have to install it. The Universal C Runtime is a part of
+Windows and stays shared, so memory and `FILE*` come from one runtime. A Microsoft fix in the first part needs a new release of ours.
 Unix builds hide dependency symbols; Linux also fixes ELF rpaths.
 Every triplet builds only the release configuration.
 The macOS triplets fix the oldest system at 11.0, the first one on Apple Silicon. Otherwise each library would ask

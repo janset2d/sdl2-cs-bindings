@@ -8,7 +8,7 @@
 # Invariants:
 #   - Default library linkage: static. Transitive deps (zlib, libpng, libjpeg, etc.)
 #     become .lib/.a archives that link directly into satellite DLLs/so/dylibs.
-#   - CRT linkage: dynamic (preserves ucrtbase / libc interop expectations).
+#   - Windows C runtime: the part of the compiler is linked in, the Universal C Runtime stays shared.
 #   - SDL family linkage override: DYNAMIC so we ship SDL2.dll / libSDL2.so and the
 #     satellite shared libraries that depend on it. Core SDL2 is the only external
 #     dynamic dependency a satellite is allowed to carry; PreFlight validation rejects
@@ -26,6 +26,14 @@ set(VCPKG_HASH_ADDITIONAL_FILES "${CMAKE_CURRENT_LIST_FILE}")
 set(VCPKG_CRT_LINKAGE dynamic)
 set(VCPKG_LIBRARY_LINKAGE static)
 set(VCPKG_BUILD_TYPE release)
+
+if(NOT VCPKG_CMAKE_SYSTEM_NAME)
+    # No system name is Windows. It has no VCRUNTIME140 or MSVCP140, so they are linked in. A static runtime would bring its
+    # own Universal C Runtime too, with memory and FILE* of its own, unless the linker takes the import library of the
+    # shared one. Only for release: CMake links its probes with the debug runtime.
+    set(VCPKG_CRT_LINKAGE static)
+    set(VCPKG_LINKER_FLAGS_RELEASE "/NODEFAULTLIB:libucrt.lib /DEFAULTLIB:ucrt.lib")
+endif()
 
 # SDL family: these are the dynamic shared libraries we ship. Extend this regex when
 # a new SDL port enters scope (e.g. SDL3 bring-up) so the hybrid model covers it
