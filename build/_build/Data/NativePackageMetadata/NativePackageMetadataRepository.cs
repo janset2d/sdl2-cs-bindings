@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Build.Host.Cake;
 using Build.Results;
 using Cake.Core;
@@ -10,6 +11,11 @@ namespace Build.Data.NativePackageMetadata;
 public sealed class NativePackageMetadataRepository(ICakeContext cakeContext) : INativePackageMetadataRepository
 {
     private const string MetadataEntryName = "janset-native-metadata.json";
+    private static readonly JsonSerializerOptions PackageJsonOptions = new(CakeJsonExtensions.DefaultJsonOptions)
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        AllowDuplicateProperties = false,
+    };
 
     private readonly ICakeContext _cakeContext = cakeContext ?? throw new ArgumentNullException(nameof(cakeContext));
 
@@ -42,19 +48,23 @@ public sealed class NativePackageMetadataRepository(ICakeContext cakeContext) : 
         {
             await using var stream = file.OpenRead();
             await using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
-            var metadataEntry = archive.Entries.SingleOrDefault(entry =>
-                string.Equals(entry.FullName, MetadataEntryName, StringComparison.OrdinalIgnoreCase));
+            var entries = archive.Entries.Where(entry => string.Equals(entry.FullName, MetadataEntryName, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();
 
-            if (metadataEntry is null)
+            if (entries.Length == 0)
             {
                 return Failure(
                     $"Native package '{nativePackagePath.GetFilename().FullPath}' does not contain root metadata file '{MetadataEntryName}'.");
             }
 
+            if (entries.Length > 1)
+            {
+                return Failure($"Native package '{nativePackagePath.GetFilename().FullPath}' contains duplicate root metadata entries for '{MetadataEntryName}'.");
+            }
+
             ct.ThrowIfCancellationRequested();
 
-            var metadataContent = await ReadEntryContentAsync(metadataEntry, ct);
-            var metadata = CakeJsonExtensions.DeserializeJson<NativePackageMetadataDocument>(metadataContent);
+            var metadataContent = await ReadEntryContentAsync(entries[0], ct);
+            var metadata = CakeJsonExtensions.DeserializeJson<NativePackageMetadataDocument>(metadataContent, PackageJsonOptions);
 
             if (metadata is null)
             {
@@ -64,11 +74,10 @@ public sealed class NativePackageMetadataRepository(ICakeContext cakeContext) : 
 
             return Result<NativePackageMetadataDocument, NativePackageMetadataError>.Success(metadata);
         }
-        catch (JsonException ex)
+        catch (JsonException)
         {
-            return Failure(
-                $"Metadata file in '{nativePackagePath.GetFilename().FullPath}' is not valid JSON: {ex.Message}",
-                ex);
+            // A parser diagnostic can include private paths even in property names.
+            return Failure($"'{MetadataEntryName}' in '{nativePackagePath.GetFilename().FullPath}' is not valid JSON for the native metadata schema.");
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException)
         {

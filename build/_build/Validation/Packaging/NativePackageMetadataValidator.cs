@@ -1,13 +1,17 @@
 using System.Globalization;
+using System.Text.Json;
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
 using Build.Data.NativePackageMetadata;
+using Build.Host.Cake;
 using Build.Results;
+using Cake.Core;
 using Cake.Core.IO;
 
 namespace Build.Validation.Packaging;
 
 /// <inheritdoc />
-public sealed class NativePackageMetadataValidator(INativePackageMetadataRepository nativePackageMetadataRepository) : INativePackageMetadataValidator
+public sealed class NativePackageMetadataValidator(INativePackageMetadataRepository nativePackageMetadataRepository, ICakeContext context) : INativePackageMetadataValidator
 {
     private readonly INativePackageMetadataRepository _nativePackageMetadataRepository = nativePackageMetadataRepository
         ?? throw new ArgumentNullException(nameof(nativePackageMetadataRepository));
@@ -17,13 +21,15 @@ public sealed class NativePackageMetadataValidator(INativePackageMetadataReposit
         FilePath nativePackagePath,
         string expectedFamilyVersion,
         string expectedCommitSha,
-        ManifestConfig manifestConfig)
+        ManifestConfig manifestConfig,
+        HarvestManifest harvest)
     {
         ArgumentNullException.ThrowIfNull(family);
         ArgumentNullException.ThrowIfNull(nativePackagePath);
         ArgumentException.ThrowIfNullOrWhiteSpace(expectedFamilyVersion);
         ArgumentException.ThrowIfNullOrWhiteSpace(expectedCommitSha);
         ArgumentNullException.ThrowIfNull(manifestConfig);
+        ArgumentNullException.ThrowIfNull(harvest);
 
         var metadataResult = await _nativePackageMetadataRepository.ReadFromPackageAsync(nativePackagePath);
 
@@ -43,18 +49,25 @@ public sealed class NativePackageMetadataValidator(INativePackageMetadataReposit
                 $"G55: cannot validate metadata for family '{family.Name}' because library_ref '{family.LibraryRef}' is missing in manifest library_manifests[].");
         }
 
-        var expectedTripletSet = manifestConfig.Runtimes
+        IReadOnlyDictionary<string, NativeFingerprint> expectedRuntimes;
+
+        try
+        {
+            expectedRuntimes = NativeFingerprintPolicy.ForPackage(harvest, library, manifestConfig);
+        }
+        catch (CakeException error)
+        {
+            return Failure($"G55: {error.Message}");
+        }
+
+        var expectedTripletSet = expectedRuntimes.Values
             .Select(runtime => runtime.Triplet)
             .Where(triplet => !string.IsNullOrWhiteSpace(triplet))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(triplet => triplet, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        var actualTripletSet = (metadata.TripletSet ?? [])
-            .Where(triplet => !string.IsNullOrWhiteSpace(triplet))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(triplet => triplet, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        var actualTripletSet = (metadata.TripletSet ?? []).Order(StringComparer.OrdinalIgnoreCase);
 
         var mismatches = new List<string>();
 
@@ -88,9 +101,32 @@ public sealed class NativePackageMetadataValidator(INativePackageMetadataReposit
             mismatches.Add($"build_commit expected '{expectedCommitSha}' actual '{metadata.BuildCommit}'");
         }
 
+        if (metadata.Runtimes is null || !Matches(metadata.Runtimes, expectedRuntimes))
+        {
+            mismatches.Add("runtime fingerprints differ from the consolidated harvest");
+
+            foreach (var rid in expectedRuntimes.Keys)
+            {
+                if (metadata.Runtimes?.GetValueOrDefault(rid) is not { } packed)
+                {
+                    continue;
+                }
+
+                if (packed.Files is null || packed.Files.Any(file => file is null))
+                {
+                    mismatches.Add(packed.Files is null ? $"Null files for {rid}" : $"Null file for {rid}");
+                }
+
+                if (packed.Links is null || packed.Links.Values.Any(target => target is null))
+                {
+                    mismatches.Add(packed.Links is null ? $"Null links for {rid}" : $"Null link target for {rid}");
+                }
+            }
+        }
+
         if (!actualTripletSet.SequenceEqual(expectedTripletSet, StringComparer.OrdinalIgnoreCase))
         {
-            mismatches.Add($"triplet_set expected '[{string.Join(", ", expectedTripletSet)}]' actual '[{string.Join(", ", actualTripletSet)}]'");
+            mismatches.Add($"triplet_set expected '[{string.Join(", ", expectedTripletSet)}]'");
         }
 
         if (mismatches.Count == 0)
@@ -101,6 +137,10 @@ public sealed class NativePackageMetadataValidator(INativePackageMetadataReposit
         return Failure(
             $"G55: native metadata validation failed for '{nativePackagePath.GetFilename().FullPath}'. {string.Join("; ", mismatches)}");
     }
+
+    private bool Matches(IReadOnlyDictionary<string, NativeFingerprint> actual, IReadOnlyDictionary<string, NativeFingerprint> expected) =>
+        JsonElement.DeepEquals(CakeJsonExtensions.DeserializeJson<JsonElement>(context.SerializeJson(actual)),
+            CakeJsonExtensions.DeserializeJson<JsonElement>(context.SerializeJson(expected)));
 
     private static ValidationCheck Failure(string message) => new("Native metadata", ValidationSeverity.Error, message, Code: "G55");
 }

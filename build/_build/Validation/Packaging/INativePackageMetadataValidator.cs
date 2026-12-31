@@ -1,3 +1,4 @@
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
 using Build.Results;
 using Cake.Core.IO;
@@ -17,5 +18,6 @@ public interface INativePackageMetadataValidator
         FilePath nativePackagePath,
         string expectedFamilyVersion,
         string expectedCommitSha,
-        ManifestConfig manifestConfig);
+        ManifestConfig manifestConfig,
+        HarvestManifest harvest);
 }

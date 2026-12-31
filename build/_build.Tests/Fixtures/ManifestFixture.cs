@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using Build.Data.BindingGeneration.Models;
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
 using Build.Data.Versions;
 using NuGet.Versioning;
@@ -9,7 +10,20 @@ namespace Build.Tests.Fixtures;
 
 public static class ManifestFixture
 {
-    private static readonly Lazy<ManifestConfig> CachedManifest = new(LoadManifestFromJson);
+    private static readonly NativeFile CoreFile = new("SDL2.dll", "SDL2.dll", "library",
+        "08a5ae27988f91c1f84b86c12e38f66443c848a3d08d3fdeaceacfe15da1b131f3045bfb3ae1b8a194ecf3202cad0f9dbe30dd9c139c27021faad472f8830868");
+    private static readonly NativeFingerprint CoreFingerprint = new("x64-windows-hybrid", "2.32.10", 0, new string('a', 64), ["core"],
+        ImmutableDictionary<string, string>.Empty, "MSVC", "19.52", new string('b', 40), [CoreFile], ImmutableDictionary<string, string>.Empty);
+
+    internal static HarvestManifest ReadyHarvest { get; } = Load<HarvestManifest>("Harvest/harvest-manifest-ready.json");
+    internal static HarvestManifest CoreHarvest => ReadyHarvest with
+    {
+        LibraryName = "SDL2",
+        Rids = [ReadyHarvest.Rids.Single(item => item.Rid == "win-x64") with { LibraryName = "SDL2", Fingerprint = CoreFingerprint }],
+        Summary = ReadyHarvest.Summary with { TotalRids = 1, SuccessfulRids = 1 },
+    };
+
+    private static readonly Lazy<ManifestConfig> CachedManifest = new(() => Load<ManifestConfig>("Manifest/manifest-real.json"));
 
     /// <summary>
     /// Full manifest contract fixture captured from production data.
@@ -170,10 +184,6 @@ public static class ManifestFixture
             CreateTestSatelliteLibrary()),
     };
 
-    private static ManifestConfig LoadManifestFromJson()
-    {
-        var json = FixtureLoader.Load("Manifest/manifest-real.json");
-        return JsonSerializer.Deserialize<ManifestConfig>(json)
-            ?? throw new InvalidOperationException("Failed to deserialize embedded real manifest fixture.");
-    }
+    private static T Load<T>(string path) => JsonSerializer.Deserialize<T>(FixtureLoader.Load(path))
+        ?? throw new InvalidOperationException($"Failed to deserialize embedded fixture {path}.");
 }

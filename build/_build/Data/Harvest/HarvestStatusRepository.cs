@@ -71,6 +71,7 @@ public sealed partial class HarvestStatusRepository(
             Rid = _runtimeProfile.Rid,
             Triplet = _runtimeProfile.Triplet,
             Success = true,
+            Fingerprint = statistics.Fingerprint,
             ErrorMessage = null,
             Timestamp = _timeProvider.GetUtcNow(),
             Statistics = new HarvestStatistics

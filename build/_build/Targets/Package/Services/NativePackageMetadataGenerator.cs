@@ -1,11 +1,16 @@
+using Build.Data.Harvest;
 using Build.Data.Manifest.Models;
 using Build.Data.NativePackageMetadata;
 using Build.Host.Paths;
+using Build.Validation.Packaging;
 
 namespace Build.Targets.Package.Services;
 
 /// <inheritdoc />
-public sealed class NativePackageMetadataGenerator(IPathService pathService, INativePackageMetadataRepository nativePackageMetadataRepository) : INativePackageMetadataGenerator
+public sealed class NativePackageMetadataGenerator(
+    IPathService pathService,
+    INativePackageMetadataRepository nativePackageMetadataRepository,
+    IHarvestManifestRepository harvest) : INativePackageMetadataGenerator
 {
     private readonly IPathService _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
     private readonly INativePackageMetadataRepository _nativePackageMetadataRepository = nativePackageMetadataRepository
@@ -28,13 +33,8 @@ public sealed class NativePackageMetadataGenerator(IPathService pathService, INa
             ?? throw new InvalidOperationException(
                 $"Cannot generate native metadata for family '{family.Name}' because library_ref '{family.LibraryRef}' was not found in manifest library_manifests[].");
 
-        var triplets = manifestConfig.Runtimes
-            .Select(runtime => runtime.Triplet)
-            .Where(triplet => !string.IsNullOrWhiteSpace(triplet))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Order(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
+        var receipt = await harvest.LoadManifestAsync(family.LibraryRef, ct);
+        var runtimes = NativeFingerprintPolicy.ForPackage(receipt, library, manifestConfig);
         var metadata = new NativePackageMetadataDocument
         {
             JansetFamilyVersion = familyVersion,
@@ -42,7 +42,8 @@ public sealed class NativePackageMetadataGenerator(IPathService pathService, INa
             UpstreamLibrary = library.VcpkgName,
             UpstreamVersion = library.VcpkgVersion,
             VcpkgPortVersion = library.VcpkgPortVersion,
-            TripletSet = triplets,
+            Runtimes = runtimes,
+            TripletSet = [.. runtimes.Values.Select(item => item.Triplet).Order(StringComparer.Ordinal)],
             BuildCommit = buildCommitSha,
         };
 

@@ -33,9 +33,9 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
 
             var rootPkgInfoResult = _ctx.VcpkgPackageInfo(manifest.VcpkgName, _profile.Triplet, _pathService, ct);
 
-            if (rootPkgInfoResult.IsFailure)
+            if (rootPkgInfoResult.TryGetError(out var error))
             {
-                return Result<BinaryClosure, ClosureError>.Failure(new ClosureNotFound($"vcpkg info for package {manifest.VcpkgName} not found."));
+                return Result<BinaryClosure, ClosureError>.Failure(new ClosureBuildError(error.Message, error.Exception));
             }
 
             var rootPkgInfo = rootPkgInfoResult.Value;
@@ -127,7 +127,7 @@ public sealed class BinaryClosureWalker(IRuntimeScanner runtime, IRuntimeProfile
             }
 
             var primaryFilesAsStrings = primaryFiles.Select(f => f.FullPath).ToHashSet(StringComparer.Ordinal);
-            return Result<BinaryClosure, ClosureError>.Success(new BinaryClosure(primaryFilesAsStrings, [.. nodesDict.Values], processedPackages));
+            return Result<BinaryClosure, ClosureError>.Success(new BinaryClosure(primaryFilesAsStrings, [.. nodesDict.Values], processedPackages) { Port = rootPkgInfo });
         }
         catch (OperationCanceledException)
         {

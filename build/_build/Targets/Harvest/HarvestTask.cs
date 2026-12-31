@@ -10,7 +10,6 @@ using Build.Validation.Harvesting;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
-using Cake.Core.IO;
 using Cake.Frosting;
 
 namespace Build.Targets.Harvest;
@@ -32,6 +31,7 @@ public sealed class HarvestTask(
     IArtifactDeployer deployer,
     IHarvestStatusRepository statusRepo,
     HarvestReporter reporter,
+    NativeFingerprintBuilder fingerprints,
     IManifestRepository manifestRepository) : AsyncFrostingTask<BuildContext>
 {
     private readonly IHarvestPreconditionsValidator _preconditions = preconditions ?? throw new ArgumentNullException(nameof(preconditions));
@@ -81,24 +81,21 @@ public sealed class HarvestTask(
 
         foreach (var library in libraries)
         {
-            await ProcessLibraryAsync(library, outputBase, manifest);
+            await ProcessLibraryAsync(context, library, manifest);
         }
 
         _reporter.LogCompleted();
     }
 
-    private async Task ProcessLibraryAsync(
-        LibraryManifest library,
-        DirectoryPath outputBase,
-        ManifestConfig manifest)
+    private async Task ProcessLibraryAsync(BuildContext context, LibraryManifest library, ManifestConfig manifest)
     {
         _reporter.StartLibrary(library.Name);
 
         try
         {
-            _statusRepo.Invalidate(library.Name);
+            _statusRepo.Invalidate(library.Name, context.CancellationToken);
 
-            var closure = await BuildClosureOrFailHarvestAsync(library);
+            var closure = await BuildClosureOrFailHarvestAsync(library, context.CancellationToken);
 
             var leakReport = _leakValidator.Validate(closure, library, manifest.CoreLibrary.VcpkgName, manifest.PackagingConfig.ValidationMode);
 
@@ -117,7 +114,7 @@ public sealed class HarvestTask(
                 _reporter.ReportLeakReport(library.Name, leakReport);
             }
 
-            await DeployLibraryAsync(library, closure, outputBase, manifest);
+            await DeployLibraryAsync(context, library, closure, manifest);
         }
         catch (OperationCanceledException)
         {
@@ -139,9 +136,9 @@ public sealed class HarvestTask(
         }
     }
 
-    private async Task DeployLibraryAsync(LibraryManifest library, BinaryClosure closure, DirectoryPath outputBase, ManifestConfig manifest)
+    private async Task DeployLibraryAsync(BuildContext context, LibraryManifest library, BinaryClosure closure, ManifestConfig manifest)
     {
-        var plannerResult = await _planner.CreatePlanAsync(library, closure, outputBase, manifest, DeploymentStrategy.DirectCopy);
+        var plannerResult = await _planner.CreatePlanAsync(library, closure, context.Paths.HarvestOutput, manifest, DeploymentStrategy.DirectCopy, context.CancellationToken);
 
         if (plannerResult.IsFailure)
         {
@@ -149,7 +146,7 @@ public sealed class HarvestTask(
         }
 
         var deploymentPlan = plannerResult.Value;
-        var deployerResult = await _deployer.DeployArtifactsAsync(deploymentPlan);
+        var deployerResult = await _deployer.DeployArtifactsAsync(deploymentPlan, context.CancellationToken);
 
         if (deployerResult.IsFailure)
         {
@@ -169,13 +166,14 @@ public sealed class HarvestTask(
                 exception: null);
         }
 
-        await _statusRepo.WriteSuccessAsync(library.Name, statistics);
+        statistics = statistics with { Fingerprint = await fingerprints.CaptureAsync(closure, statistics, context.CancellationToken) };
+        await _statusRepo.WriteSuccessAsync(library.Name, statistics, context.CancellationToken);
         _reporter.FinishLibrary(library.Name, statistics);
     }
 
-    private async Task<BinaryClosure> BuildClosureOrFailHarvestAsync(LibraryManifest library)
+    private async Task<BinaryClosure> BuildClosureOrFailHarvestAsync(LibraryManifest library, CancellationToken ct)
     {
-        var result = await _walker.BuildClosureAsync(library);
+        var result = await _walker.BuildClosureAsync(library, ct);
 
         if (result.IsFailure)
         {
@@ -215,5 +213,5 @@ public sealed class HarvestTask(
     }
 
     private static bool IsOperationalHarvestException(Exception ex) =>
-        ex is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or JsonException;
+        ex is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or JsonException;
 }

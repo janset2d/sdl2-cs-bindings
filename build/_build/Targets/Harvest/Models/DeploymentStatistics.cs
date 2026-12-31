@@ -1,3 +1,5 @@
+using Build.Data.Harvest;
+
 namespace Build.Targets.Harvest.Models;
 
 /// <summary>
@@ -19,5 +21,7 @@ public sealed record DeploymentStatistics(
     IReadOnlySet<string> FilteredPackages,
     DeploymentStrategy DeploymentStrategy)
 {
+    public NativeFingerprint? Fingerprint { get; init; }
+
     public string? Forwarder { get; init; }
 }

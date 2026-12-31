@@ -1,3 +1,5 @@
+using Build.Tools.Vcpkg;
+
 namespace Build.Targets.Harvest.Models;
 
 /// <summary>
@@ -25,6 +27,8 @@ namespace Build.Targets.Harvest.Models;
 /// </summary>
 public sealed record BinaryClosure(IReadOnlySet<string> PrimaryFiles, IReadOnlyList<BinaryNode> Nodes, IReadOnlySet<string> Packages)
 {
+    public VcpkgPackageInfo? Port { get; init; }
+
     public IReadOnlyCollection<string> AllBinaries()
     {
         return [.. Nodes.Select(b => b.Path)];
