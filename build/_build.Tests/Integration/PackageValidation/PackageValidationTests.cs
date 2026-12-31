@@ -1,3 +1,5 @@
+using Build.Data.Manifest.Models;
+using Build.Host.Cake;
 using Build.Host.Processes;
 using Build.Tests.Fixtures;
 using Build.Tests.Fixtures.RepositoryGates;
@@ -31,7 +33,9 @@ public sealed class PackageValidationTests
     [Test]
     public async Task Every_Generated_Family_Should_Turn_Strict_Validation_On()
     {
-        var projects = ManifestFixture.RealManifest.LibraryManifests
+        var json = RepositoryFiles.ReadText("build/manifest.json") ?? throw new FileNotFoundException("Missing build/manifest.json.");
+        var manifest = CakeJsonExtensions.DeserializeJson<ManifestConfig>(json) ?? throw new InvalidDataException("build/manifest.json contains null.");
+        var projects = manifest.LibraryManifests
             .Where(library => library.BindingGeneration.Enabled)
             .Select(library => library.BindingGeneration.GenerationProject)
             .ToArray();

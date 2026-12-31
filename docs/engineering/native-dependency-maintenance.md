@@ -1,6 +1,6 @@
 # Native Dependency Maintenance
 
-Date: 2026-12-29
+Date: 2026-12-30
 
 [Native build](../architecture/native-build.md) owns linkage, codecs, Unix identity and builder policy.
 This guide owns dependency and overlay procedures. Run native work in a provisioned checkout under
@@ -40,6 +40,7 @@ Use this single procedure for a security fix, upstream library release or vcpkg 
    Record `git -C external/vcpkg rev-parse HEAD` as `builtin-baseline` in the root vcpkg manifest.
    Run its `bootstrap-vcpkg` script again. Every existing checkout needs that after the update: an older vcpkg
    program may refuse the new tree, and the build host only bootstraps when there is no program at all.
+   Compare the new tool's package and triplet syntax with [VcpkgPackageKey](../../build/_build/Tools/Vcpkg/VcpkgPackageKey.cs).
 3. Update root overrides and matching `library_manifests[].vcpkg_version` / `vcpkg_port_version`
    together. Those fields preserve exact upstream patch and port metadata; family patch is independent.
 4. Compare every overlay directory with its upstream port at that commit. Sync unchanged files

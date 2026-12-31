@@ -37,6 +37,13 @@ public static class VcpkgPackageInfoParser
                     new VcpkgPackageInfoError($"Failed to deserialize or find package info for {packageKey} in vcpkg output."));
             }
 
+            if (packageResult.Dependencies is null || !packageResult.Dependencies.All(VcpkgPackageKey.IsValid))
+            {
+                var reason = packageResult.Dependencies is null ? "null dependencies" : "an invalid dependency key";
+                return Result<VcpkgPackageInfo, VcpkgPackageInfoError>.Failure(
+                    new VcpkgPackageInfoError($"Vcpkg x-package-info returned {reason} for {packageKey}."));
+            }
+
             var ownedFiles = packageResult.Owns
                 .Select(relativeChildPath => installedRoot.CombineWithFilePath(relativeChildPath).FullPath)
                 .ToImmutableList();
@@ -46,7 +53,10 @@ public static class VcpkgPackageInfoParser
                     PackageName: packageName,
                     Triplet: triplet,
                     OwnedFiles: ownedFiles,
-                    DeclaredDependencies: packageResult.Dependencies ?? ImmutableList<string>.Empty));
+                    DeclaredDependencies: packageResult.Dependencies,
+                    Version: packageResult.VersionString,
+                    PortVersion: packageResult.PortVersion,
+                    Abi: packageResult.Abi));
         }
         catch (JsonException ex)
         {
