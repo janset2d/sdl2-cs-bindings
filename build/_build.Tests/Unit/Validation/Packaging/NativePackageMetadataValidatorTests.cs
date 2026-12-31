@@ -185,7 +185,7 @@ public sealed class NativePackageMetadataValidatorTests
 
     private Task<ValidationCheck?> ValidateAsync() =>
         new NativePackageMetadataValidator(new NativePackageMetadataRepository(_world.CakeContext), _world.CakeContext)
-            .ValidateAsync(Family, PackagePath, ExpectedFamilyVersion, ExpectedCommit, _manifest, ManifestFixture.CoreHarvest);
+            .ValidateAsync(Family, PackagePath, ExpectedFamilyVersion, ExpectedCommit, _manifest, ManifestFixture.CoreHarvest, expectedSourceChanged: false);
 
     private static NativePackageMetadataDocument ConsistentMetadata(
         ManifestConfig manifest,

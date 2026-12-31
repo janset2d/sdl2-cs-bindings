@@ -170,6 +170,21 @@ public sealed class HarvestTaskScenarioTests
     }
 
     [Test]
+    [Arguments("1", false, "true")]
+    [Arguments("0", false, "false")]
+    [Arguments("0", true, "true")]
+    [Arguments("unknown", false, "true")]
+    public async Task RunAsync_Should_Record_Changes_From_The_Original_Checkout(string original, bool changed, string expected)
+    {
+        var world = SeedCompilerEvidence("matching");
+        world.Environment.SetEnvironmentVariable("JANSET_ORIGINAL_SOURCE_CHANGED", original);
+        var host = CreateHost(world, CreateSingleLibraryManifest()).WithServices(services => services.AddSingleton(() => changed));
+        var result = await host.RunAsync();
+        await Assert.That(result.Success).IsTrue();
+        await Assert.That(JsonNode.Parse(world.ReadAllText(ReceiptPath))?["fingerprint"]?["source_changed"]?.ToJsonString()).IsEqualTo(expected);
+    }
+
+    [Test]
     [Arguments("matching", false)]
     [Arguments("mismatch", false)]
     [Arguments("missing", false)]
@@ -416,6 +431,7 @@ public sealed class HarvestTaskScenarioTests
             scanner.ScanAsync(Arg.Any<FilePath>(), Arg.Any<CancellationToken>()).Returns(new HashSet<FilePath>());
             services.AddSingleton(scanner);
             services.AddSingleton(() => new string('b', 40));
+            services.AddSingleton(() => false);
 
             // Last-wins overrides: replace AddHarvest()/AddValidators()-registered collaborators
             // with scenario-specific stubs. Used by failure-path scenarios that mock the

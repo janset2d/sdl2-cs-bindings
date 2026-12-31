@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using Build.Data.Harvest;
 using Build.Host.Paths;
 using Build.Targets.Harvest.Models;
+using Build.Tools.Git;
 using Build.Tools.Vcpkg;
 using Cake.Core;
 using Cake.Core.IO;
@@ -9,7 +10,7 @@ using Cake.Git;
 
 namespace Build.Targets.Harvest.Services;
 
-public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService paths, VcpkgAbiReader reader, Func<string>? resolveCommit = null)
+public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService paths, VcpkgAbiReader reader, Func<string>? resolveCommit = null, Func<bool>? readStatus = null)
 {
     internal async Task<NativeFingerprint> CaptureAsync(BinaryClosure closure, DeploymentStatistics statistics, CancellationToken ct)
     {
@@ -22,6 +23,7 @@ public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService 
         var commit = (resolveCommit is null ? context.GitLogTip(paths.RepoRoot)?.Sha : resolveCommit())
             ?? throw new InvalidDataException($"Missing source commit for {port.PackageName}.");
         ct.ThrowIfCancellationRequested();
+        var changed = GitCheckout.HasChanges(context, paths.RepoRoot, readStatus);
         var files = new List<NativeFile>();
 
         foreach (var file in statistics.PrimaryFiles)
@@ -48,7 +50,7 @@ public sealed class NativeFingerprintBuilder(ICakeContext context, IPathService 
             .ToDictionary(file => file.Path.GetFilename().FullPath,
                 file => new FileInfo(file.Path.FullPath).LinkTarget ?? throw new InvalidDataException($"Missing link target for {file.Path}."), StringComparer.Ordinal);
         return new NativeFingerprint(port.Triplet, port.Version, port.PortVersion, inputs.Abi, inputs.Features, inputs.Dependencies,
-            inputs.Compiler, inputs.CompilerVersion, commit, files, links);
+            inputs.Compiler, inputs.CompilerVersion, commit, changed, files, links);
     }
 
     private async Task<NativeFile> DescribeAsync(FilePath path, string? installed, string role, CancellationToken ct)

@@ -22,7 +22,7 @@ public sealed class NativePackageMetadataValidator(INativePackageMetadataReposit
         string expectedFamilyVersion,
         string expectedCommitSha,
         ManifestConfig manifestConfig,
-        HarvestManifest harvest)
+        HarvestManifest harvest, bool expectedSourceChanged)
     {
         ArgumentNullException.ThrowIfNull(family);
         ArgumentNullException.ThrowIfNull(nativePackagePath);
@@ -99,6 +99,11 @@ public sealed class NativePackageMetadataValidator(INativePackageMetadataReposit
         if (!string.Equals(metadata.BuildCommit, expectedCommitSha, StringComparison.OrdinalIgnoreCase))
         {
             mismatches.Add($"build_commit expected '{expectedCommitSha}' actual '{metadata.BuildCommit}'");
+        }
+
+        if (metadata.SourceChanged != expectedSourceChanged)
+        {
+            mismatches.Add($"source_changed expected '{expectedSourceChanged}' actual '{metadata.SourceChanged}'");
         }
 
         if (metadata.Runtimes is null || !Matches(metadata.Runtimes, expectedRuntimes))

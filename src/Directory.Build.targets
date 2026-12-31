@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
+  <PropertyGroup Condition="'$(JansetSourceNotice)' != ''">
+    <Description>$(Description). $(JansetSourceNotice)</Description>
+  </PropertyGroup>
+
   <!--
     G46: .Native projects require an external $(NativePayloadSource) property pointing at a
     staging root that contains runtimes/<rid>/native/ and licenses/ subtrees. The include items

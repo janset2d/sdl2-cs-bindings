@@ -1,4 +1,5 @@
 using Build.Data.Manifest.Models;
+using Build.Targets.Package.Models;
 
 namespace Build.Targets.Package.Services;
 
@@ -9,10 +10,10 @@ namespace Build.Targets.Package.Services;
 /// </summary>
 public interface INativePackageMetadataGenerator
 {
-    public Task GenerateAsync(
+    public Task<bool> GenerateAsync(
         ManifestConfig manifestConfig,
         PackageFamilyConfig family,
         string familyVersion,
-        string buildCommitSha,
+        PackageSource source,
         CancellationToken ct = default);
 }

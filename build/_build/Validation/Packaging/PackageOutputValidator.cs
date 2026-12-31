@@ -77,7 +77,7 @@ public sealed class PackageOutputValidator(
                 FamilyIdentifierConventions.ManagedPackageId(family.Name),
                 expectedVersion,
                 expectedCommitSha,
-                managedProjectMetadata);
+                managedProjectMetadata, artifacts.SourceChanged);
 
             EvaluateDependencyGroups(
                 checks,
@@ -98,7 +98,7 @@ public sealed class PackageOutputValidator(
                 FamilyIdentifierConventions.NativePackageId(family.Name),
                 expectedVersion,
                 expectedCommitSha,
-                managedProjectMetadata);
+                managedProjectMetadata, artifacts.SourceChanged);
         }
 
         if (managedMetadata is not null && nativeMetadata is not null)
@@ -109,7 +109,8 @@ public sealed class PackageOutputValidator(
         await EvaluateManagedSymbolsAsync(checks, artifacts, FamilyIdentifierConventions.ManagedPackageId(family.Name), managedProjectMetadata.TargetFrameworks);
         var receipt = await _harvest.LoadManifestAsync(family.LibraryRef);
         await EvaluateNativePackageLayoutAsync(checks, family, artifacts, manifestConfig, receipt);
-        AddIfPresent(checks, await _nativePackageMetadataValidator.ValidateAsync(family, artifacts.NativePackage, expectedVersion, expectedCommitSha, manifestConfig, receipt));
+        AddIfPresent(checks, await _nativePackageMetadataValidator.ValidateAsync(
+            family, artifacts.NativePackage, expectedVersion, expectedCommitSha, manifestConfig, receipt, artifacts.SourceChanged));
         AddIfPresent(checks, _readmeMappingTableValidator.Validate(family, readmePath, manifestConfig));
 
         return new ValidationReport(checks);
@@ -242,8 +243,16 @@ public sealed class PackageOutputValidator(
         string expectedPackageId,
         string expectedVersion,
         string expectedCommitSha,
-        EvaluatedProjectMetadata projectMetadata)
+        EvaluatedProjectMetadata projectMetadata, bool sourceChanged)
     {
+        var description = TryGetChildValue(metadata, "description", out _) ?? string.Empty;
+        var first = description.IndexOf(PackageSource.Notice, StringComparison.Ordinal);
+        var validNotice = sourceChanged
+            ? description.EndsWith(PackageSource.Notice, StringComparison.Ordinal) && first == description.Length - PackageSource.Notice.Length
+            : first < 0;
+        AddCheck(checks, validNotice, "G26", "Source notice",
+            $"G26: {packagePath.GetFilename()} must {(sourceChanged ? "end its description with exactly one" : "omit the")} local changes notice.");
+
         var packageId = TryGetChildValue(metadata, "id", out var missingId);
         AddCanonicalCheck(
             checks,

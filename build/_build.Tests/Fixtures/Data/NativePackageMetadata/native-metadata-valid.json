@@ -8,5 +8,6 @@
     "x64-windows-hybrid",
     "x64-linux-hybrid"
   ],
+  "source_changed": false,
   "build_commit": "0123456789abcdef0123456789abcdef01234567"
 }

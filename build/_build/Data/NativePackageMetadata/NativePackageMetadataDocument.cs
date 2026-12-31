@@ -32,4 +32,7 @@ public sealed class NativePackageMetadataDocument
 
     [JsonPropertyName("build_commit")]
     public required string BuildCommit { get; init; }
+
+    [JsonPropertyName("source_changed"), JsonRequired]
+    public bool SourceChanged { get; init; }
 }

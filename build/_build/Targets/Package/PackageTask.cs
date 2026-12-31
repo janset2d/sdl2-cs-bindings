@@ -2,8 +2,10 @@ using Build.Data.BindingGeneration;
 using Build.Data.Manifest;
 using Build.Data.Versions;
 using Build.Host;
+using Build.Targets.Package.Models;
 using Build.Targets.Package.Reporting;
 using Build.Targets.Package.Services;
+using Build.Tools.Git;
 using Build.Validation.BindingGeneration;
 using Build.Validation.Packaging;
 using Build.Validation.Versioning;
@@ -34,6 +36,7 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
     private readonly PackageFamilyPacker _packer;
     private readonly PackageReporter _reporter;
     private readonly Func<ICakeContext, DirectoryPath, string> _resolveHeadCommitSha;
+    private readonly Func<bool>? _readStatus;
 
     public PackageTask(
         IVersionFileRepository versionFileRepository,
@@ -42,7 +45,8 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
         ICrossFamilyDependencyResolvabilityValidator crossFamilyDependencyResolvabilityValidator,
         PackageFamilyPacker packer,
         PackageReporter reporter,
-        Func<ICakeContext, DirectoryPath, string>? resolveHeadCommitSha = null)
+        Func<ICakeContext, DirectoryPath, string>? resolveHeadCommitSha = null,
+        Func<bool>? readStatus = null)
     {
         _versionFileRepository = versionFileRepository ?? throw new ArgumentNullException(nameof(versionFileRepository));
         _manifestRepository = manifestRepository ?? throw new ArgumentNullException(nameof(manifestRepository));
@@ -59,6 +63,7 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
         // repo (release.yml + tools.cs ci-sim) exercise the default, so default behavior stays
         // covered without a dedicated integration test.
         _resolveHeadCommitSha = resolveHeadCommitSha ?? DefaultResolveHeadCommitSha;
+        _readStatus = readStatus;
     }
 
     public override async Task RunAsync(BuildContext context)
@@ -113,6 +118,14 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
         context.Information("Generation stamp guard passed for {0} enabled families.", generatedFamilies.Length);
 
         var headSha = _resolveHeadCommitSha(context, context.Paths.RepoRoot);
+        var changed = GitCheckout.HasChanges(context, context.Paths.RepoRoot, _readStatus);
+        var source = new PackageSource(headSha, changed, context.Environment.GetEnvironmentVariable("JANSET_RELEASE_COMMIT"));
+
+        if (source.ReleaseCommit is { } release && (release != headSha || changed))
+        {
+            throw new CakeException($"Release requires a clean checkout at {release}. Found {headSha}, changed={changed}.");
+        }
+
         var ct = context.CancellationToken;
 
         // G57 generator: keep README mapping block aligned with manifest before pack validation.
@@ -122,7 +135,7 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
 
         foreach (var family in families)
         {
-            await _packer.PackAsync(manifest, family, versions, headSha, context.BuildConfiguration, ct);
+            await _packer.PackAsync(manifest, family, versions, source, context.BuildConfiguration, ct);
         }
     }
 
