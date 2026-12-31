@@ -149,11 +149,9 @@ public sealed class PackageFamilyPackerTests
     private static PackageFamilyConfig TestFamily(string name, string? managedProject, string? nativeProject) => new()
     {
         Name = name,
-        TagPrefix = $"{name}/",
         LibraryRef = "sdl2",
         ManagedProject = managedProject,
         NativeProject = nativeProject,
         DependsOn = ImmutableList<string>.Empty,
-        ChangePaths = ImmutableList<string>.Empty,
     };
 }

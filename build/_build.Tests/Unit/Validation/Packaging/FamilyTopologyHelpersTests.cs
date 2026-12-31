@@ -95,12 +95,10 @@ public sealed class FamilyTopologyHelpersTests
         return new PackageFamilyConfig
         {
             Name = name,
-            TagPrefix = name,
             ManagedProject = $"src/managed/{name}.csproj",
             NativeProject = $"src/native/{name}.Native.csproj",
             LibraryRef = name,
             DependsOn = (dependsOn ?? []).ToImmutableList(),
-            ChangePaths = ImmutableList<string>.Empty,
         };
     }
 }

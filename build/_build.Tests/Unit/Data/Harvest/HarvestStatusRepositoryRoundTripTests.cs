@@ -148,9 +148,6 @@ public sealed class HarvestStatusRepositoryRoundTripTests
         await Assert.That(status.Statistics).IsNotNull();
         await Assert.That(status.Statistics!.PrimaryFilesCount).IsEqualTo(2);
         await Assert.That(status.Statistics.RuntimeFilesCount).IsEqualTo(5);
-        await Assert.That(status.Statistics.LicenseFilesCount).IsEqualTo(3);
-        await Assert.That(status.Statistics.DeployedPackagesCount).IsEqualTo(4);
-        await Assert.That(status.Statistics.FilteredPackagesCount).IsEqualTo(1);
     }
 
     [Test]

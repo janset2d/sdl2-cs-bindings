@@ -151,7 +151,6 @@ public sealed class UpstreamVersionAlignmentValidatorTests
         {
             PackageFamilies = baseManifest.PackageFamilies.Add(baseManifest.PackageFamilies[0] with
             {
-                TagPrefix = "sdl2-core-duplicate",
             }),
         };
 

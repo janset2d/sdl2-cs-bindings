@@ -144,11 +144,9 @@ public sealed class HarvestReadinessValidatorTests
     private static PackageFamilyConfig TestFamily() => new()
     {
         Name = FamilyName,
-        TagPrefix = "sdl2-core/",
         LibraryRef = LibraryRef,
         ManagedProject = "src/SDL2.Core/SDL2.Core.csproj",
         NativeProject = "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj",
         DependsOn = ImmutableList<string>.Empty,
-        ChangePaths = ImmutableList<string>.Empty,
     };
 }

@@ -29,10 +29,5 @@ public sealed record BinaryClosure(IReadOnlySet<string> PrimaryFiles, IReadOnlyL
 {
     public VcpkgPackageInfo? Port { get; init; }
 
-    public IReadOnlyCollection<string> AllBinaries()
-    {
-        return [.. Nodes.Select(b => b.Path)];
-    }
-
     public bool IsPrimaryFile(string path) => PrimaryFiles.Contains(path);
 }

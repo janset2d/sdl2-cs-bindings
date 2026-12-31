@@ -58,6 +58,6 @@ public sealed class HeaderSetResolver(ICakeContext context)
             throw new CakeException($"Family '{config.FamilyId}' requested header was not found at '{missing.FullPath}'.");
         }
 
-        return new ResolvedHeaderSet(includeRoot, syntheticHeadersDirectory, familyIncludeDir, headers);
+        return new ResolvedHeaderSet(includeRoot, syntheticHeadersDirectory, headers);
     }
 }
