@@ -66,8 +66,9 @@ Follow these steps before delegating as lead, before the first edit as writer an
 
 1. **Read in full** every `AGENTS.md` in the repository, every page of [docs/engineering](./) and the architecture
    pages and decision records that Task Routing names for the work. Context limits never justify skipping a page or using a summary.
-2. **Read the project's production code, configuration and production callers in full.** For Cake, include [the host](../../build/_build/),
-   [manifest](../../build/manifest.json) and [tools.cs](../../tools.cs). Outside generator work, you may omit production code
+2. **Read the project's production code, configuration and production callers in full.** For Cake, include [the host](../../build/_build/)
+   and [manifest](../../build/manifest.json). [tools.cs](../../tools.cs) and the wrappers in
+   [Tools](../../build/_build/Tools/) need reading only as far as the work touches or could reuse them. Outside generator work, you may omit production code
    exclusive to `GenerateBindings`. Read reusable test infrastructure in full, wherever it lives.
 3. **Search all tests** by behaviour and usage. Follow indirect calls and shared changes to every affected consumer.
    Read affected tests, their helpers and data, relevant gates and the closest analogous case in full. Unrelated tests
