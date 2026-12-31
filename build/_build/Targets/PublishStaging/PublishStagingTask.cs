@@ -3,9 +3,11 @@ using Build.Data.PackageFeed;
 using Build.Data.Versions;
 using Build.Host;
 using Build.Validation.Conventions;
+using Build.Validation.Packaging;
 using Cake.Common;
 using Cake.Core;
 using Cake.Core.Diagnostics;
+using Cake.Core.IO;
 using Cake.Frosting;
 using NuGet.Versioning;
 
@@ -75,32 +77,73 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 
         var authToken = ResolveAuthToken();
         var manifest = _manifestRepository.Load();
-        var concreteFamilies = PackedPackageLocator.ResolveFamilies(manifest, familyVersions);
-        var ct = context.CancellationToken;
+        var selection = FamilyTopologyHelpers.ResolveFamilies(manifest, familyVersions);
+        var concreteFamilies = selection.IsSuccess ? selection.Value : throw new CakeException($"PublishStaging: {selection.Error}");
+        var packages = new List<FilePath>();
 
         foreach (var familyName in concreteFamilies.Select(family => family.Name))
         {
             var version = familyVersions.RequireVersion(new PackageFamilyId(familyName));
             EnsureNotLocalSuffix(familyName, version);
 
-            var managedPackageId = FamilyIdentifierConventions.ManagedPackageId(familyName);
-            var nativePackageId = FamilyIdentifierConventions.NativePackageId(familyName);
-
-            var managedNupkg = _locator.Require(managedPackageId, version);
-            var nativeNupkg = _locator.Require(nativePackageId, version);
-
-            _log.Information(
-                "PublishStaging pushing '{0}' = {1} ({2} + {3}).",
-                familyName,
-                version.ToNormalizedString(),
-                managedPackageId,
-                nativePackageId);
-
-            await _feedClient.PushAsync(GitHubPackagesFeedUrl, authToken, managedNupkg, ct);
-            await _feedClient.PushAsync(GitHubPackagesFeedUrl, authToken, nativeNupkg, ct);
+            packages.Add(_locator.Require(FamilyIdentifierConventions.NativePackageId(familyName), version));
+            packages.Add(_locator.Require(FamilyIdentifierConventions.ManagedPackageId(familyName), version));
         }
 
+        await PushAsync(packages, authToken, context.CancellationToken);
+
         _log.Information("PublishStaging pushed {0} family/families to '{1}'.", concreteFamilies.Count, GitHubPackagesFeedUrl);
+    }
+
+    private async Task PushAsync(List<FilePath> packages, string authToken, CancellationToken ct)
+    {
+        const string restart = "Start a new run with a new suffix for the whole wave.";
+        var confirmed = new List<string>();
+
+        while (confirmed.Count < packages.Count && !ct.IsCancellationRequested)
+        {
+            var package = packages[confirmed.Count];
+            var name = package.GetFilename().FullPath;
+            _log.Information("PublishStaging preparing '{0}'.", name);
+            var dispatched = false;
+
+            try
+            {
+                await _feedClient.PushAsync(GitHubPackagesFeedUrl, authToken, package, () => dispatched = true, ct);
+            }
+            catch (OperationCanceledException ex) when (!dispatched && ct.IsCancellationRequested)
+            {
+                throw Cancelled(ex);
+            }
+            catch (Exception ex)
+            {
+                var message = dispatched
+                    ? $"GitHub Packages did not confirm '{name}': {ex.Message} Confirmed uploads: {Uploaded()}. Check whether the last file arrived. {restart}"
+                    : $"GitHub Packages upload of '{name}' did not start: {ex.Message} Confirmed uploads: {Uploaded()}. {Advice()}";
+
+                throw ex is OperationCanceledException && ct.IsCancellationRequested
+                    ? new OperationCanceledException(message, ex, ct)
+                    : new CakeException(message, ex);
+            }
+
+            confirmed.Add(name);
+        }
+
+        if (ct.IsCancellationRequested)
+        {
+            throw Cancelled();
+        }
+
+        OperationCanceledException Cancelled(Exception? cause = null) => new($"PublishStaging cancelled. Confirmed uploads: {Uploaded()}. {Advice()}", cause, ct);
+
+        string Advice() => confirmed.Count switch
+        {
+            0 => "No upload started.",
+            var count when count == packages.Count => "The wave is complete.",
+            _ => restart,
+        };
+
+        string Uploaded() => confirmed.Count == 0 ? "none" : string.Join(", ", confirmed);
     }
 
     private string ResolveAuthToken()
