@@ -3259,6 +3259,13 @@
   },
   "vcpkg_baseline": "41536654189961b6bf8ff603207f7efc2cf98ca3",
   "vcpkg_inputs": {
+    "vcpkg-overlay-ports/sdl2/alsa-dep-fix.patch": "sha256:674cc8cc421d4b9b225d229d682c2981fd10c9bce78734e162339b1cae398241",
+    "vcpkg-overlay-ports/sdl2/cxx-linkage-pkgconfig.diff": "sha256:443d6483d9095018392583c916aa1d7686618b5c756a7105d2087e4bf38ebb63",
+    "vcpkg-overlay-ports/sdl2/deps.patch": "sha256:d429bf68ebd9ebe26a86b1e52406caae8866b7453b8682bacb7de91d22e56d32",
+    "vcpkg-overlay-ports/sdl2/nv12-odd-rectangle.patch": "sha256:c0d90d7a6bc1091bf2cefc3c25ceff0ab5fe39176de553f0d549fba839cefbe3",
+    "vcpkg-overlay-ports/sdl2/portfile.cmake": "sha256:4f5dbd3a646f3b4ef02065287ce1edf28b7f87c44453aea3b54de09ad8516277",
+    "vcpkg-overlay-ports/sdl2/usage": "sha256:aabdfa919705cdcc06a6ed59ef2dce9a9425d32661bc498980ff521b27cf674d",
+    "vcpkg-overlay-ports/sdl2/vcpkg.json": "sha256:2f8b9cf865d176039d8f0b2a73a490982861d349316b16effdbd071eedeceba9",
     "vcpkg.json": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29"
   },
   "vcpkg_manifest_hash": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29"

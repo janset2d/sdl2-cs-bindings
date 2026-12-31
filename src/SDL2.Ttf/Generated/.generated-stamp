@@ -1182,6 +1182,10 @@
   },
   "vcpkg_baseline": "41536654189961b6bf8ff603207f7efc2cf98ca3",
   "vcpkg_inputs": {
+    "vcpkg-overlay-ports/sdl2-ttf/negative-face-index.patch": "sha256:dccc83a39f5c32d3ad481f869ee9768d733144df9acf717abe46ba15d4901bfb",
+    "vcpkg-overlay-ports/sdl2-ttf/portfile.cmake": "sha256:cac49a776114437ae08dd352568a7e54152ca3f068382443cd7f845a08045c60",
+    "vcpkg-overlay-ports/sdl2-ttf/usage": "sha256:db9e5e8218b487ea8a4ba3e851afdb97bb050b38702519b606e3724cb35ef49b",
+    "vcpkg-overlay-ports/sdl2-ttf/vcpkg.json": "sha256:c6ccd8757c4ec09310bca5c090e5ab7d7ef42a8df7c26a736b7157d93380c98d",
     "vcpkg.json": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29"
   },
   "vcpkg_manifest_hash": "sha256:7cced2754d011402b2a3c622841c2a95c607de6f822d1aeda19a7edef90efc29"
