@@ -60,6 +60,8 @@ For a Linux game on Steam, see [Choosing the Steam runtime and SDL2 library](htt
 **Upgrading from preview.1?** Update all Janset.SDL2 packages together. Use fresh build and publish
 folders once so the old links and extracted libraries cannot interfere. Delete an old folder only if
 everything in it is build output. If you have other files there, choose a new folder instead.
+Do the same when you go back to an older version: a publish into a used folder can keep the newer native
+libraries, because the .NET SDK does not replace a file with an older one.
 
 **.NET Framework** needs `PackageReference`; `packages.config` is not supported. On Windows a program gets the native libraries that fit
 its process, normally x64 when it names no `PlatformTarget`. For a library or a test that another program loads, set `PlatformTarget` to
