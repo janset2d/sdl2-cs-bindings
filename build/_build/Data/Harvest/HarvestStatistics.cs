@@ -27,7 +27,4 @@ public sealed record HarvestStatistics
 
     [JsonPropertyName("forwarder")]
     public string? Forwarder { get; init; }
-
-    [JsonPropertyName("deployment_strategy")]
-    public required string DeploymentStrategy { get; init; }
 }

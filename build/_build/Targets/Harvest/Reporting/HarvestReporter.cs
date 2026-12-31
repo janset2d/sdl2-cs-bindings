@@ -110,7 +110,6 @@ public sealed class HarvestReporter(IAnsiConsole console, ICakeLog log)
             .AddColumn();
 
         grid.AddRow("[bold]Library[/]", $"[white]{stats.LibraryName}[/]");
-        grid.AddRow("[bold]Deployment Strategy[/]", $"[cyan]{DescribeDeploymentStrategy(stats.DeploymentStrategy)}[/]");
         grid.AddRow("[bold]Primary Files[/]", $"[lime]{stats.PrimaryFiles.Count}[/]");
 
         if (stats.Forwarder is { } forwarder)
@@ -144,12 +143,11 @@ public sealed class HarvestReporter(IAnsiConsole console, ICakeLog log)
         var primaryTable = new Table()
             .RoundedBorder()
             .BorderColor(Color.Green)
-            .AddColumn("[bold]Primary Files[/]")
-            .AddColumn("[bold]Location[/]");
+            .AddColumn("[bold]Primary Files[/]");
 
         foreach (var fileInfo in stats.PrimaryFiles.OrderBy(f => f.FilePath.GetFilename().FullPath, StringComparer.Ordinal))
         {
-            primaryTable.AddRow($"[lime]{fileInfo.FilePath.GetFilename().FullPath}[/]", ToLocationText(fileInfo.DeploymentLocation));
+            primaryTable.AddRow($"[lime]{fileInfo.FilePath.GetFilename().FullPath}[/]");
         }
 
         _console.Write(primaryTable);
@@ -185,8 +183,7 @@ public sealed class HarvestReporter(IAnsiConsole console, ICakeLog log)
             .BorderColor(Color.Grey)
             .AddColumn("[bold]Type[/]")
             .AddColumn("[bold]File[/]")
-            .AddColumn("[bold]Package[/]")
-            .AddColumn("[bold]Location[/]");
+            .AddColumn("[bold]Package[/]");
 
         AddDetailRows(detailTable, "[lime]Primary[/]", stats.PrimaryFiles);
         AddDetailRows(detailTable, "[deepskyblue1]Runtime[/]", stats.RuntimeFiles);
@@ -206,28 +203,13 @@ public sealed class HarvestReporter(IAnsiConsole console, ICakeLog log)
             detailTable.AddRow(
                 typeLabel,
                 $"[white]{fileInfo.FilePath.GetFilename().FullPath}[/]",
-                $"[grey]{fileInfo.PackageName}[/]",
-                ToLocationText(fileInfo.DeploymentLocation));
+                $"[grey]{fileInfo.PackageName}[/]");
         }
     }
-
-    private static string DescribeDeploymentStrategy(DeploymentStrategy strategy) => strategy switch
-    {
-        DeploymentStrategy.DirectCopy => "Plain files",
-        DeploymentStrategy.Archive => "Mixed: Binaries -> archive, licenses -> filesystem",
-        _ => "Unknown",
-    };
 
     private static string FormatPackages(IEnumerable<string> packages)
     {
         var joined = string.Join(", ", packages.Order(StringComparer.Ordinal));
         return string.IsNullOrEmpty(joined) ? "None" : joined;
     }
-
-    private static string ToLocationText(DeploymentLocation deploymentLocation) => deploymentLocation switch
-    {
-        DeploymentLocation.FileSystem => "[white]Filesystem[/]",
-        DeploymentLocation.Archive => "[cyan]Archive[/]",
-        _ => "[grey]Unknown[/]",
-    };
 }

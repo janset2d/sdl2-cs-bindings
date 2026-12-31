@@ -12,6 +12,5 @@ public interface IArtifactPlanner
         BinaryClosure closure,
         DirectoryPath outRoot,
         ManifestConfig manifest,
-        DeploymentStrategy strategy,
         CancellationToken ct = default);
 }

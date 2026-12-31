@@ -21,22 +21,6 @@ public sealed class ArtifactDeployerTests
     }
 
     [Test]
-    public async Task DeployArtifactsAsync_Should_Write_The_Ordered_Tar_List_Through_Cake_And_Remove_It()
-    {
-        var contents = string.Empty;
-        _world.WithToolPath("tar", "tar").WithProcessResult("tar", 0, "").WithProcessSideEffect("tar", world => contents = ArchiveDeploymentData.ReadFileList(world));
-        var plan = new DeploymentPlan([ArchiveDeploymentData.Action], CreateStatistics("SDL2"));
-
-        var result = await new ArtifactDeployer(_ctx).DeployArtifactsAsync(plan);
-
-        await Assert.That(result.TryGetError(out var error) ? error.Message : string.Empty).IsEqualTo(string.Empty);
-        await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(contents).IsEqualTo(ArchiveDeploymentData.ExpectedFileList);
-        await Assert.That(_ctx.Globber.GetFiles(ArchiveDeploymentData.FileListGlob)).IsEmpty();
-        await Assert.That(_world.ProcessInvocations.Single().Command.FullPath).IsEqualTo("tar");
-    }
-
-    [Test]
     public async Task DeployArtifactsAsync_Should_Return_Success_When_No_Actions()
     {
         var deployer = new ArtifactDeployer(_ctx);
@@ -64,7 +48,7 @@ public sealed class ArtifactDeployerTests
 
         var stats = CreateStatistics(
             "SDL2_image",
-            primaryFiles: [new FileDeploymentInfo(sourcePath, "sdl2-image", DeploymentLocation.FileSystem)],
+            primaryFiles: [new FileDeploymentInfo(sourcePath, "sdl2-image")],
             deployedPackages: new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "sdl2-image" });
         var plan = new DeploymentPlan(actions, stats);
 
@@ -90,7 +74,7 @@ public sealed class ArtifactDeployerTests
 
         var stats = CreateStatistics(
             "SDL2",
-            primaryFiles: [new FileDeploymentInfo(sourcePath, "sdl2", DeploymentLocation.FileSystem)],
+            primaryFiles: [new FileDeploymentInfo(sourcePath, "sdl2")],
             deployedPackages: new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "sdl2" });
         var plan = new DeploymentPlan(actions, stats);
 
@@ -121,8 +105,8 @@ public sealed class ArtifactDeployerTests
 
         var stats = CreateStatistics(
             "SDL2_image",
-            primaryFiles: [new FileDeploymentInfo(source1, "sdl2-image", DeploymentLocation.FileSystem)],
-            runtimeFiles: [new FileDeploymentInfo(source2, "zlib", DeploymentLocation.FileSystem)],
+            primaryFiles: [new FileDeploymentInfo(source1, "sdl2-image")],
+            runtimeFiles: [new FileDeploymentInfo(source2, "zlib")],
             deployedPackages: new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "sdl2-image", "zlib" });
         var plan = new DeploymentPlan(actions, stats);
 
@@ -153,8 +137,8 @@ public sealed class ArtifactDeployerTests
 
         var stats = CreateStatistics(
             "SDL2_image",
-            primaryFiles: [new FileDeploymentInfo(sourceBinary, "sdl2-image", DeploymentLocation.FileSystem)],
-            licenseFiles: [new FileDeploymentInfo(sourceLicense, "sdl2-image", DeploymentLocation.FileSystem)],
+            primaryFiles: [new FileDeploymentInfo(sourceBinary, "sdl2-image")],
+            licenseFiles: [new FileDeploymentInfo(sourceLicense, "sdl2-image")],
             deployedPackages: new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "sdl2-image" });
         var plan = new DeploymentPlan(actions, stats);
 
@@ -172,8 +156,7 @@ public sealed class ArtifactDeployerTests
         IReadOnlyList<FileDeploymentInfo>? runtimeFiles = null,
         IReadOnlyList<FileDeploymentInfo>? licenseFiles = null,
         IReadOnlySet<string>? deployedPackages = null,
-        IReadOnlySet<string>? filteredPackages = null,
-        DeploymentStrategy deploymentStrategy = DeploymentStrategy.DirectCopy)
+        IReadOnlySet<string>? filteredPackages = null)
     {
         return new DeploymentStatistics(
             libraryName,
@@ -181,7 +164,6 @@ public sealed class ArtifactDeployerTests
             runtimeFiles ?? [],
             licenseFiles ?? [],
             deployedPackages ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase),
-            filteredPackages ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase),
-            deploymentStrategy);
+            filteredPackages ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase));
     }
 }

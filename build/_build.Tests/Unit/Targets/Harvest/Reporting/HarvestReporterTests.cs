@@ -157,13 +157,13 @@ public sealed class HarvestReporterTests
     private static DeploymentStatistics CreateStats(int primary, int runtime, int license, int deployed, int filtered)
     {
         var primaryList = Enumerable.Range(0, primary)
-            .Select(i => new FileDeploymentInfo(new Cake.Core.IO.FilePath(string.Create(CultureInfo.InvariantCulture, $"primary{i}.dll")), "pkg", DeploymentLocation.FileSystem))
+            .Select(i => new FileDeploymentInfo(new Cake.Core.IO.FilePath(string.Create(CultureInfo.InvariantCulture, $"primary{i}.dll")), "pkg"))
             .ToList();
         var runtimeList = Enumerable.Range(0, runtime)
-            .Select(i => new FileDeploymentInfo(new Cake.Core.IO.FilePath(string.Create(CultureInfo.InvariantCulture, $"runtime{i}.dll")), "pkg", DeploymentLocation.FileSystem))
+            .Select(i => new FileDeploymentInfo(new Cake.Core.IO.FilePath(string.Create(CultureInfo.InvariantCulture, $"runtime{i}.dll")), "pkg"))
             .ToList();
         var licenseList = Enumerable.Range(0, license)
-            .Select(i => new FileDeploymentInfo(new Cake.Core.IO.FilePath(string.Create(CultureInfo.InvariantCulture, $"copyright{i}")), "pkg", DeploymentLocation.FileSystem))
+            .Select(i => new FileDeploymentInfo(new Cake.Core.IO.FilePath(string.Create(CultureInfo.InvariantCulture, $"copyright{i}")), "pkg"))
             .ToList();
         var deployedSet = new HashSet<string>(Enumerable.Range(0, deployed).Select(i => string.Create(CultureInfo.InvariantCulture, $"pkg{i}")), StringComparer.OrdinalIgnoreCase);
         var filteredSet = new HashSet<string>(
@@ -175,7 +175,6 @@ public sealed class HarvestReporterTests
             runtimeList,
             licenseList,
             deployedSet,
-            filteredSet,
-            DeploymentStrategy.DirectCopy);
+            filteredSet);
     }
 }

@@ -56,8 +56,7 @@ public sealed partial class HarvestStatusRepository(
     /// <summary>
     /// Persists a success-flagged <see cref="RidHarvestStatus"/> record at
     /// <c>rid-status/{rid}.json</c> via <see cref="CakeJsonExtensions.WriteJsonAsync"/>. Counts
-    /// roll up from the supplied <see cref="DeploymentStatistics"/>; the deployment-strategy
-    /// enum is rendered as its enum-name string for cross-RID JSON parity.
+    /// roll up from the supplied <see cref="DeploymentStatistics"/>.
     /// </summary>
     public async Task WriteSuccessAsync(string libraryName, DeploymentStatistics statistics, CancellationToken ct = default)
     {
@@ -85,7 +84,6 @@ public sealed partial class HarvestStatusRepository(
                 InstalledFiles = statistics.PrimaryFiles
                     .Concat(statistics.RuntimeFiles)
                     .ToDictionary(file => file.FilePath.GetFilename().FullPath, file => file.InstalledName ?? file.FilePath.GetFilename().FullPath, StringComparer.Ordinal),
-                DeploymentStrategy = statistics.DeploymentStrategy.ToString(),
             },
         };
 
