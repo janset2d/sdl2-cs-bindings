@@ -23,9 +23,8 @@ the managed-to-native dependency, including for .NET Framework consumers.
 ## Guardrail principles
 
 Fail early and explicitly. Run cross-cutting input checks before the matrix, package checks at pack,
-and consumer checks against actual packages. Critical invariants have independent checks at more
-than one boundary; name the different failure that each one detects. Report the offending input and value; never silently skip a failed check.
-New executable invariants ship with tests that prove refusal at the owning boundary.
+and consumer checks against actual packages. A critical invariant gets a second check at another boundary
+only where that one detects a different failure; name it. Report the offending input and value; never silently skip a failed check.
 
 ### Stage routing
 
@@ -285,6 +284,8 @@ release. Critical interop and payload bugs take priority over cosmetic issues.
 Native and consumer smoke catch loading and packaging regressions. Semantic API drift also needs
 occasional real play-test passes at the maintainer's discretion.
 
-When adding a guardrail, identify the failure mode, choose the earliest boundary with its inputs,
-implement the check and its refusal test, then add its real owner to this registry. Track planned checks
+Add a guardrail only for a wrong package that could really reach a user and that no existing check, tool or
+earlier step stops, and name that package. Choose the earliest boundary with its inputs and add the real owner
+to this registry. Its test needs a reason under [testing style](../engineering/testing-style.md#1-a-test-protects-the-product),
+like every other test. Track planned checks
 and open release questions in [issues](../engineering/workflow.md#where-work-stands).

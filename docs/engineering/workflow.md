@@ -56,6 +56,7 @@ earlier conversation. So the lead sends:
   the skills that the part needs, and what semantic navigation such as Roslynk has to show.
   For each part, name the maintainer's words or the recorded decision that authorizes it, the supported user or contributor who would
   notice its absence, and the one-time and recurring costs. An issue or a plan alone grants no authority.
+  A result that the maintainer asks for is no order for a check or a test.
 - **While the work runs:** every new rule or decision of the maintainer, and every change on `master` that touches the part.
   They go to each running agent, reviewers included, when they arrive and not with the next question. After each merge
   the lead looks whom it touches.
@@ -111,7 +112,9 @@ When the board cannot be read, say that the order is unknown.
 A finding that the change at hand does not fix gets a record before the work moves on.
 
 Product, test and documentation findings become GitHub issues. Capture current reality, why it
-matters, canonical references and concrete exit criteria. Use existing `type:*` and `area:*` labels,
+matters, canonical references and concrete exit criteria. They describe the result that a user or contributor sees and
+prescribe no test or check, unless that is itself the job; whoever does the work decides that under
+[testing style](testing-style.md#1-a-test-protects-the-product). Use existing `type:*` and `area:*` labels,
 an optional `platform:*` label, and put the issue on the [board](#where-work-stands). When the maintainer has not decided its time, the issue says that it is a proposal.
 An issue from outside gets its place from whoever triages it. A new issue starts at `needs-triage`;
 [the label page](../../.github/triage-labels.md) says what follows. Search for duplicates first.
