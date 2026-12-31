@@ -23,9 +23,7 @@ public interface IPathService
     public DirectoryPath HarvestOutput { get; }
     public DirectoryPath PackagesOutput { get; }
     public DirectoryPath PackageConsumerSmokeOutput { get; }
-    public DirectoryPath SmokeTestResultsOutput { get; }
     public FilePath GetPackageOutputFile(string packageId, string version);
-    public DirectoryPath SrcDir { get; }
     public DirectoryPath VcpkgRoot { get; }
     public DirectoryPath VcpkgOverlayPortsDir { get; }
     public DirectoryPath VcpkgOverlayTripletsDir { get; }
@@ -39,7 +37,6 @@ public interface IPathService
     public DirectoryPath GetVcpkgInstalledLibDir(string triplet);
     public DirectoryPath GetVcpkgInstalledShareDir(string triplet);
     public DirectoryPath GetVcpkgPackageShareDir(string triplet, string packageName);
-    public FilePath GetVcpkgPackageCopyrightFile(string triplet, string packageName);
 
     /// <summary>
     /// Glob pattern that matches SDL2's dynapi manifest under vcpkg's buildtree.
@@ -66,13 +63,8 @@ public interface IPathService
     /// </summary>
     public string GetSdl2InstalledDynapiExportsGlob();
 
-    public DirectoryPath GetHarvestStageDir(string libraryName, string rid);
-    public DirectoryPath GetHarvestStageNativeDir(string libraryName, string rid);
-    public DirectoryPath GetHarvestStageLicensesDir(string libraryName, string rid);
-    public FilePath GetHarvestManifestFile(string libraryName, string rid);
     public FilePath GetManifestFile();
     public FilePath GetVcpkgManifestFile();
-    public FilePath SolutionFile { get; }
 
     /// <summary>
     /// tests/smoke-tests/native-smoke
@@ -103,11 +95,6 @@ public interface IPathService
     /// artifacts/matrix/runtimes.json
     /// </summary>
     public FilePath GetMatrixOutputFile();
-
-    /// <summary>
-    /// artifacts/harvest-staging/ — ephemeral per-RID pack staging root.
-    /// </summary>
-    public DirectoryPath HarvestStagingRoot { get; }
 
     // Per-library harvest output surface. Single source of truth for every per-library
     // path under artifacts/harvest_output/{library}/. Tasks that read or write these

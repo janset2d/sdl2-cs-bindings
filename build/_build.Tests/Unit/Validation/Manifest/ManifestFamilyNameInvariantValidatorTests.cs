@@ -87,12 +87,10 @@ public sealed class ManifestFamilyNameInvariantValidatorTests
         var families = manifest.PackageFamilies.Add(new PackageFamilyConfig
         {
             Name = name,
-            TagPrefix = name,
             ManagedProject = null,
             NativeProject = null,
             LibraryRef = "sdl2",
             DependsOn = ImmutableList<string>.Empty,
-            ChangePaths = ImmutableList<string>.Empty,
         });
         return manifest with { PackageFamilies = families };
     }

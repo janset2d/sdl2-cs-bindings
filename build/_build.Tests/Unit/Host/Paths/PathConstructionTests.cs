@@ -111,24 +111,10 @@ public sealed class PathConstructionTests
     }
 
     [Test]
-    public async Task SmokeTestResultsOutput_Should_Be_Under_Artifacts_TestResults()
-    {
-        var svc = CreatePathService("/repo");
-        await Assert.That(svc.SmokeTestResultsOutput.FullPath).IsEqualTo("/repo/artifacts/test-results/smoke");
-    }
-
-    [Test]
     public async Task BuildProjectFile_Should_Point_To_BuildHost_Csproj()
     {
         var svc = CreatePathService("/repo");
         await Assert.That(svc.BuildProjectFile.FullPath).IsEqualTo("/repo/build/_build/Build.csproj");
-    }
-
-    [Test]
-    public async Task SolutionFile_Should_Point_To_Repo_Solution()
-    {
-        var svc = CreatePathService("/repo");
-        await Assert.That(svc.SolutionFile.FullPath).IsEqualTo("/repo/Janset.SDL2.sln");
     }
 
     [Test]
@@ -201,35 +187,11 @@ public sealed class PathConstructionTests
     }
 
     [Test]
-    public async Task GetHarvestStageDir_Should_Include_Library_And_Rid()
-    {
-        var svc = CreatePathService("/repo");
-        var dir = svc.GetHarvestStageDir("SDL2", "win-x64");
-        await Assert.That(dir.FullPath).IsEqualTo("/repo/artifacts/harvest-staging/SDL2-win-x64");
-    }
-
-    [Test]
-    public async Task GetHarvestStageNativeDir_Should_Follow_NuGet_Runtimes_Convention()
-    {
-        var svc = CreatePathService("/repo");
-        var dir = svc.GetHarvestStageNativeDir("SDL2", "win-x64");
-        await Assert.That(dir.FullPath).IsEqualTo("/repo/artifacts/harvest-staging/SDL2-win-x64/runtimes/win-x64/native");
-    }
-
-    [Test]
     public async Task GetManifestFile_Should_Point_To_Build_Directory()
     {
         var svc = CreatePathService("/repo");
         var file = svc.GetManifestFile();
         await Assert.That(file.FullPath).IsEqualTo("/repo/build/manifest.json");
-    }
-
-    [Test]
-    public async Task GetVcpkgPackageCopyrightFile_Should_Be_Under_Share()
-    {
-        var svc = CreatePathService("/repo");
-        var file = svc.GetVcpkgPackageCopyrightFile("x64-windows-hybrid", "sdl2");
-        await Assert.That(file.FullPath).IsEqualTo("/repo/vcpkg_installed/x64-windows-hybrid/share/sdl2/copyright");
     }
 
     [Test]

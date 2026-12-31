@@ -50,7 +50,7 @@ public sealed class ProjectMetadataReader(ICakeContext cakeContext, ICakeLog log
         catch (CakeException ex)
         {
             var message = $"dotnet msbuild -getProperty failed for '{projectPath.FullPath}': {ex.Message}";
-            return Result<EvaluatedProjectMetadata, ProjectMetadataError>.Failure(new ProjectMetadataError(message, projectPath.FullPath, ex));
+            return Result<EvaluatedProjectMetadata, ProjectMetadataError>.Failure(new ProjectMetadataError(message, ex));
         }
 
         if (!TryParseProperties(capturedLines, projectPath, out var properties, out var parseError))
@@ -91,7 +91,7 @@ public sealed class ProjectMetadataReader(ICakeContext cakeContext, ICakeLog log
         if (string.IsNullOrWhiteSpace(joined))
         {
             properties = [with(StringComparer.Ordinal)];
-            error = new ProjectMetadataError($"dotnet msbuild -getProperty returned empty output for '{projectPath.FullPath}'.", projectPath.FullPath);
+            error = new ProjectMetadataError($"dotnet msbuild -getProperty returned empty output for '{projectPath.FullPath}'.");
             return false;
         }
 
@@ -106,7 +106,7 @@ public sealed class ProjectMetadataReader(ICakeContext cakeContext, ICakeLog log
             var message = $"Could not parse dotnet msbuild -getProperty output for '{projectPath.FullPath}': {ex.Message}. Raw output: {joined}";
 
             properties = [with(StringComparer.Ordinal)];
-            error = new ProjectMetadataError(message, projectPath.FullPath, ex);
+            error = new ProjectMetadataError(message, ex);
             return false;
         }
 
@@ -117,7 +117,7 @@ public sealed class ProjectMetadataReader(ICakeContext cakeContext, ICakeLog log
                 var message = $"dotnet msbuild -getProperty output for '{projectPath.FullPath}' is missing the 'Properties' object. Raw output: {joined}";
 
                 properties = [with(StringComparer.Ordinal)];
-                error = new ProjectMetadataError(message, projectPath.FullPath);
+                error = new ProjectMetadataError(message);
                 return false;
             }
 
@@ -162,8 +162,7 @@ public sealed class ProjectMetadataReader(ICakeContext cakeContext, ICakeLog log
 
         targetFrameworks = [];
         error = new ProjectMetadataError(
-            $"Could not resolve target frameworks for '{projectPath.FullPath}'. Neither TargetFrameworks nor TargetFramework were set.",
-            projectPath.FullPath);
+            $"Could not resolve target frameworks for '{projectPath.FullPath}'. Neither TargetFrameworks nor TargetFramework were set.");
         return false;
     }
 

@@ -15,22 +15,7 @@ public sealed class RuntimeProfile : IRuntimeProfile
         Rid = info.Rid;
         Triplet = info.Triplet;
 
-        if (Rid.StartsWith("win-", StringComparison.OrdinalIgnoreCase))
-        {
-            Family = RuntimeFamily.Windows;
-        }
-        else if (Rid.StartsWith("osx-", StringComparison.OrdinalIgnoreCase))
-        {
-            Family = RuntimeFamily.OSX;
-        }
-        else if (Rid.StartsWith("linux-", StringComparison.OrdinalIgnoreCase))
-        {
-            Family = RuntimeFamily.Linux;
-        }
-        else
-        {
-            throw new InvalidOperationException($"Unsupported rid {Rid}");
-        }
+        Family = FamilyOf(Rid);
 
         var rawPatterns = Family switch
         {
@@ -47,6 +32,14 @@ public sealed class RuntimeProfile : IRuntimeProfile
     public string Triplet { get; }
     /// <inheritdoc />
     public RuntimeFamily Family { get; }
+
+    internal static RuntimeFamily FamilyOf(string rid) => rid.Split('-')[0].ToUpperInvariant() switch
+    {
+        "WIN" => RuntimeFamily.Windows,
+        "OSX" => RuntimeFamily.OSX,
+        "LINUX" => RuntimeFamily.Linux,
+        _ => throw new InvalidOperationException($"Unsupported rid {rid}"),
+    };
 
     /// <inheritdoc />
     public bool IsSystemFile(string fileName)

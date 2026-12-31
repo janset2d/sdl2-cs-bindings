@@ -127,7 +127,7 @@ internal sealed class GeneratedStampInputs(ICakeContext context, IPathService pa
         }
 
         // The resolver's selected count remains independent of the conservative content inventory.
-        var fingerprint = await new HeaderSetFingerprintCalculator(context).ComputeAsync(new ResolvedHeaderSet(include, shimRoot, include, headerFiles), ct);
+        var fingerprint = await new HeaderSetFingerprintCalculator(context).ComputeAsync(new ResolvedHeaderSet(include, shimRoot, headerFiles), ct);
         return stamp with { HeaderInputs = inputs, HeaderFingerprint = fingerprint.Hash, HeaderInputCount = inputs.Count };
     }
 

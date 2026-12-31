@@ -51,70 +51,45 @@
   "package_families": [
     {
       "name": "sdl2-core",
-      "tag_prefix": "sdl2-core",
       "managed_project": "src/SDL2.Core/SDL2.Core.csproj",
       "native_project": "src/native/SDL2.Core.Native/SDL2.Core.Native.csproj",
       "library_ref": "SDL2",
-      "depends_on": [],
-      "change_paths": [
-        "src/SDL2.Core/**",
-        "src/native/SDL2.Core.Native/**"
-      ]
+      "depends_on": []
     },
     {
       "name": "sdl2-image",
-      "tag_prefix": "sdl2-image",
       "managed_project": "src/SDL2.Image/SDL2.Image.csproj",
       "native_project": "src/native/SDL2.Image.Native/SDL2.Image.Native.csproj",
       "library_ref": "SDL2_image",
       "depends_on": [
         "sdl2-core"
-      ],
-      "change_paths": [
-        "src/SDL2.Image/**",
-        "src/native/SDL2.Image.Native/**"
       ]
     },
     {
       "name": "sdl2-mixer",
-      "tag_prefix": "sdl2-mixer",
       "managed_project": "src/SDL2.Mixer/SDL2.Mixer.csproj",
       "native_project": "src/native/SDL2.Mixer.Native/SDL2.Mixer.Native.csproj",
       "library_ref": "SDL2_mixer",
       "depends_on": [
         "sdl2-core"
-      ],
-      "change_paths": [
-        "src/SDL2.Mixer/**",
-        "src/native/SDL2.Mixer.Native/**"
       ]
     },
     {
       "name": "sdl2-ttf",
-      "tag_prefix": "sdl2-ttf",
       "managed_project": "src/SDL2.Ttf/SDL2.Ttf.csproj",
       "native_project": "src/native/SDL2.Ttf.Native/SDL2.Ttf.Native.csproj",
       "library_ref": "SDL2_ttf",
       "depends_on": [
         "sdl2-core"
-      ],
-      "change_paths": [
-        "src/SDL2.Ttf/**",
-        "src/native/SDL2.Ttf.Native/**"
       ]
     },
     {
       "name": "sdl2-gfx",
-      "tag_prefix": "sdl2-gfx",
       "managed_project": "src/SDL2.Gfx/SDL2.Gfx.csproj",
       "native_project": "src/native/SDL2.Gfx.Native/SDL2.Gfx.Native.csproj",
       "library_ref": "SDL2_gfx",
       "depends_on": [
         "sdl2-core"
-      ],
-      "change_paths": [
-        "src/SDL2.Gfx/**",
-        "src/native/SDL2.Gfx.Native/**"
       ]
     }
   ],
@@ -209,7 +184,6 @@
       "vcpkg_name": "sdl2",
       "vcpkg_version": "2.32.10",
       "vcpkg_port_version": 0,
-      "native_lib_name": "SDL2.Core.Native",
       "core_lib": true,
       "primary_binaries": [
         {
@@ -764,7 +738,6 @@
       "vcpkg_name": "sdl2-image",
       "vcpkg_version": "2.8.8",
       "vcpkg_port_version": 2,
-      "native_lib_name": "SDL2.Image.Native",
       "core_lib": false,
       "primary_binaries": [
         {
@@ -837,7 +810,6 @@
       "vcpkg_name": "sdl2-mixer",
       "vcpkg_version": "2.8.1",
       "vcpkg_port_version": 2,
-      "native_lib_name": "SDL2.Mixer.Native",
       "core_lib": false,
       "primary_binaries": [
         {
@@ -919,7 +891,6 @@
       "vcpkg_name": "sdl2-ttf",
       "vcpkg_version": "2.24.0",
       "vcpkg_port_version": 0,
-      "native_lib_name": "SDL2.Ttf.Native",
       "core_lib": false,
       "primary_binaries": [
         {
@@ -1000,7 +971,6 @@
       "vcpkg_name": "sdl2-gfx",
       "vcpkg_version": "1.0.4",
       "vcpkg_port_version": 11,
-      "native_lib_name": "SDL2.Gfx.Native",
       "core_lib": false,
       "primary_binaries": [
         {

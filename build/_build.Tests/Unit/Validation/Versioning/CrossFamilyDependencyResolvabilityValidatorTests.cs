@@ -167,12 +167,10 @@ public sealed class CrossFamilyDependencyResolvabilityValidatorTests
                 new PackageFamilyConfig
                 {
                     Name = "sdl2-ttf",
-                    TagPrefix = "sdl2-ttf",
                     ManagedProject = "src/SDL2.Ttf/SDL2.Ttf.csproj",
                     NativeProject = "src/native/SDL2.Ttf.Native/SDL2.Ttf.Native.csproj",
                     LibraryRef = "SDL2_ttf",
                     DependsOn = ["sdl2-core"],
-                    ChangePaths = ["src/SDL2.Ttf/**"],
                 },
             ],
             LibraryManifests =
@@ -184,7 +182,6 @@ public sealed class CrossFamilyDependencyResolvabilityValidatorTests
                     VcpkgName = "sdl2-ttf",
                     VcpkgVersion = "2.24.0",
                     VcpkgPortVersion = 0,
-                    NativeLibName = "SDL2.Ttf.Native",
                     IsCoreLib = false,
                     PrimaryBinaries =
                     [
