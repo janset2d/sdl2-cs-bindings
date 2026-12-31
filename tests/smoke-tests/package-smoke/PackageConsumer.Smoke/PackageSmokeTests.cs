@@ -23,6 +23,7 @@ public sealed class PackageSmokeTests
     public static void LoadFirstLibrary(AssemblyHookContext assembly)
     {
         ArgumentNullException.ThrowIfNull(assembly);
+
         if (TestContext.Parameters.TryGetValue("first", out var first))
         {
             var order = first.Single();

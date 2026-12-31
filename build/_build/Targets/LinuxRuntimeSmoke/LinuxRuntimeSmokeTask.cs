@@ -27,9 +27,11 @@ public sealed class LinuxRuntimeSmokeTask(DotNetSmokeRunner runner) : FrostingTa
             Rids.LinuxArm64 => "mcr.microsoft.com/dotnet/runtime-deps:3.1-bionic-arm64v8@sha256:c076f286d432bbfef38f9c3985f8ecea73fd54728b1310bf72ca3d8a8a1f4d26",
             _ => throw new CakeException($"LinuxRuntimeSmoke has no floor image for {rid}."),
         };
-        string[] images = context.Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request" ? [Current] : [Current, floor];
+        var pullRequest = context.Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request";
+        var options = pullRequest ? "--results-directory /results --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini" : "--results-directory /tmp/results";
+        string[] images = pullRequest ? [Current] : [Current, floor];
         var root = context.Paths.ArtifactsDir.Combine("linux-runtime-smoke").Combine(rid);
-        runner.PublishConsumer(context, root, [rid], selfContained: true);
+        runner.PublishConsumer(context, root, [rid], selfContained: true, hangDump: pullRequest);
         var docker = new DockerRunTool(context, root.Combine("publish").Combine(rid), context.Paths.PackagesOutput);
         var program = $"/game/{context.Paths.PackageConsumerSmokeProject.GetFilenameWithoutExtension()}";
 
@@ -39,7 +41,7 @@ public sealed class LinuxRuntimeSmokeTask(DotNetSmokeRunner runner) : FrostingTa
             context.Information("{0} on {1}", image, rid);
             docker.RunContainer(image, $"{rid} (glibc)", new ProcessArgumentBuilder().Append("getconf GNU_LIBC_VERSION"));
             DotNetSmokeRunner.RunOrders(context, program, "/packages", (order, args) =>
-                docker.RunContainer(image, $"{rid} ({order} first)", args.Append("--results-directory /tmp/results")));
+                docker.RunContainer(image, $"{rid} ({order} first)", args.Append(options), pullRequest ? root.Combine(order).Combine("TestResults") : null));
         }
     }
 }

@@ -53,15 +53,21 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
         return arguments;
     }
 
-    internal void PublishConsumer(BuildContext context, DirectoryPath root, IEnumerable<string?> runtimes, bool selfContained)
+    internal void PublishConsumer(BuildContext context, DirectoryPath root, IEnumerable<string?> runtimes, bool selfContained, bool hangDump = false)
     {
         var project = context.Paths.PackageConsumerSmokeProject;
         var wave = versionFiles.Load(context.VersionsFilePath ?? throw new CakeException("Publishing the consumer requires --versions-file <path>."));
         var info = metadata.Read(project);
         var frameworks = info.IsSuccess ? info.Value : throw new CakeException(info.Error.Message);
+        context.CancellationToken.ThrowIfCancellationRequested();
         context.CleanDirectory(root);
         var settings = RestoreSettings(context.Paths.PackagesOutput, root.Combine("packages-cache"), wave)
             .WithProperty("ArtifactsPath", root.Combine("build").FullPath);
+
+        if (hangDump)
+        {
+            settings.WithProperty("JansetConsumerHangDump", "true");
+        }
 
         foreach (var rid in runtimes)
         {
@@ -75,6 +81,7 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
                 OutputDirectory = root.Combine("publish").Combine(rid ?? "portable"),
                 MSBuildSettings = settings,
             });
+            context.CancellationToken.ThrowIfCancellationRequested();
         }
     }
 
@@ -90,6 +97,7 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
                 .AppendSwitchQuoted("--test-parameter", $"first={order}")
                 .AppendSwitchQuoted("--test-parameter", $"expected-architecture={context.RuntimeIdentifier.Split('-')[^1]}");
             run(order, arguments);
+            context.CancellationToken.ThrowIfCancellationRequested();
         }
     }
 

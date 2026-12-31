@@ -44,18 +44,14 @@ public sealed class LinuxRuntimeSmokeTaskTests
         await Assert.That(calls.Take(2).Select(call => call.Command.FullPath)).IsEquivalentTo(["/bin/dotnet", "/bin/dotnet"], CollectionOrdering.Matching);
         await Assert.That(calls[0].Arguments).StartsWith("msbuild ").And.Contains("/getProperty:DefaultTargetFramework").And.EndsWith($"\"{Project}\"");
         var root = $"/repo%20dir/artifacts/linux-runtime-smoke/{rid}";
-        await Assert.That(calls[1].Arguments).IsEqualTo(
-            $"publish \"{Project}\" --output \"/repo dir/artifacts/linux-runtime-smoke/{rid}/publish/{rid}\" " +
+        var publish = $"/bin/dotnet publish \"{Project}\" --output \"/repo dir/artifacts/linux-runtime-smoke/{rid}/publish/{rid}\" " +
             $"--runtime {rid} --framework net10.0 --configuration Release --self-contained " +
             $"/property:LocalPackageFeed=/repo%20dir/artifacts/packages /property:RestorePackagesPath={root}/packages-cache " +
-            $"/property:JansetSdl2CorePackageVersion=2.32.0 /property:JansetSdl2ImagePackageVersion=2.8.0 /property:ArtifactsPath={root}/build");
+            $"/property:JansetSdl2CorePackageVersion=2.32.0 /property:JansetSdl2ImagePackageVersion=2.8.0 /property:ArtifactsPath={root}/build" +
+            (trigger == "pull_request" ? " /property:JansetConsumerHangDump=true" : "");
 
-        var expected = images.SelectMany(image =>
-        {
-            var container = $"/bin/docker {Container(rid, image)}";
-            return new[] { $"{container} getconf GNU_LIBC_VERSION", $"{container} {Consumer("core", architecture)}", $"{container} {Consumer("satellite", architecture)}" };
-        });
-        await Assert.That(calls.Skip(2).Select(call => $"{call.Command.FullPath} {call.Arguments}")).IsEquivalentTo(expected, CollectionOrdering.Matching);
+        var expected = DockerCommands(rid, architecture, images, trigger == "pull_request").Prepend(publish);
+        await Assert.That(calls.Skip(1).Select(call => $"{call.Command.FullPath} {call.Arguments}")).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -70,24 +66,47 @@ public sealed class LinuxRuntimeSmokeTaskTests
     }
 
     [Test]
-    public async Task Run_Should_Cancel_Before_Reading_Project_Metadata()
+    [Arguments(0)]
+    [Arguments(4)]
+    [Arguments(8)]
+    public async Task Run_Should_Stop_When_The_Consumer_Is_Cancelled(int calls)
     {
         using var cancellation = new CancellationTokenSource();
-        await cancellation.CancelAsync();
-        _world.WithCancellationToken(cancellation.Token);
-        var result = await RunAsync();
+        var completion = calls == 0 ? cancellation.CancelAsync() : Task.CompletedTask;
+        var expected = calls == 0 ? [] : DockerCommands(_world.Rid, "x64", [Current, FloorX64]).Take(calls - 2).ToArray();
+        _world.WithCancellationToken(cancellation.Token).WithProcessSideEffect("docker", current =>
+        {
+            var launch = current.ProcessInvocations[^1];
 
-        await TargetCancellationAssertions.AssertCancelledAsync(result, _world, cancellation.Token);
+            if (!cancellation.IsCancellationRequested && $"{launch.Command.FullPath} {launch.Arguments}" == expected[^1])
+            {
+                completion = cancellation.CancelAsync();
+            }
+        });
+
+        var result = await RunAsync();
+        await completion;
+        await TargetCancellationAssertions.AssertCancelledAsync(result, _world, cancellation.Token, calls);
+        await Assert.That(_world.ProcessInvocations.Skip(2).Select(call => $"{call.Command.FullPath} {call.Arguments}")).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
-    private static string Container(string rid, string image) =>
+    private static IEnumerable<string> DockerCommands(string rid, string architecture, IEnumerable<string> images, bool pullRequest = false) =>
+        images.SelectMany(image =>
+        {
+            string Run(string order) => $"/bin/docker {Container(rid, image, pullRequest ? order : null)} {Consumer(order, architecture, pullRequest)}";
+            return new[] { $"/bin/docker {Container(rid, image)} getconf GNU_LIBC_VERSION", Run("core"), Run("satellite") };
+        });
+
+    private static string Container(string rid, string image, string? order = null) =>
         "run --rm --workdir /tmp --env HOME=/tmp " +
         $"""--mount "type=bind,\"src=/repo dir/artifacts/linux-runtime-smoke/{rid}/publish/{rid}\",dst=/game,readonly" """ +
-        """--mount "type=bind,\"src=/repo dir/artifacts/packages\",dst=/packages,readonly" """ + $"\"{image}\"";
+        """--mount "type=bind,\"src=/repo dir/artifacts/packages\",dst=/packages,readonly" """ +
+        (order is null ? "" : $"""--mount "type=bind,\"src=/repo dir/artifacts/linux-runtime-smoke/{rid}/{order}/TestResults\",dst=/results" """) + $"\"{image}\"";
 
-    private static string Consumer(string order, string architecture) =>
+    private static string Consumer(string order, string architecture, bool pullRequest = false) =>
         "\"/game/PackageConsumer.Smoke\" --zero-tests-policy strict --test-parameter \"feed=/packages\" " +
-        $"--test-parameter \"first={order}\" --test-parameter \"expected-architecture={architecture}\" --results-directory /tmp/results";
+        $"--test-parameter \"first={order}\" --test-parameter \"expected-architecture={architecture}\" " +
+        (pullRequest ? "--results-directory /results --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini" : "--results-directory /tmp/results");
 
     private Task<TargetRunResult> RunAsync() =>
         new TargetTestHost<LinuxRuntimeSmokeTask>(_world)

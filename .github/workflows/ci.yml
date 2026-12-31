@@ -72,6 +72,7 @@ jobs:
           git diff --exit-code --stat -p HEAD -- src
       - name: Check affected native packages on current glibc
         if: github.event_name == 'pull_request'
+        timeout-minutes: 20
         run: dotnet run --file tools.cs -- check-native-packages
       - name: Test the ClangSharp native reader
         if: ${{ !cancelled() }}

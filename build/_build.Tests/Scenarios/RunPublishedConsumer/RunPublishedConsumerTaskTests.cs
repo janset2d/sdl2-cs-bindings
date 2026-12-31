@@ -12,6 +12,8 @@ public sealed class RunPublishedConsumerTaskTests
     private const string Programs = "/repo dir/artifacts/cross-publish/publish";
     private const string Portable = $"{Programs}/portable/PackageConsumer.Smoke.dll";
     private const string Specific = $"{Programs}/linux-arm64/PackageConsumer.Smoke.dll";
+    private static readonly string[] Runs =
+        [ArgumentsFor(Portable, "core"), ArgumentsFor(Portable, "satellite"), ArgumentsFor(Specific, "core"), ArgumentsFor(Specific, "satellite")];
 
     private static FakeCakeWorld WithPortableProgram() => FakeCakeWorld.CreateLinux("/repo dir")
         .WithRid("linux-arm64")
@@ -25,36 +27,42 @@ public sealed class RunPublishedConsumerTaskTests
         var result = await RunAsync(world);
 
         await Assert.That(result.Exception).IsNull();
-        string[] expected = [ArgumentsFor(Portable, "core"), ArgumentsFor(Portable, "satellite"), ArgumentsFor(Specific, "core"), ArgumentsFor(Specific, "satellite")];
+        await Assert.That(world.ProcessInvocations.Select(call => call.Arguments)).IsEquivalentTo(Runs, CollectionOrdering.Matching);
+    }
+
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(4)]
+    public async Task Run_Should_Stop_When_A_Published_Consumer_Is_Cancelled(int calls)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var world = calls == 0 ? FakeCakeWorld.CreateLinux() : WithPortableProgram().WithBinaryFile(Specific, []);
+        var expected = Runs[..calls];
+        var completion = calls == 0 ? cancellation.CancelAsync() : Task.CompletedTask;
+        world.WithCancellationToken(cancellation.Token).WithProcessSideEffect("dotnet", current =>
+        {
+            if (!cancellation.IsCancellationRequested && current.ProcessInvocations[^1].Arguments == expected[^1])
+            {
+                completion = cancellation.CancelAsync();
+            }
+        });
+
+        var result = await RunAsync(world);
+        await completion;
+        await TargetCancellationAssertions.AssertCancelledAsync(result, world, cancellation.Token, calls);
         await Assert.That(world.ProcessInvocations.Select(call => call.Arguments)).IsEquivalentTo(expected, CollectionOrdering.Matching);
     }
 
     [Test]
-    public async Task Run_Should_Name_The_Missing_Program()
+    [Arguments(0, "Missing published program " + Specific)]
+    [Arguments(17, Portable + " (satellite first) failed with exit code 17")]
+    public async Task Run_Should_Name_The_Missing_Or_Failed_Program(int exitCode, string message)
     {
-        var result = await RunAsync(WithPortableProgram());
-
-        await Assert.That(result.Exception?.Message).Contains($"Missing published program {Specific}");
-    }
-
-    [Test]
-    public async Task Run_Should_Name_The_Failed_Program_And_Import_Order()
-    {
-        var world = WithPortableProgram().WithProcessResult("dotnet", ArgumentsFor(Portable, "satellite"), 17, "");
+        var world = WithPortableProgram().WithProcessResult("dotnet", ArgumentsFor(Portable, "satellite"), exitCode, "");
         var result = await RunAsync(world);
 
-        await Assert.That(result.Exception?.Message).Contains($"{Portable} (satellite first)").And.Contains("exit code 17");
-    }
-
-    [Test]
-    public async Task Run_Should_Cancel_Before_Looking_For_The_Program()
-    {
-        using var cancellation = new CancellationTokenSource();
-        await cancellation.CancelAsync();
-        var world = FakeCakeWorld.CreateLinux().WithCancellationToken(cancellation.Token);
-        var result = await RunAsync(world);
-
-        await TargetCancellationAssertions.AssertCancelledAsync(result, world, cancellation.Token);
+        await Assert.That(result.Exception?.Message).Contains(message);
     }
 
     private static string ArgumentsFor(string program, string order) =>
