@@ -56,6 +56,14 @@ A program for a framework that we do not support, such as .NET 8, gets the build
 On Windows 10 and newer there is nothing to install beside your program any more. The native libraries of preview.1 needed the
 Microsoft Visual C++ Redistributable, and nothing said so: without it the first SDL call failed with a `DllNotFoundException`.
 
+### Repairs in the native libraries
+
+Our SDL2 and SDL2_ttf differ from the original releases in two places, on every system:
+
+- `TTF_OpenFontIndex` and its variants open the first face for a negative index. It used to end the program.
+- `SDL_UpdateTexture` and `SDL_UpdateNVTexture` put the colors of an NV12 or NV21 picture in the right place when the rectangle
+  starts at an odd row or column. SDL's software renderer used to color other pixels and could write outside of its memory.
+
 ### Linux and macOS
 
 The packages now carry the native libraries as ordinary files. The .NET SDK

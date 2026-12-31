@@ -1,6 +1,7 @@
 # vcpkg Overlay Ports
 
-A folder here replaces the vcpkg port of the same name. There is none today: every port comes from vcpkg as it is.
+A folder here replaces the vcpkg port of the same name. There are two: [sdl2](#sdl2) and [sdl2-ttf](#sdl2-ttf). Every other port
+comes from vcpkg as it is.
 
 An overlay is a copy that goes stale, so it is the last choice. A port that only needs other CMake options gets
 them in [the shared triplet fragment](../vcpkg-overlay-triplets/_hybrid-common.cmake), through `PORT` and
@@ -8,6 +9,20 @@ them in [the shared triplet fragment](../vcpkg-overlay-triplets/_hybrid-common.c
 [Native dependency maintenance](../docs/engineering/native-dependency-maintenance.md#add-or-retire-an-overlay-port) owns the
 procedure. An overlay gets a section in this file: why it exists, its upstream issue, its tracking issue, the files
 that differ and how.
+
+[Native build](../docs/architecture/native-build.md#repairs-that-we-carry) says what goes wrong without them. We know of no
+upstream issue for either.
+
+## sdl2
+
+Tracking issue: [#303](https://github.com/janset2d/sdl2-cs-bindings/issues/303). `nv12-odd-rectangle.patch` is new and last in the
+`PATCHES` list of `portfile.cmake`. Retire it when `SDL_SW_UpdateYUVTexture` and `SDL_SW_UpdateNVTexturePlanar` of the pinned
+release take the color plane from `rect->y / 2` and `rect->x / 2`.
+
+## sdl2-ttf
+
+Tracking issue: [#207](https://github.com/janset2d/sdl2-cs-bindings/issues/207). `negative-face-index.patch` is new, and
+`portfile.cmake` names it. Retire it when the pinned release passes no negative index to `FT_Open_Face`.
 
 ## How Patches Work in vcpkg
 

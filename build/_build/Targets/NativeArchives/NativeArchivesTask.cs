@@ -121,6 +121,7 @@ public sealed class NativeArchivesTask(
             The native library of the NuGet package {package}, for programs outside of .NET. No support of its own.
             {needs}
             The licenses of everything inside are in the folder licenses.
+            What we changed against the original releases: https://github.com/janset2d/sdl2-cs-bindings/blob/{commit}/docs/architecture/native-build.md#repairs-that-we-carry
 
             Commit {commit}
             {run}

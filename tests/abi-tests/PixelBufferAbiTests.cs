@@ -53,6 +53,30 @@ public sealed class PixelBufferAbiTests
         await NeedsExactly(14, "UVplane", plane => SDL_UpdateNVTexture(nv.Texture, rect: null, new byte[17], 6, plane, 8));
     }
 
+    /// <summary>Stock SDL 2.32.10 colors other pixels, and near the end of a texture it writes behind its own memory.</summary>
+    [Test]
+    [Arguments(nameof(SDL_UpdateTexture))]
+    [Arguments(nameof(SDL_UpdateNVTexture))]
+    public async Task An_Odd_Start_In_NV12_Should_Color_The_Pixels_Around_It(string function)
+    {
+        using var screen = new Screen(SDL_PIXELFORMAT_NV12);
+        _ = SDL_UpdateTexture(screen.Texture, rect: null, Enumerable.Repeat((byte)128, 27).ToArray(), Width);
+        var pixel = new SDL_Rect { x = 1, y = 1, w = 1, h = 1 };
+        byte[] red = [90, 240];
+
+        _ = function == nameof(SDL_UpdateTexture)
+            ? SDL_UpdateTexture(screen.Texture, pixel, [128, .. red], pitch: 1)
+            : SDL_UpdateNVTexture(screen.Texture, pixel, [128], 1, red, 2);
+
+        var shown = new byte[Width * Height * 4];
+        _ = SDL_RenderCopy(screen.Renderer, screen.Texture, srcrect: null, new SDL_Rect { w = Width, h = Height });
+        var read = SDL_RenderReadPixels(screen.Renderer, new SDL_Rect { w = Width, h = Height }, SDL_PIXELFORMAT_ARGB8888, shown, Width * 4);
+
+        await Assert.That(read).IsEqualTo(0).Because(SDL_GetError());
+        var colored = Enumerable.Range(0, Width * Height).Where(index => shown[(index * 4) + 2] != shown[index * 4]);
+        await Assert.That(colored).IsEquivalentTo([0, 1, Width, Width + 1], CollectionOrdering.Matching);
+    }
+
     [Test]
     public async Task Conversions_Should_Measure_Both_Buffers()
     {

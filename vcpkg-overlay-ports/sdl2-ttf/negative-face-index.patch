@@ -1,0 +1,16 @@
+diff --git a/SDL_ttf.c b/SDL_ttf.c
+index eea128d..8a48183 100644
+--- a/SDL_ttf.c
++++ b/SDL_ttf.c
+@@ -1823,6 +1823,11 @@ TTF_Font* TTF_OpenFontIndexDPIRW(SDL_RWops *src, int freesrc, int ptsize, long i
+     font->args.flags = FT_OPEN_STREAM;
+     font->args.stream = stream;
+ 
++    /* Changed by Janset.SDL2: FreeType only tests the file for a negative index and gives no usable face. */
++    if (index < 0) {
++        index = 0;
++    }
++
+     error = FT_Open_Face(library, &font->args, index, &font->face);
+     if (error || font->face == NULL) {
+         TTF_SetFTError("Couldn't load font file", error);
