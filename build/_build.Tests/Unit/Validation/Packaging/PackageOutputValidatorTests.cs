@@ -23,7 +23,7 @@ namespace Build.Tests.Unit.Validation.Packaging;
 /// Covers the current package guardrails: minimum-range dependency emission,
 /// family coherence, and package payload/naming validation.
 /// </summary>
-public sealed class PackageOutputValidatorTests
+public sealed partial class PackageOutputValidatorTests
 {
     private const string ExpectedAuthors = "Janset2D, Deniz İrgin";
     private const string ExpectedLicenseFile = "LICENSE";
@@ -511,10 +511,21 @@ public sealed class PackageOutputValidatorTests
         PackageFamilyConfig family,
         PackageArtifacts artifacts,
         string expectedVersion,
-        EvaluatedProjectMetadata metadata)
+        EvaluatedProjectMetadata metadata,
+        string? symbolChange = null,
+        string[]? promised = null)
     {
-        var manifest = ManifestFixture.CreateTestManifestConfig() with { Runtimes = ManifestFixture.RealManifest.Runtimes };
+        var all = ManifestFixture.RealManifest.Runtimes;
+        var selected = promised?.Select(rid => all.Single(runtime => runtime.Rid == rid));
+        var manifest = ManifestFixture.CreateTestManifestConfig() with { Runtimes = selected is null ? all : [.. selected] };
         var readmePath = EnsureReadme(world, manifest);
+        var id = FamilyIdentifierConventions.ManagedPackageId(family.Name);
+        await AddManagedAssetsAsync(world.FileSystem.GetFile(artifacts.ManagedPackage), id, "dll", symbolChange);
+
+        if (world.FileSystem.GetFile(artifacts.ManagedSymbolsPackage) is { Exists: true } symbols)
+        {
+            await AddManagedAssetsAsync(symbols, id, "pdb", symbolChange);
+        }
 
         return await validator.ValidateAsync(
             family,
@@ -624,8 +635,7 @@ public sealed class PackageOutputValidatorTests
             NuspecBuilder.SeedEntries(
                 world,
                 symbolsPackagePath,
-                [("symbols.nuspec", "<package><metadata><id>symbols</id></metadata></package>"),
-                ($"lib/net10.0/{managedPackageId}.pdb", "pdb")]);
+                [("symbols.nuspec", "<package><metadata><id>symbols</id></metadata></package>")]);
         }
 
         return new PackageArtifacts(managedPackagePath, symbolsPackagePath, nativePackagePath, ClockData.Timestamp, ClockData.Timestamp);

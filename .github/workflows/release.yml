@@ -275,6 +275,8 @@ jobs:
     # Package the consolidated harvest output with the resolved versions mapping.
     # The resulting nupkgs feed consumer-smoke and the publish stages.
     name: Pack
+    env:
+      JANSET_RELEASE_COMMIT: ${{ github.sha }}
     needs: [build-cake-host, consolidate-harvest, resolve-versions]
     runs-on: ubuntu-24.04
     outputs:

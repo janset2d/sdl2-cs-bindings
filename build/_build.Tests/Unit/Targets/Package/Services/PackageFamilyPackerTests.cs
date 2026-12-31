@@ -67,7 +67,10 @@ public sealed class PackageFamilyPackerTests
     [Test]
     public async Task PackAsync_Should_Invoke_DotNetPack_For_Native_And_Managed_Projects()
     {
-        var (packer, _, world) = BuildPacker();
+        const string releaseCommit = "0123456789abcdef0123456789abcdef01234567";
+        var validated = new List<PackageArtifacts>();
+        var (packer, _, world) = BuildPacker(validated: validated);
+        world.Environment.SetEnvironmentVariable("JANSET_RELEASE_COMMIT", releaseCommit);
         var family = TestFamily(
             name: "sdl2-core",
             managedProject: "src/SDL2.Core/SDL2.Core.csproj",
@@ -87,9 +90,12 @@ public sealed class PackageFamilyPackerTests
         await Assert.That(invocations[1].Arguments).Contains("SDL2.Core.csproj");
         await Assert.That(invocations[1].Arguments).Contains("2.32.0");
         await Assert.That(invocations[1].Arguments).DoesNotContain("NativePayloadSource=");
+        await Assert.That(validated.Single().ReleaseCommit).IsEqualTo(releaseCommit);
     }
 
-    private static (PackageFamilyPacker Packer, TestLog Log, FakeCakeWorld World) BuildPacker(ValidationReport? outputValidatorReport = null)
+    private static (PackageFamilyPacker Packer, TestLog Log, FakeCakeWorld World) BuildPacker(
+        ValidationReport? outputValidatorReport = null,
+        List<PackageArtifacts>? validated = null)
     {
         var world = FakeCakeWorld.CreateWindows()
             .WithToolPath(new FilePath("C:/tools/dotnet.exe"))
@@ -119,7 +125,7 @@ public sealed class PackageFamilyPackerTests
         packageOutputValidator
             .ValidateAsync(
             Arg.Any<PackageFamilyConfig>(),
-            Arg.Any<PackageArtifacts>(),
+            Arg.Do<PackageArtifacts>(artifacts => validated?.Add(artifacts)),
             Arg.Any<PackageFamilyVersionSet>(),
             Arg.Any<string>(),
             Arg.Any<EvaluatedProjectMetadata>(),

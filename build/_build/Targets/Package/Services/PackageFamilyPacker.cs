@@ -202,6 +202,7 @@ public sealed class PackageFamilyPacker
             ManagedSymbolsPackage: _pathService.PackagesOutput.CombineWithFilePath($"{managedPackageId}.{version}.snupkg"),
             NativePackage: _pathService.PackagesOutput.CombineWithFilePath($"{nativePackageId}.{version}.nupkg"),
             NativePackStarted: started,
-            NativePackFinished: finished);
+            NativePackFinished: finished,
+            ReleaseCommit: _cakeContext.Environment.GetEnvironmentVariable("JANSET_RELEASE_COMMIT"));
     }
 }

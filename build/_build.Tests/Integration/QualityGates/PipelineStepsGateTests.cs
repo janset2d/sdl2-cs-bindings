@@ -50,6 +50,7 @@ public sealed partial class PipelineStepsGateTests
         var publish = Job(release, "publish-public");
         const string testedPackages = "artifact-ids: ${{ needs.pack.outputs.packages-id }}";
 
+        await Assert.That(Job(release, "pack")).Contains("\n    env:\n      JANSET_RELEASE_COMMIT: ${{ github.sha }}\n");
         await Assert.That(Job(release, "consumer-smoke")).Contains(testedPackages);
         await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke]");
         await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}");

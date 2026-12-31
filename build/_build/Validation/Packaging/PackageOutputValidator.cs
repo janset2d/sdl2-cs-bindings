@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using System.Xml.Linq;
 using Build.Data.Harvest;
@@ -104,7 +106,7 @@ public sealed class PackageOutputValidator(
             EvaluateWithinFamilyVersionCoherence(checks, managedMetadata, nativeMetadata, artifacts.ManagedPackage, artifacts.NativePackage);
         }
 
-        await EvaluateManagedSymbolsAsync(checks, artifacts.ManagedSymbolsPackage);
+        await EvaluateManagedSymbolsAsync(checks, artifacts, FamilyIdentifierConventions.ManagedPackageId(family.Name), managedProjectMetadata.TargetFrameworks);
         var receipt = await _harvest.LoadManifestAsync(family.LibraryRef);
         await EvaluateNativePackageLayoutAsync(checks, family, artifacts, manifestConfig, receipt);
         AddIfPresent(checks, await _nativePackageMetadataValidator.ValidateAsync(family, artifacts.NativePackage, expectedVersion, expectedCommitSha, manifestConfig, receipt));
@@ -638,10 +640,9 @@ public sealed class PackageOutputValidator(
             $"'{nativePackagePath.GetFilename().FullPath}' version '{nativeVersion}'. Within-family version mismatch detected post-pack.");
     }
 
-    private async Task EvaluateManagedSymbolsAsync(
-        List<ValidationCheck> checks,
-        FilePath symbolsPackagePath)
+    private async Task EvaluateManagedSymbolsAsync(List<ValidationCheck> checks, PackageArtifacts artifacts, string managedPackageId, IReadOnlyList<string> frameworks)
     {
+        var symbolsPackagePath = artifacts.ManagedSymbolsPackage;
         var file = _fileSystem.GetFile(symbolsPackagePath);
 
         if (!file.Exists)
@@ -651,27 +652,95 @@ public sealed class PackageOutputValidator(
             return;
         }
 
-        bool hasNuspec;
-        bool hasPdb;
+        var currentPackage = symbolsPackagePath;
+        var expected = frameworks.Select(tfm => $"lib/{tfm}/{managedPackageId}").ToHashSet(StringComparer.Ordinal);
 
         try
         {
             await using var stream = file.OpenRead();
             await using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
 
-            hasNuspec = archive.Entries.Any(entry => entry.FullName.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase));
-            hasPdb = archive.Entries.Any(entry => entry.FullName.EndsWith(".pdb", StringComparison.OrdinalIgnoreCase));
+            var hasNuspec = archive.Entries.Any(entry => entry.FullName.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase));
+            var pdbs = FindAssets(archive, ".pdb", "PDB");
+            AddCheck(checks, hasNuspec && pdbs.Count > 0, "G25", "Symbol package presence",
+                $"G25: managed symbol package '{symbolsPackagePath.GetFilename().FullPath}' is invalid. Required entries: .nuspec and at least one .pdb.");
+
+            currentPackage = artifacts.ManagedPackage;
+            await using var managedStream = _fileSystem.GetFile(currentPackage).OpenRead();
+            await using var managed = new ZipArchive(managedStream, ZipArchiveMode.Read);
+            var dlls = FindAssets(managed, ".dll", "DLL");
+
+            foreach (var name in expected)
+            {
+                if (!dlls.TryGetValue(name, out var dll) || !pdbs.TryGetValue(name, out var pdb))
+                {
+                    continue;
+                }
+
+                var reading = $"DLL '{dll.FullName}'";
+
+                try
+                {
+                    var codeViewId = await ReadPortableIdAsync(dll);
+                    reading = $"portable PDB '{pdb.FullName}'";
+                    var pdbId = await ReadPortableIdAsync(pdb);
+                    AddCheck(checks, codeViewId == pdbId, "G25", "Managed symbols", $"G25: {pdb.FullName}: portable PDB ID differs from {dll.FullName}.");
+                }
+                catch (Exception ex) when (ex is BadImageFormatException or InvalidDataException or IOException or ArgumentException)
+                {
+                    AddCheck(checks, false, "G25", "Managed symbols", $"G25: invalid {reading}: {ex.Message}");
+                }
+            }
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException)
         {
             AddCheck(checks, isValid: false, code: "G25", name: "Symbol package presence",
-                message: $"G25: managed symbol package '{symbolsPackagePath.GetFilename().FullPath}' could not be read: {ex.Message}");
-            return;
+                message: $"G25: package '{currentPackage.GetFilename().FullPath}' could not be read: {ex.Message}");
         }
 
-        var valid = hasNuspec && hasPdb;
-        AddCheck(checks, isValid: valid, code: "G25", name: "Symbol package presence",
-            message: $"G25: managed symbol package '{symbolsPackagePath.GetFilename().FullPath}' is invalid. Required entries: .nuspec and at least one .pdb.");
+        Dictionary<string, ZipArchiveEntry> FindAssets(ZipArchive package, string extension, string kind)
+        {
+            var assets = new Dictionary<string, ZipArchiveEntry>(StringComparer.Ordinal);
+
+            foreach (var entry in package.Entries.Where(item => item.FullName.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
+            {
+                var name = entry.FullName[..^extension.Length];
+                var matches = expected.Contains(name) && entry.FullName.EndsWith(extension, StringComparison.Ordinal);
+                AddCheck(checks, matches, "G25", "Managed symbols", $"G25: unexpected {kind} '{entry.FullName}'.");
+                AddCheck(checks, assets.TryAdd(name, entry), "G25", "Managed symbols", $"G25: duplicate {kind} '{entry.FullName}'.");
+            }
+
+            foreach (var name in expected)
+            {
+                AddCheck(checks, assets.ContainsKey(name), "G25", "Managed symbols", $"G25: missing {kind} '{name}{extension}'.");
+            }
+
+            return assets;
+        }
+    }
+
+    private static async Task<BlobContentId> ReadPortableIdAsync(ZipArchiveEntry entry)
+    {
+        await using var source = await entry.OpenAsync();
+        using var image = new MemoryStream();
+        await source.CopyToAsync(image);
+        image.Position = 0;
+
+        if (entry.FullName.EndsWith(".pdb", StringComparison.OrdinalIgnoreCase))
+        {
+            using var provider = MetadataReaderProvider.FromPortablePdbStream(image);
+            var header = provider.GetMetadataReader().DebugMetadataHeader ?? throw new InvalidDataException("Missing portable PDB header.");
+            return new BlobContentId(header.Id);
+        }
+
+        using var pe = new PEReader(image);
+
+        if (!pe.HasMetadata || pe.ReadDebugDirectory().Where(item => item.IsPortableCodeView).ToArray() is not [var codeView])
+        {
+            throw new InvalidDataException("Expected a managed assembly with one portable CodeView entry.");
+        }
+
+        return new BlobContentId(pe.ReadCodeViewDebugDirectoryData(codeView).Guid, codeView.Stamp);
     }
 
     /// <summary>
@@ -686,6 +755,16 @@ public sealed class PackageOutputValidator(
         ManifestConfig manifestConfig,
         HarvestManifest manifest)
     {
+        if (artifacts.ReleaseCommit is not null)
+        {
+            var promised = manifestConfig.Runtimes.Select(runtime => runtime.Rid).ToHashSet(StringComparer.Ordinal);
+            var successful = manifest.Rids.Where(status => status.Success).Select(status => status.Rid).ToHashSet(StringComparer.Ordinal);
+            var missing = promised.Except(successful, StringComparer.Ordinal).Order(StringComparer.Ordinal);
+            var extra = successful.Except(promised, StringComparer.Ordinal).Order(StringComparer.Ordinal);
+            AddCheck(checks, promised.SetEquals(successful), "G48", "Release runtimes",
+                $"G48: {family.LibraryRef} missing [{string.Join(", ", missing)}], extra [{string.Join(", ", extra)}].");
+        }
+
         var nativePackagePath = artifacts.NativePackage;
         var file = _fileSystem.GetFile(nativePackagePath);
 
