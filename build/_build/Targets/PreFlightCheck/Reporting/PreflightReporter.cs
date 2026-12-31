@@ -207,7 +207,7 @@ public sealed class PreflightReporter(ICakeContext cakeContext)
         if (validation.HasErrors)
         {
             Log.Error("❌ Pre-flight check FAILED - Upstream version alignment violations detected [G54]");
-            Log.Error("   Align --family-version major/minor with manifest library_manifests[].vcpkg_version major/minor.");
+            Log.Error("   Align the major/minor of each version in --versions-file with manifest library_manifests[].vcpkg_version major/minor.");
             return;
         }
 

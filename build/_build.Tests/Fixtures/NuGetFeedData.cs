@@ -1,10 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using Build.Data.PackageFeed;
-using Cake.Core;
-using Cake.Core.IO;
 using Cake.Testing;
-using NSubstitute;
 
 namespace Build.Tests.Fixtures;
 
@@ -12,24 +9,12 @@ internal static class NuGetFeedData
 {
     public const string AuthToken = "ignored";
 
-    public static NuGetProtocolFeedClient CreateRealClient()
-    {
-        var environment = OperatingSystem.IsWindows()
-            ? FakeEnvironment.CreateWindowsEnvironment()
-            : FakeEnvironment.CreateUnixEnvironment();
-
-        var context = Substitute.For<ICakeContext>();
-        context.FileSystem.Returns(new FileSystem());
-        context.Log.Returns(new FakeLog());
-        context.Environment.Returns(environment);
-
-        return new NuGetProtocolFeedClient(context, new FakeLog());
-    }
+    public static NuGetProtocolFeedClient CreateRealClient() => new(new FakeLog());
 
     public static async Task<string> WritePackageWithSymbolsAsync(string sourceDir)
     {
         var packagePath = await WriteMinimalNupkgAsync(sourceDir, "Test.Pkg", "1.0.0");
-        var symbolPath = System.IO.Path.ChangeExtension(packagePath, ".symbols.nupkg");
+        var symbolPath = Path.ChangeExtension(packagePath, ".symbols.nupkg");
         File.Copy(packagePath, symbolPath);
 
         await using (var archive = await ZipFile.OpenAsync(symbolPath, ZipArchiveMode.Update))
@@ -37,13 +22,13 @@ internal static class NuGetFeedData
             archive.CreateEntry("symbols.pdb");
         }
 
-        File.Copy(symbolPath, System.IO.Path.ChangeExtension(packagePath, ".snupkg"));
+        File.Copy(symbolPath, Path.ChangeExtension(packagePath, ".snupkg"));
         return packagePath;
     }
 
     public static async Task<string> WriteMinimalNupkgAsync(string feedDir, string packageId, string version)
     {
-        var nupkgPath = System.IO.Path.Combine(feedDir, $"{packageId}.{version}.nupkg");
+        var nupkgPath = Path.Combine(feedDir, $"{packageId}.{version}.nupkg");
         await using var fs = File.Create(nupkgPath);
         await using var archive = new ZipArchive(fs, ZipArchiveMode.Create);
 

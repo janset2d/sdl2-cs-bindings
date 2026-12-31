@@ -9,7 +9,6 @@ namespace Build.Tests.Unit.Validation.Versioning;
 
 /// <summary>
 /// Coverage for the scope-contains path of CrossFamilyDependencyResolvabilityValidator [G58].
-/// These tests do not exercise the optional external-feed probe states.
 /// </summary>
 public sealed class CrossFamilyDependencyResolvabilityValidatorTests
 {

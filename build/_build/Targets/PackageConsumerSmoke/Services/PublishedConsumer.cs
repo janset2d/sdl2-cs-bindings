@@ -181,10 +181,10 @@ internal sealed class PublishedConsumer(
         runner.Execute(host, $"Consumer.dll in {folder}", args, folder, true, environment, error);
     }
 
-    private static Dictionary<string, string> Packages(IEnumerable<PackageFamilyVersion> versions, DirectoryPath feed) =>
+    private Dictionary<string, string> Packages(IEnumerable<PackageFamilyVersion> versions, DirectoryPath feed) =>
         versions.ToDictionary(
             item => item.Family.Value,
-            item => $"{feed}/{FamilyIdentifierConventions.NativePackageId(item.Family.Value)}.{item.Version.ToNormalizedString()}.nupkg",
+            item => $"{feed}/{paths.GetPackageOutputFile(FamilyIdentifierConventions.NativePackageId(item.Family.Value), item.Version.ToNormalizedString()).GetFilename()}",
             StringComparer.Ordinal);
 
     private static ProcessArgumentBuilder PackageArguments(Dictionary<string, string> files, ProcessArgumentBuilder? args = null)

@@ -70,24 +70,8 @@ public sealed class PackageTask : AsyncFrostingTask<BuildContext>
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (context.VersionsFilePath is null)
-        {
-            throw new CakeException(
-                "PackageTask requires --versions-file <path>. " +
-                "Run --target ResolveVersions first to produce a versions.json " +
-                "(e.g. --target ResolveVersions --version-source=manifest --suffix=local.<timestamp>), " +
-                "then re-run with --versions-file artifacts/resolve-versions/versions.json.");
-        }
-
-        var versions = _versionFileRepository.Load(context.VersionsFilePath);
+        var versions = _versionFileRepository.Require(context.VersionsFilePath, "Package");
         var manifest = _manifestRepository.Load();
-
-        if (versions.Count == 0)
-        {
-            throw new CakeException(
-                "PackageTask requires a non-empty version mapping. " +
-                "Re-run --target ResolveVersionsFromManifest or --target ResolveVersionsFromExplicit.");
-        }
 
         // [G58] runs again here as a pack-stage guard, even if the caller skipped PreFlight.
         var crossFamilyValidation = _crossFamilyDependencyResolvabilityValidator.Validate(versions, manifest);

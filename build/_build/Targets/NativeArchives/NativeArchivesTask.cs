@@ -31,7 +31,7 @@ public sealed class NativeArchivesTask(
     public override async Task RunAsync(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var versions = versionFiles.Load(context.VersionsFilePath ?? throw new CakeException("NativeArchives requires --versions-file <path>."));
+        var versions = versionFiles.Require(context.VersionsFilePath, "NativeArchives");
         var manifest = manifests.Load();
         var selection = FamilyTopologyHelpers.ResolveFamilies(manifest, versions);
         var families = selection.IsSuccess ? selection.Value : throw new CakeException($"NativeArchives: {selection.Error}");

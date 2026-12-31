@@ -5,10 +5,6 @@ namespace Build.Data.PackageFeed;
 
 public interface INuGetFeedClient
 {
-    public Task<NuGetVersion?> GetLatestVersionAsync(string feedUrl, string authToken, string packageId, bool includePrerelease, CancellationToken ct = default);
-
-    public Task<FilePath> DownloadAsync(string feedUrl, string authToken, string packageId, NuGetVersion version, DirectoryPath targetDir, CancellationToken ct = default);
-
     /// <summary>Signals the handoff to NuGet after discovery. Only a successful return confirms the upload.</summary>
     public Task PushAsync(string feedUrl, string authToken, FilePath nupkgPath, Action? onDispatch = null, CancellationToken ct = default);
 

@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using Build.Data.Manifest.Models;
 using Build.Data.ProjectMetadata;
 using Build.Data.Versions;
-using Build.Host.Paths;
 using Build.Results;
 using Build.Targets.Package.Models;
 using Build.Targets.Package.Reporting;
@@ -99,14 +98,6 @@ public sealed class PackageFamilyPackerTests
             .WithProcessResult("dotnet.exe", exitCode: 0, stdOut: "");
         var log = world.Log;
 
-        var pathService = Substitute.For<IPathService>();
-        pathService.RepoRoot.Returns(new DirectoryPath("C:/repo"));
-        pathService.PackagesOutput.Returns(new DirectoryPath("C:/repo/artifacts/packages"));
-        pathService
-            .GetHarvestLibraryDir(Arg.Any<string>())
-            .Returns(call => new DirectoryPath($"C:/repo/artifacts/harvest_output/{(string)call[0]}"));
-        pathService.GetReadmeFile().Returns(new FilePath("C:/repo/README.md"));
-
         var nativeMetadataGenerator = Substitute.For<INativePackageMetadataGenerator>();
         nativeMetadataGenerator
             .GenerateAsync(Arg.Any<ManifestConfig>(), Arg.Any<PackageFamilyConfig>(), Arg.Any<string>(), Arg.Any<PackageSource>(), Arg.Any<CancellationToken>())
@@ -143,7 +134,7 @@ public sealed class PackageFamilyPackerTests
         var packer = new PackageFamilyPacker(
             world.CakeContext,
             log,
-            pathService,
+            world.CreateBuildContext().Paths,
             nativeMetadataGenerator,
             projectMetadataReader,
             packageOutputValidator,
