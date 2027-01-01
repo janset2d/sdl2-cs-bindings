@@ -1,6 +1,6 @@
 # Repository Workflow
 
-Date: 2026-12-31
+Date: 2027-01-02
 
 Claims, temporary work, Deviation and Documentation sessions are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -150,8 +150,8 @@ A question about the design also brings these answers:
 
 The price and the plain alternative stand beside the recommendation. Count the price in the style of this repository and
 not in that of the trial. For the tests, name the cases first and count their data too. Work that would pass an
-approved number stops and reports the real cost to the lead. Within the agreed scope, the lead may approve the first increase of a
-job, up to 20 %. A larger one and every later one, however small, need the maintainer. Count across all parts and sessions of the job.
+approved number stops and reports the real cost to the lead. Within the agreed scope, the lead may approve every
+increase while the sum stays within 20 % of the number that the maintainer approved last. Above that it needs the maintainer. Count across all parts and sessions of the job.
 
 When a recorded decision is reopened, an agent that is new to the question does the research. It reads that decision
 last, after it wrote down its own conclusion, because whoever knows the decision tends to confirm it.
