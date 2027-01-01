@@ -112,9 +112,9 @@ internal sealed class ClongDualDispatchRewriter : GeneratedCodeRewriter
         var importReturnType = clongReturnType is null ? method.ReturnType : SyntaxFactory.IdentifierName(clongReturnType);
         var arguments = string.Join(", ", method.ParameterList.Parameters.Select(p => GetNativeTypeName(p) switch
         {
-            "SDL_threadID" or "unsigned long" => $"new CULong((nuint){p.Identifier.ValueText})",
-            "long" => $"new CLong((nint){p.Identifier.ValueText})",
-            _ => p.Identifier.ValueText,
+            "SDL_threadID" or "unsigned long" => $"new CULong((nuint){p.Identifier.Text})",
+            "long" => $"new CLong((nint){p.Identifier.Text})",
+            _ => p.Identifier.Text,
         }));
         var call = $"{name}_CLong({arguments})";
         var returnStatement = (IsVoid(method.ReturnType), clongReturnType) switch
@@ -193,9 +193,9 @@ internal sealed class ClongDualDispatchRewriter : GeneratedCodeRewriter
         string BuildCallArgumentList(string signedLongType, string unsignedLongType) =>
             string.Join(", ", method.ParameterList.Parameters.Select(p => GetNativeTypeName(p) switch
             {
-                "SDL_threadID" or "unsigned long" => $"({unsignedLongType}){p.Identifier.ValueText}",
-                "long" => $"({signedLongType}){p.Identifier.ValueText}",
-                _ => p.Identifier.ValueText,
+                "SDL_threadID" or "unsigned long" => $"({unsignedLongType}){p.Identifier.Text}",
+                "long" => $"({signedLongType}){p.Identifier.Text}",
+                _ => p.Identifier.Text,
             }));
 
         MemberDeclarationSyntax BuildHelperDllImport(string suffix, string ridReturnType, ParameterListSyntax parameterList)

@@ -1557,6 +1557,9 @@ namespace Janset.SDL2
         public static double SDL_log10(double x) { }
         public static float SDL_log10f(float x) { }
         public static float SDL_logf(float x) { }
+        public static long SDL_lround(double x) { }
+        public static long SDL_lroundf(float x) { }
+        public static unsafe byte* SDL_ltoa(long value, byte* str, int radix) { }
         public static nint SDL_malloc(nuint size) { }
         public static int SDL_memcmp(nint s1, nint s2, nuint len) { }
         public static nint SDL_memcpy(nint dst, nint src, nuint len) { }
@@ -1591,7 +1594,9 @@ namespace Janset.SDL2
         public static unsafe byte* SDL_strstr(byte* haystack, byte* needle) { }
         public static unsafe double SDL_strtod(byte* str, byte** endp) { }
         public static unsafe byte* SDL_strtokr(byte* s1, byte* s2, byte** saveptr) { }
+        public static unsafe long SDL_strtol(byte* str, byte** endp, int @base) { }
         public static unsafe long SDL_strtoll(byte* str, byte** endp, int @base) { }
+        public static unsafe ulong SDL_strtoul(byte* str, byte** endp, int @base) { }
         public static unsafe ulong SDL_strtoull(byte* str, byte** endp, int @base) { }
         public static unsafe byte* SDL_strupr(byte* str) { }
         public static double SDL_tan(double x) { }
@@ -1602,6 +1607,7 @@ namespace Janset.SDL2
         public static float SDL_truncf(float x) { }
         public static unsafe byte* SDL_uitoa(uint value, byte* str, int radix) { }
         public static unsafe byte* SDL_ulltoa(ulong value, byte* str, int radix) { }
+        public static unsafe byte* SDL_ultoa(ulong value, byte* str, int radix) { }
         public static unsafe nuint SDL_utf8strlcpy(byte* dst, byte* src, nuint dst_bytes) { }
         public static nuint SDL_utf8strlen(System.ReadOnlySpan<byte> str) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(1)]

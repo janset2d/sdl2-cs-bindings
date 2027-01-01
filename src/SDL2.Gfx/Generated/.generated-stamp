@@ -40,7 +40,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:ec31340ecd4966eb135f38b35077e04e75cd4152c70f51bfac6816de1699cab5",
+  "config_fingerprint": "sha256:6b5582c2b1d606aa90050d96bec96e9b50adac4f90648f720ec4216e57c3fa31",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -154,7 +154,7 @@
         },
         {
           "name": "SDL_iconv_t",
-          "reason": "The BCL replaces it: SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
+          "reason": "An Encoding object of .NET replaces SDL_iconv_open/close/iconv/iconv_string. SDL2-CS skips the family, Silk.NET has it. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
         },
         {
           "header": "SDL_timer.h",
@@ -790,7 +790,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/CallbackSignature.cs": "sha256:fc36e4f7cd5ce7e81ab7dfd6dce5415b03fcb06d81b79b31712f118103ca1752",
     "build/_build/Targets/GenerateBindings/PostProcess/CallbackSlot.cs": "sha256:e8efa95df7dafe767d6aadc4bdddab36edbf604aeaa8438f77ba86b72bdc3a5d",
     "build/_build/Targets/GenerateBindings/PostProcess/CallbackSlots.cs": "sha256:fb4690ebfbdd93d524475e81b90ef9cb0c2389e369116e38a58e98cbc297d271",
-    "build/_build/Targets/GenerateBindings/PostProcess/ClongDualDispatchRewriter.cs": "sha256:947d766bce04236414a5dd97851b418f9f1782b8886ce46211b3451627fd59d1",
+    "build/_build/Targets/GenerateBindings/PostProcess/ClongDualDispatchRewriter.cs": "sha256:137744bd474365bc56c0c519ef20885407215c296316f1507a6ad91e1f37c872",
     "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTyping.cs": "sha256:4b2393310601444c9abf21f0328d0369c87709834caff626aecfb756c78cb183",
     "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTypingRewriter.cs": "sha256:16da67af0874edc81d33361bcca916f764ffde92aaf4020e58833a2c5c4e1018",
     "build/_build/Targets/GenerateBindings/PostProcess/Config/FamilyConfig.cs": "sha256:79047a04b1b00ea627f4e70766be7d0ecf53367b61cd77abc1d5050419e3fb32",
@@ -844,7 +844,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Gfx/SDL2.Gfx.csproj": "sha256:efa22f86b5f61d27871cef33dc55fb3011ffaeca29b83ed6d5836bec3d933e32"
   },
-  "generator_source_fingerprint": "sha256:513468ab60270fbaee8cad24cb36f20c328c0b6bc114036015795b15f3da4a5d",
+  "generator_source_fingerprint": "sha256:7078c034382df87217f05bba97efff43ec79839c61a5921ee6bf02935c1c84dc",
   "header_count": 4,
   "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
   "header_input_count": 106,

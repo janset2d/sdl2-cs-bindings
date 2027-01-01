@@ -340,6 +340,32 @@ namespace Janset.SDL2
         [return: NativeTypeName("char *")]
         public static partial byte* SDL_uitoa([NativeTypeName("unsigned int")] uint value, [NativeTypeName("char *")] byte* str, int radix);
 
+        [return: NativeTypeName("char *")]
+        public static byte* SDL_ltoa([NativeTypeName("long")] long value, [NativeTypeName("char *")] byte* str, int radix)
+        {
+            if (System.OperatingSystem.IsWindows() && (value < int.MinValue || value > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(value), value, "C long is 32 bits on Windows.");
+            return SDL_ltoa_CLong(new CLong((nint)value), str, radix);
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_ltoa")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("char *")]
+        private static partial byte* SDL_ltoa_CLong([NativeTypeName("long")] CLong value, [NativeTypeName("char *")] byte* str, int radix);
+
+        [return: NativeTypeName("char *")]
+        public static byte* SDL_ultoa([NativeTypeName("unsigned long")] ulong value, [NativeTypeName("char *")] byte* str, int radix)
+        {
+            if (System.OperatingSystem.IsWindows() && value > uint.MaxValue)
+                throw new System.ArgumentOutOfRangeException(nameof(value), value, "C long is 32 bits on Windows.");
+            return SDL_ultoa_CLong(new CULong((nuint)value), str, radix);
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_ultoa")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("char *")]
+        private static partial byte* SDL_ultoa_CLong([NativeTypeName("unsigned long")] CULong value, [NativeTypeName("char *")] byte* str, int radix);
+
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         [return: NativeTypeName("char *")]
@@ -376,6 +402,28 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial double SDL_atof([NativeTypeName("const char *")] byte* str);
+
+        [return: NativeTypeName("long")]
+        public static long SDL_strtol([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base)
+        {
+            return SDL_strtol_CLong(str, endp, @base).Value;
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_strtol")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("long")]
+        private static partial CLong SDL_strtol_CLong([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base);
+
+        [return: NativeTypeName("unsigned long")]
+        public static ulong SDL_strtoul([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base)
+        {
+            return SDL_strtoul_CLong(str, endp, @base).Value;
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_strtoul")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("unsigned long")]
+        private static partial CULong SDL_strtoul_CLong([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
@@ -535,6 +583,28 @@ namespace Janset.SDL2
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
         public static partial float SDL_roundf(float x);
+
+        [return: NativeTypeName("long")]
+        public static long SDL_lround(double x)
+        {
+            return SDL_lround_CLong(x).Value;
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_lround")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("long")]
+        private static partial CLong SDL_lround_CLong(double x);
+
+        [return: NativeTypeName("long")]
+        public static long SDL_lroundf(float x)
+        {
+            return SDL_lroundf_CLong(x).Value;
+        }
+
+        [LibraryImport("SDL2", EntryPoint = "SDL_lroundf")]
+        [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+        [return: NativeTypeName("long")]
+        private static partial CLong SDL_lroundf_CLong(float x);
 
         [LibraryImport("SDL2")]
         [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
