@@ -27,8 +27,10 @@ public sealed class NativeExportsAbiTests
     [Arguments(typeof(SDL_net))]
     public async Task Library_Should_Show_Every_Imported_Function_And_None_Of_Its_Dependencies(Type bindings)
     {
+        ArgumentNullException.ThrowIfNull(bindings);
         var imports = bindings
-            .GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+            .GetTypeInfo()
+            .DeclaredMethods
             .Select(method => (Method: method, Import: method.GetCustomAttribute<DllImportAttribute>()))
             .Where(item => item.Import is not null && IsForThisSystem(item.Method))
             .Select(item => (item.Method.Name, Entry: item.Import!.EntryPoint ?? item.Method.Name, Library: item.Import.Value))
