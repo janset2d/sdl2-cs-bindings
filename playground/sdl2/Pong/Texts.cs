@@ -44,7 +44,7 @@ internal sealed class Texts : IDisposable
 
     private SDL_Texture Make(TTF_Font font, string text)
     {
-        // A surface lies in normal memory, a texture in the memory of the graphics card. Only a texture can be drawn.
+        // A surface lies in normal memory, a texture in the memory of the graphics card. The renderer draws only textures.
         var surface = SDL_ttf.TTF_RenderUTF8_Blended(font, text, new SDL_Color { r = 240, g = 240, b = 240, a = 255 });
         var texture = SDL_CreateTextureFromSurface(_renderer, surface);
         SDL_FreeSurface(surface);

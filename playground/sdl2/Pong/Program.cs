@@ -13,7 +13,7 @@ const int Height = Game.Height;
 
 Console.WriteLine($"Janset.SDL2.Core {FileVersionInfo.GetVersionInfo(typeof(SDL).Assembly.Location).ProductVersion}");
 
-if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0 || SDL_ttf.TTF_Init() != 0)
+if (SDL_Init(SDL_INIT_VIDEO) != 0 || SDL_ttf.TTF_Init() != 0)
 {
     Console.Error.WriteLine($"SDL could not start: {SDL_GetError()}");
     return 1;
@@ -24,12 +24,18 @@ var window = SDL_CreateWindow(
     SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Width, Height,
     SDL_WindowFlags.SDL_WINDOW_RESIZABLE);
 
+if (window == default)
+{
+    Console.Error.WriteLine($"No window: {SDL_GetError()}");
+    return 1;
+}
+
 // PRESENTVSYNC makes SDL_RenderPresent wait for the screen, so the loop does not run as fast as the processor can.
 var renderer = SDL_CreateRenderer(window, -1, SDL_RendererFlags.SDL_RENDERER_PRESENTVSYNC);
 
-if (window == default || renderer == default)
+if (renderer == default)
 {
-    Console.Error.WriteLine($"No window: {SDL_GetError()}");
+    Console.Error.WriteLine($"No renderer: {SDL_GetError()}");
     return 1;
 }
 
@@ -68,7 +74,7 @@ while (running)
                 case SDL_KeyCode.SDLK_ESCAPE:
                     running = false;
                     break;
-                case SDL_KeyCode.SDLK_SPACE:
+                case SDL_KeyCode.SDLK_SPACE when e.key.repeat == 0:
                     game.Serve();
                     break;
             }

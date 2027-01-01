@@ -13,6 +13,12 @@ internal sealed class Game(Sounds sounds)
     private const float PaddleSpeed = 480;
     private const float ServeSpeed = 380;
 
+    // A faster ball could jump over a paddle between two pictures.
+    private const float MaxBallSpeed = 1000;
+
+    // The computer is slower than a person, or nobody could beat it.
+    private const float ComputerSpeed = 0.5f;
+
     private float _leftY = (Height - PaddleHeight) / 2f;
     private float _rightY = (Height - PaddleHeight) / 2f;
     private float _speedX;
@@ -65,7 +71,7 @@ internal sealed class Game(Sounds sounds)
         }
 
         _leftY = MovePaddle(_leftY, left * seconds);
-        _rightY = MovePaddle(_rightY, right * seconds * (_computerPlays ? 0.75f : 1));
+        _rightY = MovePaddle(_rightY, right * seconds * (_computerPlays ? ComputerSpeed : 1));
 
         BallX += _speedX * seconds;
         BallY += _speedY * seconds;
@@ -113,8 +119,8 @@ internal sealed class Game(Sounds sounds)
 
     private void Return(float paddleY)
     {
-        // Each hit makes the ball 5 % faster. The place where it meets the paddle decides the angle.
-        _speedX *= -1.05f;
+        // Each hit makes the ball 5 % faster, up to the limit. The place where it meets the paddle decides the angle.
+        _speedX = Math.Clamp(_speedX * -1.05f, -MaxBallSpeed, MaxBallSpeed);
         _speedY = (BallY - (paddleY + PaddleHeight / 2f)) * 7;
         sounds.Paddle();
     }

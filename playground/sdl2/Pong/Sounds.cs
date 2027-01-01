@@ -16,7 +16,11 @@ internal sealed class Sounds : IDisposable
     {
         // One channel of signed 16-bit numbers in the byte order of this machine.
         var wanted = new SDL_AudioSpec { freq = SamplesPerSecond, format = AUDIO_S16SYS, channels = 1, samples = 512 };
-        _device = SDL_OpenAudioDevice(null, 0, wanted, out _, 0);
+
+        if (SDL_InitSubSystem(SDL_INIT_AUDIO) == 0)
+        {
+            _device = SDL_OpenAudioDevice(null, 0, wanted, out _, 0);
+        }
 
         if (_device == 0)
         {
