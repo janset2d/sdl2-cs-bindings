@@ -184,23 +184,27 @@ jobs:
           name: clone-reports
           path: artifacts/clones
           if-no-files-found: ignore
-      - name: Format check all projects at once
+      - name: Whitespace check all projects at once
         if: ${{ !cancelled() }}
         run: |
           dotnet new sln --name Lint --output "$RUNNER_TEMP"
           dotnet sln "$RUNNER_TEMP/Lint.slnx" add --include-references false ${{ env.LINT_PROJECTS }}
           dotnet restore "$RUNNER_TEMP/Lint.slnx"
           dotnet format whitespace "$RUNNER_TEMP/Lint.slnx" --verify-no-changes --no-restore --exclude external
-          dotnet format style "$RUNNER_TEMP/Lint.slnx" --verify-no-changes --no-restore --severity warn --exclude external
+      - name: Style check all projects at once
+        if: ${{ !cancelled() }}
+        run: dotnet format style "$RUNNER_TEMP/Lint.slnx" --verify-no-changes --no-restore --severity warn --exclude external
       - name: Build all projects with analyzers
         if: ${{ !cancelled() }}
         run: dotnet build "$RUNNER_TEMP/Lint.slnx" -c Release
       - run: dotnet build tools.cs -c Release
+        if: ${{ !cancelled() }}
       - name: Build the playground with the packages of nuget.org
         if: ${{ !cancelled() }}
         working-directory: playground/sdl2/Pong
         run: dotnet build
       - run: dotnet test --project build/analyzers/Janset.CodeStyle.Analyzers.Tests/Janset.CodeStyle.Analyzers.Tests.csproj -c Release --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
+        if: ${{ !cancelled() }}
         timeout-minutes: 10
       - name: Keep the dump of a test host that hung
         if: failure()

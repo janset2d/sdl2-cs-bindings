@@ -81,17 +81,17 @@ public sealed partial class PipelineStepsGateTests
     public async Task PullRequest_Should_Check_The_Generation_And_The_Native_Packages()
     {
         var ci = Commands(".github/workflows/ci.yml").ReplaceLineEndings("\n");
-        const string onlyPullRequests = "\n    if: github.event_name == 'pull_request'";
+        const string onlyPullRequests = "\n    if: github.event_name == 'pull_request'\n";
         const string diff = "name: Compare with the committed files\n        run: |\n          git add --intent-to-add src\n          git diff --exit-code --stat -p HEAD -- src";
         const string check = "timeout-minutes: 20\n        run: dotnet run --file tools.cs -- check-native-packages";
-        await Assert.That(Steps(Job(ci, "generation"))).Contains(diff);
+        var generation = Steps(Job(ci, "generation")).ToArray();
+        await Assert.That(generation).Contains(diff);
+        await Assert.That(generation.Select(step => Pin().Replace(step, string.Empty))).Contains(KeepDump("generation"));
         var native = Job(ci, "native-packages");
         await Assert.That(native).Contains(onlyPullRequests);
-        var steps = Steps(native.Replace(onlyPullRequests, string.Empty, StringComparison.Ordinal)).ToArray();
+        var steps = Steps(native.Replace(onlyPullRequests, "\n", StringComparison.Ordinal)).ToArray();
         await Assert.That(steps).Contains(check);
-        await Assert.That(steps.SkipWhile(step => step != check).Select(step => Pin().Replace(step, string.Empty))).Contains(
-            "name: Keep the dump of a test host that hung\n        if: failure()\n        " +
-            "uses: actions/upload-artifact\n        with:\n          name: hang-native-packages\n          path: '**/TestResults/*_hang.*'\n          if-no-files-found: ignore");
+        await Assert.That(steps.SkipWhile(step => step != check).Select(step => Pin().Replace(step, string.Empty))).Contains(KeepDump("native-packages"));
         await Assert.That(string.Join('\n', steps)).Matches(@"failure\(\)\s+run: mkdir -p (artifacts/linux-runtime-smoke) && sudo chown -R ""\$\(id -u\)"" \1\nname: Keep the");
     }
 
@@ -103,6 +103,9 @@ public sealed partial class PipelineStepsGateTests
         await Assert.That(Job(release, "check-inputs")).Contains("if: ${{ inputs.publish-staging && inputs.publish-public }}").And.Contains("exit 1");
         await Assert.That(Job(release, "build-cake-host")).Contains("needs: [check-inputs]");
     }
+
+    private static string KeepDump(string job) => "name: Keep the dump of a test host that hung\n        if: failure()\n        " +
+        $"uses: actions/upload-artifact\n        with:\n          name: hang-{job}\n          path: '**/TestResults/*_hang.*'\n          if-no-files-found: ignore";
 
     private static string Job(string workflow, string name) => JobStart().Split(workflow).Single(job => job.StartsWith($"{name}:", StringComparison.Ordinal));
 
