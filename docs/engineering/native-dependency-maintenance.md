@@ -1,6 +1,6 @@
 # Native Dependency Maintenance
 
-Date: 2026-12-30
+Date: 2027-01-02
 
 [Native build](../architecture/native-build.md) owns linkage, codecs, Unix identity and builder policy.
 This guide owns dependency and overlay procedures. Run native work in a provisioned checkout under
@@ -151,10 +151,19 @@ nm -D vcpkg_installed/x64-linux-hybrid/lib/libSDL2_image.so
 nm -gU vcpkg_installed/x64-osx-hybrid/lib/libSDL2_image.dylib
 ```
 
-Verify public satellite entry points remain visible, particularly gfx after a new version. Inspect
-unexpected `deflate`, `png_read`, `FT_`, `WebP_` and `op_` exports separately from closure leaks.
-[Native build](../architecture/native-build.md#unix-identity-and-visibility) owns the platform risk
-distinction. Check the installed links against the real file and compare its bytes with the packaged
+[NativeExportsAbiTests](../../tests/abi-tests/NativeExportsAbiTests.cs) compares the exports with the imports of the bindings, in
+`ci-sim` and in the release run. [Native build](../architecture/native-build.md#unix-identity-and-visibility) owns the rule. When it is red:
+
+- **A function of ours is missing:** look for a build option or a feature that leaves it out on this system. On macOS, compare its
+  name with the pattern of its port in the [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake).
+- **A foreign function is visible:** look for the linker option in `build.ninja` of the port, below `external/vcpkg/buildtrees`. If it is
+  there, the function is compiled into the library itself. Then the port needs a list of the functions to show, as SDL3_ttf has one.
+  Play a file of each codec again after the repair.
+
+The test knows one function of each dependency that showed itself, and finds no other. Whoever adds a static dependency adds one of its
+functions there and reads the whole list once with the commands above.
+
+Check the installed links against the real file and compare its bytes with the packaged
 copy. Check any forwarding library separately against the naming rule there.
 
 For review, record upstream byte comparisons, pristine-source patch checks, preflight results,

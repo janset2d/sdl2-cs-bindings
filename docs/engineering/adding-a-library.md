@@ -1,6 +1,6 @@
 # Adding a Library
 
-Date: 2026-12-31
+Date: 2027-01-02
 
 The steps that bring one more SDL library through the whole pipeline: vcpkg, manifest, generator, packages, tests, CI. Each step ends
 with a command that proves it. The pages that a step links own their rules; this page owns the order, the proofs and the places that
@@ -24,7 +24,7 @@ git grep -il gfx -- ':!external' ':!*.g.cs' ':!*/.generated-stamp'
 ## 1. Native library
 
 Follow the first two steps of [Add a satellite family](native-dependency-maintenance.md#add-a-satellite-family): the port with its version in `vcpkg.json`,
-the port matcher of the triplets, then `library_manifests` and `package_families` in the [manifest](../../build/manifest.json).
+the port matcher of the triplets and its line for macOS, then `library_manifests` and `package_families` in the [manifest](../../build/manifest.json).
 
 ```pwsh
 dotnet run --file tools.cs -- build --target EnsureVcpkgDependencies --rid win-x64
@@ -103,6 +103,7 @@ that is missing in them.** The last column is how you see today that the check c
 | Native smoke | `find_package` and the link list in `CMakeLists.txt`, and a call in `main.c` of the [C program](../../tests/smoke-tests/native-smoke/) | **Silent.** The log of the stage prints a section for the library |
 | Native layout | `binding_layout.c`, `binding_layout.inc` and `binding_macros.inc` of the same program; [mappings](../../tests/layout-proof/LayoutMappings.cs) and macro owner of the layout proof, and its project | **Silent.** `grep -c SDL2_net artifacts/binding-layout/win-x64/native.json` is not 0. A row on one side alone fails |
 | API text | [Project](../../tests/api-snapshot/ApiSnapshot.csproj), asset list, class list, baseline | **Silent.** Its output names `(Net)`, and there is a baseline for the library |
+| Exports | The class and one function of each new static dependency in [NativeExportsAbiTests](../../tests/abi-tests/NativeExportsAbiTests.cs) | **Silent.** Its output names the class |
 | ABI | [Project](../../tests/abi-tests/AbiTests.csproj), `LoadedLibraryAbiTests`, `GuardedBuffers`, version macros | **Silent** until the project knows it. The spans of the manifest then fail without an entry in `GuardedBuffers` |
 | Packages | The version in [Janset.Smoke.props](../../build/msbuild/Janset.Smoke.props), the reference and its guard in `Janset.Smoke.targets`, the five [consumer projects](../../tests/smoke-tests/package-smoke/) that cover all families | It fails and names the project. **Silent** about the calls: add one to each of those programs and a test of behaviour to the consumer, which the [public preview](../architecture/packaging-and-release.md#promotion-gates) requires for each family |
 | Workflows | Two lists each in [ci.yml](../../.github/workflows/ci.yml) and [binding-checks.yml](../../.github/workflows/binding-checks.yml) | **Silent.** The four lists name the project |
