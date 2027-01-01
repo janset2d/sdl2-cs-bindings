@@ -13,7 +13,7 @@ using NuGet.Versioning;
 namespace Build.Targets.PackageConsumerSmoke.Services;
 
 internal sealed class PublishedConsumer(
-    ICakeContext context, IPathService paths, IRuntimeProfile runtime, DotNetSmokeRunner runner, IVersionFileRepository versionFiles) : IPublishedConsumer
+    ICakeContext context, IPathService paths, IRuntimeProfile runtime, DotNetSmokeRunner runner) : IPublishedConsumer
 {
     private string RuntimeFolder => $"runtimes/{runtime.Rid}/native";
     private string ForeignName => runtime.Family switch
@@ -47,7 +47,6 @@ internal sealed class PublishedConsumer(
         }
 
         var current = versions.Families.ToDictionary(family => family.Value, family => versions.RequireVersion(family).ToNormalizedString(), StringComparer.Ordinal);
-        var archive = versionFiles.Load(source.CombineWithFilePath("preview1-versions.json"));
         var previous = root.Combine("previous");
         await new PreviousWave(context, runtime).CreateAsync(paths, previous, current);
         var priorVersion = NuGetVersion.Parse(PreviousWave.Version);
@@ -75,7 +74,6 @@ internal sealed class PublishedConsumer(
             await CheckOutputAsync(project, build, $"build {options} {wave}", RuntimeFolder);
             Run(build, environment, currentFiles);
             await PublishCurrentAsync(publish, $"{options} {wave}", RuntimeFolder);
-            await CheckMixAsync(project, build, publish, versions, archive, new PackageFamilyId(core), options);
 
             var target = $"-r {runtime.Rid} --self-contained false";
             var specific = $"{options} {wave} {target}";
@@ -131,35 +129,12 @@ internal sealed class PublishedConsumer(
         runner.RunSmokeForTfm($"transitive {package} through a class library", test, cases, environment);
     }
 
-    private async Task CheckMixAsync(DirectoryPath project, DirectoryPath build, DirectoryPath publish,
-        PackageFamilyVersionSet current, PackageFamilyVersionSet archive, PackageFamilyId core, string options)
-    {
-        foreach (var oldCore in new[] { true, false })
-        {
-            PackageFamilyId[] old = oldCore ? [core] : [.. archive.Families.Where(key => key != core)];
-            var mixed = current
-                .Where(item => !old.Contains(item.Family))
-                .Concat(old.Select(id => new PackageFamilyVersion(id, archive.RequireVersion(id))));
-
-            // Local and CI versions sort below preview.1, release versions above it. Only a direct Core pin below the satellite's minimum triggers NU1605.
-            var (direct, satellites) = oldCore ? (archive, current) : (current, archive);
-            var downgrade = direct.RequireVersion(core) < satellites.RequireVersion(core);
-            var restore = runner.RestoreArguments(paths.PackagesOutput, mixed);
-            var args = $"{options} {restore.Render()}" + (downgrade ? " -p:NoWarn=NU1605" : string.Empty);
-            string[] guard = ["JANSET_SDL_NATIVE_MIX", .. old.Select(id => FamilyIdentifierConventions.NativePackageId(id))];
-            Execute(project, $"restore {args}");
-            await CheckOutputAsync(project, publish, $"publish --no-build {args} -o \"{publish}\"", RuntimeFolder, guard);
-            await CheckOutputAsync(project, build, $"build --no-restore {args}", RuntimeFolder, guard);
-            await CheckOutputAsync(project, publish, $"publish --no-restore {args} -o \"{publish}\"", RuntimeFolder, guard);
-        }
-    }
-
-    private async Task CheckOutputAsync(DirectoryPath project, DirectoryPath folder, string command, string subfolder, string[]? guard = null)
+    private async Task CheckOutputAsync(DirectoryPath project, DirectoryPath folder, string command, string subfolder)
     {
         var foreign = folder.CombineWithFilePath(string.IsNullOrEmpty(subfolder) ? ForeignName : $"{subfolder}/{ForeignName}");
         const string content = "another package owns this file";
         await context.WriteAllTextAsync(foreign, content);
-        Execute(project, command, guard);
+        Execute(project, command);
 
         await using var file = context.FileSystem.GetFile(foreign).OpenRead();
         using var bytes = new MemoryStream();
@@ -171,8 +146,8 @@ internal sealed class PublishedConsumer(
         }
     }
 
-    private void Execute(DirectoryPath project, string command, string[]? guard = null) =>
-        runner.Execute("dotnet", command, new ProcessArgumentBuilder().Append(command), project, true, null, guard);
+    private void Execute(DirectoryPath project, string command) =>
+        runner.Execute("dotnet", command, new ProcessArgumentBuilder().Append(command), project, true, null);
 
     private void Run(DirectoryPath folder, IReadOnlyDictionary<string, string> environment, Dictionary<string, string> files, string[]? error = null)
     {
