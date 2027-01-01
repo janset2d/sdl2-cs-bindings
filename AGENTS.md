@@ -105,6 +105,7 @@ exists; dated research is evidence and may hold superseded positions.
 | Analyzer, formatting and performance questions; refresh of packages, SDK, tools or pins | [`quality-gates.md`](docs/engineering/quality-gates.md), [workflow](docs/engineering/workflow.md#dependency-refresh) |
 | Leading several agents, briefing one, working or reviewing as one | [Delegated work](docs/engineering/workflow.md#delegated-work) |
 | Documentation, ADRs, repository workflow | [`documentation.md`](docs/engineering/documentation.md), [`workflow.md`](docs/engineering/workflow.md), [Decision records](docs/adr/README.md) |
+| Sample programs | [Playground](playground/README.md), [ADR-0001](docs/adr/0001-d3seg-and-package-first.md) |
 | Consumer documentation, [`README.md`](README.md) | [`documentation.md`](docs/engineering/documentation.md) (Consumer documentation) |
 | Domain terms | [`GLOSSARY.md`](GLOSSARY.md) |
 | What comes next, and where each fact about work belongs | The [project board](https://github.com/orgs/janset2d/projects/1), then the issue; [Where work stands](docs/engineering/workflow.md#where-work-stands) |

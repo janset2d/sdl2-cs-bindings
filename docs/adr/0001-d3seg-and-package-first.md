@@ -1,6 +1,6 @@
 # ADR-001: D-3seg Versioning + Package-First Consumer Contract
 
-Date: 2026-05-05
+Date: 2027-01-01
 
 Status: accepted
 - **Supersedes:** an earlier 2026-04-18 ADR-001 retired during the 2026-05-04 docs cleanup. The earlier version covered three concerns; the third (`IArtifactSourceResolver` Cake abstraction) was retired in Phase Y when feed preparation moved to repo-root `tools.cs setup`. This lightweight version preserves the two normative decisions still active in code.
@@ -41,12 +41,13 @@ Out of scope for D-3seg. If a binding-only API break is required (e.g., a CppAst
 
 ## 2. Package-first consumer contract
 
-> All consumer-facing validation paths use packages; local vs remote changes only how the local feed is prepared.
+> All consumer-facing validation paths use packages; local vs remote changes only how the local feed is prepared. The playground is no validation path: by default it takes the published packages.
 
-- Every consumer-side csproj (smoke, sample, sandbox, future contributor projects) consumes Janset packages via `PackageReference` against a local folder feed.
+- Every consumer-side csproj (smoke, sandbox, future contributor projects) consumes Janset packages via `PackageReference` against a local folder feed.
+- The programs of the [playground](../../playground/) use `PackageReference` too, but take the newest wave from nuget.org, so a visitor runs them after a clone without `setup`. `-p:UseLocalPackages=true` gives them the local feed below instead.
 - No `ProjectReference` chain reaches from a consumer csproj into `src/native/`. The retired Source Mode mechanism (MSBuild `<Content>` injection from staging into consumer `bin/`) stays retired.
 - Local feed preparation lives in `tools.cs setup` (`--source=local | remote-github | remote-nuget`). The Cake build host has no role in feed preparation.
-- The local consumer override file `build/msbuild/Janset.Local.props` (gitignored) carries `<LocalPackageFeed>` plus per-family `<JansetSdl<N><Role>PackageVersion>` properties. It is imported conditionally by `build/msbuild/Janset.Smoke.props`.
+- The local consumer override file `build/msbuild/Janset.Local.props` (gitignored) carries `<LocalPackageFeed>` plus per-family `<JansetSdl<N><Role>PackageVersion>` properties. It is imported conditionally by `build/msbuild/Janset.Smoke.props`, and by the playground when its switch is on.
 
 ### What's locked
 

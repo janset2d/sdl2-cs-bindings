@@ -1,0 +1,14 @@
+<Project>
+  <!-- The settings of every program here. MSBuild stops at this file, so the strict rules of the repository do not apply. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Lets the programs start on a machine that has only a newer .NET. -->
+    <RollForward>Major</RollForward>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Your own settings, which git ignores. -->
+  <Import Project="Directory.Build.props.user" Condition="Exists('Directory.Build.props.user')" />
+</Project>

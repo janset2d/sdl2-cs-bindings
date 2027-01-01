@@ -1,0 +1,21 @@
+<Project>
+  <!-- The newest packages on nuget.org. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <JansetSdl2CorePackageVersion>2.32.0-preview.2</JansetSdl2CorePackageVersion>
+    <JansetSdl2GfxPackageVersion>1.1.0-preview.2</JansetSdl2GfxPackageVersion>
+    <JansetSdl2TtfPackageVersion>2.24.0-preview.2</JansetSdl2TtfPackageVersion>
+  </PropertyGroup>
+
+  <!-- With UseLocalPackages=true, the packages that were built on this machine take their place. -->
+  <Import Project="../build/msbuild/Janset.Local.props" Condition="'$(UseLocalPackages)' == 'true'" />
+  <PropertyGroup Condition="'$(UseLocalPackages)' == 'true'">
+    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(LocalPackageFeed)</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="Janset.SDL2.Core" Version="$(JansetSdl2CorePackageVersion)" />
+    <PackageVersion Include="Janset.SDL2.Gfx" Version="$(JansetSdl2GfxPackageVersion)" />
+    <PackageVersion Include="Janset.SDL2.Ttf" Version="$(JansetSdl2TtfPackageVersion)" />
+  </ItemGroup>
+</Project>
