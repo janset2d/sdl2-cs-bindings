@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
         with:
           args: -color
@@ -43,19 +43,22 @@ jobs:
     # A cold vcpkg cache builds the SDL libraries, whose headers the generator reads.
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 2
       - uses: ./.github/actions/dotnet-setup
-      - name: Install what the SDL libraries need to build
+      - &sdl_build_tools
+        name: Install what the SDL libraries need to build
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends autoconf automake autoconf-archive libtool nasm python3-jinja2 \
             libasound2-dev libpulse-dev libdbus-1-dev libibus-1.0-dev libudev-dev \
             libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev \
             libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgl-dev libgles-dev libdrm-dev libgbm-dev
-      - uses: ./.github/actions/vcpkg-setup
+      - &sdl_libraries
+        uses: ./.github/actions/vcpkg-setup
         with:
           platform-identity: ubuntu-24.04
           triplet: x64-linux-hybrid
@@ -70,10 +73,6 @@ jobs:
         run: |
           git add --intent-to-add src
           git diff --exit-code --stat -p HEAD -- src
-      - name: Check affected native packages on current glibc
-        if: github.event_name == 'pull_request'
-        timeout-minutes: 20
-        run: dotnet run --file tools.cs -- check-native-packages
       - name: Test the ClangSharp native reader
         if: ${{ !cancelled() }}
         timeout-minutes: 15
@@ -83,20 +82,41 @@ jobs:
           dotnet test --project build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj -c Release --test-parameter "binding-tool-root=$packages/clangsharppinvokegenerator.linux-x64/$pin/tools/any/linux-x64" --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
       - name: Keep the generation report
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: generation-report
           path: artifacts/binding-generation
           if-no-files-found: ignore
+      - name: Keep the dump of a test host that hung
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hang-generation
+          path: '**/TestResults/*_hang.*'
+          if-no-files-found: ignore
+
+  native-packages:
+    # Beside the generation, so that a pull request does not wait for both in turn.
+    name: Check affected native packages on current glibc
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - uses: ./.github/actions/dotnet-setup
+      - *sdl_build_tools
+      - *sdl_libraries
+      - timeout-minutes: 20
+        run: dotnet run --file tools.cs -- check-native-packages
       # The containers run as root, and only its owner can read a dump.
       - name: Give the container results to the runner
         if: failure()
         run: mkdir -p artifacts/linux-runtime-smoke && sudo chown -R "$(id -u)" artifacts/linux-runtime-smoke
       - name: Keep the dump of a test host that hung
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: hang-generation
+          name: hang-native-packages
           path: '**/TestResults/*_hang.*'
           if-no-files-found: ignore
 
@@ -121,7 +141,7 @@ jobs:
         src/SDL2.Core/SDL2.Core.csproj src/SDL2.Image/SDL2.Image.csproj src/SDL2.Gfx/SDL2.Gfx.csproj
         src/SDL2.Mixer/SDL2.Mixer.csproj src/SDL2.Ttf/SDL2.Ttf.csproj src/SDL2.Net/SDL2.Net.csproj
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/dotnet-setup
       - name: Build each library for net472 with Platform=x86
         shell: bash
@@ -145,9 +165,8 @@ jobs:
         tests/layout-proof/LayoutProof.csproj
         build/analyzers/Janset.CodeStyle.Analyzers/Janset.CodeStyle.Analyzers.csproj
         build/analyzers/Janset.CodeStyle.Analyzers.Tests/Janset.CodeStyle.Analyzers.Tests.csproj
-      FORMAT_EXCLUDE: external
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/dotnet-setup
       - run: dotnet tool restore
         id: tools
@@ -160,21 +179,22 @@ jobs:
           dotnet run --file tools.cs -- build --target VerifyClones
       - name: Keep the clone reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: clone-reports
           path: artifacts/clones
           if-no-files-found: ignore
-      - name: Restore, format check and build each project
-        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+      - name: Format check all projects at once
+        if: ${{ !cancelled() }}
         run: |
-          read -r -a format_exclude <<< "$FORMAT_EXCLUDE"
-          for p in $LINT_PROJECTS; do
-            dotnet restore "$p"
-            dotnet format whitespace "$p" --verify-no-changes --no-restore --exclude "${format_exclude[@]}"
-            dotnet format style "$p" --verify-no-changes --no-restore --severity warn --exclude "${format_exclude[@]}"
-            dotnet build "$p" -c Release --no-restore
-          done
+          dotnet new sln --name Lint --output "$RUNNER_TEMP"
+          dotnet sln "$RUNNER_TEMP/Lint.slnx" add --include-references false ${{ env.LINT_PROJECTS }}
+          dotnet restore "$RUNNER_TEMP/Lint.slnx"
+          dotnet format whitespace "$RUNNER_TEMP/Lint.slnx" --verify-no-changes --no-restore --exclude external
+          dotnet format style "$RUNNER_TEMP/Lint.slnx" --verify-no-changes --no-restore --severity warn --exclude external
+      - name: Build all projects with analyzers
+        if: ${{ !cancelled() }}
+        run: dotnet build "$RUNNER_TEMP/Lint.slnx" -c Release
       - run: dotnet build tools.cs -c Release
       - name: Build the playground with the packages of nuget.org
         if: ${{ !cancelled() }}
@@ -184,7 +204,7 @@ jobs:
         timeout-minutes: 10
       - name: Keep the dump of a test host that hung
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hang-lint
           path: '**/TestResults/*_hang.*'

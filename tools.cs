@@ -149,7 +149,7 @@ namespace Tools
             return code switch
             {
                 0 => 0,
-                1 => await SetupCommand.RunLocalAsync(root, noClean: true, installedByGeneration: true, cancellationToken),
+                1 => await SetupCommand.RunLocalAsync(root, noClean: true, librariesInstalled: true, cancellationToken),
                 _ => throw new InvalidOperationException(string.Create(CultureInfo.CurrentCulture, $"git diff exited with {code}: {error}")),
             };
         }
@@ -165,7 +165,7 @@ namespace Tools
             var source = settings.Source.Trim().ToLowerInvariant();
             return source switch
             {
-                "local" => await RunLocalAsync(await Shared.ResolveRepoRootAsync(), settings.NoClean, installedByGeneration: false, cancellationToken),
+                "local" => await RunLocalAsync(await Shared.ResolveRepoRootAsync(), settings.NoClean, librariesInstalled: false, cancellationToken),
                 "remote-github" or "remote-nuget" => await RunRemoteAsync(source, settings.Wave, cancellationToken),
                 _ => FailUnknownSource(source),
             };
@@ -177,7 +177,7 @@ namespace Tools
             return 64;
         }
 
-        internal static async Task<int> RunLocalAsync(string repoRoot, bool noClean, bool installedByGeneration, CancellationToken cancellationToken)
+        internal static async Task<int> RunLocalAsync(string repoRoot, bool noClean, bool librariesInstalled, CancellationToken cancellationToken)
         {
             var hostRid = Shared.ResolveHostRid();
             var families = await Shared.GetConcreteFamiliesAsync(repoRoot);
@@ -205,7 +205,7 @@ namespace Tools
             async Task<bool> RunStepAsync(string target, IReadOnlyList<string> arguments)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var passed = await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, target, ["--target", target, .. arguments], verbose: installedByGeneration);
+                var passed = await Shared.RunCakeStepWithLogAsync(results, repoRoot, logDir, target, ["--target", target, .. arguments], verbose: librariesInstalled);
                 cancellationToken.ThrowIfCancellationRequested();
                 return passed;
             }
@@ -222,7 +222,7 @@ namespace Tools
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
-            if (!installedByGeneration && !await RunStepAsync("EnsureVcpkgDependencies", ["--rid", hostRid]))
+            if (!librariesInstalled && !await RunStepAsync("EnsureVcpkgDependencies", ["--rid", hostRid]))
             {
                 return FinishSetup(results, totalStopwatch, 1);
             }
@@ -242,7 +242,7 @@ namespace Tools
                 return FinishSetup(results, totalStopwatch, 1);
             }
 
-            var verified = installedByGeneration
+            var verified = librariesInstalled
                 ? await RunStepAsync("LinuxRuntimeSmoke", ["--rid", hostRid, "--versions-file", versionsPath])
                 : await VerifyLocalPackagesAsync(repoRoot, families, versionsPath);
             return FinishSetup(results, totalStopwatch, verified ? 0 : 1);

@@ -91,7 +91,7 @@ jobs:
     needs: [build-cake-host]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 0
@@ -112,7 +112,7 @@ jobs:
           --explicit-versions "${{ inputs.explicit-versions }}"
           --versions-file ${{ env.VERSIONS_FILE }}
       - name: Upload versions.json
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: resolve-versions-output
           path: artifacts/resolve-versions/versions.json
@@ -125,13 +125,13 @@ jobs:
     needs: [build-cake-host, resolve-versions]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
       - uses: ./.github/actions/cake-host
       - name: Download versions.json
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: resolve-versions-output
           path: artifacts/resolve-versions
@@ -154,7 +154,7 @@ jobs:
       destinations: ${{ steps.matrix.outputs.destinations }}
       producer: ${{ steps.matrix.outputs.producer }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
@@ -163,7 +163,7 @@ jobs:
         id: matrix
         run: dotnet ./cake-host/Build.dll --target GenerateMatrix --rid win-x64
       - name: Upload matrix artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: generate-matrix-output
           path: artifacts/matrix/runtimes.json
@@ -180,7 +180,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.container_image }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           fetch-depth: 0
@@ -226,13 +226,13 @@ jobs:
           --rid ${{ matrix.rid }}
       - name: Upload layout evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: binding-layout-${{ matrix.rid }}
           path: artifacts/binding-layout/${{ matrix.rid }}
           retention-days: 7
       - name: Upload harvest output
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: harvest-output-${{ matrix.rid }}
           path: artifacts/harvest_output
@@ -245,13 +245,13 @@ jobs:
     needs: [build-cake-host, harvest]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
       - uses: ./.github/actions/cake-host
       - name: Download every RID's harvest output
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: harvest-output-*
           path: artifacts/harvest_output
@@ -261,7 +261,7 @@ jobs:
           dotnet ./cake-host/Build.dll
           --target ConsolidateHarvest
       - name: Upload consolidated harvest
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: consolidated-harvest-output
           path: artifacts/harvest_output
@@ -278,18 +278,18 @@ jobs:
     outputs:
       packages-id: ${{ steps.packages.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
       - uses: ./.github/actions/cake-host
       - name: Download consolidated harvest
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: consolidated-harvest-output
           path: artifacts/harvest_output
       - name: Download versions.json
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: resolve-versions-output
           path: artifacts/resolve-versions
@@ -300,7 +300,7 @@ jobs:
           --versions-file ${{ env.VERSIONS_FILE }}
       - name: Upload nupkg artifacts
         id: packages
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nupkg-output
           path: artifacts/packages/
@@ -308,7 +308,7 @@ jobs:
       - name: Run NativeArchives
         run: dotnet ./cake-host/Build.dll --target NativeArchives --versions-file ${{ env.VERSIONS_FILE }}
       - name: Upload native archives
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-archives
           path: artifacts/native-archives/
@@ -325,7 +325,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.container_image }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
       # Cake owns Framework hosting and x86 runtime setup.
@@ -337,12 +337,12 @@ jobs:
         with:
           rid: ${{ matrix.rid }}
       - name: Download nupkg artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.pack.outputs.packages-id }}
           path: artifacts/packages
       - name: Download versions.json
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: resolve-versions-output
           path: artifacts/resolve-versions
@@ -359,19 +359,19 @@ jobs:
     outputs:
       consumer-id: ${{ steps.consumer.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/dotnet-setup
       - uses: ./.github/actions/cake-host
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.pack.outputs.packages-id }}
           path: artifacts/packages
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: resolve-versions-output
           path: artifacts/resolve-versions
       - run: dotnet ./cake-host/Build.dll --target PublishCrossPlatformConsumer --versions-file ${{ env.VERSIONS_FILE }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: consumer
         with:
           name: consumer-from-windows
@@ -386,19 +386,19 @@ jobs:
       matrix: ${{ fromJson(needs.generate-matrix.outputs.destinations) }}
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/dotnet-setup
       - uses: ./.github/actions/cake-host
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.pack.outputs.packages-id }}
           path: artifacts/packages
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.publish-on-windows.outputs.consumer-id }}
           path: artifacts/cross-publish/publish
       - run: dotnet ./cake-host/Build.dll --target RunPublishedConsumer --rid ${{ matrix.rid }}
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         with:
           name: resolve-versions-output
@@ -420,18 +420,18 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
       - uses: ./.github/actions/cake-host
       - name: Download nupkg artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.pack.outputs.packages-id }}
           path: artifacts/packages
       - name: Download versions.json
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: resolve-versions-output
           path: artifacts/resolve-versions
@@ -455,18 +455,18 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
       - uses: ./.github/actions/dotnet-setup
       - uses: ./.github/actions/cake-host
       - name: Download nupkg artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.pack.outputs.packages-id }}
           path: artifacts/packages
       - name: Download versions.json
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: resolve-versions-output
           path: artifacts/resolve-versions

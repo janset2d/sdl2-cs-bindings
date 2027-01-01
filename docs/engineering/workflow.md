@@ -1,6 +1,6 @@
 # Repository Workflow
 
-Date: 2026-12-31
+Date: 2027-01-01
 
 Claims, temporary work, Deviation and Documentation sessions are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -266,7 +266,7 @@ The [development guide](developing.md) owns the local procedures.
 
 ## Dependency refresh
 
-Refresh CPM packages, the SDK, dotnet tools, vcpkg pins and GitHub Action versions when the work touches them.
+Refresh CPM packages, the SDK, dotnet tools and vcpkg pins when the work touches them. [CI](quality-gates.md#ci) says how the actions of others are updated.
 Keep `rollForward: latestFeature` in [global.json](../../global.json).
 A refresh takes the latest stable versions; a prerelease arrives only with the
 work that needs it. It lands as one pull request with one commit per class, in this order, so a

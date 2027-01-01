@@ -9,7 +9,7 @@ runs:
       if: runner.os == 'Windows'
       shell: pwsh
       run: '"NUGET_PACKAGES=$env:RUNNER_TEMP\nuget-packages" >> $env:GITHUB_ENV'
-    - uses: actions/setup-dotnet@v6
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         global-json-file: global.json
         dotnet-version: 10.0.x

@@ -1,0 +1,15 @@
+# One pull request a month for the actions of others. Dependabot moves the commit and the version behind it.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # "/" holds the workflows only.
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

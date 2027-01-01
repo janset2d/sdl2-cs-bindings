@@ -263,11 +263,14 @@ names a folder or a file that is gone. The files of a submodule are not tracked 
 Markdown-only changes. It calls the reusable [build-host workflow](../../.github/workflows/build-cake-host.yml)
 and [binding checks](../../.github/workflows/binding-checks.yml); workflow lint runs alongside them.
 The binding checks refuse stale generation stamps and pack each family with package validation.
-The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
+The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds the feed-independent projects with analyzers, all in one solution that the job makes, runs analyzer tests, and builds `tools.cs`.
 It also builds the [playground](../../playground/) with the packages of nuget.org, from its own folder and under its own settings.
 Every job installs the same .NET: the SDK of `global.json` and the older one that we support.
 An `if` or a loop in a `run` block, another language than `bash` and `pwsh`, and a new script file fail the build-host suite; the
 [baseline](../../build/_build.Tests/Integration/RepositoryGates/workflow-scripts.baseline) names what is left, with the reason, and only shrinks.
+Every action of others, GitHub's own too, is pinned to its full commit with the exact version as a comment. Dependabot opens one pull request
+a month for all of them; an agent reads what changed and Deniz merges. Dependabot reads no `docker://` image, so that agent also compares
+actionlint in `ci.yml` with its newest release and moves it in the same pull request. A [gate test](../../build/_build.Tests/Integration/QualityGates/WorkflowRunnerGateTests.cs) refuses a tag.
 Every job in these workflows has a time limit. A test run that executes no test fails by itself. Checks that do not
 depend on each other also run after another one failed, so one run shows every failure.
 
@@ -288,8 +291,8 @@ The ordinary host suite follows the build-host workflow's analyzer switch. CI di
 and runs them in Lint. Release retains analysis by default. The generation job installs the SDL headers on Linux,
 generates every family, compares the result with the committed files and runs the native-reader suite.
 
-On affected pull requests, [check-native-packages](../../tools.cs) reuses the existing vcpkg installation on Linux x64 and tests only current glibc. Distribution builds still run `VerifyGlibcFloor`.
-Only this consumer publish adds HangDump. Each order mounts its own writable `TestResults` directory for the `hang-generation` upload. The game and packages stay read-only.
+On affected pull requests, [check-native-packages](../../tools.cs) packs the vcpkg installation of its own job on Linux x64 and tests only current glibc. Distribution builds still run `VerifyGlibcFloor`.
+Only this consumer publish adds HangDump. Each order mounts its own writable `TestResults` directory for the `hang-native-packages` upload. The game and packages stay read-only.
 
 Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool run slopwatch analyze` with the exclusions above.
 [release.yml](../../.github/workflows/release.yml) owns the heavy native and package matrix. It runs

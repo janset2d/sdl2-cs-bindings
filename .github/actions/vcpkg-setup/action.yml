@@ -121,7 +121,7 @@ runs:
     # ──────────────────────────────────────────────────────────────────────────
     - name: Cache vcpkg binary artifacts + SDL2 buildtree source
       id: cache-vcpkg
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         # Multi-path captures both the binary cache (compiled installed/<triplet>/<port>/
         # archives) AND SDL2's extracted source under buildtrees/sdl2/src/. vcpkg's

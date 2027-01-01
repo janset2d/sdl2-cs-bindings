@@ -11,13 +11,12 @@ namespace Build.Tests.Integration.QualityGates;
 public sealed partial class WorkflowRunnerGateTests
 {
     [Test]
-    public async Task ThirdPartyActions_Should_Be_Pinned_By_Sha()
+    public async Task ActionsOfOthers_Should_Be_Pinned_By_Sha()
     {
         var references = WorkflowFiles.Paths
             .SelectMany(path =>
                 WorkflowFiles.FindActionReferences(RepositoryFiles.ReadText(path)!)
-                    .Where(reference => !reference.Value.StartsWith("./", StringComparison.Ordinal)
-                        && !reference.Value.StartsWith("actions/", StringComparison.Ordinal))
+                    .Where(reference => !reference.Value.StartsWith("./", StringComparison.Ordinal))
                     .Select(reference => (Path: path, Reference: reference)))
             .ToArray();
         await Assert.That(references).IsNotEmpty();

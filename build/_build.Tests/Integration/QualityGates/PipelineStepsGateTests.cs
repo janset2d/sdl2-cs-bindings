@@ -78,15 +78,18 @@ public sealed partial class PipelineStepsGateTests
     }
 
     [Test]
-    public async Task Generation_Should_Protect_The_Pull_Request_Consumer_After_Comparison()
+    public async Task PullRequest_Should_Check_The_Generation_And_The_Native_Packages()
     {
-        var steps = Steps(Job(Commands(".github/workflows/ci.yml").ReplaceLineEndings("\n"), "generation")).ToArray();
+        var ci = Commands(".github/workflows/ci.yml").ReplaceLineEndings("\n");
+        const string onlyPullRequests = "\n    if: github.event_name == 'pull_request'";
         const string diff = "name: Compare with the committed files\n        run: |\n          git add --intent-to-add src\n          git diff --exit-code --stat -p HEAD -- src";
-        const string check = "name: Check affected native packages on current glibc\n        if: github.event_name == 'pull_request'\n" +
-            "        timeout-minutes: 20\n        run: dotnet run --file tools.cs -- check-native-packages";
-        await Assert.That(steps.SkipWhile(step => step != diff)).Contains(check);
-        await Assert.That(steps.SkipWhile(step => step != check)).Contains("name: Keep the dump of a test host that hung\n        if: failure()\n        " +
-            "uses: actions/upload-artifact@v7\n        with:\n          name: hang-generation\n          path: '**/TestResults/*_hang.*'\n          if-no-files-found: ignore");
+        const string check = "timeout-minutes: 20\n        run: dotnet run --file tools.cs -- check-native-packages";
+        await Assert.That(Steps(Job(ci, "generation"))).Contains(diff);
+        var steps = Steps(Job(ci, "native-packages").Replace(onlyPullRequests, string.Empty, StringComparison.Ordinal)).ToArray();
+        await Assert.That(steps).Contains(check);
+        await Assert.That(steps.SkipWhile(step => step != check).Select(step => Pin().Replace(step, string.Empty))).Contains(
+            "name: Keep the dump of a test host that hung\n        if: failure()\n        " +
+            "uses: actions/upload-artifact\n        with:\n          name: hang-native-packages\n          path: '**/TestResults/*_hang.*'\n          if-no-files-found: ignore");
         await Assert.That(string.Join('\n', steps)).Matches(@"failure\(\)\s+run: mkdir -p (artifacts/linux-runtime-smoke) && sudo chown -R ""\$\(id -u\)"" \1\nname: Keep the");
     }
 
@@ -134,6 +137,9 @@ public sealed partial class PipelineStepsGateTests
 
     [GeneratedRegex(@"(^|\s)#.*$", RegexOptions.Multiline | RegexOptions.ExplicitCapture, 1000)]
     private static partial Regex Comment();
+
+    [GeneratedRegex("@[0-9a-f]{40}", RegexOptions.None, 1000)]
+    private static partial Regex Pin();
 
     [GeneratedRegex(@"<IsTestProject>\s*true\s*<", RegexOptions.IgnoreCase, 1000)]
     private static partial Regex TestProject();

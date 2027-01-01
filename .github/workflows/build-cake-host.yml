@@ -28,7 +28,7 @@ jobs:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/dotnet-setup
       - name: Enable TUnit HTML report auto-upload
         uses: ./.github/actions/tunit-report
@@ -47,7 +47,7 @@ jobs:
           --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
       - name: Keep the dump of a test host that hung
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: hang-cake-host-${{ inputs.runner }}
           path: '**/TestResults/*_hang.*'
@@ -62,7 +62,7 @@ jobs:
           --output ./out/cake-host
       - name: Upload cake-host artifact
         if: inputs.publish-artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cake-host
           path: ./out/cake-host
