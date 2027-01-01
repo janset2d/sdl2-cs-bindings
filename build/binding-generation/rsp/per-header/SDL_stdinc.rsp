@@ -7,33 +7,15 @@
 --remap
 _SDL_iconv_t=SDL_iconv_t
 
-# These helpers are excluded when (1) a BCL equivalent exists with equal-or-better
-# ergonomics, (2) SDL2-CS does not expose it, (3) no other SDL2
-# symbol transitively depends on it.
+# These functions are excluded when (1) .NET has an equal call that is at least as easy to use,
+# (2) SDL2-CS does not expose it, (3) no other SDL2 symbol needs it.
 #
-# C long convenience helpers — exclude on every TFM, as SDL2-CS does.
-# SDL provides these for
-# embedded platforms with incomplete libc; .NET callers have BCL
-# equivalents:
-#   SDL_lround/lroundf -> Math.Round / MathF.Round
-#   SDL_ltoa/ultoa     -> value.ToString()
-#   SDL_strtol/strtoul -> long.Parse / ulong.Parse
-# SDL2 wiki does not document them as user-facing API; SDL2-CS has
-# shipped this posture for 10+ years.
-#
-# SDL_iconv_open / SDL_iconv_close / SDL_iconv / SDL_iconv_string — exclude
-# on every TFM. BCL equivalent: System.Text.Encoding
-# (Encoding.GetEncoding / Encoding.Convert). SDL2-CS and Silk.NET both
-# skip the entire family. With no function consuming SDL_iconv_t after
-# these exclusions, its empty struct typedef is harmless residue.
+# The iconv family. (1) An Encoding object, on every framework. Take the object and not SDL's name for it:
+# GetEncoding does not know "UCS-4" or "WCHAR_T", and its "UCS-2" is little-endian, while SDL's is
+# Encoding.BigEndianUnicode. (2) holds. (3) Only the four SDL_iconv_* macros need it, and they are excluded too.
+# Silk.NET exposes the family. SDL_iconv_t stays as an empty struct.
 
 --exclude
-SDL_lround
-SDL_lroundf
-SDL_ltoa
-SDL_ultoa
-SDL_strtol
-SDL_strtoul
 SDL_iconv_open
 SDL_iconv_close
 SDL_iconv
@@ -43,11 +25,11 @@ SDL_ICONV_E2BIG
 SDL_ICONV_EILSEQ
 SDL_ICONV_EINVAL
 
-# SDL_snprintf and SDL_asprintf — exclude on every TFM. (1) Use string.Format
-# or interpolation for managed formatting. The managed replacement for SDL_asprintf
+# SDL_snprintf and SDL_asprintf — exclude on every TFM. (1) Use string.Format with the
+# invariant culture. "F2" gives 1.01 for 1.005 on .NET Framework, and 1.00 in SDL and later .NET. The managed replacement for SDL_asprintf
 # avoids the native allocation and SDL_free. For SDL_snprintf buffer semantics,
 # encode with Encoding.UTF8.GetBytes into a span sized by GetByteCount, or use
-# GetBytes(string) for a byte array.
+# GetBytes(string) for a byte array. .NET Framework and .NET Standard 2.0 have the pointer form in place of the span.
 # Keep the full byte count, copy at most capacity minus one bytes into the
 # destination span, and append NUL when capacity is positive. The full count
 # excludes the terminator.

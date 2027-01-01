@@ -42,7 +42,7 @@
     "friendly-forms:Compat",
     "friendly-forms:Modern"
   ],
-  "config_fingerprint": "sha256:08cc5c21aa910e69ab0ad61c2514f3617a1a44e2e2674d40bb735c76622cded3",
+  "config_fingerprint": "sha256:831d95c09a770241ec33ddee0ecbaea56a78aa87d505d9f779f22784064167e7",
   "config_inputs": {
     "core_opaque_handles": {
       "auto_detect_well_known": [
@@ -156,7 +156,7 @@
         },
         {
           "name": "SDL_iconv_t",
-          "reason": "The BCL replaces it: SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
+          "reason": "An Encoding object of .NET replaces SDL_iconv_open/close/iconv/iconv_string. SDL2-CS skips the family, Silk.NET has it. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
         },
         {
           "header": "SDL_timer.h",
@@ -399,7 +399,13 @@
       },
       "clong_methods": [
         "SDL_ThreadID",
-        "SDL_GetThreadID"
+        "SDL_GetThreadID",
+        "SDL_lround",
+        "SDL_lroundf",
+        "SDL_ltoa",
+        "SDL_ultoa",
+        "SDL_strtol",
+        "SDL_strtoul"
       ],
       "documentation": {
         "added_parameters": {
@@ -1794,7 +1800,7 @@
         }
       },
       "left_out_macros": {
-        ".NET has it: Math, BinaryPrimitives, Volatile, Thread, Encoding and checked arithmetic.": [
+        ".NET has it: Math, BinaryPrimitives, Volatile, Thread, Encoding and checked arithmetic. Math.Min and Math.Max hand on a NaN, the macros do not. .NET Framework and .NET Standard 2.0 lack Math.Clamp and the float forms of BinaryPrimitives.": [
           "SDL_CPUPauseInstruction",
           "SDL_CompilerBarrier",
           "SDL_MemoryBarrierAcquire",
@@ -2105,7 +2111,7 @@
           },
           {
             "name": "SDL_iconv_t",
-            "reason": "The BCL replaces it: SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
+            "reason": "An Encoding object of .NET replaces SDL_iconv_open/close/iconv/iconv_string. SDL2-CS skips the family, Silk.NET has it. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
           },
           {
             "header": "SDL_timer.h",
@@ -2283,6 +2289,8 @@
           "SDL_strrchr",
           "SDL_strstr",
           "SDL_strcasestr",
+          "SDL_strtol",
+          "SDL_strtoul",
           "SDL_strtoll",
           "SDL_strtoull",
           "SDL_strtod"
@@ -2379,6 +2387,8 @@
           "SDL_strlwr",
           "SDL_itoa",
           "SDL_uitoa",
+          "SDL_ltoa",
+          "SDL_ultoa",
           "SDL_lltoa",
           "SDL_ulltoa",
           "SDL_strlcpy",
@@ -2601,7 +2611,7 @@
     "Compat/SDL_scancode.g.cs": "sha256:6f3405e1f8042a3ee0ecc9af30be410bde95d4da88c2b68f1dcf9f567693249a",
     "Compat/SDL_sensor.g.cs": "sha256:28bb1091608d26ce764550bcd6acfa0f90d24843fd433bcf1ecc83c23280da4a",
     "Compat/SDL_shape.g.cs": "sha256:05ec974eac675386a393f0fdae4223ed6abbfca91bc26fae65b9924beb6086fe",
-    "Compat/SDL_stdinc.g.cs": "sha256:879d84eb60498b15eb84406af6b5126add93ec0a6b89c938a7a110221c63ca11",
+    "Compat/SDL_stdinc.g.cs": "sha256:bee4f758aab5e7c7ad9893e8057b3cb0c59799cc816d922092777788db20c3ff",
     "Compat/SDL_surface.g.cs": "sha256:26c368246d9cbd8ec1c03255d46f76db5e6f38df92bf5e34e683376d8c0e9c38",
     "Compat/SDL_system.g.cs": "sha256:efc93956373881c9d2c820d4152c3fa9d0075eacecf672603f333b2b29943bb3",
     "Compat/SDL_syswm.g.cs": "sha256:b22f949e7063e5451086e110d4b00626b434174fb836fea0cae7b0464cdf2581",
@@ -2716,7 +2726,7 @@
     "Modern/SDL_scancode.g.cs": "sha256:6f3405e1f8042a3ee0ecc9af30be410bde95d4da88c2b68f1dcf9f567693249a",
     "Modern/SDL_sensor.g.cs": "sha256:f00f5a3f58e5d7bd461911be8568b2ed619495be036af6e451ce6568d86ff792",
     "Modern/SDL_shape.g.cs": "sha256:dc5b7bb32694d0b8d74661240f47c3c750119f659dfd9870989b5ce7ed79c18c",
-    "Modern/SDL_stdinc.g.cs": "sha256:fee5011976431cf6828aa3c341a240c068f45088fa2a1ad6950035b3648abc28",
+    "Modern/SDL_stdinc.g.cs": "sha256:7832c10842a71bba5c4974524d608fd37d0a1fc84e9260c0b7246c60b4b1bb60",
     "Modern/SDL_surface.g.cs": "sha256:dcaefb0c23ef715cbf1d0b7f4cfa1b9b0f9fc8911796f9c162071b4bc918dcfb",
     "Modern/SDL_system.g.cs": "sha256:e26afafd208c38adc28b5344ec321923579847b2f70feb5c868c70571ec273d5",
     "Modern/SDL_syswm.g.cs": "sha256:a4d71448dd3d47f1fb185411f18bbdb2f795bbb3cc1ed14ce0cec47091cd5e53",
@@ -2871,7 +2881,7 @@
     "build/_build/Targets/GenerateBindings/PostProcess/CallbackSignature.cs": "sha256:fc36e4f7cd5ce7e81ab7dfd6dce5415b03fcb06d81b79b31712f118103ca1752",
     "build/_build/Targets/GenerateBindings/PostProcess/CallbackSlot.cs": "sha256:e8efa95df7dafe767d6aadc4bdddab36edbf604aeaa8438f77ba86b72bdc3a5d",
     "build/_build/Targets/GenerateBindings/PostProcess/CallbackSlots.cs": "sha256:fb4690ebfbdd93d524475e81b90ef9cb0c2389e369116e38a58e98cbc297d271",
-    "build/_build/Targets/GenerateBindings/PostProcess/ClongDualDispatchRewriter.cs": "sha256:947d766bce04236414a5dd97851b418f9f1782b8886ce46211b3451627fd59d1",
+    "build/_build/Targets/GenerateBindings/PostProcess/ClongDualDispatchRewriter.cs": "sha256:137744bd474365bc56c0c519ef20885407215c296316f1507a6ad91e1f37c872",
     "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTyping.cs": "sha256:4b2393310601444c9abf21f0328d0369c87709834caff626aecfb756c78cb183",
     "build/_build/Targets/GenerateBindings/PostProcess/CompatCallbackTypingRewriter.cs": "sha256:16da67af0874edc81d33361bcca916f764ffde92aaf4020e58833a2c5c4e1018",
     "build/_build/Targets/GenerateBindings/PostProcess/Config/FamilyConfig.cs": "sha256:79047a04b1b00ea627f4e70766be7d0ecf53367b61cd77abc1d5050419e3fb32",
@@ -2925,7 +2935,7 @@
     "build/_build/packages.lock.json": "sha256:6c22e486031ea5e94f3ba8e03627d0cd4a00b5c5d35c26e774501a122ce186cc",
     "src/SDL2.Core/SDL2.Core.csproj": "sha256:0cdc7750ceb02896350f86c4a1ed9e70050e42821a789acec032fb633289f2d8"
   },
-  "generator_source_fingerprint": "sha256:62e8dd6700012d2f727220fb79e373cf890739c9dab6210901cce8c96034974e",
+  "generator_source_fingerprint": "sha256:47d54fc0aeb4633f7760ee37b7e75bcb1fcdb68e6701e30088a08cb1187e154f",
   "header_count": 51,
   "header_fingerprint": "sha256:147eb1dbb6c03998735120f1b38558ab0c33f6808ae13521948d61a96f3b3553",
   "header_input_count": 106,
@@ -3156,12 +3166,12 @@
     "build/binding-generation/rsp/per-header/SDL_joystick.rsp": "sha256:c8e2c3bf136268d8f7c64933ede25adca1aa6731645b005ecf4d9f465ad2ee63",
     "build/binding-generation/rsp/per-header/SDL_mutex.rsp": "sha256:00a1d77a8dfe33d7a68aa139f29450a9ae8b4f16404421d2ad34bb2eb8ae11ae",
     "build/binding-generation/rsp/per-header/SDL_sensor.rsp": "sha256:7b2d8a78cd330ac29b8b632287966e787b090c58a9beb0e00df20f6ea2c86f7d",
-    "build/binding-generation/rsp/per-header/SDL_stdinc.rsp": "sha256:c25adde80bbde56cd7818704ba22631dba99693b1ee58413609878580b96e24a",
+    "build/binding-generation/rsp/per-header/SDL_stdinc.rsp": "sha256:a1bc57b27ec79d00a72dfdf58b7d93b0cae9f725f8cacf280c4106ed37be14df",
     "build/binding-generation/rsp/per-header/SDL_surface.rsp": "sha256:23025721821f2f37486330d956d42d3989accd24f678a74e5a9b88ae27771d85",
     "build/binding-generation/rsp/per-header/SDL_system.rsp": "sha256:aa78f4845a41e3f189633d441e7a3206a7dc7aa923bd554fa0b2f7e0904deda7",
     "build/binding-generation/rsp/per-header/SDL_syswm.rsp": "sha256:37de217e052c6b80420bceeab6d91ee41dbd54065dc01c22530c9a282bc70859",
     "build/binding-generation/rsp/per-header/SDL_vulkan.rsp": "sha256:d50dd553c2ca671841ecd5cda5f456f9ba30c00ff06f34b0d01e7db30a5c8a97",
-    "build/binding-generation/rsp/sdl2-core.rsp": "sha256:b928b36c3f721dc8b5e323845486c54426e7cdcbd68a6cdf00f09d80d6693b92"
+    "build/binding-generation/rsp/sdl2-core.rsp": "sha256:d5d93ecccff2b3b8e1dffbec9f79c3c9a9b7e96bb64794ef8c6cec7f8f3f1603"
   },
   "schema_version": 3,
   "selected_headers": [

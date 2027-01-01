@@ -1,6 +1,6 @@
 # Binding ABI and API Policy
 
-Date: 2026-12-29
+Date: 2027-01-01
 
 This document owns native-to-managed translation and public API shape.
 [Generation](binding-generation.md) owns input authority, determinism, configuration and promotion
@@ -134,8 +134,8 @@ Windows views, and `SDL_GDKSuspendComplete` in the GDK view.
 
 Exclude a BCL-replaceable helper only when all conditions hold: a direct BCL equivalent is at least
 as ergonomic; SDL2-CS does not expose it; and no SDL symbol transitively depends on it in pinned
-headers. Record the three proofs and BCL equivalent in per-header configuration. Standing examples
-are SDL_lround/lroundf/ltoa/ultoa/strtol/strtoul, SDL_iconv_open/close/iconv/iconv_string and
+headers. An equivalent gives the same result, which a run of both shows. Record the three proofs, the exact call
+and the frameworks without it in per-header configuration. Standing examples are SDL_iconv_open/close/iconv/iconv_string,
 `SDL_snprintf` and `SDL_asprintf`. `SDL_sscanf` stays excluded pending
 [#209](https://github.com/janset2d/sdl2-cs-bindings/issues/209).
 An excluded function does not automatically exclude its typedef; classify any harmless residue.
