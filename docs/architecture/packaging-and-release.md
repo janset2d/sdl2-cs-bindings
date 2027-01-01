@@ -256,7 +256,7 @@ All families go out together, each with the next number of the wave. Before disp
 2. When the run is green, compare the group with the list in the run's summary. Every entry must be ready.
    Then run the [long run](../../tests/smoke-tests/package-smoke/LongRun/) on Windows x64, Linux x64 and macOS ARM64, in Bash and in a checkout of the run's
    commit. It repeats real work of all six packages for 11 minutes and watches the memory. Keep the machines awake, and do not run Windows and its WSL at
-   the same time, because they share ports. The names of the downloaded files hold the versions, and the folder can be copied to the other machines:
+   the same time: in both trials Windows lost a connection. The names of the downloaded files hold the versions, and the folder can be copied:
 
    ```bash
    gh run download <run> --name nupkg-output --dir <folder>/feed
