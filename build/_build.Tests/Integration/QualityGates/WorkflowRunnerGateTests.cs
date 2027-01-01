@@ -80,7 +80,7 @@ public sealed partial class WorkflowRunnerGateTests
     }
 
     [Test]
-    public async Task ManifestRunners_Should_Not_Use_Latest_Aliases()
+    public  async Task ManifestRunners_Should_Not_Use_Latest_Aliases()
     {
         var violations = WorkflowFiles.ManifestRunners
             .Where(runner => runner.Contains("latest", StringComparison.OrdinalIgnoreCase))
