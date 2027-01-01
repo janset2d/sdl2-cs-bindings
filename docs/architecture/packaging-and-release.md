@@ -143,11 +143,12 @@ against the requested runtime and compares the loaded Image and Core files with 
 
 The preview.1 targets can delete a whole native directory. The new guard detects their
 `_JansetSdlNativePayload` items and names the older packages before either cleanup can run.
-New items and targets have separate names so a later import cannot replace them. No test covers the guard.
+New items and targets have separate names so a later import cannot replace them. On purpose, no test covers the guard.
 Whoever changes [the consumer targets](../../src/native/_shared/Janset.SDL2.Native.Common.targets) tries two mixes by hand:
-Core of preview.1 from nuget.org with new satellites, and new Core with satellites of preview.1. NuGet calls one
-of them a downgrade; `-p:NoWarn=NU1605` lets it restore. Build, publish and publish without build must all fail
-with `JANSET_SDL_NATIVE_MIX` and leave a file of another package in the output intact.
+Core of preview.1 from nuget.org with new satellites, and new Core with satellites of preview.1. NuGet refuses a Core
+below the version that a satellite asks for; `-p:NoWarn=NU1605` lets it restore. Local and CI versions sort below
+preview.1. Build, publish and publish without build must all fail with `JANSET_SDL_NATIVE_MIX` and leave a file of
+another package in the output intact.
 See [the upgrade instructions](../../README.md#platform-support) for the one-time change of output folders.
 
 ### Generated-project package validation
