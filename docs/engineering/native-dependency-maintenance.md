@@ -111,7 +111,7 @@ A port that only needs other CMake options needs no overlay: the shared fragment
 2. Add its library metadata and primary-binary patterns to the build manifest. Copy an existing
    `package_families` entry and adapt every field, including its same-major core dependency.
    Extend the port matcher in [the shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) when a new
-   SDL port needs dynamic linkage.
+   SDL port needs dynamic linkage. With static dependencies it also needs a line for macOS there, with the names that it shows.
 3. Create managed and native projects following existing siblings under [src](../../src/) and
    [native](../../src/native/). Use the shared native packaging properties and consumer targets.
    Both the package wrapper and the common targets must reach consumers on every platform.
@@ -160,7 +160,7 @@ nm -gU vcpkg_installed/x64-osx-hybrid/lib/libSDL2_image.dylib
   there, the function is compiled into the library itself. Then the port needs a list of the functions to show, as SDL3_ttf has one.
   Play a file of each codec again after the repair.
 
-The test knows one function of each dependency that showed itself, and finds no other. Whoever adds a static dependency adds one of its
+The test knows one function of each of the six dependencies that showed themselves, and finds no other. Whoever adds a static dependency adds one of its
 functions there and reads the whole list once with the commands above.
 
 Check the installed links against the real file and compare its bytes with the packaged

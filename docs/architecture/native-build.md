@@ -154,11 +154,12 @@ a missing package file can lead it to another copy. See [the package decision](.
 A native library of ours shows its own functions and nothing else, on every system. Linux looks a name up in one order
 for the whole process, so a visible FreeType in SDL2_ttf can lose to the copy that a native host program brought along.
 macOS records which library each name comes from, so the rule only keeps the three systems equal there.
-`-fvisibility=hidden` is not enough, because FreeType, WebP, dav1d, Opus and opusfile mark their functions as public. The
+`-fvisibility=hidden` is not enough, because FreeType, WebP, dav1d, Opus and opusfile mark their functions as public, and the
+compiler flag does not reach the assembler code of WavPack on Linux x64. The
 [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) therefore tells the linker: on Linux to hide everything that
 comes from a static library, on macOS which names a library shows. On Windows a library exports only what its source marks.
 An [ABI test](../../tests/abi-tests/NativeExportsAbiTests.cs) checks it before a release is published: each function that the
-bindings import is there, and one named function of each of the five is not.
+bindings import is there, and one named function of each of the six is not.
 Evidence: internal research, 2026-04-14, "Symbol Visibility in Hybrid Static Packaging — Analysis & Strategy".
 
 ## Builder and validation boundaries

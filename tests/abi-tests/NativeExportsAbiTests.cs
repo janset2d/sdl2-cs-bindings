@@ -15,7 +15,7 @@ namespace Janset.SDL2.AbiTests;
 public sealed class NativeExportsAbiTests
 {
     /// <summary>One function of each library that is linked in. Another copy in the process could take its place when it is visible.</summary>
-    private static readonly string[] Hidden = ["FT_Init_FreeType", "WebPDecode", "dav1d_open", "op_open_file", "opus_decode"];
+    private static readonly string[] Hidden = ["FT_Init_FreeType", "WebPDecode", "dav1d_open", "op_open_file", "opus_decode", "unpack_decorr_mono_pass_cont_x64"];
 
     [Test]
     [Category(AbiCategories.Mechanical)]
@@ -41,14 +41,23 @@ public sealed class NativeExportsAbiTests
         var library = NativeLibrary.Load(name, bindings.Assembly, searchPath: null);
         var missing = imports.Where(import => !NativeLibrary.TryGetExport(library, import.Entry, out _)).Select(import => import.Entry);
         var visible = Hidden.Where(function => NativeLibrary.TryGetExport(library, function, out _));
-        var misnamed = imports.Where(import => !import.Name.StartsWith(import.Entry, StringComparison.Ordinal)).Select(import => $"{import.Name} calls {import.Entry}");
+        // An import may have an ending, such as Ptr. The longest beginning of its name that is a C function is the one to call.
+        var misnamed = imports
+            .Select(import => (import.Name, import.Entry, Expected: Enumerable.Range(0, import.Name.Length)
+                .Select(cut => import.Name[..^cut])
+                .FirstOrDefault(beginning => NativeLibrary.TryGetExport(library, beginning, out _))))
+            .Where(import => import.Entry != import.Expected)
+            .Select(import => $"{import.Name} calls {import.Entry}, not {import.Expected}");
 
         await Assert.That(missing).IsEmpty().Because($"the bindings import them from {name} on {RuntimeInformation.RuntimeIdentifier}");
         await Assert.That(visible).IsEmpty().Because($"{name} on {RuntimeInformation.RuntimeIdentifier} shows only its own functions");
-        await Assert.That(misnamed).IsEmpty().Because("a method has the name of its C function, or that name with an ending");
+        await Assert.That(misnamed).IsEmpty().Because("each import calls the C function that it is named after");
     }
 
-    /// <summary>The Xbox functions carry the name of Windows, because .NET has none for that system.</summary>
+    /// <summary>
+    /// The Xbox functions carry the name of Windows, because .NET has none for that system. Those of WinRT carry a name with a
+    /// version, windows10.0.10240.0, which IsOSPlatform never matches, so they stay out too.
+    /// </summary>
     private static bool IsForThisSystem(MethodInfo method)
     {
         var systems = method.GetCustomAttributes<SupportedOSPlatformAttribute>().Select(attribute => attribute.PlatformName).ToArray();
