@@ -9,8 +9,8 @@
 # - resolve-versions writes artifacts/resolve-versions/versions.json.
 # - preflight validates manifest and packaging invariants against that resolved mapping.
 # - generate-matrix emits the RID matrix from build/manifest.json.
-# - harvest runs Harvest and NativeSmoke per RID, compares the generated bindings with that run's
-#   native layout receipt, then uploads per-RID harvest output and layout evidence.
+# - harvest runs Harvest and NativeSmoke per RID, then uploads per-RID harvest output and the native layout receipt.
+# - binding-layouts compares the generated bindings with that receipt, beside the stages from consolidate-harvest on.
 # - consolidate-harvest merges the per-RID harvest artifacts.
 # - pack creates the nupkg set from consolidated harvest output and versions.json.
 # - consumer-smoke re-enters the same RID matrix to install and test the packed artifacts.
@@ -63,6 +63,8 @@ permissions:
 
 env:
   VERSIONS_FILE: artifacts/resolve-versions/versions.json
+  # CI ran the analyzers on this commit. The consumer smoke on win-x64 runs them for the projects that need packages.
+  RunAnalyzers: false
 
 jobs:
   check-inputs:
@@ -170,8 +172,7 @@ jobs:
           retention-days: 7
 
   harvest:
-    # Run Harvest, NativeSmoke and the layout comparison on the same runner. The harvested output and
-    # the native measurements stay on disk between steps, so both sides come from one checkout and run.
+    # Run Harvest and NativeSmoke on the same runner. The harvested output stays on disk between steps.
     name: Harvest + NativeSmoke (${{ matrix.rid }})
     needs: [build-cake-host, preflight, generate-matrix]
     strategy:
@@ -219,11 +220,6 @@ jobs:
           dotnet ./cake-host/Build.dll
           --target NativeSmoke
           --rid ${{ matrix.rid }}
-      - name: Run ValidateBindingLayouts
-        run: >
-          dotnet ./cake-host/Build.dll
-          --target ValidateBindingLayouts
-          --rid ${{ matrix.rid }}
       - name: Upload layout evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -236,6 +232,33 @@ jobs:
         with:
           name: harvest-output-${{ matrix.rid }}
           path: artifacts/harvest_output
+          retention-days: 7
+
+  binding-layouts:
+    # Pack does not wait for the comparison, so that the slowest system does not wait twice. Publishing waits for it.
+    name: Layouts (${{ matrix.rid }})
+    needs: [build-cake-host, generate-matrix, harvest]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container_image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/dotnet-setup
+      - uses: ./.github/actions/cake-host
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: binding-layout-${{ matrix.rid }}
+          path: artifacts/binding-layout/${{ matrix.rid }}
+      - run: dotnet ./cake-host/Build.dll --target ValidateBindingLayouts --rid ${{ matrix.rid }}
+      # The results join the receipt under the same name.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: binding-layout-${{ matrix.rid }}
+          path: artifacts/binding-layout/${{ matrix.rid }}
+          overwrite: true
           retention-days: 7
 
   consolidate-harvest:
@@ -318,6 +341,8 @@ jobs:
     # Re-enter the same RID matrix used by Harvest so each platform installs and
     # tests the packed artifacts under its own runtime/toolchain surface.
     name: ConsumerSmoke (${{ matrix.rid }})
+    env:
+      RunAnalyzers: ${{ matrix.rid == 'win-x64' }}
     needs: [build-cake-host, pack, generate-matrix, resolve-versions]
     strategy:
       fail-fast: false
@@ -413,7 +438,7 @@ jobs:
     # 'packages: read' default. PublishTaskRunner refuses to push 'local.*' prerelease
     # versions so a stray operator dispatch can never leak a local-pack into staging.
     name: Publish (Staging)
-    needs: [pack, consumer-smoke, run-from-windows]
+    needs: [pack, consumer-smoke, run-from-windows, binding-layouts]
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-staging == true }}
     runs-on: ubuntu-24.04
     permissions:
@@ -447,7 +472,7 @@ jobs:
     # Uploads the packages that consumer-smoke tested, by the same artifact ID, into a private staging
     # group on nuget.org. The key comes from Trusted Publishing, lives one hour and may only stage.
     name: Publish (Public)
-    needs: [pack, consumer-smoke, run-from-windows]
+    needs: [pack, consumer-smoke, run-from-windows, binding-layouts]
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}
     runs-on: ubuntu-24.04
     environment: nuget-org
