@@ -284,7 +284,7 @@ the time limit of their job only.
 
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.
-Analyzers run once on a commit: CI runs them in Lint and switches them off for the host suite. A release switches them off too, except in the
+CI runs the analyzers in Lint and switches them off for the host suite. A release switches them off too, except in the
 consumer smoke on win-x64, the only place that analyzes the ABI tests and the package programs. So a release runs only on a commit whose CI run
 on `master` was green; [whoever dispatches it](../architecture/packaging-and-release.md#each-wave) checks that before. The generation job installs the SDL headers on Linux,
 generates every family, compares the result with the committed files and runs the native-reader suite.
