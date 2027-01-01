@@ -830,7 +830,7 @@
             },
             {
               "name": "SDL_iconv_t",
-              "reason": "The BCL replaces it: SDL_iconv_open/close/iconv/iconv_string excluded because System.Text.Encoding provides BCL-idiomatic equivalent. SDL2-CS and Silk.NET both skip the entire family. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
+              "reason": "An Encoding object of .NET replaces SDL_iconv_open/close/iconv/iconv_string. SDL2-CS skips the family, Silk.NET has it. No remaining function consumes SDL_iconv_t after the function exclusions; the empty struct emit becomes harmless residue. See rsp/per-header/SDL_stdinc.rsp."
             },
             {
               "name": "SDL_TimerID",
@@ -931,7 +931,13 @@
         ],
         "clong_methods": [
           "SDL_ThreadID",
-          "SDL_GetThreadID"
+          "SDL_GetThreadID",
+          "SDL_lround",
+          "SDL_lroundf",
+          "SDL_ltoa",
+          "SDL_ultoa",
+          "SDL_strtol",
+          "SDL_strtoul"
         ],
         "left_out_macros": {
           "An annotation or a question for the C compiler and its analyzer.": [
@@ -982,7 +988,7 @@
             "SDL_zeroa",
             "SDL_zerop"
           ],
-          ".NET has it: Math, BinaryPrimitives, Volatile, Thread, Encoding and checked arithmetic.": [
+          ".NET has it: Math, BinaryPrimitives, Volatile, Thread, Encoding and checked arithmetic. Math.Min and Math.Max hand on a NaN, the macros do not. .NET Framework and .NET Standard 2.0 lack Math.Clamp and the float forms of BinaryPrimitives.": [
             "SDL_CPUPauseInstruction",
             "SDL_CompilerBarrier",
             "SDL_MemoryBarrierAcquire",
@@ -1541,6 +1547,8 @@
             "SDL_strrchr",
             "SDL_strstr",
             "SDL_strcasestr",
+            "SDL_strtol",
+            "SDL_strtoul",
             "SDL_strtoll",
             "SDL_strtoull",
             "SDL_strtod"
@@ -1552,6 +1560,8 @@
             "SDL_strlwr",
             "SDL_itoa",
             "SDL_uitoa",
+            "SDL_ltoa",
+            "SDL_ultoa",
             "SDL_lltoa",
             "SDL_ulltoa",
             "SDL_strlcpy",

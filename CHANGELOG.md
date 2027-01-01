@@ -57,6 +57,9 @@ not tell you, so look where you log or save one. A cast to the number brings the
 A handle such as `SDL_Window` prints its address, for example `0x1F0A2C40`, and
 `SDL_bool` prints `SDL_TRUE` or `SDL_FALSE`.
 
+Six functions that preview.1 left out are there now: `SDL_lround`, `SDL_lroundf`, `SDL_ltoa`, `SDL_ultoa`,
+`SDL_strtol` and `SDL_strtoul`. Where C says `long`, they use the C# `long` or `ulong`.
+
 ### Unsupported frameworks
 
 A program for a framework that we do not support, such as .NET 8, gets the build warning `JANSET_SDL_FRAMEWORK_UNSUPPORTED`.

@@ -280,6 +280,42 @@ namespace Janset.SDL2
         [return: NativeTypeName("char *")]
         public static extern byte* SDL_uitoa([NativeTypeName("unsigned int")] uint value, [NativeTypeName("char *")] byte* str, int radix);
 
+        [return: NativeTypeName("char *")]
+        public static byte* SDL_ltoa([NativeTypeName("long")] long value, [NativeTypeName("char *")] byte* str, int radix)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && (value < int.MinValue || value > int.MaxValue))
+                throw new System.ArgumentOutOfRangeException(nameof(value), value, "C long is 32 bits on Windows.");
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                return SDL_ltoa_Win32((int)value, str, radix);
+            return SDL_ltoa_Unix64((nint)value, str, radix);
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_ltoa", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("char *")]
+        private static extern byte* SDL_ltoa_Win32([NativeTypeName("long")] int value, [NativeTypeName("char *")] byte* str, int radix);
+
+        [DllImport("SDL2", EntryPoint = "SDL_ltoa", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("char *")]
+        private static extern byte* SDL_ltoa_Unix64([NativeTypeName("long")] nint value, [NativeTypeName("char *")] byte* str, int radix);
+
+        [return: NativeTypeName("char *")]
+        public static byte* SDL_ultoa([NativeTypeName("unsigned long")] ulong value, [NativeTypeName("char *")] byte* str, int radix)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && value > uint.MaxValue)
+                throw new System.ArgumentOutOfRangeException(nameof(value), value, "C long is 32 bits on Windows.");
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                return SDL_ultoa_Win32((uint)value, str, radix);
+            return SDL_ultoa_Unix64((nuint)value, str, radix);
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_ultoa", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("char *")]
+        private static extern byte* SDL_ultoa_Win32([NativeTypeName("unsigned long")] uint value, [NativeTypeName("char *")] byte* str, int radix);
+
+        [DllImport("SDL2", EntryPoint = "SDL_ultoa", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("char *")]
+        private static extern byte* SDL_ultoa_Unix64([NativeTypeName("unsigned long")] nuint value, [NativeTypeName("char *")] byte* str, int radix);
+
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("char *")]
         public static extern byte* SDL_lltoa([NativeTypeName("Sint64")] long value, [NativeTypeName("char *")] byte* str, int radix);
@@ -312,6 +348,38 @@ namespace Janset.SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern double SDL_atof([NativeTypeName("const char *")] byte* str);
+
+        [return: NativeTypeName("long")]
+        public static long SDL_strtol([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                return SDL_strtol_Win32(str, endp, @base);
+            return (long)SDL_strtol_Unix64(str, endp, @base);
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_strtol", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("long")]
+        private static extern int SDL_strtol_Win32([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base);
+
+        [DllImport("SDL2", EntryPoint = "SDL_strtol", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("long")]
+        private static extern nint SDL_strtol_Unix64([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base);
+
+        [return: NativeTypeName("unsigned long")]
+        public static ulong SDL_strtoul([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                return SDL_strtoul_Win32(str, endp, @base);
+            return (ulong)SDL_strtoul_Unix64(str, endp, @base);
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_strtoul", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("unsigned long")]
+        private static extern uint SDL_strtoul_Win32([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base);
+
+        [DllImport("SDL2", EntryPoint = "SDL_strtoul", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("unsigned long")]
+        private static extern nuint SDL_strtoul_Unix64([NativeTypeName("const char *")] byte* str, [NativeTypeName("char **")] byte** endp, int @base);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("Sint64")]
@@ -432,6 +500,38 @@ namespace Janset.SDL2
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern float SDL_roundf(float x);
+
+        [return: NativeTypeName("long")]
+        public static long SDL_lround(double x)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                return SDL_lround_Win32(x);
+            return (long)SDL_lround_Unix64(x);
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_lround", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("long")]
+        private static extern int SDL_lround_Win32(double x);
+
+        [DllImport("SDL2", EntryPoint = "SDL_lround", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("long")]
+        private static extern nint SDL_lround_Unix64(double x);
+
+        [return: NativeTypeName("long")]
+        public static long SDL_lroundf(float x)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                return SDL_lroundf_Win32(x);
+            return (long)SDL_lroundf_Unix64(x);
+        }
+
+        [DllImport("SDL2", EntryPoint = "SDL_lroundf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("long")]
+        private static extern int SDL_lroundf_Win32(float x);
+
+        [DllImport("SDL2", EntryPoint = "SDL_lroundf", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("long")]
+        private static extern nint SDL_lroundf_Unix64(float x);
 
         [DllImport("SDL2", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern double SDL_scalbn(double x, int n);
