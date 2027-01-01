@@ -283,6 +283,7 @@ All families go out together, each with the next number of the wave. Before disp
    [the steps below](#when-something-fails).
 5. Raise the six versions in [Janset.PackageValidation.props](../../build/msbuild/Janset.PackageValidation.props) to this wave and delete every
    `CompatibilitySuppressions.xml`. For a later approved break, a pack with `-p:ApiCompatGenerateSuppressionFile=true` writes the file anew.
+6. Move the [playground](../../playground/) to the new wave: raise the versions in its [package list](../../playground/Directory.Packages.props) and run each program.
 
 Stopping after step 2 is the rehearsal: delete the group and [the versions are free again](https://github.com/NuGet/NuGetGallery/blob/e7340a6efd1b81e20fbd6d1406575009b6685d80/src/NuGetGallery/Services/PackageStagingUploadService.cs#L428-L437).
 The package names stay reserved.

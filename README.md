@@ -24,7 +24,7 @@ The [project board](https://github.com/orgs/janset2d/projects/1) shows what come
   families, each with coherent managed/native versions.
 
 The product is C#/.NET bindings and packaging, not cross-language bindings or a tutorial framework.
-Samples are separate work. Low-level SDL semantics and resource ownership remain explicit.
+Small programs to run and change are in the [playground](https://github.com/janset2d/sdl2-cs-bindings/blob/master/playground/README.md). Low-level SDL semantics and resource ownership remain explicit.
 
 ## Packages
 
