@@ -179,7 +179,7 @@ result or a result for a different asset fails the target. Pull requests run `La
 without a native receipt. The target runs every framework before
 reporting. The [release workflow](../../.github/workflows/release.yml) runs it in a job of its own, with the receipt that
 `NativeSmoke` uploaded in the same run, so the measurements and the managed assets come from one commit and
-run. The job keeps the receipt and the results as `binding-layout-<rid>`. A local run compares
+run. The run keeps the receipt as `binding-layout-<rid>`, and the results with it as `binding-layout-results-<rid>`. A local run compares
 whatever receipt is on disk; read the commit in the result before citing it.
 
 To compare one asset directly, pass an absolute native receipt path and the process architecture. Select

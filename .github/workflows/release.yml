@@ -63,7 +63,8 @@ permissions:
 
 env:
   VERSIONS_FILE: artifacts/resolve-versions/versions.json
-  # CI ran the analyzers on this commit. The consumer smoke on win-x64 runs them for the projects that need packages.
+  # CI analyzes the rest. Nothing here checks that it was green: whoever dispatches does, and the schedule and a branch go without.
+  # The consumer smoke on win-x64 analyzes the projects that need packages.
   RunAnalyzers: false
 
 jobs:
@@ -252,13 +253,11 @@ jobs:
           name: binding-layout-${{ matrix.rid }}
           path: artifacts/binding-layout/${{ matrix.rid }}
       - run: dotnet ./cake-host/Build.dll --target ValidateBindingLayouts --rid ${{ matrix.rid }}
-      # The results join the receipt under the same name.
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: binding-layout-${{ matrix.rid }}
+          name: binding-layout-results-${{ matrix.rid }}
           path: artifacts/binding-layout/${{ matrix.rid }}
-          overwrite: true
           retention-days: 7
 
   consolidate-harvest:

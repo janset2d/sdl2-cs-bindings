@@ -211,6 +211,8 @@ are expected to work even though their API may still move. Never promote merely 
 
 ## Publishing to GitHub Packages
 
+Dispatch it with the same check of the CI run as [a wave for nuget.org](#each-wave).
+
 A push in progress can finish after cancellation. If every file was confirmed, the wave is complete even though
 the run was cancelled. If no upload started, this run used no versions.
 
@@ -246,10 +248,10 @@ publishes to one feed: it refuses both boxes. The internal wave that the promoti
 All families go out together, each with the next number of the wave. Before dispatch, finalize the
 [changelog](../../CHANGELOG.md) entry on `master` with the package versions, changes users will notice and any upgrade steps.
 
-1. Dispatch the release workflow on `master` with the versions of all families. The first line must print `success`, for the commit that the run will take. The first preview:
+1. Dispatch the release workflow on `master` with the versions of all families. It starts only when CI was green for the newest commit there. The first preview:
 
    ```bash
-   gh run list --workflow ci.yml --event push --commit "$(gh api repos/{owner}/{repo}/commits/master --jq .sha)" --json conclusion --jq '.[0].conclusion'
+   [ "$(gh run list --workflow ci.yml --event push --commit "$(gh api repos/{owner}/{repo}/commits/master --jq .sha)" --json conclusion --jq '.[0].conclusion')" = success ] &&
    gh workflow run release.yml --ref master -f mode=explicit -f publish-public=true \
      -f explicit-versions=sdl2-core=2.32.0-preview.1,sdl2-image=2.8.0-preview.1,sdl2-mixer=2.8.0-preview.1,sdl2-ttf=2.24.0-preview.1,sdl2-gfx=1.1.0-preview.1,sdl2-net=2.2.0-preview.1
    ```
