@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Repeats real work of the six packages and watches the memory. Started by hand before a public release. -->
+  <PropertyGroup>
+    <TargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <JansetSmokeSdl2Families>Core;Image;Mixer;Ttf;Gfx;Net</JansetSmokeSdl2Families>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../abi-tests/Infrastructure/Sdl/NetLoopback.cs" Link="NetLoopback.cs" />
+    <None Include="../../../fixtures/media/**/sample.*;../../../fixtures/media/**/sfx*;../../../fixtures/media/**/test.mod;../../../fixtures/media/**/Amiri.ttf" Link="media/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="../NativeProof.targets" />
+</Project>
