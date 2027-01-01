@@ -76,8 +76,8 @@ public sealed partial class PipelineStepsGateTests
             .Contains("if: ${{ !cancelled() && runner.os == 'Linux' }}\n        " + run + "LinuxRuntimeSmoke --rid ${{ matrix.rid }} --versions-file ${{ env.VERSIONS_FILE }}");
         await Assert.That(layouts).Contains("      matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}\n").And.DoesNotContain("continue-on-error");
         await Assert.That(Steps(layouts)).Contains(run + "ValidateBindingLayouts --rid ${{ matrix.rid }}");
-        await Assert.That(publish).Contains(testedPackages).And.Contains("needs: [pack, consumer-smoke, run-from-windows, binding-layouts]");
-        await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs." + feed + " == true }}");
+        await Assert.That(publish).Contains(testedPackages).And.Contains("\n    needs: [pack, consumer-smoke, run-from-windows, binding-layouts]\n");
+        await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs." + feed + " == true }}\n");
     }
 
     [Test]
