@@ -85,7 +85,9 @@ public sealed partial class PipelineStepsGateTests
         const string diff = "name: Compare with the committed files\n        run: |\n          git add --intent-to-add src\n          git diff --exit-code --stat -p HEAD -- src";
         const string check = "timeout-minutes: 20\n        run: dotnet run --file tools.cs -- check-native-packages";
         await Assert.That(Steps(Job(ci, "generation"))).Contains(diff);
-        var steps = Steps(Job(ci, "native-packages").Replace(onlyPullRequests, string.Empty, StringComparison.Ordinal)).ToArray();
+        var native = Job(ci, "native-packages");
+        await Assert.That(native).Contains(onlyPullRequests);
+        var steps = Steps(native.Replace(onlyPullRequests, string.Empty, StringComparison.Ordinal)).ToArray();
         await Assert.That(steps).Contains(check);
         await Assert.That(steps.SkipWhile(step => step != check).Select(step => Pin().Replace(step, string.Empty))).Contains(
             "name: Keep the dump of a test host that hung\n        if: failure()\n        " +
