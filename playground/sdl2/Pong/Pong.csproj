@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Janset.SDL2.Core" />
+    <PackageReference Include="Janset.SDL2.Gfx" />
+    <PackageReference Include="Janset.SDL2.Ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Puts the font beside the finished program, where the program looks for it. -->
+    <None Update="font/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

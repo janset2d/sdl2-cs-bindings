@@ -176,6 +176,10 @@ jobs:
             dotnet build "$p" -c Release --no-restore
           done
       - run: dotnet build tools.cs -c Release
+      - name: Build the playground with the packages of nuget.org
+        if: ${{ !cancelled() }}
+        working-directory: playground/sdl2/Pong
+        run: dotnet build
       - run: dotnet test --project build/analyzers/Janset.CodeStyle.Analyzers.Tests/Janset.CodeStyle.Analyzers.Tests.csproj -c Release --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
         timeout-minutes: 10
       - name: Keep the dump of a test host that hung
