@@ -1,6 +1,6 @@
 # Roadmap — Janset.SDL2 / Janset.SDL3
 
-Date: 2026-12-30
+Date: 2027-01-01
 
 Where the project goes, and in which order. It lists no single jobs: an [issue](https://github.com/janset2d/sdl2-cs-bindings/issues)
 says what a job is and what is missing, and the [project board](https://github.com/orgs/janset2d/projects/1) says which release it belongs to.
@@ -14,14 +14,17 @@ versions of the packages.
 
 ## The order
 
-1. **SDL2 as public previews**, until the second one. It makes the packages dependable: a publish from Windows for Linux or macOS
+1. **SDL2 as public previews.** The first two made the packages dependable: a publish from Windows for Linux or macOS
    brings SDL along or stops with an error that says what to do, and more tests run with the installed packages.
-2. **Room for two generations.** The repository gets a name for both, then each generation its own native dependencies and its own
-   release, and a check refuses a native library that shows more than its own functions.
-3. **SDL3 beside SDL2**, on the same generator, native build and package pipeline. SDL3 keeps the older frameworks.
-4. **The SDL2 release candidate.** Before it, every public function has a safe form or a written reason, and there are sample
-   programs and a documentation site.
-5. **The stable launch.**
+2. **SDL2 in longer and real use.** The packages run for a long time and in sample programs, they open real windows and play
+   real sound, and a check refuses a native library that shows more than its own functions. A third public preview ends this
+   step, so that what it repairs reaches users before SDL3 builds on the same generator.
+3. **Room for two generations.** The repository gets a name for both, then each generation its own native dependencies and its own
+   release.
+4. **SDL3 beside SDL2**, on the same generator, native build and package pipeline. SDL3 keeps the older frameworks.
+5. **The SDL2 release candidate.** Before it, every public function has a safe form or a written reason, and there is a
+   documentation site.
+6. **The stable launch.**
 
 [Packaging and release](architecture/packaging-and-release.md#promotion-gates) owns the evidence for each step, and the
 [generation gates](architecture/binding-generation.md#promotion-evidence-gates) the evidence for a new family.
