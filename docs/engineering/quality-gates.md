@@ -87,6 +87,9 @@ dotnet run --file tools.cs -- build-binding-generator-image
 # Pack one generated family; the pack compares its framework assets with each other and with the last public version, and fails on an unlisted break:
 dotnet pack src/SDL2.Core/SDL2.Core.csproj -c Release -o artifacts/generated-packages
 
+# Whitespace, style and analyzers of every project that needs no local package feed, as CI checks them:
+dotnet run --file tools.cs -- build --target Lint
+
 # Every library as CI checks it: build, pack, frameworks of the package, and x86 on Windows:
 dotnet run --file tools.cs -- build --target CheckLibraries
 
@@ -267,7 +270,9 @@ Markdown-only changes. It calls the reusable [build-host workflow](../../.github
 and [binding checks](../../.github/workflows/binding-checks.yml); workflow lint runs alongside them.
 The binding checks refuse stale generation stamps and run [CheckLibraries](../../build/_build/Targets/CheckLibraries/): it builds each family of the
 manifest and its managed tests, packs the family with package validation and compares the frameworks in the package with the declared ones.
-The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
+The Lint job runs Slopwatch, the clone check, the analyzer tests and the target [Lint](../../build/_build/Targets/Lint/LintTask.cs), and builds `tools.cs`.
+`Lint` takes the libraries from the manifest and names the other projects itself; nothing notices a new project that is missing there.
+When the build host does not compile under its analyzers, `Lint` cannot start, and only the error of the host shows.
 It also builds the [playground](../../playground/) with the packages of nuget.org, from its own folder and under its own settings.
 Every job installs the same .NET: the SDK of `global.json` and the older one that we support.
 An `if` or a loop in a `run` block, another language than `bash` and `pwsh`, and a new script file fail the build-host suite; the

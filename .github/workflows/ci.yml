@@ -109,18 +109,6 @@ jobs:
     name: Lint
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      # Every project that restores without the local package feed and is not frozen generator tooling.
-      LINT_PROJECTS: >-
-        build/_build/Build.csproj build/_build.Tests/Build.Tests.csproj
-        build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj
-        src/SDL2.Core/SDL2.Core.csproj src/SDL2.Image/SDL2.Image.csproj src/SDL2.Gfx/SDL2.Gfx.csproj
-        src/SDL2.Mixer/SDL2.Mixer.csproj src/SDL2.Ttf/SDL2.Ttf.csproj src/SDL2.Net/SDL2.Net.csproj
-        tests/api-snapshot/ApiSnapshot.csproj
-        tests/layout-proof/LayoutProof.csproj
-        build/analyzers/Janset.CodeStyle.Analyzers/Janset.CodeStyle.Analyzers.csproj
-        build/analyzers/Janset.CodeStyle.Analyzers.Tests/Janset.CodeStyle.Analyzers.Tests.csproj
-      FORMAT_EXCLUDE: external
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/dotnet-setup
@@ -140,16 +128,9 @@ jobs:
           name: clone-reports
           path: artifacts/clones
           if-no-files-found: ignore
-      - name: Restore, format check and build each project
+      - name: Check format and style and build with analyzers
         if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
-        run: |
-          read -r -a format_exclude <<< "$FORMAT_EXCLUDE"
-          for p in $LINT_PROJECTS; do
-            dotnet restore "$p"
-            dotnet format whitespace "$p" --verify-no-changes --no-restore --exclude "${format_exclude[@]}"
-            dotnet format style "$p" --verify-no-changes --no-restore --severity warn --exclude "${format_exclude[@]}"
-            dotnet build "$p" -c Release --no-restore
-          done
+        run: dotnet run --file tools.cs -- build --target Lint
       - run: dotnet build tools.cs -c Release
       - name: Build the playground with the packages of nuget.org
         if: ${{ !cancelled() }}
