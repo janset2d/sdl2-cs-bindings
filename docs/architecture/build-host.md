@@ -17,6 +17,7 @@ through `tools.cs` where that only forwards it, or a finished tool as it is. A s
 cannot run yet. [A gate](../engineering/quality-gates.md#ci) refuses the rest: there it is untyped, untested and runs only on a runner.
 `PackForHost` is one chain of targets, because `setup` and the [check of a pull request](../engineering/quality-gates.md#ci) both need the packages of one system.
 Day-to-day orchestration lives in `tools.cs`: setup, `ci-sim`, `harvest-linux` and Cake passthrough.
+Its code that needs a test stands in [build/tools](../../build/tools/): `tools.cs` includes the file, and the build-host tests compile the same one.
 Direct Cake calls are for CI debugging and target discovery. [Quality gates](../engineering/quality-gates.md)
 owns commands; [workflow](../engineering/workflow.md#isolated-checkouts) owns checkout restrictions.
 

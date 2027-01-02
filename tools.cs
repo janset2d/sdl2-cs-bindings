@@ -9,6 +9,7 @@
 #:package Spectre.Console.Cli
 #:package CliWrap
 #:package NuGet.Protocol
+#:include build/tools/HarvestHandOver.cs
 
 using System.ComponentModel;
 using System.Diagnostics;
@@ -717,7 +718,9 @@ namespace Tools
 
             var artifacts = Path.Combine(repoRoot, "artifacts");
             Directory.CreateDirectory(Path.Combine(artifacts, "harvest_output"));
-            return await Shared.StreamRunAsync("docker",
+            // A second run for the same RID would delete the copy of the first one.
+            await using var onlyRun = File.Open(Path.Combine(artifacts, $"harvest-linux-{rid}.lock"), FileMode.Create, FileAccess.Write, FileShare.None);
+            var runExit = await Shared.StreamRunAsync("docker",
                 [
                     "run", "--rm", "--init", "--platform", platform,
                     "--env", $"JANSET_ORIGINAL_SOURCE_CHANGED={(status.Length > 0 ? "1" : "0")}",
@@ -728,6 +731,13 @@ namespace Tools
                     image, "bash", "-c", StartScript, "harvest-linux", commit, rid, imageId.Replace(':', '-'),
                 ],
                 cancellationToken);
+
+            if (runExit == 0)
+            {
+                HarvestHandOver.Replace(Path.Combine(artifacts, $"harvest-linux-incoming-{rid}"), Path.Combine(artifacts, "harvest_output"), rid);
+            }
+
+            return runExit;
 
             async Task<string> ReadAsync(string executable, string[] command)
             {
