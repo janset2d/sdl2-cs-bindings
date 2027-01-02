@@ -120,7 +120,7 @@ On macOS keep the checkout in a path without a space: the native AOT compiler of
 publish fails.
 
 Logs live under `.logs/tools/`, grouped by platform, command and run ID. Each Cake step has a log;
-the summary prints the failing path and duration. `-v` / `--verbose` also tees output to the console.
+the summary prints the failing path and duration. `setup` has one log for all steps of `PackForHost`; its last table names the step that failed. `-v` / `--verbose` also tees output to the console.
 Inspect the first failing step rather than treating a later missing package as the root cause.
 
 ## Linux libraries on any machine

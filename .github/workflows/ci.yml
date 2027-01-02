@@ -68,10 +68,16 @@ jobs:
         run: |
           git add --intent-to-add src
           git diff --exit-code --stat -p HEAD -- src
-      - name: Check affected native packages on current glibc
+      - name: Ask whether the pull request touches the native packages
+        id: native
         if: github.event_name == 'pull_request'
+        run: dotnet run --file tools.cs -- build --target NativePackagesAffected
+      - name: Check affected native packages on current glibc
+        if: github.event_name == 'pull_request' && steps.native.outputs.affected != 'false'
         timeout-minutes: 20
-        run: dotnet run --file tools.cs -- check-native-packages
+        run: >
+          dotnet run --file tools.cs -- build --target CheckNativePackages --rid linux-x64
+          --suffix=local.${{ github.run_id }} --versions-file artifacts/resolve-versions/versions.json
       - name: Test the ClangSharp native reader
         if: ${{ !cancelled() }}
         timeout-minutes: 15
