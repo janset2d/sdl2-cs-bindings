@@ -2,6 +2,7 @@
   "path": [
     "../../build/_build",
     "../../build/analyzers/Janset.CodeStyle.Analyzers",
+    "../../build/tools",
     "../../src",
     "../../tools.cs"
   ],

@@ -139,8 +139,8 @@ faster than the other.
 
 The [script](../../docker/harvest-linux.sh) builds what Git sees of the checkout: the last commit and the uncommitted
 changes of tracked files. The command lists untracked files, because they are left out. The libraries go to
-`artifacts/harvest_output/`, beside those of other systems, and only when every check passed. The packages of the run hold
-nothing but Linux and stay in the container.
+`artifacts/harvest_output/`, beside those of other systems, and only when every check passed: `tools.cs` then replaces the older ones
+of that RID, and refuses an unfinished copy and a linked folder. Run it again after an abort. The packages of the run hold nothing but Linux and stay in the container.
 
 A Docker volume for each RID, `janset-harvest-<rid>`, keeps the SDK, the NuGet packages and the vcpkg builds, so only the
 first run with an image compiles everything. `docker volume rm` clears it.
