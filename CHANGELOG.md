@@ -1,5 +1,13 @@
 # Janset.SDL2 changelog
 
+## preview.3 (unreleased)
+
+### Linux and macOS: libraries that show only their own functions
+
+SDL2_ttf, SDL2_image and SDL2_mixer also showed the functions of libraries inside them, such as FreeType, WebP and Opus.
+On Linux, a native program that hosts .NET or uses the native archives, and has its own copy of one of these, could make
+ours call that copy. Now each library shows only its own functions. An ordinary .NET program was not affected.
+
 ## [preview.2](https://github.com/janset2d/sdl2-cs-bindings/releases/tag/sdl2-2.32.0-preview.2)
 
 | Managed package | Package version | Bundled library |

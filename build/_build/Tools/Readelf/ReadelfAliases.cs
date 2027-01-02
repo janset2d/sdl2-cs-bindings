@@ -15,6 +15,13 @@ public static class ReadelfAliases
     }
 
     [CakeMethodAlias]
+    public static IReadOnlyList<string> ReadElfExports(this ICakeContext context, FilePath filePath)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return new ReadelfTool(context).ReadExports(new ReadelfSettings(filePath));
+    }
+
+    [CakeMethodAlias]
     public static void VerifyElfHasNoCode(this ICakeContext context, FilePath filePath)
     {
         ArgumentNullException.ThrowIfNull(context);

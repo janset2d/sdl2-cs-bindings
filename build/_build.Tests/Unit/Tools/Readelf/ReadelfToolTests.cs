@@ -42,4 +42,14 @@ public sealed class ReadelfToolTests
         var failure = Assert.Throws<CakeException>(() => world.CakeContext.ReadElfLibrary("missing.so"));
         await Assert.That(failure.Message).Contains("missing.so");
     }
+
+    [Test]
+    public async Task ReadElfExports_Should_Take_Assembler_Names_And_Leave_Imports_And_Sections()
+    {
+        var world = FakeCakeWorld.CreateLinux()
+            .WithToolPath("readelf", "/usr/bin/readelf")
+            .WithProcessResult("readelf", "-W --dyn-syms \"a.so\"", 0, FixtureLoader.Load("NativeTools/readelf-exports.txt"));
+
+        await Assert.That(world.CakeContext.ReadElfExports("a.so")).IsEquivalentTo(["Mix_Init", "unpack_decorr_mono_pass_cont_x64"], CollectionOrdering.Matching);
+    }
 }

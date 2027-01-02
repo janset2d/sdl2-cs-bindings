@@ -158,8 +158,9 @@ macOS records which library each name comes from, so the rule only keeps the thr
 compiler flag does not reach the assembler code of WavPack on Linux x64. The
 [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) therefore tells the linker: on Linux to hide everything that
 comes from a static library, on macOS which names a library shows. On Windows a library exports only what its source marks.
-An [ABI test](../../tests/abi-tests/NativeExportsAbiTests.cs) checks it before a release is published: each function that the
-bindings import is there, and one named function of each of the six is not.
+[Harvest](../../build/_build/Validation/Harvesting/LibraryExportPolicy.cs) checks it and stops the build: each function that the bindings
+import is there, each import calls the C function that it is named after, and every function that a library shows is imported or begins with
+an `owned_prefixes` entry of its library in the [manifest](../../build/manifest.json). It cannot see a foreign function that begins with our own prefix.
 Evidence: internal research, 2026-04-14, "Symbol Visibility in Hybrid Static Packaging — Analysis & Strategy".
 
 ## Builder and validation boundaries

@@ -1,0 +1,9 @@
+
+Symbol table '.dynsym' contains 8 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000010000     0 SECTION LOCAL  DEFAULT    6 .init
+     2: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND stpcpy@GLIBC_2.17 (2)
+     3: 0000000000000000     0 NOTYPE  WEAK   DEFAULT  UND __gmon_start__
+     4: 00000000000124a0    58 FUNC    GLOBAL DEFAULT   11 Mix_Init
+     5: 0000000000051230     0 NOTYPE  GLOBAL DEFAULT   11 unpack_decorr_mono_pass_cont_x64

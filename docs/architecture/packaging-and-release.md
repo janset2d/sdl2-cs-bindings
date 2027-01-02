@@ -32,7 +32,7 @@ only where that one detects a different failure; name it. Report the offending i
 | Stage | Responsibility | Implementation |
 |---|---|---|
 | PreFlight | Manifest/project/overlay coherence and version reachability | [PreFlightCheckTask](../../build/_build/Targets/PreFlightCheck/PreFlightCheckTask.cs) |
-| Harvest | Binary closure, static-dependency leaks, primary output | [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
+| Harvest | Binary closure, static-dependency leaks, exports, primary output | [HarvestTask](../../build/_build/Targets/Harvest/HarvestTask.cs) |
 | NativeSmoke | OS-level native loading and initialization | [NativeSmoke](../../build/_build/Targets/NativeSmoke/) |
 | Glibc floor | On Linux, refuse a harvested library that needs a newer glibc than .NET itself | [VerifyGlibcFloorTask](../../build/_build/Targets/VerifyGlibcFloor/VerifyGlibcFloorTask.cs) |
 | Binding layouts | Compare the generated bindings with the native layout measured in the same run | [ValidateBindingLayoutsTask](../../build/_build/Targets/ValidateBindingLayouts/ValidateBindingLayoutsTask.cs) |
@@ -94,6 +94,7 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G65 | A version for nuget.org has the label `preview.N`, `rc.N` or none | [PublicVersionPolicy](../../build/_build/Targets/PublishPublic/Services/PublicVersionPolicy.cs) |
 | G66 | nuget.org holds neither the version nor a higher one of its major/minor line, unlisted versions included | [PublicVersionPolicy](../../build/_build/Targets/PublishPublic/Services/PublicVersionPolicy.cs) |
 | G67 | Both feeds wait for the consumer matrix, Windows outputs, Linux containers and the layout comparison and take the packages they tested by artifact ID | [release.yml](../../.github/workflows/release.yml), held by [PipelineStepsGateTests](../../build/_build.Tests/Integration/QualityGates/PipelineStepsGateTests.cs) |
+| G68 | A native library has every function that the bindings import, each import calls the function that it is named after, and no foreign function is visible | [LibraryExportPolicy](../../build/_build/Validation/Harvesting/LibraryExportPolicy.cs) |
 
 Native payload-only projects do not generate symbol packages; G25 covers the managed member.
 The native metadata file preserves exact upstream patch and port-version separately from D-3seg.

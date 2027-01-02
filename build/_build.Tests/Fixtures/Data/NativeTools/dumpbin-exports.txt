@@ -1,0 +1,20 @@
+
+Dump of file SDL2_net.dll
+
+File Type: DLL
+
+  Section contains the following exports for SDL2_net.dll
+
+    00000000 characteristics
+           1 ordinal base
+           2 number of functions
+           2 number of names
+
+    ordinal hint RVA      name
+
+          1    0 00001350 SDLNet_AddSocket
+          2    1 00001B20 SDLNet_AllocPacket = SDLNet_AllocPacket
+
+  Summary
+
+        1000 .data

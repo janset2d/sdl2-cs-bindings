@@ -1,0 +1,11 @@
+public static unsafe partial class SDL
+{
+    [DllImport("SDL2")]
+    public static extern int SDL_Init();
+
+    [DllImport("SDL2", EntryPoint = "SDL_Init")]
+    public static extern int SDL_InitPtr();
+
+    [DllImport("SDL2")]
+    public static extern int SDL_InitSubSystem();
+}

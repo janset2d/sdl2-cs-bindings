@@ -56,6 +56,7 @@ field, and the [audit](binding-generator-maintenance.md#configuration-audit) say
 
 - A handle whose typedef is the pointer (`typedef struct _X *X;`) needs a remap from the tag to the typedef. Put it into the response file of the family:
   one for a single header does not reach the macro header.
+- `owned_prefixes` also tells Harvest which functions the library may [show](../architecture/native-build.md#unix-identity-and-visibility). Name the real prefixes of its C functions.
 - A header that Core lists under `left_out` as "no binding yet" leaves that list.
 - `peer_evidence` wants a file name even when SDL2-CS has no such library.
 - Compare the comments of the header with the C code: what a result means, what a failure leaves behind, what the caller has to set. The entry `mistakes`
@@ -103,7 +104,6 @@ that is missing in them.** The last column is how you see today that the check c
 | Native smoke | `find_package` and the link list in `CMakeLists.txt`, and a call in `main.c` of the [C program](../../tests/smoke-tests/native-smoke/) | **Silent.** The log of the stage prints a section for the library |
 | Native layout | `binding_layout.c`, `binding_layout.inc` and `binding_macros.inc` of the same program; [mappings](../../tests/layout-proof/LayoutMappings.cs) and macro owner of the layout proof, and its project | **Silent.** `grep -c SDL2_net artifacts/binding-layout/win-x64/native.json` is not 0. A row on one side alone fails |
 | API text | [Project](../../tests/api-snapshot/ApiSnapshot.csproj), asset list, class list, baseline | **Silent.** Its output names `(Net)`, and there is a baseline for the library |
-| Exports | The class and one function of each new static dependency in [NativeExportsAbiTests](../../tests/abi-tests/NativeExportsAbiTests.cs) | **Silent.** Its output names the class |
 | ABI | [Project](../../tests/abi-tests/AbiTests.csproj), `LoadedLibraryAbiTests`, `GuardedBuffers`, version macros | **Silent** until the project knows it. The spans of the manifest then fail without an entry in `GuardedBuffers` |
 | Packages | The version in [Janset.Smoke.props](../../build/msbuild/Janset.Smoke.props), the reference and its guard in `Janset.Smoke.targets`, the five [consumer projects](../../tests/smoke-tests/package-smoke/) that cover all families | It fails and names the project. **Silent** about the calls: add one to each of those programs and a test of behaviour to the consumer, which the [public preview](../architecture/packaging-and-release.md#promotion-gates) requires for each family |
 | Workflows | Two lists each in [ci.yml](../../.github/workflows/ci.yml) and [binding-checks.yml](../../.github/workflows/binding-checks.yml) | **Silent.** The four lists name the project |

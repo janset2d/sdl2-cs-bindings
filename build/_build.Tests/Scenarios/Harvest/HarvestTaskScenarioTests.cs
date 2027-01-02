@@ -314,6 +314,18 @@ public sealed class HarvestTaskScenarioTests
     }
 
     [Test]
+    public async Task RunAsync_Should_Persist_Error_Rid_Status_When_A_Function_Is_Missing()
+    {
+        var world = SeedVcpkgInstall();
+
+        var result = await CreateHost(world, CreateSingleLibraryManifest(), StubWalkerSuccess(), StubLeakValidatorClean(), exports: ["SDL_Init"]).RunAsync();
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Exception!.Message).Contains("Export check failed", StringComparison.Ordinal);
+        await AssertFailedReceiptAsync(world, "SDL2.dll on win-x64 has no 'SDL_InitSubSystem'");
+    }
+
+    [Test]
     public async Task RunAsync_Should_Persist_Error_Rid_Status_When_Zero_Primary_Files_Deployed()
     {
         // [G1] post-harvest invariant: deployer reported success but produced zero primary
@@ -352,7 +364,8 @@ public sealed class HarvestTaskScenarioTests
     private static FakeCakeWorld SeedVcpkgInstall() =>
         FakeCakeWorld.CreateWindows()
             .WithRid(Rid)
-            .WithTextFile("vcpkg_installed/x64-windows-hybrid/.placeholder", string.Empty);
+            .WithTextFile("vcpkg_installed/x64-windows-hybrid/.placeholder", string.Empty)
+            .WithTextFile("src/SDL2.Core/Generated/Modern/SDL.g.cs", FixtureLoader.Load("NativeTools/imports.txt").Replace("SDL2", LibraryName, StringComparison.Ordinal));
 
     private static IBinaryClosureWalker StubWalkerSuccess()
     {
@@ -412,8 +425,10 @@ public sealed class HarvestTaskScenarioTests
         IBinaryClosureWalker? walkerOverride = null,
         IHybridStaticLeakValidator? leakValidatorOverride = null,
         IArtifactPlanner? plannerOverride = null,
-        IArtifactDeployer? deployerOverride = null)
+        IArtifactDeployer? deployerOverride = null,
+        string[]? exports = null)
     {
+        exports ??= ["SDL_Init", "SDL_InitSubSystem"];
         var host = new TargetTestHost<HarvestTask>(world);
 
         if (manifest is not null)
@@ -428,6 +443,7 @@ public sealed class HarvestTaskScenarioTests
             services.AddHarvest();
             var scanner = Substitute.For<IRuntimeScanner>();
             scanner.ScanAsync(Arg.Any<FilePath>(), Arg.Any<CancellationToken>()).Returns(new HashSet<FilePath>());
+            scanner.ReadExports(Arg.Any<FilePath>()).Returns(exports);
             services.AddSingleton(scanner);
             services.AddSingleton(() => new string('b', 40));
             services.AddSingleton(() => false);

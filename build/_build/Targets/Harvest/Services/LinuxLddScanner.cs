@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Build.Tools.Ldd;
+using Build.Tools.Readelf;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
@@ -11,6 +12,8 @@ public sealed class LinuxLddScanner(ICakeContext context) : IRuntimeScanner
 {
     private readonly ICakeContext _context = context ?? throw new ArgumentNullException(nameof(context));
     private readonly ICakeLog _log = context.Log;
+
+    public IReadOnlyList<string> ReadExports(FilePath binary) => _context.ReadElfExports(binary);
 
     public async Task<IReadOnlySet<FilePath>> ScanAsync(FilePath binary, CancellationToken ct = default)
     {

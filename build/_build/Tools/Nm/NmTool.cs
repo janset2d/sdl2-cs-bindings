@@ -1,0 +1,24 @@
+using Cake.Core;
+using Cake.Core.IO;
+using Cake.Core.Tooling;
+
+namespace Build.Tools.Nm;
+
+public sealed class NmTool(ICakeContext context)
+    : Tool<NmSettings>(context.FileSystem, context.Environment, context.ProcessRunner, context.Tools)
+{
+    protected override string GetToolName() => "nm";
+
+    protected override IEnumerable<string> GetToolExecutableNames() => ["nm"];
+
+    /// <summary>The names as C knows them: Mach-O puts an underscore before each.</summary>
+    public IReadOnlyList<string> ReadExports(NmSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var arguments = new ProcessArgumentBuilder().Append("-gU").AppendQuoted(settings.FilePath.FullPath);
+        string[] output = [];
+        Run(settings, arguments, new ProcessSettings { RedirectStandardOutput = true }, process => output = [.. process.GetStandardOutput()]);
+
+        return [.. output.Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(fields => fields.Length == 3).Select(fields => fields[2][1..])];
+    }
+}
