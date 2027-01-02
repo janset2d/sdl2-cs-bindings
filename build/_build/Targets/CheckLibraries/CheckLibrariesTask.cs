@@ -1,8 +1,8 @@
 using System.IO.Compression;
 using Build.Data.Manifest;
 using Build.Data.Manifest.Models;
+using Build.Data.ProjectMetadata;
 using Build.Host;
-using Build.Targets.ValidateBindingLayouts;
 using Build.Validation.Conventions;
 using Cake.Common;
 using Cake.Common.IO;
