@@ -1,3 +1,4 @@
+using System.Globalization;
 using Build.Data.Manifest;
 using Build.Data.PackageFeed;
 using Build.Host;
@@ -28,7 +29,7 @@ public sealed class PackagesChangedTask(IManifestRepository manifest, INuGetFeed
     public override async Task RunAsync(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var reason = await WhyAsync(PublishStagingTask.ResolveAuthToken(context, nameof(PackagesChanged)), context.CancellationToken);
+        var reason = await WhyAsync(context, PublishStagingTask.ResolveAuthToken(context, nameof(PackagesChanged)));
         context.Information("Packages changed: {0}", reason.Length == 0 ? "no" : reason);
 
         if (context.GitHubActions().IsRunningOnGitHubActions)
@@ -37,8 +38,9 @@ public sealed class PackagesChangedTask(IManifestRepository manifest, INuGetFeed
         }
     }
 
-    private async Task<string> WhyAsync(string token, CancellationToken ct)
+    private async Task<string> WhyAsync(BuildContext context, string token)
     {
+        var ct = context.CancellationToken;
         const string url = PublishStagingTask.GitHubPackagesFeedUrl;
         var families = manifest.Load().PackageFamilies.Select(family => family.Name).ToArray();
         string[] ids = [.. families.Select(FamilyIdentifierConventions.ManagedPackageId), .. families.Select(FamilyIdentifierConventions.NativePackageId)];
@@ -51,11 +53,14 @@ public sealed class PackagesChangedTask(IManifestRepository manifest, INuGetFeed
 
         // The packages of one run share the label. An upload that stopped halfway left some without it.
         var complete = published[0].Where(version => published.TrueForAll(all => all.Any(other => other.Release == version.Release)));
-        var set = complete.Where(version => version.Release.StartsWith("ci.", StringComparison.Ordinal)).Max();
+        // NuGet compares a run number above 2147483647 as text, and a run with a lower Core version can still be the newest.
+        var byNumber = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.NumericOrdering);
+        var set = complete.Where(version => version.Release.StartsWith("ci.", StringComparison.Ordinal)).MaxBy(version => version.Release, byNumber);
         var commit = set is null ? null : await feed.GetCommitAsync(url, ids[0], set, token, ct);
+        context.Information("Newest complete set: {0} from {1}", set?.ToString() ?? "none", commit ?? "no commit");
 
         return commit is null || !checkout.Contains(commit)
-            ? $"the newest complete set is {set?.ToString() ?? "none"} from {commit ?? "no commit"}, which the history of HEAD does not have"
+            ? "the history of HEAD has no such commit"
             : string.Join(", ", checkout.ChangedSince(commit).Where(IsPacked));
     }
 

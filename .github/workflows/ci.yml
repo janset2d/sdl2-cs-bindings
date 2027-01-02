@@ -171,26 +171,40 @@ jobs:
           path: '**/TestResults/*_hang.*'
           if-no-files-found: ignore
 
-  internal-packages:
-    # Only here the token may start a workflow, and only for a push to master. A pull request never gets to this job.
-    name: Start a release run for changed packages
+  changed-packages:
+    # Code of our dependencies runs here, so this token only reads.
+    name: Ask whether the packages changed
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [workflow-lint, cake-host, generation, bindings, x86-build, lint]
+    needs: [workflow-lint, cake-host, generation, bindings, lint]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      actions: write
       contents: read
       packages: read
-    env:
-      GH_TOKEN: ${{ github.token }}
+    outputs:
+      changed: ${{ steps.packages.outputs.changed }}
     steps:
       - uses: actions/checkout@v7
         with:
           # The commit of the last set can be any older one.
           fetch-depth: 0
+          persist-credentials: false
       - uses: ./.github/actions/dotnet-setup
       - id: packages
         run: dotnet run --file tools.cs -- build --target PackagesChanged
-      - if: steps.packages.outputs.changed != 'false'
-        run: gh workflow run release.yml --ref master -f mode=manifest-derived -f publish-staging=true -f commit=${{ github.sha }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  internal-packages:
+    # The only token that may start a workflow. Nothing but the one line below runs beside it.
+    name: Start a release run for changed packages
+    if: github.event_name == 'push' && needs.changed-packages.outputs.changed != 'false'
+    needs: [changed-packages]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run release.yml --repo ${{ github.repository }} --ref master -f mode=manifest-derived -f publish-staging=true -f commit=${{ github.sha }}
+        env:
+          GH_TOKEN: ${{ github.token }}
