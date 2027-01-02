@@ -17,7 +17,7 @@
 # - linux-desktop runs real X11, Wayland, OpenGL, Vulkan, ALSA and PulseAudio. It informs and holds no publish back.
 # - run-from-windows tests the Windows publishes and runs the Linux packages in Docker on Linux.
 #
-# Staging publish runs for explicit workflow_dispatch with publish-staging checkbox. CI starts such a run by itself when a merge changed the packages.
+# Staging publish runs for explicit workflow_dispatch with publish-staging checkbox.
 # Public publish runs for explicit workflow_dispatch with publish-public checkbox. It fills a private
 # staging group on nuget.org; a person promotes the group there.
 # The weekly schedule skips unless RELEASE_SCHEDULE_ENABLED is 'true'.

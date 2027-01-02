@@ -8,7 +8,6 @@ using Build.Validation.Conventions;
 using Cake.Common.Build;
 using Cake.Common.Diagnostics;
 using Cake.Frosting;
-using NuGet.Versioning;
 
 namespace Build.Targets.PackagesChanged;
 
@@ -44,15 +43,9 @@ public sealed class PackagesChangedTask(IManifestRepository manifest, INuGetFeed
         const string url = PublishStagingTask.GitHubPackagesFeedUrl;
         var families = manifest.Load().PackageFamilies.Select(family => family.Name).ToArray();
         string[] ids = [.. families.Select(FamilyIdentifierConventions.ManagedPackageId), .. families.Select(FamilyIdentifierConventions.NativePackageId)];
-        var published = new List<IReadOnlyList<NuGetVersion>>();
-
-        foreach (var id in ids)
-        {
-            published.Add(await feed.GetVersionsAsync(url, id, token, ct));
-        }
-
+        var published = await Task.WhenAll(ids.Select(id => feed.GetVersionsAsync(url, id, token, ct)));
         // The packages of one run share the label. An upload that stopped halfway left some without it.
-        var complete = published[0].Where(version => published.TrueForAll(all => all.Any(other => other.Release == version.Release)));
+        var complete = published[0].Where(version => Array.TrueForAll(published, all => all.Any(other => other.Release == version.Release)));
         // NuGet compares a run number above 2147483647 as text, and a run with a lower Core version can still be the newest.
         var byNumber = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.NumericOrdering);
         var set = complete.Where(version => version.Release.StartsWith("ci.", StringComparison.Ordinal)).MaxBy(version => version.Release, byNumber);

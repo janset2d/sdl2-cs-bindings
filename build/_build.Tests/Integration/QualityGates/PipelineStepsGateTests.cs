@@ -119,8 +119,7 @@ public sealed partial class PipelineStepsGateTests
         var others = JobStart().Split(ci[ci.IndexOf("\njobs:", StringComparison.Ordinal)..]).Skip(1).Select(text => text.Split(':')[0]).SkipLast(2);
         var inputs = Job(Commands(".github/workflows/release.yml"), "check-inputs");
 
-        await Assert.That(question).Contains("\n    if: github.event_name == 'push' && github.ref == 'refs/heads/master'\n");
-        await Assert.That(question).Contains($"\n    needs: [{string.Join(", ", others)}]\n");
+        await Assert.That(question).Contains($"\n    if: github.event_name == 'push' && github.ref == 'refs/heads/master'\n    needs: [{string.Join(", ", others)}]\n");
         await Assert.That(question).Contains("fetch-depth: 0\n").And.DoesNotContain(": write");
         await Assert.That(start).Contains("if: github.event_name == 'push' && needs.changed-packages.outputs.changed != 'false'\n    needs: [changed-packages]\n");
         await Assert.That(start).Contains("\n    permissions:\n      actions: write\n    steps:\n      - run: gh workflow run release.yml ").And.DoesNotContain("uses:");

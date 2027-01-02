@@ -186,7 +186,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # The commit of the last set can be any older one.
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/dotnet-setup

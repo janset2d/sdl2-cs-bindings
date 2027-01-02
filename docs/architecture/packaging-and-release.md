@@ -214,8 +214,8 @@ are expected to work even though their API may still move. Never promote merely 
 
 ## Publishing to GitHub Packages
 
-After a green CI run of `master`, its last job asks [PackagesChanged](../../build/_build/Targets/PackagesChanged/) whether the packages differ from the newest
-complete internal set. If so, it dispatches the release workflow for GitHub Packages and for the commit that CI tested. A run that failed or was
+After a green CI run of `master`, a last job asks [PackagesChanged](../../build/_build/Targets/PackagesChanged/) whether the packages differ from the newest
+complete internal set. If so, a second one dispatches the release workflow for GitHub Packages and for the commit that CI tested. A run that failed or was
 replaced published nothing, so the next green CI still sees its change. The target holds the list of files that count. The code of the build host
 is not on it: when only that changes a package, the change goes along with the next set. Such runs wait in a group of
 their own, where only the newest stays, and the workflow refuses them for nuget.org and for another commit. No set is deleted.
