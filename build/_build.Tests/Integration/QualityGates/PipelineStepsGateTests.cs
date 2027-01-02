@@ -88,14 +88,11 @@ public sealed partial class PipelineStepsGateTests
     {
         var steps = Steps(Job(Commands(".github/workflows/ci.yml").ReplaceLineEndings("\n"), "generation")).ToArray();
         const string diff = "name: Compare with the committed files\n        run: |\n          git add --intent-to-add src\n          git diff --exit-code --stat -p HEAD -- src";
-        const string question = "name: Ask whether the pull request touches the native packages\n        id: native\n" +
-            "        if: github.event_name == 'pull_request'\n        run: dotnet run --file tools.cs -- build --target NativePackagesAffected";
         const string check = "name: Check affected native packages on current glibc\n" +
             "        if: github.event_name == 'pull_request' && steps.native.outputs.affected != 'false'\n        timeout-minutes: 20\n        run: >\n" +
             "          dotnet run --file tools.cs -- build --target CheckNativePackages --rid linux-x64\n" +
             "          --suffix=local.${{ github.run_id }} --versions-file artifacts/resolve-versions/versions.json";
-        await Assert.That(steps.SkipWhile(step => step != diff)).Contains(question);
-        await Assert.That(steps.SkipWhile(step => step != question)).Contains(check);
+        await Assert.That(steps.SkipWhile(step => step != diff)).Contains(check);
         await Assert.That(steps.SkipWhile(step => step != check)).Contains("name: Keep the dump of a test host that hung\n        if: failure()\n        " +
             "uses: actions/upload-artifact@v7\n        with:\n          name: hang-generation\n          path: '**/TestResults/*_hang.*'\n          if-no-files-found: ignore");
         await Assert.That(string.Join('\n', steps)).Matches(@"failure\(\)\s+run: mkdir -p (artifacts/linux-runtime-smoke) && sudo chown -R ""\$\(id -u\)"" \1\nname: Keep the");

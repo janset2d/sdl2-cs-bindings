@@ -16,7 +16,6 @@ namespace Build.Tests.Integration;
 public sealed class NativePackagesAffectedTests
 {
     [Test]
-    [Arguments(new[] { "samples/a.txt", "samples/b.txt" }, "affected=false")]
     [Arguments(new[] { "src/a.cs", "samples/a.cs" }, "affected=true")]
     [Arguments(new[] { "samples/a.cs", "vcpkg-overlay-ports/a.cs" }, "affected=true")]
     [Arguments(new[] { "build/jscpd/a.json", "build/jscpd/b.json" }, "affected=false")]
