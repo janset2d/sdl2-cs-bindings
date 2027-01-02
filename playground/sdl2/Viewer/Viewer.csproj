@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Janset.SDL2.Core" />
+    <PackageReference Include="Janset.SDL2.Image" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Puts the picture beside the finished program, where the program looks for it. -->
+    <None Update="pictures/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
