@@ -136,15 +136,17 @@ Beside the recommendation stand the strongest argument against it and what was n
 after comparing each [promotion gate](../architecture/packaging-and-release.md#promotion-gates) with the run that met it, and name
 the gate that no run has met.
 
+First comes the question that can end it: **what works today, and who was hit?** Show the line that a user writes for it now. When that line
+works, no user was hit, and neither the [purpose](../../AGENTS.md#purpose) nor the plan asks for more, the proposal ends here and does not go to the maintainer.
+
 A question about the design also brings these answers:
 
 1. **What is it?** For a reader who has not seen it, with a short example of the code before and after.
 2. **What do the standards say?** The .NET guideline and the contract in SDL's header, with their source.
 3. **What do the peers do?** Read in their code for this question, not remembered from an earlier study.
-4. **Why do we want it?** The line of the [purpose](../../AGENTS.md#purpose) or of the plan that it serves.
-5. **Which recorded decision does it touch?** Quote the rule, ADR or plan line, and say how a conflict goes away.
+4. **Which recorded decision does it touch?** Quote the rule, ADR or plan line, and say how a conflict goes away.
    "None" is the result of a search.
-6. **Which general rule covers it?** For the bindings: how many functions use that rule today and in SDL3, what stays
+5. **Which general rule covers it?** For the bindings: how many functions use that rule today and in SDL3, what stays
    written by hand, repeated lines of configuration included, and which check turns red when SDL changes it. Something
    made for one function needs the reason why no rule can serve it.
 
