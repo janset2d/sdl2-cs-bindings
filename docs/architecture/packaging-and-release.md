@@ -96,6 +96,7 @@ New IDs continue after the highest ID ever assigned; IDs are never reused.
 | G66 | nuget.org holds neither the version nor a higher one of its major/minor line, unlisted versions included | [PublicVersionPolicy](../../build/_build/Targets/PublishPublic/Services/PublicVersionPolicy.cs) |
 | G67 | Both feeds wait for the consumer matrix, Windows outputs, Linux containers and the layout comparison and take the packages they tested by artifact ID | [release.yml](../../.github/workflows/release.yml), held by [PipelineStepsGateTests](../../build/_build.Tests/Integration/QualityGates/PipelineStepsGateTests.cs) |
 | G68 | A native library has every function that the bindings import, each import calls the function that it is named after, and no foreign function is visible | [LibraryExportPolicy](../../build/_build/Validation/Harvesting/LibraryExportPolicy.cs) |
+| G69 | A run that no person started never reaches nuget.org | `check-inputs` and `publish-public` in [release.yml](../../.github/workflows/release.yml), held by [PipelineStepsGateTests](../../build/_build.Tests/Integration/QualityGates/PipelineStepsGateTests.cs) |
 
 Native payload-only projects do not generate symbol packages; G25 covers the managed member.
 The native metadata file preserves exact upstream patch and port-version separately from D-3seg.
@@ -213,7 +214,12 @@ are expected to work even though their API may still move. Never promote merely 
 
 ## Publishing to GitHub Packages
 
-Dispatch it with the same check of the CI run as [a wave for nuget.org](#each-wave).
+After a green CI run of `master`, its last job asks [PackagesChanged](../../build/_build/Targets/PackagesChanged/) whether the packages differ from the newest
+complete internal set. If so, it dispatches the release workflow for GitHub Packages and for the commit that CI tested. A run that failed or was
+replaced published nothing, so the next green CI still sees its change. The target holds the list of files that count. Such runs wait in a group of
+their own, where only the newest stays, and the workflow refuses them for nuget.org and for another commit. No set is deleted.
+
+Whoever dispatches one by hand makes the same check of the CI run as for [a wave for nuget.org](#each-wave).
 
 A push in progress can finish after cancellation. If every file was confirmed, the wave is complete even though
 the run was cancelled. If no upload started, this run used no versions.

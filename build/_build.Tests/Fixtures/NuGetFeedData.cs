@@ -8,6 +8,7 @@ namespace Build.Tests.Fixtures;
 internal static class NuGetFeedData
 {
     public const string AuthToken = "ignored";
+    public const string Commit = "764c0c5eacd4a8ed00347ee084a8a01ec20b5d96";
 
     public static NuGetProtocolFeedClient CreateRealClient() => new(new FakeLog());
 
@@ -44,6 +45,7 @@ internal static class NuGetFeedData
             "<version>{1}</version>" +
             "<authors>test</authors>" +
             "<description>test</description>" +
+            "<repository type=\"git\" commit=\"" + Commit + "\" />" +
             "</metadata>" +
             "</package>",
             packageId,

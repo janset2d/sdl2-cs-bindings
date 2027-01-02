@@ -17,7 +17,7 @@
 # - linux-desktop runs real X11, Wayland, OpenGL, Vulkan, ALSA and PulseAudio. It informs and holds no publish back.
 # - run-from-windows tests the Windows publishes and runs the Linux packages in Docker on Linux.
 #
-# Staging publish runs for explicit workflow_dispatch with publish-staging checkbox.
+# Staging publish runs for explicit workflow_dispatch with publish-staging checkbox. CI starts such a run by itself when a merge changed the packages.
 # Public publish runs for explicit workflow_dispatch with publish-public checkbox. It fills a private
 # staging group on nuget.org; a person promotes the group there.
 # The weekly schedule skips unless RELEASE_SCHEDULE_ENABLED is 'true'.
@@ -48,14 +48,17 @@ on:
         type: boolean
         required: false
         default: false
+      commit:
+        description: 'Refuse the run when it would take another commit than this one. CI gives the one that it tested.'
+        required: false
   schedule:
     - cron: '0 4 * * 1'
 
 concurrency:
   # A gated-off scheduled run gets its own group, so it never replaces a dispatch that
   # is queued behind a running release; enabled runs share the per-ref group and never
-  # cancel a running release.
-  group: ${{ github.event_name == 'schedule' && vars.RELEASE_SCHEDULE_ENABLED != 'true' && format('release-skip-{0}', github.run_id) || format('release-{0}', github.ref) }}
+  # cancel a running release. Runs that CI starts wait apart, so they never replace one that a person started.
+  group: ${{ github.event_name == 'schedule' && vars.RELEASE_SCHEDULE_ENABLED != 'true' && format('release-skip-{0}', github.run_id) || format('release-{0}{1}', github.ref, github.actor == 'github-actions[bot]' && '-automatic' || '') }}
   cancel-in-progress: false
 
 permissions:
@@ -81,6 +84,12 @@ jobs:
         run: |
           echo "::error::Choose publish-staging or publish-public, not both. GitHub Packages could take versions that nuget.org then refuses."
           exit 1
+      - name: Refuse a run for nuget.org that no person started
+        if: ${{ github.actor == 'github-actions[bot]' && inputs.publish-public }}
+        run: echo "::error::Only a person starts a run for nuget.org." && exit 1
+      - name: Refuse another commit than the tested one
+        if: ${{ (github.actor == 'github-actions[bot]' || inputs.commit) && inputs.commit != github.sha }}
+        run: echo "::error::This run would take ${{ github.sha }}. The next green CI run on master starts one if the packages changed." && exit 1
 
   build-cake-host:
     needs: [check-inputs]
@@ -524,7 +533,7 @@ jobs:
     # group on nuget.org. The key comes from Trusted Publishing, lives one hour and may only stage.
     name: Publish (Public)
     needs: [pack, consumer-smoke, run-from-windows, binding-layouts]
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true && github.actor != 'github-actions[bot]' }}
     runs-on: ubuntu-24.04
     environment: nuget-org
     permissions:
