@@ -30,7 +30,7 @@ internal static class HarvestHandOver
 
         foreach (var library in old)
         {
-            var consolidated = Directory.GetDirectories(library).SelectMany(folder => Directory.GetDirectories(folder, "_consolidated*"));
+            var consolidated = Directory.GetDirectories(library, "licenses").SelectMany(folder => Directory.GetDirectories(folder, "_consolidated*"));
             string[] stale = [.. consolidated, .. payload.Select(part => Path.Combine(library, part)).Where(Directory.Exists)];
             Array.ForEach(stale, folder => Directory.Delete(folder, recursive: true));
         }
