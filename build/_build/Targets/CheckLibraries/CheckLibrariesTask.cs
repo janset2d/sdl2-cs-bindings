@@ -22,6 +22,12 @@ public sealed class CheckLibrariesTask(IManifestRepository manifests) : AsyncFro
     {
         ArgumentNullException.ThrowIfNull(context);
         var families = manifests.Load().PackageFamilies;
+
+        if (families.Count == 0)
+        {
+            throw new CakeException("CheckLibraries has nothing to check: manifest.json package_families[] is empty.");
+        }
+
         var frameworks = SupportedFrameworks.Read(context);
         var failures = new List<string>();
 
@@ -63,7 +69,7 @@ public sealed class CheckLibrariesTask(IManifestRepository manifests) : AsyncFro
             {
                 await check();
             }
-            catch (CakeException ex)
+            catch (Exception ex) when (ex is CakeException or InvalidDataException or IOException)
             {
                 failures.Add($"{name}: {ex.Message}");
             }

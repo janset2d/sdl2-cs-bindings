@@ -60,16 +60,25 @@ public sealed class CheckLibrariesTaskTests
     }
 
     [Test]
-    public async Task RunAsync_Should_Name_A_Family_Without_A_Project_Or_A_Package()
+    public async Task RunAsync_Should_Name_A_Family_Whose_Package_Is_Unreadable_Or_Missing()
     {
-        var world = World(FakeCakeWorld.CreateLinux(), []);
-        var manifest = ManifestFixture.CreateTestManifestConfig();
-        world.WithManifestObject(manifest with { PackageFamilies = [manifest.PackageFamilies[0] with { ManagedProject = null }, manifest.PackageFamilies[1]] });
+        var world = World(FakeCakeWorld.CreateLinux(), ImageAssets)
+            .WithProcessSideEffect("dotnet", current => current.WithTextFile("artifacts/generated-packages/sdl2-core/sdl2-core.nupkg", "no archive"));
 
         var result = await RunAsync(world);
 
-        await Assert.That(result.Exception?.Message)
-            .IsEqualTo("sdl2-core: build/manifest.json names no managed_project.\nsdl2-image: the pack wrote 0 packages, expected one.");
+        await Assert.That(result.Exception).IsTypeOf<CakeException>();
+        await Assert.That(result.Exception!.Message).StartsWith("sdl2-core: ").And.EndsWith("\nsdl2-image: the pack wrote 0 packages, expected one.");
+    }
+
+    [Test]
+    public async Task RunAsync_Should_Refuse_A_Manifest_Without_Families()
+    {
+        var world = FakeCakeWorld.CreateLinux().WithManifestObject(ManifestFixture.CreateTestManifestConfig() with { PackageFamilies = [] });
+
+        var result = await RunAsync(world);
+
+        await Assert.That(result.Exception?.Message).IsEqualTo("CheckLibraries has nothing to check: manifest.json package_families[] is empty.");
     }
 
     private static string X86(string root, string project) => $"build \"{root}/{project}\" --framework net472 --configuration Release /property:Platform=x86";
@@ -83,7 +92,7 @@ public sealed class CheckLibrariesTaskTests
             var arguments = current.ProcessInvocations[^1].Arguments;
             var (family, assets) = arguments.Contains("sdl2-core", StringComparison.Ordinal) ? ("sdl2-core", CoreAssets) : ("sdl2-image", imageAssets);
 
-            if (assets.Length > 0 && arguments.StartsWith("pack ", StringComparison.Ordinal))
+            if (arguments.StartsWith("pack ", StringComparison.Ordinal))
             {
                 var package = current.RepoRoot.CombineWithFilePath($"artifacts/generated-packages/{family}/{family}.nupkg");
                 NuspecBuilder.SeedEntries(current, package, assets.Append("README.md").Select(asset => (asset, "")));
