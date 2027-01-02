@@ -67,7 +67,7 @@ You hear quiet music that repeats. You see three pads and a white line over them
 
 ### Typing
 
-You see a Turkish proverb, and the cursor waits behind it. Type in any language with Latin or Cyrillic letters.
+You see a Turkish proverb, and the cursor waits behind it. Type in English, Turkish, Russian and many other European languages.
 
 | Do | Happens |
 |---|---|

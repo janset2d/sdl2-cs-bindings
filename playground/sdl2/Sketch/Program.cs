@@ -28,13 +28,15 @@ if (renderer.IsNull)
 var paper = SDL_CreateTexture(renderer, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, SDL_TextureAccess.SDL_TEXTUREACCESS_TARGET, Width, Height);
 Clear();
 
+// The flower begins at the right end of its first petal, and so does the pen.
+var pen = new SDL_FPoint { x = Width / 2 + 250, y = Height / 2 };
 SDL_GameController controller = default;
-var pen = new SDL_FPoint { x = Width / 2, y = Height / 2 };
 var brush = 7;
 var hue = 0f;
 var flower = 0f;
 var youDraw = false;
 var running = true;
+var last = SDL_GetTicks64();
 
 while (running)
 {
@@ -69,8 +71,8 @@ while (running)
                 // This comes for a controller that is there at the start as well, and for one that is plugged in later.
                 controller = SDL_GameControllerOpen(e.cdevice.which);
                 break;
-            case SDL_EventType.SDL_CONTROLLERDEVICEREMOVED:
-                // Somebody pulled it out. Now the next one that is plugged in can take its place.
+            case SDL_EventType.SDL_CONTROLLERDEVICEREMOVED when SDL_GameControllerFromInstanceID(e.cdevice.which) == controller:
+                // The event comes for every joystick, and this one was ours. Now the next one that is plugged in can take its place.
                 SDL_GameControllerClose(controller);
                 controller = default;
                 break;
@@ -84,20 +86,22 @@ while (running)
         }
     }
 
-    if (!youDraw)
+    // Movement is speed times time, so the pen is equally fast on a 60 Hz and on a 144 Hz screen.
+    var now = SDL_GetTicks64();
+    var seconds = Math.Min((now - last) / 1000f, 0.05f);
+    last = now;
+
+    if (!youDraw && flower < 3 * MathF.PI)
     {
         // After one turn and a half the flower is complete, and the pen rests.
-        for (var i = 0; i < 4 && flower < 3 * MathF.PI; i++)
-        {
-            flower += 0.01f;
-            var size = 250 * MathF.Cos(flower * 5 / 3);
-            MovePen(Width / 2 + size * MathF.Cos(flower), Height / 2 + size * MathF.Sin(flower), draws: flower > 0.02f, erases: false);
-        }
+        flower = Math.Min(flower + 2.4f * seconds, 3 * MathF.PI);
+        var size = 250 * MathF.Cos(flower * 5 / 3);
+        MovePen(Width / 2 + size * MathF.Cos(flower), Height / 2 + size * MathF.Sin(flower), draws: true, erases: false);
     }
     else if (controller.IsNotNull)
     {
-        var x = pen.x + Stick(SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_LEFTX) * 8;
-        var y = pen.y + Stick(SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_LEFTY) * 8;
+        var x = pen.x + Stick(SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_LEFTX) * 480 * seconds;
+        var y = pen.y + Stick(SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_LEFTY) * 480 * seconds;
         var draws = SDL_GameControllerGetButton(controller, SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_A) != 0;
         MovePen(Math.Clamp(x, 0, Width), Math.Clamp(y, 0, Height), draws, erases: false);
     }
@@ -147,7 +151,7 @@ void MovePen(float x, float y, bool draws, bool erases)
     for (var i = 1; draws && i <= steps; i++)
     {
         // Three waves, one for each colour, give a rainbow that goes on as long as you draw.
-        hue += 0.01f;
+        hue += 0.006f * distance / steps;
         SDL_SetRenderDrawColor(renderer, Wave(hue), Wave(hue + 2), Wave(hue + 4), 255);
 
         if (erases)
@@ -164,7 +168,7 @@ void MovePen(float x, float y, bool draws, bool erases)
 
 byte Wave(float at) => (byte)(155 + 100 * MathF.Sin(at));
 
-// SDL draws lines and rectangles, but no circles. This one is made of lines, from top to bottom.
+// SDL has no function for circles. This one is made of lines, from top to bottom.
 void FillCircle(float x, float y, int radius)
 {
     for (var row = -radius; row <= radius; row++)

@@ -2,7 +2,7 @@ using Janset.SDL2;
 using static Janset.SDL2.Gfx.SDL2_gfx;
 using static Janset.SDL2.SDL;
 
-// A clock that shows the time of your machine. SDL itself draws only lines and rectangles. Everything round here comes from SDL2_gfx.
+// A clock that shows the time of your machine. SDL itself has no function for circles. Everything round here comes from SDL2_gfx.
 // Start reading here: first the window, then the loop that runs for every frame, and below it the functions that draw the clock.
 
 // SDL counts the picture in these units. A bigger window shows the same picture, only larger.
@@ -86,7 +86,6 @@ void DrawTime(TimeSpan now)
     var (tailX, tailY) = At(now.TotalMinutes + 0.5, 45);
     thickLineColor(renderer, tailX, tailY, x, y, 3, Red);
     filledCircleColor(renderer, Middle, Middle, 12, Red);
-    aacircleColor(renderer, Middle, Middle, 12, Red);
 }
 
 // A hand is a polygon with four corners: one list has each x, the other each y.
