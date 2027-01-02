@@ -548,7 +548,7 @@ internal static partial class SuppressionLedger
     [GeneratedRegex(@"^(?:[A-Za-z]{1,8}[0-9]{3,5}|dotnet_code_quality)[._]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexTimeoutMilliseconds)]
     private static partial Regex RuleOption();
 
-    [GeneratedRegex(@"(?:^|\s)(?:-p:|/p:|--property:|-property:)(?<name>[A-Za-z]+)=(?<value>\$\{\{[^}]*\}\}|""[^""]*""|'[^']*'|\S+)",
+    [GeneratedRegex(@"(?:(?:^|\s)(?:-p:|/p:|--property:|-property:)(?<name>[A-Za-z]+)=|^ +(?<name>RunAnalyzers): )(?<value>\$\{\{[^}]*\}\}|""[^""]*""|'[^']*'|\S+)",
         RegexOptions.Multiline | RegexOptions.CultureInvariant, RegexTimeoutMilliseconds)]
     private static partial Regex CommandProperty();
 

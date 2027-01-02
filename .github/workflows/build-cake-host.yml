@@ -1,7 +1,6 @@
 # Build and test the Cake host for ci.yml and release.yml.
 # The runner input selects the OS; publish-artifact controls publishing and uploading
 # the framework-dependent cake-host artifact for downstream jobs. CI disables it.
-# run-analyzers controls compiler analysis for the ordinary host suite.
 # TUnit HTML reports upload through the shared runtime-environment setup.
 
 name: Build Cake Host (reusable)
@@ -13,9 +12,6 @@ on:
         type: string
         required: true
       publish-artifact:
-        type: boolean
-        default: true
-      run-analyzers:
         type: boolean
         default: true
 
@@ -33,8 +29,8 @@ jobs:
       - name: Enable TUnit HTML report auto-upload
         uses: ./.github/actions/tunit-report
       - name: Restore Build.Tests (transitive covers Build.csproj)
-        # The ordinary test project's restore graph covers the Cake host.
-        run: dotnet restore build/_build.Tests/Build.Tests.csproj -p:RunAnalyzers=${{ inputs.run-analyzers }}
+        # The ordinary test project's restore graph covers the Cake host. The lint job of CI runs its analyzers.
+        run: dotnet restore build/_build.Tests/Build.Tests.csproj -p:RunAnalyzers=false
       # A test host that runs for five minutes hangs: its tests take about one. The extension names the tests still
       # running, writes a dump and ends the host; the session limit and the step limit catch a hang that stops it too.
       - name: Test Cake host
@@ -43,7 +39,7 @@ jobs:
           dotnet test --project build/_build.Tests/Build.Tests.csproj
           --configuration Release
           --no-restore
-          -p:RunAnalyzers=${{ inputs.run-analyzers }}
+          -p:RunAnalyzers=false
           --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
       - name: Keep the dump of a test host that hung
         if: failure()
@@ -59,6 +55,7 @@ jobs:
           --configuration Release
           --no-restore
           -p:UseAppHost=false
+          -p:RunAnalyzers=false
           --output ./out/cake-host
       - name: Upload cake-host artifact
         if: inputs.publish-artifact

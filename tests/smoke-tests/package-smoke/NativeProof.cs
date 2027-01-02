@@ -83,7 +83,7 @@ internal static partial class NativeProof
     private static bool IsSdl(string path)
     {
         var name = Path.GetFileName(path);
-        const string generation = nameof(Janset.SDL2);
+        const string generation = nameof(SDL2);
         return name.StartsWith("lib" + generation, StringComparison.Ordinal) || name.StartsWith(generation, StringComparison.OrdinalIgnoreCase);
     }
 

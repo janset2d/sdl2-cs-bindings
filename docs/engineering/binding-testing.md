@@ -1,6 +1,6 @@
 # Binding Testing
 
-Date: 2026-12-28
+Date: 2027-01-02
 
 Keep generator correctness, compilation, native features, package layout, runtime ABI and friendly
 behavior separate. Each needs evidence at its own boundary. Curate tests for binding/package risks;
@@ -177,9 +177,9 @@ One build gives each asset its own runner, references and intermediate files. Th
 the x86 runtimes for win-x86 and runs each runner without rebuilding. A failed comparison, a missing
 result or a result for a different asset fails the target. Pull requests run `LayoutComparisonTests`
 without a native receipt. The target runs every framework before
-reporting. The harvest job of the [release workflow](../../.github/workflows/release.yml) runs it
-right after `NativeSmoke`, so the measurements and the managed assets come from one checkout and
-run. The job keeps the receipt and the results as `binding-layout-<rid>`. A local run compares
+reporting. The [release workflow](../../.github/workflows/release.yml) runs it in a job of its own, with the receipt that
+`NativeSmoke` uploaded in the same run, so the measurements and the managed assets come from one commit and
+run. The run keeps the receipt as `binding-layout-<rid>`, and the results with it as `binding-layout-results-<rid>`. A local run compares
 whatever receipt is on disk; read the commit in the result before citing it.
 
 To compare one asset directly, pass an absolute native receipt path and the process architecture. Select
