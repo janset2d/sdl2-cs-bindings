@@ -23,6 +23,7 @@ owns the intended surface; [quality gates](quality-gates.md) owns repository com
 | Package consumer smoke | PackageReference restore, native files in the output, P/Invoke and friendly calls | [Package consumer](../../tests/smoke-tests/package-smoke/PackageConsumer.Smoke/) |
 | Native AOT | The same stage publishes a small program for .NET 10 and .NET 11 and runs it. The compiler reads every member of the six packages, and a trim or AOT warning fails the publish. win-x86 leaves out .NET 11 for the reason in the ABI row | [Native AOT program](../../tests/smoke-tests/package-smoke/Publish.NativeAot/) |
 | .NET Framework publish | On Windows the same stage publishes a program that names `PlatformTarget` or nothing, and starts it from the build output and from the publish folder. win-arm64 takes both forms when the packages hold x64 | [.NET Framework program](../../tests/smoke-tests/package-smoke/Publish.NetFramework/) |
+| Linux desktop | Pictures on an X11 and a Wayland screen, OpenGL, Vulkan, every sample out of ALSA and PulseAudio, and text from ibus, with the native packages of the release run | [DesktopDriverTests](../../tests/abi-tests/DesktopDriverTests.cs) run by [LinuxDesktopSmoke](../../build/_build/Targets/LinuxDesktopSmoke/) |
 | Manual diagnostics | Visible display/audio/input/backend behavior | Explicit non-CI apps with documented observations |
 
 Compilation does not prove ABI, package landing or lifetime. Export existence does not prove wire
@@ -86,7 +87,8 @@ temp files and capability-probed dummy video/audio/software rendering can qualif
 speakers, hardware input/haptics/sensors, external network and real graphics backends do not. A default run
 may try a graphics backend in a child process; its success never depends on one.
 Clipboard/focus/backend-sensitive tests need an explicitly proven capability lane, not a default
-failure on a host without the feature. Reusable skip attributes make absence visible; early return
+failure on a host without the feature. On Linux the [`linux-desktop` job](quality-gates.md#ci) is that lane: its own tests are `[Explicit]`,
+so a run without a filter leaves them out, and there a missing server fails them. Reusable skip attributes make absence visible; early return
 does not count as passing evidence.
 
 The real-native OpenGL context, Metal view and Vulkan surface cases each run on the main thread

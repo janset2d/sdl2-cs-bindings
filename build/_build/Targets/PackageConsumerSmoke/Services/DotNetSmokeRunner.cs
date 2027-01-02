@@ -31,7 +31,7 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
 
     internal DirectoryPath PackagesCache { get; } = (paths ?? throw new ArgumentNullException(nameof(paths))).PackageConsumerSmokeOutput.Combine("packages-cache");
 
-    private static DotNetMSBuildSettings RestoreSettings(DirectoryPath feed, DirectoryPath cache, IEnumerable<PackageFamilyVersion> versions)
+    internal static DotNetMSBuildSettings RestoreSettings(DirectoryPath feed, DirectoryPath cache, IEnumerable<PackageFamilyVersion> versions)
     {
         var settings = new DotNetMSBuildSettings()
             .WithProperty("LocalPackageFeed", feed.FullPath)

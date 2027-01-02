@@ -41,6 +41,7 @@ only where that one detects a different failure; name it. Report the offending i
 | Native archives | Offer the libraries of the packages to programs outside of .NET | [NativeArchivesTask](../../build/_build/Targets/NativeArchives/NativeArchivesTask.cs) |
 | ConsumerSmoke | Restore and run packaged interop for executable TFMs, then the ABI suite with the packed native libraries and programs published with native AOT and for .NET Framework | [PackageConsumerSmoke](../../build/_build/Targets/PackageConsumerSmoke/) |
 | Published consumers | Test Windows outputs on Linux and macOS and one self-contained publish on old and new glibc | [Build targets](build-host.md#native-packaging-pipeline) |
+| Linux desktop | Run the ABI tests that need a real screen and real sound; informs, and holds no publish back | [LinuxDesktopSmoke](../../build/_build/Targets/LinuxDesktopSmoke/) |
 | Staging | Push coherent family pairs; refuse local-suffix packages | [PublishStagingTask](../../build/_build/Targets/PublishStaging/PublishStagingTask.cs) |
 | Public | Refuse a version that may not go to nuget.org, then fill one private staging group there | [PublishPublicTask](../../build/_build/Targets/PublishPublic/PublishPublicTask.cs) |
 
@@ -256,7 +257,8 @@ All families go out together, each with the next number of the wave. Before disp
      -f explicit-versions=sdl2-core=2.32.0-preview.1,sdl2-image=2.8.0-preview.1,sdl2-mixer=2.8.0-preview.1,sdl2-ttf=2.24.0-preview.1,sdl2-gfx=1.1.0-preview.1,sdl2-net=2.2.0-preview.1
    ```
 
-2. When the run is green, compare the group with the list in the run's summary. Every entry must be ready.
+2. When the run is green, compare the group with the list in the run's summary. Every entry must be ready. When only the job `linux-desktop` is red,
+   somebody reads why before the promotion; it does not stop the wave by itself.
    Then run the [long run](../../tests/smoke-tests/package-smoke/LongRun/) on Windows x64, Linux x64 and macOS ARM64, in Bash and in a checkout of the run's
    commit. It repeats real work of all six packages for 11 minutes and watches the memory. Keep the machines awake, and do not run Windows and its WSL at
    the same time: in both trials Windows lost a connection. The names of the downloaded files hold the versions, and the folder can be copied:

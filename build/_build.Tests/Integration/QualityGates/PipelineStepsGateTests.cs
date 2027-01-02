@@ -21,7 +21,9 @@ public sealed partial class PipelineStepsGateTests
 
         // Docker runs on the host, outside the builder that runs ci-sim.
         const string dockerTarget = "LinuxRuntimeSmoke";
-        var missing = release.Except([.. local, .. ReleaseOnly, dockerTarget], StringComparer.Ordinal);
+        // Its servers need packages that neither the builder image nor every developer's Linux has.
+        const string desktopTarget = "LinuxDesktopSmoke";
+        var missing = release.Except([.. local, .. ReleaseOnly, dockerTarget, desktopTarget], StringComparer.Ordinal);
 
         var guide = RepositoryFiles.Tracked.Single(path => Path.GetFileName(path) == "developing.md");
         await Assert.That(RepositoryFiles.ReadText(guide)).Contains($"--target {dockerTarget} --rid linux-x64 --versions-file");
