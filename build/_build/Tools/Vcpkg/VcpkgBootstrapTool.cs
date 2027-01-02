@@ -37,32 +37,12 @@ public sealed class VcpkgBootstrapTool(ICakeContext cakeContext)
         DirectoryPath workingDirectory,
         string description)
     {
-        var process = _cakeContext.StartAndReturnProcess(
-            fileName,
-            new ProcessSettings
-            {
-                Arguments = arguments,
-                WorkingDirectory = workingDirectory,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                Silent = true,
-            });
+        var exitCode = _cakeContext.StartProcess(fileName, new ProcessSettings { Arguments = arguments, WorkingDirectory = workingDirectory });
 
-        process.WaitForExit();
-        var exitCode = process.GetExitCode();
-
-        if (exitCode == 0)
+        if (exitCode != 0)
         {
-            return;
+            throw new CakeException(string.Create(
+                CultureInfo.CurrentCulture, $"{description} failed with exit code {exitCode}. Command: {fileName} {arguments.RenderSafe()}."));
         }
-
-        var output = string.Join(
-            Environment.NewLine,
-            (process.GetStandardOutput() ?? []).Concat(process.GetStandardError() ?? []));
-
-        throw new CakeException(
-            string.Create(
-                CultureInfo.CurrentCulture,
-                $"{description} failed with exit code {exitCode}. Command: {fileName} {arguments.RenderSafe()}.{Environment.NewLine}{output}"));
     }
 }

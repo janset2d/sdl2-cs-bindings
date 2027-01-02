@@ -58,7 +58,11 @@ jobs:
           platform-identity: ubuntu-24.04
           triplet: x64-linux-hybrid
           vcpkg-cache-path: .vcpkg-cache
-          vcpkg-feature-flags: binarycaching
+      - name: Install the SDL libraries
+        run: dotnet run --file tools.cs -- build --target EnsureVcpkgDependencies --rid linux-x64
+        env:
+          VCPKG_FEATURE_FLAGS: binarycaching
+          VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vcpkg-cache
       - name: Enable TUnit HTML report auto-upload
         uses: ./.github/actions/tunit-report
       - run: dotnet tool restore

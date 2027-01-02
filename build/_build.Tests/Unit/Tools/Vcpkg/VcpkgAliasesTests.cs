@@ -75,8 +75,6 @@ public sealed class VcpkgAliasesTests
         });
 
         await Assert.That(exception!.Message).Contains("vcpkg bootstrap (Windows) failed with exit code 17", StringComparison.Ordinal);
-        await Assert.That(exception.Message).Contains("out", StringComparison.Ordinal);
-        await Assert.That(exception.Message).Contains("err", StringComparison.Ordinal);
     }
 
     [Test]

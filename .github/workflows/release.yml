@@ -197,11 +197,15 @@ jobs:
           platform-identity: ${{ matrix.container_image || matrix.runner }}
           triplet: ${{ matrix.triplet }}
           vcpkg-cache-path: .vcpkg-cache
-          vcpkg-feature-flags: binarycaching
       - name: Cake Info
         uses: ./.github/actions/cake-host
         with:
           rid: ${{ matrix.rid }}
+      - name: Install the SDL libraries
+        run: dotnet ./cake-host/Build.dll --target EnsureVcpkgDependencies --rid ${{ matrix.rid }}
+        env:
+          VCPKG_FEATURE_FLAGS: binarycaching
+          VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vcpkg-cache
       - name: Check installed generation headers
         run: dotnet ./cake-host/Build.dll --target GenerateBindings --check --require-headers --rid ${{ matrix.rid }}
       - name: Run Harvest

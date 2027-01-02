@@ -1,15 +1,8 @@
 # Shrinks only. Each group says why it is here and when it goes.
 
-# Prepares the Mac for vcpkg. Goes when one install command does the same.
-logic .github/actions/platform-build-prereqs/action.yml Homebrew prereqs (macOS)
-
 # Asks the registry for the digest of the image, for the key of the vcpkg cache. Goes when the manifest names the image by digest.
 logic .github/actions/vcpkg-setup/action.yml Detect job container
 logic .github/actions/vcpkg-setup/action.yml Resolve immutable container cache identity (GHCR)
 
 # Runs in the builder image before there is a .NET. What it does after the SDK is installed can move to tools.cs.
 script docker/harvest-linux.sh
-
-# Cake's work. Goes to Cake: EnsureVcpkgDependencies does the first two already.
-logic .github/actions/vcpkg-setup/action.yml Install dependencies using vcpkg (Unix)
-logic .github/actions/vcpkg-setup/action.yml Install dependencies using vcpkg (Windows)
