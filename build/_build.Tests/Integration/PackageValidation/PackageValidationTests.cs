@@ -86,6 +86,7 @@ public sealed class PackageValidationTests
     {
         var result = await new HostProcessRunner().RunAsync(new HostProcessRequest("dotnet", arguments), CancellationToken.None);
 
-        return (result.ExitCode, string.Concat(result.StandardOutput, result.StandardError));
+        // A call once failed without a word, so the command stands before whatever it wrote.
+        return (result.ExitCode, $"dotnet {string.Join(' ', arguments)}\n{result.StandardOutput}{result.StandardError}");
     }
 }

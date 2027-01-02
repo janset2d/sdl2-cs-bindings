@@ -5,6 +5,7 @@ name: Dependency Review
 
 on:
   pull_request:
+    paths: ['**', '!**/*.md']
 
 permissions:
   contents: read
