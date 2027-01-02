@@ -53,7 +53,7 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
     }
 
     internal void PublishConsumer(BuildContext context, DirectoryPath root, IEnumerable<string?> runtimes,
-        ConsumerSelector.Selection consumer, bool selfContained, bool hangDump = false)
+        ConsumerSelector.Selection consumer, bool selfContained, bool hangDump = false, FilePath? project = null)
     {
         context.CancellationToken.ThrowIfCancellationRequested();
         _cakeContext.CleanDirectory(root);
@@ -67,7 +67,7 @@ public sealed class DotNetSmokeRunner(ICakeContext cakeContext, ICakeLog log, IP
 
         foreach (var rid in runtimes)
         {
-            _cakeContext.DotNetPublish(context.Paths.PackageConsumerSmokeProject.FullPath, new DotNetPublishSettings
+            _cakeContext.DotNetPublish((project ?? context.Paths.PackageConsumerSmokeProject).FullPath, new DotNetPublishSettings
             {
                 Configuration = context.BuildConfiguration,
                 Framework = consumer.Framework,
