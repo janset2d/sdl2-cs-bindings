@@ -28,7 +28,7 @@ public sealed class LintTaskTests
         await Assert.That(result.Exception!.Message).IsEqualTo(
             "whitespace: .NET CLI: Process returned an error (exit code 2).\nanalyzers: .NET CLI: Process returned an error (exit code 1).");
         await Assert.That(world.ProcessInvocations.Select(call => call.Arguments)).IsEquivalentTo(
-            [$"restore \"{Solution}\"", Whitespace, $"format style \"{Solution}\" --no-restore --verify-no-changes --severity warn --exclude external", Analyzers],
+            [$"restore \"{Solution}\"", Whitespace, $"format style \"{Solution}\" --severity warn --no-restore --verify-no-changes --exclude external", Analyzers],
             CollectionOrdering.Matching);
         await Assert.That(world.ReadAllText("artifacts/lint/Lint.slnx")).Contains("<Project Path=\"../../src/SDL2.Image/SDL2.Image.csproj\" />");
     }
