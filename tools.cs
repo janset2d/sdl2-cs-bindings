@@ -777,10 +777,9 @@ namespace Tools
             }
 
             var artifacts = Path.Combine(repoRoot, "artifacts");
-            var output = Directory.CreateDirectory(Path.Combine(artifacts, "harvest_output")).FullName;
+            Directory.CreateDirectory(Path.Combine(artifacts, "harvest_output"));
             // A second run for the same RID would delete the copy of the first one.
-            var onlyRun = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write, Share = FileShare.None, Options = FileOptions.DeleteOnClose };
-            await using var running = new FileStream(Path.Combine(artifacts, $"harvest-linux-{rid}.lock"), onlyRun);
+            await using var onlyRun = File.Open(Path.Combine(artifacts, $"harvest-linux-{rid}.lock"), FileMode.Create, FileAccess.Write, FileShare.None);
             var runExit = await Shared.StreamRunAsync("docker",
                 [
                     "run", "--rm", "--init", "--platform", platform,
@@ -795,7 +794,7 @@ namespace Tools
 
             if (runExit == 0)
             {
-                HarvestHandOver.Replace(Path.Combine(artifacts, $"harvest-linux-incoming-{rid}"), output, rid);
+                HarvestHandOver.Replace(Path.Combine(artifacts, $"harvest-linux-incoming-{rid}"), Path.Combine(artifacts, "harvest_output"), rid);
             }
 
             return runExit;

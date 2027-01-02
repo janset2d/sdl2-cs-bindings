@@ -15,8 +15,8 @@ Still outside are `check-native-packages`, which runs on pull requests from `too
 A workflow, an action or a script prepares a machine, moves artifacts, passes values to GitHub and calls a command: a Cake target, also
 through `tools.cs` where that only forwards it, or a finished tool as it is. A script file is for the place where .NET
 cannot run yet. [A gate](../engineering/quality-gates.md#ci) refuses the rest: there it is untyped, untested and runs only on a runner.
-Day-to-day orchestration lives in `tools.cs`: setup, `ci-sim`, `harvest-linux` and Cake passthrough. Code of it that needs a test stands in
-[build/tools](../../build/tools/); `tools.cs` includes the file, and the build-host tests compile and analyze the same one.
+Day-to-day orchestration lives in `tools.cs`: setup, `ci-sim`, `harvest-linux` and Cake passthrough.
+Its code that needs a test stands in [build/tools](../../build/tools/): `tools.cs` includes the file, and the build-host tests compile the same one.
 Direct Cake calls are for CI debugging and target discovery. [Quality gates](../engineering/quality-gates.md)
 owns commands; [workflow](../engineering/workflow.md#isolated-checkouts) owns checkout restrictions.
 

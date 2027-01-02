@@ -16,9 +16,7 @@ internal static class HarvestHandOver
             throw new InvalidDataException($"{incoming} holds no finished harvest of {rid}. Nothing was replaced.");
         }
 
-        string[] entered = [output, .. old, .. old.SelectMany(Directory.GetDirectories)];
-
-        if (Array.Find(entered, folder => new DirectoryInfo(folder).LinkTarget is not null) is { } link)
+        if (Array.Find([output, .. old, .. old.SelectMany(Directory.GetDirectories)], folder => new DirectoryInfo(folder).LinkTarget is not null) is { } link)
         {
             throw new InvalidDataException($"{link} is a link, so its files may belong to somebody else. Nothing was replaced.");
         }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Runs `tools.cs ci-sim` for one commit and copies its Linux libraries to the host. `tools.cs harvest-linux` starts it in the builder
+# Runs `tools.cs ci-sim` for one commit and hands over its Linux libraries. `tools.cs harvest-linux` starts it in the builder
 # image with:
 #   /source.git   the Git folder of the checkout, read-only
 #   /vcpkg.git    the Git folder of its vcpkg submodule, read-only
