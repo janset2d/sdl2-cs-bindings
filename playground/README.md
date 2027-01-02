@@ -18,12 +18,29 @@ the libraries themselves are built with.
 
 | Program | Shows | Packages |
 |---|---|---|
+| [Sketch](sdl2/Sketch/) | Draw with the mouse or a game controller, and read keys | Core |
 | [Viewer](sdl2/Viewer/) | Open any picture, play a GIF, take a dropped file, save a PNG | Core, Image |
 | [Sounds](sdl2/Sounds/) | Play music and effects at once, left and right, and see the sound | Core, Mixer |
+| [Typing](sdl2/Typing/) | Make a text box: typing, line breaks, bold, paste | Core, Ttf |
+| [Clock](sdl2/Clock/) | Draw circles, thick lines and polygons | Core, Gfx |
 | [Chat](sdl2/Chat/) | Let programs talk to each other over TCP | Net |
 | [Pong](sdl2/Pong/) | A whole small game: window, keys, movement, shapes, text and sound | Core, Gfx, Ttf |
 
 Each program starts in its `Program.cs`, which reads from top to bottom.
+
+### Sketch
+
+You see a pen that draws a flower in the colours of the rainbow. When you begin to draw, the paper is yours.
+
+| Do | Happens |
+|---|---|
+| Hold the left mouse button and move | draws |
+| Hold the right one | erases |
+| Turn the mouse wheel | makes the pen thicker or thinner |
+| Game controller: A and the left stick | draws as well |
+| C | clears the paper |
+| Another key | the title names it |
+| Esc | ends |
 
 ### Viewer
 
@@ -47,6 +64,21 @@ You hear quiet music that repeats. You see three pads and a white line over them
 | M | pauses the music and lets it go on |
 | Turn the mouse wheel | makes the music louder or quieter |
 | Esc | ends |
+
+### Typing
+
+You see a Turkish proverb, and the cursor waits behind it. Type in any language with Latin or Cyrillic letters.
+
+| Do | Happens |
+|---|---|
+| Ctrl+V, on a Mac also Command+V | pastes |
+| F1, F2 | bold, italic |
+| F3 | puts the text on the left, in the middle or on the right |
+| Esc | ends |
+
+### Clock
+
+You see the time of your machine. A yellow field grows with each second and begins anew with each minute. Esc ends.
 
 ### Chat
 

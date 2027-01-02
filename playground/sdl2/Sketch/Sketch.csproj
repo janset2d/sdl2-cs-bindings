@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Janset.SDL2.Core" />
+  </ItemGroup>
+</Project>
