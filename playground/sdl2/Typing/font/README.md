@@ -1,0 +1,1 @@
+`PT_Sans-Web-Regular.ttf` is PT Sans by ParaType, unchanged, from [Google Fonts](https://github.com/google/fonts/tree/90abd17b4f97671435798b6147b698aa9087612f/ofl/ptsans). Its licence is the SIL Open Font License 1.1, in `OFL.txt`.
