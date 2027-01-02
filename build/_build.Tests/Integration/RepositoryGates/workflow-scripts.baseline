@@ -4,5 +4,5 @@
 logic .github/actions/vcpkg-setup/action.yml Detect job container
 logic .github/actions/vcpkg-setup/action.yml Resolve immutable container cache identity (GHCR)
 
-# Runs in the builder image before there is a .NET. What it does after the SDK is installed can move to tools.cs.
+# Runs in the builder image before there is a .NET.
 script docker/harvest-linux.sh

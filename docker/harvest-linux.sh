@@ -46,22 +46,11 @@ bash /tmp/dotnet-install.sh --channel 10.0 --runtime dotnet --install-dir "$DOTN
 dotnet run --file tools.cs -- ci-sim --verbose
 dotnet run --file tools.cs -- build --target VerifyGlibcFloor --rid "$rid"
 
-# The checkout gets the libraries only now, after every check, and from a finished copy: a run that stops here leaves no
-# half file where Package looks. Consolidation has to run again, because its result did not have these libraries.
-output=/out/harvest_output
+# The host gets a finished copy only now, after every check, and puts it in place of the older libraries.
 incoming=/out/harvest-linux-incoming-$rid
 rm -rf "$incoming"
 cp -r artifacts/harvest_output "$incoming"
-rm -rf "$output"/*/{licenses,runtimes}/"$rid" "$output"/*/rid-status/"$rid.json" "$output"/*/licenses/_consolidated* "$output"/*/harvest-*.json
 
 # The container runs as root, and on a Linux host the files would belong to root as well.
-owner=$(stat -c %u:%g "$output")
-chown -R "$owner" "$incoming"
-cd "$incoming"
-for path in */licenses/"$rid" */rid-status/"$rid.json" */runtimes/"$rid"; do
-  folder=$output/$(dirname "$path")
-  mkdir -p "$folder"
-  chown "$owner" "$(dirname "$folder")" "$folder"
-  mv "$path" "$output/$path"
-done
-rm -r "$incoming"
+chown -R "$(stat -c %u:%g /out/harvest_output)" "$incoming"
+chmod -R u+w "$incoming" # Windows does not delete a read-only file.

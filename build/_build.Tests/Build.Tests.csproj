@@ -32,6 +32,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\tools\HarvestHandOver.cs" Link="HarvestHandOver.cs" />
     <Compile Remove="Fixtures\Data\PackageValidation\**" />
     <EmbeddedResource Include="Fixtures\Data\**\*.json" />
     <EmbeddedResource Include="Fixtures\Data\NativeTools\*.txt" />
