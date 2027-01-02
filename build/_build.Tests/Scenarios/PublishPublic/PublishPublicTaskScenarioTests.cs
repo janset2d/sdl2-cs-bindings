@@ -60,7 +60,7 @@ public sealed class PublishPublicTaskScenarioTests
 
     public PublishPublicTaskScenarioTests()
     {
-        _feed.GetVersionsAsync(NuGetOrg, Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns([]);
+        _feed.GetVersionsAsync(NuGetOrg, Arg.Any<string>(), null, Arg.Any<CancellationToken>()).Returns([]);
         _feed
             .StageAsync(NuGetOrg, ApiKey, GroupId, Arg.Any<FilePath>(), Arg.Any<CancellationToken>())
             .Returns(call => TakeUpload(call.Arg<FilePath>().GetFilename().FullPath));
@@ -99,7 +99,7 @@ public sealed class PublishPublicTaskScenarioTests
     [Arguments("Janset.SDL2.Image.Native", "2.8.0-preview.1")]
     public async Task RunAsync_Should_Upload_Nothing_When_The_Feed_Holds_The_Version_Or_A_Higher_One(string packageId, string published)
     {
-        _feed.GetVersionsAsync(NuGetOrg, packageId, Arg.Any<CancellationToken>()).Returns([NuGetVersion.Parse(published)]);
+        _feed.GetVersionsAsync(NuGetOrg, packageId, null, Arg.Any<CancellationToken>()).Returns([NuGetVersion.Parse(published)]);
 
         var result = await RunAsync();
 

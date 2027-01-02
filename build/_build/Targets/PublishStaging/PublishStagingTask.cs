@@ -26,7 +26,7 @@ namespace Build.Targets.PublishStaging;
 
 public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 {
-    private const string GitHubPackagesFeedUrl = "https://nuget.pkg.github.com/janset2d/index.json";
+    internal const string GitHubPackagesFeedUrl = "https://nuget.pkg.github.com/janset2d/index.json";
     private const string LocalSuffixPrefix = "local.";
 
     private static readonly string[] AuthEnvVarChain = ["GH_TOKEN", "GITHUB_TOKEN"];
@@ -60,7 +60,7 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
 
         var familyVersions = _versionFileRepository.Require(context.VersionsFilePath, "PublishStaging");
 
-        var authToken = ResolveAuthToken();
+        var authToken = ResolveAuthToken(_cakeContext, nameof(PublishStaging));
         var manifest = _manifestRepository.Load();
         var selection = FamilyTopologyHelpers.ResolveFamilies(manifest, familyVersions);
         var concreteFamilies = selection.IsSuccess ? selection.Value : throw new CakeException($"PublishStaging: {selection.Error}");
@@ -131,11 +131,11 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
         string Uploaded() => confirmed.Count == 0 ? "none" : string.Join(", ", confirmed);
     }
 
-    private string ResolveAuthToken()
+    internal static string ResolveAuthToken(ICakeContext context, string target)
     {
         foreach (var envVar in AuthEnvVarChain)
         {
-            var value = _cakeContext.EnvironmentVariable(envVar);
+            var value = context.EnvironmentVariable(envVar);
 
             if (!string.IsNullOrWhiteSpace(value))
             {
@@ -144,7 +144,7 @@ public sealed class PublishStagingTask : AsyncFrostingTask<BuildContext>
         }
 
         throw new CakeException(
-            $"PublishStaging requires a GitHub Packages auth token. Set one of: {string.Join(", ", AuthEnvVarChain)}. " +
+            $"{target} requires a GitHub Packages auth token. Set one of: {string.Join(", ", AuthEnvVarChain)}. " +
             "CI: release.yml maps secrets.GITHUB_TOKEN into GH_TOKEN automatically. " +
             "Local escape hatch: 'gh auth token' produces a usable value (PAT with write:packages scope works too).");
     }
