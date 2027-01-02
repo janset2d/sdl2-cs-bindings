@@ -25,7 +25,7 @@ if (renderer.IsNull)
 // Photos look better with it when they are made larger or smaller. It counts for every texture that is made afterwards.
 SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
 
-// A GIF has many frames, and each one says how long it stays, in milliseconds. Any other picture has one frame.
+// An animated GIF or WebP has many frames, and each one says how long it stays, in milliseconds. Any other picture has one frame.
 SDL_Texture[] frames = [];
 int[] delays = [];
 var current = 0;
@@ -152,7 +152,7 @@ void Save(string file)
     // A surface is a picture in normal memory. It gets the pixels of the window and goes into the file.
     SDL_GetRendererOutputSize(renderer, out var width, out var height);
     var picture = SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888);
-    SDL_RenderReadPixels(renderer, null, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, picture.pixels, picture.pitch);
-    SDL_SetWindowTitle(window, IMG_SavePNG(picture, file) == 0 ? $"Saved as {Path.GetFullPath(file)}" : $"Not saved: {IMG_GetError()}");
+    var saved = SDL_RenderReadPixels(renderer, null, SDL_PixelFormatEnum.SDL_PIXELFORMAT_ARGB8888, picture.pixels, picture.pitch) == 0 && IMG_SavePNG(picture, file) == 0;
+    SDL_SetWindowTitle(window, saved ? $"Saved as {Path.GetFullPath(file)}" : $"Not saved: {IMG_GetError()}");
     SDL_FreeSurface(picture);
 }

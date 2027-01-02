@@ -51,7 +51,7 @@ You hear quiet music that repeats. You see three pads and a white line over them
 ### Chat
 
 Start it in one terminal: it waits for others. Start it again in a second and a third terminal: each one finds the first. What you type
-in one appears in all the others, with the name of who wrote it. An empty line ends the program.
+in one appears in all the others, with the name of who wrote it. There is room for 15 guests. An empty line ends the program.
 
 SDL_net opens its door to the whole network, not only to your machine, so Windows may ask whether you allow that. You can refuse:
 programs on the same machine reach each other without it.

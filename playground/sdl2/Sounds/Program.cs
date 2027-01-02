@@ -70,7 +70,9 @@ while (running)
                 running = false;
                 break;
             case SDL_EventType.SDL_MOUSEBUTTONDOWN:
-                Play(e.button.x / PadWidth, e.button.x);
+                // While a button is down, the mouse can leave the window and still click.
+                var x = Math.Clamp(e.button.x, 0, Width - 1);
+                Play(x / PadWidth, x);
                 break;
             case SDL_EventType.SDL_KEYDOWN when e.key.repeat == 0 && e.key.keysym.sym is >= SDL_KeyCode.SDLK_1 and <= SDL_KeyCode.SDLK_3:
                 var pad = e.key.keysym.sym - SDL_KeyCode.SDLK_1;
@@ -95,9 +97,7 @@ while (running)
     SDL_RenderPresent(renderer);
 }
 
-// Silence comes first, because a sound that still plays must not lose its memory. Then everything goes in the opposite order.
-Mix_HaltChannel(-1);
-Mix_HaltMusic();
+// Clean up in the opposite order: first what came last, and SDL itself at the very end.
 Mix_SetPostMix(null);
 
 foreach (var sound in sounds)

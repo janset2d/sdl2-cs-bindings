@@ -449,6 +449,7 @@ build/_build/.cake/
 /cake-host/
 
 .DS_Store
+/playground/**/viewer.png
 # Only the shared hook settings of coding agents are tracked.
 .claude/*
 !.claude/settings.json

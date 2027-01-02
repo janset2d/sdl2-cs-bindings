@@ -7,7 +7,12 @@ using static Janset.SDL2.Net.SDL_net;
 // A guest talks only to the host, and the host passes each line on to the others.
 // Start reading here: first the program finds out whether it is the host, then comes the loop that waits for lines, and below it the functions that the loop calls.
 
+// Any free number works. When strange text appears here, another program uses this one.
 const ushort Port = 4242;
+
+// Without this a Windows console loses letters such as ş and ğ.
+Console.InputEncoding = Encoding.UTF8;
+Console.OutputEncoding = Encoding.UTF8;
 
 if (SDLNet_Init() != 0)
 {
