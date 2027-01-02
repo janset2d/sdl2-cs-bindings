@@ -1,6 +1,6 @@
 # Binding Generator Maintenance
 
-Date: 2026-12-28
+Date: 2027-01-02
 
 [Generation](../architecture/binding-generation.md) owns inputs, determinism, config boundaries and
 postprocess order. [ABI policy](../architecture/binding-abi-policy.md) owns translation.
@@ -193,7 +193,7 @@ attribution change, not merely because a driver-internal macro exists. SDL3's SD
 is separate and must be audited from its own pinned headers.
 
 Run the separate native-reader suite with the pinned headers installed. Restore the
-tool first and pass the absolute tool directory of this machine's RID from the manifest-selected package. The generation
+tool first; the suite finds the manifest-selected package of this machine's RID itself. The generation
 run report records library hashes, architecture, compiler version, effective arguments, target
 triple and resource mode.
 
@@ -207,11 +207,7 @@ namespaces. The scheduled headers contain neither form.
 
 ```pwsh
 dotnet tool restore
-$pin = (Get-Content -Raw dotnet-tools.json | ConvertFrom-Json).tools.clangsharppinvokegenerator.version
-$packages = (dotnet nuget locals global-packages --list) -split ': ', 2
-$rid = 'win-x64'  # or linux-x64, linux-arm64, osx-arm64, …
-$toolRoot = Join-Path $packages[1] "clangsharppinvokegenerator.$rid/$pin/tools/any/$rid"
-dotnet test --project build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj -c Release --test-parameter "binding-tool-root=$toolRoot"
+dotnet test --project build/_build.ClangSharp.Tests/Build.ClangSharp.Tests.csproj -c Release
 ```
 
 ## RSP maintenance

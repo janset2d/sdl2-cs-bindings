@@ -18,6 +18,7 @@ using Cake.Core.IO;
 using ClangSharp.Interop;
 using Microsoft.CodeAnalysis;
 using NSubstitute;
+using NuGet.Configuration;
 using TUnit.Assertions.Enums;
 using static ClangSharp.Interop.CXCursorKind;
 using static ClangSharp.Interop.CXTypeKind;
@@ -35,6 +36,10 @@ internal sealed class ClangSharpFrontendTests
         ["array", "by_value", "callback", "convention", "first_include", "opaque", "pointee", "qualifiers", "resource_only", "swapped"];
 
     private static readonly string ExecutableName = "ClangSharpPInvokeGenerator" + (OperatingSystem.IsWindows() ? ".exe" : "");
+    /// <summary>The restored package of the version this suite compiles against. The reader refuses any other place.</summary>
+    private static readonly string ToolRoot = System.IO.Path.Combine(SettingsUtility.GetGlobalPackagesFolder(Settings.LoadDefaultSettings(RepositoryRoot)),
+        $"clangsharppinvokegenerator.{RuntimeInformation.RuntimeIdentifier}", typeof(CXCursor).Assembly.GetName().Version!.ToString(3),
+        "tools", "any", RuntimeInformation.RuntimeIdentifier);
     private static readonly DirectoryPath StagedHeaders = new(Directory.CreateTempSubdirectory("janset-headers-").FullName);
 
     [Before(Class)]
@@ -186,7 +191,6 @@ internal sealed class ClangSharpFrontendTests
 
         if (name == "convention")
         {
-            var rootPath = TestContext.Parameters["binding-tool-root"][0];
             var libraries = new List<string>();
 
             var unixExtension = OperatingSystem.IsMacOS() ? ".dylib" : ".so";
@@ -194,7 +198,7 @@ internal sealed class ClangSharpFrontendTests
 
             foreach (var library in new[] { "libclang" + extension, "libClangSharp" + extension })
             {
-                var path = System.IO.Path.GetFullPath(System.IO.Path.Combine(rootPath, library));
+                var path = System.IO.Path.GetFullPath(System.IO.Path.Combine(ToolRoot, library));
                 var file = File.OpenRead(path);
                 await using var disposal = file.ConfigureAwait(false);
                 var hash = await SHA256.HashDataAsync(file, ct).ConfigureAwait(false);
@@ -224,8 +228,7 @@ internal sealed class ClangSharpFrontendTests
     [Arguments(true)]
     public async Task Verify_Should_Refuse_A_Stale_Launcher_Or_Wrong_Generator(bool wrongVersion, CancellationToken ct)
     {
-        var root = TestContext.Parameters["binding-tool-root"][0];
-        var executable = System.IO.Path.GetFullPath(System.IO.Path.Combine(root, ExecutableName));
+        var executable = System.IO.Path.GetFullPath(System.IO.Path.Combine(ToolRoot, ExecutableName));
         var cwd = Directory.GetCurrentDirectory();
         var otherExecutable = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "stale tools", ExecutableName);
         var processes = Substitute.For<IHostProcessRunner>();
@@ -241,7 +244,7 @@ internal sealed class ClangSharpFrontendTests
         });
         var cake = Substitute.For<ICakeContext>();
         cake.FileSystem.Returns(new FileSystem());
-        var tool = new ClangSharpNativeTool(cake, processes, root);
+        var tool = new ClangSharpNativeTool(cake, processes, ToolRoot);
         var refusal = await Assert.ThrowsAsync<InvalidDataException>(() => tool.VerifyAsync(cwd, [], ct));
         string[] expected = wrongVersion
             ? [$"{executable} | --version"]
@@ -577,12 +580,6 @@ internal sealed class ClangSharpFrontendTests
     private static (GenerationPlan Plan, HostProcessRunner Processes, ClangSharpNativeReader Reader) Setup(CancellationToken ct)
     {
         var root = new DirectoryPath(RepositoryRoot);
-
-        if (!TestContext.Parameters.TryGetValue("binding-tool-root", out var roots) || roots.Count != 1 || !System.IO.Path.IsPathFullyQualified(roots[0]))
-        {
-            throw new InvalidOperationException("Pass exactly one --test-parameter binding-tool-root=<absolute path>.");
-        }
-
         var cake = Substitute.For<ICakeContext>();
         cake.FileSystem.Returns(new FileSystem());
         var environment = Substitute.For<ICakeEnvironment>();
@@ -600,6 +597,6 @@ internal sealed class ClangSharpFrontendTests
         var plan = new GenerationPlan(context, config.LoadGlobalSettings(), [.. config.EnumerateEnabledFamilies().Select(family => config.Load(family).Value)]);
         plan.StageHeaders(StagedHeaders.Combine(Guid.NewGuid().ToString("N")));
         var processes = new HostProcessRunner();
-        return (plan, processes, new ClangSharpNativeReader(cake, processes, roots[0]));
+        return (plan, processes, new ClangSharpNativeReader(cake, processes, ToolRoot));
     }
 }

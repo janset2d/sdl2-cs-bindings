@@ -1,5 +1,5 @@
 # Reusable managed checks of the bindings for each caller-selected runner.
-# Builds project paths individually because ABI tests require a local native package.
+# CheckLibraries takes the libraries from the manifest. The ABI tests stay out: they require a local native package.
 
 name: Binding Checks (reusable)
 
@@ -31,21 +31,16 @@ jobs:
         uses: ./.github/actions/dotnet-setup
       - name: Show .NET SDK information
         run: dotnet --info
-      - name: Build the libraries and their managed tests
-        id: build
-        run: |
-          dotnet build src/SDL2.Core/SDL2.Core.csproj -c Release
-          dotnet build src/SDL2.Image/SDL2.Image.csproj -c Release
-          dotnet build src/SDL2.Gfx/SDL2.Gfx.csproj -c Release
-          dotnet build src/SDL2.Ttf/SDL2.Ttf.csproj -c Release
-          dotnet build src/SDL2.Mixer/SDL2.Mixer.csproj -c Release
-          dotnet build src/SDL2.Net/SDL2.Net.csproj -c Release
-          dotnet build tests/api-snapshot/ApiSnapshot.csproj -c Release
-          dotnet build tests/layout-proof/LayoutProof.csproj -c Release
+      - name: Build and pack the libraries, and build their managed tests
+        id: libraries
+        run: dotnet run --project build/_build/Build.csproj -c Release -- --target CheckLibraries
+      # The checks below also run after a failure above, so one run shows every failure.
       - name: Layout comparison tests
+        if: ${{ !cancelled() && steps.libraries.outcome != 'skipped' }}
         timeout-minutes: 10
         run: dotnet test --project tests/layout-proof/LayoutProof.csproj -c Release --no-build --treenode-filter "/*/*/LayoutComparisonTests/*" --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
       - name: API snapshot tests
+        if: ${{ !cancelled() && steps.libraries.outcome != 'skipped' }}
         timeout-minutes: 10
         run: dotnet test --project tests/api-snapshot/ApiSnapshot.csproj -c Release --no-build --timeout 8m --hangdump --hangdump-timeout 5m --hangdump-type Mini
         env:
@@ -57,23 +52,6 @@ jobs:
           name: hang-bindings-${{ inputs.runner }}
           path: '**/TestResults/*_hang.*'
           if-no-files-found: ignore
-      # The two checks below do not depend on the tests, so one run shows every failure.
       - name: Check the generation stamps
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.libraries.outcome != 'skipped' }}
         run: dotnet run --project build/_build/Build.csproj -c Release -- --target GenerateBindings --check
-      - name: Pack each family, which compares its framework assets and the last public version
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        shell: pwsh
-        run: |
-          $frameworks = (dotnet msbuild Directory.Build.props -getProperty:AllTargetFrameworks) -split ';'
-          foreach ($family in 'Core', 'Image', 'Gfx', 'Ttf', 'Mixer', 'Net') {
-            $output = "artifacts/generated-packages/$family"
-            dotnet pack "src/SDL2.$family/SDL2.$family.csproj" -c Release --no-build -o $output
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            # One package, with the family's assembly once for each framework and no other one.
-            $package = [IO.Compression.ZipFile]::OpenRead((Get-ChildItem "$output/*.nupkg").FullName)
-            $actual = $package.Entries.FullName -like 'lib/*.dll' | Sort-Object
-            $package.Dispose()
-            $expected = $frameworks | ForEach-Object { "lib/$_/Janset.SDL2.$family.dll" } | Sort-Object
-            if ("$actual" -cne "$expected") { throw "Janset.SDL2.$family holds '$actual', expected '$expected'." }
-          }
