@@ -1,6 +1,6 @@
 # Build Host Architecture
 
-Date: 2026-12-31
+Date: 2027-01-02
 
 The [Cake host](../../build/_build/) is target-centric with a contract-centric data layer.
 [The target-centric decision](../adr/0002-target-centric-build-host.md) and
@@ -8,8 +8,12 @@ The [Cake host](../../build/_build/) is target-centric with a contract-centric d
 
 ## Cake host and local orchestration
 
-Build, test, packaging and release logic lives in Cake targets or [tools.cs](../../tools.cs). A workflow, an action or a script
-prepares a machine, moves artifacts, passes values to GitHub and calls a command. A script file is for the place where .NET
+Everything that runs in the pipeline is a Cake target, and can be called locally as well. [`tools.cs`](../../tools.cs) is for local
+development: it calls Cake, and may do itself what only local work needs. Local work that enters the pipeline moves to Cake first.
+Still outside are `check-native-packages`, which runs on pull requests from `tools.cs`, and the steps in the baseline of the gate below.
+
+A workflow, an action or a script prepares a machine, moves artifacts, passes values to GitHub and calls a command: a Cake target, also
+through `tools.cs` where that only forwards it, or a finished tool as it is. A script file is for the place where .NET
 cannot run yet. [A gate](../engineering/quality-gates.md#ci) refuses the rest: there it is untyped, untested and runs only on a runner.
 Day-to-day orchestration lives in `tools.cs`: setup, `ci-sim`, `harvest-linux` and Cake passthrough.
 Direct Cake calls are for CI debugging and target discovery. [Quality gates](../engineering/quality-gates.md)

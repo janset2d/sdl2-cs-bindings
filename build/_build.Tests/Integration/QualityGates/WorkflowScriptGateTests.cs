@@ -5,7 +5,7 @@ using Build.Tests.Fixtures.RepositoryGates;
 
 namespace Build.Tests.Integration.QualityGates;
 
-/// <summary>Build, test, packaging and release logic belongs to Cake or tools.cs, where it is typed, tested and runs on every machine.</summary>
+/// <summary>Build, test, packaging and release logic belongs to Cake, where it is typed, tested and runs on every machine.</summary>
 [GitWorkTreeOnly]
 public sealed partial class WorkflowScriptGateTests
 {
@@ -22,8 +22,8 @@ public sealed partial class WorkflowScriptGateTests
         string[] changes = [.. found.Except(allowed, StringComparer.Ordinal), .. allowed.Except(found, StringComparer.Ordinal).Select(entry => $"gone, remove the entry: {entry}")];
 
         await Assert.That(changes).IsEmpty().Because(
-            "logic: move the if or the loop into a Cake target or tools.cs, or give the step an if: of the workflow. " +
-            "language: a workflow speaks bash or pwsh, a program is C#. script: write it in Cake or tools.cs.\n" + string.Join('\n', changes));
+            "logic: move the if or the loop into a Cake target, or give the step an if: of the workflow. " +
+            "language: a workflow speaks bash or pwsh, a program is C#. script: write it in Cake.\n" + string.Join('\n', changes));
     }
 
     [Test]
