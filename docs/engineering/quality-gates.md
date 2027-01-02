@@ -290,7 +290,8 @@ too, and nothing analyzes `LongRun`. So a release runs only on a commit whose CI
 on `master` was green; [whoever dispatches it](../architecture/packaging-and-release.md#each-wave) checks that before. The generation job installs the SDL headers on Linux,
 generates every family, compares the result with the committed files and runs the native-reader suite.
 
-On affected pull requests, [check-native-packages](../../tools.cs) reuses the existing vcpkg installation on Linux x64 and tests only current glibc. Distribution builds still run `VerifyGlibcFloor`.
+[NativePackagesAffected](../../build/_build/Targets/NativePackagesAffected/) holds the list of paths and compares a pull request with `master`. When it touches one,
+[CheckNativePackages](../../build/_build/Targets/CheckNativePackages/) reuses the existing vcpkg installation on Linux x64, packs and tests only current glibc. Distribution builds still run `VerifyGlibcFloor`.
 Only this consumer publish adds HangDump. Each order mounts its own writable `TestResults` directory for the `hang-generation` upload. The game and packages stay read-only.
 
 Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool run slopwatch analyze` with the exclusions above.

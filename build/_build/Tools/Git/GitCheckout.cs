@@ -21,4 +21,19 @@ public sealed class GitCheckout(ICakeContext context, IPathService paths, Func<b
             return true;
         }
     }
+
+    /// <summary>Every path that differs between the first parent and HEAD. A renamed file counts with both names.</summary>
+    internal IEnumerable<string> ChangedInHead()
+    {
+        try
+        {
+            // GitDiff takes an unknown commit for an empty one, and everything would count as changed. The lookup refuses it.
+            var parent = context.GitLogLookup(paths.RepoRoot, "HEAD^1").Sha;
+            return context.GitDiff(paths.RepoRoot, parent, "HEAD").SelectMany(file => new[] { file.OldPath, file.Path }).Distinct(StringComparer.Ordinal);
+        }
+        catch (ArgumentNullException ex)
+        {
+            throw new CakeException("The first parent of HEAD is not in this checkout. Fetch at least two commits.", ex);
+        }
+    }
 }

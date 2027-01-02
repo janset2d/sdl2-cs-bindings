@@ -10,11 +10,12 @@ The [Cake host](../../build/_build/) is target-centric with a contract-centric d
 
 Everything that runs in the pipeline is a Cake target, and can be called locally as well. [`tools.cs`](../../tools.cs) is for local
 development: it calls Cake, and may do itself what only local work needs. Local work that enters the pipeline moves to Cake first.
-Still outside are `check-native-packages`, which runs on pull requests from `tools.cs`, and the steps in the baseline of the gate below.
+Still outside are the steps in the baseline of the gate below.
 
 A workflow, an action or a script prepares a machine, moves artifacts, passes values to GitHub and calls a command: a Cake target, also
 through `tools.cs` where that only forwards it, or a finished tool as it is. A script file is for the place where .NET
 cannot run yet. [A gate](../engineering/quality-gates.md#ci) refuses the rest: there it is untyped, untested and runs only on a runner.
+`PackForHost` is one chain of targets, because `setup` and the [check of a pull request](../engineering/quality-gates.md#ci) both need the packages of one system.
 Day-to-day orchestration lives in `tools.cs`: setup, `ci-sim`, `harvest-linux` and Cake passthrough.
 Direct Cake calls are for CI debugging and target discovery. [Quality gates](../engineering/quality-gates.md)
 owns commands; [workflow](../engineering/workflow.md#isolated-checkouts) owns checkout restrictions.
@@ -30,7 +31,7 @@ owns commands; [workflow](../engineering/workflow.md#isolated-checkouts) owns ch
 | [Data](../../build/_build/Data/) | Shared contract-owned repositories and adapters |
 | [Validation](../../build/_build/Validation/), [Results](../../build/_build/Results/) | Shared validation and typed outcomes |
 | [Host](../../build/_build/Host/) | Narrow runtime and host concerns |
-| [Tools](../../build/_build/Tools/) | Cake `Tool<TSettings>` wrappers, the sealed `VcpkgBootstrapTool` and `GitCheckout`, which asks Cake.Git for local changes; CMake uses the `Cake.CMake` addin |
+| [Tools](../../build/_build/Tools/) | Cake `Tool<TSettings>` wrappers, the sealed `VcpkgBootstrapTool` and `GitCheckout`, which asks Cake.Git for local and committed changes; CMake uses the `Cake.CMake` addin |
 
 New code starts target-local or in one of these named root concepts. There is no catch-all shared
 layer, integration layer or host-configuration layer.
