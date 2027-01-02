@@ -13,8 +13,8 @@
 #     satellite shared libraries that depend on it. Core SDL2 is the only external
 #     dynamic dependency a satellite is allowed to carry; PreFlight validation rejects
 #     any broader dynamic closure.
-#   - Unix-only (Linux/Darwin): -fvisibility=hidden to prevent transitive-dep symbol
-#     leakage through satellite export tables.
+#   - Unix-only (Linux/Darwin): -fvisibility=hidden and a linker option, so a satellite
+#     shows its own functions and none of its static dependencies.
 #   - Linux-only: VCPKG_FIXUP_ELF_RPATH so the satellite .so files resolve libSDL2.so
 #     at runtime via the packaged rpath layout.
 #   - VCPKG_BUILD_TYPE=release: we ship no debug builds.
@@ -68,11 +68,20 @@ if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Linux" OR VCPKG_CMAKE_SYSTEM_NAME STREQUAL 
 
     if(VCPKG_CMAKE_SYSTEM_NAME STREQUAL "Linux")
         set(VCPKG_FIXUP_ELF_RPATH ON)
+        # Some dependencies mark their functions as public, and that wins over the flags above.
+        set(VCPKG_LINKER_FLAGS "-Wl,--exclude-libs,ALL")
 
         if(PORT STREQUAL "sdl2")
             # ALSA and D-Bus are the system's, like X11 and PulseAudio: SDL opens them at run time. The vcpkg ports are
             # static libraries, so ALSA, which is LGPL, would be linked into SDL and could not load its own plugins.
             set(VCPKG_CMAKE_CONFIGURE_OPTIONS -DSDL_ALSA=ON -DSDL_DBUS=ON)
         endif()
+    # Apple's linker gets the names that stay visible.
+    elseif(PORT STREQUAL "sdl2-image")
+        set(VCPKG_LINKER_FLAGS "-Wl,-exported_symbol,_IMG_*")
+    elseif(PORT STREQUAL "sdl2-mixer")
+        set(VCPKG_LINKER_FLAGS "-Wl,-exported_symbol,_Mix_*")
+    elseif(PORT STREQUAL "sdl2-ttf")
+        set(VCPKG_LINKER_FLAGS "-Wl,-exported_symbol,_TTF_*")
     endif()
 endif()

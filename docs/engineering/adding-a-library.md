@@ -1,6 +1,6 @@
 # Adding a Library
 
-Date: 2026-12-31
+Date: 2027-01-02
 
 The steps that bring one more SDL library through the whole pipeline: vcpkg, manifest, generator, packages, tests, CI. Each step ends
 with a command that proves it. The pages that a step links own their rules; this page owns the order, the proofs and the places that
@@ -24,7 +24,7 @@ git grep -il gfx -- ':!external' ':!*.g.cs' ':!*/.generated-stamp'
 ## 1. Native library
 
 Follow the first two steps of [Add a satellite family](native-dependency-maintenance.md#add-a-satellite-family): the port with its version in `vcpkg.json`,
-the port matcher of the triplets, then `library_manifests` and `package_families` in the [manifest](../../build/manifest.json).
+the port matcher of the triplets and its line for macOS, then `library_manifests` and `package_families` in the [manifest](../../build/manifest.json).
 
 ```pwsh
 dotnet run --file tools.cs -- build --target EnsureVcpkgDependencies --rid win-x64
@@ -56,6 +56,7 @@ field, and the [audit](binding-generator-maintenance.md#configuration-audit) say
 
 - A handle whose typedef is the pointer (`typedef struct _X *X;`) needs a remap from the tag to the typedef. Put it into the response file of the family:
   one for a single header does not reach the macro header.
+- `owned_prefixes` also tells Harvest which functions the library may [show](../architecture/native-build.md#unix-identity-and-visibility). Name the real prefixes of its C functions.
 - A header that Core lists under `left_out` as "no binding yet" leaves that list.
 - `peer_evidence` wants a file name even when SDL2-CS has no such library.
 - Compare the comments of the header with the C code: what a result means, what a failure leaves behind, what the caller has to set. The entry `mistakes`

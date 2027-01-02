@@ -84,6 +84,7 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
 
 1. **Harvest**, per RID: `BinaryClosureWalker` resolves primary binaries and transitive dependencies
    through dumpbin, ldd or otool, applies manifest system exclusions and checks hybrid-static leak-freeness.
+   `LibraryExportPolicy` compares the functions that a library shows with those that the bindings import.
    A library that the tool cannot read and a dependency that does not exist fail the harvest.
    `ArtifactPlanner` plans copies and forwarding libraries for packages under the
    [Unix naming rule](native-build.md#unix-identity-and-visibility). Harvest selects plain files and records each installed source
@@ -105,6 +106,7 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
    [LinuxRuntimeSmoke](../../build/_build/Targets/LinuxRuntimeSmoke/) and [PublishCrossPlatformConsumer](../../build/_build/Targets/PublishCrossPlatformConsumer/)
    publish that project with separate build and restore folders. [DockerRunTool](../../build/_build/Tools/Docker/) mounts the program and packages read-only.
    [RunPublishedConsumer](../../build/_build/Targets/RunPublishedConsumer/) starts Windows outputs with `dotnet` on [each destination](../engineering/quality-gates.md#ci).
+   [LinuxDesktopSmoke](../../build/_build/Targets/LinuxDesktopSmoke/) runs the ABI tests that need a real screen and real sound.
 5. **PublishStaging** pushes managed/native pairs to GitHub Packages with NuGet.Protocol.
 6. **PublishPublic** checks the versions against nuget.org and uploads the packages and their symbols into one private
    staging group there. [Publishing to nuget.org](packaging-and-release.md#publishing-to-nugetorg) owns the steps around it.

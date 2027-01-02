@@ -1,6 +1,6 @@
 # Native Build
 
-Date: 2026-12-31
+Date: 2027-01-02
 
 ## Sources and package boundary
 
@@ -151,9 +151,16 @@ These names let the imports and satellites reach one Core in a normal installati
 loader still controls the process. A preloaded Core, a search path such as `LD_LIBRARY_PATH` or
 a missing package file can lead it to another copy. See [the package decision](../adr/0014-plain-native-files.md).
 
-`-fvisibility=hidden` reduces exports from static dependencies. Explicit default-visibility annotations
-can still expose them. Windows PE exports are opt-in; macOS two-level namespaces isolate symbol lookup;
-Linux's flat ELF scope can interpose symbols from the first loaded library.
+A native library of ours shows its own functions and nothing else, on every system. Linux looks a name up in one order
+for the whole process, so a visible FreeType in SDL2_ttf can lose to the copy that a native host program brought along.
+macOS records which library each name comes from, so the rule only keeps the three systems equal there.
+`-fvisibility=hidden` is not enough, because FreeType, WebP, dav1d, Opus and opusfile mark their functions as public, and the
+compiler flag does not reach the assembler code of WavPack on Linux x64. The
+[shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) therefore tells the linker: on Linux to hide everything that
+comes from a static library, on macOS which names a library shows. On Windows a library exports only what its source marks.
+[Harvest](../../build/_build/Validation/Harvesting/LibraryExportPolicy.cs) checks it and stops the build: each function that the bindings
+import is there, each import calls the C function that it is named after, and every function that a library shows is imported or begins with
+an `owned_prefixes` entry of its library in the [manifest](../../build/manifest.json). It cannot see a foreign function that begins with our own prefix.
 Evidence: internal research, 2026-04-14, "Symbol Visibility in Hybrid Static Packaging — Analysis & Strategy".
 
 ## Builder and validation boundaries

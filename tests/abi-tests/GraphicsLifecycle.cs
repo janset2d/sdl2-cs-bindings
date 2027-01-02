@@ -194,6 +194,8 @@ internal static class GraphicsLifecycle
             return (null, CheckGraphicsCapability(flags, SdlError.Current, driver));
         }
 
+        Console.Error.WriteLine($"Video driver: {SDL_GetCurrentVideoDriver()}");
+
         try
         {
             var window = SDL_CreateWindowPtr(null, 0, 0, 64, 64, flags | SDL_WINDOW_HIDDEN);

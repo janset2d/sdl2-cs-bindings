@@ -104,7 +104,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         var smokePackages = ResolveSmokePackages(nameof(PackageConsumerSmoke), manifest);
         EnsureSelectionSupportsCurrentSmokeScope(nameof(PackageConsumerSmoke), smokePackages, familyVersions);
         await EnsureSmokeCsprojsMatchManifestScopeAsync(context, smokePackages, ct);
-        EnsurePackageArtifactsExist(context, smokePackages, familyVersions);
+        EnsurePackageArtifactsExist(nameof(PackageConsumerSmoke), context, smokePackages, familyVersions);
 
         _reporter.LogStarting(_runtimeProfile.Rid, [.. smokePackages.Select(p => p.FamilyName)]);
 
@@ -252,6 +252,9 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
     internal static void RequireCompleteWave(string target, ManifestConfig manifest, PackageFamilyVersionSet versions) =>
         EnsureSelectionSupportsCurrentSmokeScope(target, ResolveSmokePackages(target, manifest), versions);
 
+    internal static void RequirePackages(string target, BuildContext context, ManifestConfig manifest, PackageFamilyVersionSet versions) =>
+        EnsurePackageArtifactsExist(target, context, ResolveSmokePackages(target, manifest), versions);
+
     private static void EnsureSelectionSupportsCurrentSmokeScope(string target, IReadOnlyList<SmokePackage> smokePackages, PackageFamilyVersionSet explicitVersions)
     {
         var missingFamilies = smokePackages
@@ -317,7 +320,8 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
         }
     }
 
-    private static void EnsurePackageArtifactsExist(BuildContext context, IReadOnlyList<SmokePackage> smokePackages, PackageFamilyVersionSet familyVersions)
+    private static void EnsurePackageArtifactsExist(
+        string target, BuildContext context, IReadOnlyList<SmokePackage> smokePackages, PackageFamilyVersionSet familyVersions)
     {
         foreach (var pkg in smokePackages)
         {
@@ -329,7 +333,7 @@ public sealed class PackageConsumerSmokeTask : AsyncFrostingTask<BuildContext>
 
                 if (!context.FileExists(path))
                 {
-                    throw new CakeException($"PackageConsumerSmoke expected local feed package '{path.GetFilename()}' in '{path.GetDirectory()}', " +
+                    throw new CakeException($"{target} expected local feed package '{path.GetFilename()}' in '{path.GetDirectory()}', " +
                         "but it was not found. Run --target Package first, or pass the --versions-file that it packed with.");
                 }
             }

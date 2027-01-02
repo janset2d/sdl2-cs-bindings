@@ -307,4 +307,8 @@ Each run starts fresh processes for Core first and Image first. The full suite c
 Initially and after changes to the images, compiler, .NET, loader or execution, check both architectures: clean packages must pass on both glibc versions.
 With a newer glibc symbol added, require success on current glibc and a loader failure naming the library and required version on 2.27.
 
+The job `linux-desktop` of a release starts an X11 screen, a Wayland compositor, PulseAudio and ibus on one Linux x64 machine and runs the
+[desktop tests](binding-testing.md#abi-suite-boundary) there. No publish job waits for it, so read it before you promote: a failure turns the run red.
+Whoever adds a test raises the number in [LinuxDesktopSmoke](../../build/_build/Targets/LinuxDesktopSmoke/LinuxDesktopSmokeTask.cs), which makes a skip fail.
+
 Release dispatch, publishing and merge remain Deniz's actions under [workflow](workflow.md#agent-autonomy).
