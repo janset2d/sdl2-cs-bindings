@@ -1,6 +1,6 @@
 # Developing and Local Validation
 
-Date: 2026-12-31
+Date: 2027-01-02
 
 [tools.cs](../../tools.cs) owns local orchestration. [Quality gates](quality-gates.md) owns build/test
 commands and completion evidence; [workflow](workflow.md#isolated-checkouts) owns checkout restrictions.
@@ -159,6 +159,13 @@ Run outside the builder on the native Docker host (`linux-arm64` on ARM64). Dock
 
 ```pwsh
 dotnet run --file tools.cs -- build --target LinuxRuntimeSmoke --rid linux-x64 --versions-file artifacts/resolve-versions/versions.json
+```
+
+On Ubuntu 24.04 the next command tests real windows and real sound. First install the packages, set the variables and start the servers as the job `linux-desktop`
+of the [release workflow](../../.github/workflows/release.yml) does:
+
+```bash
+dotnet run --file tools.cs -- build --target LinuxDesktopSmoke --versions-file artifacts/resolve-versions/versions.json
 ```
 
 ## Manual pipeline for diagnosis

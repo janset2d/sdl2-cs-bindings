@@ -14,6 +14,7 @@
 # - consolidate-harvest merges the per-RID harvest artifacts.
 # - pack creates the nupkg set from consolidated harvest output and versions.json.
 # - consumer-smoke re-enters the same RID matrix to install and test the packed artifacts.
+# - linux-desktop runs real X11, Wayland, OpenGL, Vulkan, ALSA and PulseAudio. It informs and holds no publish back.
 # - run-from-windows tests the Windows publishes and runs the Linux packages in Docker on Linux.
 #
 # Staging publish runs for explicit workflow_dispatch with publish-staging checkbox.
@@ -376,6 +377,57 @@ jobs:
           --target PackageConsumerSmoke
           --rid ${{ matrix.rid }}
           --versions-file ${{ env.VERSIONS_FILE }}
+
+  linux-desktop:
+    # The other jobs use SDL's dummy drivers. This one opens real windows and plays real sound, with servers that need no screen and no sound card.
+    # It informs only: no publish job waits for it, and a failure turns the run red.
+    name: Linux desktop
+    needs: [build-cake-host, pack, resolve-versions]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DISPLAY: ':99'
+      WAYLAND_DISPLAY: wayland-1
+      XDG_RUNTIME_DIR: /tmp/linux-desktop
+      # The device of ALSA that writes what it plays into a file, here a pipe.
+      AUDIODEV: 'file:/tmp/linux-desktop/alsa.pcm,raw'
+      DBUS_SESSION_BUS_ADDRESS: unix:path=/tmp/linux-desktop/bus
+      GSETTINGS_BACKEND: keyfile
+    steps:
+      - name: Install the servers, Mesa's software drivers and the programs that take a picture of the screen
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb imagemagick sway grim pulseaudio libasound2t64 \
+            libgl1 libegl1 libgl1-mesa-dri mesa-vulkan-drivers libwayland-egl1 libxcursor1 libxi6 libxrandr2 libxss1 \
+            dbus ibus ibus-hangul libglib2.0-bin dconf-gsettings-backend xdotool
+      # They are ready long before the tests start. Without one of them this step or the run of the tests fails. DesktopDriverTests.cs reads the two pipes.
+      - name: Start the servers
+        run: |
+          mkdir -m 700 "$XDG_RUNTIME_DIR"
+          Xvfb "$DISPLAY" -screen 0 800x600x24 &> "$XDG_RUNTIME_DIR/xvfb.log" &
+          WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman sway -c /dev/null &> "$XDG_RUNTIME_DIR/sway.log" &
+          mkfifo "$XDG_RUNTIME_DIR/alsa.pcm"
+          pulseaudio -n --daemonize --exit-idle-time=-1 -L module-native-protocol-unix \
+            -L "module-pipe-sink file=$XDG_RUNTIME_DIR/pulseaudio.pcm rate=48000 format=s16le channels=2"
+          dbus-daemon --session --fork --address="$DBUS_SESSION_BUS_ADDRESS"
+          gsettings set org.freedesktop.ibus.engine.hangul initial-input-mode hangul
+          ibus-daemon --daemonize --panel=disable
+          gdbus wait --session --timeout 30 org.freedesktop.portal.IBus
+          ibus engine hangul
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/dotnet-setup
+      - uses: ./.github/actions/cake-host
+      - name: Download nupkg artifacts
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.pack.outputs.packages-id }}
+          path: artifacts/packages
+      - name: Download versions.json
+        uses: actions/download-artifact@v8
+        with:
+          name: resolve-versions-output
+          path: artifacts/resolve-versions
+      - run: dotnet ./cake-host/Build.dll --target LinuxDesktopSmoke --versions-file ${{ env.VERSIONS_FILE }}
 
   publish-on-windows:
     needs: [generate-matrix, pack, resolve-versions]

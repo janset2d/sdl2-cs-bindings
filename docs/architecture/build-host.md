@@ -102,6 +102,7 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
    [LinuxRuntimeSmoke](../../build/_build/Targets/LinuxRuntimeSmoke/) and [PublishCrossPlatformConsumer](../../build/_build/Targets/PublishCrossPlatformConsumer/)
    publish that project with separate build and restore folders. [DockerRunTool](../../build/_build/Tools/Docker/) mounts the program and packages read-only.
    [RunPublishedConsumer](../../build/_build/Targets/RunPublishedConsumer/) starts Windows outputs with `dotnet` on [each destination](../engineering/quality-gates.md#ci).
+   [LinuxDesktopSmoke](../../build/_build/Targets/LinuxDesktopSmoke/) runs the ABI tests that need a real screen and real sound.
 5. **PublishStaging** pushes managed/native pairs to GitHub Packages with NuGet.Protocol.
 6. **PublishPublic** checks the versions against nuget.org and uploads the packages and their symbols into one private
    staging group there. [Publishing to nuget.org](packaging-and-release.md#publishing-to-nugetorg) owns the steps around it.
