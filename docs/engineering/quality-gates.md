@@ -274,6 +274,7 @@ The Lint job runs Slopwatch, the clone check, the analyzer tests and the target 
 `Lint` takes the libraries from the manifest and names the other projects itself; nothing notices a new project that is missing there.
 When the build host does not compile under its analyzers, `Lint` cannot start, and only the error of the host shows.
 It also builds the [playground](../../playground/) with the packages of nuget.org, from its own folder and under its own settings.
+On a push to `master` the last of two more jobs [may start a release run](../architecture/packaging-and-release.md#publishing-to-github-packages); it alone has the right to start workflows.
 Every job installs the same .NET: the SDK of `global.json` and the older one that we support.
 An `if` or a loop in a `run` block, another language than `bash` and `pwsh`, and a new script file fail the build-host suite; the
 [baseline](../../build/_build.Tests/Integration/RepositoryGates/workflow-scripts.baseline) names what is left, with the reason, and only shrinks.

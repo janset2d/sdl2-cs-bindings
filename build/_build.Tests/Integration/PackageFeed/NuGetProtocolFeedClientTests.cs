@@ -114,6 +114,7 @@ public sealed class NuGetProtocolFeedClientTests
         await Assert.That(versions.Order().Select(version => version.ToNormalizedString()))
             .IsEquivalentTo(["1.0.0", "2.0.0-preview.1"], CollectionOrdering.Matching);
         await Assert.That(await client.GetVersionsAsync(feed.Path, "Missing.Pkg")).IsEmpty();
+        await Assert.That(await client.GetCommitAsync(feed.Path, "Test.Pkg", versions[0], AuthToken)).IsEqualTo(Commit);
     }
 
     [Test]

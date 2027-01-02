@@ -8,6 +8,9 @@ namespace Build.Tests.Integration.QualityGates;
 [GitWorkTreeOnly]
 public sealed partial class PipelineStepsGateTests
 {
+    /// <summary>In a repeated run the actor stays the person who started the first one, and only the other name is the bot.</summary>
+    private const string Bot = "(endsWith(github.actor, '[bot]') || endsWith(github.triggering_actor, '[bot]'))";
+
     /// <summary>These steps choose the release, publish it or pass a program between machines.</summary>
     private static readonly string[] ReleaseOnly =
         ["GenerateMatrix", "PublishPublic", "PublishStaging", "ResolveVersionsFromExplicit", "PublishCrossPlatformConsumer", "RunPublishedConsumer"];
@@ -79,7 +82,8 @@ public sealed partial class PipelineStepsGateTests
         await Assert.That(layouts).Contains("      matrix: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}\n").And.DoesNotContain("continue-on-error");
         await Assert.That(Steps(layouts)).Contains(run + "ValidateBindingLayouts --rid ${{ matrix.rid }}");
         await Assert.That(publish).Contains(testedPackages).And.Contains("\n    needs: [pack, consumer-smoke, run-from-windows, binding-layouts]\n");
-        await Assert.That(publish).Contains("if: ${{ github.event_name == 'workflow_dispatch' && inputs." + feed + " == true }}\n");
+        var person = feed == "publish-public" ? $" && !{Bot}" : string.Empty;
+        await Assert.That(publish).Contains($"if: ${{{{ github.event_name == 'workflow_dispatch' && inputs.{feed} == true{person} }}}}\n");
     }
 
     [Test]
@@ -104,6 +108,27 @@ public sealed partial class PipelineStepsGateTests
 
         await Assert.That(Job(release, "check-inputs")).Contains("if: ${{ inputs.publish-staging && inputs.publish-public }}").And.Contains("exit 1");
         await Assert.That(Job(release, "build-cake-host")).Contains("needs: [check-inputs]");
+    }
+
+    [Test]
+    public async Task AutomaticRun_Should_Follow_The_Whole_Ci_And_Never_Reach_NuGetOrg()
+    {
+        var ci = Commands(".github/workflows/ci.yml").ReplaceLineEndings("\n");
+        var question = Job(ci, "changed-packages");
+        var start = Job(ci, "internal-packages");
+        var others = JobStart().Split(ci[ci.IndexOf("\njobs:", StringComparison.Ordinal)..]).Skip(1).Select(text => text.Split(':')[0]).SkipLast(2);
+        var inputs = Job(Commands(".github/workflows/release.yml"), "check-inputs");
+
+        await Assert.That(question).Contains($"\n    if: github.event_name == 'push' && github.ref == 'refs/heads/master'\n    needs: [{string.Join(", ", others)}]\n");
+        await Assert.That(question).Contains("fetch-depth: 0\n").And.DoesNotContain(": write");
+        await Assert.That(start).Contains("if: github.event_name == 'push' && needs.changed-packages.outputs.changed != 'false'\n    needs: [changed-packages]\n");
+        await Assert.That(start).Contains("\n    permissions:\n      actions: write\n    steps:\n      - run: gh workflow run release.yml ").And.DoesNotContain("uses:");
+        await Assert.That(start).Contains(" --ref master -f mode=manifest-derived -f publish-staging=true -f commit=${{ github.sha }}\n");
+        await Assert.That(inputs).Contains($"if: ${{{{ {Bot} && inputs.publish-public }}}}");
+        await Assert.That(inputs).Contains($"if: ${{{{ ({Bot} || inputs.commit) && inputs.commit != github.sha }}}}");
+        await Assert.That(inputs.ReplaceLineEndings("\n").Split(" && exit 1\n").Length).IsEqualTo(3).Because("both refusals have to end the run");
+        var writers = string.Concat(WorkflowFiles.Paths.Select(Commands)).Split("actions: write").Length - 1;
+        await Assert.That(writers).IsEqualTo(1).Because("only the job that starts the release run may start a workflow");
     }
 
     private static string Job(string workflow, string name) => JobStart().Split(workflow).Single(job => job.StartsWith($"{name}:", StringComparison.Ordinal));
