@@ -69,7 +69,7 @@ internal static class SuppressionLedgerData
 
     public static IReadOnlyList<(string Path, string Content)> SwitchFiles =>
     [
-        (".github/workflows/ci.yml", "run: dotnet test -p:RunAnalyzers=${{ inputs.run-analyzers }}\n"),
+        (".github/workflows/ci.yml", "env:\n  RunAnalyzers: false\nrun: dotnet test -p:RunAnalyzers=${{ inputs.run-analyzers }}\n"),
         ("tool.cs", "#:property NoError=CA1000\n"),
         ("z.props", "<Project><Import Project=\"root.props\" Condition=\"'$(Frozen)' != 'true'\" /></Project>"),
     ];
@@ -77,6 +77,7 @@ internal static class SuppressionLedgerData
     public static IReadOnlyList<string> ExpectedSwitchEntries =>
     [
         "build-switch .github/workflows/ci.yml [command line] RunAnalyzers = ${{ inputs.run-analyzers }}",
+        "build-switch .github/workflows/ci.yml [command line] RunAnalyzers = false",
         "build-switch z.props ['$(Frozen)' != 'true'] Import = root.props",
         "no-error tool.cs [file-based header] CA1000",
     ];

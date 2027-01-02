@@ -33,8 +33,6 @@ jobs:
     with:
       runner: ${{ matrix.runner }}
       publish-artifact: false
-      # The lint job runs the analyzer wall once.
-      run-analyzers: false
 
   generation:
     # Linux is the reference. The output is the same on Windows and macOS, so one system is enough here.

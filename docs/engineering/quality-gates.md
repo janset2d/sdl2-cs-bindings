@@ -1,6 +1,6 @@
 # Quality Gates
 
-Date: 2027-01-01
+Date: 2027-01-02
 
 Assurance posture, Analyzer policy, Clone gate and Performance are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet) with the names of this repository, and so are
@@ -284,8 +284,10 @@ the time limit of their job only.
 
 The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
 release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.
-The ordinary host suite follows the build-host workflow's analyzer switch. CI disables analyzers for that suite
-and runs them in Lint. Release retains analysis by default. The generation job installs the SDL headers on Linux,
+CI runs the analyzers in Lint and switches them off for the host suite. A release switches them off too, except in the
+consumer smoke on win-x64, the only place that analyzes the ABI tests and most package programs; affected pull requests analyze `PackageConsumer.Smoke`
+too, and nothing analyzes `LongRun`. So a release runs only on a commit whose CI run
+on `master` was green; [whoever dispatches it](../architecture/packaging-and-release.md#each-wave) checks that before. The generation job installs the SDL headers on Linux,
 generates every family, compares the result with the committed files and runs the native-reader suite.
 
 On affected pull requests, [check-native-packages](../../tools.cs) reuses the existing vcpkg installation on Linux x64 and tests only current glibc. Distribution builds still run `VerifyGlibcFloor`.
@@ -295,7 +297,7 @@ Slopwatch uses the root tool manifest: `dotnet tool restore`, then `dotnet tool 
 [release.yml](../../.github/workflows/release.yml) owns the heavy native and package matrix. It runs
 by manual dispatch or the explicitly enabled schedule and reuses the same build-host workflow.
 It checks committed generation stamps before the matrix, requires the installed headers on every RID,
-compares the generated bindings with each RID's native layout after NativeSmoke,
+compares the generated bindings with each RID's native layout beside Pack and before publishing,
 and repeats freshness validation at Package; [generation canon](../architecture/binding-generation.md#generation-stamp-contract)
 owns the check contract.
 
