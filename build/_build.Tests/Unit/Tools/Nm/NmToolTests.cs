@@ -12,9 +12,9 @@ public sealed class NmToolTests
     {
         var world = FakeCakeWorld.CreateLinux()
             .WithToolPath("nm", "/usr/bin/nm")
-            .WithProcessResult("nm", "-gU \"a.dylib\"", 0, "00000000000bd214 T _FT_Activate_Size\n00000000000c7f58 D __data");
+            .WithProcessResult("nm", "-gU \"a.dylib\"", 0, "00000000000bd214 T _FT_Activate_Size\n00000000000c7f58 D __data\n                 I _one (indirect for _one)");
 
-        await Assert.That(world.CakeContext.ReadMachOExports("a.dylib")).IsEquivalentTo(["FT_Activate_Size", "_data"], CollectionOrdering.Matching);
+        await Assert.That(world.CakeContext.ReadMachOExports("a.dylib")).IsEquivalentTo(["FT_Activate_Size", "_data", "one"], CollectionOrdering.Matching);
 
         world.WithProcessResult("nm", "-gU \"a.dylib\"", 1, "");
         var error = Assert.Throws<CakeException>(() => world.CakeContext.ReadMachOExports("a.dylib"));

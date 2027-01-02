@@ -322,7 +322,7 @@ public sealed class HarvestTaskScenarioTests
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Exception!.Message).Contains("Export check failed", StringComparison.Ordinal);
-        await AssertFailedReceiptAsync(world, "SDL2.dll on win-x64 has no 'SDL_InitSubSystem'");
+        await AssertFailedReceiptAsync(world, "SDL2.dll on win-x64 has no 'SDL_InitSubSystem', which src/SDL2.Core/Generated/Modern/SDL.g.cs imports");
     }
 
     [Test]

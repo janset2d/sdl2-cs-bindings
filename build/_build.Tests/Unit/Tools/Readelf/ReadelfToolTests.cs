@@ -50,6 +50,6 @@ public sealed class ReadelfToolTests
             .WithToolPath("readelf", "/usr/bin/readelf")
             .WithProcessResult("readelf", "-W --dyn-syms \"a.so\"", 0, FixtureLoader.Load("NativeTools/readelf-exports.txt"));
 
-        await Assert.That(world.CakeContext.ReadElfExports("a.so")).IsEquivalentTo(["Mix_Init", "unpack_decorr_mono_pass_cont_x64"], CollectionOrdering.Matching);
+        await Assert.That(world.CakeContext.ReadElfExports("a.so")).IsEquivalentTo(["Mix_Init", "unpack_decorr_mono_pass_cont_x64", "_ZN1AIiE1vE"], CollectionOrdering.Matching);
     }
 }

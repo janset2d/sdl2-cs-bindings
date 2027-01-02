@@ -18,7 +18,7 @@ public sealed class DumpbinExportsTool(ICakeContext cakeContext) : DumpbinTool(c
             .. output
                 .SkipWhile(line => !line.Contains("ordinal hint", StringComparison.Ordinal))
                 .Skip(1)
-                .TakeWhile(line => !line.Contains("Summary", StringComparison.Ordinal))
+                .TakeWhile(line => line.Trim() != "Summary")
                 .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 .Where(fields => fields.Length >= 4)
                 .Select(fields => fields[3]),

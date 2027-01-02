@@ -12,7 +12,7 @@ File Type: DLL
 
     ordinal hint RVA      name
 
-          1    0 00001350 SDLNet_AddSocket
+          1    0 00001350 SDLNet_Summary
           2    1 00001B20 SDLNet_AllocPacket = SDLNet_AllocPacket
 
   Summary

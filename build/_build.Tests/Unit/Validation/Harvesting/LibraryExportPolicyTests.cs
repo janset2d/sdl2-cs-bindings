@@ -22,18 +22,21 @@ public sealed class LibraryExportPolicyTests
     }
 
     [Test]
-    public async Task Check_Should_Leave_Out_The_Functions_Of_Other_Systems()
+    [Arguments(RuntimeFamily.Windows, "WindowsDesktop")]
+    [Arguments(RuntimeFamily.Linux, "Linux")]
+    [Arguments(RuntimeFamily.OSX, "MacOS")]
+    public async Task Check_Should_Ask_Only_For_The_Functions_Of_Its_System(RuntimeFamily system, string folder)
     {
-        await Assert.That(Check("src/Generated/Modern/Platforms/Android/SDL.g.cs", "SDL_Quit")).IsEmpty();
-        await Assert.That(Check("src/Generated/Modern/Platforms/Linux/SDL.g.cs", "SDL_Quit")).Count().IsEqualTo(2);
+        await Assert.That(Check($"src/Generated/Modern/Platforms/{folder}/SDL.g.cs", "SDL_Quit", system)).Count().IsEqualTo(2);
+        await Assert.That(Check("src/Generated/Modern/Platforms/Android/SDL.g.cs", "SDL_Quit", system)).IsEmpty();
     }
 
-    private static IEnumerable<string> Check(string path, string exports)
+    private static IEnumerable<string> Check(string path, string exports, RuntimeFamily system = RuntimeFamily.Linux)
     {
         var imports = CSharpEvidenceExtractor.Extract(path, FixtureLoader.Load("NativeTools/imports.txt"), []).Functions;
 
         return LibraryExportPolicy
-            .Check(ManifestFixture.CreateTestCoreLibrary(), RuntimeFamily.Linux, "SDL2.so", exports.Split(' ', StringSplitOptions.RemoveEmptyEntries), imports)
+            .Check(ManifestFixture.CreateTestCoreLibrary(), system, "SDL2.so", exports.Split(' ', StringSplitOptions.RemoveEmptyEntries), imports)
             .Errors
             .Select(error => error.Message);
     }

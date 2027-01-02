@@ -13,6 +13,6 @@ public sealed class DumpbinExportsToolTests
             .WithToolPath("C:/tools/dumpbin.exe")
             .WithProcessResult("dumpbin.exe", "/nologo /exports \"a.dll\"", 0, FixtureLoader.Load("NativeTools/dumpbin-exports.txt"));
 
-        await Assert.That(world.CakeContext.ReadPeExports("a.dll")).IsEquivalentTo(["SDLNet_AddSocket", "SDLNet_AllocPacket"], CollectionOrdering.Matching);
+        await Assert.That(world.CakeContext.ReadPeExports("a.dll")).IsEquivalentTo(["SDLNet_Summary", "SDLNet_AllocPacket"], CollectionOrdering.Matching);
     }
 }

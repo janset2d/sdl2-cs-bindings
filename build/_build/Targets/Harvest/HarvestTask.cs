@@ -146,6 +146,7 @@ public sealed class HarvestTask(
         var file = new FilePath(closure.PrimaryFiles.First());
         var generated = context.Paths.RepoRoot.Combine(library.BindingGeneration.GeneratedRoot);
         var bindings = await CSharpEvidenceLoader.LoadPathAsync(context, generated, [["NET5_0_OR_GREATER"], []]);
+        var functions = bindings.Evidence.Functions.Select(f => f with { SourcePath = context.Paths.RepoRoot.GetRelativePath(new FilePath(f.SourcePath)).FullPath });
         IReadOnlyList<string> exports;
 
         try
@@ -158,7 +159,7 @@ public sealed class HarvestTask(
         }
 
         var report = LibraryExportPolicy.Check(
-            library, context.Runtime.Family, $"{file.GetFilename()} on {context.Runtime.Rid}", exports, bindings.Evidence.Functions);
+            library, context.Runtime.Family, $"{file.GetFilename()} on {context.Runtime.Rid}", exports, [.. functions]);
 
         foreach (var error in report.Errors)
         {

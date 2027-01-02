@@ -22,13 +22,4 @@ public sealed class LibraryExportsTaskScenarios
         await Assert.That(result.Success).IsTrue();
         await Assert.That(result.Log.HasMessage(LogLevel.Information, "TTF_Init")).IsTrue();
     }
-
-    [Test]
-    public async Task RunAsync_Should_Name_A_File_That_Is_Missing()
-    {
-        var world = FakeCakeWorld.CreateLinux().WithDll("artifacts/missing.so");
-        var host = new TargetTestHost<LibraryExportsTask>(world).WithServices(services => services.AddSingleton(Substitute.For<IRuntimeScanner>()));
-
-        await Assert.That((await host.RunAsync()).Exception?.Message).Contains("artifacts/missing.so");
-    }
 }

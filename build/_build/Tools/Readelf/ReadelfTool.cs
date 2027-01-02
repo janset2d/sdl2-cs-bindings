@@ -39,7 +39,7 @@ public sealed class ReadelfTool(ICakeContext context)
         [
             .. Inspect(settings, "-W --dyn-syms")
                 .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-                .Where(fields => fields is [_, _, _, _, "GLOBAL" or "WEAK", _, not ("UND" or "Ndx"), _, ..])
+                .Where(fields => fields is [_, _, _, _, "GLOBAL" or "WEAK" or "UNIQUE", _, not ("UND" or "Ndx"), _, ..])
                 .Select(fields => fields[7].Split('@')[0]),
         ];
     }

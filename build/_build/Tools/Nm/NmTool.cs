@@ -19,6 +19,8 @@ public sealed class NmTool(ICakeContext context)
         string[] output = [];
         Run(settings, arguments, new ProcessSettings { RedirectStandardOutput = true }, process => output = [.. process.GetStandardOutput()]);
 
-        return [.. output.Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Where(fields => fields.Length == 3).Select(fields => fields[2][1..])];
+        // address, type, name; a name that comes from another library has no address: I _name (indirect for _name).
+        return [.. output.Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(fields => fields.Length >= 3).Select(fields => fields[fields[0] == "I" ? 1 : 2][1..])];
     }
 }

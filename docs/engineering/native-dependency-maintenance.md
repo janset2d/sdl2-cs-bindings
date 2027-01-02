@@ -158,8 +158,8 @@ dotnet run --file tools.cs -- build --target Library-Exports --dll vcpkg_install
 - **A foreign function is visible:** look for the linker option in `build.ninja` of the port, below `external/vcpkg/buildtrees`. If it is
   there, the function is compiled into the library itself. Then the port needs a list of the functions to show, as SDL3_ttf has one.
   Play a file of each codec again after the repair.
-- **The function is ours, and the bindings leave it out:** its name begins with no `owned_prefixes` entry of the library. Add the prefix. SDL2_gfx
-  has many names without one.
+- **The function is ours, and the bindings leave it out:** its name begins with no `owned_prefixes` entry of the library. Add the prefix,
+  then run the generator for that family: the prefix is part of its stamp. SDL2_gfx has many names without one.
 
 Check the installed links against the real file and compare its bytes with the packaged
 copy. Check any forwarding library separately against the naming rule there.
