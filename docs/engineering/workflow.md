@@ -52,7 +52,8 @@ earlier conversation. So the lead sends:
 
 - **With the brief:** the pages from [Task Routing](../../AGENTS.md#task-routing) for the part, and [build/AGENTS.md](../../build/AGENTS.md)
   for work under [build](../../build/), because workers started at the repository root may not load those scoped rules; the
-  maintainer's decisions about the part in his own words, as far as the canon does not have them; the approved price;
+  maintainer's decisions about the part in his own words, as far as the canon does not have them, with the lead's reading beside them,
+  marked as a reading: it is no decision until the maintainer confirms it; the approved price;
   the skills that the part needs, and what semantic navigation such as Roslynk has to show.
   For each part, name the maintainer's words or the recorded decision that authorizes it, the supported user or contributor who would
   notice its absence, and the one-time and recurring costs. An issue or a plan alone grants no authority.
