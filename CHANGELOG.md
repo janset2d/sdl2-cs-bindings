@@ -1,12 +1,40 @@
 # Janset.SDL2 changelog
 
-## preview.3 (unreleased)
+## [preview.3](https://github.com/janset2d/sdl2-cs-bindings/releases/tag/sdl2-2.32.0-preview.3)
+
+| Managed package | Package version | Bundled library |
+|---|---|---|
+| Janset.SDL2.Core | 2.32.0-preview.3 | SDL2 2.32.10 |
+| Janset.SDL2.Image | 2.8.0-preview.3 | SDL2_image 2.8.12 |
+| Janset.SDL2.Mixer | 2.8.0-preview.3 | SDL2_mixer 2.8.2 |
+| Janset.SDL2.Ttf | 2.24.0-preview.3 | SDL2_ttf 2.24.0 |
+| Janset.SDL2.Gfx | 1.1.0-preview.3 | SDL2_gfx 1.1.0 |
+| Janset.SDL2.Net | 2.2.0-preview.3 | SDL2_net 2.2.0 |
+
+The C# API, the versions of the bundled libraries, the supported systems and the frameworks are those of preview.2.
+
+### Upgrading from preview.2
+
+Update all Janset.SDL2 packages together. Your code stays as it is.
 
 ### Linux and macOS: libraries that show only their own functions
 
 SDL2_ttf, SDL2_image and SDL2_mixer also showed the functions of libraries inside them, such as FreeType, WebP and Opus.
 On Linux, a native program that hosts .NET or uses the native archives, and has its own copy of one of these, could make
 ours call that copy. Now each library shows only its own functions. An ordinary .NET program was not affected.
+
+### Which native libraries changed
+
+Compared file by file with preview.2, six libraries on seven systems:
+
+- **SDL2_image, SDL2_mixer and SDL2_ttf on Linux and macOS:** changed, as described above.
+- **The other 30 have the same code.** SDL2, SDL2_gfx and SDL2_net on Linux and macOS have the same bytes.
+  The Windows libraries differ only in the build time and the debug ID that they contain.
+
+### Known limitations
+
+The three of preview.2 remain. One more was found, and preview.2 has it too: on Linux, a game that runs on Wayland directly needs
+`libwayland-egl.so.1`, or it crashes. [The README](https://github.com/janset2d/sdl2-cs-bindings/blob/master/README.md#platform-support) names the package to install.
 
 ## [preview.2](https://github.com/janset2d/sdl2-cs-bindings/releases/tag/sdl2-2.32.0-preview.2)
 
