@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Janset.SDL2.Core" />
+    <PackageReference Include="Janset.SDL2.Mixer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Puts the sounds beside the finished program, where the program looks for them. -->
+    <None Update="audio/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

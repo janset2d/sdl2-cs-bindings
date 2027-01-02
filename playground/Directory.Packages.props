@@ -4,6 +4,9 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <JansetSdl2CorePackageVersion>2.32.0-preview.2</JansetSdl2CorePackageVersion>
     <JansetSdl2GfxPackageVersion>1.1.0-preview.2</JansetSdl2GfxPackageVersion>
+    <JansetSdl2ImagePackageVersion>2.8.0-preview.2</JansetSdl2ImagePackageVersion>
+    <JansetSdl2MixerPackageVersion>2.8.0-preview.2</JansetSdl2MixerPackageVersion>
+    <JansetSdl2NetPackageVersion>2.2.0-preview.2</JansetSdl2NetPackageVersion>
     <JansetSdl2TtfPackageVersion>2.24.0-preview.2</JansetSdl2TtfPackageVersion>
   </PropertyGroup>
 
@@ -16,6 +19,9 @@
   <ItemGroup>
     <PackageVersion Include="Janset.SDL2.Core" Version="$(JansetSdl2CorePackageVersion)" />
     <PackageVersion Include="Janset.SDL2.Gfx" Version="$(JansetSdl2GfxPackageVersion)" />
+    <PackageVersion Include="Janset.SDL2.Image" Version="$(JansetSdl2ImagePackageVersion)" />
+    <PackageVersion Include="Janset.SDL2.Mixer" Version="$(JansetSdl2MixerPackageVersion)" />
+    <PackageVersion Include="Janset.SDL2.Net" Version="$(JansetSdl2NetPackageVersion)" />
     <PackageVersion Include="Janset.SDL2.Ttf" Version="$(JansetSdl2TtfPackageVersion)" />
   </ItemGroup>
 </Project>

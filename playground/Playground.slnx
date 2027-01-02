@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="sdl2/Chat/Chat.csproj" />
+  <Project Path="sdl2/Pong/Pong.csproj" />
+  <Project Path="sdl2/Sounds/Sounds.csproj" />
+  <Project Path="sdl2/Viewer/Viewer.csproj" />
+</Solution>

@@ -18,7 +18,43 @@ the libraries themselves are built with.
 
 | Program | Shows | Packages |
 |---|---|---|
+| [Viewer](sdl2/Viewer/) | Open any picture, play a GIF, take a dropped file, save a PNG | Core, Image |
+| [Sounds](sdl2/Sounds/) | Play music and effects at once, left and right, and see the sound | Core, Mixer |
+| [Chat](sdl2/Chat/) | Let programs talk to each other over TCP | Net |
 | [Pong](sdl2/Pong/) | A whole small game: window, keys, movement, shapes, text and sound | Core, Gfx, Ttf |
+
+Each program starts in its `Program.cs`, which reads from top to bottom.
+
+### Viewer
+
+You see a boat at dusk, and the water moves. Then bring your own picture: PNG, JPEG, WebP, AVIF, TIFF, BMP or GIF.
+
+| Do | Happens |
+|---|---|
+| Drop a file on the window | shows it; the title has its name and size |
+| Turn the mouse wheel | zooms |
+| S | saves what you see as `viewer.png` in the folder where you started the program |
+| Esc | ends |
+
+### Sounds
+
+You hear quiet music that repeats. You see three pads and a white line over them, which draws everything that you hear as a wave.
+
+| Do | Happens |
+|---|---|
+| Click a pad, or press 1, 2, 3 | plays a drum, a clap or a bell; the pad is bright as long as it sounds |
+| Click further left or right | the sound is louder on that side |
+| M | pauses the music and lets it go on |
+| Turn the mouse wheel | makes the music louder or quieter |
+| Esc | ends |
+
+### Chat
+
+Start it in one terminal: it waits for others. Start it again in a second and a third terminal: each one finds the first. What you type
+in one appears in all the others, with the name of who wrote it. An empty line ends the program.
+
+SDL_net opens its door to the whole network, not only to your machine, so Windows may ask whether you allow that. You can refuse:
+programs on the same machine reach each other without it.
 
 ### Pong
 
@@ -32,8 +68,6 @@ the libraries themselves are built with.
 You see two paddles, a yellow ball and the score. You hear a high tone when a paddle hits the ball, a lower one when the
 ball hits the top or the bottom, and a long low one for each point. The program calculates the tones itself.
 
-Start reading in [Program.cs](sdl2/Pong/Program.cs).
-
 ## With packages that you built yourself
 
 After a [local setup](../docs/engineering/developing.md#fresh-clone-and-package-first-setup) the programs can use those
@@ -43,7 +77,7 @@ packages:
 dotnet run -p:UseLocalPackages=true
 ```
 
-For an IDE, put the same switch into `playground/Directory.Build.props.user`, which git ignores. The program prints the
+For an IDE, put the same switch into `playground/Directory.Build.props.user`, which git ignores. Pong prints the
 version that it runs with.
 
 ```xml
@@ -53,3 +87,7 @@ version that it runs with.
   </PropertyGroup>
 </Project>
 ```
+
+## For who adds a program
+
+Add it to `Playground.slnx` too: CI builds only what stands there. An IDE opens all programs with that file.
