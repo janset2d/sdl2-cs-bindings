@@ -106,7 +106,7 @@ that is missing in them.** The last column is how you see today that the check c
 | API text | [Project](../../tests/api-snapshot/ApiSnapshot.csproj), asset list, class list, baseline | **Silent.** Its output names `(Net)`, and there is a baseline for the library |
 | ABI | [Project](../../tests/abi-tests/AbiTests.csproj), `LoadedLibraryAbiTests`, `GuardedBuffers`, version macros | **Silent** until the project knows it. The spans of the manifest then fail without an entry in `GuardedBuffers` |
 | Packages | The version in [Janset.Smoke.props](../../build/msbuild/Janset.Smoke.props), the reference and its guard in `Janset.Smoke.targets`, the five [consumer projects](../../tests/smoke-tests/package-smoke/) that cover all families | It fails and names the project. **Silent** about the calls: add one to each of those programs and a test of behaviour to the consumer, which the [public preview](../architecture/packaging-and-release.md#promotion-gates) requires for each family |
-| Workflows | Two lists each in [ci.yml](../../.github/workflows/ci.yml) and [binding-checks.yml](../../.github/workflows/binding-checks.yml) | **Silent.** The four lists name the project |
+| Workflows | The list of Lint in [ci.yml](../../.github/workflows/ci.yml); `CheckLibraries` takes the manifest | **Silent.** The list names the project |
 
 Commit before the next command: the layout proof refuses a receipt whose C sources are not the committed ones.
 
