@@ -4,7 +4,7 @@
 # and invoke a single Cake target for each behavior boundary.
 #
 # Current flow:
-# - check-inputs refuses a run for both feeds.
+# - check-inputs refuses a run for both feeds, one for nuget.org that a bot started, and one for another commit than CI tested.
 # - build-cake-host builds, tests, and publishes the Cake host artifact.
 # - resolve-versions writes artifacts/resolve-versions/versions.json.
 # - preflight validates manifest and packaging invariants against that resolved mapping.
@@ -48,14 +48,17 @@ on:
         type: boolean
         required: false
         default: false
+      commit:
+        description: 'Refuse the run when it would take another commit than this one. CI gives the one that it tested.'
+        required: false
   schedule:
     - cron: '0 4 * * 1'
 
 concurrency:
   # A gated-off scheduled run gets its own group, so it never replaces a dispatch that
   # is queued behind a running release; enabled runs share the per-ref group and never
-  # cancel a running release.
-  group: ${{ github.event_name == 'schedule' && vars.RELEASE_SCHEDULE_ENABLED != 'true' && format('release-skip-{0}', github.run_id) || format('release-{0}', github.ref) }}
+  # cancel a running release. Runs that a bot starts wait apart, so they never replace one that a person started.
+  group: ${{ github.event_name == 'schedule' && vars.RELEASE_SCHEDULE_ENABLED != 'true' && format('release-skip-{0}', github.run_id) || format('release-{0}{1}', github.ref, (endsWith(github.actor, '[bot]') || endsWith(github.triggering_actor, '[bot]')) && '-automatic' || '') }}
   cancel-in-progress: false
 
 permissions:
@@ -81,6 +84,12 @@ jobs:
         run: |
           echo "::error::Choose publish-staging or publish-public, not both. GitHub Packages could take versions that nuget.org then refuses."
           exit 1
+      - name: Refuse a run for nuget.org that a bot started
+        if: ${{ (endsWith(github.actor, '[bot]') || endsWith(github.triggering_actor, '[bot]')) && inputs.publish-public }}
+        run: echo "::error::Only a person starts a run for nuget.org." && exit 1
+      - name: Refuse another commit than the tested one
+        if: ${{ ((endsWith(github.actor, '[bot]') || endsWith(github.triggering_actor, '[bot]')) || inputs.commit) && inputs.commit != github.sha }}
+        run: echo "::error::This run would take ${{ github.sha }}. The next green CI run on master starts one if the packages changed." && exit 1
 
   build-cake-host:
     needs: [check-inputs]
@@ -524,7 +533,7 @@ jobs:
     # group on nuget.org. The key comes from Trusted Publishing, lives one hour and may only stage.
     name: Publish (Public)
     needs: [pack, consumer-smoke, run-from-windows, binding-layouts]
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish-public == true && !(endsWith(github.actor, '[bot]') || endsWith(github.triggering_actor, '[bot]')) }}
     runs-on: ubuntu-24.04
     environment: nuget-org
     permissions:

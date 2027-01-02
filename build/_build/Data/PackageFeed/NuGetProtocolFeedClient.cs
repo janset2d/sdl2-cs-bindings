@@ -2,6 +2,7 @@ using Cake.Core.Diagnostics;
 using Cake.Core.IO;
 using NuGet.Common;
 using NuGet.Configuration;
+using NuGet.Packaging;
 using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
@@ -48,15 +49,31 @@ public sealed class NuGetProtocolFeedClient(ICakeLog log,
         _log.Verbose("NuGetProtocolFeedClient pushed '{0}' -> '{1}'.", nupkgPath.FullPath, feedUrl);
     }
 
-    public async Task<IReadOnlyList<NuGetVersion>> GetVersionsAsync(string feedUrl, string packageId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<NuGetVersion>> GetVersionsAsync(string feedUrl, string packageId, string? authToken = null, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(feedUrl);
         ArgumentException.ThrowIfNullOrWhiteSpace(packageId);
 
-        var resource = await NuGetResources.GetRequiredAsync<FindPackageByIdResource>(Repository.Factory.GetCoreV3(feedUrl), ct);
+        var repository = authToken is null ? Repository.Factory.GetCoreV3(feedUrl) : CreateRepository(feedUrl, authToken);
+        var resource = await NuGetResources.GetRequiredAsync<FindPackageByIdResource>(repository, ct);
 
         using var cache = new SourceCacheContext { NoCache = true };
         return [.. await resource.GetAllVersionsAsync(packageId, cache, NullLogger.Instance, ct)];
+    }
+
+    public async Task<string?> GetCommitAsync(string feedUrl, string packageId, NuGetVersion version, string authToken, CancellationToken ct = default)
+    {
+        var resource = await NuGetResources.GetRequiredAsync<FindPackageByIdResource>(CreateRepository(feedUrl, authToken), ct);
+        using var cache = new SourceCacheContext { NoCache = true };
+        await using var content = new MemoryStream();
+
+        if (!await resource.CopyNupkgToStreamAsync(packageId, version, content, cache, NullLogger.Instance, ct))
+        {
+            throw new InvalidOperationException($"{feedUrl} lists {packageId} {version} and does not give it.");
+        }
+
+        using var package = new PackageArchiveReader(content);
+        return (await package.GetNuspecReaderAsync(ct)).GetRepositoryMetadata()?.Commit;
     }
 
     public async Task StageAsync(string feedUrl, string apiKey, string groupId, FilePath packagePath, CancellationToken ct = default)

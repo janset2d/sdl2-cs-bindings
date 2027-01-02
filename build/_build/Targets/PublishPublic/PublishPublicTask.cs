@@ -92,7 +92,7 @@ public sealed class PublishPublicTask(
 
         foreach (var package in packages.DistinctBy(package => package.Id, StringComparer.Ordinal))
         {
-            var published = await _feedClient.GetVersionsAsync(FeedUrl, package.Id, ct);
+            var published = await _feedClient.GetVersionsAsync(FeedUrl, package.Id, ct: ct);
             errors.AddRange(PublicVersionPolicy.Validate(package.Id, package.Version, published).Errors.Select(error => $"[{error.Code}] {error.Message}"));
         }
 
