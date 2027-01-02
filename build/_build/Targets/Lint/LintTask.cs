@@ -2,7 +2,6 @@ using Build.Data.Manifest;
 using Build.Host;
 using Build.Host.Cake;
 using Build.Results;
-using Cake.Common.IO;
 using Cake.Common.Tools.DotNet;
 using Cake.Common.Tools.DotNet.Format;
 using Cake.Core.IO;
@@ -32,7 +31,6 @@ public sealed class LintTask(IManifestRepository manifests) : AsyncFrostingTask<
         var file = context.Paths.ArtifactsDir.CombineWithFilePath("lint/Lint.slnx");
         var solution = file.FullPath;
         var projects = manifests.Load().PackageFamilies.Select(family => family.ManagedProject).Concat(OtherProjects);
-        context.EnsureDirectoryExists(file.GetDirectory());
         await context.WriteAllTextAsync(file, $"<Solution>{string.Concat(projects.Select(path => $"<Project Path=\"../../{path}\" />"))}</Solution>");
         context.DotNetRestore(solution);
 
