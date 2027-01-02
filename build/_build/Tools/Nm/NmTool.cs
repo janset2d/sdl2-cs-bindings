@@ -20,7 +20,7 @@ public sealed class NmTool(ICakeContext context)
         Run(settings, arguments, new ProcessSettings { RedirectStandardOutput = true }, process => output = [.. process.GetStandardOutput()]);
 
         // address, type, name; a name that comes from another library has no address: I _name (indirect for _name).
-        return [.. output.Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .Where(fields => fields.Length >= 3).Select(fields => fields[fields[0] == "I" ? 1 : 2][1..])];
+        var lines = output.Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return [.. lines.Where(fields => fields.Length >= 3).Select(fields => fields[fields[0] == "I" ? 1 : 2][1..])];
     }
 }
