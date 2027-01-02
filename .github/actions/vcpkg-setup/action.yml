@@ -1,5 +1,5 @@
 name: "Vcpkg Setup"
-description: "Checks out code, sets up vcpkg cache, installs prerequisites, bootstraps vcpkg, and installs dependencies."
+description: "Restores the binary cache of vcpkg and saves it after the job. The Cake target EnsureVcpkgDependencies installs the libraries."
 
 inputs:
   platform-identity:
@@ -13,9 +13,6 @@ inputs:
     required: true
   vcpkg-cache-path:
     description: "Relative path for the vcpkg binary cache (e.g., .vcpkg-cache)"
-    required: true
-  vcpkg-feature-flags:
-    description: "Vcpkg feature flags to enable"
     required: true
 
 runs:
@@ -159,51 +156,3 @@ runs:
       if: runner.os != 'Windows'
       shell: bash
       run: mkdir -p "$GITHUB_WORKSPACE/${{ inputs.vcpkg-cache-path }}"
-
-    # ──────────────────────────────────────────────────────────────────────────
-    # 5 ▸ bootstrap vcpkg
-    # ──────────────────────────────────────────────────────────────────────────
-    - name: Bootstrap vcpkg (Windows)
-      if: runner.os == 'Windows'
-      shell: pwsh
-      run: |
-        & "$env:GITHUB_WORKSPACE\external\vcpkg\bootstrap-vcpkg.bat"
-
-    - name: Bootstrap vcpkg (Unix)
-      if: runner.os != 'Windows'
-      shell: bash
-      run: |
-        $GITHUB_WORKSPACE/external/vcpkg/bootstrap-vcpkg.sh
-
-    # ──────────────────────────────────────────────────────────────────────────
-    # 6 ▸ install manifest dependencies
-    # ──────────────────────────────────────────────────────────────────────────
-    - name: Install dependencies using vcpkg (Windows)
-      if: runner.os == 'Windows'
-      shell: pwsh
-      run: |
-        $overlayArgs = @()
-        $overlayTripletsPath = "$env:GITHUB_WORKSPACE\vcpkg-overlay-triplets"
-        if (Test-Path $overlayTripletsPath) { $overlayArgs += "--overlay-triplets=$overlayTripletsPath" }
-        $overlayPortsPath = "$env:GITHUB_WORKSPACE\vcpkg-overlay-ports"
-        if (Test-Path $overlayPortsPath) { $overlayArgs += "--overlay-ports=$overlayPortsPath" }
-        & "$env:GITHUB_WORKSPACE\external\vcpkg\vcpkg.exe" install --triplet ${{ inputs.triplet }} @overlayArgs
-      env:
-        VCPKG_FEATURE_FLAGS: ${{ inputs.vcpkg-feature-flags }}
-        VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/${{ inputs.vcpkg-cache-path }}
-
-    - name: Install dependencies using vcpkg (Unix)
-      if: runner.os != 'Windows'
-      shell: bash
-      run: |
-        OVERLAY_ARGS=()
-        if [ -d "$GITHUB_WORKSPACE/vcpkg-overlay-triplets" ]; then
-          OVERLAY_ARGS+=("--overlay-triplets=$GITHUB_WORKSPACE/vcpkg-overlay-triplets")
-        fi
-        if [ -d "$GITHUB_WORKSPACE/vcpkg-overlay-ports" ]; then
-          OVERLAY_ARGS+=("--overlay-ports=$GITHUB_WORKSPACE/vcpkg-overlay-ports")
-        fi
-        $GITHUB_WORKSPACE/external/vcpkg/vcpkg install --triplet ${{ inputs.triplet }} "${OVERLAY_ARGS[@]}"
-      env:
-        VCPKG_FEATURE_FLAGS: ${{ inputs.vcpkg-feature-flags }}
-        VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/${{ inputs.vcpkg-cache-path }}
