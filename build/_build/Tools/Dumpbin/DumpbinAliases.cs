@@ -1,5 +1,6 @@
 using Cake.Core;
 using Cake.Core.Annotations;
+using Cake.Core.IO;
 
 namespace Build.Tools.Dumpbin;
 
@@ -34,5 +35,12 @@ public static class DumpbinAliases
         var tool = new DumpbinDependentsTool(context);
 
         return tool.RunDependents(settings);
+    }
+
+    [CakeMethodAlias]
+    public static IReadOnlyList<string> ReadPeExports(this ICakeContext context, FilePath filePath)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return new DumpbinExportsTool(context).ReadExports(new DumpbinExportsSettings(filePath));
     }
 }

@@ -1,6 +1,6 @@
 # Native Dependency Maintenance
 
-Date: 2026-12-30
+Date: 2027-01-02
 
 [Native build](../architecture/native-build.md) owns linkage, codecs, Unix identity and builder policy.
 This guide owns dependency and overlay procedures. Run native work in a provisioned checkout under
@@ -111,7 +111,7 @@ A port that only needs other CMake options needs no overlay: the shared fragment
 2. Add its library metadata and primary-binary patterns to the build manifest. Copy an existing
    `package_families` entry and adapt every field, including its same-major core dependency.
    Extend the port matcher in [the shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake) when a new
-   SDL port needs dynamic linkage.
+   SDL port needs dynamic linkage. With static dependencies it also needs a line for macOS there, with the names that it shows.
 3. Create managed and native projects following existing siblings under [src](../../src/) and
    [native](../../src/native/). Use the shared native packaging properties and consumer targets.
    Both the package wrapper and the common targets must reach consumers on every platform.
@@ -135,7 +135,7 @@ required public API from unintended dependency symbols; a successful compile is 
 |---|---|---|---|
 | Payload | SDL-family DLLs only | Plain SOs including any forwarder | Plain dylibs including any forwarder |
 | Dynamic closure | `dumpbin /dependents` | `ldd` | `otool -L` |
-| Public exports | `dumpbin /exports` | `nm -D` or `readelf -Ws` | `nm -gU` |
+| Public exports | `Library-Exports` | `Library-Exports` | `Library-Exports` |
 
 Satellites may reference SDL core and manifest-excluded OS libraries. Codec libraries such as zlib,
 libpng and FreeType must not appear as separate dynamic dependencies. For example:
@@ -147,14 +147,21 @@ dumpbin /dependents vcpkg_installed/x64-windows-hybrid/bin/SDL2_image.dll
 ```bash
 ldd vcpkg_installed/x64-linux-hybrid/lib/libSDL2_image.so
 otool -L vcpkg_installed/x64-osx-hybrid/lib/libSDL2_image.dylib
-nm -D vcpkg_installed/x64-linux-hybrid/lib/libSDL2_image.so
-nm -gU vcpkg_installed/x64-osx-hybrid/lib/libSDL2_image.dylib
+dotnet run --file tools.cs -- build --target Library-Exports --dll vcpkg_installed/x64-linux-hybrid/lib/libSDL2_image.so
 ```
 
-Verify public satellite entry points remain visible, particularly gfx after a new version. Inspect
-unexpected `deflate`, `png_read`, `FT_`, `WebP_` and `op_` exports separately from closure leaks.
-[Native build](../architecture/native-build.md#unix-identity-and-visibility) owns the platform risk
-distinction. Check the installed links against the real file and compare its bytes with the packaged
+`Library-Exports` prints what a library of this system shows. Harvest compares the same list with the imports of the bindings;
+[native build](../architecture/native-build.md#unix-identity-and-visibility) owns the rule. When it is red:
+
+- **A function of ours is missing:** look for a build option or a feature that leaves it out on this system. On macOS, compare its
+  name with the pattern of its port in the [shared fragment](../../vcpkg-overlay-triplets/_hybrid-common.cmake).
+- **A foreign function is visible:** look for the linker option in `build.ninja` of the port, below `external/vcpkg/buildtrees`. If it is
+  there, the function is compiled into the library itself. Then the port needs a list of the functions to show, as SDL3_ttf has one.
+  Play a file of each codec again after the repair.
+- **The function is ours, and the bindings leave it out:** its name begins with no `owned_prefixes` entry of the library. Add the prefix,
+  then run the generator for that family: the prefix is part of its stamp. SDL2_gfx has many names without one.
+
+Check the installed links against the real file and compare its bytes with the packaged
 copy. Check any forwarding library separately against the naming rule there.
 
 For review, record upstream byte comparisons, pristine-source patch checks, preflight results,

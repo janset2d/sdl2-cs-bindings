@@ -1,6 +1,6 @@
 # Build Host Architecture
 
-Date: 2026-12-31
+Date: 2027-01-02
 
 The [Cake host](../../build/_build/) is target-centric with a contract-centric data layer.
 [The target-centric decision](../adr/0002-target-centric-build-host.md) and
@@ -80,6 +80,7 @@ The [release workflow](../../.github/workflows/release.yml) expands the runtime 
 
 1. **Harvest**, per RID: `BinaryClosureWalker` resolves primary binaries and transitive dependencies
    through dumpbin, ldd or otool, applies manifest system exclusions and checks hybrid-static leak-freeness.
+   `LibraryExportPolicy` compares the functions that a library shows with those that the bindings import.
    A library that the tool cannot read and a dependency that does not exist fail the harvest.
    `ArtifactPlanner` plans copies and forwarding libraries for packages under the
    [Unix naming rule](native-build.md#unix-identity-and-visibility). Harvest selects plain files and records each installed source

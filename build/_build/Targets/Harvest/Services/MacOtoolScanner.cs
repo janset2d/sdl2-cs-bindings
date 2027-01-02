@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Build.Tools.Nm;
 using Build.Tools.Otool;
 using Cake.Common.IO;
 using Cake.Core;
@@ -17,6 +18,8 @@ public sealed class MacOtoolScanner : IRuntimeScanner
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _log = context.Log;
     }
+
+    public IReadOnlyList<string> ReadExports(FilePath binary) => _context.ReadMachOExports(binary);
 
     public async Task<IReadOnlySet<FilePath>> ScanAsync(FilePath binary, CancellationToken ct = default)
     {

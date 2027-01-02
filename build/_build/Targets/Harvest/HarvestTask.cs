@@ -3,6 +3,7 @@ using Build.Data.Harvest;
 using Build.Data.Manifest;
 using Build.Data.Manifest.Models;
 using Build.Host;
+using Build.Targets.GenerateBindings.Oracle;
 using Build.Targets.Harvest.Models;
 using Build.Targets.Harvest.Reporting;
 using Build.Targets.Harvest.Services;
@@ -11,6 +12,7 @@ using Build.Validation.Manifest;
 using Cake.Common.IO;
 using Cake.Core;
 using Cake.Core.Diagnostics;
+using Cake.Core.IO;
 using Cake.Frosting;
 
 namespace Build.Targets.Harvest;
@@ -19,7 +21,7 @@ namespace Build.Targets.Harvest;
 /// Cake target that produces the per-RID native payload + license attribution from the
 /// vcpkg-installed binary closure. Owns top-level orchestration directly: validates target
 /// inputs, runs cohort preconditions, resolves the library set, and threads each library
-/// through walker → leak validator → planner → deployer → status repo with reporter-mediated
+/// through walker → leak validator → export check → planner → deployer → status repo with reporter-mediated
 /// console + log surface. Direct successor to the retired pre-migration HarvestPipeline.
 /// </summary>
 [TaskName("Harvest")]
@@ -33,6 +35,7 @@ public sealed class HarvestTask(
     IHarvestStatusRepository statusRepo,
     HarvestReporter reporter,
     NativeFingerprintBuilder fingerprints,
+    IRuntimeScanner scanner,
     IManifestRepository manifestRepository) : AsyncFrostingTask<BuildContext>
 {
     private readonly IHarvestPreconditionsValidator _preconditions = preconditions ?? throw new ArgumentNullException(nameof(preconditions));
@@ -115,6 +118,7 @@ public sealed class HarvestTask(
                 _reporter.ReportLeakReport(library.Name, leakReport);
             }
 
+            await CheckExportsAsync(context, library, closure);
             await DeployLibraryAsync(context, library, closure, manifest);
         }
         catch (OperationCanceledException)
@@ -134,6 +138,37 @@ public sealed class HarvestTask(
                 "Harvest",
                 $"Unexpected operational error during harvest of {library.Name}: {ex.Message}",
                 ex);
+        }
+    }
+
+    private async Task CheckExportsAsync(BuildContext context, LibraryManifest library, BinaryClosure closure)
+    {
+        var file = new FilePath(closure.PrimaryFiles.First());
+        var generated = context.Paths.RepoRoot.Combine(library.BindingGeneration.GeneratedRoot);
+        var bindings = await CSharpEvidenceLoader.LoadPathAsync(context, generated, [["NET5_0_OR_GREATER"], []]);
+        var functions = bindings.Evidence.Functions.Select(f => f with { SourcePath = context.Paths.RepoRoot.GetRelativePath(new FilePath(f.SourcePath)).FullPath });
+        IReadOnlyList<string> exports;
+
+        try
+        {
+            exports = scanner.ReadExports(file);
+        }
+        catch (CakeException error)
+        {
+            throw await CreateLibraryFailureAsync(library.Name, "Export check", error.Message, error);
+        }
+
+        var report = LibraryExportPolicy.Check(
+            library, context.Runtime.Family, $"{file.GetFilename()} on {context.Runtime.Rid}", exports, [.. functions]);
+
+        foreach (var error in report.Errors)
+        {
+            context.Log.Error("{0}", error.Message);
+        }
+
+        if (!report.IsValid)
+        {
+            throw await CreateLibraryFailureAsync(library.Name, "Export check", $"{report.Errors.Count} violation(s), the first: {report.Errors[0].Message}", exception: null);
         }
     }
 

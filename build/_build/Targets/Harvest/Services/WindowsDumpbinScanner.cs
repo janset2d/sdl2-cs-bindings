@@ -12,6 +12,8 @@ public sealed class WindowsDumpbinScanner(ICakeContext context, IRuntimeProfile 
     private readonly ICakeContext _context = context ?? throw new ArgumentNullException(nameof(context));
     private readonly IRuntimeProfile _profile = profile ?? throw new ArgumentNullException(nameof(profile));
 
+    public IReadOnlyList<string> ReadExports(FilePath binary) => _context.ReadPeExports(binary);
+
     public async Task<IReadOnlySet<FilePath>> ScanAsync(FilePath binary, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(binary);
