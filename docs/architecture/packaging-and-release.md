@@ -258,20 +258,17 @@ All families go out together, each with the next number of the wave. Before disp
    ```
 
 2. When the run is green, compare the group with the list in the run's summary. Every entry must be ready.
-   Then run the [long run](../../tests/smoke-tests/package-smoke/LongRun/) on Windows x64, Linux x64 and macOS ARM64, in Bash and in a checkout of the run's
-   commit. It repeats real work of all six packages for 11 minutes and watches the memory. Keep the machines awake, and do not run Windows and its WSL at
-   the same time: in both trials Windows lost a connection. The names of the downloaded files hold the versions, and the folder can be copied:
+   Then run the [long run](../../tests/smoke-tests/package-smoke/LongRun/) on Windows x64, Linux x64 and macOS ARM64, in a checkout of the run's
+   commit whose folders `artifacts/packages` and `artifacts/resolve-versions` are empty. It repeats real work of all six packages for 11 minutes and watches
+   the memory. Keep the machines awake, and do not run Windows and its WSL at the same time: in both trials Windows lost a connection.
 
    ```bash
-   gh run download <run> --name nupkg-output --dir <folder>/feed
-   dotnet run --project tests/smoke-tests/package-smoke/LongRun -c Release -f net11.0 \
-     -p:LocalPackageFeed=<folder>/feed -p:RestorePackagesPath=<folder>/packages \
-     -p:JansetSdl2CorePackageVersion=<core> -p:JansetSdl2ImagePackageVersion=<image> -p:JansetSdl2MixerPackageVersion=<mixer> \
-     -p:JansetSdl2TtfPackageVersion=<ttf> -p:JansetSdl2GfxPackageVersion=<gfx> -p:JansetSdl2NetPackageVersion=<net> -- 11
+   gh run download <run> --name nupkg-output --dir artifacts/packages
+   gh run download <run> --name resolve-versions-output --dir artifacts/resolve-versions
+   dotnet run --file tools.cs -- build --target LongRun --versions-file artifacts/resolve-versions/versions.json
    ```
 
-   `<folder>` is absolute and new, so that NuGet takes no older file with the same version. When the run ends with an error, nobody promotes: delete
-   the group, and the versions are free again.
+   When the run ends with an error, nobody promotes: delete the group, and the versions are free again.
 3. Promote the group. The packages become restorable within minutes of each other, not at the same moment.
 4. Create one tag and one GitHub release for the wave, for example `sdl2-2.32.0-preview.1`, at the commit of the run, with
    its native archives, which the run keeps for 30 days. Look first that the packages are public, the tag is new and the changelog has the wave.
