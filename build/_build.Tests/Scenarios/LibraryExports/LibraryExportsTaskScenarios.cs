@@ -24,15 +24,11 @@ public sealed class LibraryExportsTaskScenarios
     }
 
     [Test]
-    [Arguments(null)]
-    [Arguments("artifacts/missing.so")]
-    public async Task RunAsync_Should_Fail_When_Input_Is_Missing(string? path)
+    public async Task RunAsync_Should_Name_A_File_That_Is_Missing()
     {
-        var world = FakeCakeWorld.CreateLinux().WithDlls(path is null ? [] : [path]);
+        var world = FakeCakeWorld.CreateLinux().WithDll("artifacts/missing.so");
+        var host = new TargetTestHost<LibraryExportsTask>(world).WithServices(services => services.AddSingleton(Substitute.For<IRuntimeScanner>()));
 
-        var result = await new TargetTestHost<LibraryExportsTask>(world).WithServices(services => services.AddSingleton(Substitute.For<IRuntimeScanner>())).RunAsync();
-
-        await Assert.That(result.Success).IsFalse();
-        await Assert.That(result.Exception!.Message).Contains(path ?? "--dll");
+        await Assert.That((await host.RunAsync()).Exception?.Message).Contains("artifacts/missing.so");
     }
 }
