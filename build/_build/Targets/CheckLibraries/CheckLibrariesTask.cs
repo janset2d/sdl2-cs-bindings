@@ -1,8 +1,9 @@
 using System.IO.Compression;
 using Build.Data.Manifest;
 using Build.Data.Manifest.Models;
+using Build.Data.ProjectMetadata;
 using Build.Host;
-using Build.Targets.ValidateBindingLayouts;
+using Build.Results;
 using Build.Validation.Conventions;
 using Cake.Common;
 using Cake.Common.IO;
@@ -29,20 +30,20 @@ public sealed class CheckLibrariesTask(IManifestRepository manifests) : AsyncFro
         }
 
         var frameworks = SupportedFrameworks.Read(context);
-        var failures = new List<string>();
+        var checks = new CheckRun(context.CancellationToken);
 
         foreach (var family in families)
         {
-            await CheckAsync(family.Name, async () =>
+            await checks.CheckAsync(family.Name, async () =>
             {
-                await Build(context, Project(context, family));
+                Build(context, Project(context, family));
                 await PackAsync(context, family, frameworks);
             });
         }
 
         foreach (var project in new[] { context.Paths.RepoRoot.CombineWithFilePath("tests/api-snapshot/ApiSnapshot.csproj"), context.Paths.LayoutProofProject })
         {
-            await CheckAsync(project.GetFilename().FullPath, () => Build(context, project));
+            await checks.CheckAsync(project.GetFilename().FullPath, () => Build(context, project));
         }
 
         // The release consumer smoke builds .NET Framework with this global property, which reaches every project reference.
@@ -51,39 +52,18 @@ public sealed class CheckLibrariesTask(IManifestRepository manifests) : AsyncFro
             foreach (var family in families)
             {
                 var x86 = new DotNetMSBuildSettings().WithProperty("Platform", "x86");
-                await CheckAsync($"{family.Name} {framework} x86", () => Build(context, Project(context, family), framework, x86));
+                await checks.CheckAsync($"{family.Name} {framework} x86", () => Build(context, Project(context, family), framework, x86));
             }
         }
 
-        if (failures.Count > 0)
-        {
-            throw new CakeException(string.Join('\n', failures));
-        }
-
-        // One run names every failure.
-        async Task CheckAsync(string name, Func<Task> check)
-        {
-            context.CancellationToken.ThrowIfCancellationRequested();
-
-            try
-            {
-                await check();
-            }
-            catch (Exception ex) when (ex is CakeException or InvalidDataException or IOException)
-            {
-                failures.Add($"{name}: {ex.Message}");
-            }
-        }
+        checks.ThrowOnFailure();
     }
 
     private static FilePath Project(BuildContext context, PackageFamilyConfig family) =>
         context.Paths.RepoRoot.CombineWithFilePath(family.ManagedProject ?? throw new CakeException("build/manifest.json names no managed_project."));
 
-    private static Task Build(BuildContext context, FilePath project, string? framework = null, DotNetMSBuildSettings? properties = null)
-    {
+    private static void Build(BuildContext context, FilePath project, string? framework = null, DotNetMSBuildSettings? properties = null) =>
         context.DotNetBuild(project.FullPath, new() { Configuration = context.BuildConfiguration, Framework = framework, MSBuildSettings = properties });
-        return Task.CompletedTask;
-    }
 
     private static async Task PackAsync(BuildContext context, PackageFamilyConfig family, string[] frameworks)
     {

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Build.Data.ProjectMetadata;
 using Build.Host;
 using Build.Host.Cake;
 using Build.Host.Paths;

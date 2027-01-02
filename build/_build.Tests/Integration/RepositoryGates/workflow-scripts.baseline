@@ -13,4 +13,3 @@ script docker/harvest-linux.sh
 # Cake's work. Goes to Cake: EnsureVcpkgDependencies does the first two already.
 logic .github/actions/vcpkg-setup/action.yml Install dependencies using vcpkg (Unix)
 logic .github/actions/vcpkg-setup/action.yml Install dependencies using vcpkg (Windows)
-logic .github/workflows/ci.yml Restore, format check and build each project
