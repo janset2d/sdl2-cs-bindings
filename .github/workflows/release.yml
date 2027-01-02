@@ -400,7 +400,7 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends xvfb imagemagick sway grim pulseaudio libasound2t64 \
             libgl1 libegl1 libgl1-mesa-dri mesa-vulkan-drivers libwayland-egl1 libxcursor1 libxi6 libxrandr2 libxss1 \
             dbus ibus ibus-hangul libglib2.0-bin dconf-gsettings-backend xdotool
-      # They are ready long before the tests start. Without one of them its tests fail and name the driver. DesktopDriverTests.cs reads the two pipes.
+      # They are ready long before the tests start. Without one of them this step or the run of the tests fails. DesktopDriverTests.cs reads the two pipes.
       - name: Start the servers
         run: |
           mkdir -m 700 "$XDG_RUNTIME_DIR"

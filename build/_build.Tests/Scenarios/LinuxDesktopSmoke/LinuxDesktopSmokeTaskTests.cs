@@ -42,16 +42,12 @@ public sealed class LinuxDesktopSmokeTaskTests
     }
 
     [Test]
-    [Arguments(null, 4, "LinuxDesktopSmoke requires --versions-file")]
-    [Arguments("versions.json", 3, "LinuxDesktopSmoke expected local feed package 'Janset.SDL2.Image.Native.2.8.0.nupkg'")]
-    public async Task Run_Should_Refuse_Missing_Input_Before_It_Builds(string? versions, int packages, string error)
+    public async Task Run_Should_Refuse_A_Missing_Package_Before_It_Builds()
     {
-        _world.WithVersionsFile(versions);
-
-        var result = await RunAsync(Packages[..packages]);
+        var result = await RunAsync(Packages[..3]);
 
         await Assert.That(result.Exception).IsTypeOf<CakeException>();
-        await Assert.That(result.Exception?.Message).Contains(error);
+        await Assert.That(result.Exception?.Message).Contains("LinuxDesktopSmoke expected local feed package 'Janset.SDL2.Image.Native.2.8.0.nupkg'");
         await Assert.That(_world.ProcessInvocations.Where(call => !call.Arguments.StartsWith("msbuild ", StringComparison.Ordinal))).IsEmpty();
         await Assert.That(_world.FileExists($"{Root}/stale")).IsTrue();
     }

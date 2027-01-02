@@ -88,7 +88,7 @@ speakers, hardware input/haptics/sensors, external network and real graphics bac
 may try a graphics backend in a child process; its success never depends on one.
 Clipboard/focus/backend-sensitive tests need an explicitly proven capability lane, not a default
 failure on a host without the feature. On Linux the [`linux-desktop` job](quality-gates.md#ci) is that lane: its own tests are `[Explicit]`,
-so a run without a filter leaves them out, and there a missing server fails them. Reusable skip attributes make absence visible; early return
+so a run without a filter leaves them out, and there a missing server fails the run. Reusable skip attributes make absence visible; early return
 does not count as passing evidence.
 
 The real-native OpenGL context, Metal view and Vulkan surface cases each run on the main thread

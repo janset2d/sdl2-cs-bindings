@@ -8,7 +8,7 @@ using static Janset.SDL2.SDL;
 
 namespace Janset.SDL2.AbiTests;
 
-/// <summary>Needs the servers, the programs and the two pipes of the job linux-desktop in release.yml. An ordinary run leaves these tests out; a missing server fails them.</summary>
+/// <summary>Needs the servers, the programs and the two pipes of the job linux-desktop in release.yml. An ordinary run leaves these tests out.</summary>
 [Explicit]
 [NotInParallel(AbiParallelKeys.SdlGlobalState)]
 public sealed class DesktopDriverTests
@@ -16,6 +16,9 @@ public sealed class DesktopDriverTests
     private const int Width = 200;
     private const int Height = 120;
     private const int SampleRate = 48_000;
+
+    /// <summary>A pipe that gets nothing in this time gets nothing at all: the sound went somewhere else.</summary>
+    private static readonly TimeSpan PipeLimit = TimeSpan.FromSeconds(10);
 
     [Test]
     [Arguments("x11", "software")]
@@ -190,7 +193,7 @@ public sealed class DesktopDriverTests
         // Ten seconds of silence after SDL gave the last sample away: the rest is lost.
         while (heard.Count < tone.Length && silentBlocks < 10 * SampleRate * 2 * sizeof(short) / block.Length)
         {
-            await pipe.ReadExactlyAsync(block);
+            await FillAsync(block, pipe).WaitAsync(PipeLimit);
             var before = heard.Count;
             heard.AddRange(MemoryMarshal.Cast<byte, short>(block).ToArray().Where(sample => sample != 0));
             silentBlocks = heard.Count == before && SDL_GetQueuedAudioSize(device) == 0 ? silentBlocks + 1 : 0;
@@ -206,13 +209,15 @@ public sealed class DesktopDriverTests
 
         do
         {
-            count = await pipe.ReadAsync(block);
+            count = await pipe.ReadAsync(block).AsTask().WaitAsync(PipeLimit);
         }
         while (!MemoryMarshal.Cast<byte, short>(block.AsSpan(0, count)).Contains(short.MaxValue));
 
         await closing;
         return [.. heard];
     }
+
+    private static async Task FillAsync(byte[] block, FileStream pipe) => await pipe.ReadExactlyAsync(block);
 
     private static void Check(bool succeeded)
     {
