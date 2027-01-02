@@ -23,7 +23,7 @@ public sealed partial class WorkflowScriptGateTests
 
         await Assert.That(changes).IsEmpty().Because(
             "logic: move the if or the loop into a Cake target, or give the step an if: of the workflow. " +
-            "language: a workflow speaks bash or pwsh, a program is C#. script: write it in Cake.\n" + string.Join('\n', changes));
+            "language: a workflow speaks bash or pwsh, a program is C#. script: write it in Cake, or in tools.cs when only local work needs it.\n" + string.Join('\n', changes));
     }
 
     [Test]
