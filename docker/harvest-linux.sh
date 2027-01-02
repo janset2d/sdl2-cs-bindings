@@ -53,3 +53,4 @@ cp -r artifacts/harvest_output "$incoming"
 
 # The container runs as root, and on a Linux host the files would belong to root as well.
 chown -R "$(stat -c %u:%g /out/harvest_output)" "$incoming"
+chmod -R u+w "$incoming" # Windows does not delete a read-only file.

@@ -22,28 +22,23 @@ internal static class HarvestHandOver
         }
 
         // Receipts go first and come last: after an abort none of them vouches for files that are not there.
-        foreach (var library in old)
+        foreach (var file in old.SelectMany(library => Directory.GetFiles(library, "harvest-*.json").Prepend(Path.Combine(library, receipt))).Where(File.Exists))
         {
-            File.Delete(Path.Combine(library, receipt));
-            Array.ForEach(Directory.GetFiles(library, "harvest-*.json"), File.Delete);
+            File.Delete(file);
         }
 
-        foreach (var library in old)
+        var consolidated = old.SelectMany(library => Directory.GetDirectories(library, "licenses")).SelectMany(folder => Directory.GetDirectories(folder, "_consolidated*"));
+
+        foreach (var folder in consolidated.Concat(old.SelectMany(library => payload.Select(part => Path.Combine(library, part)))).Where(Directory.Exists))
         {
-            var consolidated = Directory.GetDirectories(library, "licenses").SelectMany(folder => Directory.GetDirectories(folder, "_consolidated*"));
-            string[] stale = [.. consolidated, .. payload.Select(part => Path.Combine(library, part)).Where(Directory.Exists)];
-            Array.ForEach(stale, folder => Directory.Delete(folder, recursive: true));
+            Directory.Delete(folder, recursive: true);
         }
 
-        foreach (var library in finished)
+        foreach (var source in finished.SelectMany(library => payload.Append(receipt).Select(part => Path.Combine(library, part))))
         {
-            var target = Path.Combine(output, Path.GetFileName(library));
-
-            foreach (var part in (string[])[.. payload, receipt])
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(target, part))!);
-                Directory.Move(Path.Combine(library, part), Path.Combine(target, part));
-            }
+            var target = Path.Combine(output, Path.GetRelativePath(incoming, source));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            Directory.Move(source, target);
         }
 
         Directory.Delete(incoming, recursive: true);

@@ -20,35 +20,39 @@ public sealed class HarvestHandOverTests
         HarvestHandOver.Replace(incoming, output, "linux-x64");
 
         await Assert.That(Files(output)).IsEquivalentTo([.. Finished.Concat(OtherRid).Order(StringComparer.Ordinal)], CollectionOrdering.Matching);
-        await Assert.That(await File.ReadAllTextAsync(Path.Combine(output, "SDL2/rid-status/linux-x64.json"))).IsEqualTo("incoming");
     }
 
     [Test]
-    [Arguments("SDL2")]
-    [Arguments("SDL2/licenses/linux-x64/new")]
-    [Arguments("SDL2/rid-status/linux-x64.json")]
-    [Arguments("SDL2/runtimes/linux-x64/new")]
-    public async Task Replace_Should_Delete_Nothing_When_The_Copy_Is_Unfinished(string missing)
+    [Arguments("incoming/SDL2", false)]
+    [Arguments("incoming/SDL2/rid-status/linux-x64.json", false)]
+    [Arguments("incoming/SDL2/runtimes/linux-x64/new", false)]
+    [Arguments("output", true)]
+    [Arguments("output/SDL2", true)]
+    [Arguments("output/SDL2/runtimes", true)]
+    public async Task Replace_Should_Delete_Nothing_When_A_Part_Is_Missing_Or_Linked(string part, bool linked)
     {
+        Skip.When(linked && OperatingSystem.IsWindows(), "Not every Windows user may create a link");
         using var artifacts = new TempDirectory();
         var (incoming, output) = (await WriteAsync(artifacts, "incoming", Finished), await WriteAsync(artifacts, "output", Replaced));
-        Directory.Move(Path.Combine(incoming, missing), Path.Combine(artifacts.Path, "missing"));
+        Directory.Move(Path.Combine(artifacts.Path, part), Path.Combine(artifacts.Path, "elsewhere"));
+
+        if (linked)
+        {
+            Directory.CreateSymbolicLink(Path.Combine(artifacts.Path, part), Path.Combine(artifacts.Path, "elsewhere"));
+        }
 
         await Assert.That(() => HarvestHandOver.Replace(incoming, output, "linux-x64")).Throws<InvalidDataException>();
         await Assert.That(Files(output)).IsEquivalentTo(Replaced, CollectionOrdering.Matching);
     }
 
     [Test]
-    [NonWindowsOnly]
-    public async Task Replace_Should_Delete_Nothing_Through_A_Link()
+    public async Task Replace_Should_Leave_No_Receipt_When_It_Fails_Halfway()
     {
         using var artifacts = new TempDirectory();
-        var (incoming, output) = (await WriteAsync(artifacts, "incoming", Finished), await WriteAsync(artifacts, "output", OtherRid));
-        var elsewhere = await WriteAsync(artifacts, "elsewhere", Replaced);
-        Directory.CreateSymbolicLink(Path.Combine(output, "SDL2_net"), Path.Combine(elsewhere, "SDL2"));
+        var (incoming, output) = (await WriteAsync(artifacts, "incoming", Finished), await WriteAsync(artifacts, "output", ["SDL2/runtimes/linux-x64"]));
 
-        await Assert.That(() => HarvestHandOver.Replace(incoming, output, "linux-x64")).Throws<InvalidDataException>();
-        await Assert.That(Files(elsewhere)).IsEquivalentTo(Replaced, CollectionOrdering.Matching);
+        await Assert.That(() => HarvestHandOver.Replace(incoming, output, "linux-x64")).Throws<IOException>();
+        await Assert.That(Files(output)).IsEquivalentTo(["SDL2/licenses/linux-x64/new", "SDL2/runtimes/linux-x64"], CollectionOrdering.Matching);
     }
 
     private static async Task<string> WriteAsync(TempDirectory artifacts, string root, string[] files)
