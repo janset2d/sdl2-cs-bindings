@@ -87,6 +87,9 @@ dotnet run --file tools.cs -- build-binding-generator-image
 # Pack one generated family; the pack compares its framework assets with each other and with the last public version, and fails on an unlisted break:
 dotnet pack src/SDL2.Core/SDL2.Core.csproj -c Release -o artifacts/generated-packages
 
+# Every library as CI checks it: build, pack, frameworks of the package, and x86 on Windows:
+dotnet run --file tools.cs -- build --target CheckLibraries
+
 # Generated storage against the native layout receipt of a RID (run NativeSmoke without --library first):
 dotnet run --file tools.cs -- build --target ValidateBindingLayouts --rid win-x64
 
@@ -132,7 +135,7 @@ changed area and inspect their actual output:
 | A test, a fixture or a file that a test project links | The suite of each project that compiles it |
 | [build](../../build/) | The full build-host suite |
 | `Directory.Build.*`, package pins, `global.json`, `dotnet-tools.json` | Every row of this table that the host can run |
-| The native declaration reader | Its separate suite with the restored tool root ([command](binding-generator-maintenance.md#configuration-audit)) |
+| The native declaration reader | Its separate suite with the restored tool ([command](binding-generator-maintenance.md#configuration-audit)) |
 | Generator, its configuration or generated sources | Regeneration and the stamp check; then the API, ABI and layout tests ([binding testing](binding-testing.md)) |
 | Native build, packaging, interop | The affected RID/TFM runtime checks, on Windows, Linux and macOS where their contracts apply |
 
@@ -262,7 +265,8 @@ names a folder or a file that is gone. The files of a submodule are not tracked 
 [ci.yml](../../.github/workflows/ci.yml) runs light managed checks on pushes to `master` and every pull request, including
 Markdown-only changes. It calls the reusable [build-host workflow](../../.github/workflows/build-cake-host.yml)
 and [binding checks](../../.github/workflows/binding-checks.yml); workflow lint runs alongside them.
-The binding checks refuse stale generation stamps and pack each family with package validation.
+The binding checks refuse stale generation stamps and run [CheckLibraries](../../build/_build/Targets/CheckLibraries/): it builds each family of the
+manifest and its managed tests, packs the family with package validation and compares the frameworks in the package with the declared ones.
 The Lint job runs Slopwatch and the clone check, format-checks whitespace and style and builds feed-independent projects with analyzers, runs analyzer tests, and builds `tools.cs`.
 It also builds the [playground](../../playground/) with the packages of nuget.org, from its own folder and under its own settings.
 Every job installs the same .NET: the SDK of `global.json` and the older one that we support.
@@ -282,8 +286,8 @@ lists the tests still running, writes a mini dump of the host into the pass's re
 uploads, and ends the host. A normal module takes under two minutes. The test runs of the release workflow have
 the time limit of their job only.
 
-The x86 job builds every library's `net472` target on Windows with `-p:Platform=x86`, the global property the
-release consumer smoke passes for .NET Framework, so a project reference that inherits the platform fails in the pull request.
+On Windows `CheckLibraries` also builds every library's .NET Framework target with `-p:Platform=x86`, the global property the
+release consumer smoke passes, so a project reference that inherits the platform fails in the pull request.
 CI runs the analyzers in Lint and switches them off for the host suite. A release switches them off too, except in the
 consumer smoke on win-x64, the only place that analyzes the ABI tests and most package programs; affected pull requests analyze `PackageConsumer.Smoke`
 too, and nothing analyzes `LongRun`. So a release runs only on a commit whose CI run
