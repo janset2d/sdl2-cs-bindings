@@ -4,6 +4,8 @@ on:
   push:
     branches: [master]
   pull_request:
+    # Markdown alone starts nothing. Two kinds count as code: the README is packed, and the analyzers compile their release notes.
+    paths: ['**', '!**/*.md', 'README.md', 'build/analyzers/**']
 
 permissions:
   contents: read

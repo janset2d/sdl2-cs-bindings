@@ -265,8 +265,9 @@ names a folder or a file that is gone. The files of a submodule are not tracked 
 
 ## CI
 
-[ci.yml](../../.github/workflows/ci.yml) runs light managed checks on pushes to `master` and every pull request, including
-Markdown-only changes. It calls the reusable [build-host workflow](../../.github/workflows/build-cake-host.yml)
+[ci.yml](../../.github/workflows/ci.yml) runs light managed checks on every push to `master`, and on every pull request that changes more than Markdown.
+Of the Markdown, only the root README and the release notes of our analyzers count as code. So run the local check before a pull request with
+documents alone: a broken link that it misses turns `master` red after the merge. The workflow calls the reusable [build-host workflow](../../.github/workflows/build-cake-host.yml)
 and [binding checks](../../.github/workflows/binding-checks.yml); workflow lint runs alongside them.
 The binding checks refuse stale generation stamps and run [CheckLibraries](../../build/_build/Targets/CheckLibraries/): it builds each family of the
 manifest and its managed tests, packs the family with package validation and compares the frameworks in the package with the declared ones.
